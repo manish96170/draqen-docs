@@ -2,7 +2,7 @@
   "version": 1,
   "title": "Draqen browser database",
   "subtitle": "per-user local-first store (IndexedDB), not the server Postgres",
-  "status": "Proposed (design refinement of F26 8.2/8.7/8.8 and ADR-012 items 9-10); numbers marked measured come from S7 (Chromium only), everything else is an estimate or a proposal. Nov 20 (batch 14): D-BDB-8 resolved, default no encryption, workspace policy security.strict_data_rules forces the strict profile (encryption option c); strict profile numbers (D-BDB-17) and everything about it are proposals, not measured",
+  "status": "Proposed (design refinement of F26 8.2/8.7/8.8 and ADR-012 items 9-10); numbers marked measured come from S7 (Chromium only), everything else is an estimate or a proposal. Nov 20 (batch 14): D-BDB-8 resolved, default no encryption, workspace policy security.strict_data_rules forces the strict profile (encryption option c); strict profile numbers (D-BDB-17) owner-approved Nov 21; the rest of the strict design is proposal, performance numbers are estimates, not measured",
   "db": {
     "naming": "draqen:<workspaceId>:<userId>:g<N>",
     "databases": [
@@ -1407,7 +1407,7 @@
       "default": "90 (0 to 365, 0 = never)",
       "scope": "workspace; only read while strict_data_rules is on",
       "effect": "Age after which the server rotates a device key gracefully at the next unlock (previous key returned for 7 days so the client re-encrypts; nothing is lost). Crypto-shred rotation (admin remote wipe) ignores it.",
-      "src": "this doc (D-BDB-17, proposal)"
+      "src": "this doc (D-BDB-17, owner-approved Nov 21)"
     },
     {
       "key": "ui.session_idle_wipe_hours",
@@ -1800,8 +1800,8 @@
       "id": "D-BDB-17",
       "q": "Strict profile values",
       "options": "max_issues 20,000, scope_days 30, evict_closed_days 14, comment cache off, idle wipe 12 h (cap 72), key rotation 90 days; staff pii_mode unchanged vs minimal for staff too",
-      "default": "PROPOSED, values are mine (owner gave examples only): caps as listed, staff pii_mode unchanged because the data is encrypted, customers locked to minimal",
-      "why": "Smaller local copies shorten the exposure window and the crypto-shred blast radius; staff need titles and comments offline, which minimal removes. Needs owner confirmation of the numbers."
+      "default": "APPROVED Nov 21 (owner, as proposed): caps as listed, staff pii_mode unchanged because the data is encrypted, customers locked to minimal",
+      "why": "Smaller local copies shorten the exposure window and the crypto-shred blast radius; staff need titles and comments offline, which minimal removes. Resolved Nov 21."
     }
   ],
   "conflicts": [

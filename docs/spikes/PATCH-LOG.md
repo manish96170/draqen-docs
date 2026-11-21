@@ -374,3 +374,6 @@ Open: incremental chart update (proposal), SL2 newer-chart-options research UNVE
 
 ## Nov 21: strict_data_rules add-on price owner-approved (D-PRC-6 resolved)
 Docs only. UNVERIFIED/proposal marks on the about-15-per-user-per-month price replaced by "owner-approved Nov 21" in `HANDOFF.md`, `PLAN-FOR-REVIEW.md`, `pricing-and-cost-model.md` (2.7, 5.2, D-PRC-6), `16-editions-and-plans.md`, `F25` RULE-55a, `DECISIONS-ANSWERED.md`, this log. Competitor and market UNVERIFIED marks kept. Recorded in `DECISIONS-ANSWERED.md` batch 16 addendum. `browser-database.md`, F27 and the multi-company doc carried no mark on this price.
+
+## Nov 21: owner decisions recorded (D-BDB-17 resolved)
+Docs only. D-BDB-17 strict numbers marked "owner-approved Nov 21" in `browser-database.md` (16.2, settings row, D-BDB-17 row, status table), `browser-db/spec.json` (regenerated via `browser-db/build.py`), `data-model/03` (`security.strict_key_rotate_days`), `PLAN-FOR-REVIEW.md`, `HANDOFF.md`; estimates stay estimates. `HANDOFF.md` section 5 records the Nov 21 decisions (manual checks to build/test, GitHub private repos, Neon key Nov 22, Goldfish re-review before Wave 1, step order). Logged in `DECISIONS-ANSWERED.md` batch 16 addendum.

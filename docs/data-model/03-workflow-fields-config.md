@@ -963,7 +963,7 @@ All keys below are rows of `setting_defs` and valued only in `settings`. `teams.
 | `ui.session_idle_wipe_hours` | i 0..720 (0 = never; standalone only; **strict data rules**: 0 resolves to 12, cap 72, also embedded) | 0 | W | no | F26 | F26; strict overlay Nov 20 |
 | `security.strict_data_rules` | b (needs entitlement `strict_data_rules`; **turning it off is always allowed**; forces the strict profile of `browser-database.md` 16.2 for every member type; off = crypto-shred of all device keys) | false | W only (no team override) | yes (`is_sensitive`) | 06 (F17) | owner decision Nov 20 (batch 14, D-BDB-8); writer `security_policy.manage`, audit level `security`, events `strict_data_rules.enabled` / `.disabled`; 06 section 32 |
 | `security.strict_local_storage` | e `encrypted`,`memory` (read only while the policy is on; `memory` = no IndexedDB, no Cache Storage, no keys for every member) | `encrypted` | W | yes | 06 (F17) | same; D-BDB-8 |
-| `security.strict_key_rotate_days` | i 0..365 (0 = never; graceful device-key rotation age, read only while the policy is on) | 90 | W | no | 06 (F17) | D-BDB-17 (proposal) |
+| `security.strict_key_rotate_days` | i 0..365 (0 = never; graceful device-key rotation age, read only while the policy is on) | 90 | W | no | 06 (F17) | D-BDB-17 (owner-approved Nov 21) |
 | `sync.at_rest_encryption` | e `off`,`device_key` (**forced to `device_key` while `security.strict_data_rules` is on**, source `strict_data_rules`, writes return `409 setting_locked`) | `off` | W | yes | F26 / 06 (F17) | D-BDB-8; replaces the proposal value `session_key` |
 | `ui.sw_enabled` | b (false: service worker unregisters itself) | true | W | no | F26 | F26 |
 | `ui.conflict_toasts` | b | true | W,U | no | F26 | F26 RULE-31 |
