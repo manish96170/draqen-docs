@@ -1,0 +1,17 @@
+{
+ "label": "Nov 19 20:00Z (before the DB fix pass)",
+ "tables": 360,
+ "columns": 4966,
+ "edges": 796,
+ "explicit_fks": 314,
+ "tenant_fks": 125,
+ "indexes": 620,
+ "dangling": 4,
+ "duplicates": 3,
+ "no_pk": 17,
+ "prose_tables": 87,
+ "inferred_fks": 271,
+ "polymorphic": 83,
+ "inferred_type_columns": 194,
+ "unique_constraints": 287
+}

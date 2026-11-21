@@ -1,0 +1,11 @@
+draqen-api/
+draqen-ui/
+draqen-mock-ui/
+spikes-work/
+.opencode/
+node_modules/
+dist/
+.DS_Store
+*.log
+.env*
+LOCAL-PRIVATE.md

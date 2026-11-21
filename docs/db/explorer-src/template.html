@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draqen database explorer</title>
+<meta name="description" content="Interactive explorer for the Draqen database schema: tables, columns, relationships, tenancy and lifecycle.">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="menu" class="ibtn" aria-label="Toggle table list">&#9776;</button>
+    <h1>Draqen database <small id="subtitle"></small></h1>
+    <div class="tabs" role="tablist" aria-label="Views" id="tabs">
+      <button role="tab" data-view="graph" aria-selected="true">Graph</button>
+      <button role="tab" data-view="domains" aria-selected="false">Domain map</button>
+      <button role="tab" data-view="path" aria-selected="false">Path finder</button>
+      <button role="tab" data-view="isolation" aria-selected="false">Isolation</button>
+      <button role="tab" data-view="lifecycle" aria-selected="false">Lifecycle</button>
+      <button role="tab" data-view="stats" aria-selected="false">Stats</button>
+    </div>
+    <span class="spacer"></span>
+    <button class="ibtn" id="btn-permalink" title="Copy a link to this view">Permalink</button>
+    <button class="ibtn" id="btn-svg" title="Export the current view as SVG">SVG</button>
+    <button class="ibtn" id="btn-png" title="Export the current view as PNG">PNG</button>
+    <button class="ibtn" id="btn-help" title="Keyboard shortcuts" aria-label="Help">?</button>
+    <button class="ibtn" id="btn-theme" title="Toggle light/dark" aria-label="Toggle theme">&#9680;</button>
+  </header>
+
+  <aside id="side" aria-label="Search and table list">
+    <div class="side-top">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search tables, columns, types, events, atoms  ( / )" autocomplete="off" spellcheck="false" aria-label="Search">
+        <button class="clear" id="qclear" aria-label="Clear search" hidden>&times;</button>
+      </div>
+      <p class="sect-title">Domains</p>
+      <div class="chips" id="domchips"></div>
+      <p class="sect-title">Tags</p>
+      <div class="chips" id="tagchips"></div>
+      <div id="facet"></div>
+    </div>
+    <div id="results" role="listbox" aria-label="Search results"></div>
+    <div class="count" id="count"></div>
+    <div id="list" role="list"></div>
+  </aside>
+
+  <main id="main">
+    <canvas id="cv" tabindex="0" role="application" aria-label="Relationship graph. Arrow keys pan, plus and minus zoom, zero fits, bracket keys cycle neighbours, Enter opens details."></canvas>
+    <div id="legend" class="floating"></div>
+    <div id="pathcard" class="floating" hidden></div>
+    <div class="toolbar" id="toolbar">
+      <button class="ibtn" id="t-fit" title="Fit to screen (0)">Fit</button>
+      <button class="ibtn" id="t-in" title="Zoom in (+)" aria-label="Zoom in">+</button>
+      <button class="ibtn" id="t-out" title="Zoom out (-)" aria-label="Zoom out">&minus;</button>
+      <button class="ibtn" id="t-layout" title="Recompute layout">Relayout</button>
+      <button class="ibtn" id="t-labels" title="Toggle all labels" aria-pressed="false">Labels</button>
+      <button class="ibtn" id="t-hubs" title="Dim edges of hub tables (users, workspace_members, ...)" aria-pressed="false">Hide hub edges</button>
+    </div>
+    <canvas id="mini" aria-hidden="true"></canvas>
+    <div id="tip" role="tooltip"></div>
+    <div id="stats"></div>
+  </main>
+
+  <section id="drawer" aria-label="Table details"></section>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="help" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="box">
+    <h3 style="margin-top:0">Keyboard and mouse</h3>
+    <table>
+      <tr><td><kbd>/</kbd></td><td>Focus search</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Clear search, close drawer or this dialog</td></tr>
+      <tr><td><kbd>g</kbd> <kbd>d</kbd> <kbd>p</kbd> <kbd>i</kbd> <kbd>l</kbd> <kbd>s</kbd></td><td>Graph, Domain map, Path finder, Isolation, Lifecycle, Stats</td></tr>
+      <tr><td><kbd>0</kbd> / <kbd>+</kbd> / <kbd>-</kbd></td><td>Fit / zoom in / zoom out (graph focused)</td></tr>
+      <tr><td>Arrow keys</td><td>Pan the graph; in the table list move selection</td></tr>
+      <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Select previous / next neighbour of the selected table</td></tr>
+      <tr><td>Wheel, drag</td><td>Zoom at cursor, pan; drag a node to pin it; double-click a node to focus its neighbourhood</td></tr>
+      <tr><td>Deep links</td><td><code>#table=issues</code>, <code>#view=path&amp;from=issues&amp;to=customers</code>, <code>#view=domains</code>, <code>#q=sla</code></td></tr>
+    </table>
+    <p style="text-align:right;margin-bottom:0"><button class="ibtn primary" id="help-close">Close</button></p>
+  </div>
+</div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

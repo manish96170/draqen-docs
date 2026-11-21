@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draqen browser database explorer</title>
+<meta name="description" content="Interactive explorer for the Draqen browser-side local-first store: stores, keys, sizes, quota thresholds and eviction.">
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Draqen browser database <small>local-first IndexedDB store, not the server Postgres</small></h1>
+    <div class="tabs" role="tablist" aria-label="Views" id="tabs">
+      <button role="tab" data-view="stores" aria-selected="true" id="tab-stores" aria-controls="v-stores">Stores</button>
+      <button role="tab" data-view="calc" aria-selected="false" id="tab-calc" aria-controls="v-calc" tabindex="-1">Size calculator</button>
+      <button role="tab" data-view="evict" aria-selected="false" id="tab-evict" aria-controls="v-evict" tabindex="-1">Eviction simulator</button>
+      <button role="tab" data-view="policy" aria-selected="false" id="tab-policy" aria-controls="v-policy" tabindex="-1">Limits and policy</button>
+    </div>
+    <span class="spacer"></span>
+    <button class="ibtn" id="btn-theme" aria-label="Toggle light or dark theme" title="Toggle light/dark">&#9680;</button>
+  </header>
+  <main id="main" tabindex="0" aria-label="Browser database explorer content">
+    <section id="v-stores" role="tabpanel" aria-labelledby="tab-stores" class="view stores-view">
+      <aside class="list" aria-label="Store list">
+        <label class="sr" for="q">Filter stores</label>
+        <input id="q" type="search" placeholder="Filter stores ( / )" autocomplete="off" spellcheck="false">
+        <div id="list"></div>
+      </aside>
+      <div class="graphwrap">
+        <p class="hint">Arrows show how stores reference each other. Click or press Enter on a node. The 24 <code>e_&lt;Type&gt;</code> metadata stores are one node; pick them from the list.</p>
+        <svg id="graph" viewBox="0 0 1000 600" role="group" aria-label="Store relationship graph"></svg>
+        <div class="legend" id="legend"></div>
+      </div>
+      <article id="detail" class="detail" aria-live="polite" tabindex="-1"></article>
+    </section>
+    <section id="v-calc" role="tabpanel" aria-labelledby="tab-calc" class="view" hidden></section>
+    <section id="v-evict" role="tabpanel" aria-labelledby="tab-evict" class="view" hidden></section>
+    <section id="v-policy" role="tabpanel" aria-labelledby="tab-policy" class="view" hidden></section>
+  </main>
+</div>
+<script>
+/*__SPEC__*/
+</script>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

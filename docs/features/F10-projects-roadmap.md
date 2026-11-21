@@ -1,0 +1,1403 @@
+# F10 Projects and Roadmap
+
+Status: draft (conventions v2)
+Phase: 2 (launch scope)     Priority: P1     Stream: S2 (schema) + S6 (planning pages), UI unit U3
+Depends on: F-identity/authz (01), F-issues (02), F-fields (03), F-rules (06), share-link resolver (04 14.1), sync engine F26     Blocks: F-cycles (shares `planning` module), F-releases (reads `projects`), F-customer-portal (reads `customer_visible` projects)
+
+## 1. Summary and scope
+
+Projects are cross-team deliverables with status, health, dates, lead, progress, milestones, updates, dependencies, resources, members, labels, templates and custom fields. The roadmap is a timeline of projects with filters, drag-to-reschedule, dependency arrows, zoom, export and token share links.
+
+**In scope (launch)**
+- Projects: list (group, filter, columns, saved views via F12 `entity_type=project`, favorites, inline pickers, create), detail tabs Overview, Issues, Updates, Documents (tab shell; content from F-docs), Dependencies, Graph, Settings.
+- Status (6), health (3, manual in updates, optional auto-suggest), progress (count or estimate, scope-change aware), burn-up graph from `project_snapshots`, priority, project labels, many teams per project.
+- Dependencies (blocks/blocked by, cycle rejection, date-conflict warning), templates (milestones, issues, role defaults, documents, disabled reminder rule), updates (feed, mentions, subscribers, reminders OFF by default), resources, members, role-field defaults (`project_role_defaults`), milestones.
+- Project custom fields (entity_type `project`; values in `projects.custom`).
+- Roadmap: timeline, filters, drag dates, dependency arrows, today line, milestone markers, zoom month/quarter/year, export CSV and PNG, share link (token, expiry, revocable, optional customer-org restriction, hide-fields, guest principal).
+- Project-level permissions (scope `project` role assignments, `own_only`, visibility) and rule delegation hooks (section 2.2, RULE-41..44).
+
+**Out of scope**: initiatives (post-launch, catalog P3), cycles (F-cycles), releases/versions (F-releases), project documents editor (F-docs; this doc renders the tab and links), customer-to-project link management UI (owned by F14 Projects tab; F10 only reads `customer_projects`), Gantt resource leveling, baselines, auto-scheduling from dependencies, roadmap for non-project items, public snapshot mode of roadmap links (entitlement `public_snapshot` handled by the share-link feature; F10 only provides the render function).
+
+**Links**: `ui/planning.md` 1 and 3, `data-model/04-planning-views-content.md` 5.1 to 5.11 and 8.1 and 12.10, `data-model/03-workflow-fields-config.md` 3.18 (`project_role_defaults`) and `custom_field_defs.entity_type`, `catalogs/permissions.md` 2.8, `catalogs/events.md` 3.8, ADR-007 (rich text), ADR-008 (authorization), ADR-010 (API), ADR-012 (sync), `16-editions-and-plans.md` (entitlements `core`, `projects_adv`, `roadmap`, `share_links`).
+
+**Reconciliation notes (binding for this doc)**
+1. `projects.custom` is **activated** (D-plan-8 accepted by 03: `custom_field_defs.entity_type in ('issue','project')`). Values are stored keyed by **field id** (03 3.x rule), and the API exposes them as `custom_fields: {<field_key>: value}` (server maps key to id). The 04 example keyed by field key is superseded.
+2. The 04 index `GIN (custom jsonb_path_ops)` on `projects` is created now (migration U-F10-01).
+3. Event name for role defaults is `project_role_default.updated` (addendum 03); `catalogs/events.md` `role_field_default.updated` is the legacy name and is not emitted for project scope.
+
+## 2. Dependencies
+
+### 2.1 Consumed
+
+| Module | Interface / API | Assumption |
+|---|---|---|
+| authz (01) | `authz.Can(ctx, atom string, res authz.Resource) (authz.Decision, error)`; `authz.VisibleProjectsPredicate(ctx) (sqlf.Cond, error)` (rows of `projects p` readable by the actor: `project.read` at workspace, at the project, or at any team in `project_teams`); `authz.GuestPrincipal` | predicate also appends `visibility='customer_visible'` for `member_type in (customer,guest)` |
+| authz setting gate | `authz` step 2b reads `rules.leads_can_manage` per team from the snapshot | F10 supplies `planning.ProjectTeams` (2.2) |
+| settings (03) | `settings.Get(ctx, key, scope) (any, error)`; keys `projects.progress_basis`, `projects.auto_health_suggest`, `projects.update_reminder_cadence_days`, `share.default_expiry_days`, `share.max_expiry_days`, `rules.leads_can_manage` | registered by 03 3.29.1 |
+| fields (03) | `fieldcfg.ListDefs(ctx, entity="project") []FieldDef`; `fieldcfg.ValidateValue(def FieldDef, v any) (any, error)`; `fieldcfg.RoleDefaults.Get/Put(ctx, scope="project", projectID)` ; `fieldcfg.ResolveRoleDefault(ctx, teamID, projectID, fieldID) []uuid` | `project` custom fields are not governed by `field_configs`; `is_role_field` and `is_indexed` false |
+| issues (02) | `issues.Service.CreateTx(ctx, tx, actor, in CreateInput, opt WriteOptions) (*Issue, CreateResult, error)` (F04-U31 tx variant of `Create`; runs defaults, numbering, gates, outbox; replaces `CreateInternal`); `issues` columns `project_id, milestone_id, status_category, estimate_points, security_level_id, visibility, deleted_at`; index `ix_issues_project_cat (workspace_id, project_id, status_category)` | |
+| mentions (02) | `mentions.Record(ctx, tx, entityType="project_update", entityID, userIDs)` | |
+| files (02) | `files.Attach(ctx, tx, fileID, purpose="project_resource")` | |
+| docs (04/F-docs) | `docs.CreateFromTemplate(ctx, tx, scope=project, projectID, templateKey, title) (docID)` | |
+| rules (06) | `rules.CreateFromDefinition(ctx, tx, in RuleInput) (ruleID)` with `is_enabled=false`, `kind='automation'`, scope item `project`; `rules.DisableByScope(ctx, tx, scopeType, scopeID, reason)` | `RuleInput.definition` is the `schedule` trigger form of 06 3.1.1 |
+| security (S1) | `security.VisibleLevelIDs(ctx) ([]uuid, error)` (NIL-excluded set of levels the actor may see), `security.Override(ctx) bool` | for burn-up and counts (04 12.10) |
+| share (04 14.1) | `share.TargetRenderer` registry and `auth.resolve_share(token_hash)` | F10 registers renderer `roadmap` (2.2) |
+| outbox/sync | `outbox.Emit(ctx, tx, event Event)`; `sync.Allocate(ctx, tx) (syncID int64)` | event envelope per `catalogs/events.md` 3.0 |
+| jobs (ADR-004) | `jobs.Schedule(name, cron)`, `jobs.Enqueue(name, payload)` | |
+| customers (05) | `customers.Exists(ctx, id)` | for `restrict_customer_id` validation |
+
+### 2.2 Provided
+
+```go
+// internal/planning/projects/service.go
+type Service interface {
+    Get(ctx context.Context, ref string) (Project, error)              // ref = uuid or slug
+    List(ctx context.Context, q ListQuery) (Page[Project], error)
+    Create(ctx context.Context, in CreateInput) (Project, []Warning, error)
+    Patch(ctx context.Context, id uuid.UUID, in PatchInput) (Project, []Warning, error) // honours expected_version
+    Archive(ctx context.Context, id uuid.UUID) error
+    Delete(ctx context.Context, id uuid.UUID) error                    // soft, 30 d
+    Restore(ctx context.Context, id uuid.UUID) error
+    Graph(ctx context.Context, id uuid.UUID, from, to civil.Date) (Graph, error)
+}
+// Used by F-cycles, F-releases, issue pickers, command menu.
+type ProjectTeams interface {            // rule delegation hook (authz step 2b and rules scope validation)
+    TeamsOf(ctx context.Context, projectID uuid.UUID) (primary uuid.UUID, all []uuid.UUID, err error)
+}
+type ProjectLookup interface {           // issue project picker, milestone validation
+    Pick(ctx context.Context, q string, teamID *uuid.UUID, limit int) ([]ProjectRef, error)
+    MilestoneBelongs(ctx context.Context, milestoneID, projectID uuid.UUID) (bool, error)
+}
+type RuleScopeCleanup interface {        // called by 06 when a rule references a project
+    OnProjectGone(ctx context.Context, tx pgx.Tx, projectID uuid.UUID, reason string) error // calls rules.DisableByScope
+}
+// internal/planning/roadmap
+type Renderer interface {                // registered into share.TargetRenderer for target_type="roadmap"
+    Render(ctx context.Context, link share.ResolvedLink) (RoadmapPayload, error)
+}
+type CountsResolver interface {          // exact visible counts when restricted_count > 0 or viewer is customer/guest
+    VisibleCounts(ctx context.Context, p authz.Principal, kind string, ids []uuid.UUID) (map[uuid.UUID]Counts, error)
+}
+```
+
+REST: section 4. Store entities (sync): `project`, `project_label`, `milestone`, `project_dependency`, `project_member`, `project_update` (last 20 per project, rest on demand). Events: section 5.
+
+## 3. Data
+
+All tables are owned by 04 section 5 (`projects, project_teams, project_members, project_labels, project_label_assignments, project_updates, project_dependencies, project_resources, project_templates, project_subscribers, project_snapshots, milestones`), 03 (`project_role_defaults`, `custom_field_defs`), 06 (`rules`, `rule_scope_items`). F10 defines no new tables. **Requests** (never redefining others' tables):
+
+| # | To | Request | Reason |
+|---|---|---|---|
+| R-F10-1 | 04 | `projects.restricted_count int not null default 0` and `milestones.restricted_count` (already declared in 04 12.10; confirm present in migration) | hidden counts |
+| R-F10-2 | 04 | add `projects.version` is present ([ver]); add index `(workspace_id, visibility, start_date, target_date) where archived_at is null and deleted_at is null and visibility='customer_visible'` | guest roadmap range query |
+| R-F10-3 | 04 | partial index `(workspace_id, project_id) where completed_at is null` is NOT needed; instead add index on `project_updates (workspace_id, project_id, is_system, created_at desc) where deleted_at is null` | reminder rule "last human update" probe |
+| R-F10-4 | 04 | `project_snapshots` add column `canceled_count int not null default 0` (needed to show scope removed) | scope-change awareness |
+| R-F10-5 | 04 | GIN `projects.custom jsonb_path_ops where deleted_at is null` (activated by D-plan-8) | filter `custom_fields.<key>` |
+| R-F10-6 | 02 | `issues.status_category` includes `review` (palette) so `started_count` counts `started` and `review`; confirm | counters |
+| R-F10-7 | 05 | table `customer_projects(customer_id, project_id)` (DDL and migration f14_003 in F14; events `customer.project_linked|unlinked` exist); **accepted** (D-F10-3 answered) | per-org roadmap shares |
+| R-F10-8 | 01 | table `organization_grants(grantor_org_id, grantee_org_id, scope_type, scope_id, level, expires_at, granted_by_id)` and L1c extension (F02 7.9, RULE-73); no F10 table | cross-company project sharing (Enterprise) |
+| R-F10-8 | 08 | register shortcuts of section 9.7 (`G R`, roadmap-local `T`, `+`, `-`) | shortcuts |
+
+Migration ordering: 04 `0004_projects` (tables) -> 03 `0007_role_defaults` -> **U-F10-01** `db/migrations/planning/<ts>_projects_custom_gin.sql` (R-F10-2/3/4/5) -> counters consumer deploy -> UI flag on. Backfill: none (new tables); `projects.custom` defaults `{}`.
+
+Hot-path indexes used (all exist in 04 5.x): list `projects(workspace_id, sort_key, id)`, status/lead/health/priority/target-date variants, `(workspace_id, start_date, target_date)` roadmap overlap, `project_dependencies` both directions, `project_label_assignments(workspace_id, label_id, project_id)`, `project_teams(workspace_id, team_id, project_id)`, `ix_issues_project_cat`.
+
+## 4. API contract
+
+Conventions: `12-api-conventions.md` (keyset `first/after`, `expected_version`, `Idempotency-Key` 24 h on POST/PATCH, problem+json). Project `{id}` path params accept uuid or slug. Rate-limit cost: 1 per object, graph = 5, roadmap = min(items, 250) + 5, export = 50. Guest/link access is only through `GET /v1/share/{token}` (not in this fragment; F10 supplies the renderer).
+
+Operation table (atom, entitlement):
+
+| Operation | Atom | Entitlement | Notes |
+|---|---|---|---|
+| list/get project | `project.read` | `core` | customers 403; guests only `customer_visible` |
+| create | `project.create` (scope workspace or any given team) | `core` | `template_id` also needs `projects_adv` |
+| patch (incl. status, health, priority, dates, labels, teams, lead, custom_fields) | `project.edit` (`own_only`); lead change also needs `project.member.manage` | `core` | `expected_version`; `via` meta |
+| archive / delete / restore | `project.archive` / `project.delete` / `project.delete` | `core` | |
+| graph | `project.read` | `core` | |
+| milestones | read `project.read`; write `milestone.manage` | `core` | |
+| updates | read `project.read`; post `project.update.post`; edit/delete others `project.update.manage` | `core` | |
+| dependencies | read `project.read`; write `project.dependency.manage` | `projects_adv` | |
+| resources | read `project.read`; write `project.resource.manage` | `core` | |
+| members | read `project.read`; write `project.member.manage` | `core` | |
+| subscribers | self `project.read`; others `project.subscriber.manage` | `core` | |
+| role defaults | read `project.read`; write `role_field.defaults.manage` (scope project) | `core` | |
+| project labels | read `project.read`; write `project.label.manage` | `core` | |
+| templates | read `project.read`; write `project.template.manage` | `projects_adv` | |
+| roadmap read | `roadmap.read` | `roadmap` | |
+| roadmap shares | `roadmap.share.manage` | `roadmap` + `share_links` | token shown once |
+| roadmap export | `roadmap.export` | `roadmap` | |
+
+```yaml
+# contract/projects.yaml
+openapi: 3.1.0
+info: {title: Draqen Projects and Roadmap, version: 1.0.0}
+servers: [{url: /v1}]
+security: [{bearer: []}]
+tags: [{name: projects}, {name: roadmap}]
+paths:
+  /projects:
+    get:
+      tags: [projects]
+      operationId: listProjects
+      x-atom: project.read
+      x-entitlement: core
+      x-rate-cost: 1/object
+      parameters:
+        - {$ref: '#/components/parameters/First'}
+        - {$ref: '#/components/parameters/After'}
+        - {name: order_by, in: query, schema: {type: string, enum: [created_at, updated_at, manual, priority, target_date], default: manual}}
+        - {name: filter, in: query, description: 'url-encoded JSON filter AST (ref 12 section 5); project fields id name slug status health priority lead members teams labels start_date target_date started_at completed_at created_at updated_at progress_pct milestones dependencies custom_fields.<key>', schema: {type: string}}
+        - {name: include_archived, in: query, schema: {type: boolean, default: false}}
+        - {name: count, in: query, schema: {type: boolean, default: false}}
+        - {name: include, in: query, description: 'comma list: teams,labels,latest_update,milestones', schema: {type: string}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectPage'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+    post:
+      tags: [projects]
+      operationId: createProject
+      x-atom: project.create
+      x-entitlement: core
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectCreate'}}}}
+      responses:
+        '201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectWrite'}}}}
+        '400': {$ref: '#/components/responses/Problem'}
+        '402': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+  /projects/{id}:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}]
+    get:
+      tags: [projects]
+      operationId: getProject
+      x-atom: project.read
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Project'}}}}
+        '404': {$ref: '#/components/responses/Problem'}
+    patch:
+      tags: [projects]
+      operationId: updateProject
+      x-atom: project.edit
+      x-condition: own_only
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectPatch'}}}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectWrite'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+    delete:
+      tags: [projects]
+      operationId: deleteProject
+      x-atom: project.delete
+      responses:
+        '200': {description: soft deleted, content: {application/json: {schema: {$ref: '#/components/schemas/Ok'}}}}
+        '403': {$ref: '#/components/responses/Problem'}
+  /projects/{id}/archive:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}]
+    post:
+      tags: [projects]
+      operationId: archiveProject
+      x-atom: project.archive
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectWrite'}}}}, '403': {$ref: '#/components/responses/Problem'}}
+  /projects/{id}/unarchive:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}]
+    post:
+      tags: [projects]
+      operationId: unarchiveProject
+      x-atom: project.archive
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectWrite'}}}}, '403': {$ref: '#/components/responses/Problem'}}
+  /projects/{id}/restore:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}]
+    post:
+      tags: [projects]
+      operationId: restoreProject
+      x-atom: project.delete
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectWrite'}}}}, '404': {$ref: '#/components/responses/Problem'}}
+  /projects/{id}/graph:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}]
+    get:
+      tags: [projects]
+      operationId: getProjectGraph
+      x-atom: project.read
+      x-rate-cost: 5
+      parameters:
+        - {name: from, in: query, schema: {type: string, format: date}}
+        - {name: to, in: query, schema: {type: string, format: date}}
+        - {name: unit, in: query, schema: {type: string, enum: [count, estimate], default: count}}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Graph'}}}}
+  /projects/{id}/milestones:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}]
+    get:
+      tags: [projects]
+      operationId: listMilestones
+      x-atom: project.read
+      responses: {'200': {description: ok, content: {application/json: {schema: {type: object, required: [nodes], properties: {nodes: {type: array, items: {$ref: '#/components/schemas/Milestone'}}}}}}}}
+    post:
+      tags: [projects]
+      operationId: createMilestone
+      x-atom: milestone.manage
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/MilestoneWrite'}}}}
+      responses: {'201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/Milestone'}}}}, '409': {$ref: '#/components/responses/Problem'}, '422': {$ref: '#/components/responses/Problem'}}
+  /projects/{id}/milestones/{milestone_id}:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}, {name: milestone_id, in: path, required: true, schema: {type: string, format: uuid}}]
+    patch:
+      tags: [projects]
+      operationId: updateMilestone
+      x-atom: milestone.manage
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/MilestoneWrite'}}}}
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Milestone'}}}}, '404': {$ref: '#/components/responses/Problem'}, '409': {$ref: '#/components/responses/Problem'}}
+    delete:
+      tags: [projects]
+      operationId: deleteMilestone
+      x-atom: milestone.manage
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Ok'}}}}}
+  /projects/{id}/updates:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}]
+    get:
+      tags: [projects]
+      operationId: listProjectUpdates
+      x-atom: project.read
+      parameters: [{$ref: '#/components/parameters/First'}, {$ref: '#/components/parameters/After'}]
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/UpdatePage'}}}}}
+    post:
+      tags: [projects]
+      operationId: postProjectUpdate
+      x-atom: project.update.post
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/UpdateCreate'}}}}
+      responses: {'201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectUpdate'}}}}, '403': {$ref: '#/components/responses/Problem'}, '422': {$ref: '#/components/responses/Problem'}}
+  /projects/{id}/updates/{update_id}:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}, {name: update_id, in: path, required: true, schema: {type: string, format: uuid}}]
+    patch:
+      tags: [projects]
+      operationId: editProjectUpdate
+      x-atom: project.update.post
+      x-condition: own_only (others need project.update.manage)
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/UpdateEdit'}}}}
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectUpdate'}}}}, '409': {$ref: '#/components/responses/Problem'}}
+    delete:
+      tags: [projects]
+      operationId: deleteProjectUpdate
+      x-atom: project.update.post
+      x-condition: own_only (others need project.update.manage)
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Ok'}}}}}
+  /projects/{id}/dependencies:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}]
+    get:
+      tags: [projects]
+      operationId: listProjectDependencies
+      x-atom: project.read
+      x-entitlement: projects_adv
+      responses: {'200': {description: ok, content: {application/json: {schema: {type: object, required: [nodes], properties: {nodes: {type: array, items: {$ref: '#/components/schemas/Dependency'}}}}}}}}
+    post:
+      tags: [projects]
+      operationId: addProjectDependency
+      x-atom: project.dependency.manage
+      x-entitlement: projects_adv
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/DependencyCreate'}}}}
+      responses: {'201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/Dependency'}}}}, '402': {$ref: '#/components/responses/Problem'}, '409': {$ref: '#/components/responses/Problem'}, '422': {$ref: '#/components/responses/Problem'}}
+  /projects/{id}/dependencies/{dependency_id}:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}, {name: dependency_id, in: path, required: true, schema: {type: string, format: uuid}}]
+    patch:
+      tags: [projects]
+      operationId: updateProjectDependency
+      x-atom: project.dependency.manage
+      x-entitlement: projects_adv
+      requestBody: {required: true, content: {application/json: {schema: {type: object, properties: {anchor_blocker: {$ref: '#/components/schemas/Anchor'}, anchor_blocked: {$ref: '#/components/schemas/Anchor'}}}}}}
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Dependency'}}}}}
+    delete:
+      tags: [projects]
+      operationId: removeProjectDependency
+      x-atom: project.dependency.manage
+      x-entitlement: projects_adv
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Ok'}}}}}
+  /projects/{id}/resources:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}]
+    get:
+      tags: [projects]
+      operationId: listProjectResources
+      x-atom: project.read
+      responses: {'200': {description: ok, content: {application/json: {schema: {type: object, required: [nodes], properties: {nodes: {type: array, items: {$ref: '#/components/schemas/Resource'}}}}}}}}
+    post:
+      tags: [projects]
+      operationId: addProjectResource
+      x-atom: project.resource.manage
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ResourceCreate'}}}}
+      responses: {'201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/Resource'}}}}, '422': {$ref: '#/components/responses/Problem'}}
+  /projects/{id}/resources/{resource_id}:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}, {name: resource_id, in: path, required: true, schema: {type: string, format: uuid}}]
+    patch:
+      tags: [projects]
+      operationId: updateProjectResource
+      x-atom: project.resource.manage
+      requestBody: {required: true, content: {application/json: {schema: {type: object, properties: {title: {type: string, maxLength: 200}, position: {$ref: '#/components/schemas/Position'}}}}}}
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Resource'}}}}}
+    delete:
+      tags: [projects]
+      operationId: removeProjectResource
+      x-atom: project.resource.manage
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Ok'}}}}}
+  /projects/{id}/members:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}]
+    get:
+      tags: [projects]
+      operationId: listProjectMembers
+      x-atom: project.read
+      responses: {'200': {description: ok, content: {application/json: {schema: {type: object, required: [nodes], properties: {nodes: {type: array, items: {$ref: '#/components/schemas/Member'}}}}}}}}
+    post:
+      tags: [projects]
+      operationId: addProjectMember
+      x-atom: project.member.manage
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [user_id], properties: {user_id: {type: string, format: uuid}}}}}}
+      responses: {'201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/Member'}}}}, '422': {$ref: '#/components/responses/Problem'}}
+  /projects/{id}/members/{user_id}:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}, {name: user_id, in: path, required: true, schema: {type: string, format: uuid}}]
+    delete:
+      tags: [projects]
+      operationId: removeProjectMember
+      x-atom: project.member.manage
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Ok'}}}}}
+  /projects/{id}/subscribers/{user_id}:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}, {name: user_id, in: path, required: true, description: 'uuid or "me"', schema: {type: string}}]
+    put:
+      tags: [projects]
+      operationId: subscribeProject
+      x-atom: project.read (self) / project.subscriber.manage (others)
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Ok'}}}}}
+    delete:
+      tags: [projects]
+      operationId: unsubscribeProject
+      x-atom: project.read (self) / project.subscriber.manage (others)
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Ok'}}}}}
+  /projects/{id}/role-defaults:
+    parameters: [{$ref: '#/components/parameters/ProjectRef'}]
+    get:
+      tags: [projects]
+      operationId: getProjectRoleDefaults
+      x-atom: project.read
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RoleDefaults'}}}}}
+    put:
+      tags: [projects]
+      operationId: putProjectRoleDefaults
+      x-atom: role_field.defaults.manage
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/RoleDefaults'}}}}
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RoleDefaults'}}}}, '422': {$ref: '#/components/responses/Problem'}}
+  /project-labels:
+    get:
+      tags: [projects]
+      operationId: listProjectLabels
+      x-atom: project.read
+      parameters: [{name: include_archived, in: query, schema: {type: boolean, default: false}}]
+      responses: {'200': {description: ok, content: {application/json: {schema: {type: object, required: [nodes], properties: {nodes: {type: array, items: {$ref: '#/components/schemas/ProjectLabel'}}}}}}}}
+    post:
+      tags: [projects]
+      operationId: createProjectLabel
+      x-atom: project.label.manage
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectLabelWrite'}}}}
+      responses: {'201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectLabel'}}}}, '409': {$ref: '#/components/responses/Problem'}}
+  /project-labels/{label_id}:
+    parameters: [{name: label_id, in: path, required: true, schema: {type: string, format: uuid}}]
+    patch:
+      tags: [projects]
+      operationId: updateProjectLabel
+      x-atom: project.label.manage
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectLabelWrite'}}}}
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/ProjectLabel'}}}}, '409': {$ref: '#/components/responses/Problem'}}
+    delete:
+      tags: [projects]
+      operationId: deleteProjectLabel
+      x-atom: project.label.manage
+      parameters: [{name: merge_into, in: query, schema: {type: string, format: uuid}}]
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Ok'}}}}}
+  /project-templates:
+    get:
+      tags: [projects]
+      operationId: listProjectTemplates
+      x-atom: project.read
+      x-entitlement: projects_adv
+      parameters: [{name: team_id, in: query, schema: {type: string, format: uuid}}]
+      responses: {'200': {description: ok, content: {application/json: {schema: {type: object, required: [nodes], properties: {nodes: {type: array, items: {$ref: '#/components/schemas/Template'}}}}}}}}
+    post:
+      tags: [projects]
+      operationId: createProjectTemplate
+      x-atom: project.template.manage
+      x-entitlement: projects_adv
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/TemplateWrite'}}}}
+      responses: {'201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/Template'}}}}, '422': {$ref: '#/components/responses/Problem'}}
+  /project-templates/from-project/{project_id}:
+    parameters: [{name: project_id, in: path, required: true, schema: {type: string, format: uuid}}]
+    post:
+      tags: [projects]
+      operationId: createTemplateFromProject
+      x-atom: project.template.manage
+      x-entitlement: projects_adv
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [name], properties: {name: {type: string, maxLength: 120}, team_id: {type: [string, 'null'], format: uuid}, include_issues: {type: boolean, default: false}}}}}}
+      responses: {'201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/Template'}}}}}
+  /project-templates/{template_id}:
+    parameters: [{name: template_id, in: path, required: true, schema: {type: string, format: uuid}}]
+    patch:
+      tags: [projects]
+      operationId: updateProjectTemplate
+      x-atom: project.template.manage
+      x-entitlement: projects_adv
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/TemplateWrite'}}}}
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Template'}}}}, '409': {$ref: '#/components/responses/Problem'}}
+    delete:
+      tags: [projects]
+      operationId: deleteProjectTemplate
+      x-atom: project.template.manage
+      x-entitlement: projects_adv
+      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Ok'}}}}}
+  /roadmap:
+    get:
+      tags: [roadmap]
+      operationId: getRoadmap
+      x-atom: roadmap.read
+      x-entitlement: roadmap
+      x-rate-cost: 'min(items,250)+5'
+      parameters:
+        - {name: from, in: query, required: true, schema: {type: string, format: date}}
+        - {name: to, in: query, required: true, schema: {type: string, format: date}}
+        - {name: filter, in: query, description: 'url-encoded filter AST (teams, lead, labels, status, priority, health, custom_fields)', schema: {type: string}}
+        - {name: group_by, in: query, schema: {type: string, enum: [none, team, lead, status, health, priority], default: none}}
+        - {name: include, in: query, description: 'comma list: dependencies,milestones', schema: {type: string, default: 'dependencies,milestones'}}
+        - {$ref: '#/components/parameters/First'}
+        - {$ref: '#/components/parameters/After'}
+      responses:
+        '200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/Roadmap'}}}}
+        '402': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+  /roadmap/shares:
+    get:
+      tags: [roadmap]
+      operationId: listRoadmapShares
+      x-atom: roadmap.share.manage
+      x-entitlement: roadmap
+      responses: {'200': {description: ok, content: {application/json: {schema: {type: object, required: [nodes], properties: {nodes: {type: array, items: {$ref: '#/components/schemas/RoadmapShare'}}}}}}}}
+    post:
+      tags: [roadmap]
+      operationId: createRoadmapShare
+      x-atom: roadmap.share.manage
+      x-entitlement: roadmap + share_links
+      x-audit: security
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/RoadmapShareCreate'}}}}
+      responses:
+        '201': {description: created; token is returned once, content: {application/json: {schema: {$ref: '#/components/schemas/RoadmapShareCreated'}}}}
+        '402': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
+  /roadmap/shares/{share_id}:
+    parameters: [{name: share_id, in: path, required: true, schema: {type: string, format: uuid}}]
+    delete:
+      tags: [roadmap]
+      operationId: revokeRoadmapShare
+      x-atom: roadmap.share.manage
+      x-audit: security
+      responses: {'200': {description: revoked, content: {application/json: {schema: {$ref: '#/components/schemas/Ok'}}}}, '404': {$ref: '#/components/responses/Problem'}}
+  /roadmap/exports:
+    post:
+      tags: [roadmap]
+      operationId: exportRoadmap
+      x-atom: roadmap.export
+      x-entitlement: roadmap
+      x-rate-cost: 50
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/RoadmapExport'}}}}
+      responses:
+        '200': {description: csv body, content: {text/csv: {schema: {type: string}}}}
+        '204': {description: png authorised and audited; client renders the image}
+        '422': {$ref: '#/components/responses/Problem'}
+        '429': {$ref: '#/components/responses/Problem'}
+components:
+  securitySchemes: {bearer: {type: http, scheme: bearer}}
+  parameters:
+    First: {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 50}}
+    After: {name: after, in: query, schema: {type: string}}
+    IdempotencyKey: {name: Idempotency-Key, in: header, schema: {type: string, maxLength: 128}}
+    ProjectRef: {name: id, in: path, required: true, description: 'uuid or slug', schema: {type: string}}
+  responses:
+    Problem:
+      description: 'problem+json. codes: unauthenticated forbidden not_found validation_failed conflict gate_failed ratelimited entitlement_required internal; planning codes: dependency_cycle, slug_taken, name_taken, template_invalid, share_expiry_too_long, customer_not_found, milestone_has_other_project, status_locked'
+      content: {application/problem+json: {schema: {$ref: '#/components/schemas/Problem'}}}
+  schemas:
+    Ok: {type: object, required: [success, last_sync_id], properties: {success: {type: boolean}, last_sync_id: {type: integer, format: int64}}}
+    Problem:
+      type: object
+      required: [type, code, message, status, request_id]
+      properties:
+        type: {type: string}
+        code: {type: string}
+        message: {type: string}
+        status: {type: integer}
+        request_id: {type: string}
+        fields: {type: array, items: {type: object, properties: {path: {type: string}, message: {type: string}, code: {type: string}}}}
+        extensions: {type: object, additionalProperties: true}
+    PageInfo:
+      type: object
+      required: [has_next_page, has_previous_page]
+      properties: {has_next_page: {type: boolean}, has_previous_page: {type: boolean}, start_cursor: {type: [string, 'null']}, end_cursor: {type: [string, 'null']}}
+    RichText:
+      type: object
+      required: [json, text]
+      properties: {json: {type: object, additionalProperties: true}, text: {type: string}}
+    Position:
+      type: object
+      description: exactly one of after_id or before_id, or first/last true
+      properties: {after_id: {type: string, format: uuid}, before_id: {type: string, format: uuid}, first: {type: boolean}, last: {type: boolean}}
+    Status: {type: string, enum: [backlog, planned, started, paused, completed, canceled]}
+    Health: {type: string, enum: [on_track, at_risk, off_track]}
+    Anchor: {type: string, enum: [start, end]}
+    Counts:
+      type: object
+      required: [scope_count, started_count, completed_count, canceled_count, scope_estimate, completed_estimate, progress_pct]
+      properties:
+        scope_count: {type: integer}
+        started_count: {type: integer}
+        completed_count: {type: integer}
+        canceled_count: {type: integer}
+        scope_estimate: {type: number}
+        completed_estimate: {type: number}
+        progress_pct: {type: number, minimum: 0, maximum: 100}
+        scope_changed_since_start: {type: integer}
+        hidden_count: {type: [integer, 'null'], description: 'restricted issues not visible to the viewer; null for customer/guest/link and when unavailable'}
+    ProjectRef:
+      type: object
+      required: [id, slug, name]
+      properties: {id: {type: string, format: uuid}, slug: {type: string}, name: {type: string}, color: {type: [string, 'null']}, icon: {type: [string, 'null']}}
+    Project:
+      type: object
+      required: [id, slug, name, status, priority, visibility, version, created_at, updated_at, counts, team_ids, label_ids, custom_fields]
+      properties:
+        id: {type: string, format: uuid}
+        slug: {type: string, pattern: '^[a-z0-9-]{3,80}$'}
+        name: {type: string, minLength: 1, maxLength: 200}
+        summary: {type: [string, 'null'], maxLength: 255}
+        description: {oneOf: [{$ref: '#/components/schemas/RichText'}, {type: 'null'}]}
+        status: {$ref: '#/components/schemas/Status'}
+        health: {oneOf: [{$ref: '#/components/schemas/Health'}, {type: 'null'}]}
+        health_source: {type: string, enum: [manual, auto_suggested]}
+        suggested_health: {oneOf: [{$ref: '#/components/schemas/Health'}, {type: 'null'}]}
+        priority: {type: integer, minimum: 0, maximum: 4}
+        lead_id: {type: [string, 'null'], format: uuid}
+        start_date: {type: [string, 'null'], format: date}
+        target_date: {type: [string, 'null'], format: date}
+        started_at: {type: [string, 'null'], format: date-time}
+        completed_at: {type: [string, 'null'], format: date-time}
+        canceled_at: {type: [string, 'null'], format: date-time}
+        archived_at: {type: [string, 'null'], format: date-time}
+        icon: {type: [string, 'null']}
+        color: {type: [string, 'null']}
+        sort_key: {type: string}
+        template_id: {type: [string, 'null'], format: uuid}
+        visibility: {type: string, enum: [internal, customer_visible]}
+        progress_basis: {type: [string, 'null'], enum: [issue_count, estimate, null]}
+        counts: {$ref: '#/components/schemas/Counts'}
+        team_ids: {type: array, items: {type: string, format: uuid}}
+        primary_team_id: {type: [string, 'null'], format: uuid}
+        label_ids: {type: array, items: {type: string, format: uuid}}
+        member_ids: {type: array, items: {type: string, format: uuid}}
+        custom_fields: {type: object, additionalProperties: true}
+        latest_update: {oneOf: [{$ref: '#/components/schemas/ProjectUpdate'}, {type: 'null'}]}
+        favorited: {type: boolean}
+        origin: {type: object, additionalProperties: true}
+        version: {type: integer}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+        url: {type: string}
+    ProjectPage:
+      type: object
+      required: [nodes, page_info]
+      properties: {nodes: {type: array, items: {$ref: '#/components/schemas/Project'}}, page_info: {$ref: '#/components/schemas/PageInfo'}, total_count: {type: integer}}
+    Warning:
+      type: object
+      required: [code, message]
+      properties: {code: {type: string, enum: [dependency_date_conflict, open_issues_on_complete, target_before_milestone, no_teams]}, message: {type: string}, other_project_id: {type: string, format: uuid}, count: {type: integer}}
+    ProjectWrite:
+      type: object
+      required: [success, project, last_sync_id]
+      properties: {success: {type: boolean}, project: {$ref: '#/components/schemas/Project'}, warnings: {type: array, items: {$ref: '#/components/schemas/Warning'}}, last_sync_id: {type: integer, format: int64}}
+    ProjectCreate:
+      type: object
+      required: [name, team_ids]
+      additionalProperties: false
+      properties:
+        name: {type: string, minLength: 1, maxLength: 200}
+        slug: {type: string, pattern: '^[a-z0-9-]{3,80}$'}
+        summary: {type: string, maxLength: 255}
+        description: {$ref: '#/components/schemas/RichText'}
+        status: {$ref: '#/components/schemas/Status'}
+        priority: {type: integer, minimum: 0, maximum: 4}
+        lead_id: {type: string, format: uuid}
+        start_date: {type: string, format: date}
+        target_date: {type: string, format: date}
+        team_ids: {type: array, minItems: 1, maxItems: 50, items: {type: string, format: uuid}}
+        primary_team_id: {type: string, format: uuid}
+        label_ids: {type: array, maxItems: 50, items: {type: string, format: uuid}}
+        member_ids: {type: array, maxItems: 500, items: {type: string, format: uuid}}
+        visibility: {type: string, enum: [internal, customer_visible]}
+        icon: {type: string}
+        color: {type: string}
+        progress_basis: {type: string, enum: [issue_count, estimate]}
+        custom_fields: {type: object, additionalProperties: true}
+        template_id: {type: string, format: uuid}
+        template_overrides: {type: object, properties: {skip_issues: {type: boolean}, skip_documents: {type: boolean}, skip_reminder: {type: boolean}}}
+    ProjectPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        expected_version: {type: integer}
+        via: {type: string, enum: [form, roadmap_drag], default: form}
+        name: {type: string, minLength: 1, maxLength: 200}
+        slug: {type: string, pattern: '^[a-z0-9-]{3,80}$'}
+        summary: {type: [string, 'null'], maxLength: 255}
+        description: {oneOf: [{$ref: '#/components/schemas/RichText'}, {type: 'null'}]}
+        status: {$ref: '#/components/schemas/Status'}
+        health: {$ref: '#/components/schemas/Health'}
+        priority: {type: integer, minimum: 0, maximum: 4}
+        lead_id: {type: [string, 'null'], format: uuid}
+        start_date: {type: [string, 'null'], format: date}
+        target_date: {type: [string, 'null'], format: date}
+        team_ids: {type: array, minItems: 1, items: {type: string, format: uuid}}
+        primary_team_id: {type: string, format: uuid}
+        label_ids: {type: array, items: {type: string, format: uuid}}
+        visibility: {type: string, enum: [internal, customer_visible]}
+        icon: {type: [string, 'null']}
+        color: {type: [string, 'null']}
+        progress_basis: {type: [string, 'null'], enum: [issue_count, estimate, null]}
+        custom_fields: {type: object, description: 'partial map key -> value; null value clears', additionalProperties: true}
+        position: {$ref: '#/components/schemas/Position'}
+    Milestone:
+      type: object
+      required: [id, project_id, name, sort_key, counts]
+      properties:
+        id: {type: string, format: uuid}
+        project_id: {type: string, format: uuid}
+        name: {type: string}
+        description: {type: [string, 'null']}
+        target_date: {type: [string, 'null'], format: date}
+        sort_key: {type: string}
+        counts: {$ref: '#/components/schemas/Counts'}
+        completed_at: {type: [string, 'null'], format: date-time}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    MilestoneWrite:
+      type: object
+      properties: {name: {type: string, minLength: 1, maxLength: 120}, description: {type: [string, 'null'], maxLength: 2000}, target_date: {type: [string, 'null'], format: date}, position: {$ref: '#/components/schemas/Position'}}
+    UpdateCreate:
+      type: object
+      required: [health, body]
+      additionalProperties: false
+      properties: {health: {$ref: '#/components/schemas/Health'}, body: {$ref: '#/components/schemas/RichText'}, mention_user_ids: {type: array, items: {type: string, format: uuid}}}
+    UpdateEdit:
+      type: object
+      properties: {expected_version: {type: integer}, body: {$ref: '#/components/schemas/RichText'}, health: {$ref: '#/components/schemas/Health'}}
+    ProjectUpdate:
+      type: object
+      required: [id, project_id, author_id, health, body, created_at, is_system]
+      properties:
+        id: {type: string, format: uuid}
+        project_id: {type: string, format: uuid}
+        author_id: {type: string, format: uuid}
+        health: {$ref: '#/components/schemas/Health'}
+        body: {$ref: '#/components/schemas/RichText'}
+        scope_snapshot: {type: object, additionalProperties: true}
+        is_system: {type: boolean}
+        edited_at: {type: [string, 'null'], format: date-time}
+        created_at: {type: string, format: date-time}
+        version: {type: integer}
+    UpdatePage:
+      type: object
+      required: [nodes, page_info]
+      properties: {nodes: {type: array, items: {$ref: '#/components/schemas/ProjectUpdate'}}, page_info: {$ref: '#/components/schemas/PageInfo'}}
+    DependencyCreate:
+      type: object
+      required: [other_project_id, type]
+      properties:
+        other_project_id: {type: string, format: uuid}
+        type: {type: string, enum: [blocks, blocked_by], description: 'relative to the path project'}
+        anchor_blocker: {$ref: '#/components/schemas/Anchor'}
+        anchor_blocked: {$ref: '#/components/schemas/Anchor'}
+    Dependency:
+      type: object
+      required: [id, blocker_project_id, blocked_project_id, anchor_blocker, anchor_blocked, date_conflict]
+      properties:
+        id: {type: string, format: uuid}
+        blocker_project_id: {type: string, format: uuid}
+        blocked_project_id: {type: string, format: uuid}
+        anchor_blocker: {$ref: '#/components/schemas/Anchor'}
+        anchor_blocked: {$ref: '#/components/schemas/Anchor'}
+        date_conflict: {type: boolean, description: 'computed at read: blocker anchor date is after blocked anchor date'}
+        conflict_days: {type: [integer, 'null']}
+    ResourceCreate:
+      type: object
+      required: [kind, title]
+      properties: {kind: {type: string, enum: [link, file]}, title: {type: string, minLength: 1, maxLength: 200}, url: {type: string, maxLength: 2048, pattern: '^https://'}, file_id: {type: string, format: uuid}}
+    Resource:
+      type: object
+      required: [id, kind, title, sort_key]
+      properties: {id: {type: string, format: uuid}, kind: {type: string, enum: [link, file]}, title: {type: string}, url: {type: [string, 'null']}, file_id: {type: [string, 'null'], format: uuid}, sort_key: {type: string}, created_at: {type: string, format: date-time}}
+    Member:
+      type: object
+      required: [user_id, added_at]
+      properties: {user_id: {type: string, format: uuid}, added_by_id: {type: [string, 'null'], format: uuid}, added_at: {type: string, format: date-time}, is_lead: {type: boolean}}
+    RoleDefaults:
+      type: object
+      required: [defaults]
+      properties:
+        defaults:
+          type: array
+          items:
+            type: object
+            required: [field_id, user_ids]
+            properties: {field_id: {type: string, format: uuid}, field_key: {type: string}, user_ids: {type: array, maxItems: 20, items: {type: string, format: uuid}, description: 'empty array = explicit none (NULL-user row)'}, inherited_from: {type: [string, 'null'], enum: [team, workspace, null], readOnly: true}}
+    ProjectLabel:
+      type: object
+      required: [id, name, color, sort_key]
+      properties: {id: {type: string, format: uuid}, name: {type: string}, color: {type: string}, description: {type: [string, 'null']}, sort_key: {type: string}, archived_at: {type: [string, 'null'], format: date-time}, project_count: {type: integer}}
+    ProjectLabelWrite:
+      type: object
+      properties: {name: {type: string, minLength: 1, maxLength: 60}, color: {type: string, pattern: '^#[0-9a-fA-F]{6}$'}, description: {type: [string, 'null'], maxLength: 255}, archived: {type: boolean}, position: {$ref: '#/components/schemas/Position'}}
+    Template:
+      type: object
+      required: [id, name, definition, definition_schema_version, is_default]
+      properties: {id: {type: string, format: uuid}, name: {type: string}, description: {type: [string, 'null']}, team_id: {type: [string, 'null'], format: uuid}, definition: {$ref: '#/components/schemas/TemplateDefinition'}, definition_schema_version: {type: integer}, is_default: {type: boolean}, sort_key: {type: string}, version: {type: integer}}
+    TemplateWrite:
+      type: object
+      properties: {expected_version: {type: integer}, name: {type: string, minLength: 1, maxLength: 120}, description: {type: [string, 'null']}, team_id: {type: [string, 'null'], format: uuid}, definition: {$ref: '#/components/schemas/TemplateDefinition'}, is_default: {type: boolean}}
+    TemplateDefinition:
+      type: object
+      required: [v]
+      additionalProperties: false
+      properties:
+        v: {const: 1}
+        project:
+          type: object
+          properties: {status: {$ref: '#/components/schemas/Status'}, priority: {type: integer, minimum: 0, maximum: 4}, summary: {type: string, maxLength: 255}, description_json: {type: [object, 'null']}, label_names: {type: array, maxItems: 50, items: {type: string}}, visibility: {type: string, enum: [internal, customer_visible]}, custom_fields: {type: object, additionalProperties: true}}
+        milestones:
+          type: array
+          maxItems: 50
+          items: {type: object, required: [name], properties: {name: {type: string}, offset_days: {type: integer, minimum: 0, maximum: 3650}}}
+        issues:
+          type: array
+          maxItems: 100
+          items: {type: object, required: [title], properties: {title: {type: string}, issue_type_key: {type: string}, milestone: {type: [string, 'null']}, labels: {type: array, items: {type: string}}, estimate: {type: [number, 'null']}, description_json: {type: [object, 'null']}}}
+        role_defaults:
+          type: array
+          items: {type: object, required: [field_key, user_ids], properties: {field_key: {type: string}, user_ids: {type: array, items: {type: string, format: uuid}}}}
+        documents:
+          type: array
+          maxItems: 20
+          items: {type: object, required: [template_key, title], properties: {template_key: {type: string}, title: {type: string}}}
+        update_reminder:
+          type: object
+          required: [enabled, cadence_days]
+          properties: {enabled: {type: boolean, default: false}, cadence_days: {type: integer, minimum: 1, maximum: 90, default: 14}}
+    Graph:
+      type: object
+      required: [project_id, unit, series, as_of]
+      properties:
+        project_id: {type: string, format: uuid}
+        unit: {type: string, enum: [count, estimate]}
+        start_date: {type: [string, 'null'], format: date}
+        target_date: {type: [string, 'null'], format: date}
+        series:
+          type: array
+          items: {type: object, required: [date, scope, completed], properties: {date: {type: string, format: date}, scope: {type: number}, started: {type: number}, completed: {type: number}, target_date: {type: [string, 'null'], format: date}, is_live: {type: boolean}}}
+        ideal: {type: array, items: {type: object, properties: {date: {type: string, format: date}, value: {type: number}}}}
+        forecast_date: {type: [string, 'null'], format: date, description: 'linear projection of completed rate over the last 28 days; null when rate is 0'}
+        hidden_count: {type: [integer, 'null']}
+        as_of: {type: string, format: date-time}
+    RoadmapItem:
+      type: object
+      required: [id, slug, name, status, priority, counts]
+      properties:
+        id: {type: string, format: uuid}
+        slug: {type: string}
+        name: {type: string}
+        status: {$ref: '#/components/schemas/Status'}
+        health: {oneOf: [{$ref: '#/components/schemas/Health'}, {type: 'null'}]}
+        priority: {type: integer}
+        lead_id: {type: [string, 'null'], format: uuid}
+        start_date: {type: [string, 'null'], format: date}
+        target_date: {type: [string, 'null'], format: date}
+        team_ids: {type: array, items: {type: string, format: uuid}}
+        label_ids: {type: array, items: {type: string, format: uuid}}
+        color: {type: [string, 'null']}
+        counts: {$ref: '#/components/schemas/Counts'}
+        milestones: {type: array, items: {type: object, required: [id, name], properties: {id: {type: string, format: uuid}, name: {type: string}, target_date: {type: [string, 'null'], format: date}, progress_pct: {type: number}, completed_at: {type: [string, 'null'], format: date-time}}}}
+        version: {type: integer}
+        can_edit: {type: boolean}
+    Roadmap:
+      type: object
+      required: [items, as_of]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/RoadmapItem'}}
+        unscheduled: {type: array, items: {$ref: '#/components/schemas/RoadmapItem'}, description: 'matching projects without start and target date; not paged, max 200'}
+        dependencies: {type: array, items: {$ref: '#/components/schemas/Dependency'}}
+        groups: {type: array, items: {type: object, required: [key, label, item_ids], properties: {key: {type: string}, label: {type: string}, item_ids: {type: array, items: {type: string, format: uuid}}}}}
+        page_info: {$ref: '#/components/schemas/PageInfo'}
+        as_of: {type: string, format: date-time}
+    RoadmapShareCreate:
+      type: object
+      required: [expires_in_days]
+      additionalProperties: false
+      properties:
+        expires_in_days: {type: integer, minimum: 1, maximum: 365}
+        restrict_customer_id: {type: string, format: uuid}
+        restrict_mode: {type: string, enum: [visibility, login], default: visibility}
+        config:
+          type: object
+          additionalProperties: false
+          properties:
+            v: {const: 1}
+            filter: {type: object, additionalProperties: true}
+            group_by: {type: string, enum: [none, team, lead, status, health, priority]}
+            zoom: {type: string, enum: [month, quarter, year]}
+            hide_fields: {type: array, items: {type: string, enum: [lead, priority, health, progress, labels, teams, milestones, status]}}
+            show_dependencies: {type: boolean}
+    RoadmapShare:
+      type: object
+      required: [id, token_prefix, expires_at, config, created_at]
+      properties: {id: {type: string, format: uuid}, token_prefix: {type: string}, mode: {type: string, enum: [live]}, restrict_customer_id: {type: [string, 'null'], format: uuid}, restrict_mode: {type: string}, config: {type: object, additionalProperties: true}, expires_at: {type: string, format: date-time}, revoked_at: {type: [string, 'null'], format: date-time}, access_count: {type: integer}, last_accessed_at: {type: [string, 'null'], format: date-time}, created_by_id: {type: string, format: uuid}, created_at: {type: string, format: date-time}}
+    RoadmapShareCreated:
+      type: object
+      required: [share, token, url]
+      properties: {share: {$ref: '#/components/schemas/RoadmapShare'}, token: {type: string, description: shown once}, url: {type: string}}
+    RoadmapExport:
+      type: object
+      required: [format]
+      properties: {format: {type: string, enum: [csv, png]}, from: {type: string, format: date}, to: {type: string, format: date}, filter: {type: object, additionalProperties: true}, group_by: {type: string}, columns: {type: array, items: {type: string, enum: [name, status, health, priority, lead, start_date, target_date, progress_pct, teams, labels, milestones]}}}
+```
+
+Error behaviours: `409 conflict` on `expected_version` mismatch returns current `project` in `extensions.current`. `dependency_cycle` 422 includes `extensions.path` (project ids, max 50). `entitlement_required` 402 carries `feature` (`projects_adv`, `roadmap`, `share_links`). `gate_failed` is not produced by F10 endpoints (no gates on projects); the code is listed for client uniformity only. Soft-deleted project returns 404 unless restoring within 30 days.
+
+## 5. Events, notifications, webhooks, realtime
+
+**Emitted** (catalogue names, `catalogs/events.md` 3.8 and addenda 03/04; all written with the change in one transaction, rollup `project.updated` once per transaction with `changed[]` and `updated_from`):
+
+| Trigger | Events |
+|---|---|
+| create | `project.created` (`template_id?`), plus `project.template_applied` (F10 addendum), `milestone.created` x n, `project.member_added` x n, `project_role_default.updated` per field |
+| patch | `project.updated` (+`changed[]` may contain `team_ids`, `label_ids`, `custom_fields.<key>`), `project.status_changed`, `project.health_changed` (`source=manual`), `project.lead_changed`, `project.dates_changed` (`via=form|roadmap_drag`, `previous`) |
+| archive / unarchive / delete / restore | `project.archived`, `project.unarchived`, `project.deleted`, `project.restored` |
+| members | `project.member_added`, `project.member_removed` |
+| dependency | `project.dependency_added` (payload `date_conflict`), `project.dependency_removed` (emitted from both projects' viewpoint: two rows with `type` blocks/blocked_by) |
+| resource | `project.resource_added`, `project.resource_removed` |
+| update | `project_update.created|updated|deleted`; with changed health also `project.health_changed` (`source=update_post`) |
+| milestone | `milestone.created|updated|deleted`, `milestone.reached` (consumer) |
+| counters | `project.progress_recomputed` (consumer; not sent to webhooks) |
+| auto health | `project.health_changed` (`source=auto`) when auto-applied; `project.health_suggested` (F10 addendum) otherwise |
+| labels / templates | `project_label.created|updated|deleted`, `project_template.created|updated|deleted` |
+| share | `share_link.created`, `share_link.revoked`, `share_link.expired`, `share_link.accessed` (sampled 1/100; extra `restricted_excluded`) |
+| export | `roadmap.exported` (F10 addendum) |
+| favorites | `favorite.added|removed` target_type `project` or `roadmap` |
+
+**Consumed**:
+
+| Event | Consumer (F10) | Action |
+|---|---|---|
+| `issue.created|completed|canceled|reopened|deleted|restored|project_changed|milestone_changed|estimate_changed|security_level_changed` | `events-rollups` handler `ProjectCounters` | debounce 5 s per project and per milestone, recompute counters (section 8.4), emit `project.progress_recomputed`, `milestone.reached` |
+| `member.removed`, `user.deleted` | `project-cleanup` | delete `project_members`, `project_subscribers`, `project_role_defaults` rows of the user; clear `lead_id` (set null, emit `project.lead_changed`); keep authored updates |
+| `team.archived` | `project-cleanup` | remove team from `project_teams`; if it was primary choose the oldest remaining team; if none remain set `visibility` unchanged and mark project `no_teams` warning (RULE-9) |
+| `rule.deleted` | `project-cleanup` | none (reminder rules are owned by 06) |
+| `config.published` (fields) | cache invalidation | refresh `project` custom field defs in sync bootstrap |
+| `customer.deleted` | `roadmap-shares` | revoke shares with `restrict_customer_id` = that customer |
+| `customer.project_linked`, `customer.project_unlinked` | `roadmap-shares` | invalidate share render cache (ETag) of shares restricted to that customer |
+| `organization_grant.created`, `organization_grant.updated`, `organization_grant.revoked`, `organization_grant.expired` | `project-cleanup` | for `scope_type='project'|'team'`: refresh grantee project lists, send sync `access_revoke` on revoke/expiry (F02 4.4) |
+
+**Notifications** (catalogue 4.2, no new types): `project_update` to lead, members, subscribers on `project_update.created`, `project.status_changed`, `project.health_changed`, `project.dates_changed`, `project.dependency_added`, `milestone.reached`; `assignment` on `project.lead_changed` (new lead) and `project.member_added`; `mention` for update mentions. The actor never self-notifies unless pref says. Customers and guests never get project notifications.
+
+**Webhooks**: models `Project`, `ProjectUpdate`, `Milestone` per catalogue 4.x. Class B resources are delivered in full except permission-gated fields (`custom_fields` of a project are included; a field that is restricted by atom `field.<key>.view` is omitted). `project.progress_recomputed` is not delivered.
+
+**Realtime/sync**: entity types `project`, `project_label`, `milestone`, `project_dependency`, `project_member`, `project_update` ride the sync change packets (visible fields only; revoked access sends `access_revoked` tombstone). Channels: `ws` for project entities, user channel for favorites. Roadmap shares are not realtime (poll every 5 min while open, `ETag`).
+
+## 6. Permissions and visibility
+
+Atoms exactly as section 4. New atom `project.subscriber.manage` in `catalogs/addenda/F10-permissions.md`. Events addendum in `catalogs/addenda/F10-events.md`.
+
+**Scopes**: workspace, team, project (assignments of role at scope `project` via `member.role.assign` in domain 01; `project_members` is notification/membership only and is **not** a permission source).
+
+**Project read rule** (internal members): readable if the actor holds `project.read` at workspace scope, at the project scope, or at scope team for any team in `project_teams`. A project spanning a private team is visible to everyone who can read any of its teams; issue content inside stays gated by issue visibility (listing issues in the project tab shows only issues the actor can read; counts use the predicate when `restricted_count>0`, RULE-27).
+
+**Create rule**: `project.create` at workspace or at team scope for every team in `team_ids` (D-F10-1, default: at least one team where the actor has the atom, and all teams must be readable by the actor).
+
+**Edit rule**: `project.edit` with `own_only` means actor is lead or creator. Lead change requires `project.member.manage`. Changing `team_ids` requires `project.edit` plus read on every added team.
+
+**Customers**: no access (atom member types internal/guest). **Guests**: only through share link principal, `visibility='customer_visible'`, never issues of `visibility='internal'`, never restricted issues (security levels), fields listed in `hide_fields` stripped server side.
+
+**Security levels (S1)**: stored counters count all issues; every endpoint that returns `counts` computes visible counts via `CountsResolver` when `restricted_count > 0` and the viewer lacks override, and sets `hidden_count`. Graph sums `security_level_id = NIL` plus `security.VisibleLevelIDs`. Customer/guest/link get `hidden_count = null`.
+
+**Audit** (`audit_log`): all writes `log` per atoms (status, dates, lead, visibility changes record before/after); share create/revoke and `member.role.assign` at project scope `security`; export `roadmap.exported` `log`; roadmap drag writes `project.dates_changed` with `via=roadmap_drag` (audited per ui/planning.md 3).
+
+## 7. Business rules and edge cases
+
+Numbered, each testable (RULE-n). i18n keys in brackets.
+
+**Projects**
+1. RULE-1: `name` 1..200 chars, unique case-insensitive among non-deleted projects of the workspace; duplicate -> 409 `name_taken` [`projects.err.name_taken`].
+2. RULE-2: `slug` defaults to `slugify(name)` + `-` + 4 chars base36 random; unique per workspace case-insensitively; collision on explicit slug -> 409 `slug_taken`. Slug is editable (`project.edit`) but old slugs do not redirect; ids always resolve.
+3. RULE-3: `target_date >= start_date` when both set; violation -> 422 `validation_failed` field `target_date` [`projects.err.dates_order`]. Dates are plain dates (no timezone conversion).
+4. RULE-4: status machine is free-form (any to any) except timestamps: first entry into `started` sets `started_at` (kept); entering `completed` sets `completed_at`, clears `canceled_at`; entering `canceled` sets `canceled_at`, clears `completed_at`; leaving `completed`/`canceled` clears the matching timestamp. Setting `completed` with open issues succeeds and returns warning `open_issues_on_complete` with `count`.
+5. RULE-5: `priority` 0..4; `priority_sort` generated (none last).
+6. RULE-6: a project needs >=1 team; `primary_team_id` must be in `team_ids` (default first); exactly one primary (partial unique index).
+7. RULE-7: `visibility='customer_visible'` requires at least one team and `project.edit`; switching back to `internal` revokes nothing at link level but the project disappears from live shared roadmaps at next read.
+8. RULE-8: `PATCH` uses `expected_version`; mismatch 409 with current object; sync mutations send it. Non-conflicting concurrent field edits merge: a stale PATCH touching only fields that did not change since `expected_version` is accepted (field-level LWW), otherwise 409.
+9. RULE-9: a project whose teams were all archived keeps working but shows warning `no_teams`; creating issues is blocked until a team is added [`projects.warn.no_teams`].
+10. RULE-10: archive keeps data and hides from default lists (`include_archived=true` shows); issues keep `project_id`; archived project cannot receive new issues (issue service rejects `project_archived`); unarchive restores.
+11. RULE-11: delete is soft (30 d). Issues keep `project_id` NULL-ed only on purge (`SET NULL`); during soft delete issue lists hide the project chip. Restore within 30 d restores milestones, updates, dependencies, resources, members. Undo toast `Mod+Z` calls restore.
+12. RULE-12: plan limit: Free plan has `core` only; max projects is not limited. `projects_adv` features return 402 on Free.
+13. RULE-13: import/sync origin: projects created by importers carry `origin`; synced projects (origin_kind synced) reject PATCH of synced fields (name, status, dates) with 422 `origin_locked` unless `?force=true` with `project.edit` + admin role; edits to local-only fields (labels, custom fields, members, role defaults) are allowed.
+14. RULE-14: tenant isolation: every query includes `workspace_id`; RLS standard; `id`/`slug` lookups of another workspace return 404 not 403.
+
+**Health, progress, graph**
+15. RULE-15: health is set only by posting an update (`POST .../updates`), by manual PATCH of `health` (creates a system update `is_system=true` with body "Health set to X by <user>"), or by accepted auto-suggest. `health_source` follows the last writer.
+16. RULE-16: auto-suggest (`projects.auto_health_suggest`, default off) runs nightly for projects `status in (started)` with both dates set: `expected = clamp((today - start) / (target - start), 0, 1)`; `actual = progress_pct/100`; `gap = expected - actual`; suggested = `on_track` if gap <= 0.10, `at_risk` if gap <= 0.25, else `off_track`; if `today > target_date` and not completed: `off_track`. It only **applies** (health set, `health_source='auto_suggested'`, `project.health_changed source=auto`) when no manual update exists within the last 14 days AND setting on; otherwise it stores the suggestion (`project.health_suggested`) shown as a chip with "Accept".
+17. RULE-17: `progress_basis` per project (null = setting `projects.progress_basis`, default `issue_count`). `progress_pct = round(100 * completed / scope, 2)` using counts or estimates; scope 0 -> 0; scope = non-canceled issues; completed = `status_category='completed'`.
+18. RULE-18: `scope_changed_since_start` = `scope_count_now - scope_count_at(first snapshot on/after started_at)` (can be negative); `0` when never started. Shown as "+12 scope since start" in header.
+19. RULE-19: snapshots are written nightly per workspace timezone per level present (04 5.10); the graph appends one live row (`is_live=true`) for today computed on demand and not stored. Graph range default: `start_date` (or `started_at`, or first snapshot) to `max(today, target_date)`, capped at 730 days.
+20. RULE-20: `ideal` line = straight line from first scope value at range start to final scope at `target_date`; `forecast_date` = date when `scope - completed` reaches 0 at the last-28-day completion rate, null if rate 0 or no target.
+21. RULE-21: when `estimate` basis is selected but >50% of issues have no estimate the UI shows hint "Estimate coverage 38%" (computed from counters: issues with estimate / scope; field `estimate_coverage_pct` is derived by graph endpoint extension in `Graph.series` is not needed: shown only on Overview via `GET /projects/{id}?include=estimate_coverage` computed live count; optional, no schema).
+
+**Updates**
+22. RULE-22: update requires `health` and non-empty `body.text` (<= 20,000 chars); inserts, then in the same transaction sets `projects.health, health_source='manual', latest_update_id, latest_update_at`, copies `scope_snapshot` v1 `{v,scope_count,completed_count,progress_pct,target_date,suggested_health}`, records mentions, adds mentioned users as `project_subscribers(source='mention')`, adds the author as subscriber if not yet (`source='auto'`).
+23. RULE-23: editing an update (`edited_at` set) re-evaluates new mentions only; changing `health` of the **latest** update also updates `projects.health`; editing older updates never changes project health. Delete (soft) of the latest update re-points `latest_update_id` to the previous non-deleted update and restores its health (or null when none).
+24. RULE-24: reminders are **off by default**. The workspace setting `projects.update_reminder_cadence_days` is null by default and the template's reminder rule is created disabled. When a rule is enabled by an admin it sends a `project_update` notification (summary_key `projects.reminder.update_due`) to the lead (fallback: members with `project.update.post`) when `status = started` and the latest non-system update is older than `cadence_days`; max one reminder per project per cadence period; no reminder for paused/completed/canceled/archived. Reminder never posts an update itself (`is_system` updates exist only for manual health set and auto health apply).
+25. RULE-25: updates of a deleted/archived project are read-only.
+
+**Counts, restricted**
+26. RULE-26: counters are maintained by the consumer (debounce 5 s) and hourly reconciled; drift beyond 1 triggers a corrective recompute and a metric `planning_counter_drift_total`. After an issue event, the API serving counts may lag <= 10 s p95; clients may show optimistic local deltas.
+27. RULE-27: when `restricted_count > 0` and viewer has no override, `counts` come from one predicate query (SQL 8.4b) and `hidden_count = restricted_count - restricted visible` (null for customer/guest/link).
+
+**Dependencies**
+28. RULE-28: `blocker <> blocked`; unique pair; acyclic via deferred trigger `project_dependency_acyclic` (depth 50); a violating insert returns 422 `dependency_cycle` with the path. Both projects must be readable by the actor; adding requires `project.dependency.manage` on **either** project (not both) and write access is audited on both.
+29. RULE-29: `date_conflict` (read-time): `anchor_date(blocker, anchor_blocker) > anchor_date(blocked, anchor_blocked)` where start anchor uses `start_date`, end anchor `target_date`; if a needed date is null, no conflict. Conflicts surface as warnings on add and on date patches (`dependency_date_conflict`), non-blocking.
+30. RULE-30: max 200 dependencies per project; deleting a project removes edges (soft delete keeps them, hidden until restore).
+
+**Milestones**
+31. RULE-31: name unique within project case-insensitive (409 `name_taken`); `target_date` may exceed project target (warning `target_before_milestone`); milestone moves with issues: setting `issues.milestone_id` to a milestone of another project is rejected by 02 (`milestone_has_other_project`); changing an issue's project clears its milestone (event `issue.milestone_changed`).
+32. RULE-32: `milestone.reached` fires once when `scope>0 and completed=scope` first becomes true (`completed_at` set); reopening clears `completed_at` without an event; re-reaching fires again only after a reopen.
+33. RULE-33: deleting a milestone keeps its issues in the project (`milestone_id` cleared, event per issue via batch).
+
+**Labels, resources, members**
+34. RULE-34: project labels are workspace-wide, unique case-insensitive; delete with `merge_into` moves assignments; max 50 labels per project.
+35. RULE-35: resource `link` url must be `https://` (rejected: `javascript:`, `data:`, `http:`), max 2048; `file` attach checks `files.purpose in (project_resource)` and that the file belongs to the workspace; max 100 resources per project.
+36. RULE-36: lead is auto-added to `project_members` and `project_subscribers`; removing the lead from members is rejected (422) — change lead first. Max 500 members.
+37. RULE-37: role defaults: `PUT` replaces the full set; a field with explicit empty `user_ids` is stored as one NULL-user row (explicit none, blocks team defaults); users must be active internal members; inheritance on issue create is resolved by 03 (project -> team+type -> team -> workspace) and applies at issue creation only (never rewrites existing issues).
+
+**Custom fields**
+38. RULE-38: project custom fields exist only if `custom_field_defs.entity_type='project'`; values validated by `fieldcfg.ValidateValue`; unknown key -> 422; required is not enforced for projects (D-F10-5); archived field values are kept but not returned; type convert (03) rewrites `projects.custom` inside 03's job.
+39. RULE-39: `custom_fields` appear in list columns, group-by (select, user types), filter `custom_fields.<key>` (comparators per type), roadmap filters and export columns (limited to 5 custom columns).
+40. RULE-40: custom field value limits: text 2000 chars, multiselect 50 values; total `custom` JSON <= 32 KB.
+
+**Delegation (rule hooks)**
+41. RULE-41: `rule.manage.team` for a project-scoped rule is effective when `rules.leads_can_manage` is true for the project's **primary team** and the actor is Developer lead/Support lead of **any** team of the project (via `ProjectTeams.TeamsOf`); owners/admins use plain `rule.*` atoms.
+42. RULE-42: rule scope items of type `project` are validated against `projects` (exists, not deleted); on `project.deleted` and `project.archived` F10 calls `RuleScopeCleanup.OnProjectGone` which pauses rules whose only scope is that project (`pause_reason='broken_reference'`); `project.restored` does not auto-resume (admin action).
+43. RULE-43: template reminder rule is created via `rules.CreateFromDefinition` disabled, scope item `project=<new project id>`, `owner_id` = project creator, `run_as` system; it is never enabled by F10. Creating it needs `rule.create` OR template `update_reminder.enabled=false` creation is allowed for anyone with `project.create` because it is disabled (RULE-44).
+44. RULE-44: if the creator lacks `rule.create` and the plan lacks `rules`, the reminder rule is skipped silently (response warning code not defined; event payload `reminder_rule_id: null`). Project creation never fails because of the reminder rule.
+
+**Templates**
+45. RULE-45: applying a template is a one-time copy; later template edits do not change projects. Application is atomic: project, labels (created if missing by name only if actor has `project.label.manage`, otherwise skipped), milestones (`target_date = base + offset_days`, base = `start_date` else creation date), issues (<=100, created through `issues.CreateInternal` as the actor with project set, team = primary team, issue type by key with fallback to team default type, role defaults from this project already applied), role defaults, documents (`docs.CreateFromTemplate`), reminder rule. Any failure rolls back everything (422 `template_invalid` with `extensions.step`).
+46. RULE-46: `is_default` template per team (partial unique); at most one workspace-wide default; the create dialog preselects `team default > workspace default > none`.
+47. RULE-47: template referencing a deleted user/label/field key is accepted at save but dropped at apply with a note list returned in `project.template_applied.skipped`.
+48. RULE-48: "create template from project" copies metadata, milestones as offsets from `start_date` (or 0..), role defaults, optional issue titles (not statuses/assignees), documents are not copied.
+
+**Roadmap**
+49. RULE-49: items = projects overlapping window `[from, to]`: `start_date <= to AND coalesce(target_date, start_date) >= from`; projects with only one date render as a point/short bar (14 days); projects with no dates go to `unscheduled`.
+50. RULE-50: drag writes through `PATCH /projects/{id}` `via=roadmap_drag`, requires `project.edit` (`own_only` honoured per item `can_edit`); dragging the whole bar shifts both dates keeping duration; dragging an end changes one date; resulting `target < start` is prevented client side and rejected server side.
+51. RULE-51: dependency arrows from blocker anchor to blocked anchor; conflict arrows are red with text "Starts 12 d before blocker ends"; dragging shows live conflict state; dependencies where either side is not visible to the viewer are omitted.
+52. RULE-52: filters: team, lead, label, status, priority, health, custom fields; saved filter in URL and in `saved_views` (`entity_type='project'` with `display.roadmap`); default filter excludes `completed` and `canceled` older than 30 days (`status` filter chip "Hide completed" default on).
+53. RULE-53: zoom levels `month` (px/day 12), `quarter` (4), `year` (1.2); default `quarter`; today line; milestone markers diamonds at `target_date`.
+54. RULE-54: export CSV max 5,000 rows, columns selectable, UTF-8 BOM, formulas escaped (`=,+,-,@,\t,\r` prefix with `'`); PNG authorised through `POST /roadmap/exports` format png (audit, rate-limit) and rendered client-side at <= 8,000 px width; items capped 500 for PNG with a notice.
+55. RULE-55: **share link** (`share_links` target_type `roadmap`, `target_id null`, `mode='live'`): token 32 random bytes base64url, stored as sha256, shown once; expiry default `share.default_expiry_days` (30), max `share.max_expiry_days` (365), above max -> 422 `share_expiry_too_long`; revocable (`revoked_at`); `restrict_customer_id` must exist (`customer_not_found`); `restrict_mode='login'` requires an authenticated customer member of that org, `'visibility'` serves anonymously with that org's customer visibility filter. Config `filter` is stored as given then **always ANDed** with `visibility = customer_visible` and `archived_at is null`; the guest principal is never internal; `hide_fields` removes the listed properties from the payload (not only hidden in UI); `include_internal` and `include_restricted` keys are rejected by the schema. Restricted issues never affect counts shown to links: progress uses `CountsResolver` live predicate.
+56. RULE-56 (D-F10-3 answered): a `restrict_customer_id` roadmap share shows **only projects linked to that customer via `customer_projects`** (F14 RULE-74) AND `visibility='customer_visible'`, still ANDed with the share `filter`; the renderer calls `customers.LinkedProjectIDs(ctx, customer_id)` and adds `p.id = ANY($ids)` (empty list -> empty roadmap, never "all"). Creating a restricted share for a customer with no linked projects succeeds but the dialog shows a warning "No projects are linked to this customer" with a link to the customer's Projects tab. Link/unlink events (`customer.project_linked|unlinked`) refresh live shares; shares without `restrict_customer_id` are unchanged.
+56a. RULE-56a (cross-company grants, F02 RULE-70..75, Enterprise): in `cross_company` mode a `project` row in `organization_grants` makes the project visible read-only to the grantee organisation's internal members through the normal projects list and roadmap (L1c extension, shared `visibility` function; F10 adds no SQL of its own) with a "Shared by <org>" badge and no edit controls (`can_edit=false` computed from `GrantLevelResolver`); only issues owned by the grantor's teams count toward progress shown to the grantee; `team` grants surface the team's projects only if the project's own team set is entirely within the granted teams, otherwise the project needs its own grant. Roadmap share links and the guest principal never use grants. Revoke or expiry removes the project from the grantee within seconds (sync `access_revoke`).
+57. RULE-57: expired or revoked token returns 404 with no detail (same as unknown token); `share_link.expired` is emitted by `tick-expiry`; a share whose creator loses `roadmap.share.manage` keeps working until revoked (admins see creator in list).
+58. RULE-58: max 20 active roadmap shares per workspace (plan config), 429-style 422 `share_limit`.
+
+**General**
+59. RULE-59: all list endpoints use keyset with `(order value, id)`; no OFFSET.
+60. RULE-60: every user-facing string is an i18n key; project status/health/priority names go through terminology (`term_key` `project`, `milestone`, status names).
+61. RULE-61: favorites (`target_type='project'` or `'roadmap'`) are per user, max 200, dangling rows skipped at render.
+62. RULE-62: optimistic UI mutations must roll back on 4xx/409 and show an actionable toast; the sync queue sends `Idempotency-Key` per mutation.
+
+## 8. Backend design
+
+### 8.1 Package layout (Go, one handler per file, target <= 80 lines)
+
+```
+internal/planning/
+  projects/
+    service.go            // Service interface + wiring
+    model.go              // Project, Counts, ListQuery, errors
+    repo_projects.go      // SQL: get/list/insert/update/soft delete
+    repo_teams_labels.go  // project_teams, label assignments
+    repo_members.go
+    custom_fields.go      // validate/map key<->id
+    slug.go
+    status.go             // status machine + timestamps
+    health.go             // suggestion + apply
+    progress.go           // progress_pct from counters
+    counts_visible.go     // CountsResolver
+    sort_key.go           // fractional index helpers
+    handler_list.go  handler_get.go  handler_create.go  handler_patch.go
+    handler_archive.go  handler_delete.go  handler_restore.go  handler_graph.go
+    graph.go              // series + ideal + forecast
+  milestones/ service.go repo.go handler_*.go
+  updates/    service.go repo.go mentions.go reminder_probe.go handler_*.go
+  dependencies/ service.go repo.go conflict.go handler_*.go
+  resources/  service.go repo.go validate_url.go handler_*.go
+  members/    service.go repo.go subscribers.go handler_*.go
+  rolesdefaults/ handler_get.go handler_put.go   // thin adapter over fieldcfg
+  labels/     service.go repo.go handler_*.go
+  templates/  service.go repo.go schema_v1.go apply.go from_project.go handler_*.go
+  rollups/
+    project_counters.go   // events-rollups handler ProjectCounters
+    milestone_counters.go
+    snapshots_job.go      // planning.project_snapshots nightly
+    reconcile_job.go      // hourly drift fix
+    auto_health_job.go    // nightly suggestion/apply
+  cleanup/ project_cleanup.go rule_scope.go
+  roadmap/
+    service.go  query.go  filter_compile.go  deps.go
+    handler_get.go handler_share_create.go handler_share_list.go handler_share_revoke.go handler_export.go
+    share_renderer.go     // registered in share.TargetRenderer
+    csv.go
+db/migrations/planning/<ts>_projects_custom_gin.sql
+contract/projects.yaml   contract/schemas/project-template.v1.json
+```
+
+### 8.2 Write path (patch) pseudocode
+
+```go
+func (s *service) Patch(ctx, id, in) (Project, []Warning, error) {
+  tx := s.db.Begin(ctx); defer tx.Rollback()
+  cur := repo.LockForUpdate(tx, id)                 // SELECT ... FOR UPDATE, workspace scoped
+  authz.Must(ctx, "project.edit", res(cur))         // own_only: lead or creator
+  if in.LeadID.Set { authz.Must(ctx, "project.member.manage", res(cur)) }
+  if in.ExpectedVersion != nil && *in.ExpectedVersion != cur.Version {
+      if conflicting(cur, in, tx.ChangedFieldsSince(id, *in.ExpectedVersion)) { return 409 with cur }
+  }
+  next := apply(cur, in)                            // status machine, dates order, slug, custom_fields validate
+  repo.Update(tx, next)                             // version = version + 1, updated_at via trigger
+  if in.TeamIDs.Set  { repo.ReplaceTeams(tx, ...) }
+  if in.LabelIDs.Set { repo.ReplaceLabels(tx, ...) }
+  warnings := checkWarnings(tx, cur, next)          // dependency_date_conflict, open_issues_on_complete
+  syncID := sync.Allocate(tx)
+  emit(tx, rollup "project.updated" (changed[], updated_from))
+  emit fine-grained: status_changed, health_changed, lead_changed, dates_changed(via)
+  history.Write(tx, "planning_events", entity_kind="project", ...)
+  tx.Commit()
+  return next, warnings, nil
+}
+```
+
+### 8.3 Hot SQL
+
+(a) Project list (default order, keyset, visibility predicate):
+```sql
+SELECT p.* FROM projects p
+WHERE p.workspace_id = $1 AND p.archived_at IS NULL AND p.deleted_at IS NULL
+  AND (p.sort_key, p.id) > ($2, $3)
+  AND <authz.VisibleProjectsPredicate>
+  AND <compiled filter AST>
+ORDER BY p.sort_key, p.id
+LIMIT $4;               -- index (workspace_id, sort_key, id) partial
+```
+Other `order_by` map: `priority -> (priority_sort, sort_key, id)`, `target_date -> (target_date nulls last, id)`, `updated_at -> (updated_at desc, id desc)`, `created_at`. Filter by label: `EXISTS (SELECT 1 FROM project_label_assignments a WHERE a.workspace_id=p.workspace_id AND a.project_id=p.id AND a.label_id = ANY($n))`. Custom field filter: `p.custom @> '{"<field_id>": <value>}'` (GIN) or comparator expression for ranges.
+
+(b) Visible counts for one scope with restricted rows (viewer principal):
+```sql
+SELECT count(*) FILTER (WHERE status_category <> 'canceled')              AS scope_count,
+       count(*) FILTER (WHERE status_category IN ('started','review'))     AS started_count,
+       count(*) FILTER (WHERE status_category = 'completed')              AS completed_count,
+       count(*) FILTER (WHERE status_category = 'canceled')               AS canceled_count,
+       coalesce(sum(estimate_points) FILTER (WHERE status_category <> 'canceled'),0)  AS scope_estimate,
+       coalesce(sum(estimate_points) FILTER (WHERE status_category = 'completed'),0)  AS completed_estimate
+FROM issues i
+WHERE i.workspace_id=$1 AND i.project_id = ANY($2) AND i.deleted_at IS NULL
+  AND <authz.IssueVisibilityPredicate (team privacy, security level, guest customer_shared)>
+GROUP BY i.project_id;             -- ix_issues_project_cat
+```
+
+(c) Roadmap window:
+```sql
+SELECT p.* FROM projects p
+WHERE p.workspace_id=$1 AND p.archived_at IS NULL AND p.deleted_at IS NULL
+  AND p.start_date <= $to AND coalesce(p.target_date, p.start_date) >= $from
+  AND <visible predicate> AND <filter>
+ORDER BY p.target_date NULLS LAST, p.id LIMIT $first;   -- (workspace_id, start_date, target_date)
+-- unscheduled
+SELECT ... WHERE start_date IS NULL AND target_date IS NULL AND ... LIMIT 200;
+-- dependencies among returned ids
+SELECT d.* FROM project_dependencies d
+WHERE d.workspace_id=$1 AND (d.blocker_project_id = ANY($ids) OR d.blocked_project_id = ANY($ids));
+-- milestones for returned ids
+SELECT * FROM milestones WHERE workspace_id=$1 AND project_id = ANY($ids) AND deleted_at IS NULL ORDER BY project_id, sort_key;
+```
+Dependency edges where one endpoint is not in the visible set are dropped after the fetch (no existence leak).
+
+(d) Graph:
+```sql
+SELECT snapshot_date,
+       sum(scope_count) scope, sum(started_count) started, sum(completed_count) completed,
+       sum(scope_estimate) scope_est, sum(completed_estimate) comp_est, max(target_date) target_date
+FROM project_snapshots
+WHERE workspace_id=$1 AND project_id=$2 AND snapshot_date BETWEEN $from AND $to
+  AND security_level_id = ANY($visible_level_ids_plus_nil)
+GROUP BY snapshot_date ORDER BY snapshot_date;    -- PK (project_id, snapshot_date, security_level_id)
+```
+plus one live row computed by query (b) variant for today.
+
+(e) Cycle detection (also in the DB trigger):
+```sql
+WITH RECURSIVE r(id, depth, path) AS (
+  SELECT $blocked, 1, ARRAY[$blocked]::uuid[]
+  UNION ALL
+  SELECT d.blocked_project_id, r.depth+1, r.path || d.blocked_project_id
+  FROM project_dependencies d JOIN r ON d.blocker_project_id = r.id
+  WHERE r.depth < 50 AND NOT d.blocked_project_id = ANY(r.path))
+SELECT path FROM r WHERE id = $blocker LIMIT 1;   -- non-empty => cycle; uses (workspace_id, blocker_project_id)
+```
+
+### 8.4 Counters consumer and snapshots
+
+`ProjectCounters` (events-rollups, key `project_id`, coalesced 5 s):
+```sql
+UPDATE projects p SET
+  scope_count = s.scope, started_count = s.started, completed_count = s.completed, canceled_count = s.canceled,
+  scope_estimate = s.scope_est, completed_estimate = s.comp_est,
+  restricted_count = s.restricted,
+  progress_pct = CASE WHEN coalesce(p.progress_basis, $default) = 'estimate'
+                      THEN CASE WHEN s.scope_est = 0 THEN 0 ELSE round(100 * s.comp_est / s.scope_est, 2) END
+                      ELSE CASE WHEN s.scope = 0 THEN 0 ELSE round(100.0 * s.completed / s.scope, 2) END END,
+  progress_updated_at = now()
+FROM (SELECT count(*) FILTER (WHERE status_category <> 'canceled') scope, ... ,
+             count(*) FILTER (WHERE security_level_id IS NOT NULL) restricted
+      FROM issues WHERE workspace_id=$1 AND project_id=$2 AND deleted_at IS NULL) s
+WHERE p.workspace_id=$1 AND p.id=$2
+RETURNING p.progress_pct, (previous values via CTE);
+```
+Then emit `project.progress_recomputed` only if `progress_pct` or counts changed; same pattern for milestones by `milestone_id` (emit `milestone.reached`). Setting default progress basis read once per batch.
+
+`snapshots_job` (`planning.project_snapshots`, cron hourly checking workspaces whose local midnight passed): for each active project (`status in (started, planned, paused)` or any with issues changes today) `INSERT ... SELECT project_id, today, coalesce(security_level_id, NIL), counts... FROM issues GROUP BY security_level_id ON CONFLICT (project_id, snapshot_date, security_level_id) DO UPDATE`. Batch 500 projects per statement, `draqen_rollup` role. Missing days are carried forward by the graph endpoint (fill last value).
+
+`auto_health_job` (`planning.auto_health`, 02:00 workspace tz): select projects of workspaces where `projects.auto_health_suggest=true`; apply RULE-16.
+
+### 8.5 Template apply (transaction)
+
+```go
+func (s *service) Apply(ctx, tx, in ProjectCreate, tpl Template) (res Result, err error) {
+  p := projects.insert(tx, merge(tpl.project, in))
+  labels := resolveLabels(tx, tpl.project.label_names)          // by name; create only with project.label.manage
+  for m in tpl.milestones { milestones.insert(tx, p.ID, m.name, base.AddDays(m.offset_days)) }
+  for i in tpl.issues     { issues.Service.CreateTx(ctx, tx, actor, CreateInput{Title: i.title, TeamID: p.Primary, ProjectID: p.ID,
+                              MilestoneName: i.milestone, TypeKey: i.issue_type_key, Labels: i.labels, Estimate: i.estimate}) }
+  for d in tpl.role_defaults { fieldcfg.RoleDefaults.Put(ctx, tx, "project", p.ID, d.field_key, filterActive(d.user_ids)) }
+  for d in tpl.documents  { docs.CreateFromTemplate(ctx, tx, projectScope(p.ID), d.template_key, d.title) }
+  if tpl.update_reminder.cadence_days > 0 && can(ctx,"rule.create") {
+      id = rules.CreateFromDefinition(ctx, tx, reminderRule(p, tpl.update_reminder))   // is_enabled=false ALWAYS
+  }
+  emit project.created, project.template_applied, milestone.created...
+}
+```
+Reminder rule definition (06 3.1.1 schedule trigger): `{trigger:{type:"schedule", cron:"0 9 * * 1"}, conditions:[{project:{id:{eq:"<id>"}}},{project_status:"started"},{days_since_last_update:{gte:<cadence>}}], actions:[{type:"notify", notification_type:"project_update", to:"project_lead", summary_key:"projects.reminder.update_due"}]}` (request to 06: support `days_since_last_update` condition via `project_updates` probe, R-F10-3 index; if unavailable fallback is a `planning.update_reminder_probe` function exposed to rules as a condition provider).
+
+### 8.6 Roadmap share render
+
+`share_renderer.Render(link)`: load config; compile `filter AND visibility='customer_visible' AND archived_at IS NULL AND deleted_at IS NULL` and, when `restrict_customer_id` is set, `id = ANY(customers.LinkedProjectIDs(restrict_customer_id))` (RULE-56); if `restrict_mode='visibility'` apply customer visibility predicate of `restrict_customer_id`; run 8.3(c) as the guest principal (RLS guard restricts rows to `customer_visible`); counts via `CountsResolver` (live predicate); strip `hide_fields`; omit `lead_id`, `custom_fields`, member ids always (never exposed to links); response `Cache-Control: private, max-age=60`, `ETag`. Public path is the shared `GET /v1/share/{token}` handler (04 14.1) which calls `Renderer`; access counted in batches; `share_link.accessed` sampled with `restricted_excluded`.
+
+### 8.7 Jobs / schedulers
+
+| Job | Schedule | Notes |
+|---|---|---|
+| `planning.project_snapshots` | hourly tick, per workspace local midnight | idempotent upsert |
+| `planning.counter_reconcile` | hourly | recompute all projects/milestones touched in last 24 h or sampled 5% others |
+| `planning.auto_health` | daily 02:00 workspace tz | RULE-16 |
+| `planning.purge_projects` | daily | purge soft-deleted > 30 d, then cascade |
+| `tick-expiry` (existing) | 1 min | expires `share_links`; emits `share_link.expired` |
+| `planning.share_cleanup` | daily | delete expired/revoked shares > 90 d |
+
+Transactions: all writes single transaction with the outbox row(s); consumers idempotent by event id.
+
+## 9. UI design
+
+Folders: `src/features/projects/` and `src/features/roadmap/` (lazy chunk `roadmap`, gantt/graph libs lazy: chunk `project-graph`). Routes: `/projects` (`G P`), `/projects/:slug/:tab?` (`overview|issues|updates|documents|dependencies|graph|settings`), `/roadmap` (`G R`), shared view `/r/:token` (public shell, read-only, separate minimal bundle).
+
+### 9.1 Sync-store entities and local indexes
+
+| Entity | Fields (store) | Local indexes | Notes |
+|---|---|---|---|
+| `project` | all `Project` fields minus heavy description (loaded on detail) | by `status`, `lead_id`, `health`, `priority`, `team_id` (multi), `label_id` (multi), `target_date`, `slug` | whole visible set synced (typically < 2,000) |
+| `project_label` | id, name, color | by name | |
+| `milestone` | all | by `project_id` | |
+| `project_dependency` | all | by `blocker`, `blocked` | |
+| `project_member` | user_id, project_id | by `project_id`, by `user_id` | |
+| `project_update` | last 20 per project (+on demand) | by `project_id`, created desc | |
+| `favorite` (04) | target project/roadmap | | |
+
+Server fallbacks (RTK Query, not synced): graph, roadmap beyond local data (> window fetch), templates admin list, export, shares list, role defaults.
+
+### 9.2 Components (props, states)
+
+| Component | Props | States |
+|---|---|---|
+| `ProjectsPage` | none (route) | loading skeleton first-ever, empty ("No projects yet" + create), error, forbidden (no `project.read`), offline banner (reads local, writes queued) |
+| `ProjectsToolbar` | `groupBy, onGroup, filter, onFilter, columns, view` | |
+| `ProjectList` | `rows: ProjectRow[], groupBy, columns, selection` | virtualised fixed row height 40 px, windowed groups |
+| `ProjectRow` | `projectId` (selects by id; fine-grained subscription) | hover actions: favorite, lead, status |
+| `StatusPicker`, `HealthPicker`, `PriorityPicker`, `LeadPicker`, `LabelPicker`, `TeamPicker`, `DatePicker` | `value, onChange, disabled` | disabled when `!can(project.edit)` with tooltip |
+| `CreateProjectDialog` | `defaultTeamId?, templateId?` | step: template picker (if `projects_adv`), form, advanced; submit disabled until valid; shows entitlement upsell for templates |
+| `ProjectDetail` | `slug, tab` | tabs; 404 state; archived banner with Unarchive; deleted banner with Undo |
+| `OverviewTab` | `project` | rich text description editor (ADR-007) with autosave debounce 800 ms; properties sidebar (`Mod+I` toggles), latest update card, milestones list with progress bars, resources list |
+| `PropertiesSidebar` | `project, collapsed` | custom fields section rendered from `custom_field_defs(entity=project)` |
+| `ProjectIssuesTab` | `projectId` | reuses `IssueList/IssueBoard` with scope filter `project=<id>`; group by milestone option |
+| `UpdatesTab` | `projectId` | feed (keyset, infinite), composer with health picker + suggestion chip "Suggested: At risk (Accept)", mentions; empty state; reminders info |
+| `DependenciesTab` | `projectId` | two lists (blocks / blocked by), add dialog (project picker), conflict badges; upsell when no `projects_adv` |
+| `GraphTab` | `projectId` | lazy chart: burn-up with scope line, completed area, target marker (vertical), ideal dashed, forecast point; unit toggle count/estimate; range picker; hidden count note ("N restricted issues not shown"); tooltip; keyboard focusable points |
+| `SettingsTab` | `project` | General, Teams, Labels, Members (+lead), Role defaults, Access (project-scoped role assignments list with link to assign `member.role.assign`), Visibility (internal/customer_visible), Archive/Delete, Progress basis |
+| `MilestonesPanel` | `projectId` | add inline, drag reorder (`position`), date picker |
+| `RoleDefaultsEditor` | `projectId` | per role field user multi-picker, shows "Inherited from team" badge; save via PUT |
+| `ProjectTemplateAdmin` (admin page `/admin/project-templates`) | | list, editor with JSON-schema-driven form, reminder switch (off by default, tooltip) |
+| `RoadmapPage` | `search params` | loading, empty ("No projects in this window"), error, forbidden (no `roadmap.read`) or upsell (no `roadmap` entitlement), offline (local data) |
+| `RoadmapToolbar` | `zoom, group, filter, onShare, onExport` | |
+| `RoadmapTimeline` | `items, deps, zoom, range, groups` | virtualised rows (row height 36), windowed time axis (render only visible days; header cells memoised) |
+| `RoadmapBar` | `item, scale, canEdit` | drag body/left/right handles, progress fill, milestone diamonds, health dot; keyboard: focus + `Shift+Left/Right` shift 1 day, `Shift+Up/Down` 7 days, `[` / `]` move start/end |
+| `DependencyLayer` | `edges, positions` | single SVG overlay, redraws via `requestAnimationFrame` only for visible edges |
+| `ShareRoadmapDialog` | | expiry (default 30 d), customer org restriction (+ mode), hide fields, filter snapshot, list of links with copy/revoke; token shown once with copy button |
+| `ExportMenu` | | CSV (columns picker), PNG |
+| `SharedRoadmapView` (public) | `token` | read-only, no sync store, loading, expired ("link expired or revoked"), error |
+
+### 9.3 Mutations (optimistic behaviour)
+
+| Mutation | Optimistic | Rollback |
+|---|---|---|
+| status/health/priority/lead/labels/teams/dates/custom field | apply to `project` entity immediately | revert + toast with Undo/Retry; 409 refetch and show "changed by X" |
+| roadmap drag | bar moves live (transform), on drop write both dates | snap back (200 ms) + toast; dependency conflict warning toast (non-blocking) |
+| reorder (manual) | `sort_key` computed locally (fractional) | revert on failure |
+| post update | append to feed with pending state | remove + keep draft |
+| add milestone/resource/member/dependency | add locally | remove |
+| create project | placeholder row; server id replaced | remove |
+| archive/delete | hide row, toast Undo (`Mod+Z`) within 10 s calls restore | restore row |
+| share create | not optimistic (token needed) | n/a |
+
+### 9.4 Roadmap rendering rules (smoothness, ADR-012)
+
+- `pxPerDay` month 12, quarter 4, year 1.2; time axis offset computed once; bars positioned with `transform: translate3d`; no layout reads in pointer move; drag uses pointer capture and `requestAnimationFrame`; snap to whole day; `prefers-reduced-motion` disables snap-back animation.
+- Rows virtualised; >200 bars OK at 60 fps; `content-visibility: auto` on off-screen groups.
+- Arrows drawn only for edges whose endpoints intersect the viewport; anchor start/end per dependency; red for conflicts.
+- Zoom with `+`/`-` or Ctrl+wheel keeps the center date fixed; horizontal scroll via drag on empty space, shift+wheel, or `T` (today).
+- Data: reads local `project` entities when the whole workspace set is synced (default); otherwise calls `GET /v1/roadmap`. Shared view always uses the server payload.
+
+### 9.5 Keyboard (see `08-keyboard-shortcuts.md`)
+
+Existing: `G P` Projects, `C` create (in project: create issue; in `/projects`: create project), `Shift+P` add selected issues to project, `Mod+I` toggle details sidebar, `Shift+F` favorite, `Mod+Z` undo. New (R-F10-8): `G R` Roadmap, roadmap-local: `T` today, `+`/`-` zoom, `Shift+Left/Right` nudge selected bar, `Shift+Z` cycle zoom. Command menu actions: "Go to project...", "Create project", "Post project update", "Open roadmap", "Share roadmap", "Export roadmap CSV".
+
+### 9.6 i18n keys (excerpt, all under `projects.*` and `roadmap.*`)
+
+`projects.list.title`, `projects.list.empty`, `projects.list.group.status|lead|team|health|priority`, `projects.col.lead|health|progress|target_date|teams|priority|labels`, `projects.status.backlog|planned|started|paused|completed|canceled`, `projects.health.on_track|at_risk|off_track|none`, `projects.create.title`, `projects.create.template`, `projects.tab.overview|issues|updates|documents|dependencies|graph|settings`, `projects.update.compose`, `projects.update.suggested`, `projects.update.accept_suggestion`, `projects.reminder.update_due`, `projects.reminder.off_by_default`, `projects.graph.scope`, `projects.graph.completed`, `projects.graph.target`, `projects.graph.forecast`, `projects.graph.hidden_count`, `projects.dep.blocks`, `projects.dep.blocked_by`, `projects.dep.conflict`, `projects.err.name_taken|slug_taken|dates_order|dependency_cycle|origin_locked|template_invalid`, `projects.warn.no_teams|open_issues_on_complete|dependency_date_conflict`, `projects.milestone.reached`, `projects.settings.role_defaults|access|visibility|progress_basis`, `roadmap.title`, `roadmap.zoom.month|quarter|year`, `roadmap.today`, `roadmap.unscheduled`, `roadmap.hide_completed`, `roadmap.conflict`, `roadmap.share.title|expiry|restrict_org|restrict_visibility|restrict_login|hide_fields|copy|revoke|once_notice|org_warning`, `roadmap.export.csv|png`, `roadmap.shared.expired`, `roadmap.upsell`. Pseudo-locale (`en-XA`) must render without truncation of picker chips.
+
+### 9.7 a11y, responsive, Shadow DOM
+
+- Lists use roving tabindex, `aria-rowcount`; pickers are comboboxes (`aria-expanded`); timeline is `role="grid"` with bars as `role="gridcell"` focusable, `aria-label` "Name, start 3 Mar, target 15 Apr, 45 percent"; drag has the keyboard alternative above; dependency arrows have a textual list in the Dependencies tab and an `aria-describedby` summary; graph provides a data table toggle; health is never color-only (icon + text); focus-visible rings; live region announces optimistic failures.
+- Responsive: <= 768 px: list shows name, status, health, target date; detail tabs scroll horizontally; roadmap is read-only on mobile with pinch zoom disabled and zoom buttons, drag and share disabled (tooltip "Use desktop to reschedule"); shared view is responsive.
+- Shadow DOM: styles scoped inside the module root; popovers/portals mount inside the module's shadow root container; `pointer capture` and key handlers attach to the root (not `document`); no host storage keys; IndexedDB name `draqen:<workspace>:<user>`; PNG export draws from SVG inside the root.
+
+## 10. Work units
+
+| ID | Title | Side | Files to create | Depends on | Acceptance criteria | Size | Parallel with |
+|---|---|---|---|---|---|---|---|
+| U-F10-01 | Migration: GIN custom, snapshot canceled_count, indexes | infra | `db/migrations/planning/<ts>_projects_custom_gin.sql`, `.../<ts>_project_snapshots_canceled.sql` | 04 tables | migration up/down passes on empty and 1M-issue seed; `EXPLAIN` of custom filter uses GIN | S | U-F10-02 |
+| U-F10-02 | Contract + schemas | docs | `contract/projects.yaml`, `contract/schemas/project-template.v1.json` | this doc | `openapi lint` clean, template schema validates 04 5.8 example | S | U-F10-01 |
+| U-F10-03 | Fixtures, seed, mocks | infra | `internal/planning/testdata/projects_seed.go`, `ui/src/features/projects/__mocks__/handlers.ts`, `ui/src/features/roadmap/__mocks__/handlers.ts` | U-F10-02 | seeds 2,000 projects/10 teams/20k deps; MSW mocks satisfy contract tests | M | U-F10-04 |
+| U-F10-04 | Projects repo + service core (CRUD, slug, status machine, teams, labels assign) | api | `internal/planning/projects/{service,model,repo_projects,repo_teams_labels,slug,status,sort_key}.go` | U-F10-01 | RULE-1..7,10,11,14 unit + integration tests green | L | U-F10-08 |
+| U-F10-05 | Project handlers (list, get, create, patch, archive, delete, restore) | api | `internal/planning/projects/handler_{list,get,create,patch,archive,delete,restore}.go` | U-F10-04 | contract tests; keyset p95 < 150 ms at 2k projects; expected_version conflict test | M | U-F10-06 |
+| U-F10-06 | Custom fields for projects | api | `internal/planning/projects/custom_fields.go` | U-F10-04, 03 `fieldcfg` | RULE-38..40; filter by custom field uses GIN | S | U-F10-05 |
+| U-F10-07 | Filter compiler for project AST | api | `internal/planning/projects/filter_compile.go` | U-F10-04 | all comparators of ref 12 section 5 on project fields incl. `custom_fields.<key>`, `members`, `teams`, `labels`, `milestones`, `dependencies` | M | U-F10-05 |
+| U-F10-08 | Members, subscribers | api | `internal/planning/members/{service,repo,subscribers,handler_list,handler_add,handler_remove,handler_subscribe}.go` | U-F10-04 | RULE-36; notifications recipients test | S | U-F10-09 |
+| U-F10-09 | Milestones | api | `internal/planning/milestones/{service,repo,handler_list,handler_create,handler_patch,handler_delete}.go` | U-F10-04 | RULE-31..33 | S | U-F10-08 |
+| U-F10-10 | Updates + mentions + health set | api | `internal/planning/updates/{service,repo,mentions,handler_list,handler_post,handler_edit,handler_delete}.go` | U-F10-04, 02 mentions | RULE-15,22,23,25; update post sets health atomically | M | U-F10-11 |
+| U-F10-11 | Dependencies | api | `internal/planning/dependencies/{service,repo,conflict,handler_*}.go` | U-F10-04 | RULE-28..30; cycle rejected with path; 402 on Free | M | U-F10-10 |
+| U-F10-12 | Resources, project labels, role defaults adapter | api | `internal/planning/resources/*.go`, `internal/planning/labels/*.go`, `internal/planning/rolesdefaults/*.go` | U-F10-04, 03 | RULE-34,35,37 | M | U-F10-13 |
+| U-F10-13 | Templates (CRUD, apply, from project) | api | `internal/planning/templates/{service,repo,schema_v1,apply,from_project,handler_*}.go` | U-F10-04,09,12, 06 rules, F-docs | RULE-43..48; atomic rollback test; disabled reminder rule created | L | U-F10-12 |
+| U-F10-14 | Counters consumer, snapshots, reconcile | api | `internal/planning/rollups/{project_counters,milestone_counters,snapshots_job,reconcile_job}.go` | U-F10-04 | RULE-17,18,26,32; consumer idempotent; drift test | L | U-F10-15 |
+| U-F10-15 | Visible counts + graph endpoint | api | `internal/planning/projects/{counts_visible,graph,handler_graph}.go` | U-F10-14, S1 | RULE-19,20,27; restricted-level tests from 04 12.10 (1..8) | M | U-F10-16 |
+| U-F10-16 | Auto health + reminder probe | api | `internal/planning/rollups/auto_health_job.go`, `internal/planning/updates/reminder_probe.go`, `internal/planning/projects/health.go` | U-F10-10,14 | RULE-16,24; table-driven tests | S | U-F10-15 |
+| U-F10-17 | Cleanup consumers + rule delegation hooks | api | `internal/planning/cleanup/{project_cleanup,rule_scope}.go`, `internal/planning/projects/teams_provider.go` | U-F10-04, 06, 01 | RULE-41,42; `ProjectTeams` used by authz gate 2b | M | U-F10-16 |
+| U-F10-18 | Roadmap read API + filters + export | api | `internal/planning/roadmap/{service,query,filter_compile,deps,handler_get,handler_export,csv}.go` | U-F10-04,11 | RULE-49,52,54; p95 < 200 ms at 500 bars | M | U-F10-19 |
+| U-F10-19 | Roadmap shares + renderer | api | `internal/planning/roadmap/{handler_share_create,handler_share_list,handler_share_revoke,share_renderer}.go` | U-F10-18, 04 share resolver | RULE-55..58; guest principal never sees internal/restricted; revoked 404 | M | U-F10-18 |
+| U-F10-20 | UI: projects list, pickers, create dialog, store slices | ui | `src/features/projects/{ProjectsPage,ProjectList,ProjectRow,ProjectsToolbar,CreateProjectDialog,store/projectSlice,store/selectors,pickers/*}.tsx` | U-F10-03 | virtualised 2k rows 60 fps; optimistic edits roll back; a11y axe clean | L | U-F10-21 |
+| U-F10-21 | UI: project detail (overview, sidebar, settings, role defaults) | ui | `src/features/projects/{ProjectDetail,OverviewTab,PropertiesSidebar,SettingsTab,RoleDefaultsEditor,MilestonesPanel,ResourcesPanel}.tsx` | U-F10-20 | `Mod+I`, custom fields render from defs; autosave | L | U-F10-22 |
+| U-F10-22 | UI: updates, dependencies, issues tab | ui | `src/features/projects/{UpdatesTab,UpdateComposer,DependenciesTab,ProjectIssuesTab}.tsx` | U-F10-20 | update posts optimistic; suggestion chip; upsell state | M | U-F10-21 |
+| U-F10-23 | UI: graph tab (lazy) | ui | `src/features/projects/graph/{GraphTab,BurnupChart,useGraph}.tsx` | U-F10-15 | lazy chunk < 80 KB gz; table toggle; hidden count note | M | U-F10-24 |
+| U-F10-24 | UI: roadmap timeline | ui | `src/features/roadmap/{RoadmapPage,RoadmapToolbar,RoadmapTimeline,RoadmapBar,DependencyLayer,useScale,useDrag}.tsx` | U-F10-03 | drag 60 fps, keyboard nudge, zoom, today, conflicts | L | U-F10-23 |
+| U-F10-25 | UI: roadmap share, export, shared view | ui | `src/features/roadmap/{ShareRoadmapDialog,ExportMenu,exportPng,SharedRoadmapView}.tsx` | U-F10-24, U-F10-19 | token once, copy, revoke; shared view bundle < 40 KB gz | M | U-F10-23 |
+| U-F10-26 | UI: template admin page | ui | `src/features/projects/admin/{ProjectTemplatesPage,TemplateEditor}.tsx` | U-F10-13 | schema-driven form, reminder off by default | S | U-F10-25 |
+| U-F10-27 | Contract tests | infra | `tests/contract/projects_test.go`, `tests/contract/roadmap_test.go` | U-F10-02,05,18 | all operations conform; error codes asserted | M | U-F10-28 |
+| U-F10-28 | E2E | infra | `e2e/projects.spec.ts`, `e2e/roadmap.spec.ts`, `e2e/roadmap-share.spec.ts` | UI units | flows in section 11 pass on Chromium+WebKit | M | none |
+| U-F10-29 | Sync providers for project, milestone, project update | api | `internal/planning/syncprov/{project,milestone,project_update}.go` | U-F10-04, U-F10-09, U-F10-10, F17-U14 | Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for Project, Milestone and ProjectUpdate with `authz.SQL` / S1 projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms | M | F17-U14 |
+| U-F10-30 | Per-customer roadmap share filter (customer_projects) | api | `internal/planning/roadmap/share_linked_projects.go`, `internal/planning/roadmap/consumer_customer_links.go` | U-F10-19, F14-U-35 | RULE-56: restricted share lists only linked projects; empty links -> empty roadmap; link/unlink event refreshes ETag; share without restriction unchanged; creation warning flag `no_linked_projects` in the response | S | U-F10-31 |
+| U-F10-31 | Grant-aware project reads (cross-company) | api | `internal/planning/projects/grant_view.go`, `internal/planning/projects/grant_progress.go`, `internal/planning/projects/consumer_org_grants.go` | U-F10-04, F02-41 | RULE-56a: granted project appears in list/get/roadmap for the grantee, `can_edit=false`, progress counts only grantor-team issues; revoke emits `access_revoke`; non-grantee org gets 404; no SQL outside the shared `visibility` function | M | U-F10-30 |
+| U-F10-32 | UI: share dialog warning and shared-by badge | ui | `src/features/roadmap/share/NoLinkedProjectsWarning.tsx`, `src/features/projects/shared/SharedByOrgBadge.tsx`, `src/features/projects/shared/useGrantReadOnly.ts` | U-F10-19, F02-44 | warning shown with link to the customer Projects tab; badge and read-only controls on granted projects; axe clean | S | U-F10-31 |
+| U-F10-33 | Tests: per-org share and cross-org project leakage | infra | `tests/planning/roadmap_share_linked_test.go`, `tests/planning/project_grants_leakage_test.go`, `e2e/roadmap-org-share.spec.ts` | U-F10-30, U-F10-31, U-F10-32 | org X share shows only linked projects; A->B project grant visible to B, never to C, revoke/expiry live; restricted issues excluded from counts | M | none |
+
+## 11. Test plan
+
+**Unit**: status machine timestamps; slug; dates order; fractional `sort_key`; health suggestion table (gap 0.09/0.10/0.11/0.25/0.26, overdue); progress calc (count/estimate, zero scope, coverage); forecast date; CSV escaping; template schema; filter compile; position resolver; scope-change calc; conflict days.
+**Contract**: every operation of `contract/projects.yaml` against the running API (200/201/4xx shapes, `problem+json` codes, pagination, `expected_version` 409, Idempotency-Key replay returns identical body).
+**Integration (Floci/docker Postgres 16)**: counters consumer after issue create/complete/cancel/move project/security level change; hourly reconcile corrects injected drift; snapshots nightly idempotent re-run; template apply atomic rollback when issue creation fails (no orphan milestone/rule); reminder rule created disabled; project delete -> rules paused `broken_reference`; team archive keeps projects; user removal cleanup; roadmap share render through `/v1/share/{token}`; expiry sweeper.
+**Security**: tenant isolation (project id from workspace B returns 404; RLS missing GUC fails closed); IDOR on `{id}`, `milestone_id`, `update_id`, `resource_id`, `dependency_id` across projects; customer token 403 on all F10 routes; guest link sees only `customer_visible`, no internal projects, no restricted issue counts (compare `scope_count` with and without a restricted issue in the project), `hide_fields` really absent in JSON, `lead_id`/`custom_fields`/members absent; SQL injection through filter AST fields and `custom_fields.<key>`; URL scheme injection in resources (`javascript:`); CSV injection; token entropy and hash-only storage; timing equality of unknown vs revoked token; `own_only` enforcement (non-owner edit 403, owner OK); lead change needs `project.member.manage`; deny wins over allow; plan gating (`projects_adv`, `roadmap`, `share_links` -> 402).
+**Performance** (budget `15-performance-budget.md`): list endpoint p95 < 150 ms with 5,000 projects, 1M issues; roadmap 500 bars p95 < 200 ms; graph p95 < 150 ms with 730 snapshot rows x 3 levels; counters recompute single project at 50k issues < 150 ms using `ix_issues_project_cat`; UI: list of 2,000 rows scroll 60 fps; roadmap drag INP < 100 ms with 300 bars, long task < 50 ms; initial JS of projects module < 150 KB gz, roadmap lazy chunk < 120 KB gz.
+**Accessibility**: axe on list, detail tabs, roadmap, share dialog; keyboard-only drag alternative; screen reader labels on bars; contrast of health colors; reduced motion.
+**i18n pseudo-locale**: `en-XA` and RTL (`ar`) render without overflow in pickers, bars truncate with tooltip; date formats follow locale; all keys exist in `en`.
+**Migration**: up/down/up on seeded DB; expand-contract (GIN built `CONCURRENTLY` outside tx); no lock > 1 s on `projects`.
+**E2E scenarios**: (1) create project from template -> milestones, issues, role defaults, disabled reminder rule; (2) post update at risk -> list health chip, notification to members; (3) add dependency -> conflict badge -> change dates -> badge clears; (4) cycle attempt rejected with message; (5) drag bar on roadmap -> dates saved, audit event `via=roadmap_drag`, undo; (6) create share link restricted to org with hide fields -> open anonymously -> no hidden fields -> revoke -> 404; (7) offline: change status, reload, queue flushes; (8) restricted issue added -> viewer without level sees `hidden_count` on graph.
+
+## 12. Observability
+
+- **Logs** (structured): `workspace_id, user_id, request_id, project_id, op, atoms, duration_ms, rows, via, warnings`; share access logs `link_id, outcome` (never token, never IP).
+- **Metrics**: `planning_project_requests_total{op,status}`, `planning_roadmap_items`, `planning_roadmap_query_ms`, `planning_counter_lag_seconds` (outbox to counter write), `planning_counter_drift_total`, `planning_snapshot_rows_written`, `planning_snapshot_job_seconds`, `planning_auto_health_applied_total`, `planning_template_apply_seconds`, `planning_template_apply_failures_total{step}`, `planning_share_access_total{outcome=ok|expired|revoked|unknown}`, `planning_export_rows`.
+- **Traces**: spans `projects.patch`, `projects.counters.recompute`, `roadmap.query`, `roadmap.share.render`, `templates.apply` with child spans per step.
+- **Alarms**: counter lag p95 > 30 s for 10 min; drift total > 50/h; snapshot job not run in 26 h; roadmap p95 > 400 ms 15 min; template apply failure rate > 5%; share unknown-token rate spike (> 20/min per IP via WAF rate).
+- **Dashboards**: "Planning health" (lag, drift, snapshots), "Projects API" (latency per op), "Roadmap" (items, shares, exports).
+
+## 13. Rollout
+
+- **Entitlements**: `core` (projects), `projects_adv` (dependencies, templates), `roadmap` (roadmap, exports), `share_links` (roadmap shares). Plan matrix per `16-editions-and-plans.md` (roadmap Pro+). Free plan: projects without roadmap/dependencies/templates; UI hides `G R` and shows upsell where applicable.
+- **Flags**: `planning.projects` (default on), `planning.roadmap` (default on in dev, staged per workspace), `planning.roadmap_shares` (kill switch: when off all `/r/{token}` return 404 and create returns 503), `planning.auto_health` (job guard), `planning.project_custom_fields` (UI only).
+- **Order**: migrations -> counters consumer + snapshots job deploy -> API -> UI flags. Backfill: run `planning.counter_reconcile --all` once per workspace after deploy to fill counters for imported issues; snapshots start from deploy day (history not backfilled; the graph shows "history starts <date>"; optional later `analytics_rebuild` for projects).
+- **Kill switches**: flag per module; consumer `ProjectCounters` can be paused (counts fall back to live predicate query, slower).
+- **Docs to update**: `ui/planning.md` (note final shortcuts and project custom fields), `08-keyboard-shortcuts.md` (`G R`, roadmap-local), `catalogs/events.md` index (F10 addendum), `catalogs/permissions.md` addendum list, admin guide pages (Templates, Share links), API reference (`contract/projects.yaml`), release notes.
+
+## 14. DECISIONS-NEEDED
+
+| ID | Question | Options | Recommended default (used in this doc) | Impact if wrong |
+|---|---|---|---|---|
+| D-F10-1 | Who may create a project spanning several teams? | (a) `project.create` on workspace or on at least one team and read on all; (b) on every team | (a) | (b) is stricter: change check in `Create`; no schema impact |
+| D-F10-2 | Template issues limit and sync vs job | (a) <= 100 issues synchronous in one tx; (b) job for > 25 | (a) | large templates slow: switch to job and 202 response, contract change |
+| D-F10-3 (ANSWERED Nov 17: (b) `customer_projects` link; plus cross-company grants) | Restrict roadmap share to one customer org: per-project link or all `customer_visible` | (b) require `customer_projects` link (R-F10-7 now accepted, DDL in F14) | (b), no fallback to all | empty roadmaps until staff link projects; cross-company authorisation handled by `organization_grants` (F02 7.9) |
+| D-F10-4 | Slug redirects after rename | (a) none (ids resolve); (b) `project_slug_history` table | (a) | old bookmarks 404 after slug edit; slug is rarely edited |
+| D-F10-5 | Required custom fields on projects | (a) not supported in v1; (b) per-field required flag | (a) | users ask for it; add `required` to project defs later (additive) |
+| D-F10-6 | Roadmap PNG | (a) client-side render + server authorisation ticket; (b) server rendering with headless Chromium | (a) | large roadmaps render inconsistently across browsers; (b) adds infra |
+| D-F10-7 | Reminder cadence source | (a) rule created from template (disabled) and the workspace setting is only default for new templates; (b) setting drives a built-in job | (a) | admin confusion between setting and rule; documented in settings help |
+| D-F10-8 | Primary team for rule delegation on multi-team projects | (a) leads of any team of the project, setting read from primary team; (b) setting must be on for every team | (a) | a lead from a team that disabled delegation could manage rules on the project |
+| D-F10-9 | Synced (imported) projects field locking | (a) lock name/status/dates with `force` escape; (b) never lock | (a) | importer resync overwrites local edits if (b) |
+
+## 15. Definition of done
+
+- [ ] All 28 work units merged; `contract/projects.yaml` linted and conformance tests green.
+- [ ] RULE-1..62 each have at least one automated test (traceability table in `tests/planning/RULES.md`).
+- [ ] Tenant isolation, IDOR, guest/link, restricted-issue and plan-gating tests pass.
+- [ ] Counters consumer idempotent, reconcile corrects drift, snapshots idempotent.
+- [ ] Performance targets of section 11 met in CI with the seed of U-F10-03.
+- [ ] a11y (axe + keyboard drag alternative) and pseudo-locale checks pass; all i18n keys present in `en`.
+- [ ] Events and permission addenda (`catalogs/addenda/F10-events.md`, `F10-permissions.md`) merged into the catalogue by the catalogue owner; shortcuts registered in `08`.
+- [ ] Shared roadmap verified: token shown once, hash-only stored, expiry and revoke work, `hide_fields` stripped server side, no internal or restricted data reachable.
+- [ ] Reminder rule created disabled by default and never auto-enabled.
+- [ ] Observability dashboards and alarms deployed; flags and kill switches tested in staging.
+- [ ] Docs updated (section 13) and decisions D-F10-1..9 acknowledged or changed.

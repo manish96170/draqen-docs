@@ -1,0 +1,26 @@
+# Performance budget (draft; speed is a product requirement)
+
+| Metric | Target |
+|---|---|
+| Open issue from list (cached) | < 100 ms, no spinner |
+| Status/assignee change visible | instant (optimistic), server confirm < 300 ms p95 |
+| List of 10k rows scroll | 60 fps, virtualised, windowed |
+| Command menu open | < 50 ms |
+| Search results | < 200 ms p95 server side at 1M issues (met by FTS prefix, measured p95 0.7-37 ms at c<=8; trigram title search fails, S8; relevance ranking of rare terms 56-676 ms is not met, F07 D-F07-14) |
+| First load of module (gzip, excluding lazy chunks) | **<= 180 KB** JS hard budget, target <= 160 KB (React 19 + RTK + shell; raised from 150 KB by product owner answer D-ds-4, Nov 17); allocation in design-system 7.5, enforced in CI by `size-limit`. **Spike patch (Nov 19), S5: measured 107.8 KB gz / 92.6 KB brotli for the planned core skeleton (floor, not forecast; React alone 65.7 KB); soft warning 165 KB; fits only with the custom router and raw `idb` (react-router +12 KB, TanStack +25 KB, Dexie +29 KB do not)** |
+| API list endpoint p95 | < 150 ms at 1M issues (keyset pagination, covering indexes). Spike patch (Nov 19), S8: measured p95 1.2-8 ms (c=1) and <= 40 ms (c=8) on 2 vCPU/4 GB with the full visibility predicate and forced RLS, **only with** indexes `team_status_updated`, `team_assignee_updated`, `ws_sync` and the customer UNION shape (without them: team+assignee p95 580-1,414 ms, customer own 1,147 ms) |
+| Team and sidebar counts (S8) | p95 < 20 ms (exact counters + live restricted rows; measured 5-12 ms c=1); badges for all visible teams p95 < 100 ms (measured 13-79 ms at c=1, up to 224 ms at c=8 for 40-team admins, client cache 30 s) |
+| Sync bootstrap chunk (1,000 rows) / delta 500 changes, server | chunk p95 < 300 ms (measured 7-180 ms), 50k scope < 20 s (0.3-3.8 s); delta p95 < 150 ms (4.8-73 ms at c<=8) (S8) |
+| Local engine, 100k issues (worker, S7) | cold open <= 1.5 s (0.83 s); bootstrap <= 10 s with segment persistence (2.0 s; per-row persistence 19-28 s fails); worker heap <= 60 MB (28.5 MB); filter+sort+group of one view p95 < 30 ms (<= 16 ms, 10 ms for 50k); delta IDB commit p95 <= 150 ms **at normal load only** (232 ms at 100k under load 126) |
+| Editor (S3) | typing delta vs light DOM < 1 ms median (p95 sits on the 16.7 ms frame floor of the method); `editor` lazy chunk 140-160 KB gz (143 KB measured), tables +14 KB |
+| Realtime propagation, **effective** `push` mode (all channels; requested `push`, `features.push` on) | < 1 s p95 (commit to visible) |
+| Realtime propagation, **effective** `hybrid` mode (requested default; only where `features.push` is on and plan allows): pushed channels (open issue, inbox, active comment thread) | < 1 s p95 |
+| Realtime propagation, effective `hybrid` mode: polled channels (lists, boards, other teams, config) | <= `realtime.poll_interval_s` + 1 s p95 (default 5 s: <= 6 s); hidden tab <= 61 s |
+| Realtime propagation, effective `poll` mode (no sockets; **the default for template deployments with `features.push=off`**, also Free plan and poll scopes) | <= `realtime.poll_interval_s` + 1 s p95 for everything (default 5 s: <= 6 s); no sub-second target applies |
+| Poll fallback after a push failure (circuit open) | pushed channels degrade to the poll target of their scope within 10 s; push resumes within 60 s of recovery |
+| Poll request (204, nothing new) | p95 < 60 ms server side; one PK probe |
+| Failover (standard DR) | RPO <= 5 min, RTO <= 4 h; with `failover: auto` profile RTO ~10-15 min (unverified, drills) |
+Rules: no feature ships without virtualisation where lists can exceed 100 rows; prefetch on hover; local cache (IndexedDB) of recent issues and metadata; skeletons only on first ever load; images lazy; heavy libs (charts, editor extras, gantt) are lazy chunks.
+Hybrid realtime (answered Nov 17): push only for the open issue, inbox and active comment thread; everything else polls within seconds (F17 RULE-42/43, F26 8.6, ADR-012 item 7, cost in F27 15). The old single `< 1 s` target applies to pushed objects only. Estimated hybrid cost for 200 users: about +$6.6/mo over poll-only (unverified, F27 6.7).
+Realtime transport policy (Nov 18, ADR-012 amendment, F17 8.6a, F26 8.6a): the rows above are per `realtime.mode`; the interval is the **effective** poll interval = max(`realtime.poll_interval_s` (1..60, default 5), `realtime.min_poll_interval_s`, plan floor, server hint). The earlier fixed 4 s/15 s/30 s cadence and the "< 5 s everything else" target are superseded by these rows. Measured by `PropagationMs{Kind,Mode}` (F27 12.3).
+Collab policy (Nov 19): the rows above are measured per **effective** mode. `realtime.mode` is the requested setting (default `hybrid`); the server computes effective = `poll` unless deployment flag `features.push` is on AND `realtime.instance_push_enabled` AND the plan/connection cap allows (reasons `push_disabled_instance`, `plan`, `scope_poll`). Template deployments ship `features.push=off`, so their budget is the `poll` row; our production turns push on and is held to the `hybrid` rows. `PropagationMs{Kind,Mode}` is tagged with the effective mode; the sub-second test suites run only in a stack with `features.push=ws`. Collaborative-editing latency has its own budget (F12) and is independent of push.
