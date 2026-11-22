@@ -8,9 +8,40 @@ Status: draft for review (Nov 17, 2026). Follows `_CONVENTIONS-v2.md`. Sources r
 
 **Out of scope.** Writing module endpoints (each module owns its `contract/<module>.yaml`); API keys/OAuth server implementation (F-identity owns tables and token endpoint; this feature consumes them); webhook delivery engine (stream 9; this feature ships only receiver helpers); the admin MCP/API-key pages (built by `ui/admin-integrations.md` using the endpoints defined in section 4); `fn pull` and console-edited functions (dropped, ADR-002/011); a GraphQL surface (ADR-010).
 
-**Launch scope (D-13 rec applied, owner Nov 20 batch 15: segmented by audience).** Slice **F28a, first**: contract tooling (merge, lint, diff, examples, drift check), mock server, JS SDK, explorer (read by default), docs site core. Slice **F28b**: Python and Go SDKs, `dq` CLI (API-only), MCP **read** tools. Slice **F28c**: MCP write tools (each opted in per tool), OAuth metadata, optional DCR, stdio proxy, release pipeline for all artefacts. Operator commands are **not** in `dq` (D-10): they live in a separate binary `draqen-ops` (see 8.8). JS (Node 20+, browsers, edge runtimes), Python 3.10+ (sync and async), Go 1.23+ SDKs; CLI for macOS/Linux/Windows; MCP remote (streamable HTTP, stateless) plus stdio proxy; explorer; docs site; mock server. **Everything is off by default** (repo rule): MCP is off per workspace, once on it exposes read tools only, every write tool is opted in per tool, new tools enter off, DCR is an instance flag that is off, the explorer's write requests need the guard toggle.
+**Launch scope (D-13, R2-X5: segmented by audience and tagged per unit).** Each unit of section 10 carries a `Slice` tag; the work-unit tool refuses a unit that depends on a unit of a later slice (order `a`, `b`, `c`).
+- **F28a, first:** contract tooling (merge, lint, diff, examples, drift check, paste check), mock server, JS SDK, platform endpoints including the explorer token, explorer (read by default, sandboxed iframe), docs site core, release of the JS SDK and docs, conformance suite with the JS cases. Units: U01..U09, U16, U29..U33, U35..U40, U47.
+- **F28b:** Python and Go SDKs, `dq` CLI (API-only) and `draqen-ops`, MCP core, resolver and **read** tools, MCP settings, usage log, rate limit and migrations `0300/0301`, banned handling for MCP and CLI, Python and Go docs, release of Python, Go and CLI artefacts. Units: U10..U15, U17..U26, U34, U42..U46.
+- **F28c:** MCP write tools (each opted in per tool, presets), OAuth metadata and optional DCR, stdio proxy. Units: U27, U28, U41.
+- **API v1.0.0 ships F04 core, F19a, F19c, F28a and the MCP read tools of F28b** (R2-X5). Python and Go SDKs, the `dq` CLI and the MCP write tools follow as `0.x` previews until their conformance suite is green.
+- Operator commands are **not** in `dq` (D-10): they live in a separate binary `draqen-ops` (see 8.8). JS (Node 20+, browsers, edge runtimes), Python 3.10+ (sync and async), Go 1.23+ SDKs; CLI for macOS/Linux/Windows; MCP remote (streamable HTTP, stateless) plus stdio proxy; explorer; docs site; mock server.
+- **Everything is off by default** (repo rule): MCP is off per workspace and the instance flags `mcp.enabled` and `explorer.enabled` start off (R2-O3); once on, MCP exposes read tools only with `include_restricted` and `include_internal` both false; every write tool is opted in per tool; new tools enter off; DCR is an instance flag that is off; the explorer's write requests need the guard toggle.
 
-**Non-goals (D-19, recorded; G1-G3 of the review were not requirements):** a hosted tool marketplace, MCP server push or sessions, GraphQL, admin-scope MCP tools at launch (D-F28-9), a plugin API for third-party tools, shipping the operator commands to end users, any promise of compatibility with Linear's MCP beyond tool names and semantics, verified claims about the MCP spec or Linear (reviewer recall, unverified).
+**Not in v1 (R2-O10, D-19; each row is a non-goal unless marked deferred):**
+
+| Item | Status |
+|---|---|
+| Hosted tool marketplace, third-party tool plugin API | non-goal |
+| MCP server push or sessions, MCP prompts and resources | non-goal |
+| GraphQL surface | non-goal |
+| Admin-scope MCP tools at launch (D-F28-9) | non-goal |
+| Operator commands in `dq` | non-goal |
+| SDK `/v1/sync` pull helper (`sync.pull`) and SDK `batch-update` helper | deferred, after v1 (the guide `incremental-sync.md` documents the raw endpoint) |
+| Token introspection, machine-to-machine OAuth and DCR beyond the instance flag | non-goal |
+| Compatibility with Linear's MCP beyond tool names and semantics (Linear and MCP spec claims are UNVERIFIED reviewer recall) | non-goal |
+
+**Labels used in this document (AN-12).**
+
+| Label | Meaning |
+|---|---|
+| `D-nn` | decision of `review/api-docs/DECISIONS-NEEDED.md`, answered in `features/DECISIONS-ANSWERED.md` batch 15 |
+| `R2-xx` | decision of `review/api-docs-round2/DECISIONS-NEEDED.md`, answered in batch 18 |
+| `D-F28-n` | decision of this feature (section 14) |
+| `R-F28-n` | request to another domain (section 3.2) |
+| `RULE-n` | business rule of section 7 |
+| `U01`..`U47` | a **work unit** of section 10 (never a sibling module); "unit" is a work unit |
+| `A17`, `B5`, `E4`, `F7` | finding ids of the API docs review round 1 (`review/api-docs/`) |
+
+File paths of external documents are named where they first appear. Decisions are not restated here (`features/DECISIONS-ANSWERED.md`).
 
 **Links.** UI: `ui/admin-integrations.md` section 6, `ui/admin-workspace.md` section 3, `ui/admin-data.md`. ADRs: 002, 007, 008, 010, 011, 012. Data: `data-model/01` 3.21-3.22, `data-model/06` sections 9.4, 13.
 
@@ -21,10 +52,10 @@ Status: draft for review (Nov 17, 2026). Follows `_CONVENTIONS-v2.md`. Sources r
 ### 2.1 Consumed
 | From | Interface | Assumption |
 |---|---|---|
-| F2 (contract) | `contract/_base.yaml` (info, servers, `bearerAuth`) and `contract/common.yaml` (shared components `Problem` with an open string `code`, `PageInfo`, `Id`, parameters `First/After/Last/Before/OrderBy/Filter/Include/Fields/IdempotencyKey/WorkspaceHeader`, shared responses `Unauthorized/Forbidden/RateLimited/GateFailed/Conflict/ValidationFailed/EntitlementRequired`) | This feature owns the merge tool and lint; **F00-U56 produces the content** (batch 15, D-14); until it merges the merge tool ships a stub `_base.yaml` |
+| F2 (contract) | `contract/_base.yaml` (info, servers, `bearerAuth`) and `contract/common.yaml` (shared components `Problem` with an open string `code`, `PageInfo`, `Id`, parameters `First/After/Last/Before/OrderBy/Filter/Include/Fields/IdempotencyKey/WorkspaceHeader`, shared responses `Unauthorized/Forbidden/RateLimited/GateFailed/Conflict/ValidationFailed/EntitlementRequired`) | This feature owns the merge tool and lint; **F00-U56 produces the content** (D-14); until it merges the merge tool ships a stub `_base.yaml` |
 | every module | `contract/<module>.yaml` with `x-permission`, `x-entitlement`, `x-rate-cost`, `x-idempotent`, examples | Conforms to the lint rules in 8.1 |
 | F3 | `authz.Can(ctx, atom, scope) bool`, `entitlements.Has(ctx, key) bool`, `ratelimit.Take(ctx, subject, dim, cost) (Decision, error)`, `idempotency.Claim(ctx, scope, key, hash)`, `audit.Write`, router registration `router.Mount(pattern, handler)` | As F3 interfaces |
-| 01 identity | `auth.Authenticate(ctx, bearer) (Principal, error)`; `Principal{UserID, WorkspaceID, Kind (user\|api_key\|oauth\|app), Scopes []string, TeamIDs []uuid, ClientHint string}`; OAuth endpoints `/v1/oauth/authorize`, `/v1/oauth/token`, `/.well-known/oauth-authorization-server`; first-party public OAuth client `dqc_cli` and `dqc_mcp` seeded per instance (**consent screen for every client** (D-04, batch 15), remembered per workspace and audience, PKCE only, redirect allow-list, default scope `read`) | Request R-F28-4 in section 3.2 |
+| 01 identity | `auth.Authenticate(ctx, bearer) (Principal, error)`; `Principal{UserID, WorkspaceID, Kind (user\|api_key\|oauth\|app\|explorer), Scopes []string, TeamIDs []uuid, ClientHint string}`; OAuth endpoints `/v1/oauth/authorize`, `/v1/oauth/token`, `/.well-known/oauth-authorization-server`; first-party public OAuth client `dqc_cli` and `dqc_mcp` seeded per instance (**consent screen for every client** (D-04), remembered per (client, workspace, audience, scope set), PKCE only, redirect allow-list, default scope `read`) | Request R-F28-4 in section 3.2 |
 | 02 issues | `GET /v1/issues/{id-or-identifier}` incl. moved-key reply `{ "moved_to": "WEB-9" }` | SDK follows once |
 | 03 blueprints | `/v1/blueprints*` endpoints (`ui/admin-workspace.md` section 3) | CLI wraps them |
 | 06 importer | `POST /v1/imports*`, `internal/importer/engine` Go package (`engine.Run(ctx, Job, Sink) error`) | CLI `--local` mode embeds the engine |
@@ -41,6 +72,7 @@ type Deps struct {
     Ent      entitlements.Checker
     Limits   ratelimit.Limiter
     Services services.Facade     // the same service interfaces REST handlers call (never repos)
+    Facade   facade.Ceiling      // R2-S4: one visibility facade every read tool, the resolver and search_documentation pass through
     Settings SettingsStore       // mcp_settings
     Usage    UsageSink           // mcp_usage_log (batched)
     Refs     refs.Resolver
@@ -90,13 +122,15 @@ SDK surface (language-neutral; per-language spelling in 8.5-8.7): `Client(apiKey
 **R-F28-1 `mcp_settings` (request to `06`, section 7 integrations; RLS-STD, one row per workspace)**
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
-| workspace_id | uuid | no | | PK, FK workspaces |
+| workspace_id | uuid | no | PK, FK workspaces |
 | enabled | boolean | no | false | master switch; entitlement `mcp` also required |
 | tool_allowlist | jsonb | no | see below | `{ "read": [tool names], "write": [...], "admin": [] }`; names validated against the compiled registry (unknown name -> `422 validation_failed` `mcp.unknown_tool`) |
+| include_restricted | boolean | no | false | R2-S4: when false, security-level issues never reach any tool, even for an admin; turning it on needs `mcp.manage` plus an acknowledgement and is audited |
+| include_internal | boolean | no | false | R2-S4: when false, internal comments and internal-only fields never reach any tool; same acknowledgement and audit |
 | calls_per_hour | int | yes | null | optional workspace cap below the plan cap, `1..` |
 | version | int | no | 1 | optimistic lock (`expected_version`) |
-| Std | | | | `created_at, updated_at, updated_by_id` |
-**Default (D-05, batch 15; the old default "every read and every write tool" is withdrawn): MCP is off (`enabled = false`); once an admin turns it on the allow-list is every `read` tool and `write: []`, `admin: []`; each write tool is opted in one by one (the settings page shows a destructive/non-destructive annotation per tool); a tool added by a later release enters off.** Constraint: `jsonb_typeof(tool_allowlist)='object'`. No `dcr_enabled` column: Dynamic Client Registration is the **instance flag `oauth.dcr` only** (D-16; a per-workspace flag guarding a pre-auth endpoint is incoherent). Events: `mcp.settings_changed` (existing, AU; payload carries the before and after allow-list diff). Atom `mcp.manage`. Migration tag `0300_mcp_settings` (the same tag everywhere; the old `06_0300` spelling is retired, E4).
+| Std | | | `created_at, updated_at, updated_by_id` |
+**Default (D-05, R2-S4): MCP is off (`enabled = false`); once an admin turns it on the allow-list is every `read` tool and `write: []`, `admin: []`; each write tool is opted in one by one (the settings page shows a destructive/non-destructive annotation per tool); a tool added by a later release enters off; `include_restricted` and `include_internal` are false.** **Presets (R2-O5)** (`read_only` default, `triage`, `support`, `full`) are a convenience of the settings page that fills the allow-list; the API returns the matching preset name when the allow-list equals one and `custom` otherwise, so no column is added. Customer-visible writes are separate opt-in tools (`save_comment_public`, `save_customer`; `save_comment` writes internal notes only). Constraint: `jsonb_typeof(tool_allowlist)='object'`. No `dcr_enabled` column: Dynamic Client Registration is the **instance flag `oauth.dcr` only** (D-16; a per-workspace flag guarding a pre-auth endpoint is incoherent). Events: `mcp.settings_changed` (existing, AU; payload carries the before and after allow-list diff). Atom `mcp.manage`. Migration tag `0300_mcp_settings` (the same tag everywhere; the old `06_0300` spelling is retired, E4).
 
 **R-F28-2 `mcp_usage_log` (request to `06`; range-partitioned monthly on `created_at`, retention 90 days via partition drop, RLS-STD, SELECT needs `mcp.manage`)**
 | Column | Type | Notes |
@@ -105,35 +139,37 @@ SDK surface (language-neutral; per-language spelling in 8.5-8.7): `Client(apiKey
 | workspace_id | uuid | |
 | created_at | timestamptz | |
 | user_id | uuid | acting user (app user for workspace keys) |
-| credential_kind | text | `api_key`, `oauth`, `session` |
+| credential_kind | text | `api_key` (audience `mcp`), `oauth` (audience `mcp`) |
 | credential_id | uuid | key id or grant id, nullable for session |
 | client_name | text | MCP `clientInfo.name` truncated to 80 |
 | tool | text | |
 | outcome | text | `ok`, `denied_scope`, `denied_allowlist`, `denied_permission`, `not_found`, `validation_failed`, `gate_failed`, `ratelimited`, `error` |
 | duration_ms | int | |
 | cost | int | complexity units charged |
-| target_count | smallint | number of resolved targets; **identifiers are not logged** (A17, D-05, batch 15: a usage log reader could otherwise learn objects they may not see); no content, no arguments |
-| args_hash | bytea | sha256 of canonical arguments (dedupe/debug) |
+| target_count | smallint | number of resolved targets; **identifiers are not logged** (A17, D-05: a usage log reader could otherwise learn objects they may not see); no content, no arguments, no argument hash (R2-S6: an unsalted hash of low-entropy arguments is a guessing oracle; debugging uses `request_id`) |
 | request_id | text | `X-Request-Id` |
 Indexes: `(workspace_id, created_at DESC, id DESC)` (log page keyset); `(workspace_id, user_id, created_at DESC)`; `(workspace_id, tool, created_at DESC)`. No events (high volume, like `webhook_deliveries`). Migration tag `0301_mcp_usage_log`.
 
 **R-F28-3 `api_usage_hourly` (request to `06` 13; 01 3.21 already references it; RLS-STD plus a restrictive policy: rows of other users are readable only with `api.usage.read`, `subject=me` needs authentication only)**: `workspace_id, subject_kind, subject_id, hour timestamptz, requests int, cost bigint, throttled int, deprecated_calls int, PK (workspace_id, subject_kind, subject_id, hour)`, fed by the batched writer shared with `api_keys.last_used_at`; retention 35 days. If not accepted, the usage panel falls back to `usage_counters` (monthly) plus live `rate_limit_buckets` and loses the hourly chart.
 
-**R-F28-4 `api_keys.audience` (request to `01` 3.21)**: `audience text NOT NULL DEFAULT 'api' CHECK (audience IN ('api','mcp'))`. Keys created from the MCP admin page are `audience='mcp'` and are accepted **only** on `/mcp`; `audience='api'` keys are accepted on `/mcp` too (users may reuse a key). The event enum `api_key.created.kind='mcp'` maps to `audience='mcp'`. Also request: seed OAuth clients `dqc_cli` and `dqc_mcp` (public, PKCE, `status='active'`, workspace_id NULL instance-level; **not auto-approved**: consent is shown and remembered per workspace and audience, `oauth_grants.audience`, D-04; redirect URIs: loopback `http://127.0.0.1:<port>/callback` and `http://localhost:<port>/callback` (RFC 8252: any port, exact scheme, host and path) plus `https://<instance>/oauth/mcp/callback`).
+**R-F28-4 `api_keys.audience` (request to `01` 3.21)**: `audience text NOT NULL DEFAULT 'api' CHECK (audience IN ('api','mcp'))`. Keys created from the MCP admin page are `audience='mcp'` and are accepted **only** on `/mcp`; `audience='api'` keys are refused on `/mcp` (R2-S5). The event enum `api_key.created.kind='mcp'` maps to `audience='mcp'`. Also request: seed OAuth clients `dqc_cli` and `dqc_mcp` (public, PKCE, `status='active'`, workspace_id NULL instance-level; **not auto-approved**: consent is shown and remembered per (client, workspace, audience, scope set) and asked again when the scope set grows, `oauth_grants.audience`, D-04, R2-S5; redirect URIs: loopback `http://127.0.0.1:<port>/callback` and `http://localhost:<port>/callback` (RFC 8252: any port, exact scheme, host and path) plus `https://<instance>/oauth/mcp/callback`).
 
 **One table of requested changes (E4, batch 15)**
 | Request | Table | Change | Owner file | Tag | Status |
 |---|---|---|---|---|---|
-| R-F28-1 | `mcp_settings` | new, default MCP off, read tools only, no `dcr_enabled` | `06` 5.5 | `0300_mcp_settings` | applied |
-| R-F28-2 | `mcp_usage_log` | new, `target_count` instead of `targets` | `06` 5.6 | `0301_mcp_usage_log` | applied |
+| R-F28-1 | `mcp_settings` | new, default MCP off, read tools only, `include_restricted` and `include_internal` (boolean, default false), no `dcr_enabled` | `06` 5.5 | `0300_mcp_settings` | applied |
+| R-F28-2 | `mcp_usage_log` | new, `target_count` instead of `targets`, no `args_hash` | `06` 5.6 | `0301_mcp_usage_log` | applied |
 | R-F28-3 | `api_usage_hourly` | new, RLS note | `06` 13.10 | with `06` 13 | accepted |
 | R-F28-4 | `api_keys.audience`, `oauth_grants.audience`, seeds `dqc_cli`, `dqc_mcp` | audience binding, consent | `01` 3.21, 3.22 | `0026_api_oauth_extras`, `0046_api_review_hardening` | applied |
 | R-F28-6 | `api_keys.kind='explorer'` + `session_id` | scoped explorer token (D-06) | `01` 3.21 | `0046` | applied |
+| R-F28-8 | F26 shell route `/explorer/frame` | opaque-origin sandboxed iframe for the explorer (R2-O5): its own bundle entry, strict CSP, `postMessage` token hand-over; no access to the host store | `features/F26-ui-shell-sync-engine.md` section 2 | n/a | requested |
 | R-F28-7 | `import_jobs.submitted_via` | `api` or `ops` (D-10) | `06` 10.1 | `0046` | applied |
 
 Migration ordering: R-F28-4 with `01` 0010; R-F28-1/2/3 after `06` platform tables, before the MCP handler unit (U26) merges. No other table is created by this feature. `contract/examples/` and `testdata/` are files, not DB.
 
 ## 4. API contract
+
+**Normative status (R2-X4).** Until this fragment passes the paste check (U39) and the drift check (U37), this section is normative for it; the switch date is recorded in `contract/PASTE-LOG.md`. After the switch this section shows "generated from `contract/developer-platform.yaml`" with a link and the embedded YAML is deleted. Extensions used: `x-slice`, `x-write-envelope`, `x-mints-secret`, `x-reveal-once`, `x-escalation-check`.
 
 Module file `contract/developer-platform.yaml`. Everything else the SDKs call is defined by other modules. Errors use shared `Problem` (`application/problem+json`). `x-rate-cost` is the base cost points of the request.
 
@@ -150,6 +186,7 @@ paths:
   /v1/version:
     get:
       operationId: getVersion
+      x-slice: a
       tags: [developer-platform]
       summary: API version and SDK compatibility
       security: []
@@ -174,6 +211,7 @@ paths:
   /v1/openapi.json:
     get:
       operationId: getOpenApiDocument
+      x-slice: a
       tags: [developer-platform]
       summary: The OpenAPI document of this instance (public surface only, `x-internal` operations removed)
       x-permission: api.explorer.use
@@ -196,6 +234,8 @@ paths:
   /v1/explorer/token:
     post:
       operationId: createExplorerToken
+      x-slice: a
+      x-write-envelope: bare
       tags: [developer-platform]
       summary: Short-lived scoped token for the in-app explorer (D-06); first-party session only
       x-permission: api.explorer.use
@@ -203,6 +243,8 @@ paths:
       x-rate-cost: 5
       x-reveal-once: true
       x-audit: log
+      x-rate-limit: 10 per session per hour   # proposed (R2-O5), UNVERIFIED
+      description: First-party session only. Explorer tokens are refused here and on every operation with x-mints-secret.
       requestBody:
         content:
           application/json:
@@ -218,9 +260,25 @@ paths:
               schema: { type: object, required: [token, expires_at, scopes], properties: { token: { type: string }, expires_at: { type: string, format: date-time }, scopes: { type: array, items: { type: string, enum: [read, write] } } } }
         '403': { $ref: '#/components/responses/Forbidden' }
         '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/capabilities:
+    get:
+      operationId: getCapabilities
+      x-slice: a
+      tags: [developer-platform]
+      summary: Entitlement keys and enabled features of the calling workspace (the embedded public spec carries no per-plan annotation, R2-X6)
+      x-permission: authenticated
+      x-rate-cost: 1
+      responses:
+        '200':
+          description: capabilities
+          content:
+            application/json:
+              schema: { type: object, required: [entitlements], properties: { entitlements: { type: array, items: { type: string } }, mcp_enabled: { type: boolean }, explorer_enabled: { type: boolean } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /v1/api/usage:
     get:
       operationId: getApiUsage
+      x-slice: a
       tags: [developer-platform]
       summary: Rate-limit and cost usage for the workspace and for me
       x-permission: api.usage.read
@@ -245,6 +303,7 @@ paths:
   /v1/mcp:
     get:
       operationId: getMcpSettings
+      x-slice: b
       tags: [developer-platform]
       summary: MCP server status, endpoint URL and the tools available to me
       x-permission: mcp.use
@@ -261,6 +320,8 @@ paths:
         '402': { $ref: '#/components/responses/EntitlementRequired' }
     patch:
       operationId: updateMcpSettings
+      x-slice: b
+      x-write-envelope: issue-family
       tags: [developer-platform]
       summary: Enable or disable MCP, edit the per-scope tool allow-list
       x-permission: mcp.manage
@@ -295,6 +356,7 @@ paths:
   /v1/mcp/tools:
     get:
       operationId: listMcpTools
+      x-slice: b
       tags: [developer-platform]
       summary: Catalogue of compiled-in MCP tools (name, scope, atoms, enabled per allow-list)
       x-permission: mcp.manage
@@ -316,6 +378,7 @@ paths:
   /v1/mcp/usage-log:
     get:
       operationId: listMcpUsageLog
+      x-slice: b
       tags: [developer-platform]
       summary: MCP usage log (90 days), keyset paginated
       x-permission: mcp.manage
@@ -354,6 +417,8 @@ paths:
   /mcp:
     post:
       operationId: mcpRpc
+      x-slice: b
+      x-write-envelope: bare
       tags: [developer-platform]
       summary: MCP streamable HTTP endpoint (JSON-RPC 2.0, stateless, JSON responses only)
       x-permission: mcp.use
@@ -384,6 +449,7 @@ paths:
         '429': { $ref: '#/components/responses/RateLimited' }
     get:
       operationId: mcpStreamNotSupported
+      x-slice: b
       tags: [developer-platform]
       summary: Server-initiated stream is not offered at launch
       x-permission: none
@@ -393,6 +459,7 @@ paths:
   /.well-known/oauth-protected-resource:
     get:
       operationId: getOAuthProtectedResourceMetadata
+      x-slice: c
       tags: [developer-platform]
       summary: RFC 9728 metadata for /mcp
       security: []
@@ -477,6 +544,9 @@ components:
       required: [enabled, endpoint_url, tool_allowlist, version]
       properties:
         enabled: { type: boolean }
+        include_restricted: { type: boolean, default: false, description: R2-S4; false means security-level issues never reach any tool }
+        include_internal: { type: boolean, default: false, description: R2-S4; false means internal comments and fields never reach any tool }
+        preset: { type: string, enum: [read_only, triage, support, full, custom], description: derived from the allow-list; not stored }
         endpoint_url: { type: string, format: uri, example: 'https://acme.draqen.example/mcp' }
         tool_allowlist: { $ref: '#/components/schemas/McpAllowlist' }
         calls_per_hour: { type: [integer, 'null'], minimum: 1 }
@@ -497,6 +567,10 @@ components:
       required: [expected_version]
       properties:
         enabled: { type: boolean }
+        include_restricted: { type: boolean, description: needs mcp.manage and acknowledge_warning=true when turned on }
+        include_internal: { type: boolean, description: needs mcp.manage and acknowledge_warning=true when turned on }
+        acknowledge_warning: { type: boolean }
+        preset: { type: string, enum: [read_only, triage, support, full], description: fills tool_allowlist; ignored when tool_allowlist is also sent }
         tool_allowlist: { $ref: '#/components/schemas/McpAllowlist' }
         calls_per_hour: { type: [integer, 'null'], minimum: 1 }
         expected_version: { type: integer }
@@ -522,14 +596,14 @@ components:
         id: { type: string, format: uuid }
         created_at: { type: string, format: date-time }
         user_id: { type: string, format: uuid }
-        credential_kind: { type: string, enum: [api_key, oauth, session] }
+        credential_kind: { type: string, enum: [api_key, oauth] }
         credential_id: { type: [string, 'null'], format: uuid }
         client_name: { type: [string, 'null'] }
         tool: { type: string }
         outcome: { $ref: '#/components/schemas/McpOutcome' }
         duration_ms: { type: integer }
         cost: { type: integer }
-        targets: { type: array, items: { type: string }, maxItems: 10 }
+        target_count: { type: integer, minimum: 0, maximum: 32767, description: Number of resolved targets; no identifier is ever stored or returned (R2-S6) }
         request_id: { type: string }
     JsonRpcRequest:
       type: object
@@ -592,10 +666,10 @@ Rules: a token's effective permission = owner permissions ∩ scope mapping ∩ 
 - RULE-7 Every operation has examples (request and 2xx response) so the mock server answers it; lint fails otherwise.
 
 **SDK behaviour (identical in all three languages; proven by the conformance suite, U16)**
-- RULE-8 Auth: API key (`dq_...`) or OAuth access token or `tokenProvider` callback; sent as `Authorization: Bearer`. Workspace from the credential, or `X-Draqen-Workspace` when `workspace` is configured. Defaults from env: `DRAQEN_API_KEY`, `DRAQEN_WORKSPACE`, `DRAQEN_BASE_URL`. A key is never logged; the logger redacts `Authorization`, `dq_*` and `client_secret`.
+- RULE-8 Auth: API key (`dq_...`) or OAuth access token or `tokenProvider` callback; sent as `Authorization: Bearer`. Workspace from the credential, or `X-Draqen-Workspace` when `workspace` is configured; a mismatch and an unknown slug answer the same `403 forbidden` (R2-O11). Defaults from env: `DRAQEN_API_KEY`, `DRAQEN_WORKSPACE`, `DRAQEN_BASE_URL`. **Host binding (CLI, AN-17):** `DRAQEN_API_KEY` is sent only to the host of the active profile or of `DRAQEN_BASE_URL` **when that host is in the profile list**; any other host needs `--allow-host <host>` (logged to stderr); `--base-url` to an unlisted host with a stored credential is refused. A key is never logged; the logger redacts `Authorization`, `dq_*` and `client_secret`.
 - RULE-9 Retries: up to 3 retries (configurable 0-6). Retry on network errors, 408, 429, 502, 503, 504. Delay = `Retry-After` seconds when present, else for 429 with `X-RateLimit-Requests-Reset` / `X-RateLimit-Complexity-Reset` (epoch ms) the time until the nearest reset (capped at `maxRetryDelay`, default 60 s), else exponential backoff `min(8s, 0.5s * 2^n)` with full jitter. `cost_exceeded` is **never retried** (conventions section 7: the request itself is over the per-request cap of 10,000; the SDK throws `CostExceededError` immediately and the pager lowers `first`, RULE-35a); `ratelimited` (429 with `Retry-After`) is the retryable case. `409 replay_unavailable` (reveal-once replay) is never retried and raises `ReplayUnavailableError`. `5xx` other than 502/503/504 is not retried. GET/DELETE/PUT retry freely; POST/PATCH retry only because the SDK always sends an `Idempotency-Key` (RULE-11).
 - RULE-10 Proactive throttle (opt-in `throttle: true`, default on for the CLI and iterators): when `X-RateLimit-Requests-Remaining` or `X-RateLimit-Complexity-Remaining` is below 5% the client waits until reset before the next request of the same client instance. Never throws for waiting alone.
-- RULE-11 Idempotency: every POST/PATCH gets `Idempotency-Key` = UUIDv7 generated once per logical call and reused on every retry; caller may pass `idempotencyKey`. `409 idempotency_key_reuse` raises `IdempotencyKeyReuseError`; one key per logical attempt (a gate-failed retry with added fields is a new attempt and gets a **new** key, RULE-14); `409 request_in_progress` is retried after `Retry-After` (counts against retry budget).
+- RULE-11 Idempotency: every POST/PATCH gets `Idempotency-Key` = UUIDv7 generated once per logical call and reused on every retry; caller may pass `idempotencyKey`. `409 idempotency_key_reuse` raises `IdempotencyKeyReuseError`; **one key per logical mutation** (a network retry resends the same key; a gate-failed retry with added fields is a changed body, a new mutation, and gets a **new** key, RULE-14, batch 17 D2); for `save_*` MCP tools the key is derived from (credential, tool, canonical arguments, 60 s bucket) (proposal, R2-O5); `409 request_in_progress` is retried after `Retry-After` (counts against retry budget).
 - RULE-12 Concurrency: mutations take `expectedVersion`; `409 conflict` raises `ConflictError` with `.current` (the server object). Helper `update_with_retry(id, fn, maxAttempts=3)` re-reads, applies `fn` to the fresh object and retries with the new version.
 - RULE-13 Typed errors (class hierarchy under `DraqenError{status, code, message, requestId, fields[], extensions, headers}`): `AuthenticationError` (401 `unauthenticated`), `PermissionError` (403 `forbidden`), `NotFoundError`, `ValidationError` (`validation_failed`, `.fields`), `ConflictError`, `GateFailedError` (422 `gate_failed`, `.gate{ruleId, message, missing[{field, reason}]}`), `RateLimitedError` (`.retryAfterMs`, `.limits`), `CostExceededError`, `EntitlementRequiredError` (`.feature`), `InternalError`, plus `ConnectionError`/`TimeoutError`. Unknown `code` -> `DraqenError` with the raw code. Subclass chosen by `code`, falling back to status.
 - RULE-14 Gate recovery: `issues.update(id, patch, { onGateFailed })`: on `GateFailedError` the callback receives the error and returns extra fields (or `null` to rethrow); the SDK re-sends **one** PATCH containing the original patch plus the returned fields (one atomic request, `12` section 6, C17), with a new idempotency key. At most one recovery attempt.
@@ -603,35 +677,50 @@ Rules: a token's effective permission = owner permissions ∩ scope mapping ∩ 
 - RULE-16 Pagination: `list*` returns a lazy pager. Iterating fetches pages of `pageSize` (default 100, max 250) using `after`; `.pages()` yields raw pages with `page_info`; `.toArray({limit})` stops early; `count=true` is opt-in. Cursors are opaque; the SDK never parses them. A pager is single-use; `limit` stops requests as soon as satisfied. Default order for sync loops is `updated_at` and documented.
 - RULE-17 Filter builders emit exactly the JSON of `12` section 5 (`and`, `or`, comparators, relative durations, `custom_fields.<key>`, `every`/`none`). For `GET` the filter is URL-encoded; when the encoded URL would exceed 6000 characters the SDK switches to `POST /v1/issues/query` transparently. Typed builders reject comparators not valid for a field type at compile time (JS/Go) or via type hints and runtime check (Python).
 - RULE-18 Unknown enum values from the server never crash deserialisation (kept as raw string / `Unknown` variant). Unknown response fields are preserved in `.extra` / `additional`.
-- RULE-19 Webhook verification (X4, Nov 20): HMAC-SHA256 with the webhook secret over the signing string `<Draqen-Delivery>.<Draqen-Delivery-Attempt>.<Draqen-Timestamp>.<raw body bytes>`, hex, constant-time compare with `Draqen-Signature` (attempt number and timestamp are therefore covered); example `verify(rawBody, headers, secret)` in JS, Python and Go builds that string exactly, and `WebhookVerificationError.reason` adds `bad_attempt` (header missing or not a positive integer). Helper `dedupeKey(headers) = Draqen-Delivery + ':' + Draqen-Delivery-Attempt` for per-attempt logs, while idempotent processing dedupes on `Draqen-Delivery` alone. After the signature check, reject when `abs(now - Draqen-Timestamp) > toleranceMs` (default 60 000; the header is signed and fresh per attempt; the body `webhook_timestamp` is old by design on retries and is never used for staleness), then parse JSON. Returns a typed event or throws `WebhookVerificationError{reason: bad_signature|stale|malformed|missing_header}`. Secret rotation: `verify(body, headers, [secretNew, secretOld])` tries each.
+- RULE-19 Webhook verification (X4).
+  - HMAC-SHA256 with the webhook secret over the signing string `<Draqen-Delivery>.<Draqen-Delivery-Attempt>.<Draqen-Timestamp>.<raw body bytes>`, hex, constant-time compare with `Draqen-Signature` (attempt number and timestamp are therefore covered). `Draqen-Timestamp` is integer **milliseconds** since the epoch.
+  - Example `verify(rawBody, headers, secret)` in JS, Python and Go builds that string exactly, and `WebhookVerificationError.reason` adds `bad_attempt` (header missing or not a positive integer).
+  - Helper `dedupeKey(headers) = Draqen-Delivery + ':' + Draqen-Delivery-Attempt` for per-attempt logs, while idempotent processing dedupes on `Draqen-Delivery` alone.
+  - After the signature check, reject when `abs(now - Draqen-Timestamp) > toleranceMs` (default 60 000; the header is signed and fresh per attempt; the body `webhook_timestamp` is old by design on retries and is never used for staleness), then parse JSON.
+  - Returns a typed event or throws `WebhookVerificationError{reason: bad_signature|stale|malformed|missing_header}`.
+  - Secret rotation: `verify(body, headers, [secretNew, secretOld])` tries each.
 - RULE-20 Rate-limit headers are surfaced on every response object (`response.rateLimit{requests{limit,remaining,resetAt}, complexity{...}, complexityCost}`) and on errors.
 - RULE-21 Every request sends `User-Agent: draqen-<lang>/<sdk-version> <runtime>` and `X-Draqen-Client: sdk-<lang>`; no telemetry beyond this.
 
 **CLI**
 - RULE-22 `dq` never prompts when stdin/stdout is not a TTY or `--yes`/`DQ_NONINTERACTIVE=1`; destructive commands (`delete`, `import rollback`, `admin ...`) need `--yes` then.
 - RULE-23 Exit codes: 0 ok; 1 generic; 2 usage; 3 authentication; 4 permission; 5 not found; 6 validation; 7 conflict; 8 `gate_failed`; 9 rate limited (after retries); 10 network/timeout; 11 entitlement required. Errors print `Problem` as JSON to stderr with `--output json`.
-- RULE-24 Credentials (B5): each stored credential is **bound to its host**; it is sent only to that host (`http` is allowed for loopback only), and the transport **strips `Authorization` on a cross-host redirect** (tested). OS keychain (macOS Keychain, Windows Credential Manager, libsecret) with fallback file `~/.config/dq/credentials.json` mode 0600; `DRAQEN_API_KEY` env wins. Profiles in `~/.config/dq/config.toml`.
+- RULE-24 Credentials (B5): each stored credential is **bound to its host**; it is sent only to that host (`http` is allowed for loopback only), and the transport **strips `Authorization` on a cross-host redirect** (tested). OS keychain (macOS Keychain, Windows Credential Manager, libsecret) with fallback file `~/.config/dq/credentials.json` mode 0600; `DRAQEN_API_KEY` env wins when its host condition of RULE-8 holds, and is ignored by `dq mcp serve`. Profiles in `~/.config/dq/config.toml`.
 - RULE-25 `dq config export` produces a blueprint package that never includes secrets, keys, users, issues, customers, webhook URLs or integration credentials (server enforces; CLI additionally scans the file for `dq_` and `whsec_` patterns and aborts).
 - RULE-26 `dq import run` default path is `private_fast` only when the caller holds `import.bypass_gates` and passes `--private`; otherwise `public_api` (honours gates and rate limits). Dry-run first is recommended: `--dry-run` never mutates.
 - RULE-27 (D-10) Instance and operator commands (`admin`, `dev`, `import local`) are **not in `dq`**; they live in the separate binary `draqen-ops` (8.8), which refuses to run against a URL not in the profile's `trusted_hosts`, prints the target (host, workspace, plan) before executing and audits every run. `dq` is API-only: it never opens a database connection.
 
 **MCP**
-- RULE-28 Auth (D-04, batch 15): Bearer OAuth access token (client `dqc_mcp` or any approved app; the consent screen is always shown, remembered per workspace and audience; the grant is bound to one workspace and to the audience `mcp`, RFC 8707 style, and a token for `/mcp` is refused on `/v1`) or API key. Missing/invalid: `401` with `WWW-Authenticate: Bearer resource_metadata="<origin>/.well-known/oauth-protected-resource"`. Wrong audience key (`audience='api'` is fine; nothing rejects) and `audience='mcp'` key on `/v1/*` -> `403 forbidden` `code: key_audience_mismatch`.
-- RULE-29 Order of checks per `tools/call`: protocol validity -> workspace `mcp_settings.enabled` and entitlement `mcp` -> `mcp.use` -> tool exists -> credential scope allows `tool.Scope` (`read`⊂`write`⊂`admin`) -> `tool_allowlist[tool.Scope]` contains the name -> rate limit -> input validation -> service call (which applies atoms, security levels, customer predicates). Each failure maps to a distinct `outcome` in the usage log.
+- RULE-28 Auth and credential kinds (D-04, R2-S5).
+  - `/mcp` accepts only a key with `audience='mcp'` and an OAuth grant with audience `mcp` (client `dqc_mcp` or any approved app). The consent screen is always shown and remembered per (client, workspace, audience, scope set).
+  - `/mcp` refuses session (Firebase) tokens, `explorer` tokens and `audience='api'` keys with `403 key_audience_mismatch`.
+  - A key with `audience='mcp'` or a grant with audience `mcp` on `/v1/*` answers `403 forbidden` with `code: key_audience_mismatch`.
+  - Missing or invalid credential: `401` with `WWW-Authenticate: Bearer resource_metadata="<origin>/.well-known/oauth-protected-resource"`.
+  - The credential-kind by endpoint matrix lives in `12-api-conventions.md` section 7; one table-driven test in U23 and F19-22 asserts it.
+- RULE-29 Order of checks per `tools/call`: protocol validity -> workspace `mcp_settings.enabled` and entitlement `mcp` -> `mcp.use` -> tool exists -> credential scope allows `tool.Scope` (`read`⊂`write`⊂`admin`) -> `tool_allowlist[tool.Scope]` contains the name -> **visibility ceiling** (`internal/mcp/facade`: `include_restricted` and `include_internal` false by default, applied **in addition to** the user's own atoms; R2-S4) -> rate limit -> input validation -> service call (which applies atoms, security levels, customer predicates). Each failure maps to a distinct `outcome` in the usage log.
 - RULE-30 `tools/list` returns only tools passing the scope and allow-list checks for this credential (so the model never sees forbidden tools); `tools/call` of a hidden tool returns result `isError: true` text `tool_not_available` (not a JSON-RPC error).
-- RULE-31 Human references (resolved server-side by `refs.Resolver`, case-insensitive, one query each): issue = UUID or `DQ-123` or old key; team = key (`DQ`), name or UUID; user = `me`, name, email, `@handle` or UUID; status = name within the issue's team workflow (or `type:started` etc.); label = name; project = name, slug or UUID; cycle = number, name, `current`, `next`, `previous`; milestone = name; customer = name or domain. Ambiguity returns `isError` with `ambiguous_reference` and up to 5 candidates `{id, label}`; no match returns `reference_not_found` with "did you mean" (trigram top 3). Resolution honours the actor's visibility through the **same visibility facade as the tools** (A17, D-08): resolver suggestions ("did you mean") and ambiguity candidates are produced only from objects the actor may see, so an invisible object is "not found" and never appears as a candidate; the usage log keeps only `target_count`.
-- RULE-32 `save_*` tools create when `id` absent and update when present (Linear semantics); omitted fields unchanged, `null` clears; `patch` replaces a text region of the description (`{old, new}` pairs, each `old` must match exactly once, else `patch_no_match`/`patch_ambiguous`). Rich text in/out is Markdown (ADR-007).
+- RULE-31 Human references (resolved server-side by `refs.Resolver`, case-insensitive, one query each): issue = UUID or `DQ-123` or old key; team = key (`DQ`), name or UUID; user = `me`, name, email, `@handle` or UUID; status = name within the issue's team workflow (or `type:started` etc.); label = name; project = name, slug or UUID; cycle = number, name, `current`, `next`, `previous`; milestone = name; customer = name or domain. Ambiguity returns `isError` with `ambiguous_reference` and up to 5 candidates `{id, label}`; no match returns `reference_not_found` with "did you mean" (trigram top 3). Resolution honours the actor's visibility through the **same visibility facade as the tools** (A17, D-08): resolver suggestions ("did you mean") and ambiguity candidates are produced only from objects the actor may see, so an invisible object is "not found" and never appears as a candidate; `moved_to`, candidates, suggestions and `search_documentation` results pass through the same facade and the ceiling of RULE-29 (an invisible target answers `not_found`); the usage log keeps only `target_count`.
+- RULE-32 `save_*` tools create when `id` absent and update when present (Linear semantics); omitted fields unchanged, `null` clears; `patch` replaces a text region of the description (`{old, new}` pairs, each `old` must match exactly once, else `patch_no_match`/`patch_ambiguous`). Rich text in/out is Markdown (ADR-007). **Writes that publish customer-visible text** (`save_comment_public`, `save_customer`) are separate opt-in tools; remote images in Markdown are stripped on write; every `save_*` call carries an idempotency key derived from (credential, tool, canonical arguments, 60 s bucket) so a model retry cannot double-create (derivation is a proposal, R2-O5).
 - RULE-33 `gate_failed` from a write tool returns `isError: true`, `structuredContent: {code:"gate_failed", gate:{rule_id, message, missing:[{field, reason}]}}`, text "Transition blocked: <message>. Retry save_issue with: <fields>". The tool accepts the missing fields in the same call, so the retry is a single atomic call.
 - RULE-34 Output limits: list tools default 50, max 100 items; text results capped at 100 KB (truncated with `next_cursor` / `truncated: true`); descriptions longer than 20 KB truncated with a marker unless `full: true`. Output includes `url` and `identifier` for every issue so agents can cite.
 - RULE-35a Cost cap (X7, Nov 20): the include multiplier applies per parent object, so `first=250` with any to-many `include` (computed 13,250 > 10,000) is rejected before execution with the existing `cost_exceeded`. SDK pagers and the MCP server must pre-compute the declared cost from `first` and `include` and lower `first` until it is <= 10,000 (e.g. 250 -> 185 with one 50-child include), never retry an unchanged `cost_exceeded`.
-- RULE-35 Rate limits: MCP calls draw from the **user's** bucket (shared with keys) and from the endpoint bucket `endpoint:mcp` (default 600 tool calls/hour per user, instance config `api.rate_limits.mcp_calls_per_hour`, plan multiplier applies, optional lower workspace cap `mcp_settings.calls_per_hour`). On limit: tool result `isError` `ratelimited` with `retry_after_s`, HTTP stays 200 for tool calls but `429` + `Retry-After` for non-tool methods spamming. Costs: the same cost model as REST.
-- RULE-36 Usage log row written for every `tools/call` (all outcomes); batched; never contains arguments or content, only `target_count` and `args_hash`. Disabling MCP takes effect within 30 s (settings cache TTL 30 s plus invalidation via SSE `sys` channel `cache-invalidator`).
+- RULE-35 Rate limits: MCP calls draw from the **user's** bucket (shared with keys) and from the endpoint bucket `endpoint:mcp` (default 600 tool calls/hour per user, instance config `api.rate_limits.mcp_calls_per_hour`, plan multiplier applies, optional lower workspace cap `mcp_settings.calls_per_hour`). A **per-workspace MCP cap** (proposed default, UNVERIFIED: `mcp_settings.calls_per_hour` or the instance default `api.rate_limits.mcp_workspace_calls_per_hour`) and **reserved concurrency for `/mcp`** keep MCP from starving the API on the shared Lambda (R2-X6). On limit: tool result `isError` `ratelimited` with `retry_after_s`, HTTP stays 200 for tool calls but `429` + `Retry-After` for non-tool methods spamming. Costs: the same cost model as REST.
+- RULE-36 Usage log row written for every `tools/call` (all outcomes); batched; never contains arguments, content or an argument hash, only `target_count` (R2-S6). Disabling MCP takes effect within 30 s (settings cache TTL 30 s plus invalidation via SSE `sys` channel `cache-invalidator`).
 - RULE-37 Stateless: no `Mcp-Session-Id`, no server push; `initialize` returns `protocolVersion` (supports `2025-06-18` and `2025-03-26`), `capabilities: {tools: {listChanged: false}}`, `serverInfo {name:"draqen", version: api_version}`, and `instructions` text (reference syntax, `save_*` semantics, pagination).
 - RULE-38 Customer/guest principals receive `403`; app users are allowed when their role holds `mcp.use`.
 
 **Explorer and spec**
-- RULE-39 `/explorer` and `GET /v1/openapi.json` need a session or token with `api.explorer.use`; unauthenticated requests redirect to login (UI) / 401 (API). The document served is the workspace's instance build; operations whose entitlement is off for the plan are annotated (`x-draqen-unavailable: "<key>"`) not removed.
-- RULE-40 (D-06, batch 15) Try-it uses a **short-lived scoped explorer token** (`POST /v1/explorer/token`, `api_keys.kind='explorer'`, <= 15 min, scope `read`; `write` only after the user turns on "Allow write requests" and the guard dialog, resets on reload), sent as Bearer to the same origin only (no arbitrary server field); **the session token is never given to Scalar**. The rate-limit bucket is chosen server-side from the credential type (`explorer`), not from a client header; `X-Draqen-Client: explorer` is informational. Scalar is **self-hosted from the app bundle and version-pinned** and the explorer route has a strict CSP (no remote scripts, `connect-src 'self'`). Non-GET requests are blocked client-side until the toggle (defence in depth; the server enforces the token scope).
+- RULE-39 `/explorer` and `GET /v1/openapi.json` need a session or token with `api.explorer.use`; unauthenticated requests redirect to login (UI) / 401 (API). The embedded public spec (8.4) is one static document and carries **no per-plan annotation**; entitlement information comes from `GET /v1/capabilities` (authenticated), which the explorer and the docs site read.
+- RULE-40 Explorer (D-06, R2-O5).
+  - Try-it uses a **short-lived scoped explorer token** (`POST /v1/explorer/token`, `api_keys.kind='explorer'`, `Principal.Kind='explorer'`, <= 15 min, scope `read`; `write` only after the user turns on "Allow write requests" and the guard dialog, resets on reload). Minting is limited to 10 per session per hour (proposal, UNVERIFIED) and expired explorer rows are purged by the session job.
+  - The explorer renders in a **sandboxed iframe with an opaque origin** (`sandbox="allow-scripts"`, no `allow-same-origin`); the token reaches it by `postMessage` and is sent as Bearer to the API origin only (no arbitrary server field). The page never gives the session token to Scalar and there is no "use my API key" input.
+  - **Explorer tokens are denied on every `x-mints-secret` operation and on `createExplorerToken` itself.**
+  - The rate-limit bucket is chosen server-side from the credential type (`explorer`), not from a client header; `X-Draqen-Client: explorer` is informational. Scalar is **self-hosted from the app bundle and version-pinned**; the iframe route has a strict CSP (no remote scripts, `connect-src` the API origin). Non-GET requests are blocked client-side until the toggle (defence in depth; the server enforces the token scope).
 
 **Versioning**
 - RULE-41 Single major `/v1`. API semver `MAJOR.MINOR.PATCH`: MINOR bumps on any additive contract change, PATCH on behaviour fixes. Every response carries `X-Draqen-Api-Version`. SDK versions are `<major>.<api minor>.<sdk patch>` (JS/Python/Go share MAJOR.MINOR with the API at release time).
@@ -730,7 +819,7 @@ func Version(w http.ResponseWriter, r *http.Request) { // ~25 lines
 // middleware/versionheader.go sets X-Draqen-Api-Version on every response.
 // middleware/deprecation.go: looks up operationId in generated deprecations map, sets Deprecation/Sunset/Link, increments deprecated_calls.
 ```
-`openapi.json` is embedded in the binary (`//go:embed contract/openapi.public.json`), ETag computed at init; handler checks `authz.Can(api.explorer.use)` and `entitlements.Has("api")`.
+`openapi.json` is embedded in the binary (`//go:embed contract/openapi.public.json`), ETag computed at init; the document is the same for every plan (no per-plan annotation; `GET /v1/capabilities` carries the entitlement information); handler checks `authz.Can(api.explorer.use)` and `entitlements.Has("api")`.
 
 Usage query (`api_usage_hourly`, index PK covers it):
 ```sql
@@ -782,12 +871,12 @@ export function verify(rawBody: string | Uint8Array, headers: Headers | Record<s
   const base = `${h(headers,'draqen-delivery')}.${h(headers,'draqen-delivery-attempt')}.${h(headers,'draqen-timestamp')}.`
   const ok = [secret].flat().some(s => timingSafeEqual(hex(hmacSha256(s, concat(base, rawBody))), sig))   // WebCrypto; async variant verifyAsync for edge
   if (!ok) throw new WebhookVerificationError('bad_signature')
-  const age = Math.abs(Date.now() - Number(h(headers,'draqen-timestamp')) * 1000)   // header time, fresh per attempt; never body webhook_timestamp
+  const age = Math.abs(Date.now() - Number(h(headers,'draqen-timestamp')))   // header time in milliseconds, fresh per attempt; never body webhook_timestamp
   if (age > opts.toleranceMs) throw new WebhookVerificationError('stale')
   return JSON.parse(text(rawBody))
 }
 ```
-Express/Hono/Next adapters in `@draqen/sdk/webhooks/express|hono|next` (raw-body capture). OAuth: `oauth.authorizeUrl({clientId, redirectUri, scopes, state, codeChallenge})`, `oauth.exchangeCode`, `oauth.refresh` (rotation: stores new refresh token before returning; reuse detection surfaced as `AuthenticationError code: refresh_reuse_detected`), `TokenStore` interface (memory, file for Node).
+Express/Hono/Next adapters in `@draqen/sdk/webhooks/express|hono|next` (raw-body capture). OAuth: `oauth.authorizeUrl({clientId, redirectUri, scopes, state, codeChallenge})`, `oauth.exchangeCode`, `oauth.refresh` (rotation: **persists the new refresh token before returning**, the mitigation for the server's no-grace reuse detection, R2-O4; reuse detection surfaced as `AuthenticationError code: refresh_reuse_detected`), `TokenStore` interface (memory, file for Node).
 
 ### 8.6 Python SDK (`draqen`, PyPI; `httpx` + `pydantic>=2`)
 ```python
@@ -828,14 +917,14 @@ Command tree (every `dq <resource>` command set is generated from `contract/oper
 | Raw | `dq api <METHOD> <path> [-f key=val] [--input file\|-] [--paginate] [--jq expr]` | curl-like escape hatch, uses the SDK transport (retries, idempotency) |
 | Resources (generated) | `dq issue list\|get\|create\|update\|archive\|delete\|restore\|comment`, `dq team ...`, `dq project ...`, `dq cycle ...`, `dq label ...`, `dq view run <id>`, `dq webhook list\|create\|deliveries\|redeliver`, `dq key list\|create\|revoke` | flags map to body fields; `--filter '<json>'` or `--where 'priority<=2 state.type=started'` compiled by the filter builder; `DQ-123`, `me`, team keys accepted |
 | Contract and tools | `dq mock`, `dq contract merge\|lint\|diff\|changelog`, `dq sdk gen`, `dq doctor`, `dq version` | developer tools that call no database; the dev environment commands (`dev`, `up`, `down`, `seed`, `migrate`) moved to `draqen-ops dev ...` (D-10); `dq doctor` checks docker, ports, Go version, DB |
-| Import | `dq import start --source linear\|jira\|github\|csv --file F [--map preset] [--dry-run] [--private] [--wait]`, `import status <id> [--follow]`, `import errors <id>`, `import pause\|resume\|cancel\|rollback <id>` | public path through `/v1/imports*` only. `draqen-ops import local ...` (**moved out of `dq`, D-10**) runs `engine.Run` in-process against `--database-url` (self-hosted ops, private path, `import_jobs.submitted_via='ops'`, needs an import grant, audit with the operator id) |
+| Import | `dq import start --source linear\|jira\|github\|csv --file F [--map preset] [--dry-run] [--private] [--wait]`, `import status <id> [--follow]`, `import errors <id>`, `import pause\|resume\|cancel\|rollback <id>` | public path through `/v1/imports*` only. `draqen-ops import local ...` (**not in `dq`, D-10**) runs `engine.Run` in-process against `--database-url` (self-hosted ops, private path, `import_jobs.submitted_via='ops'`, needs an import grant, audit with the operator id) |
 | Export | `dq export request --kind workspace\|compat\|issues [--wait] [--out F]`, `export status`, `export download` | `/v1/exports*` |
 | Config / blueprints | `dq config export [--scope workspace\|team:KEY] [--parts workflows,fields,roles,rules,terminology,...] [--name N] --out F`, `dq config import F [--preview] [--apply] [--select ids]`, `dq config diff F`, `dq blueprint list\|show\|export\|import\|apply\|preview` | `config export` = `POST /v1/blueprints` (save current config as blueprint, `blueprint.manage`) then `GET /v1/blueprints/{id}/export`; `config import` = `POST /v1/blueprints/import` then `preview-apply` and `apply` (draft then publish only with `--publish`) |
 | Webhooks dev | `dq webhook verify --secret S --body F --signature H`, `dq webhook listen --port 3000 --forward URL` (polls `/v1/webhooks/{id}/deliveries` and redelivers locally; no tunnel needed) | local development aid |
 | Operator binary `draqen-ops` (separate, **not part of `dq`**, D-10) | `draqen-ops admin license install F`, `admin plan assign --workspace W --plan P`, `admin rate-limit set\|clear`, `admin audit verify [--from SEQ]`, `admin key revoke <id>`, `admin job list\|retry`, `admin health`, `admin migrate`; `draqen-ops dev up\|down\|seed\|migrate`; `draqen-ops import local` | `cmd/draqen-ops`, shipped to operators only (own archive, not in brew/scoop of `dq`), `trusted_hosts` guard and audit (RULE-27) |
-| MCP | `dq mcp serve` (stdio proxy), `dq mcp config <client>` prints client JSON snippet | 8.10 |
+| MCP | `dq mcp serve` (stdio proxy), `dq mcp config <client>` prints client JSON snippet; `dq auth login --mcp` runs the `dqc_mcp` consent flow and stores an `mcp`-audience credential | 8.9 |
 | Misc | `dq completion bash\|zsh\|fish\|powershell`, `dq version [--check]` | |
-Global flags: `--profile`, `--workspace`, `--base-url`, `--output table\|json\|ndjson\|yaml`, `--jq`, `--no-color`, `--quiet`, `--verbose` (logs request line + headers redacted), `--yes`, `--timeout`. Scripting: stdout carries data only, stderr carries logs; `--output ndjson` streams pages; `--paginate`/`--all` iterates; JSON body from stdin with `--input -`; consistent exit codes (RULE-23); `DQ_*` env equivalents for every flag.
+Global flags: `--profile`, `--workspace`, `--base-url` (a host not in the profile list is refused with a stored credential), `--allow-host`, `--output table\|json\|ndjson\|yaml`, `--jq`, `--no-color`, `--quiet`, `--verbose` (logs request line + headers redacted), `--yes`, `--timeout`. Scripting: stdout carries data only, stderr carries logs; `--output ndjson` streams pages; `--paginate`/`--all` iterates; JSON body from stdin with `--input -`; consistent exit codes (RULE-23); `DQ_*` env equivalents for every flag.
 
 Config file:
 ```toml
@@ -849,13 +938,14 @@ trusted_hosts = ["acme.draqen.example"]
 ```
 
 ### 8.9 MCP server design
-Hosting: route `POST /mcp` on the existing `api` Lambda (ADR-011: one router; request/response only, so API Gateway HTTP API's 30 s limit is enough; tool calls target < 2 s). No new function, no sessions, no streaming at launch, so it scales with the API and stays inside the same rate limiters. Optional later: add `GET /mcp` SSE on the `stream` Function URL if server push is ever needed (not planned). `dq mcp serve` (stdio JSON-RPC) is a thin local proxy that forwards each message to `POST <base>/mcp` with the profile's credential, for clients without remote/OAuth support.
+Hosting: route `POST /mcp` on the existing `api` Lambda (ADR-011: one router; request/response only, so API Gateway HTTP API's 30 s limit is enough; tool calls target < 2 s). No new function, no sessions, no streaming at launch, so it scales with the API and stays inside the same rate limiters. Optional later: add `GET /mcp` SSE on the `stream` Function URL if server push is ever needed (not planned). `dq mcp serve` (stdio JSON-RPC) is a thin local proxy that forwards each message to `POST <base>/mcp` with the stored `mcp`-audience credential of the profile (obtained through `dq auth login --mcp`; `DRAQEN_API_KEY` and `audience='api'` keys are ignored, R2-S5), for clients without remote/OAuth support.
 
 Request handling:
 ```go
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-    p, err := h.Auth.Authenticate(r.Context(), bearer(r))           // api key | oauth token
+    p, err := h.Auth.Authenticate(r.Context(), bearer(r))           // audience=mcp key | oauth grant audience=mcp
     if err != nil { unauthorized(w, h.resourceMetadataURL); return } // 401 + WWW-Authenticate
+    if p.Kind == "session" || p.Kind == "explorer" || p.Audience != "mcp" { forbidden(w, "key_audience_mismatch"); return }   // R2-S5
     if !h.Ent.Has(ctx, "mcp") { forbidden(w, "entitlement_required"); return }
     if !h.Authz.Can(ctx, "mcp.use", authz.Workspace(p.WorkspaceID)) { forbidden(w); return }
     s := h.Settings.Get(ctx, p.WorkspaceID)                          // cached 30 s
@@ -881,7 +971,8 @@ Tool catalogue (mirrors Linear's MCP names and semantics; `R`=read, `W`=write; b
 | `get_issue` | R | `getIssue` | `id` = `DQ-123`; includes relations, `gitBranchName`, attachments, custom fields |
 | `save_issue` | W | `createIssue` / `updateIssue` | create needs `title`+`team`; fields: description (Markdown, `patch`), assignee, state, priority, labels, `addLabels`, `removeLabels`, project, cycle, milestone, dueDate, estimate, parentId, links, `blocks/blockedBy/relatedTo/duplicateOf`, `customFields`, `expectedVersion`; gate failures per RULE-33 |
 | `list_comments` | R | `listComments` | by `issueId`, includes attachments, internal notes only when atom allows |
-| `save_comment` | W | `createComment` / `updateComment` | `internal: true` needs `comment.create.internal` |
+| `save_comment` | W | `createComment` / `updateComment` | writes **internal** notes only; needs `comment.create.internal` |
+| `save_comment_public` | W | `createComment` / `updateComment` | customer-visible comment; separate opt-in; remote images stripped (R2-O5) |
 | `delete_comment` | W | `deleteComment` | |
 | `list_teams`, `get_team` | R | `listTeams`, `getTeam` | |
 | `list_users`, `get_user` | R | `listMembers`, `getMember` | `query`, `team` |
@@ -889,10 +980,11 @@ Tool catalogue (mirrors Linear's MCP names and semantics; `R`=read, `W`=write; b
 | `list_issue_labels`, `create_issue_label` | R / W | `listLabels`, `createLabel` | |
 | `list_projects`, `get_project`, `save_project` | R/R/W | `listProjects`, `getProject`, `createProject`/`updateProject` | |
 | `list_milestones`, `get_milestone`, `save_milestone` | R/R/W | project milestones | |
-| `list_cycles` | R | `listCycles` | `type: current|previous|next` |
+| `list_cycles` | R | `listCycles` | `type: current\|previous\|next` |
 | `list_documents`, `get_document`, `create_document`, `update_document` | R/R/W/W | `listDocuments`... | Markdown |
 | `list_releases`, `list_components` | R | `listReleases`, `listComponents` | |
-| `list_customers`, `save_customer`, `list_customer_requests` | R/W/R | customer endpoints | internal members with customer atoms only |
+| `list_customers`, `list_customer_requests` | R | customer endpoints | internal members with customer atoms only |
+| `save_customer` | W | customer endpoints | customer-visible effect; separate opt-in; destructive annotation |
 | `list_custom_fields` | R | `listFieldDefs` | (Draqen) |
 | `transition_issue` | W | `updateIssue` | (Draqen) status change with `fields` for gates |
 | `list_views`, `run_view` | R | saved views | (Draqen) |
@@ -901,12 +993,12 @@ Tool catalogue (mirrors Linear's MCP names and semantics; `R`=read, `W`=write; b
 | `search_documentation` | R | KB / docs search (`searchDocs`) | searches the Draqen developer docs index and workspace KB the actor can read |
 Admin-scope tools: none at launch (`admin` allow-list empty by default; reserved for webhooks/keys tools later, deliberately not shipped).
 
-**Annotations and defaults (D-05, batch 15).** Every tool publishes MCP annotations in `tools/list`: `readOnlyHint` true for the R tools, `destructiveHint` true for `delete_comment`, `save_customer` and any tool that removes or overwrites data. The workspace default is MCP off; when enabled only the read tools are on; **every W tool, including `save_issue`, `save_comment`, `delete_comment`, `save_customer`, `create_attachment` and `transition_issue`, is switched on individually** by an admin with `mcp.manage`, and a tool introduced by a later release is off until switched on. Untrusted content (customer text, email bodies) reaches the same agent, which is why writes are opt-in per tool.
+**Annotations and defaults (D-05, batch 15).** Every tool publishes MCP annotations in `tools/list`: `readOnlyHint` true for the R tools, `destructiveHint` true for `delete_comment`, `save_customer` and any tool that removes or overwrites data. The workspace default is MCP off; when enabled only the read tools are on; **every W tool, including `save_issue`, `save_comment`, `delete_comment`, `save_customer`, `create_attachment` and `transition_issue`, is switched on individually** by an admin with `mcp.manage`, and a tool introduced by a later release is off until switched on. Untrusted content (customer text, email bodies) reaches the same agent, which is why writes are opt-in per tool and customer-visible writes (`save_comment_public`, `save_customer`) are a second, separate opt-in. **Presets (R2-O5)** in the settings page: `read_only` (default), `triage` (read plus `save_issue`, `transition_issue`, `save_comment`), `support` (triage plus `save_comment_public`, `list_customers`), `full` (all W tools except admin); a preset fills the allow-list and the page then shows the per-tool toggles. **Visibility ceiling (R2-S4):** every read tool, the resolver and `search_documentation` pass through `internal/mcp/facade`, which applies `include_restricted` and `include_internal` (both false by default) in addition to the user's own atoms; a golden test per tool asserts that a restricted issue and an internal comment never appear with both settings off, even for an administrator.
 
-Settings cache: `settings.Cache` with a **30 s TTL**; on the container profile it is also invalidated on `mcp.settings_changed` through the `cache-invalidator` SSE `sys` channel; **on the Lambda profile TTL only** (no SSE dependency, D-11, D4; a change is effective within 30 s). Usage sink (`UsageSink` interface, D-11): container profile = channel buffer 1000, flush 5 s/200 rows with a multi-row `INSERT`, on overflow drop and increment `mcp_usage_dropped_total`; **Lambda profile = emit-then-aggregate**: one structured log line (EMF) per call and a scheduled aggregation job writes `mcp_usage_log` rows, so nothing is lost when the container freezes. Neither path blocks a call.
+Settings cache: `settings.Cache` with a **30 s TTL**; on the container profile it is also invalidated on `mcp.settings_changed` through the `cache-invalidator` SSE `sys` channel; **on the Lambda profile TTL only** (no SSE dependency, D-11, D4; a change is effective within 30 s). Usage sink (`UsageSink` interface, D-11, R2-X6; the throughput numbers are measure-first, S8 re-run list: restrictive RLS cost, `workspace_sync` at 200 tx/s, the per-`Admit` upsert, claim latency, the 250-item batch): container profile = channel buffer 1000, flush 5 s/200 rows with a multi-row `INSERT`, on overflow drop and increment `mcp_usage_dropped_total`; **Lambda profile = emit-then-aggregate**: one structured log line (EMF) per call and a scheduled aggregation job writes `mcp_usage_log` rows, so nothing is lost when the container freezes. Neither path blocks a call.
 ```sql
 -- usage log page (keyset), index (workspace_id, created_at DESC, id DESC)
-SELECT id, created_at, user_id, credential_kind, credential_id, client_name, tool, outcome, duration_ms, cost, targets, request_id
+SELECT id, created_at, user_id, credential_kind, credential_id, client_name, tool, outcome, duration_ms, cost, target_count, request_id
 FROM mcp_usage_log
 WHERE workspace_id = $1
   AND ($2::text IS NULL OR tool = $2) AND ($3::uuid IS NULL OR user_id = $3)
@@ -928,13 +1020,13 @@ OAuth: `/.well-known/oauth-protected-resource` lists the instance as authorizati
 Route `/explorer` (shell route, nav entry "Developers > API explorer" shown only with atom `api.explorer.use`). Files: `ExplorerPage.tsx`, `useOpenApiDoc.ts`, `ScalarHost.tsx`, `explorerTheme.ts`, `WriteGuard.tsx`, `UsagePanelLink.tsx`, `index.ts`.
 | Component | Props / behaviour |
 |---|---|
-| `ExplorerPage` | no props; loads doc; header with title, "Allow write requests" switch, "Use my API key instead" input (kept in memory only; sent to the same origin only), link to docs and to usage panel |
-| `ScalarHost` | `spec: object`, `token: string` (the **scoped explorer token** of `POST /v1/explorer/token`, never the session token, D-06), `allowWrites: boolean`, `theme: 'light'\|'dark'`; mounts Scalar `ApiReference` in the page's Shadow DOM root (Scalar styles injected into the shadow root; modals/portals rendered inside the same root; `<dialog>` focus trap tested); config: `hideClientButton: false`, `servers: [{url: origin + '/v1'}]` (single, locked), `authentication: {preferredSecurityScheme: 'bearerAuth', http: {bearer: {token}}}`, `hiddenClients` all except curl, JS fetch, Python requests, Go net/http, `fetch` hook that rejects non-GET unless `allowWrites` and adds `X-Draqen-Client: explorer` |
+| `ExplorerPage` | no props; loads doc and `GET /v1/capabilities`; header with title, "Allow write requests" switch, link to docs and to usage panel; mounts `ScalarHost` inside the sandboxed iframe (route `/explorer/frame`, F26 shell route registration) and passes the token by `postMessage`; there is no API-key input (R2-O5) |
+| `ScalarHost` | `spec: object`, `token: string` (the **scoped explorer token** of `POST /v1/explorer/token`, never the session token, D-06), `allowWrites: boolean`, `theme: 'light'\|'dark'`; runs **inside the opaque-origin sandboxed iframe** (a second bundle entry; Scalar styles and portals stay inside the iframe document; `<dialog>` focus trap tested there; the page and the iframe share only `postMessage`); config: `hideClientButton: false`, `servers: [{url: origin + '/v1'}]` (single, locked), `authentication: {preferredSecurityScheme: 'bearerAuth', http: {bearer: {token}}}`, `hiddenClients` all except curl, JS fetch, Python requests, Go net/http, `fetch` hook that rejects non-GET unless `allowWrites` and adds `X-Draqen-Client: explorer` |
 | `WriteGuard` | confirmation dialog on first enabling writes: "Requests run as you, in workspace {name}, and are audited." |
-States: loading (skeleton with spinner; chunk lazy via dynamic import, ~700 KB gzip budget exempt from the main bundle, loaded only on this route per `15-performance-budget.md`), empty (not applicable), error (spec fetch failed: retry button, request id), forbidden (no atom: 403 page with "Ask an admin for API access"), offline (banner: explorer needs a connection; spec cached in `Cache Storage` by ETag for read-only browsing). Sync-store entities: none; the document is HTTP-cached (`ETag`, `private, max-age=300`) and stored only in memory. Mutations: none by the page itself. Keyboard: `/` focuses Scalar search (per `08-keyboard-shortcuts.md` the global `/` is search; inside the explorer route `/` is captured by Scalar and `Mod+K` still opens the Draqen command menu: entry "Open API explorer" `g d`, new binding **request R-F28-5** to `08`). i18n keys: `explorer.title`, `explorer.writes.label`, `explorer.writes.confirm_title`, `explorer.writes.confirm_body`, `explorer.apikey.label`, `explorer.error.spec_failed`, `explorer.forbidden.title`, `explorer.forbidden.body`, `explorer.offline.banner`, `explorer.link.docs`, `explorer.link.usage`. (Scalar's own strings are English only at launch, noted limitation.) A11y: Scalar landmarks verified; our toolbar is a labelled toolbar, switch has accessible name, focus returns to the switch after the dialog, contrast of theme tokens checked (`explorerTheme.ts` maps `--dq-*` tokens to Scalar CSS variables, light and dark). Responsive: >= 768 px two-pane; below that Scalar's single-column mode, toolbar collapses into a menu. ADR-012 smoothness: no layout shift while the chunk loads (reserved height), no work on the main thread beyond Scalar init, idle-time prefetch of the chunk when the user hovers the nav entry. Shadow DOM: fonts loaded through `@font-face` in the document head (not inside the shadow root), Scalar's `document.body` references patched by passing `proxyUrl` none and mounting into the host element; tests in U29.
+States: loading (skeleton with spinner; chunk lazy via dynamic import, ~700 KB gzip budget exempt from the main bundle, loaded only on this route per `15-performance-budget.md`), empty (not applicable), error (spec fetch failed: retry button, request id), forbidden (no atom: 403 page with "Ask an admin for API access"), offline (banner: explorer needs a connection; spec cached in `Cache Storage` by ETag for read-only browsing). Sync-store entities: none; the document is HTTP-cached (`ETag`, `private, max-age=300`) and stored only in memory. Mutations: none by the page itself. Keyboard: `/` focuses Scalar search (per `08-keyboard-shortcuts.md` the global `/` is search; inside the explorer route `/` is captured by Scalar and `Mod+K` still opens the Draqen command menu: entry "Open API explorer" `g d`, new binding **request R-F28-5** to `08`). i18n keys: `explorer.title`, `explorer.writes.label`, `explorer.writes.confirm_title`, `explorer.writes.confirm_body`, `explorer.error.spec_failed`, `explorer.forbidden.title`, `explorer.forbidden.body`, `explorer.offline.banner`, `explorer.link.docs`, `explorer.link.usage`. (Scalar's own strings are English only at launch, noted limitation.) A11y: Scalar landmarks verified; our toolbar is a labelled toolbar, switch has accessible name, focus returns to the switch after the dialog, contrast of theme tokens checked (`explorerTheme.ts` maps `--dq-*` tokens to Scalar CSS variables, light and dark). Responsive: >= 768 px two-pane; below that Scalar's single-column mode, toolbar collapses into a menu. ADR-012 smoothness: no layout shift while the chunk loads (reserved height), no work on the main thread beyond Scalar init, idle-time prefetch of the chunk when the user hovers the nav entry. Shadow DOM: fonts loaded through `@font-face` in the document head (not inside the shadow root), Scalar's `document.body` references patched by passing `proxyUrl` none and mounting into the host element; tests in U29.
 
 ### 9.2 Pages owned by other features (consume this feature's API)
-MCP settings and token management, API keys, OAuth apps, usage panel live in `ui/admin-integrations.md` section 6; their data comes from `GET/PATCH /v1/mcp`, `/v1/mcp/tools`, `/v1/mcp/usage-log`, `/v1/api/usage`. They must show: endpoint URL with copy button, per-scope allow-list as three checkbox groups (`read`, `write`, `admin`), default-off `admin`, usage table filtered by tool, user, outcome, snippet generator per client (from `dq mcp config`), and a warning that tool calls run with the caller's permissions.
+MCP settings and token management, API keys, OAuth apps, usage panel live in `ui/admin-integrations.md` section 6; their data comes from `GET/PATCH /v1/mcp`, `/v1/mcp/tools`, `/v1/mcp/usage-log`, `/v1/api/usage`. They must show: endpoint URL with copy button, the preset selector (`read_only` default, `triage`, `support`, `full`), per-scope allow-list as three checkbox groups (`read`, `write`, `admin`) with the customer-visible write tools marked, default-off `admin`, the two switches `include_restricted` and `include_internal` (default off, each with an acknowledgement dialog and an audit note), usage table filtered by tool, user, outcome, snippet generator per client (from `dq mcp config`), and a warning that tool calls run with the caller's permissions.
 
 ### 9.3 Mock-driven UI development
 UI sessions run `dq mock` (stateless by default) from `contract/openapi.public.yaml` and `contract/examples/**`; Storybook and Playwright set `VITE_API_BASE=http://localhost:4010`. The mock supports `Prefer: code=422` for forms to exercise `gate_failed`, `conflict`, `ratelimited` states.
@@ -950,7 +1042,7 @@ cli/{install.md, auth.md, commands.md, scripting.md, import.md, config-blueprint
 mcp/{overview.md, connect-clients.md, tools.md, references.md, permissions-and-allowlist.md, usage-log.md, troubleshooting.md}
 webhooks/{overview.md, verify-signatures.md, events-and-payloads.md, retries-and-disabling.md, internal-data-opt-in.md}
 oauth/{authorization-code.md, actor-authorization.md, scopes.md, refresh-tokens.md}
-guides/{sync-with-updated_at.md, bulk-import-via-api.md, build-a-slack-bot.md, ci-integration.md, migrate-from-linear-api.md}
+guides/{incremental-sync.md, bulk-import-via-api.md, build-a-slack-bot.md, ci-integration.md, migrate-from-linear-api.md}
 reference/{api-reference.md (static Redoc render of openapi.public.yaml), error-codes.md, webhook-models.md, permission-atoms.md, entitlements.md}
 policies/{versioning.md, deprecation.md, support-matrix.md}
 changelog/YYYY-MM-DD-<version>.md  (+ RSS)
@@ -961,50 +1053,57 @@ Code samples are real files in `draqen-docs/samples/{js,python,go,curl,cli}/` ex
 
 Conventions: contract path `contract/developer-platform.yaml` is merged first (U01 includes it). Sizes S/M/L. "Parallel" lists unit IDs that can run at the same time.
 
-| ID | Title | Side | Files to create (exact paths) | Depends on | Acceptance criteria | Size | Parallel with |
-|---|---|---|---|---|---|---|---|
-| U01 | Contract merge tool + `developer-platform.yaml` | infra | `tools/contract/main.go`, `tools/contract/merge/{load,paths,components,refs,emit,public}.go`, `contract/developer-platform.yaml`, `contract/operations.json` (generated), Makefile target `contract` | F2 `_base.yaml` stub | RULE-1..5: deterministic output (run twice, `cmp`), conflict and dangling `$ref` fixtures fail with the stated error codes; public file drops `x-internal` ops and orphan components; operations.json lists every operationId; output files are generated, never committed (RULE-1); CI lints the merged file | M | U02, U05 |
-| U02 | Lint ruleset | infra | `.spectral.yaml`, `tools/contract/lint/{spectral,rules_go}.go`, `tools/contract/lint/testdata/*.yaml` | U01 | each rule in 8.2 has a failing and passing fixture; running on merged spec of stub modules passes; atom names validated against `catalogs/permissions.md` seed YAML | M | U01, U03 |
-| U03 | Breaking-change gate + changelog | infra | `tools/contract/diff/{oasdiff,policy}.go`, `tools/contract/changelog/render.go`, `contract/breaking-allow.yaml`, `deploy/ci/includes/contract-diff.yml` | U01 | removing a field -> exit 1 with report; adding an optional field passes; allow-list entry (beta op) downgrades; changelog Markdown snapshot test | M | U02 |
-| U04 | Fixtures, examples and seed for mock | infra | `contract/examples/<module>/seed.json` (12 core collections), `contract/examples/README.md`, `tools/contract/lint/examples.go` | U01 | lint RULE-7 passes for developer-platform; seed validates against schemas; includes error examples `gate_failed`, `conflict`, `ratelimited`, `validation_failed` | M | U05 |
-| U05 | Mock server `dq mock` | infra | `cmd/dq/mock.go`, `tools/mock/{router,examples,validate,paginate,state,prefer}.go` | U01 | RULE-45 scenarios: pagination over 120 seeded issues in pages of 50, `Prefer: code=422` returns `gate_failed`, stateful create->get->patch->get, body validation 400; cold start < 300 ms | M | U04 |
-| U06 | JS SDK core | api | `draqen-sdks/js/src/{client,transport,retry,errors,identifiers}.ts`, `draqen-sdks/js/src/generated/*` (via `tools/sdkgen-js`), `draqen-sdks/js/package.json`, `draqen-sdks/js/tsconfig.json` | U01 | RULE-8,9,10,11,13,15,18,20,21 pass conformance (U16) against stub server; Node 20, Deno, Bun, Workers smoke tests | L | U10, U13 |
-| U07 | JS SDK resources, pagination, filters, webhooks, OAuth | api | `draqen-sdks/js/src/{pagination,webhooks,oauth}.ts`, `draqen-sdks/js/src/filters/*`, `draqen-sdks/js/src/oauth/*`, `draqen-sdks/js/src/resources/*.ts`, `draqen-sdks/js/src/webhooks/{express,hono,next}.ts` | U06 | RULE-12,14,16,17,19 via conformance; `for await` iterates 3 pages and stops on `limit`; filter builder type tests (`tsd`) reject `title: {lt: 1}`; webhook vectors (valid, stale, tampered, rotated secret) | L | U11, U14 |
-| U08 | JS SDK packaging and docs samples | docs | `draqen-sdks/js/README.md`, `draqen-sdks/js/examples/*.ts`, `draqen-sdks/js/.changeset/config.json`, `draqen-sdks/js/typedoc.json` | U07 | `npm pack` installs in clean project, ESM and CJS import both work, size < 40 KB min+gzip | S | U12, U15 |
-| U09 | Platform endpoints (version, openapi, usage) | api | `internal/devplatform/{version,usage,openapi_doc,routes}.go`, `internal/middleware/{versionheader,deprecation}.go`, `internal/devplatform/explorer_token.go` | U01, F3 | `GET /v1/version` public with cache header; every response has `X-Draqen-Api-Version`; deprecated fixture op returns `Deprecation`, `Sunset`, `Link`; usage query matches golden numbers on seeded `api_usage_hourly`; `POST /v1/explorer/token` (D-06): first-party session only, expires <= 15 min, `write` scope only with `allow_writes`, token dies with the session, rate-limit bucket by credential type | M | U06, U10, U13 |
-| U10 | Python SDK core | api | `draqen-sdks/python/draqen/{client,_transport,_retry,errors,identifiers}.py`, `draqen-sdks/python/draqen/_generated/*`, `draqen-sdks/python/pyproject.toml`, `draqen-sdks/python/draqen/py.typed` | U01 | same conformance subset as U06 (sync and async); mypy strict clean | L | U06, U13 |
-| U11 | Python SDK resources, pagination, filters, webhooks, OAuth | api | `draqen-sdks/python/draqen/{pagination,filters,webhooks,oauth}.py`, `draqen-sdks/python/draqen/resources/*.py` | U10 | RULE-12,14,16,17,19 conformance; `UNSET` vs `None` semantic test; async iterator test | L | U07, U14 |
-| U12 | Python SDK packaging and samples | docs | `draqen-sdks/python/README.md`, `draqen-sdks/python/examples/*.py`, `draqen-sdks/python/docs/index.md` | U11 | wheel and sdist install on 3.10-3.13; examples run against mock in CI | S | U08, U15 |
-| U13 | Go SDK core | api | `draqen-sdks/go/{client,errors,options,retry}.go`, `draqen-sdks/go/internal/transport/*.go`, `draqen-sdks/go/ident/ident.go`, `draqen-sdks/go/operations_gen.go` | U01 | conformance subset; `go vet`, `staticcheck` clean; race detector clean | L | U06, U10 |
-| U14 | Go SDK resources, iterators, filters, webhooks, OAuth | api | `draqen-sdks/go/resources_*.go`, `draqen-sdks/go/filter/*.go`, `draqen-sdks/go/webhook/{verify,handler}.go`, `draqen-sdks/go/oauth/*.go`, `draqen-sdks/go/optional.go` | U13 | iter.Seq2 pagination (stops on break, context cancel); `Optional` set/null/unset JSON test; webhook vectors | L | U07, U11 |
-| U15 | Go SDK packaging and mirror job | infra | `draqen-sdks/go/README.md`, `draqen-sdks/go/examples/*/main.go`, `deploy/ci/includes/go-mirror.yml` | U14 | `go get` from mirror works in clean module; tag naming verified | S | U08, U12 |
-| U16 | SDK conformance suite | infra | `draqen-sdks/conformance/cases/{retry,ratelimit,idempotency,errors,gate,pagination,identifiers,filters,webhooks,enums}.yaml`, `draqen-sdks/conformance/server/{main,scenarios}.go`, `draqen-sdks/js/test/conformance.test.ts`, `draqen-sdks/python/tests/test_conformance.py`, `draqen-sdks/go/conformance_test.go` | U01 | each RULE-8..21 has >= 1 case; scripted server returns 429+Retry-After, 503 then 200, `request_in_progress`, `gate_failed`; all three SDKs pass identical cases | L | after U06/U10/U13 (starts with stub runners) |
-| U17 | CLI core | api | `cmd/dq/{main,root,config,profiles,credentials,output,exitcodes,jq}.go`, `cmd/dq/auth_{login,logout,status,token}.go`, `cmd/dq/api.go` | U13 (Go SDK transport) | RULE-22,23,24; `dq auth login --web` completes against test OAuth server using loopback; keychain mock; `dq api GET /v1/version`; credentials bound to host, http only on loopback, `Authorization` stripped on cross-host redirect (RULE-24, test); `auth login --web` shows the consent screen and requests scope `read` by default (D-04) | L | U18 |
-| U18 | CLI generated resource commands | api | `tools/sdkgen-cli/main.go`, `cmd/dq/gen/*.go`, `cmd/dq/where.go` | U17, U01 | every public operation reachable as `dq <tag> <verb>`; `--where 'priority<=2 state.type=started'` compiles to AST; `--all` paginates; golden help output | M | U19 |
-| U19 | CLI contract/tool commands and `draqen-ops` dev commands | infra | `cmd/dq/{contract,sdk,doctor}.go`, `cmd/draqen-ops/{main,dev,up,down,seed,migrate}.go` | U17, F00-U26, F00-U06, F1 | `dq dev` starts API + DB + mock fallback; `dq doctor` reports missing docker; `dq contract merge|lint|diff` wrap U01-U03; `draqen-ops` is a separate binary with its own release archive (D-10); `dq` has no database import (lint `go list -deps` test) | M | U18, U20 |
-| U20 | CLI import runner and export | api | `cmd/dq/{import,export}.go`, `cmd/draqen-ops/import_local.go` | U17, `06` importer engine | RULE-26; `import start --dry-run --wait` prints counts; `--private` rejected without atom (403 -> exit 4); `import local` runs engine on a test DB; export downloads file; `import local` exists only in `draqen-ops`, writes `import_jobs.submitted_via='ops'`, needs an import grant, audits the operator id; `dq import` never bypasses gates through a database path | M | U21 |
-| U21 | CLI config export/import (blueprints) | api | `cmd/dq/{blueprint,config_export,config_import}.go`, `cmd/dq/secretscan.go` | U17, `03` blueprint endpoints | RULE-25; export then import to a second workspace is a no-op diff; `--preview` prints merge preview; secret scan aborts on planted `dq_` string | M | U20 |
-| U22 | CLI admin and webhook dev tasks | api | `cmd/dq/webhook.go`, `cmd/draqen-ops/{admin,trusted}.go` | U17 | RULE-27; `admin plan assign` audited; `webhook verify` agrees with SDK vectors; `webhook listen` forwards a delivery; `admin ...` commands exist only in `draqen-ops` (RULE-27) | M | U20 |
-| U23 | MCP server core | api | `internal/mcp/server/{handler,jsonrpc,initialize,tools_list,tools_call}.go`, `internal/mcp/auth/{principal,scope,metadata}.go`, `internal/mcp/format/{markdown,truncate,structured}.go` | U01, F3, `01` authenticator | RULE-28,29,30,37,38; JSON-RPC conformance with the official MCP inspector (`tools/list`, `tools/call`, errors); 401 header contains resource metadata; every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`) published in `tools/list` (D-05); `Tool.Atoms` is derived from `operations.json`, not hand-written | L | U24 |
-| U24 | MCP reference resolver | api | `internal/mcp/refs/*.go` | F3, `01`,`02`,`03` services | RULE-31: table-driven tests (ambiguity, invisible object -> not found, `me`, `current` cycle, renamed team key); each resolver is one indexed query (EXPLAIN in test) | M | U23 |
-| U25 | MCP tools: read | api | `internal/mcp/tools/{index,issues_read,comments,teams_users,projects,cycles,statuses_labels,documents,customers,attachments,docs_search,fields_views}.go` (read tools) | U23, U24 | each read tool has a golden request/response; RULE-34 limits; security-level and customer-visibility test: hidden issue never listed; resolver suggestions and candidates use the visibility facade (RULE-31) | L | U26 |
-| U26 | MCP tools: write + settings + usage log + rate limit | api | `internal/mcp/tools/issues_write.go`, `internal/mcp/settings/*.go`, `internal/mcp/usage/*.go`, `internal/mcp/ratelimit/mcp.go`, `internal/devplatform/{mcp_settings,mcp_usage_log}.go`, migrations `0300_mcp_settings.sql`, `0301_mcp_usage_log.sql` | U23, U24, R-F28-1/2 accepted | RULE-32,33,35,36; `save_issue` gate failure then retry in one call succeeds; allow-list change effective < 30 s; usage row for every outcome; 90-day partition job registered; **default (D-05): MCP off; when enabled, read tools only; every write tool off until opted in per tool; a tool new in a release enters off**; settings page shows annotations; `mcp.settings_changed` carries the diff; usage log stores `target_count` only | L | U25 |
-| U27 | MCP OAuth metadata, `dqc_mcp` client and optional DCR | api | `internal/mcp/auth/dcr_metadata.go`, `internal/oauth/dcr/{register,policy}.go` (in identity module by agreement) | U23, `01` OAuth | `/.well-known/oauth-protected-resource` correct; a client completes authorize+token using `dqc_mcp`; DCR off by default returns 404/`registration_disabled`; with flag on creates `pending_approval` public app; DCR is the instance flag `oauth.dcr` only (no workspace flag); `dqc_mcp` shows consent, grant bound to workspace and audience `mcp` (D-04, D-16) | M | U28 |
-| U28 | MCP stdio proxy + client config printer | api | `cmd/dq/{mcp_serve,mcp_config}.go` | U17, U23 | stdio proxy passes the MCP inspector; `dq mcp config claude\|cursor\|vscode` prints valid JSON | S | U27 |
-| U29 | Explorer UI | ui | `src/features/api-explorer/{ExplorerPage,useOpenApiDoc,ScalarHost,explorerTheme,WriteGuard,UsagePanelLink,index}.tsx`, `src/features/api-explorer/__tests__/*`, `src/i18n/en/explorer.json` | F4 shell, U09, U05 (mock) | section 9.1 states; non-GET blocked until switch; token never sent to another origin (test); axe clean; works inside Shadow DOM (modal focus test); chunk not in main bundle (budget check); uses the scoped explorer token, never the session token (test: the session token string never appears in any Scalar request); Scalar self-hosted, version-pinned, CSP asserted (D-06) | M | U30 |
-| U30 | Docs site + samples | docs | `draqen-docs/astro.config.mjs`, `draqen-docs/src/content/docs/**` (section 9.4 tree), `draqen-docs/samples/**`, `draqen-docs/scripts/render-reference.ts` | U01, U08, U12, U15 | every file in the tree exists with real content; samples execute against mock in CI; static reference rendered from public spec; link check passes | L | U29 |
-| U31 | Release pipeline | infra | `deploy/ci/includes/release.yml` (jobs `release-sdks`, `release-cli`, `release-docs`), `.goreleaser.yaml`, `scripts/release/{version,publish_npm,publish_pypi}.sh` | U03, U08, U12, U15, U19 | dry-run pipeline produces npm tarball, wheel, CLI archives with checksums; SDK drift check blocks release; version rule RULE-41 enforced; drift check of U37 blocks release; `draqen-ops` archive separate from `dq` | M | U30 |
-| U32 | Contract tests and e2e | api | `tests/contract/devplatform_test.go`, `tests/e2e/sdk_cli_mcp_test.go`, `tests/e2e/explorer.spec.ts` | U09, U26, U17, U29 | OpenAPI conformance for all 8 endpoints (Schemathesis profile); e2e on Floci: SDK create/update with gate, CLI import dry-run, MCP save_issue, explorer loads and executes GET | L | after the others |
-| U33 | SDK typed banned error (JS, Python, Go) + conformance | api | `draqen-sdks/js/src/errors_banned.ts`, `draqen-sdks/python/draqen/errors_banned.py`, `draqen-sdks/go/errors_banned.go`, `draqen-sdks/conformance/cases/banned.yaml` | U06, U10, U13, U16 | on 403 `account_banned` each SDK raises `AccountBannedError` with `account_banned`, `data_extraction_prohibited`, `instruction`; never retried; conformance case passes in all three | M | U34 |
-| U34 | MCP and CLI banned handling | api | `internal/mcp/server/banned.go`, `internal/mcp/format/banned.go`, `cmd/dq/banned.go` | U23, U17 | MCP tool result sets `isError` and returns the flags and instruction verbatim, no data; CLI prints instruction and exits with code 4; unit tests | S | U33 |
-| U35 | Public docs access vs login-only explorer, DCR default test | infra | `tests/e2e/docs_public_access.spec.ts`, `draqen-docs/public-access.config.json` | U29, U30, U27 | API reference and guides load without login; explorer route redirects to login; MCP DCR endpoint returns `registration_disabled` by default | S | any |
-| U36 | CI rewire for the merged contract (D-14) | infra | `deploy/ci/includes/contract-merge.yml` (the main CI workflow, owned by F27-I25, includes it; the three edits at its lint, `dq gen --check` and oasdiff steps are made by this unit as an agreed change) | U01, U02, U03, F27-I25 | the lint step runs on the **merged** `openapi.yaml` produced in CI (artefact, not committed); the `dq gen --check` placeholder is replaced by the real SDK drift check; the oasdiff `echo "TODO"` is replaced by `dq contract diff --fail-on breaking`; a PR that adds an invalid fragment fails the merged lint | S | U37 |
-| U37 | Error-code drift check (D-14) | infra | `tools/contract/drift/{codes,compare}.go`, `deploy/ci/includes/contract-drift.yml` | U01, F00-U56 | generates the error-code list from `common.yaml` and fails when it differs from the table in `12-api-conventions.md` section 7 (parsed from the Markdown); adding a code to one side only fails with the code name; passes on the current docs | S | U36 |
-| U38 | Query conformance suite (conventions section 5) | infra | `contract/conformance/query/{comparators,null_safety,relations,dates}.yaml`, `tools/contract/conformance/query_runner.go` | U01, F07 | cases for every comparator including the null-safe negatives (`neq` = IS DISTINCT FROM, `nin`, `in []`, `every` over empty), nested relations, relative durations; server SQL, the Go evaluator and the JS local engine each run the same cases; owner of the cases F07 | M | U39 |
-| U39 | Paste check for the contract fragments (D-14) | infra | `tools/contract/paste/{order,banner,check}.go`, `contract/PASTE-LOG.md` | U01, F00-U56, F04-U01, F19-01 | the fragments `contract/developer-platform.yaml` (U01), `webhooks-apikeys-oauth.yaml` (F19-01) and `issues.yaml` (F04-U01) are pasted from section 4 of F28, F19 and F04 **after** the cross-doc fixes and in the order foundation, `developer-platform`, `webhooks-apikeys-oauth`, `issues` (the check verifies the order in `PASTE-LOG.md`); every embedded YAML block in the feature docs gets the banner "non-normative after paste"; merged lint passes; no placeholder fragment of 5 lines remains for these three modules | M | U38 |
-| U40 | Contract README and naming rule (D-14, H4) | docs | `draqen-api/contract/README.md` (extends the file F00-U56 creates), `contract/CODEOWNERS` entries | F00-U56 | states the role of `_base.yaml`, `common.yaml`, module fragments, `operations.json`, `examples/`, `conformance/`; one naming rule `<module>.yaml` kebab-case; owner per file; the legacy names (`f21-data.yaml`, `f22-*.yaml`) are listed for rename; link check passes | S | U39 |
+| ID | Title | Side | Slice | Files to create (exact paths) | Depends on | Acceptance criteria | Size | Parallel with |
+|---|---|---|---|---|---|---|---|---|
+| U01 | Contract merge tool + `developer-platform.yaml` | infra | a | `tools/contract/main.go`, `tools/contract/merge/{load,paths,components,refs,emit,public}.go`, `contract/developer-platform.yaml`, `contract/operations.json` (generated), Makefile target `contract` | F2 `_base.yaml` stub | RULE-1..5: deterministic output (run twice, `cmp`), conflict and dangling `$ref` fixtures fail with the stated error codes; public file drops `x-internal` ops and orphan components; operations.json lists every operationId; output files are generated, never committed (RULE-1); CI lints the merged file | M | U02, U05 |
+| U02 | Lint ruleset | infra | a | `.spectral.yaml`, `tools/contract/lint/{spectral,rules_go}.go`, `tools/contract/lint/testdata/*.yaml` | U01 | each rule in 8.2 has a failing and passing fixture; new rule (R2-S1): every operation with `x-reveal-once` has `x-mints-secret`, every `x-mints-secret` operation that confers authority has `x-escalation-check`, and both have a `403` response (one failing and one passing fixture); every write operation has `x-write-envelope: issue-family|bare` and `x-slice`; running on merged spec of stub modules passes; atom names validated against `catalogs/permissions.md` seed YAML | M | U01, U03 |
+| U03 | Breaking-change gate + changelog | infra | a | `tools/contract/diff/{oasdiff,policy}.go`, `tools/contract/changelog/render.go`, `contract/breaking-allow.yaml`, `deploy/ci/includes/contract-diff.yml` | U01 | removing a field -> exit 1 with report; adding an optional field passes; allow-list entry (beta op) downgrades; changelog Markdown snapshot test | M | U02 |
+| U04 | Fixtures, examples and seed for mock | infra | a | `contract/examples/<module>/seed.json` (12 core collections), `contract/examples/README.md`, `tools/contract/lint/examples.go` | U01 | lint RULE-7 passes for developer-platform; seed validates against schemas; includes error examples `gate_failed`, `conflict`, `ratelimited`, `validation_failed` | M | U05 |
+| U05 | Mock server `dq mock` | infra | a | `cmd/dq/mock.go`, `tools/mock/{router,examples,validate,paginate,state,prefer}.go` | U01 | RULE-45 scenarios: pagination over 120 seeded issues in pages of 50, `Prefer: code=422` returns `gate_failed`, stateful create->get->patch->get, body validation 400; cold start < 300 ms | M | U04 |
+| U06 | JS SDK core | api | a | `draqen-sdks/js/src/{client,transport,retry,errors,identifiers}.ts`, `draqen-sdks/js/src/generated/*` (via `tools/sdkgen-js`), `draqen-sdks/js/package.json`, `draqen-sdks/js/tsconfig.json` | U01 | RULE-8,9,10,11,13,15,18,20,21 pass conformance (U16) against stub server; Node 20, Deno, Bun, Workers smoke tests | L | U10, U13 |
+| U07 | JS SDK resources, pagination, filters, webhooks, OAuth | api | a | `draqen-sdks/js/src/{pagination,webhooks,oauth}.ts`, `draqen-sdks/js/src/filters/*`, `draqen-sdks/js/src/oauth/*`, `draqen-sdks/js/src/resources/*.ts`, `draqen-sdks/js/src/webhooks/{express,hono,next}.ts` | U06 | RULE-12,14,16,17,19 via conformance; `for await` iterates 3 pages and stops on `limit`; filter builder type tests (`tsd`) reject `title: {lt: 1}`; webhook vectors (valid, stale, tampered, rotated secret) | L | U11, U14 |
+| U08 | JS SDK packaging and docs samples | docs | a | `draqen-sdks/js/README.md`, `draqen-sdks/js/examples/*.ts`, `draqen-sdks/js/.changeset/config.json`, `draqen-sdks/js/typedoc.json` | U07 | `npm pack` installs in clean project, ESM and CJS import both work, size < 40 KB min+gzip | S | U12, U15 |
+| U09 | Platform endpoints (version, openapi, usage) | api | a | `internal/devplatform/{version,usage,openapi_doc,capabilities,routes}.go`, `internal/middleware/{versionheader,deprecation}.go`, `internal/devplatform/explorer_token.go` | U01, F3 | `GET /v1/version` public with cache header; every response has `X-Draqen-Api-Version`; deprecated fixture op returns `Deprecation`, `Sunset`, `Link`; usage query matches golden numbers on seeded `api_usage_hourly`; `POST /v1/explorer/token` (D-06, R2-O5): first-party session only (explorer tokens refused), expires <= 15 min, `write` scope only with `allow_writes`, token dies with the session, rate-limit bucket by credential type, 10 mints per session per hour (proposal), expired explorer rows purged by the session job; `GET /v1/capabilities` returns entitlement keys | M | U06, U10, U13 |
+| U10 | Python SDK core | api | b | `draqen-sdks/python/draqen/{client,_transport,_retry,errors,identifiers}.py`, `draqen-sdks/python/draqen/_generated/*`, `draqen-sdks/python/pyproject.toml`, `draqen-sdks/python/draqen/py.typed` | U01 | same conformance subset as U06 (sync and async); mypy strict clean | L | U06, U13 |
+| U11 | Python SDK resources, pagination, filters, webhooks, OAuth | api | b | `draqen-sdks/python/draqen/{pagination,filters,webhooks,oauth}.py`, `draqen-sdks/python/draqen/resources/*.py` | U10 | RULE-12,14,16,17,19 conformance; `UNSET` vs `None` semantic test; async iterator test | L | U07, U14 |
+| U12 | Python SDK packaging and samples | docs | b | `draqen-sdks/python/README.md`, `draqen-sdks/python/examples/*.py`, `draqen-sdks/python/docs/index.md` | U11 | wheel and sdist install on 3.10-3.13; examples run against mock in CI | S | U08, U15 |
+| U13 | Go SDK core | api | b | `draqen-sdks/go/{client,errors,options,retry}.go`, `draqen-sdks/go/internal/transport/*.go`, `draqen-sdks/go/ident/ident.go`, `draqen-sdks/go/operations_gen.go` | U01 | conformance subset; `go vet`, `staticcheck` clean; race detector clean | L | U06, U10 |
+| U14 | Go SDK resources, iterators, filters, webhooks, OAuth | api | b | `draqen-sdks/go/resources_*.go`, `draqen-sdks/go/filter/*.go`, `draqen-sdks/go/webhook/{verify,handler}.go`, `draqen-sdks/go/oauth/*.go`, `draqen-sdks/go/optional.go` | U13 | iter.Seq2 pagination (stops on break, context cancel); `Optional` set/null/unset JSON test; webhook vectors | L | U07, U11 |
+| U15 | Go SDK packaging and mirror job | infra | b | `draqen-sdks/go/README.md`, `draqen-sdks/go/examples/*/main.go`, `deploy/ci/includes/go-mirror.yml` | U14 | `go get` from mirror works in clean module; tag naming verified | S | U08, U12 |
+| U16 | SDK conformance suite | infra | a | `draqen-sdks/conformance/cases/{retry,ratelimit,idempotency,errors,gate,pagination,identifiers,filters,webhooks,enums}.yaml`, `draqen-sdks/conformance/server/{main,scenarios}.go`, `draqen-sdks/js/test/conformance.test.ts` | U01 | each RULE-8..21 has >= 1 case, including webhook vectors with a millisecond timestamp near now and a stale one (a seconds-versus-milliseconds mistake fails CI); scripted server returns 429+Retry-After, 503 then 200, `request_in_progress`, `gate_failed`; the JS SDK passes the cases (Python and Go runners are U42, same cases) | L | after U06/U10/U13 (starts with stub runners) |
+| U17 | CLI core | api | b | `cmd/dq/{main,root,config,profiles,credentials,output,exitcodes,jq}.go`, `cmd/dq/auth_{login,logout,status,token}.go`, `cmd/dq/api.go` | U13 (Go SDK transport) | RULE-22,23,24; `dq auth login --web` completes against test OAuth server using loopback; keychain mock; `dq api GET /v1/version`; credentials bound to host, http only on loopback, `Authorization` stripped on cross-host redirect (RULE-24, test); `auth login --web` shows the consent screen and requests scope `read` by default (D-04); `dq auth login --mcp` runs the `dqc_mcp` flow and stores an `mcp`-audience credential; `DRAQEN_API_KEY` is sent only to listed hosts (`--allow-host` otherwise, AN-17) | L | U18 |
+| U18 | CLI generated resource commands | api | b | `tools/sdkgen-cli/main.go`, `cmd/dq/gen/*.go`, `cmd/dq/where.go` | U17, U01 | every public operation reachable as `dq <tag> <verb>`; `x-write-envelope` read by the generator; `key_minting_disabled` and `escalation_forbidden` shown with the admin hint; `--where 'priority<=2 state.type=started'` compiles to AST; `--all` paginates; golden help output | M | U19 |
+| U19 | CLI contract/tool commands and `draqen-ops` dev commands | infra | b | `cmd/dq/{contract,sdk,doctor}.go`, `cmd/draqen-ops/{main,dev,up,down,seed,migrate}.go` | U17, F00-U26, F00-U06, F1 | `dq dev` starts API + DB + mock fallback; `dq doctor` reports missing docker; `dq contract merge|lint|diff` wrap U01-U03; `draqen-ops` is a separate binary with its own release archive (D-10); `dq` has no database import (lint `go list -deps` test) | M | U18, U20 |
+| U20 | CLI import runner and export | api | b | `cmd/dq/{import,export}.go`, `cmd/draqen-ops/import_local.go` | U17, `06` importer engine | RULE-26; `import start --dry-run --wait` prints counts; `--private` rejected without atom (403 -> exit 4); `draqen-ops import local` (file `cmd/draqen-ops/import_local.go`) runs the engine on a test DB; `dq` has no `import local`; export downloads file; `import local` exists only in `draqen-ops`, writes `import_jobs.submitted_via='ops'`, needs an import grant, audits the operator id; `dq import` never bypasses gates through a database path | M | U21 |
+| U21 | CLI config export/import (blueprints) | api | b | `cmd/dq/{blueprint,config_export,config_import}.go`, `cmd/dq/secretscan.go` | U17, `03` blueprint endpoints | RULE-25; export then import to a second workspace is a no-op diff; `--preview` prints merge preview; secret scan aborts on planted `dq_` string | M | U20 |
+| U22 | CLI admin and webhook dev tasks | api | b | `cmd/dq/webhook.go`, `cmd/draqen-ops/{admin,trusted}.go` | U17 | RULE-27; `admin plan assign` audited; `webhook verify` agrees with SDK vectors; `webhook listen` forwards a delivery; `admin ...` commands exist only in `draqen-ops` (RULE-27) | M | U20 |
+| U23 | MCP server core | api | b | `internal/mcp/server/{handler,jsonrpc,initialize,tools_list,tools_call}.go`, `internal/mcp/auth/{principal,scope,metadata}.go`, `internal/mcp/facade/{ceiling,visible}.go`, `internal/mcp/format/{markdown,truncate,structured}.go` | U01, F3, `01` authenticator | RULE-28,29,30,37,38; credential-kind by endpoint table-driven test (session, `explorer`, `audience='api'` key and customer token on `/mcp` all `403 key_audience_mismatch`); `internal/mcp/facade` with the visibility ceiling (R2-S4); JSON-RPC conformance with the official MCP inspector (`tools/list`, `tools/call`, errors); 401 header contains resource metadata; every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`) published in `tools/list` (D-05); `Tool.Atoms` is derived from `operations.json`, not hand-written | L | U24 |
+| U24 | MCP reference resolver | api | b | `internal/mcp/refs/*.go` | F3, `01`,`02`,`03` services | RULE-31: table-driven tests (ambiguity, invisible object -> not found, candidates and suggestions only through the facade, `me`, `current` cycle, renamed team key); each resolver is one indexed query (EXPLAIN in test) | M | U23 |
+| U25 | MCP tools: read | api | b | `internal/mcp/tools/{index,issues_read,comments,teams_users,projects,cycles,statuses_labels,documents,customers,attachments,docs_search,fields_views}.go` (read tools) | U23, U24 | each read tool has a golden request/response; RULE-34 limits; golden tests "restricted issue and internal comment never returned with `include_restricted` and `include_internal` false, even for an admin"; hidden issue never listed; `moved_to`, resolver suggestions, candidates and `search_documentation` use the facade (RULE-31) | L | U26 |
+| U26 | MCP settings, usage log, rate limit and migrations | api | b | `internal/mcp/settings/*.go`, `internal/mcp/usage/*.go`, `internal/mcp/ratelimit/mcp.go`, `internal/devplatform/{mcp_settings,mcp_usage_log}.go`, migrations `0300_mcp_settings.sql`, `0301_mcp_usage_log.sql` | U23, U24, R-F28-1/2 accepted | RULE-35,36; `include_restricted` and `include_internal` default false, turning either on needs `mcp.manage` plus acknowledgement and is audited (`mcp.settings_changed` diff); presets (`read_only` default, `triage`, `support`, `full`) fill the allow-list; allow-list change effective < 30 s; per-workspace MCP cap and reserved concurrency (proposal); usage row for every outcome; 90-day partition job registered; **default (D-05): MCP off; when enabled, read tools only; every write tool off until opted in per tool; a tool new in a release enters off**; settings page shows annotations; `mcp.settings_changed` carries the diff; usage log stores `target_count` only, no `args_hash`, and a contract test shows no field can hold an identifier | M | U25 |
+| U27 | MCP OAuth metadata, `dqc_mcp` client and optional DCR | api | c | `internal/mcp/auth/dcr_metadata.go`, `internal/oauth/dcr/{register,policy}.go` (in identity module by agreement) | U23, `01` OAuth | `/.well-known/oauth-protected-resource` correct; a client completes authorize+token using `dqc_mcp`; DCR off by default returns 404/`registration_disabled`; with flag on creates `pending_approval` public app; DCR is the instance flag `oauth.dcr` only (no workspace flag); `dqc_mcp` shows consent, grant bound to workspace and audience `mcp` (D-04, D-16); the DCR default test lives here: `POST /v1/oauth/register` answers `registration_disabled` with the flag off | M | U28 |
+| U28 | MCP stdio proxy + client config printer | api | c | `cmd/dq/{mcp_serve,mcp_config}.go` | U17, U23 | stdio proxy passes the MCP inspector; `dq mcp config claude\|cursor\|vscode` prints valid JSON | S | U27 |
+| U29 | Explorer UI | ui | a | `src/features/api-explorer/{ExplorerPage,useOpenApiDoc,ScalarHost,explorerTheme,WriteGuard,UsagePanelLink,index}.tsx`, `src/features/api-explorer/__tests__/*`, `src/i18n/en/explorer.json` | F4 shell (F26 route for the iframe), U09, U05 (mock) | section 9.1 states; non-GET blocked until switch; token never sent to another origin (test); axe clean; sandboxed opaque-origin iframe, token by `postMessage`, no API-key input (test: the iframe cannot read the host DOM or storage); modal focus test inside the iframe; chunk not in main bundle (budget check); uses the scoped explorer token, never the session token (test: the session token string never appears in any Scalar request); Scalar self-hosted, version-pinned, CSP asserted (D-06, R2-O5); `explorer.enabled` default off | M | U30 |
+| U30 | Docs site + samples | docs | a | `draqen-docs/astro.config.mjs`, `draqen-docs/src/content/docs/{index.mdx,getting-started/*,concepts/*,policies/*,changelog/*}`, `draqen-docs/src/content/docs/sdks/{overview,javascript,retries-and-rate-limits,error-handling,testing-with-the-mock}.md`, `draqen-docs/samples/{js,curl}/*`, `draqen-docs/scripts/render-reference.ts` | U01, U08, U05 | every file of `index.mdx`, getting-started, concepts, policies, changelog and the JS SDK pages exists with real content (webhooks, OAuth, guides and reference are U47; Python, Go, CLI and MCP pages are U43); samples execute against mock in CI; static reference rendered from public spec; link check passes | L | U29 |
+| U31 | Release pipeline | infra | a | `deploy/ci/includes/release.yml` (jobs `release-sdk-js`, `release-docs`; includes the file of U44), `scripts/release/{version,publish_npm}.sh` | U03, U08, U30 | dry-run pipeline produces the npm tarball and the docs build; SDK drift check blocks release; version rule RULE-41 enforced; drift check of U37 blocks release; no dependency on U19 | M | U30 |
+| U32 | Contract tests and e2e | api | a | `tests/contract/devplatform_test.go`, `tests/e2e/explorer.spec.ts` | U09, U29 | OpenAPI conformance for the slice a platform endpoints (Schemathesis profile); e2e on Floci: explorer loads in the sandboxed iframe and executes GET (SDK, CLI and MCP e2e are U45) | M | after the others |
+| U33 | SDK typed banned error (JS, Python, Go) + conformance | api | a | `draqen-sdks/js/src/errors_banned.ts`, `draqen-sdks/conformance/cases/banned.yaml` | U06, U16 | on 403 `account_banned` the JS SDK raises `AccountBannedError` with `account_banned`, `data_extraction_prohibited`, `instruction`; never retried; conformance case passes (Python and Go: U46) | S | U34 |
+| U34 | MCP and CLI banned handling | api | b | `internal/mcp/server/banned.go`, `internal/mcp/format/banned.go`, `cmd/dq/banned.go` | U23, U17 | MCP tool result sets `isError` and returns the flags and instruction verbatim, no data; CLI prints instruction and exits with code 4; unit tests | S | U33 |
+| U35 | Public docs access vs login-only explorer, DCR default test | infra | a | `tests/e2e/docs_public_access.spec.ts`, `draqen-docs/public-access.config.json` | U29, U30 | API reference and guides load without login; explorer route redirects to login | S | any |
+| U36 | CI rewire for the merged contract (D-14) | infra | a | `deploy/ci/includes/contract-merge.yml` (the main CI workflow, owned by F27-I25, includes it; the three edits at its lint, `dq gen --check` and oasdiff steps are made by this unit as an agreed change) | U01, U02, U03, F27-I25 | the lint step runs on the **merged** `openapi.yaml` produced in CI (artefact, not committed); the `dq gen --check` placeholder is replaced by the real SDK drift check; the oasdiff `echo "TODO"` is replaced by `dq contract diff --fail-on breaking`; a PR that adds an invalid fragment fails the merged lint | S | U37 |
+| U37 | Error-code drift check (D-14) | infra | a | `tools/contract/drift/{codes,compare}.go`, `deploy/ci/includes/contract-drift.yml` | U01, F00-U56 | generates the error-code list from `common.yaml` and fails when it differs from the table in `12-api-conventions.md` section 7 (parsed from the Markdown); adding a code to one side only fails with the code name; passes on the current docs | S | U36 |
+| U38 | Query conformance suite (conventions section 5) | infra | a | `contract/conformance/query/{comparators,null_safety,relations,dates}.yaml`, `tools/contract/conformance/query_runner.go` | U01, F07 | cases for every comparator including the null-safe negatives (`neq` = IS DISTINCT FROM, `nin`, `in []`, `every` over empty), nested relations, relative durations; server SQL, the Go evaluator and the JS local engine each run the same cases; owner of the cases F07 | M | U39 |
+| U39 | Paste check for the contract fragments (D-14) | infra | a | `tools/contract/paste/{order,banner,check}.go`, `contract/PASTE-LOG.md` | U01, F00-U56, F04-U01, F19-01 | the fragments `contract/developer-platform.yaml` (U01), `webhooks-apikeys-oauth.yaml` (F19-01) and `issues.yaml` (F04-U01) are pasted from section 4 of F28, F19 and F04 **after** the cross-doc fixes and in the order foundation, `developer-platform`, `webhooks-apikeys-oauth`, `issues` (the check verifies the order in `PASTE-LOG.md`); every embedded YAML block in the feature docs gets the banner "non-normative after paste"; merged lint passes; no placeholder fragment of 5 lines remains for these three modules | M | U38 |
+| U40 | Contract README and naming rule (D-14, H4) | docs | a | `draqen-api/contract/README.md` (extends the file F00-U56 creates), `contract/CODEOWNERS` entries | F00-U56 | states the role of `_base.yaml`, `common.yaml`, module fragments, `operations.json`, `examples/`, `conformance/`; one naming rule `<module>.yaml` kebab-case; owner per file; the legacy names (`f21-data.yaml`, `f22-*.yaml`) are listed for rename; link check passes | S | U39 |
+| U41 | MCP write tools and per-tool opt-in | api | c | `internal/mcp/tools/issues_write.go`, `internal/mcp/tools/comments_write.go`, `internal/mcp/tools/customers_write.go`, `internal/mcp/tools/idempotency.go` | U25, U26 | RULE-32,33; `save_issue` gate failure then retry in one call succeeds; every write tool off until opted in; `save_comment` internal only; `save_comment_public` and `save_customer` separate opt-in; remote images stripped on write; derived idempotency key for every `save_*` (credential, tool, canonical arguments, 60 s bucket; proposal); presets verified | L | U27 |
+| U42 | Python and Go conformance runners | infra | b | `draqen-sdks/python/tests/test_conformance.py`, `draqen-sdks/go/conformance_test.go` | U10, U13, U16 | the Python (sync and async) and Go SDKs pass the same cases as the JS SDK | S | U43 |
+| U43 | Docs: Python, Go, CLI and MCP pages and samples | docs | b | `draqen-docs/src/content/docs/{cli/*,mcp/*}`, `draqen-docs/src/content/docs/sdks/{python,go}.md`, `draqen-docs/samples/{python,go,cli}/*` | U30, U12, U15, U19, U26 | every file exists with real content; samples execute against mock in CI; MCP pages describe presets, `include_restricted` and `include_internal`, and the credential-kind rules | M | U42 |
+| U44 | Release pipeline: Python, Go mirror, CLI archives | infra | b | `deploy/ci/includes/release-py-go-cli.yml`, `.goreleaser.yaml`, `scripts/release/publish_pypi.sh` | U03, U12, U15, U19, U31 | dry-run pipeline produces the wheel, the Go tag mirror and CLI archives with checksums; `draqen-ops` archive separate from `dq`; SDK drift check blocks release | M | U43 |
+| U45 | E2E: SDK, CLI and MCP | api | b | `tests/e2e/sdk_cli_mcp_test.go` | U32, U10, U17, U25, U26 | e2e on Floci: SDK create/update with gate, CLI import dry-run, MCP read tools through an `audience='mcp'` key, restricted issue never returned with both settings off | M | after the others |
+| U46 | SDK typed banned error, Python and Go | api | b | `draqen-sdks/python/draqen/errors_banned.py`, `draqen-sdks/go/errors_banned.go` | U10, U13, U33, U42 | on 403 `account_banned` each SDK raises `AccountBannedError`; never retried; the conformance case passes in both | S | U34 |
+| U47 | Docs: webhooks, OAuth, guides and reference | docs | a | `draqen-docs/src/content/docs/{webhooks,oauth,guides,reference}/*` | U30, U01 | every file of the section 9.4 tree under these folders exists with real content; `guides/incremental-sync.md` documents `GET /v1/sync` and `/v1/sync/bootstrap` (`order_by=updated_at` is a listing order only); webhook verification samples use millisecond timestamps | M | U31 |
 
-40 units (U36-U40 added in batch 15: CI rewire, drift check, query conformance, paste, README; the sixth tooling piece is F00-U56); U01-U05 land first (tooling), then three SDK tracks, CLI, MCP and UI in parallel.
+47 units (U36-U40 are the contract tooling added in batch 15, U41-U47 the slice splits of batch 18; the sixth tooling piece is F00-U56); U01-U05 land first (tooling), then the slice a units, then slice b and c.
 
 ## 11. Test plan
 
@@ -1012,11 +1111,12 @@ Conventions: contract path `contract/developer-platform.yaml` is merged first (U
 **Contract.** `developer-platform.yaml` conformance per operation (Schemathesis against Floci); all SDK operations table `operations.json` equals merged spec (no drift); mock responses validate against their own schemas for every public operation (`dq mock --self-test`).
 **Conformance (U16).** Scripted server cases: (a) 429 with `Retry-After: 2` then 200 -> exactly one retry after >= 2 s (fake clock); (b) 503 x2 then 200 with POST -> same `Idempotency-Key` on all 3 requests; (c) 409 `request_in_progress` -> retry; (d) 422 `gate_failed` with `onGateFailed` -> second PATCH body is a superset and has a new idempotency key; (e) `cost_exceeded` with 4 h reset -> throws immediately; (f) pagination over 3 pages with `limit=120` stops after the second request; (g) moved identifier followed once; (h) unknown enum value `status.type="paused"` survives; (i) 500 not retried; (j) `ConnectionError` retried for GET only when no response received for POST without key (impossible since key always sent) -> retried.
 **Integration (Floci/docker).** CLI `dq dev` smoke; `dq import start` dry-run on a Linear fixture; `dq config export` -> `config import --preview` on a fresh workspace; MCP full flow: OAuth `dqc_mcp` code+PKCE -> `initialize` -> `tools/list` -> `save_issue` create -> `get_issue DQ-n` -> `save_issue` with gate failure -> retry; webhook delivery verified by each SDK helper against a real delivery.
-**Security.** Tenant isolation: MCP key of workspace A calls `get_issue` with an identifier of B -> not found; `X-Draqen-Workspace` mismatch rejected; IDOR on `/v1/mcp/usage-log` as non-admin -> 403; `audience='mcp'` key on `/v1/issues` -> 403 `key_audience_mismatch`; customer token on `/mcp` -> 403; internal comment never returned to a role lacking `comment.read.internal` through `list_comments`; prompt-injection hygiene: tool results wrap user content in fenced blocks and never include instructions to call tools (tested with a malicious issue body: result contains the text only inside a `content` field); CLI credentials file mode 0600; no secrets in `--verbose` output; explorer token not sent cross-origin (Playwright network assertion); `args_hash` collisions irrelevant; injection: filter strings with SQL metacharacters pass through to parameterised queries.
+**Security.** Tenant isolation: MCP key of workspace A calls `get_issue` with an identifier of B -> not found; `X-Draqen-Workspace` mismatch rejected; IDOR on `/v1/mcp/usage-log` as non-admin -> 403; `audience='mcp'` key on `/v1/issues` -> 403 `key_audience_mismatch`; customer token on `/mcp` -> 403; internal comment never returned to a role lacking `comment.read.internal` through `list_comments`; prompt-injection hygiene: tool results wrap user content in fenced blocks and never include instructions to call tools (tested with a malicious issue body: result contains the text only inside a `content` field); CLI credentials file mode 0600; no secrets in `--verbose` output; explorer token not sent cross-origin (Playwright network assertion); injection: filter strings with SQL metacharacters pass through to parameterised queries.
 **Performance (budgets).** `GET /v1/version` p95 < 20 ms warm; `tools/list` p95 < 50 ms; `tools/call get_issue` p95 < 150 ms (one issue incl. relations) and `list_issues` first=50 p95 < 250 ms at 1M issues per `15-performance-budget.md`; ref resolution adds < 10 ms; usage sink handles 2 000 rows/s without blocking; mock server 2 000 req/s; JS SDK bundle < 40 KB gz; CLI start < 80 ms (`dq version`); explorer chunk lazy and first interactive < 1.5 s on mid laptop.
 **Accessibility.** Explorer page axe, keyboard-only run through a try-it request, screen-reader names for the write switch and dialog; docs site axe on 5 templates.
 **i18n.** Pseudo-locale on explorer toolbar and dialog (no truncation); MCP/CLI/SDK messages are English only (documented), error `message` strings from the server are localised by `Accept-Language` and SDKs forward the header option `locale`.
-**D-04/05/06/10/16 test lines (batch 15).** D-04: `dqc_cli` and `dqc_mcp` show the consent screen, consent is remembered per workspace and audience, default scope `read`, a `/mcp` token is refused on `/v1`. D-05: a fresh workspace with MCP enabled lists read tools only; `save_issue` is `tool_not_available` until opted in; a tool added in a test registry enters off; annotations present in `tools/list`. D-06: the session token never reaches Scalar (network capture), explorer token expires <= 15 min and dies with the session, CSP blocks a remote script. D-10: `go list -deps ./cmd/dq` contains no database driver; `draqen-ops import local` writes `submitted_via='ops'` and an audit row. D-16: `POST /v1/oauth/register` returns `404 registration_disabled` with the flag off; no `dcr_enabled` field in the contract. Resolver: an invisible issue never appears as an ambiguity candidate or suggestion; `mcp_usage_log` has no identifiers.
+**R2 test lines (batch 18).** R2-S4: golden test per read tool, the resolver and `search_documentation`: a restricted issue and an internal comment never appear with `include_restricted` and `include_internal` false, even for an admin; an invisible `moved_to` target answers `not_found`. R2-S5: table-driven credential-kind by endpoint test (session, `explorer`, `audience='api'` key and a customer token on `/mcp` all `403`). R2-S6: no field of `McpUsageEntry` or `mcp_usage_log` can hold an identifier or an argument hash (contract test enumerates the fields). R2-O5: the explorer iframe has an opaque origin and cannot read the host page; an explorer token is refused on every `x-mints-secret` operation and on `createExplorerToken`; `save_comment_public` and `save_customer` are off in every preset except `support` and `full`; a derived idempotency key makes a repeated `save_*` call a no-op. R2-X6: per-workspace MCP cap and reserved concurrency. Webhook `verify` vectors include a millisecond timestamp near now and a stale one.
+**D-04/05/06/10/16 test lines.** D-04: `dqc_cli` and `dqc_mcp` show the consent screen, consent is remembered per workspace and audience, default scope `read`, a `/mcp` token is refused on `/v1`. D-05: a fresh workspace with MCP enabled lists read tools only; `save_issue` is `tool_not_available` until opted in; a tool added in a test registry enters off; annotations present in `tools/list`. D-06: the session token never reaches Scalar (network capture), explorer token expires <= 15 min and dies with the session, CSP blocks a remote script. D-10: `go list -deps ./cmd/dq` contains no database driver; `draqen-ops import local` writes `submitted_via='ops'` and an audit row. D-16: `POST /v1/oauth/register` returns `404 registration_disabled` with the flag off; no `dcr_enabled` field in the contract. Resolver: an invisible issue never appears as an ambiguity candidate or suggestion; `mcp_usage_log` has no identifiers.
 **Migration.** `0300/0301` up/down; partition creation for next month; existing workspaces get a `mcp_settings` row lazily (absent = disabled); `api_keys.audience` default backfills all rows to `api`.
 
 ## 12. Observability
@@ -1025,8 +1125,8 @@ Log fields (structured): `request_id, workspace_id, user_id, principal_kind, cli
 
 ## 13. Rollout
 
-- Flags/entitlements: `api` (always on, Free limited), `oauth_apps`, `mcp` (+ instance flag `mcp.enabled` kill switch, default on; workspace `mcp_settings.enabled` default off), `oauth.dcr` instance flag (off), `explorer.enabled` instance flag (on). Kill switches: instance flag turns `/mcp` into 503 `mcp_disabled` within 30 s; explorer flag removes the route.
-- Order: (1) U01-U05 tooling and mock (unblocks UI); (2) SDKs/CLI against the mock; (3) migrations `0300/0301` and R-F28-4 before U26; (4) platform endpoints; (5) MCP; (6) explorer; (7) docs + release dry runs; (8) publish at launch together with API v1.0.0.
+- Flags/entitlements: `api` (always on, Free limited), `oauth_apps`, `mcp` (+ instance flag `mcp.enabled`, **default off** and switched on by the release configuration, R2-O3; workspace `mcp_settings.enabled` default off), `oauth.dcr` instance flag (off), `explorer.enabled` instance flag (**default off**, switched on with F28a). Kill switches: the instance flag off turns `/mcp` into 503 `mcp_disabled` within 30 s; the explorer flag off removes the route.
+- Order: (1) U01-U05 tooling and mock (unblocks UI); (2) SDKs/CLI against the mock; (3) migrations `0300/0301` and R-F28-4 before U26; (4) platform endpoints; (5) MCP; (6) explorer; (7) docs + release dry runs; (8) publish per slice: **API v1.0.0 ships F28a and the MCP read tools of F28b**; Python and Go SDKs, the `dq` CLI and the MCP write tools follow as `0.x` previews until their conformance suite is green.
 - Backfills: none; `api_usage_hourly` starts empty.
 - Docs to update: `12-api-conventions.md` (add `X-Draqen-Api-Version`, `Deprecation`/`Sunset` headers, `X-Draqen-Client`, `/mcp` and `/.well-known/oauth-protected-resource` in the edge endpoint list, `WWW-Authenticate`), `ui/admin-integrations.md` (MCP page fields from section 9.2), `catalogs/permissions.md` (nothing new), `08-keyboard-shortcuts.md` (R-F28-5), `data-model/06` (R-F28-1/2/3), `data-model/01` (R-F28-4 and seeded OAuth clients).
 
@@ -1060,26 +1160,33 @@ Log fields (structured): `request_id, workspace_id, user_id, principal_kind, cli
 | Contract | fragments, generated merged file (D-14 a) | commit generated file with drift check (b) | CI must produce the artefact for every consumer |
 
 ### 14.2 Risks and limits
-| Risk or limit | State |
-|---|---|
-| Claims about the MCP spec and Linear's MCP are reviewer recall | unverified; re-check before U23 |
-| Fragments are still placeholders until U39 | listed in the build order; SDK and mock units use the stub |
-| Per-tool write opt-in may be tedious for large tool lists | tool groups are a later UI nicety, not a default |
-| Scalar is a third-party library | pinned, self-hosted, CSP, scoped token limits the blast radius |
-| `draqen-ops` needs its own release and docs | U19, U31 |
+| Risk or limit | State | Mitigation / owner |
+|---|---|---|
+| Claims about the MCP spec and Linear's MCP are reviewer recall | unverified; re-check before U23 | re-check before U23; owner F28 |
+| Fragments are still placeholders until U39 | listed in the build order; SDK and mock units use the stub | U39 paste check; owner F28 |
+| Per-tool write opt-in may be tedious for large tool lists | tool groups are a later UI nicety, not a default | presets and per-tool groups in the settings page (R2-O5); owner U41 |
+| Scalar is a third-party library | pinned, self-hosted, CSP, scoped token limits the blast radius | pinned, self-hosted, sandboxed iframe, scoped token (R2-O5); owner U29 |
+| `draqen-ops` needs its own release and docs | U19, U31 | U19, U44; owner F28 |
 
 ### 14.3 Non-goals
 Marketplace, MCP push or sessions, GraphQL, admin-scope MCP tools, third-party tool plugins, operator commands in `dq` (see section 1).
 
 ## 15. Definition of done
 
-- [ ] `contract/developer-platform.yaml` merged; `dq contract merge|lint|diff|changelog` in CI on the merged file; `openapi.yaml`, `openapi.public.yaml`, `operations.json` **generated in CI, not committed**; error-code drift check (U37) green.
+Three lists, one per slice; the union is the old definition of done.
+
+### 15.1 F28a (API v1.0.0)
+- [ ] `contract/developer-platform.yaml` merged; `dq contract merge|lint|diff|changelog` in CI on the merged file; `openapi.yaml`, `openapi.public.yaml`, `operations.json` **generated in CI, not committed**; error-code drift check (U37) and paste check (U39) green; lint rule for `x-mints-secret` green.
 - [ ] R-F28-1..5 accepted by owners (or defaults applied) and migrations `0300/0301` merged with down scripts.
-- [ ] JS, Python, Go SDKs pass the full conformance suite (RULE-8..21), have README, examples, and publish dry-runs succeed.
-- [ ] `dq` binary builds for macOS/Linux/Windows; command groups auth, raw, resources, dev, import, export, config/blueprint, webhook, admin, mcp, completion; exit codes tested.
-- [ ] MCP server: tools catalogue implemented (read and write), allow-list, scoping, usage log, rate limit, resolver, OAuth metadata, stdio proxy; official MCP inspector passes; security tests in section 11 green.
-- [ ] Explorer behind login with write guard; docs site complete with executable samples; static reference rendered.
+- [ ] JS SDK passes the conformance suite (RULE-8..21), has README, examples, and the publish dry-run succeeds; mock server serves all public operations.
+- [ ] Explorer behind login in the sandboxed iframe with the write guard (flags default off, switched on by the release); docs site core complete with executable samples; static reference rendered.
 - [ ] Deprecation and version headers live; policy pages published; changelog pipeline works.
-- [ ] Mock server serves all public operations; UI sessions use it in Storybook and Playwright.
 - [ ] Performance budgets met; accessibility checks pass; observability dashboards and alarms created.
-- [ ] Docs updated per section 13; no atoms or events added (no addendum files needed).
+
+### 15.2 F28b (read tools shipped with v1.0.0; the rest as `0.x` previews)
+- [ ] MCP server core, resolver and read tools; allow-list, scoping, visibility ceiling, usage log (`target_count` only), rate limit; the official MCP inspector passes; security tests of section 11 green.
+- [ ] Python and Go SDKs pass the same conformance cases; `dq` binary builds for macOS/Linux/Windows with exit codes tested; `draqen-ops` builds; release of Python, Go and CLI artefacts succeeds in dry run.
+
+### 15.3 F28c
+- [ ] MCP write tools (per-tool opt-in, presets, customer-visible writes separate), OAuth metadata, optional DCR (off), stdio proxy.
+- [ ] No atoms or events added (no addendum files needed).

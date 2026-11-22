@@ -181,9 +181,9 @@ Bootstrap hook (03 request): `workspaces.Create` calls `config.Init(workspace_id
   "ip_allowlist": {"enabled": false, "cidrs": [], "apply_to": ["internal"]},
   "guest_invites": {"enabled": true, "max_days": 90},
   "customer_self_signup": {"enabled": false},
-  "api_key_policy": {"allowed_scopes": ["read","write","admin"], "require_expiry": false, "max_expiry_days": 365, "personal_keys_enabled": true, "allow_key_minting_via_api": false},
+  "api_key_policy": {"allowed_scopes": ["read","write","admin"], "require_expiry": false, "max_expiry_days": 365, "personal_keys_enabled": true, "allow_key_minting_via_api": false},   // R2-S1, R2-O6: covers create and rotate of keys, OAuth apps, client secrets and consents; webhooks use webhook_policy.allow_webhook_create_via_api
   "oauth_policy": {"require_admin_approval": true, "app_creation": "admins", "first_party_enabled": true},
-  "webhook_policy": {"allow_internal_optin": true},
+  "webhook_policy": {"allow_internal_optin": true, "allow_webhook_create_via_api": false},
   "customer_admin_policy": {"can_invite": true, "can_grant_admin": false, "max_pending_invites": 50, "max_invites_per_day": 100, "max_members": null, "can_approve_domain_joins": true},
   "bulk_invite": {"max_rows": 500},
   "access_requests": {"enabled": true},

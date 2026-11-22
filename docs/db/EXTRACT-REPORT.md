@@ -1,23 +1,23 @@
 # Extract report
 
-Generated 2026-11-20T15:23:45Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
+Generated 2026-11-22T04:59:49Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
 
 ## Counts
 
 | Metric | Count |
 |---|---|
-| Tables parsed | 368 |
-| Columns | 5256 |
+| Tables parsed | 369 |
+| Columns | 5275 |
 | Edges total (FK + polymorphic + ERD-only + inferred) | 856 |
 | Explicit FKs from table text/columns | 595 |
 | of which composite tenant FKs `(workspace_id, x_id) -> x(workspace_id, id)` | 457 |
 | Inferred FKs (from `*_id` naming) | 56 |
 | Polymorphic reference edges | 150 |
 | Relationships only found in the ERD blocks | 55 |
-| Indexes | 821 |
+| Indexes | 822 |
 | Unique constraints | 379 |
 | CHECK constraints | 293 |
-| JSONB columns | 264 |
+| JSONB columns | 265 |
 | Tables with events | 235 |
 | Tables with permission atoms | 213 |
 | Patch columns added (ALTER TABLE / gains) | 71 |
@@ -27,13 +27,13 @@ Generated 2026-11-20T15:23:45Z by `db/extract.py` from `docs/data-model/0[1-6]-*
 | Domain | Tables parsed | Numbered headings with a table name | Columns | FKs | Indexes | Doc claim ("N tables") |
 |---|---|---|---|---|---|---|
 | 01 identity-access | 45 | 47 | 604 | 107 | 96 | none |
-| 02 issues-core | 32 | 36 | 451 | 86 | 141 | 30 (line 17) |
+| 02 issues-core | 32 | 36 | 452 | 86 | 141 | 30 (line 17) |
 | 03 workflow-fields-config | 35 | 39 | 444 | 70 | 67 | 35 (line 3) |
 | 04 planning-views-content | 75 | 77 | 1053 | 130 | 183 | 72 (line 7) |
 | 05 service-desk | 43 | 46 | 621 | 99 | 117 | none |
-| 06 automation-integrations-platform | 138 | 143 | 2083 | 159 | 217 | none |
+| 06 automation-integrations-platform | 139 | 144 | 2101 | 159 | 218 | none |
 
-Total numbered headings that name a table: 388 (some headings define two tables, some are JSONB/sub-sections, some are reference-only).
+Total numbered headings that name a table: 389 (some headings define two tables, some are JSONB/sub-sections, some are reference-only).
 
 ## Doc claims about table counts (first 140 lines of each file)
 
@@ -43,8 +43,8 @@ Total numbered headings that name a table: 388 (some headings define two tables,
 
 ### Claims outside the data-model folder
 
-- `docs/README-docs-index.md:5` says **367** tables (parsed total: 368): Data: `data-model/00-conventions`, `01..06` domain files (367 tables (see docs/db/EXTRACT-REPORT.md)), `96-interview-patches`, `98-decisions-register`, `99-reco
-- `docs/README-docs-index.md:12` says **5** tables (parsed total: 368): Nov 20 additions: `features/F30-archive-tiering.md` (cold archive of old closed issues, 18 units; archived stubs searchable by title, key and every source id, D
+- `docs/README-docs-index.md:5` says **369** tables (parsed total: 369): Data: `data-model/00-conventions`, `01..06` domain files (369 tables (see docs/db/EXTRACT-REPORT.md)), `96-interview-patches`, `98-decisions-register`, `99-reco
+- `docs/README-docs-index.md:12` says **5** tables (parsed total: 369): Nov 20 additions: `features/F30-archive-tiering.md` (cold archive of old closed issues, 18 units; archived stubs searchable by title, key and every source id, D
 
 ### Claim vs parsed (per domain)
 
@@ -59,7 +59,7 @@ Total numbered headings that name a table: 388 (some headings define two tables,
   - named on the claim line but not parsed in this domain: `customer_tiers`, `customers`, `files`, `groups`, `import_jobs`, `issue_sla`, `issues`, `labels`, `roles`, `security_level`, `sla_policies`, `statuses`, `teams`, `users`, `worklogs`, `workspace_members`, `workspaces`
 - identity-access makes no explicit table-count claim; parsed 45.
 - service-desk makes no explicit table-count claim; parsed 43.
-- automation-integrations-platform makes no explicit table-count claim; parsed 138.
+- automation-integrations-platform makes no explicit table-count claim; parsed 139.
 
 ## Validation
 
@@ -74,9 +74,9 @@ Total numbered headings that name a table: 388 (some headings define two tables,
   - `default_support_policy` heading at `05-service-desk.md:1330` (9.2 Mapping of the 03 blueprint preset `default_support_policy`): no column definition found; not emitted as a table
 - Duplicate definitions (more than one non-reference-only definition): **0**
 - Reference-only copies (marked `reference only` / `not defined here` in the heading, one canonical definition): **4**
-  - definition of `issue_shares` in 01:1179, 02:510 [ref-only], 05:367 [ref-only] (kept 01:1179)
+  - definition of `issue_shares` in 01:1179, 02:511 [ref-only], 05:367 [ref-only] (kept 01:1179)
   - definition of `team_issue_types` in 02:188 [ref-only], 03:232 (kept 03:232)
-  - definition of `issues` in 02:213, 06:4255 (kept 02:213)
+  - definition of `issues` in 02:213, 06:4279 (kept 02:213)
   - definition of `customer_projects` in 05:371, 05:1558 [ref-only] (kept 05:371)
 - FK edges whose target exists but only as an ERD hint: 55 (see `source: erd` in schema.json)
 - Tables with FK columns but PK inferred as `id`: 0
@@ -91,12 +91,12 @@ Total numbered headings that name a table: 388 (some headings define two tables,
 
 | Metric | Before | After |
 |---|---|---|
-| Tables | 360 | 368 |
-| Columns | 4966 | 5256 |
+| Tables | 360 | 369 |
+| Columns | 4966 | 5275 |
 | Edges (all kinds) | 796 | 856 |
 | Explicit FKs | 314 | 595 |
 | Composite tenant FKs | 125 | 457 |
-| Indexes | 620 | 821 |
+| Indexes | 620 | 822 |
 | Dangling FK targets | 4 | 1 |
 | Duplicate definitions (non ref-only) | 3 | 0 |
 | Tables without PK | 17 | 1 |
@@ -113,19 +113,19 @@ Total numbered headings that name a table: 388 (some headings define two tables,
 
 - access_review_items.created_at (01:2087, ALTER TABLE ADD COLUMN)
 - view_as_sessions.created_at (01:2088, ALTER TABLE ADD COLUMN)
-- attachments.created_at (02:1490, ALTER TABLE ADD COLUMN)
-- checklist_items.created_at (02:1491, ALTER TABLE ADD COLUMN)
-- components.created_at (02:1492, ALTER TABLE ADD COLUMN)
-- files.created_at (02:1493, ALTER TABLE ADD COLUMN)
-- issue_drafts.created_at (02:1494, ALTER TABLE ADD COLUMN)
-- issue_relations.created_at (02:1495, ALTER TABLE ADD COLUMN)
-- issue_templates.created_at (02:1496, ALTER TABLE ADD COLUMN)
-- issue_type_rules.created_at (02:1497, ALTER TABLE ADD COLUMN)
-- issue_types.created_at (02:1498, ALTER TABLE ADD COLUMN)
-- labels.created_at (02:1499, ALTER TABLE ADD COLUMN)
-- reactions.created_at (02:1500, ALTER TABLE ADD COLUMN)
-- resolutions.created_at (02:1501, ALTER TABLE ADD COLUMN)
-- worklogs.created_at (02:1502, ALTER TABLE ADD COLUMN)
+- attachments.created_at (02:1491, ALTER TABLE ADD COLUMN)
+- checklist_items.created_at (02:1492, ALTER TABLE ADD COLUMN)
+- components.created_at (02:1493, ALTER TABLE ADD COLUMN)
+- files.created_at (02:1494, ALTER TABLE ADD COLUMN)
+- issue_drafts.created_at (02:1495, ALTER TABLE ADD COLUMN)
+- issue_relations.created_at (02:1496, ALTER TABLE ADD COLUMN)
+- issue_templates.created_at (02:1497, ALTER TABLE ADD COLUMN)
+- issue_type_rules.created_at (02:1498, ALTER TABLE ADD COLUMN)
+- issue_types.created_at (02:1499, ALTER TABLE ADD COLUMN)
+- labels.created_at (02:1500, ALTER TABLE ADD COLUMN)
+- reactions.created_at (02:1501, ALTER TABLE ADD COLUMN)
+- resolutions.created_at (02:1502, ALTER TABLE ADD COLUMN)
+- worklogs.created_at (02:1503, ALTER TABLE ADD COLUMN)
 - blueprint_versions.updated_at (03:1925, ALTER TABLE ADD COLUMN)
 - blueprints.created_at (03:1926, ALTER TABLE ADD COLUMN)
 - branding.created_at (03:1927, ALTER TABLE ADD COLUMN)
@@ -165,29 +165,29 @@ Total numbered headings that name a table: 388 (some headings define two tables,
 - issue_sla.is_cancelled (05:1566, gains)
 - email_messages.from_display_name (05:1575, gains)
 - customers.no_external_translation (05:1612, prose)
-- git_repo_links.code_access_enabled (06:3784, ALTER TABLE ADD COLUMN)
-- git_repo_links.code_access_enabled_at (06:3784, ALTER TABLE ADD COLUMN)
-- git_repo_links.review_enabled (06:3784, ALTER TABLE ADD COLUMN)
-- git_repo_links.reviews_synced_at (06:3784, ALTER TABLE ADD COLUMN)
-- git_links.pull_request_id (06:3790, ALTER TABLE ADD COLUMN)
-- user_integration_accounts.token_expires_at (06:3793, ALTER TABLE ADD COLUMN)
-- user_integration_accounts.purposes (06:3793, ALTER TABLE ADD COLUMN)
-- user_integration_accounts.last_refresh_error (06:3793, ALTER TABLE ADD COLUMN)
-- issues.storage_tier (06:4257, ALTER TABLE ADD COLUMN)
-- issues.archive_manifest_id (06:4257, ALTER TABLE ADD COLUMN)
-- issues.tiered_at (06:4257, ALTER TABLE ADD COLUMN)
-- automation_detections.created_at (06:4472, ALTER TABLE ADD COLUMN)
-- job_schedules.created_at (06:4473, ALTER TABLE ADD COLUMN)
-- workspace_addons.created_at (06:4474, ALTER TABLE ADD COLUMN)
-- workspace_addons.updated_at (06:4475, ALTER TABLE ADD COLUMN)
-- workspace_plans.created_at (06:4476, ALTER TABLE ADD COLUMN)
-- feature_flags.rings (06:4144, gains)
+- git_repo_links.code_access_enabled (06:3808, ALTER TABLE ADD COLUMN)
+- git_repo_links.code_access_enabled_at (06:3808, ALTER TABLE ADD COLUMN)
+- git_repo_links.review_enabled (06:3808, ALTER TABLE ADD COLUMN)
+- git_repo_links.reviews_synced_at (06:3808, ALTER TABLE ADD COLUMN)
+- git_links.pull_request_id (06:3814, ALTER TABLE ADD COLUMN)
+- user_integration_accounts.token_expires_at (06:3817, ALTER TABLE ADD COLUMN)
+- user_integration_accounts.purposes (06:3817, ALTER TABLE ADD COLUMN)
+- user_integration_accounts.last_refresh_error (06:3817, ALTER TABLE ADD COLUMN)
+- issues.storage_tier (06:4281, ALTER TABLE ADD COLUMN)
+- issues.archive_manifest_id (06:4281, ALTER TABLE ADD COLUMN)
+- issues.tiered_at (06:4281, ALTER TABLE ADD COLUMN)
+- automation_detections.created_at (06:4496, ALTER TABLE ADD COLUMN)
+- job_schedules.created_at (06:4497, ALTER TABLE ADD COLUMN)
+- workspace_addons.created_at (06:4498, ALTER TABLE ADD COLUMN)
+- workspace_addons.updated_at (06:4499, ALTER TABLE ADD COLUMN)
+- workspace_plans.created_at (06:4500, ALTER TABLE ADD COLUMN)
+- feature_flags.rings (06:4168, gains)
 
 ### Reference-only tables (defined elsewhere)
 
-- `issue_shares` kept from `01:1179`; other mentions: 02:510 ref-only, 05:367 ref-only
+- `issue_shares` kept from `01:1179`; other mentions: 02:511 ref-only, 05:367 ref-only
 - `team_issue_types` kept from `03:232`; other mentions: 02:188 ref-only
-- `issues` kept from `02:213`; other mentions: 06:4255
+- `issues` kept from `02:213`; other mentions: 06:4279
 - `customer_projects` kept from `05:371`; other mentions: 05:1558 ref-only
 
 ### Parse ambiguities and what was not parsed

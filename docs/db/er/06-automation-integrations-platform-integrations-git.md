@@ -108,6 +108,8 @@ erDiagram
     uuid workspace_id PK
     boolean enabled
     jsonb tool_allowlist
+    boolean include_restricted
+    boolean include_internal
     int calls_per_hour "null"
     int version
     uuid updated_by_id FK "-> users"
@@ -127,7 +129,6 @@ erDiagram
     int duration_ms
     int cost
     smallint target_count "null"
-    bytea args_hash "null"
     text request_id "null"
     timestamptz updated_at
   }
@@ -294,8 +295,8 @@ erDiagram
 | [`integration_event_receipts`](../tables/06-automation-integrations-platform.md#integration_event_receipts) | 9 | `id`, `created_at` | 0 | 0 | partitioned |
 | [`managed_secrets`](../tables/06-automation-integrations-platform.md#managed_secrets) | 13 | `id` | 3 | 1 | - |
 | [`managed_secret_versions`](../tables/06-automation-integrations-platform.md#managed_secret_versions) | 18 | `id` | 1 | 2 | - |
-| [`mcp_settings`](../tables/06-automation-integrations-platform.md#mcp_settings) | 9 | `id`, `workspace_id` | 1 | 0 | - |
-| [`mcp_usage_log`](../tables/06-automation-integrations-platform.md#mcp_usage_log) | 15 | `id` | 0 | 0 | partitioned |
+| [`mcp_settings`](../tables/06-automation-integrations-platform.md#mcp_settings) | 11 | `id`, `workspace_id` | 1 | 0 | - |
+| [`mcp_usage_log`](../tables/06-automation-integrations-platform.md#mcp_usage_log) | 14 | `id` | 0 | 0 | partitioned |
 | [`git_repo_links`](../tables/06-automation-integrations-platform.md#git_repo_links) | 22 | `id` | 2 | 2 | - |
 | [`git_status_mappings`](../tables/06-automation-integrations-platform.md#git_status_mappings) | 14 | `id` | 4 | 0 | - |
 | [`git_links`](../tables/06-automation-integrations-platform.md#git_links) | 27 | `id` | 4 | 0 | - |

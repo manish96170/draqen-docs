@@ -148,6 +148,7 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
     patch:
       operationId: patchNotification
+      x-write-envelope: issue-family
       summary: Read/unread, snooze/unsnooze, archive/unarchive, importance. Idempotent.
       x-permission: me.notifications.manage
       requestBody:
@@ -170,6 +171,7 @@ paths:
         '422': {$ref: '#/components/responses/ValidationFailed'}
     delete:
       operationId: deleteNotification
+      x-write-envelope: bare
       summary: "Backspace = archive; ?hard=true deletes (Shift+Backspace on read rows). Idempotent."
       x-permission: me.notifications.manage
       parameters: [{name: hard, in: query, schema: {type: boolean, default: false}}]
@@ -177,6 +179,7 @@ paths:
   /v1/notifications/batch:
     post:
       operationId: batchNotifications
+      x-write-envelope: issue-family
       summary: Bulk operation on up to 200 ids, or on a filter (delete_read, archive_read).
       x-permission: me.notifications.manage
       x-rate-cost: 2
@@ -197,6 +200,7 @@ paths:
   /v1/notifications/mark-all-read:
     post:
       operationId: markAllRead
+      x-write-envelope: bare
       x-permission: me.notifications.manage
       x-rate-cost: 5
       requestBody:
@@ -225,6 +229,7 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/NotificationPrefs'}}}}
     patch:
       operationId: patchMyNotificationPrefs
+      x-write-envelope: bare
       x-permission: me.notifications.manage
       requestBody:
         required: true
@@ -245,6 +250,7 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
     patch:
       operationId: adminPatchUserNotificationPrefs
+      x-write-envelope: bare
       summary: Writes user-scope rows with set_by_type='admin' (shown to the user as "managed"); audited (security-level audit not required, `log`).
       x-permission: notification.override.user
       requestBody:
@@ -260,6 +266,7 @@ paths:
       responses: {'200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/NotificationDefaults'}}}}}
     patch:
       operationId: patchNotificationDefaults
+      x-write-envelope: bare
       x-permission: notification.defaults.manage
       requestBody:
         required: true
@@ -268,6 +275,7 @@ paths:
   /v1/workspace/notification-locks:
     put:
       operationId: putNotificationLocks
+      x-write-envelope: bare
       summary: Replace the set of mandatory (locked) type x channel cells. Only types with notification_types.lockable.
       x-permission: notification.lock.manage
       requestBody:
@@ -290,6 +298,7 @@ paths:
       responses: {'200': {description: OK, content: {application/json: {schema: {type: object, properties: {vapid_public_key: {type: string}, nodes: {type: array, items: {$ref: '#/components/schemas/PushSubscription'}}}}}}}}
     post:
       operationId: registerPushSubscription
+      x-write-envelope: bare
       summary: Upsert by endpoint. Auth secret is envelope-encrypted server side and never returned.
       x-permission: me.notifications.manage
       requestBody:
@@ -310,12 +319,14 @@ paths:
   /v1/me/push-subscriptions/{id}:
     delete:
       operationId: revokePushSubscription
+      x-write-envelope: bare
       x-permission: me.notifications.manage
       parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
       responses: {'204': {description: Revoked}}
   /v1/me/push-subscriptions/test:
     post:
       operationId: testPush
+      x-write-envelope: bare
       summary: Sends one test push to all own devices (rate limit 3/hour).
       x-permission: me.notifications.manage
       responses: {'202': {description: Accepted}, '429': {$ref: '#/components/responses/RateLimited'}}
@@ -323,6 +334,7 @@ paths:
     parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
     put:
       operationId: setReminder
+      x-write-envelope: bare
       summary: One pending reminder per (user, issue); replaces the pending one. Issue must be readable.
       x-permission: me.favorites.manage
       requestBody:
@@ -333,6 +345,7 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
     delete:
       operationId: cancelReminder
+      x-write-envelope: bare
       x-permission: me.favorites.manage
       responses: {'204': {description: Canceled or none}}
   /v1/me/reminders:
@@ -406,6 +419,7 @@ paths:
   /v1/sync/storage-key:
     post:
       operationId: issueStorageKey
+      x-write-envelope: bare
       summary: "Strict data rules only. Registers the browser profile (first call) and returns the per-device key the client uses to encrypt its local database. The key is derived, never stored, and the response is never cached."
       x-permission: me.drafts.manage
       x-rate-cost: 3
@@ -421,6 +435,7 @@ paths:
   /v1/sync/storage-key/{device_id}:
     delete:
       operationId: revokeStorageKey
+      x-write-envelope: bare
       summary: "Revoke the caller's own device key (sign-out, remove device). Idempotent; zeroes the salt, so the local encrypted copy can never be opened again."
       x-permission: me.sessions.manage
       parameters:
@@ -436,6 +451,7 @@ paths:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/StrictDataRules'}}}}
     put:
       operationId: setStrictDataRules
+      x-write-envelope: bare
       summary: "Enable or disable the policy and set `local_storage` and `key_rotate_days`. Enabling needs the entitlement or an active add-on (403 entitlement_required); disabling is always allowed and crypto-shreds every device key of the workspace before the setting commits."
       x-permission: security_policy.manage
       requestBody:
@@ -448,6 +464,7 @@ paths:
   /v1/workspace/strict-data-rules/rotate-keys:
     post:
       operationId: rotateStorageKeys
+      x-write-envelope: bare
       summary: "Admin remote wipe: shred (no previous key) the device keys of one user or of the whole workspace. Online devices lock at the next config frame and wipe; offline devices wipe at next contact."
       x-permission: security_policy.manage
       requestBody:
@@ -459,6 +476,7 @@ paths:
   /v1/presence:
     post:
       operationId: heartbeatPresence
+      x-write-envelope: issue-family
       summary: "Owned by 05; F17 adds `others[]` to the response (request R7). Customers get 403."
       x-permission: servicedesk.presence
       requestBody:

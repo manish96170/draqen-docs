@@ -11,7 +11,7 @@ flowchart LR
   workflow_fields_config["03 Workflow fields config<br/>35 tables"]
   planning_views_content["04 Planning views content<br/>75 tables"]
   service_desk["05 Service desk<br/>43 tables"]
-  automation_integrations_platform["06 Automation integrations platform<br/>138 tables"]
+  automation_integrations_platform["06 Automation integrations platform<br/>139 tables"]
   automation_integrations_platform -->|"45"| identity_access
   automation_integrations_platform -->|"9"| issues_core
   automation_integrations_platform -->|"4"| planning_views_content

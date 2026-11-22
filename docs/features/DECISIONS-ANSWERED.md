@@ -295,3 +295,61 @@ Also applied (no decision needed): all "apply now" groups of `APPLY-PLAN.md` par
 
 Counts (rerun Nov 22): units **1,114** (was 1,134: F30 18 units and F21-U35, U36 are after the first release), session-days **1,353.5** (was 1,378.0), critical path **22.0 days (16 units)**, 0 problems; atoms 438, events 823, 0 conflicts. The U13 size rule (+0.5 unit-day) is not counted: U13 stays M.
 
+
+
+### Batch 18 (Nov 22): API docs review round 2 (conventions, F04, F19, F28), "take your picks"
+Owner decision, binding: every item of `review/api-docs-round2/DECISIONS-NEEDED.md` takes its **recommended** option (R2-S1..S7, S11, X1..X6, O1..O7, O9..O12; R2-O8 is unused), plus all 20 "apply now" groups AN-01..AN-20 of `APPLY-PLAN.md`, applied in the plan's order. Verdicts: `review/api-docs-round2/RESOLUTION.md`; edits: `review/api-docs-round2/APPLY-PLAN.md`. Also finished here: the D2 clause of batch 17 on the API side (one idempotency key per logical mutation; a changed body gets a new key; network retries resend the same key).
+
+| ID | Answer | Applied in |
+|---|---|---|
+| R2-S1 | **(a) rotate is minting.** Escalation check on the rotator's atoms versus the key's current effective atoms, plus `allow_key_minting_via_api` (default false) on create and rotate of keys, apps, client secrets, consents; `x-mints-secret` on every secret-returning operation, lint rule F28-U02 | F19 RULE-25, 28, section 6, 4.2, F19-28, F19-39, F28-U02, conventions 7, 12 |
+| R2-S2 | **(a) event reference closure**: `eventproj` writes the strictest referenced level into `ctx.security_level_id`; 22-type test matrix; a type without a passing row is not deliverable (fail closed) | F19 RULE-2, 13, 8.2, 8.3, F19-08, F19-22, `catalogs/addenda/F19-events.md` |
+| R2-S3 | **Rollups and `demand.*` dropped from launch; viewer-computed counts; generic `409` (no ids, no counts) for cascades and graph limits; `resolveVisible` first, uniform `unknown_reference`; invisible team in `getCreateContext` is `404`** | F04 4.1, 4.5, 4.8, 4.10, RULE-7, 26, 32, 8.2, 9.9a, U17, U35 |
+| R2-S4 | **(a)** `mcp_settings.include_restricted`, `include_internal` (default false), one facade `internal/mcp/facade` | F28 3.2, RULE-29, 31, U23..U26, data-model 06 5.5 |
+| R2-S5 | **(a)** `/mcp` accepts only `audience='mcp'` keys and grants; session, `explorer` and `api` keys get `403 key_audience_mismatch`; credential-kind by endpoint matrix; consent keyed on scope set | conventions 7.1, F28 RULE-28, R-F28-4, F19 RULE-35 |
+| R2-S6 | **(a)** `target_count` only, `args_hash` dropped | F28 3.2, 4, RULE-36, data-model 06 5.6 |
+| R2-S7 | **(a)** stub delivery rows, symmetric internal enabler re-check (`webhooks.internal_enabler_lost_access`), opt-ins cleared and hook disabled (`owner_removed`) on member removal | F19 RULE-12, 31, 4.2, 5, F19-29, F02 consumer note, data-model 06 4.1 |
+| R2-S11 | **(a)** D-08 wins: the hidden-count figure is not launched; `security.show_hidden_counts` default false | S1, F23, data-model 02, 03, 04 |
+| R2-X1 | One visibility sentence adopted (conventions 12, ADR-008 addendum); F04 backstop unit F04-U36 (fail closed on unset GUC); oracle suite unit **F00-U57** | conventions 12, ADR-008, F04-U36, F00-U57 |
+| R2-X2 | Secret-bearing operations are minting (one statement) | conventions 12, F19 section 6 |
+| R2-X3 | Replay stores ids only and re-reads under the caller's predicate; canonical hash (JCS, route template, path parameters; raw-bytes fallback UNVERIFIED); chunk atomicity (chunks of 50, results recorded in the claim row, cap 250); `x-write-envelope: issue-family\|bare` on every write operation of F04, F05, F17, F19, F28; backward pagination dropped for launch | conventions 4, 6, 18, F04 RULE-23, 4.7, U14, F00 `platform/idempotency` (U17), data-model 06 9.4 |
+| R2-X4 | **(b)** doc normative per fragment until the paste check is green, switch dates in `contract/PASTE-LOG.md`; `ci-cd.md` aligned (N4) | conventions top, F04 4.12, F19 4.2, F28 4, `ci-cd.md`, `draqen-api/contract/README.md`, `PASTE-LOG.md` |
+| R2-X5 | **(a)** slice tags, per-slice DoD, CI dependency script in `tools/work-units`; **API v1.0.0 = F04 core + F19a + F19c + F28a + MCP read tools** | all three unit tables, section 1 and DoD of F04, F19, F28, `tools/work-units/build.py` |
+| R2-X6 | Serverless profile items marked measure-first (S8 re-run list: restrictive RLS cost, `workspace_sync` at 200 tx/s, per-`Admit` upsert, claim latency, 250-item batch); edge limits, in-container lease, persisted bucket only for key and OAuth, workspace aggregate bucket, `requests` and `endpoint` enforced and `complexity` in shadow, declared costs only for sync, SSE, query and count; per-workspace MCP cap and reserved concurrency; no per-plan annotation in the embedded spec (`GET /v1/capabilities`) | F19 8.4, RULE-43, 45, 47, F28 8.4, 8.9, RULE-35, 39, conventions 8, data-model 06 13.8 |
+| R2-O1 | **(a)** `issues.content_version` (trigger-owned); `version` bumps on scalar changes only | data-model 02 3.6, F04 RULE-22, 40, 4.4, F05 `PUT /content` |
+| R2-O2 | **(a)** numbers may have gaps; allocate just before the insert after validation and the gate dry-run | F04 RULE-1, 8.2, U04, U07, conventions 2 |
+| R2-O3 | **(a)** instance flags `f19.explorer`, `f19.incoming_webhooks`, `mcp.enabled`, `explorer.enabled` default off | F19 section 13, F28 section 13 |
+| R2-O4 | **(a)** OAuth refresh grace removed; reuse revokes the grant; SDKs persist the new refresh token before returning | F19 RULE-36, 8.7, F19-30, F28 8.5 |
+| R2-O5 | **Explorer in a sandboxed opaque-origin iframe**, token by `postMessage`, no API-key input, `explorer` Principal kind, tokens denied on `x-mints-secret` operations and `createExplorerToken`, mint limit 10 per session per hour (proposal); MCP customer-visible writes (`save_comment_public`, `save_customer`) as separate opt-in, remote images stripped, derived idempotency key for `save_*` (proposal), presets `read_only` (default), `triage`, `support`, `full` | F28 RULE-32, 40, 9.1, 9.2, U09, U29, U41, F26 R-F28-8 |
+| R2-O6 | **(a)** second policy key `allow_webhook_create_via_api` (default false); `allow_key_minting_via_api` no longer covers webhooks | data-model 01, F19 RULE-25, section 6, F19-28 |
+| R2-O7 | **(a)** `ClaimDue()` returns ids only; payload and secret load inside `WorkspaceTx`; shared payload table `webhook_event_payloads`; queue-only dispatch with a 5 minute reconciliation sweep; per-hook circuit breaker and fairness; erasure shreds the shared object | F19 8.2, 8.5, F19-08, F19-09, F19-29, data-model 06 4.3, 4.3a |
+| R2-O9 | **(a)** conventions cut to cross-cutting rules; history moved to the decision log below; "earlier version said" phrases removed from normative text; oversized bullets split | conventions, F04, F19, F28 |
+| R2-O10 | **Non-goals** for all except the SDK `/v1/sync` helper and manual-order write (deferred, after v1); one "not in v1" table per doc | F04, F19, F28 section 1 |
+| R2-O11 | **Keep `403`, uniform** for workspace mismatch and unknown slug | conventions 1, F19 section 6, F28 RULE-8 |
+| R2-O12 | Sync guide renamed `incremental-sync.md`; `sync.pull` deferred (no F28-U41 helper unit) | F28 9.4, U47 |
+
+AN-01..AN-20 applied (timestamp unit in milliseconds, one timestamp and replay rule, usage log contract matches the table, RULE-28 rewritten, F04 error codes and YAML nits, batch wording, slices, F19 contract nits, glossary, format nits, backstop unit, narrowing owners and alarm, outbox drain, CLI host binding, guide rename, risks mitigation column, tenant-safety block).
+
+**Deviation from the plan, recorded:** the split halves of units use new numeric ids instead of letter suffixes (F04-U37 undo, U38 merge, U39 ff contract pass, U40 hints, U41 sub-issue host; F19-31..39; F28-U41..U47) because the work-unit parser resolves numeric ids; the original unit keeps the core or a-slice half. The shared payload AAD binds `workspace_id` and the payload id (not the delivery id) because one object serves many deliveries.
+
+Not applied here (outside `docs/`): the 35 `draqen-api/contract` fragments stay placeholders until R2-X4 runs (F00-U56, F04-U01, F19-01, F28-U01, F28-U39); `draqen-api/contract/README.md` and `PASTE-LOG.md` are stubs. No code changed.
+
+Counts (rerun Nov 22): units **1,137** (was 1,114: +6 F04, +9 F19, +7 F28, +F00-U57), session-days **1,368.0** (was 1,353.5), critical path **22.0 days (16 units)**, S/M/L 220/580/337, 0 problems, 0 file conflicts, 0 slice violations; atoms 438, events 823, 0 conflicts; tables **369** (+`webhook_event_payloads`), columns **5,275**, indexes **822**, FKs 595, 0 old-name hits.
+
+### Conventions page decision log (moved from `12-api-conventions.md` sections 18 to 21, batch 18)
+Open and resolved conflicts of the conventions page:
+
+| ID | Conflict | State |
+|---|---|---|
+| X1 | Write wrapper `{success, entity, last_sync_id}` versus bare objects | **resolved batch 18 (R2-X3)**: documented split, `x-write-envelope: issue-family\|bare` per operation |
+| X2 | `updated_at` and `archived_at` on every resource | resolved Nov 20 (batch 15): editable or archivable resources carry both; credential-like resources carry lifecycle timestamps |
+| X3 | Idempotency on POST only versus POST and PATCH | resolved Nov 20 (batch 15): POST and PATCH, scope includes the credential, reveal-once never stored |
+| X4 | Webhook replay protection | resolved Nov 20 (owner): signed `Draqen-Delivery-Attempt`; signature over `delivery.attempt.timestamp.body` |
+| X5 | `entitlement_required` 402 (F19) versus 402 or 403 (F00) | open |
+| X6 | Write cost 5 + 0.1 per field (F19) versus 2 (F21) | open |
+| X7 | Cost cap | resolved Nov 20 (owner): multiplier per parent object, rejected before execution with `cost_exceeded` |
+| X8 | Tie rule for equal gate `position` | open, owner F06 |
+| X9 | Backward pagination promised, forward-only in F19 | **resolved batch 18 (R2-X3)**: dropped from conventions for launch |
+| X10 | ADR-010 text (`pageInfo`, `lastSyncId`, SDK list, cost formula) stale against the conventions page | open, ADR not edited |
+
+Review findings of November 20 (Goldfish, `review/api-conventions/`): 1 gate undefined (defined, F06 4.3 normative); 2 `openapi.yaml` missing (source-of-truth note, D-14); 3 drift from F19 (aligned, F00, F04, F19 own the values); 4 timestamp versus retries (F19 D-F19-5, X4); 5 cost cap (X7); 6 `last_sync_id` (F17 8.7); 7 sections 14 and 15 (moved to F21 section 16 and F25 section 17); 8 alternatives, risks, limits (sections 16, 17). Owner decisions applied on the page: batch 11 (D-F21-15, X4, X7) and batch 15 (D-01..D-19: idempotency scope, error codes, X2, X3, contract source).

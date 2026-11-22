@@ -97,6 +97,7 @@ Diagrams (Mermaid, rendered by `diagrams/render.sh`; viewer `diagrams/viewer.htm
 - Database: generated ER diagrams, per-table reference and an offline interactive explorer for every table, column and FK: `db/README.md`, `db/explorer/index.html` (rebuild with `bash docs/db/build.sh`).
 - Browser database (local-first IndexedDB store of the UI sync engine, not the server Postgres): `browser-database.md` (stores, size model, limits, eviction, quota, wipe, decisions D-BDB-1..17; all accepted or resolved Nov 20 batch 14, incl. D-BDB-8: no encryption by default, workspace policy `strict_data_rules` (default off, Enterprise or add-on) forces the strict profile with encryption at rest, section 16; customer members 5,000 issues and 25 MB cap; D-BDB-17 strict numbers owner-approved Nov 21, resolved), `diagrams/A13-browser-database.md`, offline explorer `browser-db/index.html` (served at `/browser-db/` by the mock UI).
 - Strict data rules add-on price (corrected by the owner Nov 20, batch 15): **per user, about 15 per user per month list price, **owner-approved Nov 21**, configurable by the superadmin** (add-on price catalogue `billing.addon_prices.strict_data_rules`, never hardcoded); Enterprise includes it. The earlier 49 per workspace is withdrawn (`pricing-and-cost-model.md` 2.7). D-BDB-17 (numeric strict values) resolved Nov 21.
+- API docs review round 2 (Nov 22, batch 18): every R2 item resolved with the recommended option (`review/api-docs-round2/`, `features/DECISIONS-ANSWERED.md` batch 18). Effects on the plan: +23 units (1,137 in total, 1,368.0 session-days), slice tags with per-slice definitions of done and a CI rule in the work-unit tool, API v1.0.0 = F04 core + F19a + F19c + F28a + MCP read tools, one visibility rule with a fail-closed backstop (F04-U36) and an oracle suite (F00-U57), rotate is minting, MCP visibility ceiling, no rollups or hidden counts at launch, conventions page cut to cross-cutting rules.
 - API docs review (Nov 20, batch 15): D-01..D-19 resolved with option (a) each; see `features/DECISIONS-ANSWERED.md` batch 15 and `review/api-docs/RESOLUTION.md`. Effects on the plan: +10 units (1,134 in total), contract tooling units F00-U56 and F28-U36..U40, client-id map unit F26-U52, F19-28..30 security units, `draqen-ops` binary split from `dq`, MCP off by default with read-only tools.
 
 ---
@@ -114,7 +115,7 @@ Six domain files under `data-model/`, plus conventions (`00`), interview patches
 | `05-service-desk.md` | customers, SLA, calendars, email channel, CSAT | about 43 |
 | `06-automation-integrations-platform.md` | rules, webhooks, integrations, notifications, audit, outbox, change_log, entitlements, usage, translation, embeddings, jobs | about 119 |
 
-Table count is now generated: **368 tables** (`docs/db/EXTRACT-REPORT.md`), replacing the earlier 296 and about 338. Neither is verified against SQL; no DDL has been executed. Treat both as approximate (R13).
+Table count is now generated: **369 tables** (`docs/db/EXTRACT-REPORT.md`), replacing the earlier 296 and about 338. Neither is verified against SQL; no DDL has been executed. Treat both as approximate (R13).
 
 **Generated catalogues** (`catalogs/MERGE-REPORT.md`, deterministic merge, 0 open conflicts, 0 validation errors):
 | Item | Count |
@@ -160,7 +161,7 @@ Other controls: envelope-encrypted integration credentials with rotation; SSRF-s
 
 ## 6. Feature map (F00-F30, plus S1; F30 archive tiering added Nov 20, 18 units, after the first release since Nov 22 and not counted)
 
-Units and session-days from `19-build-order.md` section 2 (re-generated Nov 22 after the UI round 2 decisions: **1,114 units, 1,353.5 session-days** (F30 archive tiering, 18 units, 23.0 days, and F21-U35, U36 are after the first release and not counted; F21 is 34 units, 45.0 days; includes 8 strict-data-rules units F17-U42..U45, F26-U48..U51, 11.0 days); S/M/L = 0.5/1/2 days). "Needs" lists the main hard dependencies named in the F-docs; every unit also depends on `F00:U00`.
+Units and session-days from `19-build-order.md` section 2 (re-generated Nov 22 after the UI round 2 decisions: **1,137 units, 1,368.0 session-days** (batch 18 added 23 units, +14.5 days: F04 slice splits and backstop, F19 slice splits, F28 slice splits, F00-U57 oracle suite; F30 archive tiering, 18 units, 23.0 days, and F21-U35, U36 are after the first release and not counted; F21 is 34 units, 45.0 days; includes 8 strict-data-rules units F17-U42..U45, F26-U48..U51, 11.0 days); S/M/L = 0.5/1/2 days). "Needs" lists the main hard dependencies named in the F-docs; every unit also depends on `F00:U00`.
 
 | ID | One line | Units | Days | Main needs |
 |---|---|---|---|---|
@@ -197,7 +198,7 @@ Units and session-days from `19-build-order.md` section 2 (re-generated Nov 22 a
 | F30 | Archive tiering (after first release, draft, not counted): cold storage for issues closed over a year, stubs, restore-on-read, erasure, metering, stub search by title, key and source ids | 0 counted (18 deferred) | 0 (23.0 deferred) | F04, F17, F22, F25, F27 |
 | S1 | Issue security levels (spec lives in `features/S1-issue-security-levels.md`, built under F22) | in F22 | in F22 | F02, F04 |
 
-**Totals:** 1,114 units; 205 S, 571 M, 338 L; 0 file-ownership conflicts; 0 cycles; 0 unresolved unit references (soft edges: `19-build-order.md` section 9). Largest features by days: F27 83.0, F25 68.0, F02 64.0, F29 61.5, F00 59.5.
+**Totals:** 1,137 units; 220 S, 580 M, 337 L; 0 file-ownership conflicts; 0 cycles; 0 unresolved unit references (soft edges: `19-build-order.md` section 9). Largest features by days: F27 83.0, F25 68.0, F02 64.0, F29 61.5, F00 59.5.
 
 **Known gaps in cross-feature interfaces.** `features/INTEGRATION-REPORT.md` lists 15 mismatches; units B1-B11 were proposed there. Whether each was folded into the F-docs is not confirmed in this summary **(unverified)**; `build.py` reports 0 unresolved references, which suggests most were. The report's Task C (realtime) is superseded by the owner's hybrid decision of Nov 17.
 
@@ -250,7 +251,7 @@ Eight Wave 0 spikes (`spikes/README.md`, reports in `spikes/reports/`). Local-on
 
 **UI library spikes SL1-SL3 (run Nov 20, N11):** SL1 drag and drop NO-GO, keep the own pointer-events engine; SL2 charts GO-with-fallback (`d3-shape` + `d3-array` + own scales, 12.2 KB gz; own primitives are the fallback), graph layout libraries NO-GO (own layered layout); SL3 diff engine GO (jsdiff with `maxEditLength` guard) and own viewer (no library fits 15 KB). No unit size changed; totals then were 1,116 units, 1,359.0 session-days, critical path 22.0 days (16 units), 0 file-ownership conflicts (now 1,134 units, 1,378.0 session-days, same critical path). N23 resolved: keep partial local-first (C). **SL3b (Shiki cold start) run Nov 20: GO, conditional**: Shiki with `createJavaScriptRegexEngine({target:'ES2018'})` (WebKit cold TS 1,484 to 115 ms), idle warm-up, plain text first; precompiled grammars rejected; F29 keeps Shiki. SL2 graph layout NO-GO (own layered layout with cycle handling). JSON diff `keyOrder: 'ignore'` default (`'respect'` option). Final colour-blind-safe chart palette `#6D86CD #E1760F #2AA775 #BA2B57 #266D8B #8525F2 #D31B0C #8A9099` (design-system 2.4, min simulated dE 12.2). Follow-ups (proposals, not decisions): incremental chart update; owner device checks pending; the SL2 "newer chart options" research is UNVERIFIED (search failed HTTP 402).
 
-Patch history (what changed in the docs after the spikes): `spikes/PATCH-LOG.md`. It quotes 1,028 units; the current generated total is 1,114 (1,134 before the Nov 22 batch 17 moved F30 and F21-U35, U36 out of the first-release table; was 1,116 at the SL pass) (1,103 before the Nov 20 UI decisions deferred 7 push and PWA units, 1,096 after them, +15 for F30 on Nov 20 batch 13, +5 for the D-F30-3 stub-search decision). Use 1,114 (1,134 via 1,124: +8 on Nov 20 batch 14 addendum 2: strict data rules F17-U42..U45 and F26-U48..U51, 11.0 days, not on the critical path). The batch 14 actor-column scheme and the customer cache 5,000 issues changed no unit count.
+Patch history (what changed in the docs after the spikes): `spikes/PATCH-LOG.md`. It quotes 1,028 units; the current generated total is 1,137 (1,114 before the Nov 22 batch 18; 1,134 before the Nov 22 batch 17 moved F30 and F21-U35, U36 out of the first-release table; was 1,116 at the SL pass) (1,103 before the Nov 20 UI decisions deferred 7 push and PWA units, 1,096 after them, +15 for F30 on Nov 20 batch 13, +5 for the D-F30-3 stub-search decision). Use 1,137 (1,134 via 1,124: +8 on Nov 20 batch 14 addendum 2: strict data rules F17-U42..U45 and F26-U48..U51, 11.0 days, not on the critical path). The batch 14 actor-column scheme and the customer cache 5,000 issues changed no unit count.
 
 ---
 
@@ -357,7 +358,7 @@ Extras if time: `16-editions-and-plans.md`, `features/F12-documents-collab-editi
 **D. Over-scoping and sequencing**
 11. Given "launch only when everything is finished", which features should be cut or deferred (F29 full/AI levels, F23 renderer, two-way sync, CRM connectors, cross-company mode, collab, translation providers, native SAML broker)? What is the smallest slice that still replaces Linear for the company's own team?
 12. Does the critical path and the Wave 1 fan-out (81 units after `F00:U00`) hold if `F00:U00` interfaces change? Is a single frozen-interfaces unit realistic for a 35-unit kit?
-13. Are 1,114 units realistic for AI sessions given review capacity, merge conflicts, and the 20-40% rework allowance? Which units are hidden-coupling hotspots (F04-U31 `issues.port.*`, F26/F17 contracts)?
+13. Are 1,137 units realistic for AI sessions given review capacity, merge conflicts, and the 20-40% rework allowance? Which units are hidden-coupling hotspots (F04-U31 `issues.port.*`, F26/F17 contracts)?
 14. Should S4 and S6 gate Wave 1, or can `F00` start before them? Are the spike thresholds sensible?
 
 **E. Missing requirements versus Linear and Jira**

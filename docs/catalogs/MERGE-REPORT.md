@@ -238,19 +238,19 @@ Decided names (from the `Cited name` tables of `00-merge-fixes-*`):
 | `customer.members.manage` | alias | customer.org.member.manage | data-model/01-identity-access.md:1782 |
 | `cycle.ended` | alias | cycle.cooldown_started | data-model/04-planning-views-content.md:522 |
 | `document.moved` | ignore | document.moved | data-model/04-planning-views-content.md:1819 |
-| `field.edit` | alias | field.<key>.edit | data-model/01-identity-access.md:1672, data-model/06-automation-integrations-platform.md:2597 |
-| `field.read` | alias | field.<key>.view | data-model/01-identity-access.md:1672, data-model/06-automation-integrations-platform.md:2597 |
+| `field.edit` | alias | field.<key>.edit | data-model/01-identity-access.md:1672, data-model/06-automation-integrations-platform.md:2621 |
+| `field.read` | alias | field.<key>.view | data-model/01-identity-access.md:1672, data-model/06-automation-integrations-platform.md:2621 |
 | `field_config.recomputed` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1653 |
 | `field_config.reset` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1653 |
 | `instance.config.manage` | alias | instance.settings.manage | data-model/01-identity-access.md:1232, data-model/01-identity-access.md:1672 |
-| `issue.comment.internal.read` | alias | comment.read.internal | data-model/00-conventions.md:42, data-model/06-automation-integrations-platform.md:1541 |
+| `issue.comment.internal.read` | alias | comment.read.internal | data-model/00-conventions.md:42, data-model/06-automation-integrations-platform.md:1565 |
 | `issue.removed` | ignore | issue.share_added | data-model/01-identity-access.md:1686 |
 | `issue.share` | alias | issue.share.guest | data-model/99-reconciliation.md:53 |
 | `issue.share.manage` | ignore | issue.share.manage | data-model/01-identity-access.md:1686 |
 | `issue_sla.started` | alias | issue_sla.set | data-model/05-service-desk.md:704, data-model/05-service-desk.md:1367 |
-| `member.type_changed` | ignore | member_type | data-model/06-automation-integrations-platform.md:2031, data-model/06-automation-integrations-platform.md:2514 |
-| `release.published` | ignore | release_notes | data-model/06-automation-integrations-platform.md:2619 |
-| `rule.archived` | ignore | rules | data-model/06-automation-integrations-platform.md:158, data-model/06-automation-integrations-platform.md:3124 |
+| `member.type_changed` | ignore | member_type | data-model/06-automation-integrations-platform.md:2055, data-model/06-automation-integrations-platform.md:2538 |
+| `release.published` | ignore | release_notes | data-model/06-automation-integrations-platform.md:2643 |
+| `rule.archived` | ignore | rules | data-model/06-automation-integrations-platform.md:158, data-model/06-automation-integrations-platform.md:3148 |
 | `setting.changed` | alias | setting.updated | data-model/03-workflow-fields-config.md:1653 |
 | `setting.reset` | alias | setting.updated | data-model/03-workflow-fields-config.md:1653 |
 | `sla.manage` | ignore | sla.manage | data-model/05-service-desk.md:537, data-model/99-reconciliation.md:50 |
@@ -260,7 +260,7 @@ Decided names (from the `Cited name` tables of `00-merge-fixes-*`):
 | `user.created` | ignore | user.created | data-model/01-identity-access.md:240 |
 | `user.updated` | ignore | user.created | data-model/01-identity-access.md:240 |
 | `workflow.published` | alias | config_version.published | data-model/03-workflow-fields-config.md:287, data-model/03-workflow-fields-config.md:1653 |
-| `workflow.transition.use` | alias | workflow.transition.<from>.<to> | data-model/01-identity-access.md:1672, data-model/06-automation-integrations-platform.md:2597 |
+| `workflow.transition.use` | alias | workflow.transition.<from>.<to> | data-model/01-identity-access.md:1672, data-model/06-automation-integrations-platform.md:2621 |
 
 ## 7. Addendum atoms and default grants for the 12 roles
 

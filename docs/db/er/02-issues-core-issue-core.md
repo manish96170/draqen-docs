@@ -91,7 +91,7 @@ erDiagram
     uuid import_job_id FK "-> import_jobs"
     uuid archived_by_id FK "-> workspace_members"
     uuid archive_manifest_id FK "-> archive_manifests"
-    text more_columns "+49 more, see tables doc"
+    text more_columns "+50 more, see tables doc"
   }
   issue_assignees {
     uuid workspace_id
@@ -251,7 +251,7 @@ erDiagram
 | [`issue_types`](../tables/02-issues-core.md#issue_types) | 17 | `id` | 0 | 11 | - |
 | [`issue_type_rules`](../tables/02-issues-core.md#issue_type_rules) | 4 | `parent_type_id`, `child_type_id` | 2 | 0 | - |
 | [`resolutions`](../tables/02-issues-core.md#resolutions) | 9 | `id` | 0 | 1 | - |
-| [`issues`](../tables/02-issues-core.md#issues) | 85 | `id`, `client_id` | 20 | 46 | - |
+| [`issues`](../tables/02-issues-core.md#issues) | 86 | `id`, `client_id` | 20 | 46 | - |
 | [`issue_assignees`](../tables/02-issues-core.md#issue_assignees) | 7 | `issue_id`, `user_id` | 2 | 0 | - |
 | [`labels`](../tables/02-issues-core.md#labels) | 16 | `id` | 2 | 3 | - |
 | [`issue_labels`](../tables/02-issues-core.md#issue_labels) | 6 | `issue_id`, `label_id` | 2 | 0 | - |

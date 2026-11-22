@@ -8,10 +8,10 @@ Sources: ADR-001 (+Neon addendum), 002, 004, 005, 011 (Floci, canary, `dbAccess`
 
 | Repo | Contents | Deployables |
 |---|---|---|
-| `draqen-api` | Go modular monolith, `contract/` (OpenAPI source of truth), `db/migrations/<module>/`, `db/queries/` (sqlc), `cmd/{server,lambda-api,worker-events,worker-jobs,scheduler,email-in,stream,authorizer,worker}`, `deploy/cdk/`, `deploy/gcp/` (OpenTofu), `deploy/compose/`, `deploy/helm/`, `internal/testkit/`, `perf/` (k6), generated SDKs under `sdk/{js,python,go}` (or published from here) | Lambda zips (arm64), container image (`ghcr`/ECR), CDK app, SDK packages, `dq` CLI binary |
+| `draqen-api` | Go modular monolith, `contract/` (per-module OpenAPI fragments, the source of truth; the merged `openapi.yaml` is generated in CI and not committed, D-14), `db/migrations/<module>/`, `db/queries/` (sqlc), `cmd/{server,lambda-api,worker-events,worker-jobs,scheduler,email-in,stream,authorizer,worker}`, `deploy/cdk/`, `deploy/gcp/` (OpenTofu), `deploy/compose/`, `deploy/helm/`, `internal/testkit/`, `perf/` (k6), generated SDKs under `sdk/{js,python,go}` (or published from here) | Lambda zips (arm64), container image (`ghcr`/ECR), CDK app, SDK packages, `dq` CLI binary |
 | `draqen-ui` | React 19 + RTK + sync engine, `<draqen-app>` custom element, Vite library build, Playwright e2e, visual baselines config, `size-limit.json` | `draqen-ui.js` bundle + `index.html` standalone, npm package `@draqen/ui`, S3/CloudFront assets, docker static image |
 | `docs` (this repo: `draqen/docs`) | Markdown specs, ADRs, catalogs, feature docs | Published docs site (static); docs CI checks links, YAML fragments valid, catalogue parsers (`permissions.json`, `events.json`) |
-Cross-repo contract: `draqen-ui` pins an `openapi.yaml` version (git tag of `draqen-api`) and regenerates its client; UI release job fails if pinned contract is older than API's deployed minor by more than 1 minor. `docs` changes to catalogs trigger an API CI job via repository dispatch (parsers must still pass).
+Cross-repo contract: `draqen-ui` pins the **contract version tag** of `draqen-api` and downloads the merged `openapi.yaml` published by CI as a release artefact (`openapi.yaml` is not committed, D-14, R2-X4), then regenerates its client; UI release job fails if pinned contract is older than API's deployed minor by more than 1 minor. `docs` changes to catalogs trigger an API CI job via repository dispatch (parsers must still pass).
 
 ## 2. Trunk-based flow
 

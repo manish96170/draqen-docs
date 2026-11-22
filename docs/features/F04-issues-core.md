@@ -28,9 +28,39 @@ Status: draft for review (conventions v2). Module `internal/issues` (backend) an
 - Security level tables, membership, defaults and admin UI (S1). F04 hosts the field hand-off only (section 4.9).
 - Issue detail UI (issue-detail unit), list/board UI (issue-list unit), importer engine (06; consumes the private interface in section 2.2).
 
-**Launch scope (D-13 rec applied, owner Nov 20 batch 15: core slice, then fast-follow).** F04 ships in two slices inside the same release train. **Core slice (launch-critical):** create, get, patch, archive, delete, restore, keys and counters, types and hierarchy, assignees, labels, components, subscribers, relations, events and sync writer, gates call, the list/filter registry, batch update (chunked), the `IssueComposer` modal host and inline add (units F04-U01..U14, U17, U19..U22, U25, U30). **Fast-follow slice:** drafts and templates UI, similar issues, create-by-URL, duplicate and merge, move between teams polish, sub-issue add host, customer ticket page, undo, delete dialog (F04-U15, U16, U23, U24, U26..U29, U34, U35 and the merge half of U13). Nothing in the fast-follow slice is a dependency of another feature's launch path; the sibling-module port (F04-U31..U33) is core. Vector duplicate detection is Phase 4 (the `SimilarProvider` interface already allows it).
+**Launch scope (D-13, R2-X5).** F04 ships in two slices inside the same release train; each unit of section 10 carries a `Slice` tag (`core` or `ff`) and the work-unit tool refuses a `core` unit that depends on an `ff` unit.
+- **Core slice (launch-critical):** F04-U01..U14, U17..U22, U25, U30..U33, U36, U19 (core operations). That is: create, get, patch, archive, delete, restore, purge, keys and counters, types and hierarchy, assignees, labels, components, subscribers, relations, duplicate-of, events and sync writer, gates call, the list/filter registry, chunked batch update, `BulkWriter` and the security hand-off (U18), the visibility backstop (U36), the sibling-module port, bulk writer completion and sync providers (U31..U33), and the `IssueComposer` modal host, inline quick add, title and description fields (U20..U23, U25, U26).
+- **Fast-follow slice:** drafts and templates (U15, U24), similar issues and hints (U16, U39 contract pass), undo (U37), merge and merge undo (U38), duplicate hints and attachment drop (U40), sub-issue add host (U41), customer ticket page (U27), create-by-URL (U28), i18n and a11y polish beyond the core checklist (U29), delete dialog and its test (U34, U35).
+- Nothing in the fast-follow slice is a dependency of another feature's launch path. Vector duplicate detection is Phase 4 (the `SimilarProvider` interface already allows it). The definition of done is split in section 15 (core DoD and fast-follow DoD; the union is the old DoD).
 
-**Non-goals (G1, D-19, recorded; not requirements of this feature):** per-issue custom workflows outside F06, a public API to create issues with caller-chosen primary keys (D-07), approval workflows on create, recurring issues, time-boxed auto-assignment rules, and any placeholder for an issue the viewer cannot see (D-08: invisible things are omitted).
+**Not in v1 (R2-O10, D-19; one table, each row is a non-goal unless marked deferred):**
+
+| Item | Status |
+|---|---|
+| Per-issue custom workflows outside F06 | non-goal |
+| Caller-chosen primary keys on the public API (D-07) | non-goal |
+| Approval workflows on create, recurring issues, time-boxed auto-assignment rules | non-goal |
+| Placeholders for an issue the viewer cannot see (D-08) | non-goal |
+| Batch create, clone issue, trash list endpoint | non-goal |
+| Manual-order write for `order_by=manual` (`SetSortKeys` stays internal) | deferred, after v1 |
+| Rollups (`rollup_*`), demand aggregates (`demand.*`), sortable or filterable aggregates | deferred to the fast-follow slice, after the S8 per-viewer cost measurement (R2-S3) |
+
+Linear and Jira comparisons behind these choices are UNVERIFIED.
+
+**Labels used in this document (AN-12).**
+
+| Label | Meaning |
+|---|---|
+| `D-nn` | decision of `review/api-docs/DECISIONS-NEEDED.md`, answered in `features/DECISIONS-ANSWERED.md` batch 15 |
+| `R2-xx` | decision of `review/api-docs-round2/DECISIONS-NEEDED.md`, answered in batch 18 |
+| `D-F04-n` | decision of this feature (section 14) |
+| `X1..X10` | open conflicts of `12-api-conventions.md` (decision log) |
+| `R-F04-n` | request to another domain |
+| `RULE-n` | business rule of section 7 |
+| `F04-Unn`, `Unn` | a **work unit** of section 10, never a sibling module |
+| unit, sibling module | "unit" is a work unit; "sibling module" is the other feature's module |
+
+The file path of every external document is named where it first appears. Decisions are not restated here; they live in `features/DECISIONS-ANSWERED.md`.
 
 **Links.** UI page `ui/issue-create.md`; ADR-007 (rich text), ADR-008 (authorization), ADR-010 (API), ADR-012 (sync store, smoothness); data model 02 sections 3.1-3.28, 4, 5, 6; `12-api-conventions.md` sections 2, 6, 14; catalogues `catalogs/events.md` 3.1, `catalogs/permissions.md` issue group and `catalogs/addenda/02-*`.
 
@@ -169,8 +199,8 @@ Store entities (sync store, ADR-012) provided by this unit: `issue`, `issue_assi
 
 Tables used (owner file and section): `issues` (02 3.6), `team_counters` (02 3.1), `issue_types` (3.2), `issue_type_rules` (3.3), `team_issue_types` (03 3.6, read), `resolutions` (3.5), `issue_assignees` (3.7), `labels` (3.8), `issue_labels` (3.9), `components` (3.10), `issue_components` (3.11), `issue_relations` (3.12), `issue_subscribers` (3.13), `issue_shares` (01, read in predicates), `issue_drafts` (3.22), `issue_templates` (3.23), `issue_events` (3.24), `issue_text_versions` (3.25), `issue_undo_entries` (3.26), `issue_merges` (3.26a), `external_refs` (3.27), `checklist_items` (3.20, template checklist write), `attachments`/`files` (3.18-3.19, link on create), `security_levels` family (3.28, via S1), `team_key_aliases` (01 3.12.2), `workspace_sync`, `outbox`, `change_log`, `idempotency_keys` (06), `statuses`, `workflows`, `workflow_gates`, `effective_field_configs` (03).
 
-### 3.1 New columns and indexes: none
-The 02 schema already contains everything. F04 adds **no column and no index** to 02 tables. Two optional additions are filed as requests (not blocking):
+### 3.1 New columns and indexes: one (`issues.content_version`)
+F04 adds one column to 02 (R2-O1): `issues.content_version integer not null default 0`, owned and bumped by `issuecontent.Put` (trigger-owned, like `version`); `data-model/02-issues-core.md` 3.6 carries it. No new index. Further optional additions are filed as requests (not blocking):
 
 | To | Request | Reason | Default if rejected |
 |---|---|---|---|
@@ -205,12 +235,14 @@ Shapes and rules below; the full machine-readable fragment is in 4.12 (`contract
   "resolution_id": null, "visibility": "internal", "security_level_id": null,
   "custom": {"<field_id>": "<option_id>"},
   "origin": {"type": "imported", "source": "linear", "external_id": "lin-uuid", "url": null, "imported_at": "...", "import_job_id": "..."},
-  "channel": "web", "version": 4,
+  "channel": "web", "version": 4, "content_version": 2,
   "created_at": "...", "updated_at": "...", "archived_at": null, "deleted_at": null,
   "canonical_identifier": "DQ-123", "moved_to": null
 }
 ```
-- `origin` is `{"type":"native"}` for native issues. SLA, demand and counters are read-only extras returned under `include=sla,demand,counts`.
+- `origin` is `{"type":"native"}` for native issues. SLA and counters are read-only extras returned under `include=sla,counts`.
+- **Aggregates (R2-S3).** `child_count`, `child_done_count` and `comment_count` are computed through the **viewer's predicate in the same query**; a child the viewer cannot see is not counted. No aggregate is sortable or filterable at launch. `rollup_*` and `demand.*` are not part of the launch contract (fast-follow, after the S8 per-viewer cost measurement).
+- `version` bumps on scalar changes only; `content_version` bumps on saves of the three rich-text fields (R2-O1, RULE-22, RULE-40).
 - `?include=labels,components,assignees,parent,sub_issues,relations,subscribers,customer,type,status,attachments_summary` expands objects (cost: children bounded to 50 each; 12-api-conventions section 8).
 - Customers and guests receive the projection of 02 6.2 / field config (`field.<key>.view` + `customer_visible`); assignee names per `service_desk.show_assignee_to_customers`; `security_level_id` only for members who can see the level; never `custom` keys the viewer cannot see.
 
@@ -220,7 +252,7 @@ Request body `IssueCreate`:
 |---|---|
 | `id` | **not accepted** (D-07, batch 15): the server always generates the primary key; a request carrying `id` is `422 validation_failed` `field_not_writable`. Replaced by `client_id` below |
 | `client_id` | optional UUID chosen by the client (offline replay, optimistic UI). **Only an idempotency token**, stored with workspace + actor (`issues.client_id`, unique per workspace and creator). The same `client_id` + same actor + same payload hash returns the existing issue `200`; same `client_id` + different payload, or a collision with a row the caller cannot read, answers a **generic `409 conflict` with no body fields, no `extensions.current` and no `fields[]`** (never tells whether the row exists). The lookup runs inside the workspace RLS transaction, after authentication and authorisation, so it cannot reveal another workspace's rows |
-| `team_id` | required; a team UUID or a team key (`DQ`); one field name everywhere (the `team` alias is dropped, batch 15); actor needs `issue.create` scope team; an invisible team answers like an unknown one |
+| `team_id` | required; a team UUID or a team key (`DQ`); one field name everywhere (there is no `team` alias); actor needs `issue.create` scope team; an invisible team answers like an unknown one |
 | `issue_type_id` | optional; default = team default type (`team_issue_types` position 1 enabled, flagged default); must be enabled in the team |
 | `title` | required, trimmed 1..500 |
 | `description`, `acceptance_criteria`, `resolution_notes` | `{json}` (ADR-007) or `{markdown}` (server converts); only fields visible for the type; on PATCH also `expected_etag` per field (RULE-40, F05) |
@@ -244,30 +276,32 @@ Request body `IssueCreate`:
 | `source` | `ui` default; accepted from clients: `ui, api, portal, template`; server forces `email, slack, teams, git, rule, import, sync, convert, macro, system` from the actor type |
 | `origin*` | not accepted on the public API (`422 validation_failed` code `field_not_writable`); set only by `BulkWriter` |
 
-Response `201 {success:true, issue, sub_issues:[Issue], warnings:[{code, level_id?}], last_sync_id}`. Gate and field failures: section 4.5. Idempotency: `Idempotency-Key` header (24 h, 1..255, scope workspace + credential + method + route, conventions section 6) plus optional `client_id`. The key is **per attempt**: a gate-failed retry that adds fields is a new attempt and carries a new key; the key is never equal to the issue id.
+Response `201 {success:true, issue, sub_issues:[Issue], warnings:[{code, level_id?}], last_sync_id}`. Gate and field failures: section 4.5. Idempotency: `Idempotency-Key` header (24 h, 1..255, scope workspace + credential + method + route template, conventions section 6) plus optional `client_id`. **One idempotency key per logical mutation (batch 17 D2):** a network retry of the same request resends the **same** key; a changed body (for example the gate-failed retry that adds fields) is a new logical mutation and gets a **new** key; the key is never equal to the issue id. A replay stores `{status, issue id, last_sync_id, change_group_id, etag}` only and **re-reads** the issue under the caller's predicate (RULE-23).
 
 ### 4.3 Get, list, query
 - `GET /v1/issues/{ref}`: `ref` = UUID, `DQ-123`, an old key, or a key of a retired team key. Moved or re-keyed issues return `200` with `canonical_identifier` and `moved_to` set when the requested key was an alias; web routes do 308. **Actor-aware (D-08):** the alias is resolved by `keys.Resolve(actor, ref)` and `moved_to` is set only when the **target** issue is visible to the viewer; if the issue or its new key is not visible the answer is `404`, byte-identical to an unknown key. Retired team keys are reserved forever (`team_key_aliases.reserved_only`, F03), so a reused key can never resolve to another team's issues. Restricted or invisible: `404` (no existence leak, 02 3.28.6 rule 3).
-- `GET /v1/issues?filter=&order_by=&first=&after=&include=&include_archived=&count=` and `POST /v1/issues/query` (same body `{filter, order_by, first, after, include}`) use the unit-5 compiler: tenant RLS, `deleted_at`, L1 team, L1b security, L2 member type (customer predicate 02 6.2), L3, then user filter. `order_by` in `created_at|updated_at|priority|due_date|manual|sla_due` with implicit `id` tie-break; keyset cursor; max `first` 250. **Validation (D-08, A3):** filter keys, `order_by` fields, search terms and relation hops are validated against the **actor's** field registry (4.10) before compilation; a field the actor may not read answers `422 validation_failed` `unknown_filter_field` exactly like a nonexistent one, and a filter hop into a relation applies the viewer's predicate to the joined rows. Every count (`count=true`, group counts, sub-issue counts, relation counts) is computed **per viewer** through the same predicate. List rows carry **previews** (title, status, assignees, labels, short description text up to 280 chars); full rich text comes only through `include=description` (D-12).
-- `GET /v1/issues/filter-schema`: the registry (4.10) for the actor (hides `security_level`, `sla_*`, `demand.*` etc. when not permitted).
+- `GET /v1/issues?filter=&order_by=&first=&after=&include=&include_archived=&count=` and `POST /v1/issues/query` (same body `{filter, order_by, first, after, include}`) use the unit-5 compiler: tenant RLS, `deleted_at`, L1 team, L1b security, L2 member type (customer predicate 02 6.2), L3, then user filter. `order_by` in `created_at|updated_at|priority|due_date|manual|sla_due` with implicit `id` tie-break; keyset cursor; max `first` 250. **Validation (D-08, A3):** filter keys, `order_by` fields, search terms and relation hops are validated against the **actor's** field registry (4.10) before compilation; a field the actor may not read answers `422 validation_failed` `unknown_filter_field` exactly like a nonexistent one, and a filter hop into a relation applies the viewer's predicate to the joined rows. Every count (`count=true`, group counts, `child_count`, `child_done_count`, `comment_count`, relation counts) is computed **per viewer** through the same predicate, in the same query (R2-S3). No aggregate is sortable or filterable at launch. List rows carry **previews** (title, status, assignees, labels, short description text up to 280 chars); full rich text comes only through `include=description` (D-12).
+- `GET /v1/issues/filter-schema`: the registry (4.10) for the actor (hides `security_level`, `sla_*` etc. when not permitted).
 - `GET /v1/issues/{ref}/sub-issues` (keyset on `sort_key,id`), `GET /v1/issues/{ref}/events` (History, `issue.history.read`, owned by the detail/history unit; F04 writes the rows).
 
 ### 4.4 Update, archive, delete, restore, move
-- `PATCH /v1/issues/{ref}`: partial; omitted = unchanged, `null` = clear. Same field set as create plus: `status_id`, `issue_type_id` (+ `status_mapping`), `add_label_ids[]`, `remove_label_ids[]`, `add_assignee_ids[]`, `remove_assignee_ids[]`, `add_component_ids[]`, `remove_component_ids[]`, `security_level_id`, `security_cascade`, `security_reason`, `gate_override {reason}`, `resolution_id`. Replacement arrays `label_ids`, `assignee_ids`, `component_ids` also accepted (mutually exclusive with add/remove for the same field). Required header/body: `expected_version` (body) or `If-Match: "<version>"`; mismatch `409 conflict` with the current issue. Query `?undoable=true` writes `issue_undo_entries` for status, priority, assignee changes.
+- `PATCH /v1/issues/{ref}`: partial; omitted = unchanged, `null` = clear. Same field set as create plus: `status_id`, `issue_type_id` (+ `status_mapping`), `add_label_ids[]`, `remove_label_ids[]`, `add_assignee_ids[]`, `remove_assignee_ids[]`, `add_component_ids[]`, `remove_component_ids[]`, `security_level_id`, `security_cascade`, `security_reason`, `gate_override {reason}`, `resolution_id`. Replacement arrays `label_ids`, `assignee_ids`, `component_ids` also accepted (mutually exclusive with add/remove for the same field). Required header/body: `expected_version` (body) or `If-Match: "<version>"`; mismatch `409 conflict` with the current issue. `expected_version` is required on PATCH and may be omitted only when the body consists solely of `add_*` and `remove_*` arrays (commutative). It guards scalar fields only; rich-text fields use their own `expected_etag` and bump `content_version` (R2-O1). Query `?undoable=true` writes `issue_undo_entries` for status, priority, assignee changes.
 - `POST /v1/issues/{ref}/archive`, `POST /v1/issues/{ref}/unarchive` (alias of restore for archived), `DELETE /v1/issues/{ref}?children=detach|cascade&purge=false`, `POST /v1/issues/{ref}/restore` (archived or trashed).
 - `POST /v1/issues/{ref}/move`: `{team_id, issue_type_id?, status_id?, include_sub_issues?: false}` -> `{issue, from_identifier, to_identifier, cleared:{label_ids[],component_ids[],cycle_id}, mapped_status_id}`.
-- `POST /v1/undo`: `{change_group_id}`; only the actor (or admin) within `undo_until` (24 h, `issues.undo_window_hours`; the earlier mentions of 25 h were a drift and are corrected everywhere); `409 conflict` with a diff if the issue changed since.
+- `POST /v1/undo`: `{change_group_id}`; only the actor (or admin) within `undo_until` (24 h, `issues.undo_window_hours`); `409 conflict` with a diff if the issue changed since. The diff contains only fields the actor can see.
 
 ### 4.5 Error contract (application/problem+json)
 | Situation | Status / code | Notes |
 |---|---|---|
-| Body invalid, unknown field, bad enum, bad hierarchy | 400/422 `validation_failed` | `fields[] {path, message, code}`; codes: `required`, `too_long`, `not_enabled_in_team`, `status_not_in_workflow`, `parent_not_allowed`, `depth_exceeded`, `cycle_in_hierarchy`, `label_scope_mismatch`, `label_is_group`, `component_team_mismatch`, `milestone_project_mismatch`, `cycle_team_mismatch`, `estimate_not_allowed`, `date_order`, `custom_invalid`, `field_not_writable`, `too_many_sub_issues`, `file_not_found`, `assignee_not_internal` |
+| Body invalid, unknown field, bad enum, bad hierarchy | 400/422 `validation_failed` | `fields[] {path, message, code}`; codes: `required`, `too_long`, `not_enabled_in_team`, `status_not_in_workflow`, `parent_not_allowed`, `depth_exceeded`, `cycle_in_hierarchy`, `label_scope_mismatch`, `label_is_group`, `component_team_mismatch`, `milestone_project_mismatch`, `cycle_team_mismatch`, `estimate_not_allowed`, `date_order`, `custom_invalid`, `field_not_writable`, `too_many_sub_issues`, `file_not_found`, `assignee_not_internal`, `unknown_reference`, `unknown_filter_field`, `url_scheme_not_allowed`. The list is not an enum (`Problem.code` is an open string). **Reference errors (R2-S3):** every id is resolved through `visible.Resolve(actor, refs)` first; an id the actor cannot see answers `unknown_reference` with the same message, status and size as a nonexistent id. The specific mismatch codes (`label_scope_mismatch`, `component_team_mismatch`, `milestone_project_mismatch`, `cycle_team_mismatch`, `file_not_found`) are produced **only** for references that resolved |
+| Codes by rule | 422/409 | `customer_mismatch` (RULE-30), `security_level_mismatch` (subcode of `conflict`), `relation_cycle` (RULE-32), `parent_container_gone` (RULE-28), `duplicate_disabled` (RULE-29), `issue_archived` (F30 note) |
+| Graph or cascade refused because a descendant or linked row is invisible to the actor, or a graph limit is hit (RULE-7, 26, 32) | 409 `conflict` | **generic: no ids, no counts, no `extensions`** (R2-S3); only ids the actor can see may ever be listed |
 | Required-on-create or on-transition fields missing, role/PR gate failed | **422 `gate_failed`** | body below |
 | Stale `expected_version`, merge/undo race, `security_level_mismatch` | 409 `conflict` | `extensions.current` = current issue (or diff); `fields[0].code` = subcode |
 | `client_id` collision with a different payload or an unreadable row (D-07) | 409 `conflict` | **generic: no `extensions`, no `fields`, no object**; identical for both cases |
 | Replay of a stored response over 64 KB, or a reveal-once operation | 409 `replay_unavailable` | not retried |
 | No permission / field not editable | 403 `forbidden` | `extensions.atom` for the denied atom (explain via `/v1/authz/explain`) |
-| Invisible, restricted, deleted, unknown key | 404 `not_found` | identical body and path for all |
+| Invisible, restricted, deleted, unknown key | 404 `not_found` | identical body and path for all (the same holds for an invisible team in `getCreateContext`) |
 | Free plan 250 issues reached | 402 `entitlement_required` | `extensions.feature = "issues_max"`, `limit`, `current` |
 | Entitlement off (merge, components, security level) | 402 `entitlement_required` | `feature` key |
 | Over rate/cost | 429 `ratelimited` / `cost_exceeded` | standard headers. `cost_exceeded` is also returned before execution when the computed cost (include multiplier applies per parent object) is over the 10,000 cap, e.g. `first=250` with a to-many include (12 section 8) |
@@ -309,9 +343,13 @@ Shape owned by F06 section 4.3 (F06 wins): `gate` is the first failing gate by p
 | `GET/POST /v1/issue-types`, `PATCH/DELETE /v1/issue-types/{id}`, `PUT /v1/issue-types/{id}/rules` | type catalogue and hierarchy | `issue_type.read` / `issue_type.manage` |
 
 ### 4.7 Batch contract
-`POST /v1/issues/batch-update` body `{operation, issue_ids[1..250], changes?, move?, security?, children?, continue_on_error: true}`; `operation` in `update | archive | unarchive | delete | restore | move_team | set_security_level`. Always `200` with per-item results unless the request itself is invalid (`400`). Each item runs in a savepoint inside one transaction: authz, gates and field validation are re-checked **per item** (`issue.bulk_update` plus the atom of the operation); one `sync_id` and one `change_group_id` for the whole batch; ids are locked in `ORDER BY id` to avoid deadlocks; `issue.batch_applied` (outbox only) plus the normal per-issue events. A failed item never rolls back the others (`continue_on_error=false` aborts at the first failure and rolls back everything). Response `{success, batch_id, requested, succeeded, failed, results:[{id, identifier, status:"ok"|"failed", issue?, error?}], change_group_id, undo_until, last_sync_id}`. `Idempotency-Key` is required for batch (UI sends it; the offline queue replays the same key). **Chunking and size (D-11, batch 15):** the server processes a request of up to 250 ids in **chunks of 50**, one transaction per chunk, one `sync_id` per chunk (`NextSyncID` is the last statement of each chunk transaction, conventions section 10; gaps between chunks are allowed and the `change_group_id` stays shared); `Idempotency-Key` is required (one key per attempt); each result is **slim** (`{id, identifier, status, error?}`; the full issue only on `?expand=issue` for at most 50 items) so a response stays under 64 KB and can be stored for replay.
+`POST /v1/issues/batch-update` body `{operation, issue_ids[1..250], changes?, move?, security?, children?, continue_on_error: true}`; `operation` in `update | archive | unarchive | delete | restore | move_team | set_security_level`. Always `200` with per-item results unless the request itself is invalid (`400`). **Chunks (D-11, R2-X3).** A request of up to **250 ids** (aggregate cap) is processed in **chunks of 50**: one transaction per chunk, per-item savepoints inside a chunk, one `sync_id` per chunk (`NextSyncID` is the last statement of each chunk transaction, conventions section 10), one shared `change_group_id`. Authz, gates and field validation are re-checked **per item** (`issue.bulk_update` plus the atom of the operation); ids are locked in `ORDER BY id`; `issue.batch_applied` (outbox only) plus the normal per-issue events. A failed item never rolls back other items. `continue_on_error=false` stops after the **first failed chunk**: earlier chunks stay committed and the response lists the chunks not run. Response `{success, batch_id, requested, succeeded, failed, results:[{id, identifier, status:"ok"|"failed", error?}], chunks_not_run?, change_group_id, undo_until, last_sync_id}` (`success` is redundant with the HTTP status and kept for compatibility); results are **slim** (the full issue only on `?expand=issue` for at most 50 items) so a response stays under 64 KB.
+
+**Idempotency (R2-X3).** `Idempotency-Key` is required for batch (one key per logical request; a retry after a timeout resends it). The claim covers the **whole request** and records the slim result of each committed chunk in the claim row: a retry replays committed chunks from the claim row and runs only the rest, so a timeout never re-runs a committed chunk. Access can change between attempts; the replayed results are ids and statuses only.
 
 ### 4.8 Create-context and similar
+`getCreateContext` for an invisible or unknown team answers `404 not_found` (R2-S3); `403` is returned only when the team is visible and the actor lacks `issue.create` for every team scope.
+
 `GET /v1/teams/{id}/create-context?type=&parent=&template=` returns what the composer needs in one call (cached client-side by `fields_epoch` + `etag`):
 ```json
 {
@@ -334,12 +372,14 @@ Shape owned by F06 section 4.3 (F06 wins): `gate` is the first failing gate by p
 - F04 never changes `security_level_id` through any other path (batch `set_security_level` uses the same call per item). Sub-issues created via `sub_issues[]` inherit the parent's level (S-2) through `DefaultFor`. Moves/merges follow S-5 (`409 security_level_mismatch`).
 
 ### 4.10 Filter field registry (`GET /v1/issues/filter-schema`, Go `filterfields.Registry`)
-One entry per filter AST field of 02 section 6.1: `{name, type, comparators[], sortable, to_many, requires_atom?, requires_entitlement?, enum?, custom?:fieldId}`. Content is generated from a static table `internal/issues/filterfields/fields.go` (one line per field) plus the workspace's `custom_field_defs` (name `custom_fields.<key>`). Fields: `id, identifier, number, team, title, search, description, acceptance_criteria, resolution_notes, status, state.type (status.category), priority, assignee (any), assignee.null, primary_assignee, reporter, creator, labels (any/every/none), components, type, type.level, project, milestone, cycle (current/next/previous), parent, has_sub_issues, sub_issue_progress, relations.blocks, relations.blocked_by, relations.relates, relations.duplicate, estimate, original_estimate, remaining, time_spent, rollup_*, due_date, start_date, created_at, updated_at, completed_at, started_at, canceled_at, triaged_at, last_customer_reply_at, last_agent_reply_at, sla_due, sla_state, has_sla, customer, customer.tier, requester, channel, demand.request_count, demand.customer_count, demand.revenue, triage_state, resolution, visibility, origin, origin_source, import_job, security_level (internal members with level visibility), subscriber, mentioned, shared_with, has_attachments, comment_count, custom_fields.<key>, archived, deleted`. Limits: <= 8 EXISTS, depth 4, 3 joins (02 6.1). The registry also drives the saved-view editor, the MCP server and the query-language autocompletion.
+One entry per filter AST field of 02 section 6.1: `{name, type, comparators[], sortable, to_many, requires_atom?, requires_entitlement?, enum?, custom?:fieldId}`. Content is generated from a static table `internal/issues/filterfields/fields.go` (one line per field) plus the workspace's `custom_field_defs` (name `custom_fields.<key>`). Fields: `id, identifier, number, team, title, search, description, acceptance_criteria, resolution_notes, status, state.type (status.category), priority, assignee (any), assignee.null, primary_assignee, reporter, creator, labels (any/every/none), components, type, type.level, project, milestone, cycle (current/next/previous), parent, has_sub_issues, relations.blocks, relations.blocked_by, relations.relates, relations.duplicate, estimate, original_estimate, remaining, time_spent, due_date, start_date, created_at, updated_at, completed_at, started_at, canceled_at, triaged_at, last_customer_reply_at, last_agent_reply_at, sla_due, sla_state, has_sla, customer, customer.tier, requester, channel, triage_state, resolution, visibility, origin, origin_source, import_job, security_level (internal members with level visibility), subscriber, mentioned, shared_with, has_attachments, custom_fields.<key>, archived, deleted`. Limits: <= 8 EXISTS, depth 4, 3 joins (02 6.1). `has_sub_issues` is an EXISTS evaluated under the viewer predicate. **No aggregate is sortable or filterable at launch (R2-S3):** `rollup_*`, `demand.*`, `sub_issue_progress` and `comment_count` are fast-follow, after the S8 per-viewer cost measurement. The registry also drives the saved-view editor, the MCP server and the query-language autocompletion.
 
 ### 4.11 Rate-limit costs, entitlements, permissions (summary; per-operation in YAML)
 Create 5 (+1 per sub-issue row), PATCH 3, batch 2 per item (max 500), GET one 1, list `first` x 1, similar 5, create-context 2, undo 3. Entitlement keys: `core` (all), `service_desk` (merge, customer block, `visibility` toggle), `versions` (components), `issue_types_custom` (create/edit custom types beyond blueprint), `security_levels` (level field writes), `time_tracking` (original/remaining estimate fields), numeric `issues_max`.
 
 ### 4.12 `contract/issues.yaml`
+
+**Normative status (R2-X4).** Until this fragment passes the paste check (F28-U39) and the drift check (F28-U37), this section is normative for it; the switch date is recorded in `contract/PASTE-LOG.md`. After the switch this section shows "generated from `contract/issues.yaml`" with a link and the embedded YAML is deleted. `x-slice` marks the slice of each operation (core or ff); `x-write-envelope` states whether a write returns the issue-family wrapper (`{success, issue, last_sync_id}`) or the bare object.
 
 ```yaml
 openapi: 3.1.0
@@ -362,6 +402,8 @@ paths:
     post:
       tags: [issues]
       operationId: createIssue
+      x-slice: core
+      x-write-envelope: issue-family
       summary: Create an issue (optionally with sub-issues, attachments, draft)
       x-permission: issue.create
       x-entitlement: core
@@ -395,6 +437,7 @@ paths:
     get:
       tags: [issues]
       operationId: listIssues
+      x-slice: core
       summary: List issues (keyset pagination, JSON filter)
       x-permission: issue.read
       x-rate-limit-cost: first
@@ -418,6 +461,7 @@ paths:
     post:
       tags: [issues]
       operationId: queryIssues
+      x-slice: core
       summary: Same as list with the filter in the body
       x-permission: issue.read
       x-rate-limit-cost: first
@@ -445,6 +489,7 @@ paths:
     get:
       tags: [issues]
       operationId: getIssueFilterSchema
+      x-slice: core
       x-permission: issue.read
       x-rate-limit-cost: 2
       responses:
@@ -463,6 +508,7 @@ paths:
     get:
       tags: [issues]
       operationId: findSimilarIssues
+      x-slice: ff
       summary: Duplicate hints while typing a title
       x-permission: issue.create
       x-rate-limit-cost: 5
@@ -492,6 +538,8 @@ paths:
     post:
       tags: [issues]
       operationId: batchUpdateIssues
+      x-slice: core
+      x-write-envelope: issue-family
       x-permission: issue.bulk_update
       x-rate-limit-cost: 2 per item
       x-idempotent: true
@@ -515,6 +563,8 @@ paths:
     post:
       tags: [issues]
       operationId: undoChange
+      x-slice: ff
+      x-write-envelope: bare
       summary: Undo a change group within the undo window
       x-permission: original action's atom (re-checked)
       x-rate-limit-cost: 3
@@ -546,6 +596,7 @@ paths:
     get:
       tags: [issues]
       operationId: getIssue
+      x-slice: core
       x-permission: issue.read
       x-rate-limit-cost: 1
       parameters:
@@ -560,6 +611,8 @@ paths:
     patch:
       tags: [issues]
       operationId: updateIssue
+      x-slice: core
+      x-write-envelope: issue-family
       x-permission: issue.update + field.<key>.edit per changed field (+ issue.transition, issue.move_team, issue.type.change, security.level.assign, label.assign)
       x-rate-limit-cost: 3
       x-idempotent: true
@@ -586,6 +639,8 @@ paths:
     delete:
       tags: [issues]
       operationId: deleteIssue
+      x-slice: core
+      x-write-envelope: issue-family
       summary: Move to trash (or purge)
       x-permission: issue.delete (issue.purge when purge=true)
       x-rate-limit-cost: 3
@@ -606,6 +661,8 @@ paths:
     post:
       tags: [issues]
       operationId: archiveIssue
+      x-slice: core
+      x-write-envelope: issue-family
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
       x-permission: issue.archive
@@ -618,6 +675,8 @@ paths:
     post:
       tags: [issues]
       operationId: unarchiveIssue
+      x-slice: core
+      x-write-envelope: issue-family
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
       x-permission: issue.restore
@@ -629,6 +688,8 @@ paths:
     post:
       tags: [issues]
       operationId: restoreIssue
+      x-slice: core
+      x-write-envelope: issue-family
       summary: Restore from archive or trash
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
@@ -642,6 +703,8 @@ paths:
     post:
       tags: [issues]
       operationId: moveIssue
+      x-slice: core
+      x-write-envelope: issue-family
       summary: Move to another team (new key, old key redirects)
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
@@ -663,6 +726,7 @@ paths:
     get:
       tags: [issues]
       operationId: listSubIssues
+      x-slice: core
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
         - { $ref: '#/components/parameters/First' }
@@ -676,6 +740,8 @@ paths:
     put:
       tags: [issues]
       operationId: setIssueAssignees
+      x-slice: core
+      x-write-envelope: issue-family
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
         - { $ref: '#/components/parameters/IfMatch' }
@@ -699,6 +765,8 @@ paths:
     post:
       tags: [issues]
       operationId: claimIssue
+      x-slice: core
+      x-write-envelope: issue-family
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
       x-permission: issue.assign.self
@@ -712,6 +780,7 @@ paths:
     get:
       tags: [issues]
       operationId: listIssueRelations
+      x-slice: core
       x-permission: issue.read
       x-rate-limit-cost: 2
       responses:
@@ -726,6 +795,8 @@ paths:
     post:
       tags: [issues]
       operationId: createIssueRelation
+      x-slice: core
+      x-write-envelope: bare
       x-permission: issue.relation.manage
       x-rate-limit-cost: 2
       requestBody:
@@ -741,6 +812,8 @@ paths:
     delete:
       tags: [issues]
       operationId: deleteIssueRelation
+      x-slice: core
+      x-write-envelope: bare
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
         - { name: relation_id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -753,6 +826,8 @@ paths:
     post:
       tags: [issues]
       operationId: markIssueDuplicate
+      x-slice: core
+      x-write-envelope: issue-family
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
         - { $ref: '#/components/parameters/IfMatch' }
@@ -775,6 +850,8 @@ paths:
     post:
       tags: [issues]
       operationId: mergeIssue
+      x-slice: ff
+      x-write-envelope: issue-family
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
       x-permission: issue.merge
@@ -797,6 +874,8 @@ paths:
     post:
       tags: [issues]
       operationId: undoIssueMerge
+      x-slice: ff
+      x-write-envelope: bare
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
       x-permission: issue.merge
@@ -811,6 +890,7 @@ paths:
     get:
       tags: [issues]
       operationId: listIssueSubscribers
+      x-slice: core
       x-permission: issue.read
       x-rate-limit-cost: 2
       responses:
@@ -825,6 +905,8 @@ paths:
     post:
       tags: [issues]
       operationId: addIssueSubscribers
+      x-slice: core
+      x-write-envelope: bare
       x-permission: issue.subscriber.manage
       x-rate-limit-cost: 2
       requestBody:
@@ -843,6 +925,8 @@ paths:
     put:
       tags: [issues]
       operationId: subscribeMe
+      x-slice: core
+      x-write-envelope: bare
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
       x-permission: issue.subscribe
@@ -852,6 +936,8 @@ paths:
     delete:
       tags: [issues]
       operationId: unsubscribeMe
+      x-slice: core
+      x-write-envelope: bare
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
       x-permission: issue.subscribe
@@ -862,6 +948,8 @@ paths:
     delete:
       tags: [issues]
       operationId: removeIssueSubscriber
+      x-slice: core
+      x-write-envelope: bare
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
         - { name: user_id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -873,6 +961,7 @@ paths:
     get:
       tags: [issues]
       operationId: getCreateContext
+      x-slice: core
       x-permission: issue.create
       x-rate-limit-cost: 2
       parameters:
@@ -893,6 +982,7 @@ paths:
     get:
       tags: [issue-drafts]
       operationId: listDrafts
+      x-slice: ff
       x-permission: me.drafts.manage
       x-rate-limit-cost: 1
       responses:
@@ -910,6 +1000,8 @@ paths:
     put:
       tags: [issue-drafts]
       operationId: putDraft
+      x-slice: ff
+      x-write-envelope: bare
       summary: Upsert the draft of one composer instance (last write wins)
       x-permission: me.drafts.manage
       x-rate-limit-cost: 1
@@ -930,6 +1022,8 @@ paths:
     delete:
       tags: [issue-drafts]
       operationId: deleteDraft
+      x-slice: ff
+      x-write-envelope: bare
       x-permission: me.drafts.manage
       x-rate-limit-cost: 1
       responses:
@@ -938,6 +1032,7 @@ paths:
     get:
       tags: [issue-templates]
       operationId: listTemplates
+      x-slice: ff
       x-permission: issue.template.read
       x-rate-limit-cost: 2
       parameters:
@@ -956,6 +1051,8 @@ paths:
     post:
       tags: [issue-templates]
       operationId: createTemplate
+      x-slice: ff
+      x-write-envelope: bare
       x-permission: issue.template.manage (personal templates need only issue.template.read)
       x-rate-limit-cost: 2
       requestBody:
@@ -973,6 +1070,8 @@ paths:
     patch:
       tags: [issue-templates]
       operationId: updateTemplate
+      x-slice: ff
+      x-write-envelope: bare
       x-permission: issue.template.manage
       x-rate-limit-cost: 2
       parameters:
@@ -988,6 +1087,8 @@ paths:
     delete:
       tags: [issue-templates]
       operationId: deleteTemplate
+      x-slice: ff
+      x-write-envelope: bare
       summary: Archive the template (row kept)
       x-permission: issue.template.manage
       x-rate-limit-cost: 2
@@ -997,6 +1098,7 @@ paths:
     get:
       tags: [labels]
       operationId: listLabels
+      x-slice: core
       x-permission: label.read
       x-rate-limit-cost: 2
       parameters:
@@ -1009,6 +1111,8 @@ paths:
     post:
       tags: [labels]
       operationId: createLabel
+      x-slice: core
+      x-write-envelope: bare
       x-permission: label.create
       x-rate-limit-cost: 2
       requestBody:
@@ -1025,6 +1129,8 @@ paths:
     patch:
       tags: [labels]
       operationId: updateLabel
+      x-slice: core
+      x-write-envelope: bare
       x-permission: label.edit (label.system.manage for system labels)
       x-rate-limit-cost: 2
       parameters:
@@ -1040,6 +1146,8 @@ paths:
     delete:
       tags: [labels]
       operationId: deleteLabel
+      x-slice: core
+      x-write-envelope: bare
       x-permission: label.delete
       x-rate-limit-cost: 3
       parameters:
@@ -1051,6 +1159,7 @@ paths:
     get:
       tags: [components]
       operationId: listComponents
+      x-slice: core
       x-permission: component.read
       x-entitlement: versions
       x-rate-limit-cost: 2
@@ -1061,6 +1170,8 @@ paths:
     post:
       tags: [components]
       operationId: createComponent
+      x-slice: core
+      x-write-envelope: bare
       x-permission: component.manage
       x-entitlement: versions
       x-rate-limit-cost: 2
@@ -1078,6 +1189,8 @@ paths:
     patch:
       tags: [components]
       operationId: updateComponent
+      x-slice: core
+      x-write-envelope: bare
       x-permission: component.manage
       x-entitlement: versions
       x-rate-limit-cost: 2
@@ -1091,6 +1204,8 @@ paths:
     delete:
       tags: [components]
       operationId: deleteComponent
+      x-slice: core
+      x-write-envelope: bare
       x-permission: component.manage
       x-entitlement: versions
       x-rate-limit-cost: 2
@@ -1100,6 +1215,7 @@ paths:
     get:
       tags: [issue-types]
       operationId: listIssueTypes
+      x-slice: core
       x-permission: issue_type.read
       x-rate-limit-cost: 1
       parameters:
@@ -1109,6 +1225,8 @@ paths:
     post:
       tags: [issue-types]
       operationId: createIssueType
+      x-slice: core
+      x-write-envelope: bare
       x-permission: issue_type.manage
       x-entitlement: issue_types_custom
       x-rate-limit-cost: 2
@@ -1126,6 +1244,8 @@ paths:
     patch:
       tags: [issue-types]
       operationId: updateIssueType
+      x-slice: core
+      x-write-envelope: bare
       x-permission: issue_type.manage
       x-rate-limit-cost: 2
       parameters:
@@ -1141,6 +1261,8 @@ paths:
     delete:
       tags: [issue-types]
       operationId: archiveIssueType
+      x-slice: core
+      x-write-envelope: bare
       summary: Archive (never hard-deleted while issues reference it)
       x-permission: issue_type.manage
       x-rate-limit-cost: 2
@@ -1150,6 +1272,8 @@ paths:
     put:
       tags: [issue-types]
       operationId: setIssueTypeRules
+      x-slice: core
+      x-write-envelope: bare
       summary: Replace allowed child types of a type
       parameters:
         - { name: type_id, in: path, required: true, schema: { type: string, format: uuid } }
@@ -1198,7 +1322,7 @@ components:
       explode: false
       schema:
         type: array
-        items: { type: string, enum: [labels, components, assignees, parent, sub_issues, relations, subscribers, customer, type, status, attachments_summary, sla, demand, counts] }
+        items: { type: string, enum: [labels, components, assignees, parent, sub_issues, relations, subscribers, customer, type, status, attachments_summary, sla, counts] }
     Filter:
       name: filter
       in: query
@@ -1254,7 +1378,7 @@ components:
       required: [type, code, message, status, request_id]
       properties:
         type: { type: string }
-        code: { type: string, enum: [unauthenticated, forbidden, not_found, validation_failed, conflict, gate_failed, ratelimited, cost_exceeded, entitlement_required, internal] }
+        code: { type: string, description: Open string; clients tolerate unknown values (12-api-conventions section 7) }
         message: { type: string }
         status: { type: integer }
         request_id: { type: string }
@@ -1338,8 +1462,8 @@ components:
         requester_contact_id: { type: [string, 'null'], format: uuid }
         parent_id: { type: [string, 'null'], format: uuid }
         depth: { type: integer }
-        child_count: { type: integer }
-        child_done_count: { type: integer }
+        child_count: { type: integer, description: Counted through the viewer predicate }
+        child_done_count: { type: integer, description: Counted through the viewer predicate }
         label_ids: { type: array, items: { type: string, format: uuid } }
         component_ids: { type: array, items: { type: string, format: uuid } }
         project_id: { type: [string, 'null'], format: uuid }
@@ -1412,7 +1536,7 @@ components:
         checklist: { type: array, maxItems: 50, items: { type: string, maxLength: 1000 } }
         sub_issues:
           type: array
-          maxItems: 50
+          maxItems: 20
           items: { $ref: '#/components/schemas/SubIssueCreate' }
         template_id: { type: string, format: uuid }
         draft_id: { type: string, format: uuid }
@@ -1451,7 +1575,7 @@ components:
       additionalProperties: false
       required: [expected_version]
       properties:
-        expected_version: { type: integer, minimum: 1 }
+        expected_version: { type: integer, minimum: 1, description: Required unless the body has only add_* and remove_* arrays (4.4) }
         comment: { type: string, maxLength: 20000, description: Optional comment created in the same request (needed by the gate comment_required, F06) }
         team_id: { type: string, description: Moves the issue; same as POST /move without options }
         issue_type_id: { type: string, format: uuid }
@@ -1798,7 +1922,7 @@ components:
 Moved out of the F04-U31 table cell (it was about 2,400 characters and unreadable in review, finding F8). Sibling modules call only these functions; they never read or write `issues` tables directly. Notes in the third column are the Nov 20 review findings, applied here.
 | Function | Signature | Rule (review finding) |
 |---|---|---|
-| `GetHeader` | `GetHeader(ctx, actor, id) (IssueHeader{ID, Identifier, TeamID, CustomerID, Visibility, SecurityLevelID}, error)` | **takes the actor** (the earlier signature had none: an unauthenticated id lookup is a visibility oracle); a system variant `GetHeaderSystem(ctx, id)` is allowed only for jobs and consumers listed in the allow-list |
+| `GetHeader` | `GetHeader(ctx, actor, id) (IssueHeader{ID, Identifier, TeamID, CustomerID, Visibility, SecurityLevelID}, error)` | **takes the actor** (an unauthenticated id lookup would be a visibility oracle); a system variant `GetHeaderSystem(ctx, id)` is allowed only for jobs and consumers listed in the allow-list |
 | `Lookup` | `Lookup(ctx, actor, ids) ([]IssueChip, error)` | actor-aware; invisible ids are omitted, order preserved, no placeholders (D-08) |
 | `Query` | `Query(ctx, actor, q IssueQuery) (Page[IssueRow], error)` | filter, sort and search validated against the actor's registry (4.3) |
 | `GetForUpdate` | `GetForUpdate(ctx, tx, actor, ref) (*Issue, error)` | actor-aware resolver |
@@ -1847,7 +1971,7 @@ None synchronously. F04 consumes `config_version.published` (invalidate type/tem
 
 ### 5.3 Notifications, webhooks, realtime
 - Notifications derive from events (catalogue 4.2): `assignment` (assignee_added/removed), `mention` (from description via `added_mention_user_ids`, the comments unit supplies the diff; F04 passes it in `issue.created`/`issue.content_changed`), `status_change` (subscribers), `ticket_status` (customer audience). F04 writes no notification rows.
-- Webhooks: `Issue/create` (created, restored), `Issue/update` (rollup), `Issue/remove` (deleted). Events whose `ctx.security_level_id` is non-null follow S1 S-11 (suppressed without `include_restricted`).
+- Webhooks: `Issue/create` (created, restored), `Issue/update` (rollup), `Issue/remove` (deleted). Events whose `ctx.security_level_id` is non-null follow S1 S-11 (suppressed without `include_restricted`); every event that embeds or references an issue carries the strictest level of the referenced issues in `ctx` (reference closure, F19 RULE-13).
 - Realtime: `change_log` row per changed entity (`issue`, plus `issue_assignee`, `issue_label`, `issue_relation`, `issue_subscriber` as packets) with the transaction's `sync_id`; deleting or restricting an issue emits `access_revoked` tombstones so clients purge local copies (ADR-012).
 
 ## 6. Permissions and visibility
@@ -1869,7 +1993,9 @@ Only existing atoms are used (no `catalogs/addenda/F04-permissions.md`). Verifie
 | Labels / components / types | `label.*`, `component.*`, `issue_type.read|manage` | system labels `label.system.manage` |
 | Similar, create-context | `issue.create`; `field.config.read` | similar results pass the full read predicate |
 
-**Derived-values rule (D-08, A2/A3/A5/A8/A17; binding for every F04 response and every consumer of F04):** any value derived from other rows (relation lists, `moved_to`, counts, group counts, sub-issue totals, search suggestions, ambiguity candidates, template `payload` ids, undo diffs, event `changed[]`, resolver hints) is computed **with the viewer's predicate or omitted**; there are no placeholders (`restricted: true` and similar are removed), no "N hidden" counters, and no response differs in shape, size class or latency between "hidden" and "does not exist". Filters, sorts and search hops are validated against the viewer's field registry and join only visible rows. **Narrowing** (a change that makes an issue less visible: security level, customer visibility, hide label, team privacy) completes in the **originating transaction** up to the cascade cap (200 descendants or links); above the cap the issue is **hidden from everyone but its owners until the job `issues.narrow_cascade` completes** (fail closed), never visible-while-pending.
+**Derived-values rule (D-08, A2/A3/A5/A8/A17; binding for every F04 response and every consumer of F04):** any value derived from other rows (relation lists, `moved_to`, counts, group counts, sub-issue totals, search suggestions, ambiguity candidates, template `payload` ids, undo diffs, event `changed[]`, resolver hints) is computed **with the viewer's predicate or omitted**; there are no placeholders (`restricted: true` and similar are removed), no "N hidden" counters, and no response differs in shape, size class or latency between "hidden" and "does not exist". Filters, sorts and search hops are validated against the viewer's field registry and join only visible rows. **Narrowing** (a change that makes an issue less visible: security level, customer visibility, hide label, team privacy) completes in the **originating transaction** up to the cascade cap (200 descendants or links); above the cap the issue is **hidden from everyone but its owners until the job `issues.narrow_cascade` completes** (fail closed), never visible-while-pending. **Owners** here means the owners of the issue's security level (S1 `security_level_owners`) for security-level narrowing, and workspace and team admins for customer-visibility and hide-label narrowing (see `features/S1-issue-security-levels.md`).
+
+**One visibility rule (R2-X1, also in conventions section 12 and ADR-008):** every derived value, join, filter hop, count, placeholder and replayed body uses the viewer's predicate, or it is not returned. A reference the viewer cannot resolve answers exactly like one that does not exist. Checks may read all rows; responses carry only what the viewer may see. Consequences in F04: aggregates are viewer-computed and not filterable (4.1), cascades and graph checks answer a generic `409` (RULE-26, 32), every reference passes `visible.Resolve` first (4.5), a replay re-reads under the caller's predicate (RULE-23), and the database backstop (F04-U36) fails closed on an unset context.
 
 Visibility rules enforced in F04 code (not only SQL): (1) every read path passes through `authz.SQL`/`SQLChild` (no raw `FROM issues` outside `internal/issues/repo` helpers; a lint rule `no-bare-issues-select` greps for it); (2) customers never see internal assignees/labels/components/estimates/custom keys not `customer_visible`; (3) the `internal` projection of events never leaves to customers; (4) restricted issues return 404 on every endpoint including `relations`, `similar`, `batch` (item error `not_found`) and are omitted, never shown as placeholders, in relation lists and counts; (5) writes to children of an invisible issue return 404.
 
@@ -1880,7 +2006,7 @@ Audit level: `log` for create/update/archive/delete/restore/move/merge/relation/
 Each rule is testable; test IDs `ISS-n`. i18n keys are in 9.8.
 
 **Keys and counters**
-- RULE-1: Key = `teams.key || '-' || number`. `number` allocated from `team_counters` in the create transaction; rollback returns the number (gap-free); numbers are never reused, including after delete/purge/move. Test: 50 concurrent creates in one team produce 50 distinct consecutive numbers; a rolled-back create does not leave a gap.
+- RULE-1: Key = `teams.key || '-' || number`. `number` is allocated from `team_counters` in the create transaction, as late as possible (just before the insert, after validation and the gate dry-run, R2-O2). **Numbers are unique and increasing; a rolled-back create may leave a gap.** Numbers are never reused, including after delete/purge/move. Test: 50 concurrent creates in one team produce 50 distinct numbers.
 - RULE-2: First issue of a team calls `teams.lock_key(team_id)` in the same tx; later key changes write `team_key_aliases` (01) and keep resolving. **D-08:** retired keys, including the live key of a purged team, stay **reserved forever** (F03, `team_key_aliases.reserved_only`); no team can take them.
 - RULE-3: Resolution order for `ref`: UUID, then `^[A-Za-z][A-Za-z0-9]*-\d+$` parsed case-insensitively: (1) `teams.key` + `unique(team_id, number)`; (2) `external_refs(kind='old_key')` (moves); (3) `team_key_aliases` (renamed team key) -> team -> number. Response carries `canonical_identifier` and `moved_to`. **The resolver is actor-aware (`keys.Resolve(ctx, tx, actor, ref)`, D-08):** a resolved issue the actor cannot see answers like an unknown key, and `moved_to` is returned only when the target is visible. Case-insensitive; `enc12` also matches in quick search (views unit), not in the API.
 - RULE-4: Moving to another team allocates a new number from the target counter, writes `external_refs(kind='old_key', external_id='DQ-5', entity_id=issue)` (newest alias wins on a reused key), and the old key resolves forever.
@@ -1888,7 +2014,7 @@ Each rule is testable; test IDs `ISS-n`. i18n keys are in 9.8.
 **Types and hierarchy**
 - RULE-5: Type must be enabled in the team (`team_issue_types`) and not archived; else `validation_failed not_enabled_in_team`. Default type = the team's first enabled type flagged default; for customer create the type must be customer-creatable (02 `default_customer_visible`/service desk config).
 - RULE-6: Parent allowed iff `(parent.type, child.type)` in `issue_type_rules` and `child.level <= parent.level`; no cycle (ancestor walk, limit 10); `depth = parent.depth+1 <= issues.max_sub_issue_depth` (5); top-level requires `allow_top_level`. Violations: `parent_not_allowed`, `cycle_in_hierarchy`, `depth_exceeded`. Same-type nesting allowed within depth.
-- RULE-7: Changing type requires a mapped status when the workflow differs (`status_mapping.status_id` or `ProposeStatusMapping` default: same `system_key`, else same category default); children whose rule pair becomes illegal block the change (`parent_not_allowed` listing child ids).
+- RULE-7: Changing type requires a mapped status when the workflow differs (`status_mapping.status_id` or `ProposeStatusMapping` default: same `system_key`, else same category default); children whose rule pair becomes illegal block the change (`parent_not_allowed` listing only the child ids the actor can see; if a blocking child is invisible the answer is a generic `409 conflict`).
 - RULE-8: Type archive is allowed only when no enabled `team_issue_types` row references it and no `issue_type_rules` need it; existing issues keep the type. Hard delete forbidden while referenced.
 - RULE-9: Rule edits (`PUT /issue-types/{id}/rules`) that would orphan existing parent-child pairs are accepted (existing links stay) but flagged `warnings[]`; new links obey the new rules.
 
@@ -1913,13 +2039,18 @@ Each rule is testable; test IDs `ISS-n`. i18n keys are in 9.8.
 
 **Gates, concurrency, idempotency**
 - RULE-21: Gates and field requirements run **inside** the transaction, after all writes of the request and before event/outbox writes; failure rolls back everything (including the allocated number) and returns 422. A PATCH that supplies the missing fields and the status change together passes (`GateInput.Patch`). `gate.override` holders may pass `gate_override.reason`; the override is audited by F06.
-- RULE-22: Every user edit sends `expected_version`; mismatch `409` with the current object; text fields are last-write-wins with version check (ADR-007). Adding a label/assignee through `add_*` arrays is commutative and ignores `expected_version` unless also present.
-- RULE-23: `Idempotency-Key` (length **1..255**, same as conventions) is honoured 24 h on POST/PATCH/batch; scope = workspace + credential + method + route (D-01); the same key with a different body hash returns `409 idempotency_key_reuse` (the earlier "`conflict code=idempotency_key_reuse`" wording is dropped); **one key per attempt**; `client_id` on create is a second, independent token (4.2, D-07). Whether the header is **optional or required** on POST/PATCH is decided by conventions section 6 (optional for single writes, **required for batch**, F04-U14); the earlier unit text "required" without scope is corrected.
+- RULE-22: Every user edit sends `expected_version`; mismatch `409` with the current object. `version` bumps on scalar changes only; a rich-text save bumps `content_version` (R2-O1) and never invalidates a scalar edit. `expected_version` is required on PATCH and may be omitted only when the body consists solely of `add_*` and `remove_*` arrays (commutative); it is ignored for those arrays unless also present.
+- RULE-23: **Idempotency.**
+  - `Idempotency-Key` (length 1..255) is honoured 24 h on POST/PATCH/batch; scope = workspace + credential + method + route template (D-01); the same key with a different request hash returns `409 idempotency_key_reuse`.
+  - **One idempotency key per logical mutation (batch 17 D2).** A network retry resends the same key; a changed body (for example a gate-failed retry that adds fields) is a new mutation and gets a new key.
+  - The request hash is sha256 over method, route template, path parameters and the RFC 8785 JCS form of the JSON body; headers are excluded; absent and `null` differ. JCS applicability to rich-text `json` fields is UNVERIFIED; the fallback is the raw body bytes after the size cap (documented cost: whitespace changes defeat the replay).
+  - A replay stores only `{status, issue id, last_sync_id, change_group_id, etag}`. The server **re-reads the issue through the current read path under the caller's predicate**: an issue deleted or narrowed since answers `404`, never the old body. Reveal-once responses are never stored (D-01).
+  - `client_id` on create is a second, independent token (4.2, D-07). The header is optional for single writes and **required for batch** (conventions section 6, F04-U14).
 - RULE-24: Plan limit: Free plan stops creation at `issues_max` (250 live + archived, excluding trash) with 402; sub-issue rows count; the importer private path is exempt only when the plan allows import (06).
 
 **Archive / delete / restore / undo**
 - RULE-25: Archive hides from default queries (`include_archived=true` shows), keeps relations; archived issues are read-only except unarchive/delete. Auto-archive of closed issues is a 06 scheduler job calling `Archive` with `reason=auto_closed`.
-- RULE-26: Delete moves to trash (`deleted_at`); **sub-issues are kept by default** (D-F04-7 answered): `children` defaults to `detach` on every client (API, UI, bulk, rules) and cascade is strictly opt-in (`children=cascade`, requires `issue.delete` on every descendant, else `403` listing the blocking ids; a parent delete never silently removes children). With `children=detach` each child gets `parent_id` set to null (`issue.parent_changed` per child); with `children=cascade` the descendants are deleted too (inline up to 500, else job `issues.delete_cascade`). Relations stay in storage, and a deleted counterpart is **omitted** from relation lists (no placeholder, D-08); SLA `Stop`; subscribers kept. Trash retention `issues.trash_retention_days` (30); `issue.restore` restores the issue and (if `children=cascade` was used) its cascade set recorded in the undo entry or marker `deleted_with_group_id` in the event payload (restore within retention restores the whole change group). Purge (`purge=true` or job) is irreversible and needs `issue.purge`.
+- RULE-26: Delete moves to trash (`deleted_at`); **sub-issues are kept by default** (D-F04-7 answered): `children` defaults to `detach` on every client (API, UI, bulk, rules) and cascade is strictly opt-in (`children=cascade`, requires `issue.delete` on every descendant: if a **visible** descendant lacks it the answer is `403` listing only those visible ids; if **any** descendant is invisible to the actor the answer is a generic `409 conflict` with no ids and no counts (R2-S3); a user who must delete such a tree asks a holder of `security.override`; a parent delete never silently removes children). With `children=detach` each child gets `parent_id` set to null (`issue.parent_changed` per child); with `children=cascade` the descendants are deleted too (inline up to 500, else job `issues.delete_cascade`). Relations stay in storage, and a deleted counterpart is **omitted** from relation lists (no placeholder, D-08); SLA `Stop`; subscribers kept. Trash retention `issues.trash_retention_days` (30); `issue.restore` restores the issue and (if `children=cascade` was used) its cascade set recorded in the undo entry or marker `deleted_with_group_id` in the event payload (restore within retention restores the whole change group). Purge (`purge=true` or job) is irreversible and needs `issue.purge`.
 - RULE-27: Undo toast: operations with `undoable` create `issue_undo_entries` (24 h, `issues.undo_window_hours`); only the actor (or an admin) may undo; the actor must still hold the atom; if `issues.version` differs from the version right after the original write, answer 409 with a diff. Undo of a move restores `(team_id, number)` (number reserved because never reused) and removes the new alias; undo of delete restores in place.
 - RULE-28: Restore of an issue whose team was archived/deleted, or whose type was archived, fails `409 conflict code=parent_container_gone` with a hint to choose a team (`move` flow).
 
@@ -1927,7 +2058,7 @@ Each rule is testable; test IDs `ISS-n`. i18n keys are in 9.8.
 - RULE-29: `workflow.duplicate_behavior`: `move_and_link` creates the `duplicate` relation, sets status to the workflow's duplicate target (`statuses.is_duplicate_target`), sets resolution `system_key='duplicate'`, copies subscribers to the original (source `duplicate_merge`, setting-controlled); `link_only` only the relation; `off` hides the action (API returns `409 conflict code=duplicate_disabled`). One `duplicate` row per issue; original must not itself be a duplicate (chain depth 1: marking A as duplicate of B where B is a duplicate of C re-points to C and says so in the response `warnings`). Relation to an invisible issue is 404.
 - RULE-30: Merge (service desk): atomic with 05 `MergeHook`; refuse self, refuse already merged-from (`partial unique undone_at is null`), refuse across security levels unless `security.level.assign` (`409 security_level_mismatch`); `undo_until` 24 h; merged source stays readable with `merged_into_issue_id` redirect banner; undo 409 if source or target changed after the merge. **D-17 (batch 15):** additionally refuse a merge across **customers** (`customer_id` differs) unless the actor also holds the **existing** atom `customer.merge` (no new atom is invented; atoms stay 438) with `409 customer_mismatch`, and refuse when the actor cannot see both issues (404); the 05 `MergeHook` receives the same check as a precondition.
 - RULE-31: Move: target team must enable the issue type (else `issue_type_id` required, else `not_enabled_in_team`); status mapped by `workflow.ProposeStatusMapping` (system_key, then category); team-scoped labels and components removed (recorded in undo entry and event), `cycle_id` cleared, project kept if the project is workspace-wide (04), milestone kept iff project kept; assignees who are not members of the target team (private team) are kept (membership is not required to be assigned) unless the target team is private and the assignee cannot see it, then removed with `issue.assignee_removed reason=member_removed` (D-F04-6); sub-issues stay (unless `include_sub_issues`) and keep their parent link across teams; customer visibility unchanged; SLA recomputed against the target team's policy (`sla.Recompute`).
-- RULE-32: Relations: `blocks` cycles refused (`validation_failed code=relation_cycle`, graph walk limit 200 nodes then refuse with `relation_graph_too_large`); `relates` stored once with `issue_id < related_issue_id`; API accepts either direction and normalises; inverse types derived (`blocked_by`, `duplicates`). Max 100 relations per issue.
+- RULE-32: Relations: `blocks` cycles refused (`validation_failed code=relation_cycle`, graph walk limit 200 nodes, then a generic `409 conflict` with no detail; the checks may read all rows, the response carries only what the viewer may see, R2-S3); `relates` stored once with `issue_id < related_issue_id`; API accepts either direction and normalises; inverse types derived (`blocked_by`, `duplicates`). Max 100 relations per issue.
 
 **Drafts and templates**
 - RULE-33: One active draft per `(user_id, instance_id)`; `PUT` is last-write-wins; payload max 256 KB; expires 30 days after last update; deleted in the create tx when `draft_id` is sent; restricted fields (`security_level_id`) stored only if the user has the atom; no attachment bytes (only `file_id`s of already-uploaded files, orphan reaper handles abandoned uploads).
@@ -1939,8 +2070,8 @@ Each rule is testable; test IDs `ISS-n`. i18n keys are in 9.8.
 - RULE-37: Title is trimmed, internal whitespace preserved, control characters stripped, `title_text` generated by DB; titles are plain text (no HTML interpretation; UI escapes). Rich text goes only through `richtext.Normalize` (whitelisted nodes, size <= 1 MiB text).
 - RULE-38: Rows per request: max 50 labels, 20 components, 20 assignees, 20 sub-issue rows (setting), 50 attachments, 20 relations, 50 checklist rows; `custom` < 64 KB.
 - RULE-39: Sub-issue creation inside create is all-or-nothing; a failing child (hierarchy, gate for its initial status) fails the whole request and reports `fields[].path = "sub_issues[2].title"`.
-- RULE-40: Rich-text fields (`description`, `acceptance_criteria`, `resolution_notes`) have two conflict keys by design (F05 D-F05-1): scalar fields use `expected_version`, each rich-text field uses its own `expected_etag` (hex(sha256(canonical))[:16], F05 section 2.2). PATCH accepts `description: {json, expected_etag}` (etag required on update, ignored on create) and delegates to F05 `issuecontent.Put` inside the same transaction; the issue `version` is bumped once per request. A content-only save (F05 `PUT /v1/issues/{ref}/content`) neither sends nor checks `expected_version`; a content save bumps `version`, so a concurrent PATCH holding the old `expected_version` gets the normal `409 conflict` and the client refetches (scalar-only retries are cheap).
-- RULE-41: Batch ordering and result order equal request order; duplicates in `issue_ids` collapse; each result is independent for 403/404/409/422.
+- RULE-40: Rich-text fields (`description`, `acceptance_criteria`, `resolution_notes`) have two conflict keys by design (F05 D-F05-1): scalar fields use `expected_version`, each rich-text field uses its own `expected_etag` (hex(sha256(canonical))[:16], F05 section 2.2). PATCH accepts `description: {json, expected_etag}` (etag required on update, ignored on create) and delegates to F05 `issuecontent.Put` inside the same transaction; `version` is bumped once per request only if scalar fields changed, and `content_version` once if rich text changed (R2-O1). A content-only save (F05 `PUT /v1/issues/{ref}/content`) neither sends nor checks `expected_version`, bumps `content_version` only, and therefore never invalidates a concurrent scalar edit; the F05 response carries both versions.
+- RULE-41: Batch ordering and result order equal request order; duplicates in `issue_ids` collapse; each result is independent for 403/404/409/422; atomicity is per chunk of 50 and the idempotency claim records committed chunks (4.7); the aggregate cap is 250 ids.
 
 ## 8. Backend design
 
@@ -1990,9 +2121,10 @@ internal/issues/
 ### 8.2 Create algorithm (pseudocode)
 ```text
 Create(actor, in, opt):
-  idem := idempotency.Begin(cred, key)                       // scope workspace+credential+route; replay -> stored response
+  idem := idempotency.Begin(cred, key)                       // scope workspace+credential+route; replay -> ids only, re-read under the caller's predicate (RULE-23)
   tx := db.WithTx(workspace, actor)                          // GUCs, RLS
   if in.client_id != nil: if existing := repo.byClientID(tx, actor, in.client_id) { return sameOrGeneric409(existing, in) }   // inside the RLS tx (D-07)
+  refs := visible.Resolve(actor, in.Refs())                  // R2-S3: any id the actor cannot see => unknown_reference (same message, status, size)
   team := keys.TeamByRef(in.team_id)                         // 404-equivalent if invisible
   authz.Can(actor, issue.create, Scope{team, type, project})
   entitlements.check(issues_max)                             // 402
@@ -2002,9 +2134,11 @@ Create(actor, in, opt):
   in = templates.Apply(in, ac)                               // fills only absent fields
   def := fieldcfg.Defaults(ac, in)                             // status, priority, assignees, visibility, role defaults
   plan := create.BuildPlan(in, def, wf, actor)               // pure; resolves components default assignee
-  errs := validate.Structure(plan) ++ fieldcfg.Missing(create, plan)   // requirement checks
+  errs := validate.Structure(plan) ++ fieldcfg.Missing(create, plan)   // requirement checks; mismatch codes only for resolved refs
   if errs != nil { return 422 validation_failed }
-  first := keys.Allocate(team, 1 + len(subIssues))           // team_counters, row lock; teams.lock_key on first use
+  dry := workflow.CheckChange(tx, ChangeInput{Create: true, DryRun: true, After: plan.State()})   // gate dry-run before the number is taken
+  if !dry.Allowed { return 422 gate_failed }
+  first := keys.Allocate(team, 1 + len(subIssues))           // R2-O2: as late as possible; team_counters row lock; a failed later step may leave a gap
   level, warn := security.DefaultFor(plan) | explicit(authz security.level.assign)
   issue := repo.insertIssue(plan, number=first, security_level_id=level)   // triggers: status guard, parent guard, counters
   repo.insertAssignees/labels/components/relations/subscribers/attachments/checklist
@@ -2020,13 +2154,14 @@ Create(actor, in, opt):
   commit
   return issue, warnings, last_sync_id
 ```
-Transaction boundaries: one transaction per request; two cross-request locks are held to commit, the team counter row and (taken last) the workspace `workspace_sync` row; lock order is always **team counter first, `NextSyncID` last**. The earlier duration claim (2-5 ms) is **unmeasured** and removed; S8 R2 numbers apply to the sync row (conventions section 10). Batch chunks of 50 follow the same order per chunk. Outbox relay kicks after commit (best effort). No external calls inside the tx.
+Transaction boundaries: one transaction per request; two cross-request locks are held to commit, the team counter row and (taken last) the workspace `workspace_sync` row; lock order is always **team counter first, `NextSyncID` last**. The counter row is locked only from the allocation to commit, after validation and the gate dry-run, so a failed gate wastes a number instead of serialising writers. S8 R2 numbers apply to the sync row (conventions section 10). Batch chunks of 50 follow the same order per chunk. Outbox relay kicks after commit; a scheduled drain (every minute) sends rows still pending, so a frozen Lambda loses only the kick, never the row. No external calls inside the tx.
 
 ### 8.3 Update algorithm
 ```text
 Patch(ref, in):
   issue := repo.lockForUpdate(ref)                           // SELECT ... FOR UPDATE with L1/L1b/L2 fragments => 404
-  if in.expected_version != nil && issue.version != it { 409 with current }
+  if in.expected_version == nil && !in.OnlyAddRemoveArrays() { 422 validation_failed required }   // 4.4, RULE-22
+  if in.expected_version != nil && issue.version != *in.expected_version { 409 with current }
   changes := update.Diff(issue, in)                          // typed FieldChange list; empty => 200 no-op, no event
   for ch in changes: authz.Can(atom(ch)) ; validate.Structure(ch)
   apply field groups in fixed order: type -> team(move) -> parent -> status -> assignees -> labels -> components -> project/milestone/cycle -> dates -> estimates -> text -> custom -> security level (S1 Assign)
@@ -2035,7 +2170,7 @@ Patch(ref, in):
   events.Write(one row per FieldChange) + rollup issue.updated(changed[], updated_from)
   if opt.Undoable: undo.Record(change_group)
 ```
-Rich-text fields write `issue_text_versions` (coalescing rule 3.25) and `issue.content_changed`.
+Rich-text fields write `issue_text_versions` (coalescing rule 3.25) and `issue.content_changed`, and bump `content_version` (not `version`) via `issuecontent.Put`.
 
 ### 8.4 Hot SQL
 ```sql
@@ -2077,10 +2212,10 @@ SELECT id FROM issues WHERE deleted_at < now() - ($days || ' days')::interval AN
 Candidate cap: similar query adds `LIMIT 200` inside a CTE before scoring for workspaces over 1M issues (guards trigram on huge needles); verified by the performance test.
 
 ### 8.5 Events, sync and outbox writer (`events/writer.go`)
-`Writer.Begin(tx, ws, actor, origin)` allocates one `change_group_id`, a `chain_id` (fresh for human/API; inherited from `Actor.Chain` for machine actors with `chain_depth+1`) and returns a collector; `Add(type, issueRef, payload, updatedFrom, vis, subject)` appends rows with increasing `seq`; `Flush` bulk-inserts `issue_events` (COPY for >20 rows), inserts `outbox` rows and `change_log` rows, builds the `issue.updated` rollup per issue (outbox only). Customer-visible subset flagged per catalogue Vis profile at write time. **`sync_id` (D-11, conventions section 10):** `Flush` calls `platform.NextSyncID(ctx, tx, ws, 1)` as the **last statement** before commit (`Begin` no longer allocates it), once per request or per batch chunk, and stamps the collected rows with it; the earlier "`Begin` allocates the sync id" wording is withdrawn because the counter row lock must be held for the shortest time.
+`Writer.Begin(tx, ws, actor, origin)` allocates one `change_group_id`, a `chain_id` (fresh for human/API; inherited from `Actor.Chain` for machine actors with `chain_depth+1`) and returns a collector; `Add(type, issueRef, payload, updatedFrom, vis, subject)` appends rows with increasing `seq`; `Flush` bulk-inserts `issue_events` (COPY for >20 rows), inserts `outbox` rows and `change_log` rows, builds the `issue.updated` rollup per issue (outbox only). Customer-visible subset flagged per catalogue Vis profile at write time. **`sync_id` (D-11, conventions section 10):** `Flush` calls `platform.NextSyncID(ctx, tx, ws, 1)` as the **last statement** before commit, once per request or per batch chunk, and stamps the collected rows with it, so the counter row lock is held for the shortest time. **Relay:** the outbox relay is kicked after commit; a scheduled drain (every minute) sends rows still pending.
 
 ### 8.6 Jobs (registered here, kinds are 02's)
-`issues.purge_trash` (daily), `issues.expire_undo` (hourly, also closes merge windows), `issues.expire_drafts` (daily), `issues.delete_cascade` (on demand; request in 3.1), `issues.reconcile_rollups` (02), `issues.recompute_status_category` (02). Each job sets `app.actor_type='system'`, `app.security_override='on'` explicitly (D-issues-14).
+`issues.purge_trash` (daily), `issues.expire_undo` (hourly, also closes merge windows), `issues.expire_drafts` (daily), `issues.delete_cascade` (on demand; request in 3.1), `issues.reconcile_rollups` (02), `issues.recompute_status_category` (02), `issues.narrow_cascade` (on demand; resumes a narrowing above the 200 cap, section 6). Each job sets `app.actor_type='system'`, `app.security_override='on'` explicitly (D-issues-14).
 
 ### 8.7 Similar-issues provider
 `SimilarProvider` interface: `Search(ctx, tx, q) ([]Hit, error)`; `text_provider` (above SQL) is the launch implementation; `vector_provider` (Phase 4) queries `embeddings` joined to `issues` with the same predicate and is selected by workspace setting `ai.duplicate_detection`. The endpoint returns `provider` so the UI can label hits.
@@ -2141,7 +2276,7 @@ interface IssueComposerProps {
 ### 9.4 Sync store, local indexes, mutations
 - Reads (entity slices): `issueTypes`, `teams`, `statuses`, `labels`, `components`, `users`, `templates`, `fieldConfigs` (effective, keyed by team+type), `drafts` (IndexedDB only), `recentTypeByTeam`.
 - Local indexes used: labels by team, components by team, templates by (team,type), users by team membership (assignee picker), issues by team (similar hints fast path over the local copy, see 9.6).
-- Create mutation (`useCreateIssue`) (D-07, batch 15): generate a UUID `client_id` (the key of the optimistic row in the local store); build the optimistic issue with `identifier = "<TEAMKEY>-…"`, `pending: true` and a **local temporary id = `client_id`**; insert into the `issues` slice and all matching local list indexes; enqueue the request with `client_id` in the body and a fresh `Idempotency-Key` (a UUIDv7 per attempt, **never equal to the issue id**); on `201` the sync engine **re-keys the row through the client-id to server-id map** (ADR-012, F26 8.2.6: `idMap.set(client_id, issue.id)`, list indexes and open routes switch to the server id in one store transaction, so lists do not flicker), replaces `number/identifier/version/sort_key/status_category` from the server, clears `pending`, deletes the draft locally and on server; dependent queued mutations that name the temporary id are rewritten from the map before they are sent; on failure remove the optimistic row, restore the composer form from the draft, show the error mapping. Rollback never leaves a ghost row.
+- Create mutation (`useCreateIssue`) (D-07, batch 15): generate a UUID `client_id` (the key of the optimistic row in the local store); build the optimistic issue with `identifier = "<TEAMKEY>-…"`, `pending: true` and a **local temporary id = `client_id`**; insert into the `issues` slice and all matching local list indexes; enqueue the request with `client_id` in the body and an `Idempotency-Key` (a UUIDv7 per logical mutation, **never equal to the issue id**; a network retry resends the same key, a changed body gets a new key, batch 17 D2); on `201` the sync engine **re-keys the row through the client-id to server-id map** (ADR-012, F26 8.2.6: `idMap.set(client_id, issue.id)`, list indexes and open routes switch to the server id in one store transaction, so lists do not flicker), replaces `number/identifier/version/sort_key/status_category` from the server, clears `pending`, deletes the draft locally and on server; dependent queued mutations that name the temporary id are rewritten from the map before they are sent; on failure remove the optimistic row, restore the composer form from the draft, show the error mapping. Rollback never leaves a ghost row.
 - Create-more: after success keep team, type, project, labels, assignees, cycle, priority; clear title, description, sub-issue rows, attachments; focus title.
 - Draft sync: local write every change (debounced 150 ms, IndexedDB); server `PUT /v1/drafts/{id}` debounced 5 s after first edit and on blur/Esc; one draft per `instanceId`; closing with `Esc` or click-outside keeps it (toast "Draft saved. Resume with C or the command menu"); `DraftResume` lists drafts (title, team, age) ordered by `updated_at`; submit deletes both copies; 30-day expiry shown.
 - Server fallbacks: create-context via RTK Query when not cached; similar via server (not synced) when the local fast path yields < 3 hits or the team is outside the local scope; labels/users picker search falls back to server for large workspaces.
@@ -2162,6 +2297,8 @@ Route `/new?title=&team=&description=&assignee=&labels=&links=&type=&priority=&p
 Modal is a dialog (`role="dialog" aria-modal="true" aria-labelledby=title`), focus trapped inside the Shadow DOM root (trap uses `composedPath`, not `document.activeElement`), initial focus on title, focus returns to the invoking element or list row on close; Required fields `aria-required="true"` plus visible `*` and the `RequiredBar` list is a labelled `<ul>`; errors are `aria-describedby` linked and announced via `aria-live="assertive"` once per submit; chips are buttons with `aria-haspopup="listbox"`; pickers keyboard operable (arrow, type-ahead, Enter, Esc); similar hints list `role="list"` with polite live count; colour is never the only signal (priority/status icons with text); targets >= 44 px on touch; reduced motion respected; high contrast tokens from the design system.
 
 ### 9.9a Delete issue dialog (parent with sub-issues; D-F04-7 answered)
+The descendant count in the dialog counts only descendants the actor can see; a cascade is refused with a generic `409` when any descendant is invisible (RULE-26, R2-S3), and the dialog then shows "cannot delete the whole tree; ask an administrator" with no count.
+
 `DeleteIssueDialog` opens from the issue menu, `Mod+Backspace`, and bulk delete. Without children it is a simple confirm (moves to trash, Undo toast, 24 h (`issues.undo_window_hours`)). When the issue has live sub-issues (count from the local `children_count`, re-verified by the server) it shows a radio group: **"Keep N sub-issues" (default, selected; they become top-level issues, parent link removed)** and **"Also delete N sub-issues (M levels)"** (cascade, opt-in, never pre-selected; shows the count of descendants, disabled with a tooltip when the actor lacks `issue.delete` on any descendant; above 500 descendants shows "this will run in the background" and the delete runs as job `issues.delete_cascade`). The primary button repeats the choice ("Delete and keep sub-issues" / "Delete all 13 issues") and is destructive-styled only for cascade. Bulk delete of several parents shows one dialog with the aggregate counts and the same default. Result toast: "Deleted PRJ-12. 3 sub-issues kept." with Undo (restores parent and re-attaches the kept children via the change group; cascade restore uses `deleted_with_group_id`). The choice is sent as `children=detach|cascade` and is not remembered between deletes. Keyboard: arrow keys change option, `Enter` confirms, `Esc` cancels; focus starts on the default option; announced to screen readers with counts. i18n keys `issues.delete.*`.
 
 ### 9.10 Responsive, smoothness (ADR-012), Shadow DOM
@@ -2173,43 +2310,49 @@ Modal is a dialog (`role="dialog" aria-modal="true" aria-labelledby=title`), foc
 
 Sides: api/ui/infra/docs. All paths are under the repo roots `draqen-api/` (api) and `draqen-ui/` (ui). "||" = can run in parallel with.
 
-| ID | Title | Side | Files to create | Depends on | Acceptance criteria | Size | Parallel |
-|---|---|---|---|---|---|---|---|
-| F04-U01 | Contract merge and generated stubs | api | `contract/issues.yaml`, `internal/issues/api/gen.go` | F2 conventions | `redocly lint` clean; stubs compile; mock server serves examples for every operation | S | all |
-| F04-U02 | Fixtures, seeds and mock data | infra | `internal/issues/testdata/fixtures.sql`, `testdata/issues/golden/*.json`, `draqen-ui/mocks/issues/handlers.ts` | U01, 02 migrations 001-004 | blueprint seed (types, rules, resolutions, labels, templates) loads; 3 teams, 2 customers, 1k issues generator; mock handlers return 422 gate_failed and validation examples | M | U03.. |
-| F04-U03 | Ports and mocks | api | `internal/issues/ports.go`, `ports_mock.go`, `module.go` | F3 kit | compiles with mocks for authz, gates, fields, sla, security, richtext | S | U01, U02 |
-| F04-U04 | Key counter and key resolver | api | `internal/issues/keys/counter.go`, `keys/resolve.go`, tests | 02 mig 002-003, 01 team_key_aliases | RULE-1..4 tests: 50 concurrent allocs consecutive; rollback gap-free; old key, alias, case-insensitive resolve; `Resolve(actor, ref)` is actor-aware (404 for invisible, `moved_to` only when the target is visible); reserved retired keys never reusable (D-08) | M | U05, U06 |
-| F04-U05 | Event writer (issue_events, outbox, change_log, sync_id) | api | `internal/issues/events/*.go` | 02 mig 006, 06 workspace_sync | one sync_id per tx; seq ordering; chain fields; ctx block; customer vis flag; rollup built once | M | U04, U06 |
-| F04-U06 | Issue types and hierarchy service + endpoints | api | `internal/issues/types/*.go`, `handlers/issue_types_*.go` | U03 | RULE-5..9; CRUD with version check; rules PUT; archive guard; events issue_type.* | M | U04, U05 |
-| F04-U07 | Create path (single issue; `client_id` token, no client `id`) | api | `internal/issues/create/{plan,validate,write,gates}.go`, `handlers/issue_create.go` | U03-U05, U06 | creates with all fields; defaults; template apply; customer mode rules; gate 422 rollback leaves no number gap; idempotent replay; `client_id` token (D-07): server-generated id, generic 409 on collision, lookup inside the RLS tx; `NextSyncID` last | L | U08 |
-| F04-U08 | Sub-issues at create + relations at create | api | `create/subissues.go`, `relations/service.go`, `relations/cycle.go`, `handlers/relation_*.go` | U07 | atomic children, path-indexed errors, RULE-32 cycle test, hidden counterparts omitted (no placeholder, D-08) | M | U09 |
-| F04-U09 | Patch path and field diff | api | `internal/issues/update/*.go`, `handlers/issue_patch.go`, `issue_assignees_put.go`, `issue_claim.go` | U05, U07 shape | per-field atoms; expected_version 409; gate on status; add/remove arrays; type change mapping; estimates and date rules; events per field + rollup | L | U08 |
-| F04-U10 | Assignees, labels, components, subscribers services | api | `subscribers/*.go`, `labels/*.go`, `components/*.go`, handlers | U05 | RULE-14..16; primary invariants; auto-subscribe with unsubscribed respected; label/component CRUD with merge | M | U09 |
-| F04-U11 | Archive, delete, restore, purge, undo | api | `lifecycle/{archive,delete,restore,purge,undo}.go`, handlers, `jobs/purge_trash.go`, `jobs/expire_undo.go`, `jobs/delete_cascade.go` | U09 | RULE-25..28; children detach/cascade; undo within 24 h; 409 diff; purge job batches | L | U12 |
-| F04-U12 | Move between teams | api | `lifecycle/move.go`, `handlers/issue_move.go` | U04, U09 | RULE-31; new number, old_key alias, status mapped, labels cleared, undo restores; gate on target | M | U11 |
-| F04-U13 | Duplicate and merge | api | `lifecycle/duplicate.go`, `lifecycle/merge.go`, handlers | U09, 05 hook mock | RULE-29,30; behaviours three modes; merge undo; security mismatch 409 | M | U14 |
-| F04-U14 | Batch update | api | `handlers/batch_update.go`, `internal/issues/batch/*.go` | U09, U11, U12 | 250 items in chunks of 50; per-item savepoint; deterministic lock order (`ORDER BY id`, team counter before `NextSyncID`); per-item gate and authz; one sync_id per chunk, `NextSyncID` last; `Idempotency-Key` required (1..255, one per attempt); slim results, response < 64 KB (D-11) | M | U13 |
-| F04-U15 | Drafts and templates | api | `drafts/*.go`, `templates/*.go`, handlers, `jobs/expire_drafts.go` | U03 | RULE-33..35; RLS user-private; expiry job; template apply golden tests incl. bug template | M | U16 |
-| F04-U16 | Similar issues + create-context | api | `similar/*.go`, `handlers/similar.go`, `create_context.go` | U03, fields mock | visibility predicate before ranking; p95 targets; ETag/304; context matches fields etag | M | U15 |
-| F04-U17 | Filter field registry and list handlers | api | `filterfields/*.go`, `handlers/issue_list.go`, `issue_query.go`, `filter_schema.go`, `issue_get.go`, `issue_subissues.go` | U04, views compiler interface | registry covers every 02 6.1 field; schema hides gated fields; keyset cursors; include expansion bounded | M | U07.. |
-| F04-U18 | Security level hand-off and private BulkWriter | api | `create/security.go`, `update/apply_security.go`, `bulk/writer.go` | U07, U09, S1 interface | explicit level needs atom (403); defaults and warning; BulkWriter bypass gates audited, Migrated label, no notifications for import | M | U19 |
-| F04-U19 | Contract tests (OpenAPI conformance) | api | `internal/issues/contract_test/*.go` | U01, U07-U17 | every operation validated by schema-driven tests incl. error shapes | M | U18 |
-| F04-U20 | Composer core, state and create-context cache | ui | `src/features/issue-create/IssueComposer/IssueComposer.tsx`, `src/features/issue-create/IssueComposer/RequiredBar.tsx`, `src/features/issue-create/model/composerReducer.ts`, `src/features/issue-create/model/selectors.ts`, `src/features/issue-create/model/createConfigCache.ts`, `src/features/issue-create/hooks/useCreateContext.ts`, `src/features/issue-create/index.ts` | U01 mocks | renders config-driven fields; required markers; type switch reflows < 16 ms | L | U21 |
-| F04-U21 | Modal host, footer, create-more, shortcuts | ui | `src/features/issue-create/IssueComposer/ComposerModal.tsx`, `src/features/issue-create/IssueComposer/ComposerFooter.tsx`, `src/features/issue-create/hooks/useComposerKeys.ts`, command registrations | U20 | C, Alt+C, Mod+Enter, Mod+Shift+Enter, Esc keep draft; focus trap in shadow DOM | M | U22 |
-| F04-U22 | Property chips and pickers wiring | ui | `src/features/issue-create/IssueComposer/PropertyChips.tsx`, `src/features/issue-create/IssueComposer/TypeFields.tsx`, `src/features/issue-create/IssueComposer/CustomerBlock.tsx`, `src/features/issue-create/IssueComposer/TeamTypeBar.tsx` | U20 | chips reuse shared pickers; single-key shortcuts; customer block only with service desk | M | U21 |
-| F04-U23 | Title, hints, description, attachments | ui | `src/features/issue-create/IssueComposer/TitleField.tsx`, `src/features/issue-create/IssueComposer/DuplicateHints.tsx`, `src/features/issue-create/IssueComposer/DescriptionField.tsx`, `src/features/issue-create/IssueComposer/AttachmentsDrop.tsx`, `src/features/issue-create/model/similarQuery.ts`, `src/features/issue-create/hooks/useSimilar.ts` | U20 | 300 ms debounce, local fast path, abort, never blocks create; presign upload before create | M | U22 |
-| F04-U24 | Drafts and templates UI | ui | `src/features/issue-create/IssueComposer/DraftResume.tsx`, `src/features/issue-create/IssueComposer/TemplatePicker.tsx`, `src/features/issue-create/model/draftSync.ts`, `src/features/issue-create/hooks/useDraft.ts` | U20, U15 mocks | local + server draft; resume list; template default preselect never overwrites typed text | M | U25 |
-| F04-U25 | Create mutation, optimistic insert, gate dialog, offline | ui | `src/features/issue-create/hooks/useCreateIssue.ts`, `src/features/issue-create/model/createMutation.ts`, `src/features/issue-create/IssueComposer/GateDialog.tsx` | U20, store (F26 interface) | optimistic row with pending key; rollback; gate retry atomic; offline queue replay idempotent | L | U24 |
-| F04-U26 | Inline quick add and sub-issue add | ui | `src/features/issue-create/IssueComposer/ComposerInline.tsx`, `src/features/issue-create/IssueComposer/ComposerSubIssue.tsx`, `src/features/issue-create/IssueComposer/SubIssueRows.tsx`, `src/features/issue-create/model/contextFromGroup.ts` | U20, U25 | group context inheritance; Enter chain; sub-issue row limit 20; selection to sub-issues | M | U27 |
-| F04-U27 | Customer ticket page | ui | `src/features/issue-create/IssueComposer/CustomerTicketPage.tsx`, `src/features/issue-create/routes/customerTicketRoute.ts` (route registered through the feature entry, no shared route file) | U20 | only customer-editable fields; success page; no internal chips in DOM | S | U26 |
-| F04-U28 | Create-by-URL | ui | `src/features/issue-create/model/urlParams.ts`, `src/features/issue-create/routes/newRoute.ts` (route `/new`) | U21 | whitelist parser; no auto-submit; fuzz tests for XSS/open redirect/javascript: links | S | U26 |
-| F04-U29 | i18n, a11y, responsive polish | ui | `src/features/issue-create/i18n/en.json`, pseudo-locale test, axe suites | U21-U27 | pseudo-locale no truncation; axe zero serious; sheet layout at 375 px | M | - |
-| F04-U30 | E2E and performance suites | infra | `e2e/issue-create/*.spec.ts`, `perf/issues-create.k6.js`, `perf/similar.k6.js` | all | scenarios in section 11 pass on Floci; p95 within budget at 1M issues | M | - |
-| F04-U31 | Sibling-module port `issues.port` + `Tx` variants of the service | api | `internal/issues/port/{header,counts,team_ops,sort_keys,system_ops,cycles_versions,customers,lookup,subscribers,txvariants}.go`, `internal/issues/service_tx.go` | U07, U09, U11, U12, U14 | Exposes exactly the signatures listed in **section 4.13** (moved out of this cell, Nov 20 review): read functions take the actor and use the visibility facade; system functions are listed in the system-ops allow-list and audited; `Tx` variants never allocate `sync_id` and never commit; contract test per function incl. security-level and tenant isolation, and a test that no function bypasses RichText normalisation | L | U31 after U14; parallel with U19 |
-| F04-U32 | Bulk writer completion | api | `internal/issues/bulk/{update,relations,parents,purge}.go` | F04-U31, F04-U18 | Adds to `BulkWriter`: `UpdateBatch(ctx, tx, actor, []ImportIssueUpdate, BulkOptions) ([]UpdatedRef, error)` (only unedited fields, F21 RULE-21), `InsertRelations(ctx, tx, []RelationIn) (skipped int, err error)`, `SetParents(ctx, tx, []ParentPair) (rejected []ParentPair, err error)` (depth <= 9, no cycles), `PurgeForRollback(ctx, tx, kind string, ids []uuid.UUID) (deleted int, err error)`; `BulkOptions` gains `Suppress []string`, `PreserveTimestamps`, `SecurityOverride`. Test: update skips edited fields, parents reject cycles and depth > 9, purge removes only listed ids | M | F21-U10 |
-| F04-U33 | Sync providers for issue and issue satellites | api | `internal/issues/syncprov/{issue,assignee,label_link,component_link,relation,subscriber,issue_type,issue_template,label,component}.go` | F04-U07, F04-U10, F17-U14 | Registers `syncapi.Provider{Type, Bootstrap(ctx, a, sc, cur, limit) (Page, error), Hydrate(ctx, a, ids) (Hydrated, error), Coarse(a, alias) (frag, args)}` for Issue, IssueAssignee, IssueLabel, IssueComponent, IssueRelation, IssueSubscriber, IssueType, IssueTemplate, Label, Component with `authz.SQL` / S1 / customer projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms | L | F17-U14 |
-| F04-U34 | UI: delete dialog with keep/cascade choice | ui | `src/features/issue-lifecycle/DeleteIssueDialog.tsx`, `src/features/issue-lifecycle/useDeleteIssue.ts`, `src/features/issue-lifecycle/deleteSummary.ts`, `src/features/issue-lifecycle/i18n/en.json` | F04-U11, F04-U25 | section 9.9a: default radio "Keep N sub-issues"; cascade opt-in with descendant count and permission-disabled state; > 500 shows background notice; bulk aggregate; Undo toast restores parent and children link; focus, keyboard, axe clean; API default `children=detach` asserted | M | F04-U35 |
-| F04-U35 | Tests: delete parent keeps sub-issues | api | `internal/issues/lifecycle/delete_children_test.go`, `e2e/issue-lifecycle/delete_parent.spec.ts` | F04-U11, F04-U34 | RULE-26: DELETE with no param keeps and detaches children (`issue.parent_changed` per child); cascade blocked when a descendant lacks `issue.delete` (403 with ids); > 500 job path; restore of cascade group; bulk delete default | S | F04-U34 |
+| ID | Title | Side | Slice | Files to create | Depends on | Acceptance criteria | Size | Parallel |
+|---|---|---|---|---|---|---|---|---|
+| F04-U01 | Contract merge and generated stubs | api | core | `contract/issues.yaml`, `internal/issues/api/gen.go` | F2 conventions | `redocly lint` clean; stubs compile; mock server serves examples for every operation | S | all |
+| F04-U02 | Fixtures, seeds and mock data | infra | core | `internal/issues/testdata/fixtures.sql`, `testdata/issues/golden/*.json`, `draqen-ui/mocks/issues/handlers.ts` | U01, 02 migrations 001-004 | blueprint seed (types, rules, resolutions, labels, templates) loads; 3 teams, 2 customers, 1k issues generator; mock handlers return 422 gate_failed and validation examples | M | U03.. |
+| F04-U03 | Ports and mocks | api | core | `internal/issues/ports.go`, `ports_mock.go`, `module.go` | F3 kit | compiles with mocks for authz, gates, fields, sla, security, richtext | S | U01, U02 |
+| F04-U04 | Key counter and key resolver | api | core | `internal/issues/keys/counter.go`, `keys/resolve.go`, tests | 02 mig 002-003, 01 team_key_aliases | RULE-1..4 tests: 50 concurrent allocs give 50 distinct numbers (gaps allowed, R2-O2); old key, alias, case-insensitive resolve; `Resolve(actor, ref)` is actor-aware (404 for invisible, `moved_to` only when the target is visible); reserved retired keys never reusable (D-08) | M | U05, U06 |
+| F04-U05 | Event writer (issue_events, outbox, change_log, sync_id) | api | core | `internal/issues/events/*.go` | 02 mig 006, 06 workspace_sync | one sync_id per tx; seq ordering; chain fields; ctx block; customer vis flag; rollup built once | M | U04, U06 |
+| F04-U06 | Issue types and hierarchy service + endpoints | api | core | `internal/issues/types/*.go`, `handlers/issue_types_*.go` | U03 | RULE-5..9; CRUD with version check; rules PUT; archive guard; events issue_type.* | M | U04, U05 |
+| F04-U07 | Create path (single issue; `client_id` token, no client `id`) | api | core | `internal/issues/create/{plan,validate,write,gates}.go`, `handlers/issue_create.go` | U03-U05, U06 | creates with all fields; defaults; template apply; customer mode rules; gate dry-run before `keys.Allocate` (R2-O2); `visible.Resolve` before `validate.Structure` (R2-S3); idempotent replay stores ids only and re-reads under the caller's predicate; `client_id` token (D-07): server-generated id, generic 409 on collision, lookup inside the RLS tx; `NextSyncID` last | L | U08 |
+| F04-U08 | Sub-issues at create + relations at create | api | core | `create/subissues.go`, `relations/service.go`, `relations/cycle.go`, `handlers/relation_*.go` | U07 | atomic children, path-indexed errors, RULE-32 cycle test, hidden counterparts omitted (no placeholder, D-08) | M | U09 |
+| F04-U09 | Patch path and field diff | api | core | `internal/issues/update/*.go`, `handlers/issue_patch.go`, `issue_assignees_put.go`, `issue_claim.go` | U05, U07 shape | per-field atoms; expected_version 409 (scalar only; content saves bump `content_version`, R2-O1); gate on status; add/remove arrays; type change mapping; estimates and date rules; events per field + rollup | L | U08 |
+| F04-U10 | Assignees, labels, components, subscribers services | api | core | `subscribers/*.go`, `labels/*.go`, `components/*.go`, handlers | U05 | RULE-14..16; primary invariants; auto-subscribe with unsubscribed respected; label/component CRUD with merge | M | U09 |
+| F04-U11 | Archive, delete, restore, purge, jobs (core half of the former U11; undo is U37) | api | core | `lifecycle/{archive,delete,restore,purge}.go`, handlers, `jobs/purge_trash.go`, `jobs/delete_cascade.go` | U09 | RULE-25..28; children detach/cascade (generic 409 when a descendant is invisible, R2-S3); purge job batches | L | U12 |
+| F04-U12 | Move between teams | api | core | `lifecycle/move.go`, `handlers/issue_move.go` | U04, U09 | RULE-31; new number, old_key alias, status mapped, labels cleared, undo restores; gate on target | M | U11 |
+| F04-U13 | Duplicate-of (merge is U38) | api | core | `lifecycle/duplicate.go`, handlers | U09 | RULE-29; behaviours three modes | M | U14 |
+| F04-U14 | Batch update | api | core | `handlers/batch_update.go`, `internal/issues/batch/*.go` | U09, U11, U12 | 250 items (aggregate cap) in chunks of 50, atomic per chunk; the idempotency claim records committed chunks and a retry runs only the rest (R2-X3); `continue_on_error=false` stops after the first failed chunk; per-item savepoint; deterministic lock order (`ORDER BY id`, team counter before `NextSyncID`); per-item gate and authz; one sync_id per chunk, `NextSyncID` last; `Idempotency-Key` required (1..255, one per logical request; a retry resends it, batch 17 D2); slim results, response < 64 KB (D-11) | M | U13 |
+| F04-U15 | Drafts and templates | api | ff | `drafts/*.go`, `templates/*.go`, handlers, `jobs/expire_drafts.go` | U03 | RULE-33..35; RLS user-private; expiry job; template apply golden tests incl. bug template | M | U16 |
+| F04-U16 | Similar issues + create-context | api | ff | `similar/*.go`, `handlers/similar.go`, `create_context.go` | U03, fields mock | visibility predicate before ranking; p95 targets; ETag/304; context matches fields etag | M | U15 |
+| F04-U17 | Filter field registry and list handlers | api | core | `filterfields/*.go`, `handlers/issue_list.go`, `issue_query.go`, `filter_schema.go`, `issue_get.go`, `issue_subissues.go` | U04, views compiler interface | registry covers every 02 6.1 field except the fast-follow aggregates (`rollup_*`, `demand.*`, `comment_count`, `sub_issue_progress`: not sortable or filterable at launch, R2-S3); `child_count` and `child_done_count` use the viewer predicate; hidden-versus-absent oracle tests (byte-identical status and body, same size class); schema hides gated fields; keyset cursors; include expansion bounded | M | U07.. |
+| F04-U18 | Security level hand-off and private BulkWriter | api | core | `create/security.go`, `update/apply_security.go`, `bulk/writer.go` | U07, U09, S1 interface | explicit level needs atom (403); defaults and warning; BulkWriter bypass gates audited, Migrated label, no notifications for import | M | U19 |
+| F04-U19 | Contract tests (OpenAPI conformance) | api | core | `internal/issues/contract_test/core_*.go` | U01, U07-U14, U17 | every operation tagged `x-slice: core` validated by schema-driven tests incl. error shapes; the `x-slice: ff` operations are covered by U39 | M | U18 |
+| F04-U20 | Composer core, state and create-context cache | ui | core | `src/features/issue-create/IssueComposer/IssueComposer.tsx`, `src/features/issue-create/IssueComposer/RequiredBar.tsx`, `src/features/issue-create/model/composerReducer.ts`, `src/features/issue-create/model/selectors.ts`, `src/features/issue-create/model/createConfigCache.ts`, `src/features/issue-create/hooks/useCreateContext.ts`, `src/features/issue-create/index.ts` | U01 mocks | renders config-driven fields; required markers; type switch reflows < 16 ms | L | U21 |
+| F04-U21 | Modal host, footer, create-more, shortcuts | ui | core | `src/features/issue-create/IssueComposer/ComposerModal.tsx`, `src/features/issue-create/IssueComposer/ComposerFooter.tsx`, `src/features/issue-create/hooks/useComposerKeys.ts`, command registrations | U20 | C, Alt+C, Mod+Enter, Mod+Shift+Enter, Esc keep draft; focus trap in shadow DOM | M | U22 |
+| F04-U22 | Property chips and pickers wiring | ui | core | `src/features/issue-create/IssueComposer/PropertyChips.tsx`, `src/features/issue-create/IssueComposer/TypeFields.tsx`, `src/features/issue-create/IssueComposer/CustomerBlock.tsx`, `src/features/issue-create/IssueComposer/TeamTypeBar.tsx` | U20 | chips reuse shared pickers; single-key shortcuts; customer block only with service desk | M | U21 |
+| F04-U23 | Title and description fields | ui | core | `src/features/issue-create/IssueComposer/TitleField.tsx`, `src/features/issue-create/IssueComposer/DescriptionField.tsx` | U20 | title 1..500 with counter, description editor in the modal, no blocking on missing hints | S | U22 |
+| F04-U24 | Drafts and templates UI | ui | ff | `src/features/issue-create/IssueComposer/DraftResume.tsx`, `src/features/issue-create/IssueComposer/TemplatePicker.tsx`, `src/features/issue-create/model/draftSync.ts`, `src/features/issue-create/hooks/useDraft.ts` | U20, U15 mocks | local + server draft; resume list; template default preselect never overwrites typed text | M | U25 |
+| F04-U25 | Create mutation, optimistic insert, gate dialog, offline | ui | core | `src/features/issue-create/hooks/useCreateIssue.ts`, `src/features/issue-create/model/createMutation.ts`, `src/features/issue-create/IssueComposer/GateDialog.tsx` | U20, store (F26 interface) | optimistic row with pending key; rollback; gate retry atomic; offline queue replay idempotent | L | U24 |
+| F04-U26 | Inline quick add | ui | core | `src/features/issue-create/IssueComposer/ComposerInline.tsx`, `src/features/issue-create/model/contextFromGroup.ts` | U20, U25 | group context inheritance; Enter chain | S | U27 |
+| F04-U27 | Customer ticket page | ui | ff | `src/features/issue-create/IssueComposer/CustomerTicketPage.tsx`, `src/features/issue-create/routes/customerTicketRoute.ts` (route registered through the feature entry, no shared route file) | U20 | only customer-editable fields; success page; no internal chips in DOM | S | U26 |
+| F04-U28 | Create-by-URL | ui | ff | `src/features/issue-create/model/urlParams.ts`, `src/features/issue-create/routes/newRoute.ts` (route `/new`) | U21 | whitelist parser; no auto-submit; fuzz tests for XSS/open redirect/javascript: links | S | U26 |
+| F04-U29 | i18n, a11y, responsive polish | ui | ff | `src/features/issue-create/i18n/en.json`, pseudo-locale test, axe suites | U21-U27 | pseudo-locale no truncation; axe zero serious; sheet layout at 375 px | M | - |
+| F04-U30 | E2E and performance suites | infra | core | `e2e/issue-create/*.spec.ts`, `perf/issues-create.k6.js`, `perf/similar.k6.js` | U19, U21, U22, U25, U33, U36 | core scenarios of section 11 pass on Floci (ff scenarios run in the ff slice); p95 within budget at 1M issues | M | - |
+| F04-U31 | Sibling-module port `issues.port` + `Tx` variants of the service | api | core | `internal/issues/port/{header,counts,team_ops,sort_keys,system_ops,cycles_versions,customers,lookup,subscribers,txvariants}.go`, `internal/issues/service_tx.go` | U07, U09, U11, U12, U14 | Exposes exactly the signatures listed in **section 4.13** (moved out of this cell, Nov 20 review): read functions take the actor and use the visibility facade; system functions are listed in the system-ops allow-list and audited; `Tx` variants never allocate `sync_id` and never commit; contract test per function incl. security-level and tenant isolation, and a test that no function bypasses RichText normalisation | L | U31 after U14; parallel with U19 |
+| F04-U32 | Bulk writer completion | api | core | `internal/issues/bulk/{update,relations,parents,purge}.go` | F04-U31, F04-U18 | Adds to `BulkWriter`: `UpdateBatch(ctx, tx, actor, []ImportIssueUpdate, BulkOptions) ([]UpdatedRef, error)` (only unedited fields, F21 RULE-21), `InsertRelations(ctx, tx, []RelationIn) (skipped int, err error)`, `SetParents(ctx, tx, []ParentPair) (rejected []ParentPair, err error)` (depth <= 9, no cycles), `PurgeForRollback(ctx, tx, kind string, ids []uuid.UUID) (deleted int, err error)`; `BulkOptions` gains `Suppress []string`, `PreserveTimestamps`, `SecurityOverride`. Test: update skips edited fields, parents reject cycles and depth > 9, purge removes only listed ids | M | F21-U10 |
+| F04-U33 | Sync providers for issue and issue satellites | api | core | `internal/issues/syncprov/{issue,assignee,label_link,component_link,relation,subscriber,issue_type,issue_template,label,component}.go` | F04-U07, F04-U10, F17-U14 | Registers `syncapi.Provider{Type, Bootstrap(ctx, a, sc, cur, limit) (Page, error), Hydrate(ctx, a, ids) (Hydrated, error), Coarse(a, alias) (frag, args)}` for Issue, IssueAssignee, IssueLabel, IssueComponent, IssueRelation, IssueSubscriber, IssueType, IssueTemplate, Label, Component with `authz.SQL` / S1 / customer projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms | L | F17-U14 |
+| F04-U34 | UI: delete dialog with keep/cascade choice | ui | ff | `src/features/issue-lifecycle/DeleteIssueDialog.tsx`, `src/features/issue-lifecycle/useDeleteIssue.ts`, `src/features/issue-lifecycle/deleteSummary.ts`, `src/features/issue-lifecycle/i18n/en.json` | F04-U11, F04-U25, F04-U37 | section 9.9a: default radio "Keep N sub-issues"; cascade opt-in with descendant count and permission-disabled state; > 500 shows background notice; bulk aggregate; Undo toast restores parent and children link; the descendant count counts visible descendants only and a tree with an invisible descendant shows the generic refusal (R2-S3); focus, keyboard, axe clean; API default `children=detach` asserted | M | F04-U35 |
+| F04-U35 | Tests: delete parent keeps sub-issues | api | ff | `internal/issues/lifecycle/delete_children_test.go`, `e2e/issue-lifecycle/delete_parent.spec.ts` | F04-U11, F04-U34 | RULE-26: DELETE with no param keeps and detaches children (`issue.parent_changed` per child); cascade blocked when a visible descendant lacks `issue.delete` (403 listing only visible ids) and when any descendant is invisible (generic 409, no ids, no counts, R2-S3); > 500 job path; restore of cascade group; bulk delete default | S | F04-U34 |
+| F04-U36 | Visibility backstop (D-09, AN-14) | api | core | `internal/visibility/{visible_issues,backstop}.go`, `db/migrations/02/012_issues_restrictive_policy.sql`, `internal/issues/repo/backstop_test.go` | F04-U04, 02 migrations | (1) a hand-written `SELECT ... FROM issues` as `draqen_app` without the composed predicate returns no restricted row; (2) with `app.workspace_id` or the actor GUC **unset** the query returns no row (fail closed); (3) two consecutive requests on one pooled connection (transaction pooling, ADR-011) never see each other's context because GUCs are set with `set_config(..., true)` inside the transaction; (4) the jobs of 8.6 that need `app.security_override='on'` are listed by name and no other code sets it (lint); (5) a query-plan check records the cost of the restrictive policy on the list path (number UNVERIFIED until the S8 re-run); (6) the hidden-versus-absent oracle suite of F00-U57 is wired to F04 endpoints | M | U19 |
+| F04-U37 | Undo entries and `POST /v1/undo` (ff half of the former U11) | api | ff | `lifecycle/undo.go`, `jobs/expire_undo.go`, `handlers/undo.go` | F04-U11 | RULE-27; undo within 24 h; 409 diff limited to visible fields; `expire_undo` closes merge windows; undo after 24 h + 1 min answers 404 | M | U38 |
+| F04-U38 | Merge and merge undo (ff half of the former U13) | api | ff | `lifecycle/merge.go`, `handlers/merge.go` | F04-U13, F04-U37, 05 hook mock | RULE-30; merge undo; security mismatch 409; `customer_mismatch` | M | U37 |
+| F04-U39 | Contract tests, fast-follow operations (second pass of U19) | api | ff | `internal/issues/contract_test/ff_*.go` | F04-U19, F04-U15, F04-U16, F04-U37, F04-U38 | every operation tagged `x-slice: ff` validated by schema-driven tests incl. error shapes | S | U40 |
+| F04-U40 | Duplicate hints, attachments drop, similar query (ff half of the former U23) | ui | ff | `src/features/issue-create/IssueComposer/DuplicateHints.tsx`, `src/features/issue-create/IssueComposer/AttachmentsDrop.tsx`, `src/features/issue-create/model/similarQuery.ts`, `src/features/issue-create/hooks/useSimilar.ts` | F04-U23, F04-U16 | 300 ms debounce, local fast path, abort, never blocks create; presign upload before create | M | U39 |
+| F04-U41 | Sub-issue add host (ff half of the former U26) | ui | ff | `src/features/issue-create/IssueComposer/ComposerSubIssue.tsx`, `src/features/issue-create/IssueComposer/SubIssueRows.tsx` | F04-U26 | sub-issue row limit 20; selection to sub-issues; inherits parent context | S | U40 |
 
 ## 11. Test plan
 
@@ -2218,17 +2361,19 @@ Sides: api/ui/infra/docs. All paths are under the repo roots `draqen-api/` (api)
 **Contract (OpenAPI conformance).** Every operation in 4.12: request/response validated against schema; negative cases for each `fields[].code`; `422 gate_failed` shape (create, patch, batch item, move); 409 bodies carry `extensions.current`; `Idempotency-Key` replay returns identical body; pagination `first` 250 cap; `include` bounds; examples exist.
 
 **Integration (Floci/docker, real Postgres with RLS).**
-1. 50 concurrent creates in one team: consecutive unique numbers; killed transaction leaves no gap.
-2. Create with 20 sub-issues where child #7 violates hierarchy: nothing persisted, number counter unchanged, error path `sub_issues[6]`.
+1. 50 concurrent creates in one team: 50 distinct, increasing numbers; a killed transaction may leave a gap (R2-O2).
+2. Create with 20 sub-issues where child #7 violates hierarchy: nothing persisted, error path `sub_issues[6]`; a number may be skipped.
 3. Gate: team workflow requires `resolution_notes` for Done. PATCH status->Done without notes -> 422 `gate_failed`; same PATCH with notes -> 200 (one request); override with reason by Admin -> 200 and F06 audit row.
 4. Required-on-create custom field missing -> 422 `validation_failed`, nothing created.
 5. Move DQ-5 to WEB: new key WEB-12, `GET /issues/DQ-5` returns canonical WEB-12; team key change DQ->ENX still resolves DQ-5 via alias; undo restores DQ-5.
 6. Duplicate in three behaviours; merge + undo within window; undo after edit -> 409.
 7. Delete with `children=detach`/`cascade`; restore in trash; purge job honours retention; undo after 24 h + 1 min -> 404.
-8. Batch: 250 items, 10 invalid (3 gate, 3 forbidden, 4 not_found), per-item results correct, others committed, one `sync_id`; replay with same key identical.
+8. Batch: 250 items, 10 invalid (3 gate, 3 forbidden, 4 not_found), per-item results correct, others committed, one `sync_id` per chunk of 50; replay with the same key replays the committed chunks and runs only the rest; with `continue_on_error=false` a failed chunk stops the run and earlier chunks stay committed.
 9. Customer create: forced fields; attempt to set `assignee_ids` -> 422 `field_not_writable`; customer cannot GET another org's issue (404); hide label wins.
 10. Import via `BulkWriter`: origin and `Migrated` label set, no notifications/customer events, gates bypassed with audit; public API cannot set origin.
 11. Idempotent `client_id` (D-07): duplicate POST with the same `client_id` and payload returns 200 existing; different payload 409 **generic (no body fields)**; a `client_id` colliding with an issue of another user (unreadable) returns the **same** generic 409 byte for byte; a request carrying `id` is `422 field_not_writable`; the created row has a server-generated id.
+11b. Idempotency (batch 17 D2, R2-X3): a network retry with the same key and body replays ids and re-reads under the caller's predicate (an issue deleted or narrowed in between answers `404`); a changed body with the same key answers `409 idempotency_key_reuse`; the gate-failed retry that adds fields uses a new key and succeeds.
+11c. Reference and cascade oracles (R2-S3): for each endpoint a hidden id and a nonexistent id give byte-identical status and body and the same size class (latency is the same class, not a hard gate); a cascade delete over a tree with an invisible descendant answers the generic `409` with no ids; `getCreateContext` for an invisible team answers `404`; `child_count` equals the count of visible children.
 11a. Visibility oracles (D-08): a restricted related issue is absent from `relations`, counts, group counts and sort order do not change when a hidden issue is added; a filter on a field the actor cannot read answers like an unknown field; `moved_to` absent and 404 when the target is invisible; a purged team's key stays unusable; narrowing over the cap hides the issue until the job ends.
 12. Events: every operation writes expected event list in order with `ctx`, `chain_id`, `change_group_id`; outbox rows count equals events; `issue.updated` rollup has `changed[]`.
 13. Free plan: 251st create -> 402 `entitlement_required` feature `issues_max`.
@@ -2238,6 +2383,7 @@ Sides: api/ui/infra/docs. All paths are under the repo roots `draqen-api/` (api)
 - Visibility: restricted issue (S1) invisible on GET, list, `similar`, relations, batch, sub-issues; 404 body and latency indistinguishable from nonexistent (timing test, 1000 samples, no significant difference); customer predicate on every read; internal assignee/label leakage in customer projections; hide label cases.
 - IDOR: guessing UUIDs of other teams' private issues; draft of another user (`GET/PUT /drafts/{id}`) -> 404; templates personal of another user not listed.
 - Injection: title/description with SQL metacharacters and 1 MB payload; filter JSON injection through `/issues` (all values bound); `links=` URL schemes (`javascript:`, `data:`); rich-text script nodes stripped; XSS in titles rendered escaped in every host.
+- Visibility backstop and oracle suite: F04-U36 and the shared suite F00-U57 (hidden equals absent: bytes, status, size class).
 - Authorization completeness test: a table-driven test iterates all routes and asserts an `authz.Can` call with the documented atom (spy).
 - Fuzz test enumerating every compiled issue read path contains the L1b fragment (S1 section 8).
 
@@ -2254,7 +2400,8 @@ Sides: api/ui/infra/docs. All paths are under the repo roots `draqen-api/` (api)
 - Log fields on every request: `workspace_id, user_id, member_type, actor_type, request_id, route, issue_id, identifier, team_id, op (create|patch|archive|...), change_group_id, sync_id, gate_result (none|passed|failed|overridden), gate_id, duration_ms, db_ms, statements, idempotent_replay`. Never log titles/descriptions (PII); log lengths.
 - Metrics (Prometheus/CloudWatch EMF): `issues_created_total{source,mode}`, `issues_write_duration_seconds{op}` histograms, `issues_gate_failed_total{gate_type,via}`, `issues_validation_failed_total{code}`, `issues_conflict_total{reason}`, `issues_team_counter_wait_seconds`, `issues_batch_items{result}`, `issues_similar_duration_seconds`, `issues_similar_hits`, `issues_undo_total{op,result}`, `issues_events_written_total{type}`, `issues_outbox_lag_seconds` (relay), `issues_draft_saves_total`, `issues_trash_purged_total`, `issues_plan_limit_hit_total`, UI RUM: `composer_open_ms`, `composer_create_roundtrip_ms`, `composer_hint_latency_ms`, `composer_abandoned_total`.
 - Traces: span per request with child spans `authz`, `fields.resolve`, `counter.allocate`, `insert`, `gates.evaluate`, `sla.recompute`, `events.flush`; attribute `rows_written`.
-- Alarms: create p95 > 500 ms 10 min; counter wait p99 > 200 ms; gate evaluation error rate > 1% (unknown gate type fails closed: page); outbox lag > 60 s; 5xx > 0.5%; cross-tenant RLS violation count > 0 (security); batch p95 > 6 s; purge job failures.
+- Retention of `issue_events`, `outbox` and `change_log` is owned by data-model 06 (retention tables; not verified in this pass; request R-F04-1 if `change_log` has no row). No retention numbers are invented here. Metric `issues_narrow_pending` (count and oldest age).
+- Alarms: oldest pending narrowing older than 5 minutes warn, older than 15 minutes page (proposed thresholds, UNVERIFIED); create p95 > 500 ms 10 min; counter wait p99 > 200 ms; gate evaluation error rate > 1% (unknown gate type fails closed: page); outbox lag > 60 s; 5xx > 0.5%; cross-tenant RLS violation count > 0 (security); batch p95 > 6 s; purge job failures.
 - Dashboards: "Issues write path" (rates, latency, errors by op), "Create funnel" (open -> submit -> success, validation and gate failures by field), "Duplicate hints" (hit rate, click-through to same-issue), "Trash and undo".
 
 ## 13. Rollout
@@ -2297,30 +2444,39 @@ Sides: api/ui/infra/docs. All paths are under the repo roots `draqen-api/` (api)
 | Batch | chunks of 50, gaps allowed (D-11) | one transaction of 250 | more `sync_id` values per batch |
 
 ### 14.2 Risks and limits
-| Risk or limit | State |
-|---|---|
-| Restrictive RLS or security-barrier views may slow list queries | unmeasured; S8 re-run proposed |
-| Narrowing over the 200 cap hides the issue from non-owners for the job duration | accepted, fail closed |
-| `client_id` map is client state; a lost map after a crash leaves a duplicate id risk | queue replay carries `client_id`, so the server answers 200 existing; covered by the offline tests |
-| The cell and doc size of this file (2,300 lines) hampers review | embedded OpenAPI becomes non-normative after paste (D-14) |
-| Gate retry doubles round trips | accepted (conventions section 16) |
+| Risk or limit | State | Mitigation / owner |
+|---|---|---|
+| Restrictive RLS or security-barrier views may slow list queries | unmeasured; S8 re-run proposed | S8 re-run measures the restrictive policy on the list path; owner F04-U36 |
+| Narrowing over the 200 cap hides the issue from non-owners for the job duration | accepted, fail closed | job `issues.narrow_cascade` with alarm (section 12); owner F04 |
+| `client_id` map is client state; a lost map after a crash leaves a duplicate id risk | queue replay carries `client_id`, so the server answers 200 existing; covered by the offline tests | offline tests; owner F26 |
+| The cell and doc size of this file (2,300 lines) hampers review | embedded OpenAPI becomes non-normative after paste (D-14) | embedded OpenAPI is deleted after the paste check (R2-X4); owner F28-U39 |
+| Gate retry doubles round trips | accepted (conventions section 16) | accepted; SDKs and UI handle `gate_failed` in one retry; owner F06 |
 
 ### 14.3 Non-goals
 See section 1: caller-chosen primary keys, per-issue workflows, approval on create, recurring issues, placeholders for invisible issues.
 
 ## 15. Definition of done
 
+Two lists, one per slice; the union is the old definition of done.
+
+### 15.1 Core DoD (units F04-U01..U14, U17..U23, U25, U26, U30..U33, U36)
 - [ ] `contract/issues.yaml` merged, lint clean, SDKs regenerated, mock server serves every operation.
 - [ ] All migrations of 02 present; F04 code uses no raw `issues` SELECT outside repo helpers (lint passes).
 - [ ] RULE-1..41 each have at least one automated test; test IDs ISS-n referenced in test names.
 - [ ] Every operation checks its atoms (spy test) and applies L1, L1b, L2, L3; fuzz test for L1b green.
 - [ ] Gate call in create, patch, batch, move, duplicate; 422 `gate_failed` contract test green; unknown gate type fails closed.
 - [ ] Events: every operation emits the catalogue events with `ctx`, `change_group_id`, `chain_id`, `sync_id`; outbox and change_log rows verified; no new event names.
-- [ ] Idempotency (header per attempt, and `client_id`), `expected_version` conflicts, undo window, trash retention, purge job verified.
+- [ ] Idempotency (one key per logical mutation: a network retry resends the key, a changed body gets a new key; and `client_id`), `expected_version` conflicts, undo window, trash retention, purge job verified.
 - [ ] Customer create path and customer projection tests green; hide label and share precedence verified.
 - [ ] Importer `BulkWriter` interface implemented with origin, Migrated label, bypass audit, no notifications.
-- [ ] UI: four composer hosts, drafts (local + server), templates, similar hints, optimistic create with rollback, gate dialog, create-by-URL whitelist, offline queue; keyboard map verified against `08-keyboard-shortcuts.md`.
-- [ ] a11y (axe, keyboard, SR), i18n (pseudo-locale, ICU), responsive (375 px sheet), smoothness (open < 50 ms, no long tasks) CI checks green.
+- [ ] a11y (axe, keyboard, SR), i18n (pseudo-locale, ICU), responsive (375 px sheet), smoothness (open < 50 ms, no long tasks) CI checks green for the core hosts (U29 core checklist; the fast-follow checklist is in 15.2).
 - [ ] Performance suite at 1M issues (20% restricted) within p95 budgets; dashboards and alarms deployed.
 - [ ] Requests in 3.1 filed with 03/06 (settings, prefs, entitlement, rate-limit, job kind) or fallbacks verified.
 - [ ] Docs updated (13) and decisions D-F04-1..10 reviewed.
+- [ ] UI (core): modal host and inline quick add, title and description fields, optimistic create with rollback, gate dialog, offline queue; keyboard map verified against `08-keyboard-shortcuts.md`.
+- [ ] Visibility backstop present and tested (F04-U36); hidden-versus-absent oracle suite green (F00-U57); no aggregate sortable or filterable at launch; cascades and graph checks answer the generic `409`.
+- [ ] Idempotency per batch 17 D2 (one key per logical mutation) and replay re-read under the caller's predicate.
+
+### 15.2 Fast-follow DoD (units F04-U15, U16, U24, U27..U29, U34, U35, U37..U41)
+- [ ] Drafts (local and server), templates, similar hints, create-by-URL whitelist, undo, merge and merge undo, sub-issue add host, customer ticket page, delete dialog (U34, U35), contract tests for `x-slice: ff` operations (U39).
+- [ ] a11y, i18n and responsive checks for the fast-follow hosts (U29).

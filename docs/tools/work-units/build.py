@@ -22,6 +22,15 @@ OUT_CSV = os.path.join(HERE, "work-units.csv")
 OUT_MD = os.path.join(DOCS, "19-build-order.md")
 
 DAYS = {"S": 0.5, "M": 1.0, "L": 2.0}
+# Slice order per feature (R2-X5): a unit may depend only on units of the same or an earlier slice.
+# F04: core < ff. F19: a and c are both P1 (rank together), b (OAuth, P2) after. F28: a < b < c.
+SLICE_RANK = {
+    "F04": {"core": 1, "ff": 2},
+    "F19": {"a": 1, "c": 1, "b": 2},
+    "F28": {"a": 1, "b": 2, "c": 3},
+}
+# One-line allow-list of slice exceptions: (unit id, dependency id) -> reason.
+SLICE_ALLOW = {}
 DEFERRED_DOCS = {"F30"}  # after the first release: table kept in the doc, not counted
 SPIKE_DAYS = 6.0  # F12-U00 timebox (F12 section 10.1)
 OVERSIZE_PATHS = 15
@@ -167,12 +176,19 @@ def parse_docs():
         with open(os.path.join(FEATURES, fn), encoding="utf-8") as fh:
             lines = fh.read().split("\n")
         header, rows = find_table(lines)
+        slice_idx = None
+        if header is not None:
+            names = [h.strip().lower() for h in header]
+            slice_idx = names.index("slice") if "slice" in names else None
         if header is None:
             problems.append({"kind": "no_table", "feature": feat, "msg": "work-unit table not found in %s" % fn})
             continue
         units = []
         for ln, row in rows:
             c = split_row(row)
+            slice_tag = ""
+            if slice_idx is not None and len(c) > slice_idx:
+                slice_tag = c.pop(slice_idx).strip().lower()
             if len(c) < 7:
                 problems.append({"kind": "bad_row", "feature": feat, "msg": "%s line %d: %d columns" % (fn, ln, len(c))})
                 continue
@@ -186,7 +202,7 @@ def parse_docs():
                 "id": "%s:%s" % (feat, uid), "feature": feat, "local_id": uid, "num": unit_number(uid),
                 "title": title, "side": side.strip().lower(), "files_raw": files, "paths": extract_paths(files, feat),
                 "deps_raw": deps, "acceptance": acc, "size": size.strip().upper(), "parallel_with": par,
-                "source": "features/%s:%d" % (fn, ln),
+                "source": "features/%s:%d" % (fn, ln), "slice": slice_tag,
             })
         docs[feat] = units
     return docs, problems
@@ -573,6 +589,19 @@ def validate(docs, units_by_id, deps, cycles, level):
             problems.append({"kind": "unresolved_dep", "unit": u["id"], "msg": "unit reference not found: %s (raw: %s)" % (r, u["deps_raw"][:80])})
     for c in cycles:
         problems.append({"kind": "cycle", "unit": c[0], "msg": "dependency cycle: " + " <-> ".join(c)})
+    for u in units_by_id.values():
+        rank = SLICE_RANK.get(u["feature"])
+        if rank is None:
+            continue
+        if u.get("slice") not in rank:
+            problems.append({"kind": "slice_missing", "unit": u["id"], "msg": "slice tag %r is not one of %s" % (u.get("slice"), sorted(rank))})
+            continue
+        for dep in sorted(deps.get(u["id"], ())):
+            v = units_by_id.get(dep)
+            if v is None or v["feature"] != u["feature"] or v.get("slice") not in rank:
+                continue
+            if rank[v["slice"]] > rank[u["slice"]] and (u["id"], dep) not in SLICE_ALLOW:
+                problems.append({"kind": "slice_violation", "unit": u["id"], "msg": "%s (slice %s) depends on %s (slice %s)" % (u["id"], u["slice"], dep, v["slice"])})
     return problems
 
 
@@ -632,9 +661,9 @@ def main():
                    "simulation_days": {str(n): sims[n][0] for n in sims}}, fh, indent=1)
     with open(OUT_CSV, "w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["id", "feature", "title", "side", "size", "days", "level", "deps", "soft_feature_deps", "paths", "acceptance", "source"])
+        w.writerow(["id", "feature", "slice", "title", "side", "size", "days", "level", "deps", "soft_feature_deps", "paths", "acceptance", "source"])
         for u in units:
-            w.writerow([u["id"], u["feature"], u["title"], u["side"], u["size"], u["duration_days"], u["level"],
+            w.writerow([u["id"], u["feature"], u.get("slice", ""), u["title"], u["side"], u["size"], u["duration_days"], u["level"],
                         " ".join(u["deps_resolved"]), " ".join(u["soft_deps"]), " ".join(u["paths"]), u["acceptance"], u["source"]])
 
     write_report(docs, units, units_by_id, deps, level_all, level, path, cp_days, best, sims, conflicts, problems,

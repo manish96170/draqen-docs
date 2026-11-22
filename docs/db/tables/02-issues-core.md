@@ -11,7 +11,7 @@ Generated from `docs/data-model/` by `db/extract.py` + `db/generate_diagrams.py`
 domain `issues-core` · scope **tenant** · tags: `append-only`  
 Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#31-team_counters) (line 109, section 3.1)
 
-**Purpose.** gap-free per-team issue number allocator.
+**Purpose.** per-team issue number allocator (numbers are unique and increasing; gaps are allowed, R2-O2).
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -234,7 +234,8 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (lin
 | `import_job_id` | uuid | yes |  | FK -&gt; `import_jobs`.id | tenant FK `import_jobs` (06) |
 | `source_lang` | text | yes |  |  | detected language of title/description (ADR-009), e.g. `en`, `pt-BR`; `CHECK char_length &lt;= 10` |
 | `search` | tsvector | no | generated stored |  | s3.6.3 |
-| `version` | int | no | 1 |  | bumped by trigger on user-facing columns only (3.6.4) |
+| `version` | int | no | 1 |  | bumped by trigger on user-facing columns only (3.6.4); rich-text saves do **not** bump it (R2-O1) |
+| `content_version` | int | no | 0 |  | R2-O1: bumped by `issuecontent.Put` (trigger-owned, never written by handlers) on every save of `description`, `acceptance_criteria` or `resolution_notes`; guards nothing on its own (each rich-text f… |
 | `archived_at` | timestamptz | yes |  |  |  |
 | `archived_by_id` | uuid | yes |  | FK -&gt; `workspace_members`.user_id |  |
 | `deleted_at` | timestamptz | yes |  |  | soft delete (trash) |
@@ -350,7 +351,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (lin
 ### `issue_assignees`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#37-issue_assignees) (line 404, section 3.7)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#37-issue_assignees) (line 405, section 3.7)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -382,7 +383,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#37-issue_assign
 ### `labels`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#38-labels) (line 416, section 3.8)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#38-labels) (line 417, section 3.8)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -425,7 +426,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#38-labels) (lin
 ### `issue_labels`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#39-issue_labels) (line 437, section 3.9)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#39-issue_labels) (line 438, section 3.9)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -453,7 +454,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#39-issue_labels
 ### `components`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#310-components) (line 448, section 3.10)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#310-components) (line 449, section 3.10)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -490,7 +491,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#310-components)
 ### `issue_components`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#311-issue_components) (line 463, section 3.11)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#311-issue_components) (line 464, section 3.11)
 
 **Purpose.** **Columns of `issue_components`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -518,7 +519,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#311-issue_compo
 ### `issue_relations`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#312-issue_relations) (line 484, section 3.12)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#312-issue_relations) (line 485, section 3.12)
 
 **Purpose.** Security levels (S-6): when the viewer can see only one side of a relation the other side is returned as `{restricted: true}` (no key, title, status, type or team) and counts include it; the relation is never listed to a viewer who cannot see their own side.
 
@@ -555,7 +556,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#312-issue_relat
 ### `issue_subscribers`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#313-issue_subscribers) (line 498, section 3.13)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#313-issue_subscribers) (line 499, section 3.13)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -583,7 +584,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#313-issue_subsc
 ### `comments`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#315-comments) (line 515, section 3.15)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#315-comments) (line 516, section 3.15)
 
 **Purpose.** RLS: standard **plus restrictive guard** (D-issues-3): `AS RESTRICTIVE USING (coalesce(current_setting('app.member_type', true),'customer') = 'internal' OR (visibility = 'external' AND deleted_at IS NULL))` so an internal comment can never be read on a customer/guest connection even with a query bug.
 
@@ -662,7 +663,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#315-comments) (
 ### `reactions`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#316-reactions) (line 555, section 3.16)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#316-reactions) (line 556, section 3.16)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -695,7 +696,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#316-reactions) 
 ### `mentions`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#317-mentions) (line 568, section 3.17)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#317-mentions) (line 569, section 3.17)
 
 **Purpose.** exact fan-out of notifications; derived from rich text nodes in the same tx.
 
@@ -728,7 +729,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#317-mentions) (
 ### `files`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#318-files) (line 584, section 3.18)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#318-files) (line 585, section 3.18)
 
 **Purpose.** bytes in S3/MinIO; one row per upload.
 
@@ -783,7 +784,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#318-files) (lin
 ### `rich_text_file_refs`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#318a-rich_text_file_refs) (line 613, section 3.18a)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#318a-rich_text_file_refs) (line 614, section 3.18a)
 
 **Purpose.** Purpose (F05 request, accepted): maps editor-embedded images and files (`files.purpose='editor_image'`) to the entity whose rich text embeds them, so download authorisation never trusts a bare file id (a file is readable only through a ref the viewer may read, or through an attachment).
 
@@ -814,7 +815,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#318a-rich_text_
 ### `attachments`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#319-attachments) (line 628, section 3.19)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#319-attachments) (line 629, section 3.19)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -862,7 +863,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#319-attachments
 ### `checklist_items`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#320-checklist_items) (line 647, section 3.20)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#320-checklist_items) (line 648, section 3.20)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -900,7 +901,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#320-checklist_i
 ### `worklogs`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#321-worklogs) (line 663, section 3.21)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#321-worklogs) (line 664, section 3.21)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -944,7 +945,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#321-worklogs) (
 ### `issue_drafts`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#322-issue_drafts) (line 682, section 3.22)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#322-issue_drafts) (line 683, section 3.22)
 
 **Purpose.** Payload schema (`schema:1`): `{schema, team_id, issue_type_id, template_id, title, description_json, acceptance_criteria_json, resolution_notes_json, status_id, priority, assignee_ids[], primary_assignee_id, label_ids[], component_ids[], project_id, milestone_id, cycle_id, parent_id, due_date, start_date, estimate_points, custom{}, customer_id, reporter_id, requester_contact_id, visibility, security_level_id (admins
 
@@ -979,7 +980,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#322-issue_draft
 ### `issue_templates`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#323-issue_templates) (line 697, section 3.23)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#323-issue_templates) (line 698, section 3.23)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1020,7 +1021,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#323-issue_templ
 ### `issue_events`
 
 domain `issues-core` · scope **tenant** · tags: `append-only`, `audit`  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#324-issue_events) (line 715, section 3.24)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#324-issue_events) (line 716, section 3.24)
 
 **Purpose.** append-only activity log; single source for History tab, webhooks, notifications, rules, SLA, realtime, analytics.
 
@@ -1065,7 +1066,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#324-issue_event
 ### `issue_text_versions`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#325-issue_text_versions) (line 780, section 3.25)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#325-issue_text_versions) (line 781, section 3.25)
 
 **Purpose.** description/acceptance criteria/resolution notes history with restore (B16).
 
@@ -1101,7 +1102,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#325-issue_text_
 ### `issue_undo_entries`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326-issue_undo_entries) (line 797, section 3.26)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326-issue_undo_entries) (line 798, section 3.26)
 
 **Purpose.** server-side undo for the `Mod+Z` toast (move, delete, status change, archive, bulk, merge).
 
@@ -1134,7 +1135,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326-issue_undo_
 ### `issue_merges`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326a-issue_merges) (line 814, section 3.26a)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326a-issue_merges) (line 815, section 3.26a)
 
 **Purpose.** ticket merge record (requested by 05 R-3c) with its undo window.
 
@@ -1175,7 +1176,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326a-issue_merg
 ### `external_refs`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#327-external_refs) (line 836, section 3.27)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#327-external_refs) (line 837, section 3.27)
 
 **Purpose.** idempotent import/sync identity map, links to external systems, and old-key redirects.
 
@@ -1230,7 +1231,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#327-external_re
 ### `security_levels`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3281-security_levels) (line 868, section 3.28.1)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3281-security_levels) (line 869, section 3.28.1)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1268,7 +1269,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3281-security_l
 ### `security_level_owners`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3282-security_level_owners) (line 887, section 3.28.2)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3282-security_level_owners) (line 888, section 3.28.2)
 
 **Purpose.** Level owners manage the membership of their own level (S1 section 2, decided); they cannot rename, archive, or assign issues to the level, and ownership does not make them viewers.
 
@@ -1305,7 +1306,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3282-security_l
 ### `security_level_members`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3283-security_level_members) (line 904, section 3.28.3)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3283-security_level_members) (line 905, section 3.28.3)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1345,7 +1346,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3283-security_l
 ### `security_default_rules`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3285-security_default_rules) (line 929, section 3.28.5)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3285-security_default_rules) (line 930, section 3.28.5)
 
 **Purpose.** Default level applied at creation.
 

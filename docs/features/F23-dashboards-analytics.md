@@ -115,6 +115,8 @@ REST: section 4. Events/webhooks: section 5. Store entities: `dashboard`, `dashb
 
 Roles: `draqen_app` (reads rollups, full CRUD on dashboard tables), `draqen_rollup` (sole writer of rollup tables, section 8.3), `draqen_system` (`planning.claim_due_schedules`), `draqen_reporting` + per-credential login roles (section 8.8).
 
+**R2-S11:** `security.show_hidden_counts` defaults to **false** at launch; the hidden envelope therefore reports `state='off'` and `hidden_count=null` on every widget, KPI tile and CSV export, and no widget renders a "restricted (not visible to you)" annotation.
+
 Settings consumed (04 section 4 + 03): `dashboards.max_widgets`, `dashboards.max_per_user`, `analytics.today_refresh_s`, `security.show_hidden_counts`, `share.default_expiry_days`, `share.max_expiry_days`, `customers.currency`, `customers.fx_rates`, `workspace_regional.timezone`.
 
 ### 3.2 Requests (new columns, indexes, tables; owners must accept, defaults used meanwhile)

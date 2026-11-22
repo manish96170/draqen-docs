@@ -151,6 +151,7 @@ paths:
   /v1/issues/{id}/content/{field}:
     put:
       operationId: putIssueContent
+      x-write-envelope: bare   # the response carries both `version` and `content_version`
       summary: Autosave one rich-text section (description, acceptance criteria, resolution notes)
       x-permissions: [issue.update, "field.<field>.edit"]
       x-entitlement: core
@@ -202,6 +203,7 @@ paths:
   /v1/issues/{id}/description-versions/{seq}/restore:
     post:
       operationId: restoreTextVersion
+      x-write-envelope: bare
       x-permissions: [issue.description_history.restore, "field.<field>.edit"]
       parameters:
         - { $ref: '#/components/parameters/IssueRef' }
@@ -229,6 +231,7 @@ paths:
         '200': { description: root comments with first 20 replies each, content: { application/json: { schema: { $ref: '#/components/schemas/CommentPage' } } } }
     post:
       operationId: createComment
+      x-write-envelope: bare
       x-permissions: [comment.create.external, comment.create.internal, comment.inline.create]
       x-rate-cost: 5
       parameters:
@@ -256,6 +259,7 @@ paths:
   /v1/issues/{id}/comments/seen:
     post:
       operationId: markCommentsSeen
+      x-write-envelope: bare
       summary: Customer read receipt for external comments (sets customer_seen_at once)
       x-permissions: [comment.read.external]
       parameters: [ { $ref: '#/components/parameters/IssueRef' } ]
@@ -274,6 +278,7 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
     patch:
       operationId: updateComment
+      x-write-envelope: bare
       summary: Edit body or change visibility (visibility change needs comment.visibility.change)
       x-permissions: [comment.edit, comment.visibility.change]
       parameters: [ { $ref: '#/components/parameters/Id' } ]
@@ -295,6 +300,7 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
     delete:
       operationId: deleteComment
+      x-write-envelope: bare
       x-permissions: [comment.delete]
       parameters: [ { $ref: '#/components/parameters/Id' } ]
       responses:
@@ -303,6 +309,7 @@ paths:
   /v1/comments/{id}/restore:
     post:
       operationId: restoreComment
+      x-write-envelope: bare
       summary: Undo a delete (author or admin, within issues.trash_retention_days)
       x-permissions: [comment.delete]
       parameters: [ { $ref: '#/components/parameters/Id' } ]
@@ -312,6 +319,7 @@ paths:
   /v1/comments/{id}/resolve:
     post:
       operationId: resolveThread
+      x-write-envelope: bare
       x-permissions: [comment.thread.resolve]
       parameters: [ { $ref: '#/components/parameters/Id' } ]
       requestBody:
@@ -322,6 +330,7 @@ paths:
   /v1/reactions:
     post:
       operationId: addReaction
+      x-write-envelope: bare
       summary: Idempotent add
       x-permissions: [comment.react]
       requestBody:
@@ -332,6 +341,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
     delete:
       operationId: removeReaction
+      x-write-envelope: bare
       x-permissions: [comment.react]
       parameters:
         - { name: target_type, in: query, required: true, schema: { enum: [issue, comment] } }
@@ -342,6 +352,7 @@ paths:
   /v1/files/presign:
     post:
       operationId: presignFile
+      x-write-envelope: bare
       x-permissions: [attachment.upload]
       x-rate-cost: 10
       requestBody:
@@ -355,6 +366,7 @@ paths:
   /v1/files/complete:
     post:
       operationId: completeFile
+      x-write-envelope: bare
       x-permissions: [attachment.upload]
       requestBody:
         required: true
@@ -387,6 +399,7 @@ paths:
         '200': { description: ok, content: { application/json: { schema: { type: object, properties: { nodes: { type: array, items: { $ref: '#/components/schemas/Attachment' } } } } } } }
     post:
       operationId: createAttachment
+      x-write-envelope: bare
       summary: Attach an uploaded file (file_id) or a link (url)
       x-permissions: [attachment.upload]
       parameters: [ { $ref: '#/components/parameters/IssueRef' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
@@ -399,6 +412,7 @@ paths:
   /v1/attachments/{id}:
     patch:
       operationId: updateAttachment
+      x-write-envelope: bare
       x-permissions: [attachment.visibility.set]
       parameters: [ { $ref: '#/components/parameters/Id' } ]
       requestBody:
@@ -408,6 +422,7 @@ paths:
         '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Attachment' } } } }
     delete:
       operationId: deleteAttachment
+      x-write-envelope: bare
       x-permissions: [attachment.delete]
       parameters: [ { $ref: '#/components/parameters/Id' } ]
       responses:
@@ -421,6 +436,7 @@ paths:
         '200': { description: ok, content: { application/json: { schema: { type: object, properties: { nodes: { type: array, items: { $ref: '#/components/schemas/ChecklistItem' } } } } } } }
     post:
       operationId: createChecklistItem
+      x-write-envelope: bare
       x-permissions: [issue.checklist.manage]
       parameters: [ { $ref: '#/components/parameters/IssueRef' } ]
       requestBody:
@@ -432,6 +448,7 @@ paths:
   /v1/checklist-items/{id}:
     patch:
       operationId: updateChecklistItem
+      x-write-envelope: bare
       x-permissions: [issue.checklist.manage]
       parameters: [ { $ref: '#/components/parameters/Id' } ]
       requestBody:
@@ -450,6 +467,7 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
     delete:
       operationId: deleteChecklistItem
+      x-write-envelope: bare
       x-permissions: [issue.checklist.manage]
       parameters: [ { $ref: '#/components/parameters/Id' } ]
       responses:
@@ -457,6 +475,7 @@ paths:
   /v1/checklist-items/{id}/convert:
     post:
       operationId: convertChecklistItem
+      x-write-envelope: bare
       summary: Create a sub-issue from the item (issues-core create) and remove or mark the item
       x-permissions: [issue.checklist.manage, issue.create]
       parameters: [ { $ref: '#/components/parameters/Id' } ]
@@ -474,6 +493,7 @@ paths:
         '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/WorklogPage' } } } }
     post:
       operationId: createWorklog
+      x-write-envelope: bare
       x-permissions: [worklog.create, worklog.visibility.set]
       x-entitlement: time_tracking
       parameters: [ { $ref: '#/components/parameters/IssueRef' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
@@ -487,6 +507,7 @@ paths:
   /v1/worklogs/{id}:
     patch:
       operationId: updateWorklog
+      x-write-envelope: bare
       x-permissions: [worklog.edit, worklog.visibility.set]
       parameters: [ { $ref: '#/components/parameters/Id' } ]
       requestBody:
@@ -496,6 +517,7 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
     delete:
       operationId: deleteWorklog
+      x-write-envelope: bare
       x-permissions: [worklog.delete]
       parameters: [ { $ref: '#/components/parameters/Id' } ]
       responses:
@@ -509,6 +531,7 @@ paths:
         '200': { description: both directions, restricted far ends masked, content: { application/json: { schema: { type: object, properties: { nodes: { type: array, items: { $ref: '#/components/schemas/Relation' } } } } } } }
     post:
       operationId: createRelation
+      x-write-envelope: bare
       x-permissions: [issue.relation.manage]
       parameters: [ { $ref: '#/components/parameters/IssueRef' }, { $ref: '#/components/parameters/IdempotencyKey' } ]
       requestBody:
@@ -521,6 +544,7 @@ paths:
   /v1/relations/{id}:
     delete:
       operationId: deleteRelation
+      x-write-envelope: bare
       x-permissions: [issue.relation.manage]
       parameters: [ { $ref: '#/components/parameters/Id' } ]
       responses:
@@ -528,6 +552,7 @@ paths:
   /v1/issues/{id}/mark-duplicate:
     post:
       operationId: markDuplicate
+      x-write-envelope: issue-family
       summary: Link as duplicate of the original and, per workflow.duplicate_behavior, move to the team Duplicate status
       x-permissions: [issue.relation.manage, issue.update]
       parameters: [ { $ref: '#/components/parameters/IssueRef' } ]
@@ -546,6 +571,7 @@ paths:
         '200': { description: ok, content: { application/json: { schema: { type: object, properties: { nodes: { type: array, items: { $ref: '#/components/schemas/Subscriber' } }, subscribed: { type: boolean } } } } } }
     post:
       operationId: addSubscriber
+      x-write-envelope: bare
       x-permissions: [issue.subscriber.manage]
       parameters: [ { $ref: '#/components/parameters/IssueRef' } ]
       requestBody:
@@ -557,12 +583,14 @@ paths:
   /v1/issues/{id}/subscribers/me:
     post:
       operationId: subscribeMe
+      x-write-envelope: bare
       x-permissions: [issue.subscribe]
       parameters: [ { $ref: '#/components/parameters/IssueRef' } ]
       responses:
         '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Subscriber' } } } }
     delete:
       operationId: unsubscribeMe
+      x-write-envelope: bare
       x-permissions: [issue.subscribe]
       parameters: [ { $ref: '#/components/parameters/IssueRef' } ]
       responses:
@@ -570,6 +598,7 @@ paths:
   /v1/issues/{id}/subscribers/{user_id}:
     delete:
       operationId: removeSubscriber
+      x-write-envelope: bare
       x-permissions: [issue.subscriber.manage]
       parameters: [ { $ref: '#/components/parameters/IssueRef' }, { name: user_id, in: path, required: true, schema: { type: string, format: uuid } } ]
       responses:
@@ -640,7 +669,8 @@ components:
         success: { type: boolean }
         field: { enum: [description, acceptance_criteria, resolution_notes] }
         content: { $ref: '#/components/schemas/RichText' }
-        version: { type: integer, description: issue version after save }
+        version: { type: integer, description: issue scalar version (unchanged by a content save, R2-O1) }
+        content_version: { type: integer, description: issues.content_version after the save (R2-O1) }
         text_version_seq: { type: [integer, 'null'], description: 'seq of the history row written, null when coalesced' }
         orphaned_comment_ids: { type: array, items: { type: string, format: uuid } }
         last_sync_id: { type: integer }
@@ -911,7 +941,7 @@ Existing atoms only (no new atoms; addendum not needed): listed in section 4 tab
 
 ## 7. Business rules and edge cases
 Rich text
-- RULE-1 Content writes accept only `{schema:1, doc}`; server re-serialises canonical JSON, derives `*_text` in the same tx, bumps `issues.version`, writes `issue_text_versions` (coalesced: new row only if last row for field older than 10 min or by another editor; row holds the overwritten body), replaces `mentions`, `rich_text_file_refs`, reconciles inline-comment anchors, emits `issue.content_changed` (skipped if canonical JSON identical = no-op 200 with no event).
+- RULE-1 Content writes accept only `{schema:1, doc}`; server re-serialises canonical JSON, derives `*_text` in the same tx, bumps `issues.content_version` (never `issues.version`, R2-O1), writes `issue_text_versions` (coalesced: new row only if last row for field older than 10 min or by another editor; row holds the overwritten body), replaces `mentions`, `rich_text_file_refs`, reconciles inline-comment anchors, emits `issue.content_changed` (skipped if canonical JSON identical = no-op 200 with no event).
 - RULE-2 Rejection codes (422 `validation_failed`, field path in `fields[]`): `richtext_unknown_node`, `richtext_unknown_mark`, `richtext_bad_attr`, `richtext_too_deep` (depth > 20), `richtext_too_large` (> 1 MiB text or > 2 MiB JSON or > 20 000 nodes), `richtext_bad_link` (scheme not in `http, https, mailto, tel`), `richtext_bad_file` (file not in workspace, not `uploaded`, not clean/skipped, or caller cannot read it), `richtext_bad_mention` (user not in workspace member list, or not allowed in this visibility), `richtext_bad_issue_link` (not visible to writer).
 - RULE-3 Etag conflicts: `expected_etag` is hex(sha256(canonical json))[:16] of the stored field (null for empty). Mismatch -> 409 `conflict` with `extensions.current`; UI shows "changed by X" diff and offers keep mine / take theirs / merge (TipTap three-way using the last-synced base). Changes to other issue fields never conflict with a content save.
 - RULE-4 Removing a `commentAnchor` mark marks its comment `anchor_state='orphaned'` (returned in `orphaned_comment_ids`; comment stays, shows quoted text); re-adding the same `mark_id` (undo) sets `active`. Marks not in `keep_anchors` and absent from the stored previous doc are rejected with `anchor_not_found` (a client may only introduce marks it will comment on within 10 minutes; an unattached mark older than that is stripped on next save).

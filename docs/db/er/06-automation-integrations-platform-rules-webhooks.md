@@ -1,6 +1,6 @@
 # Automation, integrations, platform: Rules engine and webhooks
 
-Domain `automation-integrations-platform` (data-model file `06-automation-integrations-platform.md`). 16 tables, 18 relationships drawn, 5 stub entities for tables of other subsystems.
+Domain `automation-integrations-platform` (data-model file `06-automation-integrations-platform.md`). 17 tables, 18 relationships drawn, 5 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -191,6 +191,7 @@ erDiagram
     boolean include_internal
     uuid include_internal_enabled_by_id FK "-> users"
     timestamptz include_internal_enabled_at "null"
+    boolean internal_enabler_lost_access
     boolean include_restricted
     uuid include_restricted_enabled_by_id FK "-> users"
     timestamptz include_restricted_enabled_at "null"
@@ -216,8 +217,7 @@ erDiagram
     uuid oauth_app_id FK "-> oauth_apps"
     timestamptz last_delivery_at "null"
     timestamptz last_success_at "null"
-    timestamptz last_failure_at "null"
-    text more_columns "+4 more, see tables doc"
+    text more_columns "+5 more, see tables doc"
   }
   webhook_teams {
     uuid id PK
@@ -241,11 +241,10 @@ erDiagram
     smallint max_attempts
     timestamptz next_attempt_at "null"
     jsonb payload "null"
-    bytea payload_enc "null"
-    text payload_kek_id "null"
+    uuid payload_ref
+    timestamptz webhook_timestamp
     boolean includes_internal
     boolean includes_restricted
-    text payload_s3_key "null"
     bytea payload_sha256
     boolean is_test
     uuid redelivery_of "null"
@@ -258,6 +257,20 @@ erDiagram
     timestamptz delivered_at "null"
     text claimed_by "null"
     timestamptz claimed_until "null"
+  }
+  webhook_event_payloads {
+    uuid id PK
+    timestamptz created_at PK
+    uuid workspace_id
+    uuid event_id
+    text resource_type
+    text audience
+    boolean includes_internal
+    boolean includes_restricted
+    bytea payload_enc "null"
+    text payload_kek_id "null"
+    text payload_s3_key "null"
+    boolean payload_blanked
   }
   incoming_webhook_endpoints {
     uuid id PK
@@ -340,9 +353,10 @@ erDiagram
 | [`rule_stats_daily`](../tables/06-automation-integrations-platform.md#rule_stats_daily) | 8 | `rule_id`, `day` | 1 | 0 | - |
 | [`rule_templates`](../tables/06-automation-integrations-platform.md#rule_templates) | 8 | `key` | 0 | 0 | instance-level |
 | [`gate_types`](../tables/06-automation-integrations-platform.md#gate_types) | 7 | `key` | 0 | 1 | instance-level |
-| [`webhooks`](../tables/06-automation-integrations-platform.md#webhooks) | 40 | `id` | 3 | 2 | - |
+| [`webhooks`](../tables/06-automation-integrations-platform.md#webhooks) | 41 | `id` | 3 | 2 | - |
 | [`webhook_teams`](../tables/06-automation-integrations-platform.md#webhook_teams) | 6 | `webhook_id`, `team_id` | 2 | 0 | - |
-| [`webhook_deliveries`](../tables/06-automation-integrations-platform.md#webhook_deliveries) | 30 | `id`, `created_at` | 1 | 0 | partitioned |
+| [`webhook_deliveries`](../tables/06-automation-integrations-platform.md#webhook_deliveries) | 29 | `id`, `created_at` | 1 | 0 | partitioned |
+| [`webhook_event_payloads`](../tables/06-automation-integrations-platform.md#webhook_event_payloads) | 12 | `id`, `created_at` | 0 | 0 | partitioned |
 | [`incoming_webhook_endpoints`](../tables/06-automation-integrations-platform.md#incoming_webhook_endpoints) | 15 | `id` | 1 | 0 | - |
 | [`incoming_webhook_receipts`](../tables/06-automation-integrations-platform.md#incoming_webhook_receipts) | 12 | `id`, `created_at` | 0 | 0 | partitioned |
 

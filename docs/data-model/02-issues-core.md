@@ -45,7 +45,7 @@ Referenced, not owned: `team_issue_types` (03, R2), `issue_shares` (01, R1), `wo
 | 23 | Event and permission names are exactly the catalogue names; the few missing ones are in `catalogs/addenda/02-*.md` | 99 R12 |
 | 24 | Issue security levels (S1): named workspace-wide levels with allowed users, groups, roles and dynamic subjects (`reporter`, `assignees`, `customer_admins_of_issue_customer`); level owners manage membership of their level; only `security.level.assign` holders (Owners, Admins) put an issue in or out of a level; Owners and Admins override all levels while `security.admins_see_all` is true (default), otherwise only Owners | S1, D-perm-15, 98 batch 6 |
 | 25 | The security predicate is fragment L1b of the central visibility function (01 4.4), ANDed after team privacy and before the member-type layer, no post-filtering anywhere; 404 for non-members | S1 section 3, P01.3 |
-| 26 | Restricted issues are fully hidden; dashboards split visible and hidden counts (`security.show_hidden_counts`, default true); rollups of ancestors exclude children of a different level | S1 section 4, P02.4 |
+| 26 | Restricted issues are fully hidden; dashboards return visible counts only at launch (R2-S11: the hidden-count figure and `security.show_hidden_counts` are not launched, default false); rollups of ancestors exclude children of a different level | S1 section 4, P02.4 |
 | 27 | Delete defaults: archive for all internal roles that can edit, delete (trash, 30 days) for Developer lead and Admin (and Owner), permanent purge Admin (and Owner); depth 5, undo 24 h, trash 30 days confirmed | D-perm-13, D-issues-7 (98 batches 2 and 3) |
 | 28 | Retention importance (`normal`/`not_important`/`keep`) applies to `files` only; comments and issues cannot be marked; `keep` is exempt from every age purge | D-sd-11 / D-auto-7 (98 batch 4), P02.3 |
 
@@ -107,7 +107,7 @@ erDiagram
 ## 3. Tables
 
 ### 3.1 `team_counters`
-Purpose: gap-free per-team issue number allocator.
+Purpose: per-team issue number allocator (numbers are unique and increasing; gaps are allowed, R2-O2).
 
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -116,7 +116,7 @@ Purpose: gap-free per-team issue number allocator.
 | next_number | bigint | no | 1 | `CHECK (next_number >= 1)` |
 | updated_at | timestamptz | no | now() | |
 
-PK `(team_id)`; tenant FK `(workspace_id, team_id) -> teams`. Row created lazily: allocation = `INSERT ... ON CONFLICT (team_id) DO NOTHING; UPDATE team_counters SET next_number = next_number + n WHERE team_id=$1 RETURNING next_number - n AS first`. Runs inside the create tx; rollback gives the numbers back (gap-free). The first allocation for a team also calls `teams.lock_key(team_id)` (01) so the key becomes immutable. Bulk import reserves a block of n in one statement. Row lock serialises creates per team (~1-2 ms; fine at 500 creates/min; bulk import uses blocks). Indexes: PK only. RLS: standard. Retention: lives as long as the team. Events: none. Permissions: none (internal).
+PK `(team_id)`; tenant FK `(workspace_id, team_id) -> teams`. Row created lazily: allocation = `INSERT ... ON CONFLICT (team_id) DO NOTHING; UPDATE team_counters SET next_number = next_number + n WHERE team_id=$1 RETURNING next_number - n AS first`. Runs inside the create tx, as late as possible (after validation and the gate dry-run, R2-O2); numbers are unique and increasing and the contract no longer promises gap-free numbers (a failed later step may skip one). The first allocation for a team also calls `teams.lock_key(team_id)` (01) so the key becomes immutable. Bulk import reserves a block of n in one statement. Row lock serialises creates per team (~1-2 ms; fine at 500 creates/min; bulk import uses blocks). Indexes: PK only. RLS: standard. Retention: lives as long as the team. Events: none. Permissions: none (internal).
 
 ### 3.1b `team_issue_counts` (exact counters for sidebar and team counts)
 > **Spike patch (Nov 19), S8 H6 and 'Final recommended predicate shape', Counts.** Exact live counts of a 100k-row team measured p95 65-262 ms (c=1) and 1.1-3.1 s (c=32); badges for all visible teams p95 199-1,416 ms. With this table plus a live count of the restricted rows: count p95 5-12 ms (c=1), badges 13-79 ms, **0 mismatches in 60 random (principal, team) comparisons**.
@@ -289,7 +289,8 @@ Purpose: the core table. ~1M rows per workspace.
 | import_job_id | uuid | yes | | tenant FK `import_jobs` (06) |
 | source_lang | text | yes | | detected language of title/description (ADR-009), e.g. `en`, `pt-BR`; `CHECK char_length <= 10` |
 | search | tsvector | no | generated stored | s3.6.3 |
-| version | int | no | 1 | bumped by trigger on user-facing columns only (3.6.4) |
+| version | int | no | 1 | bumped by trigger on user-facing columns only (3.6.4); rich-text saves do **not** bump it (R2-O1) |
+| content_version | int | no | 0 | R2-O1: bumped by `issuecontent.Put` (trigger-owned, never written by handlers) on every save of `description`, `acceptance_criteria` or `resolution_notes`; guards nothing on its own (each rich-text field has its own `expected_etag`), but lets clients tell content changes from scalar changes |
 | archived_at | timestamptz | yes | | |
 | archived_by_id | uuid | yes | | |
 | deleted_at | timestamptz | yes | | soft delete (trash) |
@@ -390,7 +391,7 @@ Write cost (before the S8 additions 43-45): the list now has ~45 indexes (the pl
 `setweight(to_tsvector('simple', coalesce(title,'')),'A') || setweight(to_tsvector('simple', left(coalesce(description_text,''), 200000)),'B') || setweight(to_tsvector('simple', left(coalesce(acceptance_criteria_text,''),100000) || ' ' || left(coalesce(resolution_notes_text,''),100000)),'C')`. Config `simple` (language-neutral, multi-language workspaces; D-issues-2). Comments are searched via `comments.search` and joined by issue id.
 
 #### 3.6.4 Triggers (DB-enforced behaviour)
-- `issues_touch` BEFORE UPDATE: sets `updated_at = now()` and `version = version + 1` only if any column outside the denormalised set `{status_category, sla_next_due_at, sla_state, demand_customer_count, demand_request_count, demand_revenue_cents, child_count, child_done_count, comment_count, external_comment_count, attachment_count, customer_attachment_count, rollup_*, time_spent_s, last_customer_reply_at, last_agent_reply_at, assignee_id, sort_key, search, title_text, version, updated_at}` changed. `sort_key` is in the excluded set (F08 R-F08-3a): a manual reorder bumps neither `version` nor `updated_at`, so it never produces a 409 for a concurrent editor and never reorders "recently updated" lists; it still allocates a `sync_id` and writes `change_log` (service primitive `SetSortKeys`, 3.29). (assignee_id changes always come with an `issue_assignees` change that the service already treated as a user-facing update.)
+- `issues_touch` BEFORE UPDATE: sets `updated_at = now()` and `version = version + 1` only if any column outside the denormalised set `{status_category, sla_next_due_at, sla_state, demand_customer_count, demand_request_count, demand_revenue_cents, child_count, child_done_count, comment_count, external_comment_count, attachment_count, customer_attachment_count, rollup_*, time_spent_s, last_customer_reply_at, last_agent_reply_at, assignee_id, sort_key, search, title_text, version, content_version, updated_at}` changed; `content_version = content_version + 1` when any of `description`, `acceptance_criteria`, `resolution_notes` changed (R2-O1). `sort_key` is in the excluded set (F08 R-F08-3a): a manual reorder bumps neither `version` nor `updated_at`, so it never produces a 409 for a concurrent editor and never reorders "recently updated" lists; it still allocates a `sync_id` and writes `change_log` (service primitive `SetSortKeys`, 3.29). (assignee_id changes always come with an `issue_assignees` change that the service already treated as a user-facing update.)
 - `issues_status_guard` BEFORE INSERT/UPDATE OF status_id, team_id, issue_type_id: loads `statuses(workflow_id, category)`; requires `statuses.workflow_id = team_issue_types.workflow_id` (03) for `(team_id, issue_type_id)` with the type enabled; sets `status_category`; maintains `started_at` (first), `completed_at`, `canceled_at`.
 - `issues_parent_guard` BEFORE INSERT/UPDATE OF parent_id, issue_type_id: requires `(parent.issue_type_id, new.issue_type_id)` in `issue_type_rules`, no cycle (ancestor walk limited to depth 10), `depth = parent.depth+1 <= max_sub_issue_depth` (when the session flag `app.bulk_import='on'` is set by `BulkWriter`, only the column cap `depth <= 9` applies; F21 R-F21-1), `allow_top_level` when parent is null; same workspace implied by FK.
 - `issues_counters` AFTER INSERT/UPDATE/DELETE: maintains parent `child_count`, `child_done_count` and ancestor `rollup_*` (set-based, ancestors only, depth <= 5, one UPDATE per ancestor chain). Nightly reconcile job recomputes and logs drift.

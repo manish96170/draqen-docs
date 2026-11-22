@@ -1615,7 +1615,7 @@ Errors added: `cross_company_disabled`, `grant_scope_not_owned` (403), `grant_sc
 ### 5.2 Consumed
 | Event | By | Action |
 |---|---|---|
-| `member.removed`, `member.guest_expired`, `member.expired`, `member.suspended` | identity cascade (same transaction, not async) | revoke assignments (`role_assignment.revoked` reason `member_removed`), revoke shares (`issue_share.revoked` cause `member_removed` or `member_expired`), end elevations, cancel pending access requests, delete `team_members` owner rows, call `settings.DeleteScope('user', id)` and role default cleanup, revoke sessions |
+| `member.removed`, `member.guest_expired`, `member.expired`, `member.suspended` | identity cascade (same transaction, not async) | revoke assignments (`role_assignment.revoked` reason `member_removed`), revoke shares (`issue_share.revoked` cause `member_removed` or `member_expired`), end elevations, cancel pending access requests, delete `team_members` owner rows, call `settings.DeleteScope('user', id)` and role default cleanup, revoke sessions; for `member.removed` and `member.suspended` F19 (consumer, R2-S7) clears the webhook opt-ins of every webhook created or enabled by the member and disables it with `disabled_reason='owner_removed'` when an opt-in was set |
 | `team.deleted`, `team.archived` | `identity.sweep_scopes` | remove overrides and assignments scoped to the team |
 | `project.deleted`, `customer.deleted`, `label.deleted`, `issue_type.deleted` (`*.deleted` of 04/05/02/03) | `identity.sweep_scopes` | same for their scope type; also `role_permissions.orphaned_at` for `field.<key>.*` when `custom_field.deleted` |
 | `issue.deleted` / `issue.purged` | share cleanup | `issue_share.revoked` cause `issue_deleted` |

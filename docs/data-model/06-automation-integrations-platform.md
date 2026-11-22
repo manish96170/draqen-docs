@@ -424,6 +424,7 @@ Seed: `required_fields` (transition,create), `role_in` (transition), `pr_merged`
 | include_internal | boolean | no | false | opt-in internal comments/hidden fields |
 | include_internal_enabled_by_id | uuid | yes | | check: non-null when `include_internal` |
 | include_internal_enabled_at | timestamptz | yes | | |
+| internal_enabler_lost_access | boolean | no | false | R2-S7: set when `include_internal_enabled_by_id` no longer holds `webhook.internal.enable` or the policy `allow_internal_optin` no longer allows it (re-checked at fan-out, at every send and at redeliver); mirrors the restricted flag; shown as a warning, never auto-disables |
 | include_restricted | boolean | no | false | opt-in (S1): deliver events of issues that carry a `security_level_id` (02). Default false: such events are suppressed for this webhook |
 | include_restricted_enabled_by_id | uuid | yes | | check: non-null when `include_restricted`; the enabling user must hold `webhook.manage` and be able to see every level they cover (level member or `security.level.override`) |
 | include_restricted_enabled_at | timestamptz | yes | | |
@@ -431,7 +432,7 @@ Seed: `required_fields` (transition,create), `role_in` (transition), `pr_merged`
 | last_suppressed_restricted_at | timestamptz | yes | | |
 | is_enabled | boolean | no | true | |
 | status | text | no | `'active'` | check in (`active`,`disabled_manual`,`disabled_failures`) |
-| disabled_reason | text | yes | | |
+| disabled_reason | text | yes | | `failures`, `manual`, `owner_removed` (R2-S7: set when the creator or an enabler is removed or suspended and an opt-in was set) |
 | disabled_at | timestamptz | yes | | |
 | secret_enc | bytea | no | | envelope-encrypted HMAC secret (4.1.1) |
 | secret_dek_wrapped | bytea | no | | KMS-wrapped data key |
@@ -467,7 +468,7 @@ Secret generated server-side (32 random bytes, hex), shown once at create/rotate
 PK `(webhook_id, team_id)`; FKs composite to webhooks and teams (03/01). Index `(workspace_id, team_id)`. RLS-STD.
 
 ### 4.3 `webhook_deliveries` (PART-M, queue + log)
-Purpose: one row per (webhook, event). The row is both the retry queue and the delivery log shown in the UI (ADR-004). `created_at` = **event time** and `id` = UUIDv5(`webhook_id`, `event_id`) so a replayed outbox message does `INSERT ... ON CONFLICT DO NOTHING` (idempotent fan-out).
+Purpose: one row per (webhook, event). The row is both the retry queue and the delivery log shown in the UI (ADR-004). The projected body is **not** copied per row: one encrypted object per (event, audience, restricted flag) lives in `webhook_event_payloads` (4.3a, R2-O7). `created_at` = **event time** and `id` = UUIDv5(`webhook_id`, `event_id`) so a replayed outbox message does `INSERT ... ON CONFLICT DO NOTHING` (idempotent fan-out).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | | PK 1; also sent as `Draqen-Delivery` |
@@ -482,13 +483,12 @@ Purpose: one row per (webhook, event). The row is both the retry queue and the d
 | attempt | smallint | no | 0 | number of attempts made; max 4 (initial + 1m, 1h, 6h) |
 | max_attempts | smallint | no | 4 | |
 | next_attempt_at | timestamptz | yes | | null when terminal |
-| payload | jsonb | yes | | **D-03 (batch 15):** no longer stored in clear. Null for every new row; `payload_enc` holds the body. Kept nullable only for blanked rows (retention) and rows written before the change |
-| payload_enc | bytea | yes | | AES-256-GCM envelope (KMS-wrapped DEK, `crypto.Envelope`, AAD = workspace id + delivery id) of the exact body sent (internal data filtered according to `include_internal` at fan-out time); cap 256 KB else `payload_s3_key` (object also encrypted); crypto-shredded by the erasure path (F22) |
-| payload_kek_id | text | yes | | key id used (rotation); set when `payload_enc` is set |
+| payload | jsonb | yes | | **D-03 (batch 15):** no longer stored in clear. Null for every new row; the shared `webhook_event_payloads.payload_enc` holds the body. Kept nullable only for blanked rows (retention) and rows written before the change |
+| payload_ref | uuid | no | | R2-O7: logical ref to the shared projected body in `webhook_event_payloads` (4.3a); with `created_at` (the event time, equal on both rows) it identifies the shared row. The body, `payload_kek_id` and `payload_s3_key` now live there |
+| webhook_timestamp | timestamptz | no | | R2-O7: projection time, merged into the JSON at send time in a fixed field order so the body stays byte-identical across retries; a redelivery gets a fresh value |
 | includes_internal | boolean | no | false | **D-03:** the body contains data projected under `include_internal`; readers without `webhook.internal.enable` get the payload redacted |
 | includes_restricted | boolean | no | false | **D-03:** the body contains security-level data (`include_restricted`); readers without access to the level get it redacted |
-| payload_s3_key | text | yes | | for oversized payloads |
-| payload_sha256 | bytea | no | | |
+| payload_sha256 | bytea | no | | sha256 of the exact bytes sent |
 | is_test | boolean | no | false | test event button |
 | redelivery_of | uuid | yes | | original delivery id |
 | redelivery_seq | smallint | no | 0 | F19-R1: 0 for the first delivery (`id = uuidv5(webhook_id, event_id)`); each manual redelivery increments it on the new row and uses `id = uuidv5(webhook_id, event_id \|\| ':r' \|\| redelivery_seq)`; `webhook_delivery.redelivered` carries `new_delivery_id` |
@@ -502,12 +502,30 @@ Purpose: one row per (webhook, event). The row is both the retry queue and the d
 PK `(id, created_at)`. Indexes (local):
 | Index | Serves |
 |---|---|
-| `(next_attempt_at) WHERE state IN ('pending','retry_scheduled')` | worker claim / sweep (SYS) |
+| `(next_attempt_at) WHERE state IN ('pending','retry_scheduled')` | worker claim and 5 minute reconciliation sweep (SYS, `ClaimDue()` returns `id, created_at, workspace_id` only; R2-O7) |
 | `(workspace_id, webhook_id, created_at desc, id desc)` | delivery log page (keyset) |
 | `(workspace_id, webhook_id, created_at desc) WHERE state = 'dead'` | "failed only" filter, auto-disable evaluation |
 | `(workspace_id, event_id)` | "deliveries for this event" |
-Retry schedule: after attempt 1 failure +1 min, after 2 +1 h, after 3 +6 h, then `dead`. Success = HTTP 200 (2xx accepted) within 5 s. In AWS mode the 1-min sweep (`scheduler`) re-enqueues due rows to SQS (SQS delay max is 15 min, so 1 h / 6 h cannot rely on it). Auto-disable: when a delivery becomes `dead`, `webhooks.consecutive_failures += 1`; a success resets to 0; at `auto_disable_after` the hook is set `disabled_failures`, owner notified (`system_notice`) and `webhook.auto_disabled` emitted.
+Retry schedule: after attempt 1 failure +1 min, after 2 +1 h, after 3 +6 h, then `dead`. Success = HTTP 200 (2xx accepted) within 5 s. In AWS mode the 5-minute reconciliation sweep (`scheduler`) re-enqueues rows whose queue message was lost; dispatch is queue-only (R2-O7) (SQS delay max is 15 min, so 1 h / 6 h cannot rely on it). Auto-disable: when a delivery becomes `dead`, `webhooks.consecutive_failures += 1`; a success resets to 0; at `auto_disable_after` the hook is set `disabled_failures`, owner notified (`system_notice`) and `webhook.auto_disabled` emitted.
 RLS-STD. Retention: partition drop after 30 days (policy `webhook_deliveries`, range 7..90); payloads of succeeded deliveries blanked after 7 days (`payload = '{}'`, hash kept) when policy `webhook_payload_days` set. Events: `webhook_delivery.succeeded` and `webhook_delivery.failed` (per attempt) are written straight to this table and are **not** outbox events (events.md 3.18 note); `webhook_delivery.dead` and `webhook_delivery.redelivered` go through the outbox. Atoms: `webhook.read` (log), `webhook.redeliver`. Delivery `id` = uuidv5(`webhook_id`, `event_id`) = IK `delivery:{id}:{attempt}` base.
+
+### 4.3a `webhook_event_payloads` (PART-M, shared encrypted payload per event and audience)
+Purpose (R2-O7): one stored projected body per (event, resource type, audience, restricted flag), referenced by every delivery row of that audience (20 hooks no longer mean 20 encrypted copies). `created_at` = event time (partition key, equal to the referencing deliveries). Erasure (F22, F19 RULE-13) crypto-shreds one object.
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | uuid | no | | PK 1; `uuidv5(workspace_id, event_id \|\| ':' \|\| resource_type \|\| ':' \|\| audience \|\| ':' \|\| restricted)` so a replayed outbox message does `INSERT ... ON CONFLICT DO NOTHING` |
+| created_at | timestamptz | no | | PK 2, partition key (event time) |
+| workspace_id | uuid | no | | |
+| event_id | uuid | no | | source event |
+| resource_type | text | no | | `Issue`, ... |
+| audience | text | no | | check in (`customer_safe`,`internal_full`) |
+| includes_internal | boolean | no | false | the body contains data projected under `include_internal` |
+| includes_restricted | boolean | no | false | the body contains security-level data (restricted flag) |
+| payload_enc | bytea | yes | | AES-256-GCM envelope (KMS-wrapped DEK, `crypto.Envelope`, AAD = workspace id + this payload id) of the projected body without `webhook_timestamp` and `webhook_id`; cap 256 KB else `payload_s3_key` (object also encrypted); null after erasure |
+| payload_kek_id | text | yes | | key id used (rotation) |
+| payload_s3_key | text | yes | | for oversized payloads |
+| payload_blanked | boolean | no | false | true after erasure or retention blanking |
+PK `(id, created_at)`; index `(workspace_id, event_id)` (erasure and "deliveries for this event"). RLS-STD (written by the fan-out inside `WorkspaceTx`; `ClaimDue()` never reads it). Retention: partition drop with `webhook_deliveries` (policy `webhook_deliveries`). No events, no atoms.
 
 ### 4.4 `incoming_webhook_endpoints`
 Purpose: `POST /v1/webhooks/in/{rule_id}` target configuration, one per rule with an `incoming_webhook` trigger.
@@ -717,9 +735,11 @@ Indexes:
 | workspace_id | uuid | no | | PK, FK `workspaces` |
 | enabled | boolean | no | false | master switch; entitlement `mcp` also required; absent row = disabled (rows are created lazily) |
 | tool_allowlist | jsonb | no | read tools only; **no write tool** (D-05, batch 15) | `{v:1, read:[...], write:[], admin:[]}` (default = every read tool, `write: []`, `admin: []`; each write tool is added one by one; new tools enter off); names validated against the compiled tool registry (unknown name -> `422 validation_failed` `mcp.unknown_tool`); `check (jsonb_typeof(tool_allowlist)='object')` |
+| include_restricted | boolean | no | false | R2-S4: when false, security-level issues never reach any MCP tool (one facade `internal/mcp/facade`); turning it on needs `mcp.manage` plus an acknowledgement and is audited |
+| include_internal | boolean | no | false | R2-S4: when false, internal comments and internal-only fields never reach any MCP tool; same acknowledgement and audit |
 | calls_per_hour | int | yes | | optional workspace cap below the plan cap, `>= 1` |
 | version | int | no | 1 | optimistic lock (`expected_version`) |
-| updated_by_id | uuid | yes | | |
+| updated_by_id | uuid | yes | | records who changed the settings, including the two ceiling switches |
 | created_at / updated_at | timestamptz | no | now() | |
 RLS-STD. Events: `mcp.settings_changed` (catalogue, AU). Atom `mcp.manage`. Allow-list change effective within 30 s (settings cache). Migration tag `0300_mcp_settings` (F28), folded into `0022` below.
 
@@ -730,15 +750,14 @@ RLS-STD. Events: `mcp.settings_changed` (catalogue, AU). Atom `mcp.manage`. Allo
 | created_at | timestamptz | no | partition key |
 | workspace_id | uuid | no | |
 | user_id | uuid | no | acting user (the app user for workspace keys) |
-| credential_kind | text | no | `api_key`,`oauth`,`session` |
-| credential_id | uuid | yes | key or grant id; null for session |
+| credential_kind | text | no | `api_key` (audience `mcp`), `oauth` (audience `mcp`) |
+| credential_id | uuid | yes | key or grant id |
 | client_name | text | yes | MCP `clientInfo.name`, truncated to 80 |
 | tool | text | no | |
 | outcome | text | no | `ok`,`denied_scope`,`denied_allowlist`,`denied_permission`,`not_found`,`validation_failed`,`gate_failed`,`ratelimited`,`error` |
 | duration_ms | int | no | |
 | cost | int | no | complexity units charged |
-| target_count | smallint | yes | number of resolved targets (D-05/A17, batch 15: identifiers are no longer logged, so the log cannot reveal objects the reader may not see) |
-| args_hash | bytea | yes | sha256 of the canonical arguments (dedupe, debug) |
+| target_count | smallint | yes | number of resolved targets (D-05/A17, R2-S6: identifiers and argument hashes are not logged, so the log cannot reveal objects the reader may not see; debugging uses `request_id`) |
 | request_id | text | yes | `X-Request-Id` |
 Indexes: `(workspace_id, created_at desc, id desc)` (log page keyset); `(workspace_id, user_id, created_at desc)`; `(workspace_id, tool, created_at desc)`. RLS-STD; SELECT needs `mcp.manage`. No events (high volume, like `webhook_deliveries`). Retention: 90 days by partition drop (key `mcp_usage_log`, S, registered in `partition_registry`). Not mixed with `api_usage_hourly` (13.10), which keeps the hourly per-credential counters (`deprecated_calls` added there).
 
@@ -1160,11 +1179,16 @@ Purpose: `Idempotency-Key` on POST/PATCH (24 h) and internal dedupe scopes (`inw
 | credential_ref | text | no | | **D-01 (batch 15):** who sent the request: `apikey:<id>`, `oauth:<grant_id>`, `session:<id>` (first-party session), or `system` for internal scopes (`inwh:`, `intg:`, `import:`, `ext:`). Part of the key scope: the same `Idempotency-Key` from two credentials never collides and one credential never reads another's stored response |
 | scope | text | no | | `http:<METHOD> <route template>`, `inwh:<id>`, ... (OAuth request state no longer lives here: table `oauth_auth_requests`) |
 | key | text | no | | client key, 1..255 chars |
-| request_hash | bytea | no | | sha256 of method+path+body; same key + different hash -> `409 idempotency_key_reuse` |
+| request_hash | bytea | no | | R2-X3: sha256 over method, route template, path parameters and the RFC 8785 JCS form of the JSON body; headers excluded; absent and `null` differ (fallback if JCS does not fit rich text: raw bytes after the size cap; UNVERIFIED); same key + different hash -> `409 idempotency_key_reuse` |
 | actor_id | uuid | yes | | |
 | state | text | no | `'in_progress'` | `in_progress`,`completed` |
 | response_status | smallint | yes | | |
-| response_body | jsonb | yes | | <= 64 KB else stored as hash only and replay returns 409 `replay_unavailable` |
+| resource_ref | uuid | yes | | R2-X3: id of the resource the request created or changed; an issue-family replay stores this instead of a body and **re-reads** the resource under the caller's predicate |
+| last_sync_id | bigint | yes | | R2-X3: replayed in the `Draqen-Sync-Id` header and the wrapper |
+| change_group_id | uuid | yes | | R2-X3 |
+| etag | text | yes | | R2-X3 |
+| chunk_results | jsonb | yes | | R2-X3: batch only, the slim result of each committed chunk of 50 (`[{chunk, status, results}]`), so a retry replays committed chunks and runs the rest |
+| response_body | jsonb | yes | | R2-X3: only for non-issue resources; <= 64 KB else stored as hash only and replay returns 409 `replay_unavailable` |
 | response_headers | jsonb | yes | | |
 | response_withheld | boolean | no | false | **D-01:** true when the operation is `x-reveal-once` (webhook secret, API key, client secret, rotate): the response body is **never stored** (`response_body` stays null); a replay answers `409 replay_unavailable` |
 | created_at | timestamptz | no | now() | |
@@ -1860,7 +1884,7 @@ PK `(workspace_id, metric, period_start, dimension)`; index `(workspace_id, peri
 Leaky buckets (Linear numbers, 12 sec 8).
 | Column | Type | Null | Notes |
 |---|---|---|---|
-| subject_kind | text | no | `user` (all keys of a user share), `app_user`, `oauth_app`, `ip` (unauthenticated), `ui` (first-party UI tokens, generous separate bucket), `identifier` (F01-Q8: sha256 of a normalised email or username, brute-force limits per account) |
+| subject_kind | text | no | `user` (all keys of a user share), `app_user`, `oauth_app`, `workspace_aggregate` (R2-X6: one bucket for all credentials of a workspace together, so app users and many users do not multiply the quota), `ip` (unauthenticated), `ui` (first-party UI tokens, generous separate bucket), `identifier` (F01-Q8: sha256 of a normalised email or username, brute-force limits per account) |
 | subject_id | text | no | uuid or IP |
 | dimension | text | no | `requests`, `complexity`, `endpoint:<name>` (also `endpoint:auth.*` for sign-in routes, F01-Q8), `class:invite` (F02: bulk invitation cap per day, `workspace` subject) |
 | workspace_id | uuid | yes | null for `ip` |

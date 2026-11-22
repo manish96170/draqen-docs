@@ -839,7 +839,7 @@ All keys below are rows of `setting_defs` and valued only in `settings`. `teams.
 | `customers.fx_rates` | j `fx_rates_v1`: `{"v":1,"base":"<ccy>","rates":{"EUR":0.92},"as_of":"date"}` admin rate table | `{"v":1,"base":"USD","rates":{}}` | W | no | 05, 04 | P03.3 |
 | `rules.leads_can_manage` | b | false | T | yes | 01 (authz reads), 06 | P03.3, P01.4, P06.7: atom `rule.manage.team` for lead roles is effective only when true |
 | `security.admins_see_all` | b | true | W | yes (`is_sensitive`) | 01, 02 | P03.3, S1 section 2; when false only Owners override; override use audited |
-| `security.show_hidden_counts` | b | true | W | yes | 04 | P03.3, S1 section 4 (restricted count annotation on dashboards/exports) |
+| `security.show_hidden_counts` | b | false | W | yes | 04 | P03.3, S1 section 4; R2-S11: reserved, not launched, admin-visible only; the hidden-count figure is not shown on widgets or exports at launch |
 | `seat_policy` mirror: `billing.seat_policy` | e `all_active_humans`,`internal_only`,`weighted` (read-only mirror of the instance/plan value, owner 06; weights in 06) | `all_active_humans` | W (read-only) | no | 06 | P03.3 (only if workspace-scoped; no write path from 03) |
 | `customers.visibility_mode` | e `org`,`own` | `org` | W,T | yes (`is_sensitive`) | 05 | 05, 02 (`customer_visibility`), 01 (predicate) |
 | `customers.hide_label_id` | u label or null | null | W,T | yes (`is_sensitive`) | 05, 01 | 05, 02 (`customer_visibility.hide_label_id`) |
@@ -1447,7 +1447,7 @@ Fields below not mentioned in `field_configs` use the registry default (4.1); ro
    {"scope":"workspace","key":"service_desk.show_assignee_to_customers","value":"team"},
    {"scope":"workspace","key":"customers.show_labels","value":false},{"scope":"workspace","key":"customers.show_components","value":false},{"scope":"workspace","key":"customers.show_sla_due","value":false},
    {"scope":"workspace","key":"customers.show_priority","value":true},{"scope":"workspace","key":"customers.show_issue_type","value":true},
-   {"scope":"workspace","key":"security.admins_see_all","value":true},{"scope":"workspace","key":"security.show_hidden_counts","value":true},
+   {"scope":"workspace","key":"security.admins_see_all","value":true},{"scope":"workspace","key":"security.show_hidden_counts","value":false},
    {"scope":"workspace","key":"retention.email_raw_days","value":180},{"scope":"workspace","key":"retention.notification_days","value":60},{"scope":"workspace","key":"rules.max_delay_days","value":30},
    {"scope":"workspace","key":"csat.enabled","value":false},
    {"scope":"workspace","key":"comments.allow_threads","value":true},
@@ -1559,7 +1559,7 @@ Notes: role fields `developer`, `dev_lead`, `product_lead` are seeded **visible*
    {"scope":"workspace","key":"customers.visibility_mode","value":"org"},
    {"scope":"workspace","key":"customers.show_labels","value":false},{"scope":"workspace","key":"customers.show_components","value":false},{"scope":"workspace","key":"customers.show_sla_due","value":false},
    {"scope":"workspace","key":"customers.show_priority","value":true},{"scope":"workspace","key":"customers.show_issue_type","value":true},
-   {"scope":"workspace","key":"security.admins_see_all","value":true},{"scope":"workspace","key":"security.show_hidden_counts","value":true},
+   {"scope":"workspace","key":"security.admins_see_all","value":true},{"scope":"workspace","key":"security.show_hidden_counts","value":false},
    {"scope":"workspace","key":"retention.email_raw_days","value":180},{"scope":"workspace","key":"retention.notification_days","value":60},{"scope":"workspace","key":"rules.max_delay_days","value":30},
    {"scope":"workspace","key":"csat.enabled","value":false},
    {"scope":"workspace","key":"comments.allow_threads","value":true},

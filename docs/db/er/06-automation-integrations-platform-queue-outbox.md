@@ -71,6 +71,11 @@ erDiagram
     uuid actor_id "null"
     text state
     smallint response_status "null"
+    uuid resource_ref "null"
+    bigint last_sync_id "null"
+    uuid change_group_id "null"
+    text etag "null"
+    jsonb chunk_results "null"
     jsonb response_body "null"
     jsonb response_headers "null"
     boolean response_withheld
@@ -153,7 +158,7 @@ erDiagram
 | [`jobs`](../tables/06-automation-integrations-platform.md#jobs) | 26 | `id` | 2 | 6 | - |
 | [`outbox`](../tables/06-automation-integrations-platform.md#outbox) | 16 | `id`, `created_at` | 1 | 0 | partitioned |
 | [`outbox_relay_state`](../tables/06-automation-integrations-platform.md#outbox_relay_state) | 8 | `relay_name` | 0 | 0 | system |
-| [`idempotency_keys`](../tables/06-automation-integrations-platform.md#idempotency_keys) | 13 | `workspace_id`, `credential_ref`, `scope`, `key` | 0 | 0 | - |
+| [`idempotency_keys`](../tables/06-automation-integrations-platform.md#idempotency_keys) | 18 | `workspace_id`, `credential_ref`, `scope`, `key` | 0 | 0 | - |
 | [`workspace_sync`](../tables/06-automation-integrations-platform.md#workspace_sync) | 3 | `workspace_id` | 0 | 2 | instance-level |
 | [`change_log`](../tables/06-automation-integrations-platform.md#change_log) | 11 | `workspace_id`, `sync_id`, `seq`, `created_at` | 1 | 0 | audit, partitioned |
 | [`consumer_inbox`](../tables/06-automation-integrations-platform.md#consumer_inbox) | 4 | `consumer`, `event_id`, `processed_at` | 0 | 0 | partitioned, system |
