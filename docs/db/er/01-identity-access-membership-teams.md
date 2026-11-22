@@ -43,6 +43,7 @@ erDiagram
     timestamptz removed_at "null"
     uuid removed_by_id FK "-> users"
     boolean counts_as_seat
+    bigint authz_epoch
     timestamptz created_at
     timestamptz updated_at
     int version
@@ -163,7 +164,6 @@ erDiagram
   }
   issues {
     uuid id PK
-    uuid client_id PK
   }
   workflows {
     uuid id PK
@@ -217,13 +217,13 @@ erDiagram
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
 | [`domain_join_rules`](../tables/01-identity-access.md#domain_join_rules) | 16 | `id` | 5 | 0 | - |
-| [`workspace_members`](../tables/01-identity-access.md#workspace_members) | 21 | `id` | 9 | 65 | - |
+| [`workspace_members`](../tables/01-identity-access.md#workspace_members) | 22 | `id` | 9 | 69 | - |
 | [`invitations`](../tables/01-identity-access.md#invitations) | 22 | `id` | 7 | 2 | - |
 | [`invitation_teams`](../tables/01-identity-access.md#invitation_teams) | 5 | `invitation_id`, `team_id` | 2 | 0 | - |
 | [`invitation_shares`](../tables/01-identity-access.md#invitation_shares) | 8 | `id` | 2 | 0 | - |
 | [`organizations`](../tables/01-identity-access.md#organizations) | 6 | `id` | 0 | 4 | instance-level |
 | [`workspace_organizations`](../tables/01-identity-access.md#workspace_organizations) | 4 | `workspace_id`, `organization_id` | 2 | 4 | instance-level |
-| [`teams`](../tables/01-identity-access.md#teams) | 19 | `id` | 5 | 51 | - |
+| [`teams`](../tables/01-identity-access.md#teams) | 19 | `id` | 5 | 52 | - |
 | [`team_key_aliases`](../tables/01-identity-access.md#team_key_aliases) | 9 | `id` | 2 | 0 | - |
 | [`team_closure`](../tables/01-identity-access.md#team_closure) | 4 | `ancestor_id`, `descendant_id` | 2 | 0 | - |
 | [`team_members`](../tables/01-identity-access.md#team_members) | 7 | `team_id`, `user_id` | 3 | 0 | - |

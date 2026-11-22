@@ -153,7 +153,6 @@ erDiagram
   }
   issues {
     uuid id PK
-    uuid client_id PK
   }
   users {
     uuid id PK

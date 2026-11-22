@@ -159,7 +159,7 @@ erDiagram
 | [`outbox`](../tables/06-automation-integrations-platform.md#outbox) | 16 | `id`, `created_at` | 1 | 0 | partitioned |
 | [`outbox_relay_state`](../tables/06-automation-integrations-platform.md#outbox_relay_state) | 8 | `relay_name` | 0 | 0 | system |
 | [`idempotency_keys`](../tables/06-automation-integrations-platform.md#idempotency_keys) | 18 | `workspace_id`, `credential_ref`, `scope`, `key` | 0 | 0 | - |
-| [`workspace_sync`](../tables/06-automation-integrations-platform.md#workspace_sync) | 3 | `workspace_id` | 0 | 2 | instance-level |
+| [`workspace_sync`](../tables/06-automation-integrations-platform.md#workspace_sync) | 3 | `workspace_id` | 0 | 2 | - |
 | [`change_log`](../tables/06-automation-integrations-platform.md#change_log) | 11 | `workspace_id`, `sync_id`, `seq`, `created_at` | 1 | 0 | audit, partitioned |
 | [`consumer_inbox`](../tables/06-automation-integrations-platform.md#consumer_inbox) | 4 | `consumer`, `event_id`, `processed_at` | 0 | 0 | partitioned, system |
 | [`job_kinds`](../tables/06-automation-integrations-platform.md#job_kinds) | 14 | `key` | 0 | 1 | instance-level |

@@ -1,6 +1,6 @@
 # Issues core: Checklists, worklogs, drafts, events, undo, security levels
 
-Domain `issues-core` (data-model file `02-issues-core.md`). 13 tables, 35 relationships drawn, 10 stub entities for tables of other subsystems.
+Domain `issues-core` (data-model file `02-issues-core.md`). 13 tables, 35 relationships drawn, 9 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -13,12 +13,12 @@ erDiagram
     text text
     boolean is_done
     uuid assignee_id FK "-> workspace_members"
-    text done_at "null"
-    text done_by_id FK "-> users"
+    timestamptz done_at "null"
+    uuid done_by_id FK "-> workspace_members"
     text sort_key
     uuid converted_issue_id FK "-> issues"
-    text version
-    text updated_at
+    int version
+    timestamptz updated_at
     timestamptz created_at
   }
   worklogs {
@@ -34,10 +34,10 @@ erDiagram
     boolean is_customer_visible
     int remaining_estimate_after_s "null"
     text origin
-    text origin_source
-    text import_job_id FK "-> import_jobs"
-    text version
-    text updated_at
+    text origin_source "null"
+    uuid import_job_id FK "-> import_jobs"
+    int version
+    timestamptz updated_at
     timestamptz created_at
   }
   issue_drafts {
@@ -63,8 +63,8 @@ erDiagram
     jsonb payload
     text sort_key
     timestamptz archived_at "null"
-    text version
-    text updated_at
+    int version
+    timestamptz updated_at
     timestamptz created_at
   }
   issue_events {
@@ -147,8 +147,8 @@ erDiagram
     text sync_origin_tag "null"
     jsonb field_hashes "null"
     timestamptz redirect_until "null"
-    text created_at
-    text updated_at
+    timestamptz created_at
+    timestamptz updated_at
   }
   security_levels {
     uuid id PK
@@ -182,7 +182,7 @@ erDiagram
     uuid workspace_id
     uuid level_id FK "-> security_levels"
     text subject_type
-    uuid user_id FK "-> users"
+    uuid user_id FK "-> workspace_members"
     uuid group_id FK "-> groups"
     uuid role_id FK "-> roles"
     text dynamic_kind "null"
@@ -202,14 +202,10 @@ erDiagram
     timestamptz created_at
     timestamptz updated_at
   }
-  users {
+  workspace_members {
     uuid id PK
   }
   issues {
-    uuid id PK
-    uuid client_id PK
-  }
-  workspace_members {
     uuid id PK
   }
   import_jobs {
@@ -233,11 +229,11 @@ erDiagram
   projects {
     uuid id PK
   }
-  users |o--o{ checklist_items : "done_by_id"
+  workspace_members |o--o{ checklist_items : "done_by_id (tenant)"
   issues ||--o{ checklist_items : "issue_id (tenant)"
   workspace_members |o--o{ checklist_items : "assignee_id (tenant)"
   issues |o--o{ checklist_items : "converted_issue_id (tenant)"
-  import_jobs ||--o{ worklogs : "import_job_id (tenant)"
+  import_jobs |o--o{ worklogs : "import_job_id (tenant)"
   issues ||--o{ worklogs : "issue_id (tenant)"
   workspace_members ||--o{ worklogs : "user_id (tenant)"
   teams |o--o{ issue_drafts : "team_id (tenant)"
@@ -256,7 +252,7 @@ erDiagram
   security_levels ||--o{ security_level_owners : "level_id (tenant)"
   workspace_members ||--o{ security_level_owners : "created_by_id (tenant)"
   groups |o--o{ security_level_members : "group_id (tenant)"
-  users |o--o{ security_level_members : "user_id"
+  workspace_members |o--o{ security_level_members : "user_id (tenant)"
   security_levels ||--o{ security_level_members : "level_id (tenant)"
   roles ||--o{ security_level_members : "role_id, subject_member_type (tenant)"
   workspace_members ||--o{ security_level_members : "added_by_id (tenant)"

@@ -1,6 +1,6 @@
 # Identity and access: Apps, API keys, OAuth, access tools, shares, instance admin
 
-Domain `identity-access` (data-model file `01-identity-access.md`). 17 tables, 49 relationships drawn, 10 stub entities for tables of other subsystems.
+Domain `identity-access` (data-model file `01-identity-access.md`). 17 tables, 48 relationships drawn, 10 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -90,14 +90,18 @@ erDiagram
     timestamptz consumed_at
   }
   oauth_tokens {
+    uuid id PK
     uuid workspace_id
+    uuid grant_id FK "-> oauth_grants"
+    text kind
     bytea token_hash UK
     timestamptz expires_at
-    timestamptz revoked_at
-    uuid rotated_to_id
-    timestamptz last_used_at
+    timestamptz revoked_at "null"
+    uuid rotated_to_id FK "-> oauth_tokens"
+    timestamptz last_used_at "null"
     inet ip "null"
     text user_agent "null"
+    timestamptz created_at
   }
   oauth_auth_requests {
     uuid id PK
@@ -118,14 +122,6 @@ erDiagram
     text redirect_uri
     text code_challenge
     text code_challenge_method
-    uuid grant_id FK "-> oauth_grants"
-    text kind
-    bytea token_hash UK
-    timestamptz revoked_at "null"
-    uuid rotated_to_id FK "-> oauth_tokens"
-    timestamptz last_used_at "null"
-    inet ip "null"
-    text user_agent "null"
   }
   access_requests {
     uuid id PK
@@ -304,14 +300,13 @@ erDiagram
   }
   issues {
     uuid id PK
-    uuid client_id PK
-  }
-  teams {
-    uuid id PK
   }
   workspace_organizations {
     uuid workspace_id PK
     uuid organization_id PK,FK "-> organizations"
+  }
+  teams {
+    uuid id PK
   }
   workspaces {
     uuid id PK
@@ -330,10 +325,10 @@ erDiagram
   oauth_apps ||--o{ oauth_grants : "oauth_app_id (tenant)"
   oauth_apps ||..o{ oauth_auth_codes : "oauth_app_id"
   users ||..o{ oauth_auth_codes : "grantor_user_id"
+  oauth_grants ||--o{ oauth_tokens : "grant_id (tenant)"
+  oauth_tokens |o--o{ oauth_tokens : "rotated_to_id (tenant)"
   oauth_apps |o--o{ oauth_auth_requests : "oauth_app_id (tenant)"
   users ||--o{ oauth_auth_requests : "grantor_user_id"
-  oauth_grants ||--o{ oauth_auth_requests : "grant_id (tenant)"
-  oauth_tokens |o--o{ oauth_auth_requests : "rotated_to_id (tenant)"
   user_sessions |o--o{ oauth_auth_requests : "session_id"
   users |o--o{ access_requests : "decided_by_id"
   workspace_members ||--o{ access_requests : "requester_user_id (tenant)"
@@ -359,11 +354,10 @@ erDiagram
   users ||--o| instance_admins : "user_id"
   users ||--o{ instance_sessions : "user_id"
   instance_auth_realms ||--o{ instance_sessions : "realm_id"
-  teams ||--o{ organization_grants : "scope_id (tenant)"
   workspace_organizations ||--o{ organization_grants : "grantor_org_id (tenant)"
+  teams ||--o{ organization_grants : "scope_id"
   users ||..o{ organization_grants : "granted_by_id"
   users |o..o{ organization_grants : "revoked_by_id"
-  oauth_grants ||..o{ oauth_tokens : "issues (erd)"
   workspaces ||..o{ access_reviews : "runs (erd)"
 ```
 
@@ -372,12 +366,12 @@ erDiagram
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
 | [`app_users`](../tables/01-identity-access.md#app_users) | 10 | `id` | 3 | 0 | - |
-| [`api_keys`](../tables/01-identity-access.md#api_keys) | 20 | `id` | 4 | 1 | - |
+| [`api_keys`](../tables/01-identity-access.md#api_keys) | 20 | `id` | 4 | 0 | - |
 | [`oauth_apps`](../tables/01-identity-access.md#oauth_apps) | 18 | `id` | 2 | 5 | - |
-| [`oauth_grants`](../tables/01-identity-access.md#oauth_grants) | 13 | `id` | 3 | 2 | - |
+| [`oauth_grants`](../tables/01-identity-access.md#oauth_grants) | 13 | `id` | 3 | 1 | - |
 | [`oauth_auth_codes`](../tables/01-identity-access.md#oauth_auth_codes) | 12 | `code_hash` | 2 | 0 | - |
-| [`oauth_tokens`](../tables/01-identity-access.md#oauth_tokens) | 8 | - | 1 | 1 | - |
-| [`oauth_auth_requests`](../tables/01-identity-access.md#oauth_auth_requests) | 26 | `id` | 5 | 0 | - |
+| [`oauth_tokens`](../tables/01-identity-access.md#oauth_tokens) | 12 | `id` | 2 | 1 | - |
+| [`oauth_auth_requests`](../tables/01-identity-access.md#oauth_auth_requests) | 18 | `id` | 3 | 0 | - |
 | [`access_requests`](../tables/01-identity-access.md#access_requests) | 18 | `id` | 3 | 0 | - |
 | [`elevations`](../tables/01-identity-access.md#elevations) | 18 | `id` | 3 | 1 | - |
 | [`view_as_sessions`](../tables/01-identity-access.md#view_as_sessions) | 16 | `id` | 4 | 0 | - |

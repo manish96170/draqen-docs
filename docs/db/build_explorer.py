@@ -48,7 +48,7 @@ def compact(sc):
             'pt': [cut(x, 260) for x in t['partitioning'][:2]], 'rt': [cut(x, 260) for x in t['retention'][:2]],
             'jb': jb, 'po': [[p['type_column'], p['id_column'], p['targets']] for p in t['polymorphic']],
             'src': [t['source']['file'], t['source']['line'], t['source']['anchor'], t['source'].get('section'), cut(t['source']['heading'], 80)],
-            'fl': t['flags'],
+            'fl': t['flags'], 'tr': t.get('tier') or '',
         })
     edges = []
     for e in sc['edges']:

@@ -23,9 +23,9 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 | `position` | int | no | 0 |  | R2 column name (not `sort_key`); order in the picker, ascending; the first enabled row is the composer default type |
 | `default_template_id` | uuid | yes |  | FK -&gt; `issue_templates`.id | composite FK `(workspace_id, default_template_id) -&gt; issue_templates(workspace_id, id)` (02 3.23) |
 | `sla_policy_id` | uuid | yes |  | FK -&gt; `sla_policies`.id | composite FK `(workspace_id, sla_policy_id) -&gt; sla_policies(workspace_id, id)` (05 4.6); overrides the team SLA policy (admin-teams §4) |
-| `created_at` |  | ? |  |  | standard columns |
-| `updated_at` |  | ? |  |  | standard columns |
-| `version` |  | ? |  |  | standard columns |
+| `created_at` | timestamptz | no | now() |  | standard columns |
+| `updated_at` | timestamptz | no | now() |  |  |
+| `version` | int | no | 1 |  |  |
 
 - **PK** (documented): `team_id`, `issue_type_id`
 - **Unique** (workspace_id, team_id, issue_type_id)
@@ -265,7 +265,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `status_visibility`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#37-status_visibility) (line 251, section 3.7)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#37-status_visibility) (line 253, section 3.7)
 
 **Purpose.** hide a status (picker, board column, filter option) from a whole team, or from roles/groups/member types within a team.
 
@@ -303,7 +303,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `status_deletion_plans`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#38-status_deletion_plans) (line 268, section 3.8)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#38-status_deletion_plans) (line 270, section 3.8)
 
 **Purpose.** audited batch plan for deleting/archiving a status.
 
@@ -349,7 +349,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `custom_field_defs`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#39-custom_field_defs) (line 294, section 3.9)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#39-custom_field_defs) (line 296, section 3.9)
 
 **Purpose.** workspace-wide definition of a custom field (including role fields).
 
@@ -373,8 +373,8 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 | `sort_key` | text | no |  |  | order in the catalogue |
 | `version` | int | no | 1 |  |  |
 | `archived_at` | timestamptz | yes |  |  | hidden from forms/filters/columns; data kept; API still returns with `archived:true` |
-| `created_by_type` |  | ? |  |  |  |
-| `created_by_id` |  | ? |  |  |  |
+| `created_by_type` | text | no | 'user' |  |  |
+| `created_by_id` | uuid | yes |  |  |  |
 | `created_at` | timestamptz | no | now() |  |  |
 | `updated_at` | timestamptz | no | now() |  |  |
 
@@ -399,7 +399,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `custom_field_options`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#310-custom_field_options) (line 337, section 3.10)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#310-custom_field_options) (line 340, section 3.10)
 
 **Purpose.** options of `select`/`multiselect` fields (ids stable, labels editable, archived not deleted so old values still render).
 
@@ -434,7 +434,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `field_configs`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#311-field_configs) (line 354, section 3.11)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#311-field_configs) (line 357, section 3.11)
 
 **Purpose.** layered, attribute-level configuration of one field (built-in or custom) at one scope. **NULL attribute = inherit from the next lower layer.** One row per (field, team, issue type).
 
@@ -492,7 +492,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `effective_field_configs`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#312-effective_field_configs-materialised-cache) (line 403, section 3.12)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#312-effective_field_configs-materialised-cache) (line 406, section 3.12)
 
 **Purpose.** pre-folded resolver output per (team, issue type) so `create-config`, `field-config` and server validation never fold layers per request.
 
@@ -528,7 +528,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `field_change_jobs`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#313-field_change_jobs) (line 432, section 3.13)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#313-field_change_jobs) (line 435, section 3.13)
 
 **Purpose.** preview + execution record for type conversion and backfill (admin-fields §3).
 
@@ -575,7 +575,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `field_change_backups`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#314-field_change_backups) (line 455, section 3.14)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#314-field_change_backups) (line 458, section 3.14)
 
 **Purpose.** original values for rollback during the window.
 
@@ -603,7 +603,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `field_requirement_exemptions`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#315-field_requirement_exemptions) (line 468, section 3.15)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#315-field_requirement_exemptions) (line 471, section 3.15)
 
 **Purpose.** backfill strategy `exempt`: existing issues that lack a now-required field are exempt until their next edit of that field/issue.
 
@@ -635,7 +635,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `config_references`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#316-config_references) (line 482, section 3.16)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#316-config_references) (line 485, section 3.16)
 
 **Purpose.** generic reference index so deleting/renaming a status, field, option, workflow or type can list what depends on it (status deletion impact, field usage report, publish validation).
 
@@ -666,7 +666,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `team_role_defaults`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#317-team_role_defaults) (line 501, section 3.17)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#317-team_role_defaults) (line 504, section 3.17)
 
 **Purpose.** default people for a role field (e.g.
 
@@ -703,7 +703,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `project_role_defaults`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#318-project_role_defaults) (line 516, section 3.18)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#318-project_role_defaults) (line 519, section 3.18)
 
 **Purpose.** **Columns of `project_role_defaults`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -737,7 +737,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `terminology`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#319-terminology) (line 546, section 3.19)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#319-terminology) (line 549, section 3.19)
 
 **Purpose.** the 14 renameable terms, per language.
 
@@ -765,7 +765,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `blueprints`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#320-blueprints) (line 561, section 3.20)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#320-blueprints) (line 564, section 3.20)
 
 **Purpose.** identity of a blueprint (built-in, custom, imported).
 
@@ -798,7 +798,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `blueprint_versions`
 
 domain `workflow-fields-config` · scope **tenant** · tags: `append-only`  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#321-blueprint_versions) (line 578, section 3.21)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#321-blueprint_versions) (line 581, section 3.21)
 
 **Purpose.** immutable, versioned content + signature.
 
@@ -842,7 +842,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `blueprint_trusted_keys`
 
 domain `workflow-fields-config` · scope **instance** · tags: `instance-level`  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#322-blueprint_trusted_keys-instance-level) (line 600, section 3.22)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#322-blueprint_trusted_keys-instance-level) (line 603, section 3.22)
 
 **Purpose.** . Product key seeded by migration; instance admin may add keys for partner registries.
 
@@ -864,7 +864,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `workspace_blueprint_applications`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#323-workspace_blueprint_applications) (line 618, section 3.23)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#323-workspace_blueprint_applications) (line 621, section 3.23)
 
 **Purpose.** apply log; also the "remembered `blueprint_id@version`" for update hints.
 
@@ -907,7 +907,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `branding`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#324-branding) (line 641, section 3.24)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#324-branding) (line 644, section 3.24)
 
 **Purpose.** per-scope branding; attribute-level inheritance instance -&gt; workspace (NULL = inherit).
 
@@ -954,7 +954,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `custom_domains`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#325-custom_domains) (line 666, section 3.25)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#325-custom_domains) (line 669, section 3.25)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -989,7 +989,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `workspace_regional`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#326-workspace_regional) (line 684, section 3.26)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#326-workspace_regional) (line 687, section 3.26)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1015,7 +1015,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `languages`
 
 domain `workflow-fields-config` · scope **instance** · tags: `instance-level`  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#327-languages-instance-level) (line 699, section 3.27)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#327-languages-instance-level) (line 702, section 3.27)
 
 **Purpose.** **Columns of `languages`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1041,7 +1041,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `workspace_languages`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#328-workspace_languages) (line 722, section 3.28)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#328-workspace_languages) (line 725, section 3.28)
 
 **Purpose.** **Columns of `workspace_languages`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1063,7 +1063,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `setting_defs`
 
 domain `workflow-fields-config` · scope **instance** · tags: `instance-level`  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#329-setting_defs-instance-level-registry-mirror) (line 744, section 3.29)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#329-setting_defs-instance-level-registry-mirror) (line 747, section 3.29)
 
 **Purpose.** the **key registry**. Source of truth is code (`internal/settings/registry/*.json`, embedded); a boot/migration step upserts it into this table so the DB can FK-validate `settings.key`, the admin API can introspect, and BI can join.
 
@@ -1101,7 +1101,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `settings`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#330-settings) (line 984, section 3.30)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#330-settings) (line 987, section 3.30)
 
 **Purpose.** stored overrides.
 
@@ -1144,7 +1144,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `config_epochs`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#331-config_epochs) (line 1005, section 3.31)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#331-config_epochs) (line 1008, section 3.31)
 
 **Purpose.** monotonic counters per workspace for cache invalidation and ETags (clients and server).
 
@@ -1169,7 +1169,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `config_drafts`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#332-config_drafts) (line 1021, section 3.32)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#332-config_drafts) (line 1024, section 3.32)
 
 **Purpose.** one editable, validated working copy of a configuration subject; publish applies it atomically.
 
@@ -1219,7 +1219,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `config_versions`
 
 domain `workflow-fields-config` · scope **tenant** · tags: `append-only`  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#333-config_versions) (line 1054, section 3.33)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#333-config_versions) (line 1057, section 3.33)
 
 **Purpose.** immutable published snapshots; basis for diff and restore.
 
@@ -1258,7 +1258,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `user_prefs`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#334-user_prefs) (line 1079, section 3.34)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#334-user_prefs) (line 1082, section 3.34)
 
 **Purpose.** personal preferences per workspace (`NULL` column = inherit workspace default setting `prefs.default.&lt;name&gt;`, then code default).
 
@@ -1318,7 +1318,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `ui_string_overrides`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#335-ui_string_overrides-internal-use-only) (line 1127, section 3.35)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#335-ui_string_overrides-internal-use-only) (line 1130, section 3.35)
 
 **Purpose.** our own support/white-label overrides of catalogue strings. **Not exposed** in admin UI, API or blueprints.
 

@@ -167,7 +167,7 @@ def parse_docs():
     docs = {}
     problems = []
     for fn in sorted(os.listdir(FEATURES)):
-        m = re.match(r"^(F\d\d)-.*\.md$", fn)
+        m = re.match(r"^(F\d\d)[a-z]?-.*\.md$", fn)
         if not m or fn.endswith("-mock-coverage.md"):
             continue
         feat = m.group(1)
@@ -204,7 +204,7 @@ def parse_docs():
                 "deps_raw": deps, "acceptance": acc, "size": size.strip().upper(), "parallel_with": par,
                 "source": "features/%s:%d" % (fn, ln), "slice": slice_tag,
             })
-        docs[feat] = units
+        docs.setdefault(feat, []).extend(units)  # F06b-*.md adds to the units of F06 (split files share one feature)
     return docs, problems
 
 

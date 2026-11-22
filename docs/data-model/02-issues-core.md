@@ -4,17 +4,25 @@ Change log: v0.4 applies `96-interview-patches.md` P02: S1 issue security levels
 
 Domain: issues, issue types, keys, assignees, labels, components, relations, comments, reactions, mentions, files/attachments, checklists, worklogs, subscribers, drafts, templates, issue events, history versions, undo, merges, external refs. `team_issue_types` is owned by 03 and `issue_shares` by 01 (reconciliation R1, R2); this file only references them. Follows `00-conventions.md` section 3. Postgres 16+. Supersedes `11-data-model.md` sections 3.4, 3.14, 3.17 (issue types), 6.2-6.6 for the tables listed here.
 
+## 0. Problem, goals, non-goals (round 3, DEC-4)
+
+- **Problem.** The issue is the hottest row in the product (about 1M rows per workspace, written by people, rules, imports, sync and the SLA engine). Every counter, rollup, SLA clock and sync stamp used to live on that one row and in one set of per-workspace locks, so a comment or a timer tick dirtied the row every list query reads.
+- **Goals.** One narrow, mostly immutable `issues` row; derived counters and support clocks in two 1:1 side tables (`issue_stats`, `issue_support`); one global lock order (3.1) so no two transaction shapes can deadlock; all behaviour that must hold (workflow validity, security level, depth, counters) enforced in the database, not only in the service; every list answered by an index tied to a named query.
+- **Non-goals.** No sharding of one workspace; no per-field history table (history is `issue_events` plus `issue_text_versions`); no database-level full-text beyond the generated `search` column; no cross-workspace issue sharing. Rollups stay `later` (F04, R2-S3).
+- **Design in brief (read this first).** `issues` holds identity, workflow position, people, dates, `custom` JSONB and the sync stamp. `issue_stats` (3.6b) holds counters and rollups; `issue_support` (3.6a) holds SLA, demand and reply timestamps. Both are written only by their owner service in the same transaction as the cause, and neither bumps `issues.updated_at` or allocates a `sync_id`. Allocation order of the four hot per-workspace rows is fixed in 3.1.
+- **Tiers.** Every table heading carries `**Tier:**` (`launch`, `GA`, `later`). 29 launch, 3 GA (`issue_drafts`, `issue_templates`, `issue_merges`), 2 new launch tables from DEC-4. All new behaviour is off by default (flag or entitlement).
+
 Conventions used below:
 - `LIVE` = `deleted_at IS NULL AND archived_at IS NULL`.
 - "tenant FK" = composite FK `(workspace_id, x_id) -> x(workspace_id, id)`. Users are global; user references use a composite FK `(workspace_id, user_id) -> workspace_members(workspace_id, user_id)` (owned by 01). Members are never hard-deleted, only status-changed, so history keeps resolving (see Requests).
 - `actor_type` values everywhere (R6): `user`, `api_key`, `app`, `rule`, `loop`, `integration`, `sync`, `import`, `system`, `share_link` (S9; one spelling in every table, envelope and GUC `app.actor_type`; `actor_kind` does not exist, S16). An inbound email is attributed to the (possibly `stub`) customer user with `source='email'`, so there is no `email` actor.
-- Request GUCs (R22, specified by 01): `app.workspace_id`, `app.user_id`, `app.member_type` (`internal`/`customer`/`guest`), `app.actor_type`. Workers set all four; a missing `app.member_type` fails closed (treated as `customer`).
-- RLS on every table: `ENABLE` + `FORCE ROW LEVEL SECURITY`, policy `tenant_isolation USING (workspace_id = current_setting('app.workspace_id')::uuid) WITH CHECK (same)`. Extra guards are noted per table.
+- Request context (R22, specified by 01 section 4.5): the request runs in one transaction as the NOBYPASSRLS role `draqen_app` (workers that claim as `draqen_system` run tenant work after `SET LOCAL ROLE draqen_app`) and sets the transaction-local GUCs `app.workspace_id`, `app.user_id`, `app.member_type` (`internal`/`customer`/`guest`), `app.actor_type` through `app.set_context`. The GUC is a bug guard, not a security boundary (any SQL can set it); the boundary is parameterised SQL, role separation and the zero-rows test (a bare session sees zero rows in every tenant table). A missing `app.member_type` fails closed (treated as `customer`).
+- RLS on every table: `ENABLE` + `FORCE ROW LEVEL SECURITY`, policy `tenant_isolation USING (workspace_id = nullif(current_setting('app.workspace_id', true), '')::uuid) WITH CHECK (same)` (fails closed to zero rows when the GUC is unset or empty; pre-tenant lookups go through the definer functions of 01 section 4.5, never a second permissive policy). Extra guards are noted per table.
 - Every table has `created_at timestamptz not null default now()`; those with `updated_at` use the shared `set_updated_at()` trigger. Not repeated in column tables unless special.
 
 ## 1. Scope and decisions
 
-Covered tables (30; v0.4 adds the four S1 tables): `issues`, `issue_types`, `issue_type_rules`, `resolutions`, `team_counters`, `issue_assignees`, `labels`, `issue_labels`, `components`, `issue_components`, `issue_relations`, `issue_subscribers`, `comments`, `reactions`, `mentions`, `files`, `attachments`, `checklist_items`, `worklogs`, `issue_drafts`, `issue_templates`, `issue_events`, `issue_text_versions`, `issue_undo_entries`, `issue_merges`, `external_refs`, `security_levels`, `security_level_owners`, `security_level_members`, `security_default_rules`.
+Covered tables (34 after DEC-4: v0.4 added the four S1 tables, round 3 adds `issue_support` and `issue_stats`): `issues`, `issue_types`, `issue_type_rules`, `resolutions`, `team_counters`, `issue_assignees`, `labels`, `issue_labels`, `components`, `issue_components`, `issue_relations`, `issue_subscribers`, `comments`, `reactions`, `mentions`, `files`, `attachments`, `checklist_items`, `worklogs`, `issue_drafts`, `issue_templates`, `issue_events`, `issue_text_versions`, `issue_undo_entries`, `issue_merges`, `external_refs`, `security_levels`, `security_level_owners`, `security_level_members`, `security_default_rules`.
 
 Referenced, not owned: `team_issue_types` (03, R2), `issue_shares` (01, R1), `workspace_sync` (06, R7), `issue_sla` / `sla_pause_rules` (05), `issue_versions` (04), `team_key_aliases` (01, R13).
 
@@ -107,6 +115,8 @@ erDiagram
 ## 3. Tables
 
 ### 3.1 `team_counters`
+**Tier:** launch
+
 Purpose: per-team issue number allocator (numbers are unique and increasing; gaps are allowed, R2-O2).
 
 | Column | Type | Null | Default | Notes |
@@ -118,7 +128,24 @@ Purpose: per-team issue number allocator (numbers are unique and increasing; gap
 
 PK `(team_id)`; tenant FK `(workspace_id, team_id) -> teams`. Row created lazily: allocation = `INSERT ... ON CONFLICT (team_id) DO NOTHING; UPDATE team_counters SET next_number = next_number + n WHERE team_id=$1 RETURNING next_number - n AS first`. Runs inside the create tx, as late as possible (after validation and the gate dry-run, R2-O2); numbers are unique and increasing and the contract no longer promises gap-free numbers (a failed later step may skip one). The first allocation for a team also calls `teams.lock_key(team_id)` (01) so the key becomes immutable. Bulk import reserves a block of n in one statement. Row lock serialises creates per team (~1-2 ms; fine at 500 creates/min; bulk import uses blocks). Indexes: PK only. RLS: standard. Retention: lives as long as the team. Events: none. Permissions: none (internal).
 
+**Lock order (DEC-2, binding for 01, 02, 03 to 06 and every F doc).** Four per-workspace rows are held until commit (`config_drafts`/`config_epochs`, `team_counters`, `workspaces` epoch rows, `workspace_sync`) plus the status row and the issue rows. Every transaction acquires locks in this order, never reversed; a transaction uses a subset.
+
+| Step | Lock | Taken by | Rule |
+|---|---|---|---|
+| 1 | `config_drafts` row `FOR UPDATE`, `config_epochs` row | admin publish (F06 RULE-56) | never in the same transaction as steps 3 to 4 |
+| 2 | status and workflow row `FOR KEY SHARE` | every issue write that sets or checks a status | `FOR UPDATE` only in the final status-deletion or workflow-rebind transaction; `issues_status_guard` rejects soft-deleted statuses |
+| 3 | `team_counters` row | create, move | several teams: ascending `team_id`; after validation and the gate dry run (R2-O2) |
+| 4 | `issues` rows | batch, rollup | ascending `id`; ancestors child to root; `team_issue_counts` upserts sorted by `(team_id, status_category)` |
+| 5 | other domain rows (comments, relations, subscribers) | handlers | none of steps 1 to 4 after these |
+| 6 | `audit_chain_heads` | not on the request path | removed by the async sealer (06 12.2): `audit.write()` only inserts an unsealed row |
+| 7 | `workspaces.roles_epoch` and per-subject epoch rows | access-changing transactions only | once per transaction, batched (01 3.1.2) |
+| 8 | `workspace_sync` via `NextSyncID` | every write that is visible to sync | **last statement** of the transaction; one id per chunk, never per row; only inserts into history, outbox and `change_log` may follow |
+
+Consumers (`usage_counters`, `consumer_inbox`) run in their own transactions, upsert sorted by key and never combine with steps 3 to 8. User-private state (read, unread, snooze) uses a per-user cursor row, not `workspace_sync`. CI: a lock-order test runs pairs of the six transaction shapes (create, move, bulk status change, comment, access change, publish) concurrently under `lock_timeout = 2s` and expects no deadlock; a lint rejects a call to `NextSyncID` that precedes `audit.write` or any step-3/4 statement in the same function.
+
 ### 3.1b `team_issue_counts` (exact counters for sidebar and team counts)
+**Tier:** launch
+
 > **Spike patch (Nov 19), S8 H6 and 'Final recommended predicate shape', Counts.** Exact live counts of a 100k-row team measured p95 65-262 ms (c=1) and 1.1-3.1 s (c=32); badges for all visible teams p95 199-1,416 ms. With this table plus a live count of the restricted rows: count p95 5-12 ms (c=1), badges 13-79 ms, **0 mismatches in 60 random (principal, team) comparisons**.
 
 Purpose: number of LIVE issues (not deleted, not archived) per team and status category **with `security_level_id IS NULL` only**. Rows with a level are never counted here, so the counters leak nothing; the restricted part is counted live per request through `ix_issues_security_team` and L1b (3.28.6).
@@ -142,7 +169,7 @@ CREATE TABLE team_issue_counts (
 ALTER TABLE team_issue_counts ENABLE ROW LEVEL SECURITY; ALTER TABLE team_issue_counts FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON team_issue_counts USING (workspace_id = current_setting('app.workspace_id')::uuid) WITH CHECK (workspace_id = current_setting('app.workspace_id')::uuid);
 ```
-**Maintenance (same transaction as the issue write, never async).** Each change of `(team_id, status_category, LIVE, security_level_id IS NULL)` applies `INSERT INTO team_issue_counts (workspace_id, team_id, status_category, n) VALUES ($ws,$t,$c,$delta) ON CONFLICT (team_id, status_category) DO UPDATE SET n = team_issue_counts.n + EXCLUDED.n`, once per distinct (team, category) per statement. Triggering changes: insert, soft delete and restore, archive and unarchive, status-category change (`issues_status_guard`), team move (decrement old team, increment new), `security_level_id` set or cleared (including the cascade job `issues.apply_security_level`), purge of trash (only rows still counted). Implemented as a statement-level `AFTER INSERT OR UPDATE OR DELETE` trigger `issues_counts_maintain` with transition tables (`REFERENCING OLD TABLE AS o NEW TABLE AS n`) grouped by (team, category), so bulk statements and jobs (import, `issues.reassign_open`, `MoveBatch`) cannot bypass it and issue one upsert per group. No new domain event is emitted (counters are derived state; the issue events that cause the change are the existing ones). Rows are created lazily; a missing row reads as 0. Index: the PK only. RLS: standard. Retention: dropped with the team (purge).
+**Maintenance (same transaction as the issue write, never async).** Each change of `(team_id, status_category, LIVE, security_level_id IS NULL)` applies `INSERT INTO team_issue_counts (workspace_id, team_id, status_category, n) VALUES ($ws,$t,$c,$delta) ON CONFLICT (team_id, status_category) DO UPDATE SET n = team_issue_counts.n + EXCLUDED.n`, once per distinct (team, category) per statement. Triggering changes: insert, soft delete and restore, archive and unarchive, status-category change (`issues_status_guard`), team move (decrement old team, increment new), `security_level_id` set or cleared (including the cascade job `issues.apply_security_level`), purge of trash (only rows still counted). Implemented as **three** statement-level triggers, because Postgres rejects transition tables on a trigger with more than one event: `issues_counts_ins` (AFTER INSERT, `REFERENCING NEW TABLE AS n`), `issues_counts_upd` (AFTER UPDATE, `REFERENCING OLD TABLE AS o NEW TABLE AS n`), `issues_counts_del` (AFTER DELETE, `REFERENCING OLD TABLE AS o`). Each groups its rows by (team, category) and applies one upsert per group, groups sorted by `(team_id, status_category)` so concurrent statements lock in the same order (verified on PG16: the combined form fails with 'transition tables cannot be specified for triggers with more than one event'). Bulk statements and jobs (import, `issues.reassign_open`, `MoveBatch`) cannot bypass it and issue one upsert per group. No new domain event is emitted (counters are derived state; the issue events that cause the change are the existing ones). Rows are created lazily; a missing row reads as 0. Index: the PK only. RLS: standard. Retention: dropped with the team (purge).
 
 **Reads.** `((SELECT coalesce(sum(n),0) FROM team_issue_counts WHERE workspace_id=$ws AND team_id=$t AND status_category IN (...)) + (SELECT count(*) FROM issues i WHERE i.workspace_id=$ws AND i.team_id=$t AND i.security_level_id IS NOT NULL AND i.deleted_at IS NULL AND i.archived_at IS NULL AND i.status_category IN (...) AND <L1b>))::bigint`; sidebar badges sum the same per visible team (client cache 30 s, F26 8.8). Counts with any other filter keep using the capped live count of section 5.
 
@@ -151,6 +178,8 @@ CREATE POLICY tenant_isolation ON team_issue_counts USING (workspace_id = curren
 Risk (not measured by S8): a hot team takes one row-lock per (team, category) at commit; if p99 on creates in one team shows lock waits, split the counter into `slot` shards (`PRIMARY KEY (team_id, status_category, slot)`, `slot = random(0..7)`, read sums all slots). Decision deferred to the first load test.
 
 ### 3.2 `issue_types`
+**Tier:** launch
+
 Purpose: workspace-level configurable types; names are data (per language).
 
 | Column | Type | Null | Default | Notes |
@@ -175,6 +204,8 @@ Purpose: workspace-level configurable types; names are data (per language).
 Constraints: `unique(workspace_id, id)`, `unique(workspace_id, key)`. Indexes: unique key (type lookup by API key); `(workspace_id, position) WHERE archived_at IS NULL` (type picker). RLS: standard. Retention: never hard-deleted when issues reference it (archive). Events: `issue_type.created`, `issue_type.updated`, `issue_type.archived` (audit_log, not issue_events). Permissions: `issue_type.manage`, `issue_type.read`. Changes go through config draft/publish (03).
 
 ### 3.3 `issue_type_rules`
+**Tier:** launch
+
 Purpose: which type may be a child of which.
 
 | Column | Type | Null | Notes |
@@ -195,6 +226,8 @@ What this domain needs from it:
 - Events: `issue_type.team_enabled`, `issue_type.team_disabled` (03 emits). Permissions: `issue_type.enable`.
 
 ### 3.5 `resolutions`
+**Tier:** launch
+
 Purpose: configurable resolution values (Fixed, Won't fix, Duplicate ...) and triage decline reasons.
 
 | Column | Type | Null | Default | Notes |
@@ -211,7 +244,9 @@ Purpose: configurable resolution values (Fixed, Won't fix, Duplicate ...) and tr
 `unique(workspace_id, id)`, `unique(workspace_id, kind, key)`. Index `(workspace_id, kind, position) WHERE archived_at IS NULL`. Events: `resolution.created`, `resolution.updated`, `resolution.archived` (audit_log; added in `catalogs/addenda/02-events.md`). Permissions: `resolution.manage` (added in `catalogs/addenda/02-permissions.md`); reads need only `issue.read`.
 
 ### 3.6 `issues`
-Purpose: the core table. ~1M rows per workspace.
+**Tier:** launch
+
+Purpose: the core table. ~1M rows per workspace. **DEC-4:** the SLA, demand and reply-timestamp columns (`sla_next_due_at`, `sla_state`, `has_sla`, `demand_*`, `last_customer_reply_at`, `last_agent_reply_at`) moved to `issue_support` (3.6a) and the counters and rollups (`child_count`, `child_done_count`, `comment_count`, `external_comment_count`, `attachment_count`, `customer_attachment_count`, `time_spent_s`, `rollup_*`) moved to `issue_stats` (3.6b); API and event field names are unchanged. Other documents that name `issues.sla_state`, `issues.demand_*` or `issues.child_count` mean the side-table column (listed in `review/round3/triage-a/HANDOFF-TO-B.md`).
 
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -246,11 +281,6 @@ Purpose: the core table. ~1M rows per workspace.
 | estimate_points | numeric(8,2) | yes | | `CHECK >= 0` |
 | original_estimate_s | int | yes | | `CHECK >= 0` |
 | remaining_estimate_s | int | yes | | `CHECK >= 0` |
-| time_spent_s | int | no | 0 | = sum(worklogs.seconds) of this issue |
-| rollup_points | numeric(10,2) | no | 0 | own + all descendants |
-| rollup_original_estimate_s | int | no | 0 | same |
-| rollup_remaining_estimate_s | int | no | 0 | same |
-| rollup_time_spent_s | int | no | 0 | same |
 | start_date | date | yes | | |
 | due_date | date | yes | | `CHECK (start_date IS NULL OR due_date IS NULL OR start_date <= due_date)` |
 | sort_key | text collate "C" | no | | fractional index, team-wide manual order (D-issues-1) |
@@ -265,21 +295,7 @@ Purpose: the core table. ~1M rows per workspace.
 | started_at | timestamptz | yes | | first entry into a `started` status |
 | completed_at | timestamptz | yes | | set on entry to category `completed`, cleared on reopen |
 | canceled_at | timestamptz | yes | | same for `canceled` |
-| last_customer_reply_at | timestamptz | yes | | maintained by comment service (external comment by customer author) |
-| last_agent_reply_at | timestamptz | yes | | external comment by an internal author (05's name; was `last_staff_reply_at`) |
-| sla_next_due_at | timestamptz | yes | | earliest running breach time over the issue's `issue_sla` timers; **written only by the SLA engine (05)** in the same tx (05 `sla.Recompute`); null when no running timer. Replaces `sla_due_at` |
-| sla_state | text | no | `'none'` | `CHECK in ('none','ok','at_risk','breached','paused','met')`; written only by 05. `met` is 05's addition to R5's list. Pause is decided by `sla_pause_rules` (05), never by a status flag (R3) |
-| has_sla | boolean | no | generated stored | `sla_state <> 'none'` (R5) |
-| is_support_item | boolean | no | generated stored | `customer_id IS NOT NULL OR sla_state <> 'none'` (support queue predicate, issue-list s11; generated columns cannot read other generated columns, hence the expanded form) |
-| demand_customer_count | int | no | 0 | distinct customers with linked requests; written by 05 (`customer_request_issues` rollup) |
-| demand_request_count | int | no | 0 | linked requests; written by 05 |
-| demand_revenue_cents | bigint | no | 0 | sum of `customers.arr_cents` over the distinct linked customers in the workspace currency; written by 05 (S3: `demand_revenue_cents` is the only name; filter field `demand.revenue`) |
-| child_count | int | no | 0 | direct children excluding `canceled` |
-| child_done_count | int | no | 0 | direct children in `completed` (list shows 3/5) |
-| comment_count | int | no | 0 | non-deleted comments (internal + external) |
-| external_comment_count | int | no | 0 | non-deleted external comments (shown to customers) |
-| attachment_count | int | no | 0 | |
-| customer_attachment_count | int | no | 0 | `visibility='customer'` |
+| is_support_item | boolean | no | false | support queue predicate (issue-list s11): `customer_id IS NOT NULL OR issue_support.sla_state <> 'none'`. A generated column cannot read another table, so the service sets it in the same transaction that sets `customer_id` or the first SLA timer (05 `sla.Recompute`); it flips rarely, so the row is not dirtied by timer ticks |
 | visibility | text | no | `'internal'` | `CHECK in ('internal','customer_shared')`; initial from `issue_types.default_customer_visible` (customer-created issues: `customer_shared`); the customer predicate input |
 | security_level_id | uuid | yes | | S1: the issue's security level; null = unrestricted. Tenant FK `(workspace_id, security_level_id) -> security_levels(workspace_id, id)` ON DELETE RESTRICT (3.28). Input of predicate layer L1b (3.28.6); set only by the create path, `security.level.assign` and the cascade job; sub-issues default to the parent's level; comments, attachments, worklogs and events inherit it (invariant 27); copied to `issue_events.payload.ctx.security_level_id` |
 | custom | jsonb | no | `'{}'` | schema in 3.6.2 |
@@ -287,6 +303,7 @@ Purpose: the core table. ~1M rows per workspace.
 | origin_source | text | yes | | `linear,jira,csv,github,...`; required when origin <> native |
 | imported_at | timestamptz | yes | | |
 | import_job_id | uuid | yes | | tenant FK `import_jobs` (06) |
+| sync_id | bigint | yes | | allocated from `workspace_sync` inside the transaction (06 9.5, lock order step 8), set by the writer, never by a default; null until the first sync write; **not** bumped by counter-only, rollup, SLA or search-only updates; `fillfactor` 85 on the table keeps these updates HOT |
 | source_lang | text | yes | | detected language of title/description (ADR-009), e.g. `en`, `pt-BR`; `CHECK char_length <= 10` |
 | search | tsvector | no | generated stored | s3.6.3 |
 | version | int | no | 1 | bumped by trigger on user-facing columns only (3.6.4); rich-text saves do **not** bump it (R2-O1) |
@@ -340,15 +357,15 @@ Team lists (`GET /v1/issues?filter={team:..}&order_by=..`, `/teams/:key/issues/*
 11. `ix_issues_team_backlog_manual (team_id, sort_key, id) WHERE LIVE AND status_category = 'backlog'` : Backlog, manual.
 12. `ix_issues_team_triage_queue (team_id, triage_entered_at, id) WHERE deleted_at IS NULL AND triage_state = 'pending'` : Triage tab, oldest first, and the count badge.
 13. `ix_issues_triage_snooze (triage_snoozed_until) WHERE triage_state = 'snoozed'` : job un-snoozing items.
-14. `ix_issues_team_sla (team_id, sla_next_due_at, id) WHERE LIVE AND is_support_item AND sla_next_due_at IS NOT NULL` : Support queue, order_by=sla_due (items without SLA are fetched in a second keyset phase ordered by `last_customer_reply_at`). Companion `ix_issues_team_sla_state (team_id, sla_state, sla_next_due_at, id) WHERE LIVE AND sla_state IN ('at_risk','breached','paused')` : "Breaching soon", "Waiting on customer" (paused) queues.
+14. **Moved to `issue_support` (3.6a, DEC-4), same predicate on the side table:** `ix_issues_team_sla (team_id, sla_next_due_at, id) WHERE LIVE AND is_support_item AND sla_next_due_at IS NOT NULL` : Support queue, order_by=sla_due (items without SLA are fetched in a second keyset phase ordered by `last_customer_reply_at`). Companion `ix_issues_team_sla_state (team_id, sla_state, sla_next_due_at, id) WHERE LIVE AND sla_state IN ('at_risk','breached','paused')` : "Breaching soon", "Waiting on customer" (paused) queues.
 15. `ix_issues_team_support_updated (team_id, updated_at DESC, id DESC) WHERE LIVE AND is_support_item` : Support queue Unassigned/All views (assignee filter via `NOT EXISTS issue_assignees`).
-16. `ix_issues_team_demand (team_id, demand_customer_count DESC, id DESC) WHERE LIVE AND demand_customer_count > 0` and `ix_issues_ws_demand_rev (workspace_id, demand_revenue_cents DESC, id DESC) WHERE LIVE AND demand_request_count > 0` : sort/group by demand and by revenue ("top requested" widget, 04).
+16. **Moved to `issue_support` (3.6a, DEC-4), same predicate on the side table:** `ix_issues_team_demand (team_id, demand_customer_count DESC, id DESC) WHERE LIVE AND demand_customer_count > 0` and `ix_issues_ws_demand_rev (workspace_id, demand_revenue_cents DESC, id DESC) WHERE LIVE AND demand_request_count > 0` : sort/group by demand and by revenue ("top requested" widget, 04).
 
 Workspace-wide lists (workspace views, home widgets, search results, my issues):
 17. `ix_issues_ws_updated (workspace_id, updated_at DESC, id DESC) WHERE LIVE` : workspace view default; "recently updated" widget.
 18. `ix_issues_ws_prio (workspace_id, priority_sort, updated_at DESC, id DESC) WHERE LIVE` : workspace view default sort.
 19. `ix_issues_ws_due_open (workspace_id, due_date, id) WHERE LIVE AND due_date IS NOT NULL AND completed_at IS NULL AND canceled_at IS NULL` : "due soon" widget, overdue.
-20. `ix_issues_ws_sla (workspace_id, sla_next_due_at, id) WHERE LIVE AND sla_next_due_at IS NOT NULL` : "SLA at risk" widget, cross-team queue.
+20. **Moved to `issue_support` (3.6a, DEC-4), same predicate on the side table:** `ix_issues_ws_sla (workspace_id, sla_next_due_at, id) WHERE LIVE AND sla_next_due_at IS NOT NULL` : "SLA at risk" widget, cross-team queue.
 21. `ix_issues_creator (workspace_id, created_by_id, created_at DESC, id DESC) WHERE LIVE AND created_by_id IS NOT NULL` : My issues > Created; `own` condition.
 22. `ix_issues_reporter (workspace_id, reporter_id, created_at DESC, id DESC) WHERE LIVE` : Reported by me. Customer `own` mode: `ix_issues_cust_own (workspace_id, reporter_id, updated_at DESC, id DESC) WHERE deleted_at IS NULL AND visibility = 'customer_shared'` (requested by 05 s7.3).
 23. `ix_issues_assignee (workspace_id, assignee_id, updated_at DESC, id DESC) WHERE LIVE AND completed_at IS NULL AND canceled_at IS NULL` : primary-assignee open lists, group-by-assignee counts, board swimlanes. (My issues > Assigned uses `issue_assignees` below.)
@@ -374,13 +391,15 @@ Search/key/custom:
 38. Triage tabs (F09): `ix_issues_team_triage_snoozed (team_id, triage_snoozed_until, id) WHERE deleted_at IS NULL AND triage_state = 'snoozed'` (Snoozed tab; index 13 is the global un-snooze job index and is not team scoped); `ix_issues_team_triaged (team_id, triaged_at DESC, id DESC) WHERE deleted_at IS NULL AND triage_state IN ('accepted','declined','duplicate')` (Recently triaged tab).
 39. `ix_issues_team_backlog (workspace_id, team_id, sort_key, id) WHERE deleted_at IS NULL AND archived_at IS NULL AND cycle_id IS NULL AND status_category IN ('triage','backlog','unstarted')` (F11 R-F11-8: planning backlog pane). `ix_issues_cycle_sort` of item 25 already carries the cycle list (F11 R-F11-8 first half, confirmed).
 40. `ix_issues_cust_cat (workspace_id, customer_id, status_category) WHERE deleted_at IS NULL AND customer_id IS NOT NULL` (F14 R-F14-8: counters refresh, customer ticket counts).
-41. `ix_issues_ws_sla_state (workspace_id, sla_state) WHERE sla_state <> 'none' AND deleted_at IS NULL` (F15 Q-F15-6: `sla_state` and `has_sla` filters, group-by-state counts). The team-led SLA sort F15 asked for is served by index 14 (support items) and index 20 (workspace); a third copy was rejected (see F-doc table).
+41. **Moved to `issue_support` (3.6a, DEC-4), same predicate on the side table:** `ix_issues_ws_sla_state (workspace_id, sla_state) WHERE sla_state <> 'none' AND deleted_at IS NULL` (F15 Q-F15-6: `sla_state` and `has_sla` filters, group-by-state counts). The team-led SLA sort F15 asked for is served by index 14 (support items) and index 20 (workspace); a third copy was rejected (see F-doc table).
 42. `ix_issues_started_age (workspace_id, team_id, started_at) WHERE status_category = 'started' AND deleted_at IS NULL AND archived_at IS NULL` (F23 R-F23-5: `flow.aging` live query).
 Seven new partial indexes bring the list to about 54 (D-issues-10 review applies; none of these is a drop candidate before the 30-day `pg_stat_user_indexes` review).
 43. **Spike patch (Nov 19), S8 iteration 1:** team + status list in the default API order (filter team, status; `order_by=updated_at desc`; the plan before this index was `ix_issues_team_status_prio` + Sort because index 7 is ordered by `priority_sort`): `CREATE INDEX ix_issues_team_status_updated ON issues (team_id, status_id, updated_at DESC, id DESC) WHERE deleted_at IS NULL AND archived_at IS NULL;` (79 MB at 1M rows; list p95 c=1 28-76 -> 1.4-4.9 ms).
 44. **Spike patch (Nov 19), S8:** team + assignee list (assignee filter inside a team; index 23 has no team column and is partial on open issues): `CREATE INDEX ix_issues_team_assignee_updated ON issues (team_id, assignee_id, updated_at DESC, id DESC) WHERE deleted_at IS NULL AND archived_at IS NULL AND assignee_id IS NOT NULL;` (55 MB; list p95 c=1 580-1,414 -> 2.5-6.7 ms).
-45. **Spike patch (Nov 19), S8:** bootstrap and delta ordering by `sync_id` (F17 sync queries, F26 8.8): `CREATE INDEX ix_issues_ws_sync ON issues (workspace_id, sync_id) WHERE deleted_at IS NULL AND archived_at IS NULL;` (41 MB; chunk of 1,000 rows: 0.3-6 s (BitmapOr + Sort) -> p95 6.7-128 ms).
+45. **Spike patch (Nov 19), S8:** bootstrap and delta ordering by `sync_id` (F17 sync queries, F26 8.8): `CREATE INDEX ix_issues_ws_sync ON issues (workspace_id, sync_id) WHERE deleted_at IS NULL AND archived_at IS NULL;` (the column `sync_id` is defined in 3.6, DEC-2; 41 MB; chunk of 1,000 rows: 0.3-6 s (BitmapOr + Sort) -> p95 6.7-128 ms).
 With the three S8 indexes the list is about **57** indexes (replaces "about 54" above). **Index budget note (S8 H13/R1):** 60 indexes on the reduced `issues` test table measured 1.34x heap and **1.48x with the three new ones** (spike limit 1.2x: accepted, not reduced); insert rate 5.4-5.7k rows/s with all indexes (10.0k/s with a 14-index core, 28k/s PK only), non-HOT update 4.7k rows/s (6.8k core, 32k PK only); a bulk `UPDATE` of 175k rows with 63 indexes took 200 s. Consequences: imports and backfills (F21) create the secondary indexes after load or use the core subset (`BulkWriter` flag); 49 of 63 indexes got zero scans in the S8 suite (the suite does not exercise manual order, SLA, planning or triage, so this is not proof of uselessness): the D-issues-10 30-day `pg_stat_user_indexes` review remains the gate for dropping.
+
+**Core subset and review gate (DEC-4).** Launch builds 18 indexes: 2, 3, 4, 7, 8, 12, 17, 21, 23, 24, 30, 31, 32, 34, 36, 43, 44, 45 plus the FK-support indexes of 01 to 06. Every other index of this list is created by the `GA` migration set or the first release that ships its list view, and each carries a drop candidate flag. The 30-day review gate: a job reads `pg_stat_user_indexes` per workspace class, an index with fewer than 100 scans in 30 days on a database above 100k issues is dropped by a migration, never by hand. Moving the SLA and demand indexes (14, 16, 20, 41) to `issue_support` already removes four indexes from the hot table.
 
 Write cost (before the S8 additions 43-45): the list now has ~45 indexes (the planning and service-desk requests added about ten); that is the ceiling and D-issues-10 lists the first candidates to drop if `pg_stat_user_indexes` shows them unused; every update touching `updated_at` is non-HOT. Accepted at 1M issues; index list is reviewed against `pg_stat_user_indexes` in the performance budget; unused ones are dropped (expand/contract). Counter/rollup/SLA columns are deliberately not indexed except as listed.
 
@@ -391,18 +410,66 @@ Write cost (before the S8 additions 43-45): the list now has ~45 indexes (the pl
 `setweight(to_tsvector('simple', coalesce(title,'')),'A') || setweight(to_tsvector('simple', left(coalesce(description_text,''), 200000)),'B') || setweight(to_tsvector('simple', left(coalesce(acceptance_criteria_text,''),100000) || ' ' || left(coalesce(resolution_notes_text,''),100000)),'C')`. Config `simple` (language-neutral, multi-language workspaces; D-issues-2). Comments are searched via `comments.search` and joined by issue id.
 
 #### 3.6.4 Triggers (DB-enforced behaviour)
-- `issues_touch` BEFORE UPDATE: sets `updated_at = now()` and `version = version + 1` only if any column outside the denormalised set `{status_category, sla_next_due_at, sla_state, demand_customer_count, demand_request_count, demand_revenue_cents, child_count, child_done_count, comment_count, external_comment_count, attachment_count, customer_attachment_count, rollup_*, time_spent_s, last_customer_reply_at, last_agent_reply_at, assignee_id, sort_key, search, title_text, version, content_version, updated_at}` changed; `content_version = content_version + 1` when any of `description`, `acceptance_criteria`, `resolution_notes` changed (R2-O1). `sort_key` is in the excluded set (F08 R-F08-3a): a manual reorder bumps neither `version` nor `updated_at`, so it never produces a 409 for a concurrent editor and never reorders "recently updated" lists; it still allocates a `sync_id` and writes `change_log` (service primitive `SetSortKeys`, 3.29). (assignee_id changes always come with an `issue_assignees` change that the service already treated as a user-facing update.)
-- `issues_status_guard` BEFORE INSERT/UPDATE OF status_id, team_id, issue_type_id: loads `statuses(workflow_id, category)`; requires `statuses.workflow_id = team_issue_types.workflow_id` (03) for `(team_id, issue_type_id)` with the type enabled; sets `status_category`; maintains `started_at` (first), `completed_at`, `canceled_at`.
-- `issues_parent_guard` BEFORE INSERT/UPDATE OF parent_id, issue_type_id: requires `(parent.issue_type_id, new.issue_type_id)` in `issue_type_rules`, no cycle (ancestor walk limited to depth 10), `depth = parent.depth+1 <= max_sub_issue_depth` (when the session flag `app.bulk_import='on'` is set by `BulkWriter`, only the column cap `depth <= 9` applies; F21 R-F21-1), `allow_top_level` when parent is null; same workspace implied by FK.
+- `issues_touch` BEFORE UPDATE: **counter-only updates (any update confined to `is_support_item`, `sync_id`, `search` and columns now in `issue_stats` or `issue_support`) never allocate a `sync_id`, never bump `updated_at` or `version`**; sets `updated_at = now()` and `version = version + 1` only if any column outside the denormalised set `{status_category, sla_next_due_at, sla_state, demand_customer_count, demand_request_count, demand_revenue_cents, child_count, child_done_count, comment_count, external_comment_count, attachment_count, customer_attachment_count, rollup_*, time_spent_s, last_customer_reply_at, last_agent_reply_at, assignee_id, sort_key, search, title_text, version, content_version, updated_at}` changed; `content_version = content_version + 1` when any of `description`, `acceptance_criteria`, `resolution_notes` changed (R2-O1). `sort_key` is in the excluded set (F08 R-F08-3a): a manual reorder bumps neither `version` nor `updated_at`, so it never produces a 409 for a concurrent editor and never reorders "recently updated" lists; it still allocates a `sync_id` and writes `change_log` (service primitive `SetSortKeys`, 3.29). (assignee_id changes always come with an `issue_assignees` change that the service already treated as a user-facing update.)
+- `issues_status_guard` BEFORE INSERT/UPDATE OF status_id, team_id, issue_type_id: loads `statuses(workflow_id, category)` with `FOR KEY SHARE` (lock order step 2; F06 deletion and rebind take `FOR UPDATE` in their final transaction) and rejects a status with `deleted_at IS NOT NULL` (`status_not_in_workflow`); during a rebind both the old and the new workflow are valid for the type; requires `statuses.workflow_id = team_issue_types.workflow_id` (03) for `(team_id, issue_type_id)` with the type enabled; sets `status_category`; maintains `started_at` (first), `completed_at`, `canceled_at`.
+- `issues_parent_guard` BEFORE INSERT/UPDATE OF parent_id, issue_type_id: requires `(parent.issue_type_id, new.issue_type_id)` in `issue_type_rules`, no cycle (ancestor walk limited to depth 10), `depth = parent.depth+1 <= max_sub_issue_depth` (when the transaction runs as the NOLOGIN role `draqen_bulk_import` set by `BulkWriter`, only the column cap `depth <= 9` applies; F21 R-F21-1), `allow_top_level` when parent is null; same workspace implied by FK.
 - `issues_counters` AFTER INSERT/UPDATE/DELETE: maintains parent `child_count`, `child_done_count` and ancestor `rollup_*` (set-based, ancestors only, depth <= 5, one UPDATE per ancestor chain). Nightly reconcile job recomputes and logs drift.
 - `issue_assignees_sync` (on `issue_assignees`): maintains `issues.assignee_id`.
-- `issues_security_guard` BEFORE INSERT/UPDATE OF security_level_id: level must exist and be active when the value changes from another value (archived levels may stay on rows that already have them); when `security_level_id` changes, rejects the write unless session flag `app.security_assign='on'` (set only by the service after checking `security.level.assign`, or by the create path for inheritance and defaults), so a stray UPDATE cannot lower or raise a restriction; the same flag is required for the cascade job.
+- `issues_security_guard` BEFORE INSERT/UPDATE OF security_level_id: level must exist and be active when the value changes from another value (archived levels may stay on rows that already have them); when `security_level_id` changes, rejects the write unless the transaction runs as the NOLOGIN role `draqen_security_assign` (`SET LOCAL ROLE`, granted only to the service credential after it checked `security.level.assign`, or used by the create path for inheritance and defaults), so a stray UPDATE cannot lower or raise a restriction; the same role is required for the cascade job.
 - `issues_counters` (S-7): contribution of an issue to an ancestor applies only when `X.security_level_id IS NULL OR X.security_level_id = A.security_level_id`; a level change re-contributes to all ancestors in the same tx.
 - Sub-issues inherit nothing automatically; defaults are applied by the service (project/team role defaults, component default assignee, `field_configs.default_value`).
 
 RLS: standard. **Customer predicate** is not RLS; it is the compiled predicate in section 6.2 (ADR-008). Soft delete/retention: `archived_at` hides by default; `deleted_at` = trash, purge job hard-deletes after `issues.trash_retention_days` (workspace setting, default 30), cascading children in service order (comments, attachments -> files marked `deleted`, events kept). Events emitted: see section 3.24 (`issue.*`). Permissions: `issue.read`, `issue.create`, `issue.update`, `issue.delete`, `issue.restore`, `issue.archive`, `issue.purge`, `issue.move_team`, `issue.type.change`, `issue.transition` (+ dynamic `workflow.transition.<from>.<to>`), `issue.reopen`, `issue.assign.self`, `issue.triage`, `issue.merge`, `issue.bulk_update`, `issue.visibility.customer.set`, `issue.history.read`, `security.level.assign` (set or remove the level), `gate.override` (override a failing gate), `import.bypass_gates` (importer private path), and dynamic `field.<key>.view` / `field.<key>.edit` (03; assignees are `field.assignees.edit`).
 
-### 3.7 `issue_assignees`
+### 3.6a `issue_support`
+**Tier:** launch
+
+Purpose: 1:1 side table of `issues` for the support and SLA columns that used to dirty the hot row (DEC-4). Created in the same transaction as the issue when the issue has a customer or an SLA timer, lazily otherwise (a missing row reads as `sla_state='none'`, zero demand, null timestamps). Written only by 05 (`sla.Recompute`, `customer_request_issues` rollup) and the comment service.
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| workspace_id | uuid | no | | |
+| issue_id | uuid | no | | PK; tenant FK `(workspace_id, issue_id) -> issues(workspace_id, id)` ON DELETE CASCADE |
+| team_id | uuid | no | | copy of `issues.team_id` (set by the same trigger that moves an issue) so the team-led indexes need no join |
+| last_customer_reply_at | timestamptz | yes | | maintained by the comment service (external comment by a customer author) |
+| last_agent_reply_at | timestamptz | yes | | external comment by an internal author |
+| sla_next_due_at | timestamptz | yes | | earliest running breach time over the issue's `issue_sla` timers; written only by the SLA engine (05); null when no running timer |
+| sla_state | text | no | `'none'` | `CHECK in ('none','ok','at_risk','breached','paused','met')`; written only by 05 |
+| has_sla | boolean | no | generated stored | `sla_state <> 'none'` |
+| demand_customer_count | int | no | 0 | distinct customers with linked requests; written by 05 |
+| demand_request_count | int | no | 0 | linked requests; written by 05 |
+| demand_revenue_cents | bigint | no | 0 | sum of `customers.arr_cents` over the distinct linked customers in the workspace currency; filter field `demand.revenue` (S3) |
+| updated_at | timestamptz | no | now() | |
+
+PK `(issue_id)`; `unique(workspace_id, issue_id)`. `fillfactor` 85. RLS: standard. Indexes (moved from `issues`, same definitions on the side table): `ix_issue_support_team_sla (workspace_id, team_id, sla_next_due_at, issue_id) WHERE sla_next_due_at IS NOT NULL`, `ix_issue_support_sla_state (workspace_id, sla_state, issue_id) WHERE sla_state <> 'none'`, `ix_issue_support_demand (workspace_id, team_id, demand_customer_count DESC, issue_id DESC) WHERE demand_customer_count > 0`, `ix_issue_support_demand_rev (workspace_id, demand_revenue_cents DESC, issue_id DESC) WHERE demand_request_count > 0`. List queries that sort or filter by these columns join `issues` on `(workspace_id, id)` after the keyset on the side-table index (same two-step shape as the security predicate). Retention: dropped with the issue. No event of its own; changes ride the existing `issue.sla_*` and `customer.demand_changed` events.
+
+### 3.6b `issue_stats`
+**Tier:** launch
+
+Purpose: 1:1 side table with the counters and rollups of an issue (DEC-4). Counter-only updates touch this row and never `issues`, so they allocate no `sync_id` and bump neither `updated_at` nor `version`. Maintained set-based in the same transaction by the triggers of 3.6.4 (`issues_counters`) and the comment, attachment and worklog services.
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| workspace_id | uuid | no | | |
+| issue_id | uuid | no | | PK; tenant FK `(workspace_id, issue_id) -> issues(workspace_id, id)` ON DELETE CASCADE |
+| child_count | int | no | 0 | direct children excluding `canceled` |
+| child_done_count | int | no | 0 | direct children in `completed` (list shows 3/5) |
+| comment_count | int | no | 0 | non-deleted comments (internal + external) |
+| external_comment_count | int | no | 0 | non-deleted external comments (shown to customers) |
+| attachment_count | int | no | 0 | |
+| customer_attachment_count | int | no | 0 | `visibility='customer'` |
+| time_spent_s | int | no | 0 | = sum(worklogs.seconds) of this issue |
+| rollup_points | numeric(10,2) | no | 0 | own + all descendants |
+| rollup_original_estimate_s | int | no | 0 | same |
+| rollup_remaining_estimate_s | int | no | 0 | same |
+| rollup_time_spent_s | int | no | 0 | same |
+| updated_at | timestamptz | no | now() | |
+
+PK `(issue_id)`; `unique(workspace_id, issue_id)`. `fillfactor` 70 (every comment updates it). RLS: standard. No index beyond the PK; list columns that show a counter join by primary key after the issue keyset. Lock order: step 4, after the issue rows, child to root for ancestors (3.1). Reconciliation: `issues.reconcile_rollups` recomputes from the source tables. Rollups stay `later` (F04, R2-S3): at launch only the six counters and `time_spent_s` are written; `rollup_*` stay 0.
+
+### 3.7 `issue_assignees`### 3.7 `issue_assignees`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | workspace_id | uuid | no | | |
@@ -415,6 +482,8 @@ RLS: standard. **Customer predicate** is not RLS; it is the compiled predicate i
 PK `(issue_id, user_id)`; partial unique `(issue_id) WHERE is_primary`; deferred constraint trigger: an issue with >= 1 assignee has exactly one primary (first assignee auto-primary; removing the primary promotes the oldest). Indexes: `(workspace_id, user_id, issue_id)` (My issues > Assigned, workload counts; list sorts after join, bounded by per-user assigned count, expected < 5k open), `(user_id)` FK. Member-type rule: internal members only unless the team allows customers as assignees (never). Events: `issue.assignee_added`, `issue.assignee_removed`, `issue.primary_assignee_changed` (one per user in the change; rows of a request share `change_group_id`). Permissions: `field.assignees.edit` with `issue.update`; `issue.assign.self` for claiming. RLS standard. Retention: with issue.
 
 ### 3.8 `labels`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | | PK |
@@ -436,6 +505,8 @@ PK `(issue_id, user_id)`; partial unique `(issue_id) WHERE is_primary`; deferred
 Constraints: `unique(workspace_id, id)`; unique `(workspace_id, coalesce(team_id,'00000000-0000-0000-0000-000000000000'), lower(name)) WHERE archived_at IS NULL`; unique `(workspace_id, system_key) WHERE system_key IS NOT NULL`; parent tenant FK, no grand-parents (trigger). Indexes: above uniques (picker autocomplete), `(workspace_id, team_id) WHERE archived_at IS NULL` (picker per team), `(parent_label_id)`. Hide label: workspace setting `customers.hide_label_id` (03/05) defaults to the seeded `hidden_from_customers` label; admin can point it at any label. RLS standard. Events: `label.created`, `label.updated`, `label.archived`, `label.deleted` (audit). Permissions: `label.read`, `label.create`, `label.edit`, `label.delete`, `label.system.manage` (Migrated and hide-from-customers labels).
 
 ### 3.9 `issue_labels`
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | workspace_id | uuid | no | |
@@ -447,6 +518,8 @@ Constraints: `unique(workspace_id, id)`; unique `(workspace_id, coalesce(team_id
 PK `(issue_id, label_id)`; index `(label_id, issue_id)` (filter by label, hide-label NOT EXISTS, label usage counts). Trigger: label.team_id is null or = issue.team_id; label not a group; not archived (except importer path for existing). Events: `issue.label_added`, `issue.label_removed` (payload `is_hide_label`; the hide label also triggers `VZ` visibility recompute). Permissions: `issue.update` + `label.assign` (scope `label` can restrict individual labels).
 
 ### 3.10 `components`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | | PK |
@@ -457,11 +530,14 @@ PK `(issue_id, label_id)`; index `(label_id, issue_id)` (filter by label, hide-l
 | lead_id | uuid | yes | | composite FK `workspace_members` |
 | default_assignee_id | uuid | yes | | applied on create when no assignee (gate-safe rule) |
 | archived_at | timestamptz | yes | | |
-| version/updated_at | | | | |
+| version | int | no | 1 |  |
+| updated_at | timestamptz | no | now() |  |
 
 Constraints: `unique(workspace_id, id)`; unique `(team_id, lower(name)) WHERE archived_at IS NULL`. Index `(team_id) WHERE archived_at IS NULL`; `(lead_id)`, `(default_assignee_id)` FK indexes (partial not null). Events: `component.created`, `component.updated`, `component.archived`, `component.deleted` (audit). Permissions: `component.read`, `component.manage`.
 
 ### 3.11 `issue_components`
+**Tier:** launch
+
 PK `(issue_id, component_id)`; columns `workspace_id`, `issue_id` (CASCADE), `component_id` (RESTRICT), `created_at`. Index `(component_id, issue_id)` (filter, group by component). Trigger: component.team_id = issue.team_id. Events: `issue.component_added`, `issue.component_removed`. Permissions: `issue.update`.
 
 
@@ -483,6 +559,8 @@ Indexes:
 Trigger: `components.team_id = issues.team_id`.
 
 ### 3.12 `issue_relations`
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | id | uuid | no | PK |
@@ -490,13 +568,16 @@ Trigger: `components.team_id = issues.team_id`.
 | issue_id | uuid | no | "source" side; for `duplicate`: the duplicate; for `blocks`: the blocker |
 | related_issue_id | uuid | no | `duplicate`: the original; `blocks`: the blocked |
 | type | text | no | `CHECK in ('blocks','relates','duplicate')` |
-| created_by_type/created_by_id | | | |
+| created_by_type | text | no |  |
+| created_by_id | uuid | yes |  |
 
 Constraints: `CHECK (issue_id <> related_issue_id)`; `unique(issue_id, related_issue_id, type)`; for `relates` stored once: `CHECK (type <> 'relates' OR issue_id < related_issue_id)`; at most one `duplicate` row per `issue_id` (partial unique `(issue_id) WHERE type='duplicate'`); `blocks` cycle check in service (graph layout also reads this). Tenant FKs both sides CASCADE. Indexes: PK, `(related_issue_id, type)` (inverse: blocked by, duplicates of), `(workspace_id, type)` not needed. Inverse is derived in API (`blocked_by`, `duplicate_of`/`duplicates`). Events: `issue_relation.created`, `issue_relation.deleted`. Marking a duplicate also emits `issue.duplicate_marked`. Permissions: `issue.relation.manage`. Customers see relations only to issues they can see (predicate on both ends).
 
 Security levels (S-6): when the viewer can see only one side of a relation the other side is returned as `{restricted: true}` (no key, title, status, type or team) and counts include it; the relation is never listed to a viewer who cannot see their own side. Relation writes to an issue the actor cannot see are refused with 404.
 
 ### 3.13 `issue_subscribers`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | workspace_id | uuid | no | | |
@@ -504,7 +585,8 @@ Security levels (S-6): when the viewer can see only one side of a relation the o
 | user_id | uuid | no | | composite FK `workspace_members` |
 | state | text | no | `'subscribed'` | `CHECK in ('subscribed','unsubscribed')`; `unsubscribed` blocks auto-subscribe |
 | source | text | no | `'manual'` | `manual, creator, assignee, mention, commenter, duplicate_merge, rule, api` (same list as the catalogue `reason`) |
-| created_at/updated_at | | | | |
+| created_at | timestamptz | no | now() |  |
+| updated_at | timestamptz | no | now() |  |
 
 PK `(issue_id, user_id)`; index `(workspace_id, user_id, issue_id) WHERE state='subscribed'` (My issues > Subscribed, notification fan-out inverse). Customers can be subscribers only on issues they can see (service checks predicate when notifying). Security levels (S1): a user who cannot see the issue (predicate L1 and L1b, 3.28.6) can neither be added nor stay subscribed; a level change deletes such rows in the same tx and emits `subscriber.removed` with reason `access_lost` (catalogue enum extension in `catalogs/addenda/02-events.md`); notification fan-out re-checks the predicate per recipient at send time. Events: `subscriber.added`, `subscriber.removed` (`reason` enum per catalogue: `manual, creator, assignee, mention, commenter, duplicate_merge, rule, api`; this table's `source` uses the identical list). Permissions: `issue.subscribe`, `issue.subscriber.manage`.
 
@@ -514,6 +596,8 @@ Not defined here and no longer defined by 05. 01 section 3.27 holds the DDL: `id
 Use here: the customer/guest visibility predicate (6.2) reads it as `EXISTS (... s.issue_id = i.id AND (s.user_id = :user OR s.customer_id = :cust) AND s.revoked_at IS NULL AND (s.expires_at IS NULL OR s.expires_at > now()))` (`:cust` is null for guests, so the second arm never matches). An explicit share is a deliberate, audited act (needs `issue.share.guest` / `issue.share.customer`) and makes an `internal` issue visible to the grantee (S7); it never overrides the hide label (D-sd-4). The AST field `shared_with` compiles to the same `EXISTS`. Events: `issue_share.*` and permissions `issue.share.guest` are 01's. Purge: when an issue is purged 01's FK cascades the share rows.
 
 ### 3.15 `comments`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | | PK |
@@ -541,12 +625,16 @@ Use here: the customer/guest visibility predicate (6.2) reads it as `EXISTS (...
 | sent_translation_lang | text | yes | | F24 R3: language of the translation sent with an agent reply (<= 10 chars); `body_json` always stays the text the agent wrote |
 | sent_translation_json | jsonb | yes | | F24 R3: `{schema:1, doc}` of the translated text actually sent (email and portal use it when present); `CHECK ((sent_translation_lang IS NULL) = (sent_translation_json IS NULL))`; set only on create when the caller holds `translation.reply_preview`, else 403; `CHECK (pg_column_size(sent_translation_json) < 262144)` |
 | sent_translation_provider | text | yes | | F24 R3: translation provider key; `NULL` iff the two columns above are null |
-| origin / origin_source / import_job_id | | | | as issues |
+| origin | text | no | `'native'` | as issues |
+| origin_source | text | yes |  |  |
+| import_job_id | uuid | yes |  |  |
 | search | tsvector | no | generated | `to_tsvector('simple', left(body_text, 200000))` |
 | version | int | no | 1 | |
 | deleted_at | timestamptz | yes | | soft delete: body replaced by tombstone for others; kept for threads, retention 30 days then purge body (row kept as tombstone if it has replies) |
-| deleted_by_type/deleted_by_id | | | | |
-| created_at/updated_at | | | | |
+| deleted_by_type | text | yes |  |  |
+| deleted_by_id | uuid | yes |  |  |
+| created_at | timestamptz | no | now() |  |
+| updated_at | timestamptz | no | now() |  |
 
 Constraints: `unique(workspace_id, id)`; `CHECK (parent_comment_id IS NULL OR anchor_field IS NULL)`; `CHECK (resolved_at IS NULL OR parent_comment_id IS NULL)`; `CHECK (visibility='external' OR exposed_at IS NULL)`... (reversal leaves `exposed_at` set only via override path, so the check is enforced in service, not DB); trigger `comments_visibility_guard`: external -> internal denied when `exposed_at IS NOT NULL` unless session flag `app.visibility_override='on'` (admin with `comment.visibility.override`, writes `comment.visibility_changed` with `reason`); child visibility = root visibility (trigger).
 Indexes: `ix_comments_issue (issue_id, created_at, id)` (comments tab, ascending keyset; customers add `visibility='external'` filter, per-issue sets are small); `ix_comments_children (parent_comment_id, created_at, id) WHERE parent_comment_id IS NOT NULL`; `ix_comments_author (workspace_id, author_id, created_at DESC) WHERE author_type='user'` (activity); `ix_comments_search GIN (search) WHERE deleted_at IS NULL` (deep search; always joined with the visibility predicate); `ix_comments_email (email_message_id) WHERE email_message_id IS NOT NULL` (F16-R3 asked for `(workspace_id, email_message_id)`; the id is a globally unique uuid behind a tenant FK, so the existing index is kept); `ix_comments_roots (issue_id, created_at, id) WHERE parent_comment_id IS NULL` (F05: thread list keyset); `ix_comments_issue_vis (workspace_id, issue_id) INCLUDE (visibility) WHERE deleted_at IS NULL` (F07 Q7: deep-search join with the visibility predicate, index-only); `ix_comments_anchor (issue_id, anchor_mark_id) WHERE anchor_mark_id IS NOT NULL`.
@@ -554,6 +642,8 @@ RLS: standard **plus restrictive guard** (D-issues-3): `AS RESTRICTIVE USING (co
 Retention: issue lifetime; deleted comment body purged after 30 days. Events: `comment.created`, `comment.updated` (payload keeps previous body_text only in internal events), `comment.deleted`, `comment.restored` (addendum), `comment.resolved`, `comment.unresolved`, `comment.visibility_changed`. Permissions: `comment.read.external`, `comment.read.internal`, `comment.create.external`, `comment.create.internal`, `comment.edit` and `comment.delete` (the `own_only` condition replaces the old `.own|.any` split), `comment.thread.resolve`, `comment.inline.create`, `comment.visibility.change`, `comment.visibility.override` (addendum; audited override of the exposed-comment rule), `comment.settings.manage`. Edit window: setting `comments.allow_edit_window_minutes` (service).
 
 ### 3.16 `reactions`
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | id | uuid | no | PK |
@@ -567,6 +657,8 @@ Retention: issue lifetime; deleted comment body purged after 30 days. Events: `c
 Unique `(target_type, target_id, user_id, emoji)`; index `(target_type, target_id)` (list reactions for object), `(issue_id) WHERE issue_id IS NOT NULL`. Visibility: follows target (reactions on internal comments are internal; reactions on document comments and project updates follow the document/project read permission, checked by 04's service; RLS restrictive guard not applied, query joins the target). Events: `reaction.added`, `reaction.removed` (visibility = target's). Permissions: `comment.react`. Setting `allow_reactions`.
 
 ### 3.17 `mentions`
+**Tier:** launch
+
 Purpose: exact fan-out of notifications; derived from rich text nodes in the same tx. Shared by issues (this file) and the planning/content domain (R20, requested by 04).
 
 | Column | Type | Null | Notes |
@@ -583,6 +675,8 @@ Purpose: exact fan-out of notifications; derived from rich text nodes in the sam
 PK `(entity_type, entity_id, user_id)`; indexes `(workspace_id, user_id, created_at DESC) WHERE issue_id IS NOT NULL` (My issues > Mentioned me, join to issues for keyset by `created_at`), `(workspace_id, user_id, created_at DESC)` (inbox mention list across all types), `(issue_id) WHERE issue_id IS NOT NULL`. Rows replaced on edit (diff; only new mentions notify). Writers for the 04 types call the same `mentions.Replace(entity_type, entity_id, user_ids)` service function in their own tx. Events: none own (notifications come from `comment.created`, `comment.updated`, `issue.content_changed` payload `added_mention_user_ids`, and the content/planning events in the `mention` row of events 4.2). Permissions: none extra.
 
 ### 3.18 `files`
+**Tier:** launch
+
 Purpose: bytes in S3/MinIO; one row per upload. Shared with other domains (`purpose`).
 
 | Column | Type | Null | Default | Notes |
@@ -612,6 +706,8 @@ Purpose: bytes in S3/MinIO; one row per upload. Shared with other domains (`purp
 Constraints: `unique(workspace_id, id)`, `unique(storage_key)`. Indexes: `(workspace_id, importance, created_at) WHERE importance <> 'normal' AND status = 'uploaded'` (purge preview of bytes to free, "mark not important" list), `(workspace_id, created_at DESC)`, `(status, created_at) WHERE status='pending'` (orphan cleanup: pending > 24 h), `(scan_status, created_at) WHERE scan_status IN ('pending','error')` (scanner job), `(sha256)` (optional dedupe reporting), `GIN (extracted_search) WHERE extracted_search IS NOT NULL` (attachment text search, joined through `attachments`). Download rule: `status='uploaded' AND scan_status IN ('clean','skipped')`; `infected` -> quarantined, no signed URL for anyone. Orphan rule: an `uploaded` file with no referencing row (attachments, rich text `file_id` nodes, custom `file` values, branding) after 24 h is deleted by job. RLS standard. Events: `file.upload_completed`, `file.scan_completed`, `file.text_extracted`, `file.deleted`, `file.importance_changed` (addendum; AU audited, own log store `files`; not issue_events). Permissions: `attachment.upload`, `attachment.read`, `attachment.limit.manage` (workspace limit), marking importance needs `retention.cleanup` (atom owned by 06, P06.5; listed here as a dependency, not redefined); the file endpoints reuse the attachment atoms.
 
 ### 3.18a `rich_text_file_refs`
+**Tier:** launch
+
 Purpose (F05 request, accepted): maps editor-embedded images and files (`files.purpose='editor_image'`) to the entity whose rich text embeds them, so download authorisation never trusts a bare file id (a file is readable only through a ref the viewer may read, or through an attachment).
 
 | Column | Type | Null | Default | Notes |
@@ -627,6 +723,8 @@ Purpose (F05 request, accepted): maps editor-embedded images and files (`files.p
 PK `(entity_type, entity_id, file_id)`; indexes `(file_id)` (download authorisation), `(issue_id)` (cascade, visibility recompute). RLS standard. Rows are replaced by a diff on every content or comment write (same tx as the text change). A file with no ref and no attachment 24 h after `status='uploaded'` is purged by `files.reap_orphans` (F05 names it `files.purge_orphans`; one job, this name). Events: none (the owning content event covers it). Permissions: none own; download follows `issue.read` plus the visibility column. Migration `005a`.
 
 ### 3.19 `attachments`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | | PK |
@@ -639,13 +737,18 @@ PK `(entity_type, entity_id, file_id)`; indexes `(file_id)` (download authorisat
 | title | text | yes | | |
 | visibility | text | no | `'internal'` | `internal`, `customer`; trigger: when `comment_id` set, equals comment's visibility mapped (`external`->`customer`) |
 | source | text | no | `'upload'` | `upload, paste, email, import, unfurl` |
-| created_by_type/created_by_id | | | | |
-| origin / origin_source / import_job_id | | | | |
+| created_by_type | text | no | `'user'` |  |
+| created_by_id | uuid | yes |  |  |
+| origin | text | no | `'native'` |  |
+| origin_source | text | yes |  |  |
+| import_job_id | uuid | yes |  |  |
 | deleted_at | timestamptz | yes | | |
 
 `CHECK ((kind='file') = (file_id IS NOT NULL))`, `CHECK ((kind='link') = (url IS NOT NULL))`. Indexes: `(issue_id, created_at) WHERE deleted_at IS NULL` (attachments grid), `(comment_id) WHERE comment_id IS NOT NULL`, `(file_id) WHERE file_id IS NOT NULL`. RLS standard + restrictive guard like comments (`member_type='internal' OR visibility='customer'`). Customer predicate: `visibility='customer'` and file `clean|skipped`. Counters on issues updated by trigger. Events: `attachment.created`, `attachment.updated`, `attachment.visibility_changed`, `attachment.removed`. Permissions: `attachment.upload`, `attachment.read`, `attachment.read.internal`, `attachment.delete` (`own_only` condition), `attachment.visibility.set`.
 
 ### 3.20 `checklist_items`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | | PK |
@@ -654,14 +757,18 @@ PK `(entity_type, entity_id, file_id)`; indexes `(file_id)` (download authorisat
 | text | text | no | | `CHECK (char_length BETWEEN 1 AND 1000)` plain text |
 | is_done | boolean | no | false | |
 | assignee_id | uuid | yes | | optional item assignee (catalogue item snapshot); composite FK `workspace_members` |
-| done_at / done_by_id | | yes | | |
+| done_at | timestamptz | yes |  |  |
+| done_by_id | uuid | yes |  |  |
 | sort_key | text collate "C" | no | | |
 | converted_issue_id | uuid | yes | | set when converted to sub-issue; tenant FK `issues` SET NULL |
-| version/updated_at | | | | |
+| version | int | no | 1 |  |
+| updated_at | timestamptz | no | now() |  |
 
 Index `(issue_id, sort_key, id)`; `(converted_issue_id)` partial. Customer visibility follows the `checklist` section's field config (03), not a column. Events: `checklist_item.created`, `checklist_item.updated`, `checklist_item.completed`, `checklist_item.uncompleted` (toggle), `checklist_item.deleted`, `checklist_item.converted`. Permissions: `issue.checklist.manage`.
 
 ### 3.21 `worklogs`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | | PK |
@@ -675,12 +782,17 @@ Index `(issue_id, sort_key, id)`; `(converted_issue_id)` partial. Customer visib
 | description | text | yes | | |
 | is_customer_visible | boolean | no | false | |
 | remaining_estimate_after_s | int | yes | | Jira-style snapshot when team mode is `auto` |
-| origin / origin_source / import_job_id | | | | |
-| version/updated_at | | | | |
+| origin | text | no | `'native'` |  |
+| origin_source | text | yes |  |  |
+| import_job_id | uuid | yes |  |  |
+| version | int | no | 1 |  |
+| updated_at | timestamptz | no | now() |  |
 
 Indexes: `(issue_id, started_at DESC, id DESC)` (worklog tab), `(workspace_id, user_id, started_at DESC)` (my time, time widget), `(workspace_id, started_on)` (04 daily rollups and recompute by date), `(workspace_id, started_on) WHERE is_billable` (billable reports), `(user_id)` FK. Trigger maintains `issues.time_spent_s` and ancestor `rollup_time_spent_s` in the same tx; with team `time_tracking.remaining_mode = auto` the service reduces `remaining_estimate_s` by `seconds` (floor 0). Hard delete (history in events); the delete subtracts. `is_customer_visible` may be set to true only when setting `estimates.customer_visible_worklogs` (03, read-only here) is on for the issue's team; the service rejects `422 validation_failed` otherwise and the restrictive guard still hides the row from customers whatever the column says (F05). RLS standard + restrictive guard (`member_type='internal' OR is_customer_visible`). Events: `worklog.created`, `worklog.updated`, `worklog.deleted`. Permissions: `worklog.read`, `worklog.read.customer`, `worklog.create`, `worklog.edit` and `worklog.delete` (`own_only` condition), `worklog.visibility.set`.
 
 ### 3.22 `issue_drafts`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | | PK |
@@ -696,6 +808,8 @@ Unique `(user_id, instance_id)`; index `(user_id, updated_at DESC)` (resume list
 Payload schema (`schema:1`): `{schema, team_id, issue_type_id, template_id, title, description_json, acceptance_criteria_json, resolution_notes_json, status_id, priority, assignee_ids[], primary_assignee_id, label_ids[], component_ids[], project_id, milestone_id, cycle_id, parent_id, due_date, start_date, estimate_points, custom{}, customer_id, reporter_id, requester_contact_id, visibility, security_level_id (admins only, ignored for others), attachments[{file_id}], sub_issues[{title, issue_type_id, assignee_id}]}` (max 20 sub-issue rows).
 
 ### 3.23 `issue_templates`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | | PK |
@@ -709,11 +823,14 @@ Payload schema (`schema:1`): `{schema, team_id, issue_type_id, template_id, titl
 | payload | jsonb | no | | schema below, `schema:1` |
 | sort_key | text collate "C" | no | | |
 | archived_at | timestamptz | yes | | |
-| version/updated_at | | | | |
+| version | int | no | 1 |  |
+| updated_at | timestamptz | no | now() |  |
 
 Constraints: `unique(workspace_id, id)` (FK target of 03's `team_issue_types.default_template_id`); partial unique `(coalesce(team_id,nil), issue_type_id) WHERE is_default_for_type AND owner_id IS NULL AND archived_at IS NULL`; unique `(workspace_id, coalesce(team_id,nil), coalesce(issue_type_id,nil), coalesce(owner_id,nil), lower(name)) WHERE archived_at IS NULL`. Index `(workspace_id, team_id, issue_type_id) WHERE archived_at IS NULL` (`GET /v1/templates?team=&type=`). Payload: same keys as the draft payload minus ids that are per-instance, plus `title_template` (supports `{{date}}`, `{{user}}` only) and `checklist[]` (strings). Applying is a one-time copy. Events: `issue_template.created`, `issue_template.updated`, `issue_template.deleted` (archiving a template emits `deleted`; the row is kept with `archived_at` so `team_issue_types.default_template_id` can be reported). Permissions: `issue.template.read` (use), `issue.template.manage` (shared templates); personal templates (`owner_id` set) are managed by their owner without an atom. Must have `unique(workspace_id, id)` (target of 03's `default_template_id` FK).
 
 ### 3.24 `issue_events`
+**Tier:** launch
+
 Purpose: append-only activity log; single source for History tab, webhooks, notifications, rules, SLA, realtime, analytics. Written in the same tx as the business change, one `outbox` row per event and one `sync_id` per transaction (events 1.1). Event type names are exactly those of `catalogs/events.md` section 3.1 to 3.5 (plus the addendum).
 
 | Column | Type | Null | Default | Notes |
@@ -751,7 +868,7 @@ Partitioning: `PARTITION BY RANGE (created_at)`, monthly, created 3 months ahead
 - `(workspace_id, actor_id, created_at DESC) WHERE actor_type='user'` (`ix_issue_events_actor_issue`, F09: workspace lead and partition-local) : My issues > Activity (bounded to last 90 days in query).
 - `(change_group_id)` : undo lookup, grouping.
 - `(chain_id) WHERE chain_id IS NOT NULL` : loop-guard revisit check ("same entity, same field set, same chain").
-Retention: default keep (history is product); `retention_policies` (06) may detach partitions older than N months to cold storage (catalogue: optional cold archive after 24 months); History then shows "older history archived". Immutable: no UPDATE/DELETE grant to the app role; only the partition job can detach. Status, type, project ids are kept forever (no FK, no cascade); status deletion plans (03) add `via=status_deletion_plan` to the payload. RLS: standard + restrictive guard `member_type='internal' OR visibility='customer'`.
+Retention class L (06 14.3): default keep (history is product); **erasure (DEC-3):** after a purge or an erasure request `issue_events.payload` keeps ids, field names and numeric or enum values only; titles, comment bodies and other free text are redacted in place by the `erasure_targets` job (06 14.5) and `updated_from` snapshots follow the same path; `retention_policies` (06) may detach partitions older than N months to cold storage (catalogue: optional cold archive after 24 months); History then shows "older history archived". Immutable: no UPDATE/DELETE grant to the app role; only the partition job can detach. Status, type, project ids are kept forever (no FK, no cascade); status deletion plans (03) add `via=status_deletion_plan` to the payload. RLS: standard + restrictive guard `member_type='internal' OR visibility='customer'`.
 
 Payload shape (`v` = payload schema version, currently 1). The catalogue's extras go at the top level (`from_status_id`, `to_status_id`, `from_category`, `to_category`, `via`, `user_id`, `is_primary`, `label_id`, `field`, `content_version_id` ...). Additionally every fine-grained issue event carries `ctx`, the small context 04 needs so it never joins back to `issues`:
 ```
@@ -779,6 +896,8 @@ Customer-visible rows (`visibility='customer'`) follow the catalogue `Vis` colum
 Permissions: `issue.history.read` (internal rows), customers read `customer` rows with `issue.read`.
 
 ### 3.25 `issue_text_versions`
+**Tier:** launch
+
 Purpose: description/acceptance criteria/resolution notes history with restore (B16). Issue text is last-write-wins with `version` check (ADR-007).
 
 | Column | Type | Null | Notes |
@@ -796,6 +915,8 @@ Purpose: description/acceptance criteria/resolution notes history with restore (
 Unique `(issue_id, field, seq)`; index `(issue_id, field, created_at DESC)` (history panel). Coalescing: a new version row is written only when the last version for that field is older than 10 minutes or by a different editor (autosave does not create a row per keystroke). Thinning job: after 180 days keep one version per day, after 2 years one per month (default; D-issues-6). Restore = write current as version then set the field from chosen body (event `issue.content_changed` with `restored_from_version_id`, `content_version_id` = this table's `id`). Events: via `issue.content_changed`. Permissions: `issue.description_history.read`, `issue.description_history.restore` (catalogue), `issue.update`. RLS standard (+ internal only: customers have no access; guard `member_type='internal'`).
 
 ### 3.26 `issue_undo_entries`
+**Tier:** launch
+
 Purpose: server-side undo for the `Mod+Z` toast (move, delete, status change, archive, bulk, merge).
 
 | Column | Type | Null | Default | Notes |
@@ -810,9 +931,11 @@ Purpose: server-side undo for the `Mod+Z` toast (move, delete, status change, ar
 | expires_at | timestamptz | no | now() + interval '24 hours' | setting `issues.undo_window_hours` |
 | consumed_at | timestamptz | yes | | |
 
-Index `(actor_id, created_at DESC) WHERE consumed_at IS NULL`, `(change_group_id)`, `(expires_at)` (purge job hourly). Undo of a move restores the original `(team_id, number)` (the number is still reserved because numbers are never reused and the old key alias exists); if another change touched the issue since (`updated_at` > entry time and version differs), undo returns `409 conflict` with the diff. Trash restore (30 days, no table needed) is separate: `POST /v1/issues/{id}/restore`. Events: `issue.undo_applied` (plus the normal inverse events with `origin.type = undo`, new chain). Permissions: none own; the actor must still hold the permission of the original action (re-checked at undo time).
+Index `(actor_id, expires_at DESC) WHERE consumed_at IS NULL` (the table has no `created_at` on purpose; `expires_at` is created plus 24 h so the order is the same), `(change_group_id)`, `(expires_at)`. **Retention:** `issues.expire_undo` deletes expired and consumed entries hourly; the snapshot (`before`) lives at most `issues.undo_window_hours` (default 24 h), so no title, comment body or other personal text outlives the window. Undo of a move restores the original `(team_id, number)` (the number is still reserved because numbers are never reused and the old key alias exists); if another change touched the issue since (`updated_at` > entry time and version differs), undo returns `409 conflict` with the diff. Trash restore (30 days, no table needed) is separate: `POST /v1/issues/{id}/restore`. Events: `issue.undo_applied` (plus the normal inverse events with `origin.type = undo`, new chain). Permissions: none own; the actor must still hold the permission of the original action (re-checked at undo time).
 
 ### 3.26a `issue_merges`
+**Tier:** GA
+
 Purpose: ticket merge record (requested by 05 R-3c) with its undo window. Support merge: source ticket is folded into a target ticket. Owned here because it moves comments, attachments, subscribers and worklogs; 05 supplies the hooks.
 
 | Column | Type | Null | Default | Notes |
@@ -835,6 +958,8 @@ Behaviour (service tx): moves external and internal comments (`comments.merged_f
 RLS: standard. Events: `issue.merged`, `issue.merge_undone`. Permissions: `issue.merge`. Retention: with the issues; rows are kept after the window as the audit trail.
 
 ### 3.27 `external_refs`
+**Tier:** launch
+
 Purpose: idempotent import/sync identity map, links to external systems, and old-key redirects. Shared by all domains via `entity_type`.
 
 | Column | Type | Null | Default | Notes |
@@ -856,17 +981,20 @@ Purpose: idempotent import/sync identity map, links to external systems, and old
 | sync_origin_tag | text | yes | | origin tag of the last write (`draqen` or `sync:<connector_id>`); matches `issue_events.origin_tag` for echo suppression (R20; replaces `last_write_origin`) |
 | field_hashes | jsonb | yes | | F21 R-F21-11: `{field_key: hex sha256 of the value at last sync}`, `CHECK (pg_column_size(field_hashes) <= 4096)`; base values for three-way conflict detection without storing the values; `last_synced_hash` stays the whole-record hash |
 | redirect_until | timestamptz | yes | | null = forever (old keys never expire by default) |
-| created_at/updated_at | | | | |
+| created_at | timestamptz | no | now() |  |
+| updated_at | timestamptz | no | now() |  |
 
 Unique `(workspace_id, source, entity_type, external_id) WHERE kind IN ('origin','link')` (idempotent re-run: upsert target); unique `(workspace_id, external_id) WHERE kind='old_key'` (on conflict newest alias wins via upsert; handles team key reuse); unique `(workspace_id, entity_type, external_id) WHERE kind='slug'` (old project/document/KB slug redirect, newest wins). Indexes: `(entity_type, entity_id)` (show origin/links on detail page), `(workspace_id, source, external_key) WHERE external_key IS NOT NULL` (lookup by external key, MCP), `(import_job_id) WHERE import_job_id IS NOT NULL` (rollback/report), `(connector_id, last_synced_at) WHERE connector_id IS NOT NULL` (sync scan and FK index), `(workspace_id, source, entity_type, external_updated_at) WHERE kind IN ('origin','link')` (F21 R-F21-8: incremental scans), `(entity_type, entity_id) WHERE kind='slug'` is covered by the first index. Key resolution order for `GET /v1/issues/DQ-123`: 1) team by key + `unique(team_id, number)`; 2) `old_key` alias; 3) `team_key_aliases(workspace_id, team_id, key, retired_at)` (01, R13) for a renamed team key; redirect returns `301`-style `{ "moved_to": "WEB-9" }` for the client. Retention: kept with entity; deleted when entity purged except `old_key` (kept 1 year after purge, then dropped). Events: none directly. Permissions: `import.create`, `sync.connector.manage`, `sync.unlink` (06), read via `issue.read`.
 
 ### 3.28 Issue security levels (S1, tables owned here)
 
-Purpose: Jira-style named levels that restrict an issue to chosen people, groups, roles and dynamic subjects regardless of team membership (`features/S1-issue-security-levels.md`, decisions D-perm-15 and the batch 6 answers). Four tables (`security_levels`, `security_level_owners`, `security_level_members`, `security_default_rules`), one column on `issues` (`security_level_id`) and one predicate fragment (3.28.5) that 01 plugs into the central visibility function (01 section 4.4, layer **L1b**). Nothing about a restricted issue may reach anyone outside the level: no existence leak, no count leak, no post-filtering. Entitlement key `security_levels` (proposed min plan Plus, D-issues-17); existing restrictions keep being enforced if the plan lapses (fail closed), only management is blocked.
+Purpose: Jira-style named levels that restrict an issue to chosen people, groups, roles and dynamic subjects regardless of team membership (`features/S1-issue-security-levels.md`, decisions D-perm-15 and the batch 6 answers). Four tables (`security_levels`, `security_level_owners`, `security_level_members`, `security_default_rules`), one column on `issues` (`security_level_id`) and one predicate fragment (3.28.6) that 01 plugs into the central visibility function (01 section 4.4, layer **L1b**). Nothing about a restricted issue may reach anyone outside the level: no existence leak, no count leak, no post-filtering. Entitlement key `security_levels` (proposed min plan Plus, D-issues-17); existing restrictions keep being enforced if the plan lapses (fail closed), only management is blocked.
 
 Shared rules for the four tables: standard tenant RLS (`ENABLE` + `FORCE`, policy `tenant_isolation`); every table has `unique(workspace_id, id)`; user references are composite FKs to `workspace_members`; changes bump `workspaces.authz_version` through trigger `trg_bump_authz_version` (01 3.1.2; requested in section 8) so a membership change takes effect for the next request (sub-second, "within seconds" requirement); events go to `audit_log` (config store `AL`, hash chain) in the same transaction; a restrictive guard is **not** needed on these tables because only internal members with `security.level.read` reach the endpoints (member-type ceiling `internal`).
 
 #### 3.28.1 `security_levels`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | app UUIDv7 | PK |
@@ -886,6 +1014,8 @@ Shared rules for the four tables: standard tenant RLS (`ENABLE` + `FORCE`, polic
 Constraints: `unique(workspace_id, id)`, `unique(workspace_id, key)`; max 200 levels per workspace (service; entitlement limit). Indexes: unique key (API lookup, import mapping); `(workspace_id, position) WHERE archived_at IS NULL` (pickers). Never hard-deleted: `issues.security_level_id` is `ON DELETE RESTRICT`, so a level that was ever used can only be archived; an unused level may be deleted (`DELETE` allowed only when no issue, default rule or event references it; service check, FK enforces issues). Events: `security_level.created`, `security_level.updated` (name, description, colour, order, reactivation), `security_level.archived`. Permissions: `security.level.read`, `security.level.manage`.
 
 #### 3.28.2 `security_level_owners`
+**Tier:** launch
+
 Level owners manage the membership of their own level (S1 section 2, decided); they cannot rename, archive, or assign issues to the level, and ownership does not make them viewers.
 
 | Column | Type | Null | Default | Notes |
@@ -903,6 +1033,8 @@ Level owners manage the membership of their own level (S1 section 2, decided); t
 Constraints: `CHECK ((subject_type='user' AND user_id IS NOT NULL AND group_id IS NULL) OR (subject_type='group' AND group_id IS NOT NULL AND user_id IS NULL))`; composite FKs `(workspace_id, user_id, subject_member_type) -> workspace_members(workspace_id, user_id, member_type)` and `(workspace_id, group_id, subject_member_type) -> groups(workspace_id, id, member_type)` (01 3.9, 3.19; null columns skip the FK); partial uniques `(level_id, user_id) WHERE subject_type='user'` and `(level_id, group_id) WHERE subject_type='group'`. Indexes: those uniques; `(workspace_id, user_id) WHERE subject_type='user'` ("levels I own" and the owner-shortcut check); `(workspace_id, group_id) WHERE subject_type='group'`. Authorization rule (not an atom): `may_manage_members(level) = Can(security.level.manage) OR actor is an owner of the level (user row, or member of an owner group)`. Events: `security_level.updated` with `changes: [{key: 'owners', ...}]`. Permissions: `security.level.manage` (set owners), owner shortcut for members.
 
 #### 3.28.3 `security_level_members`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | app | PK |
@@ -928,6 +1060,8 @@ Indexes (each serves the snapshot resolver 3.28.5): the four partial uniques; `(
 | `customer_admins_of_issue_customer` | `i.customer_id = $sec_cust_admin_cust` | actor is a `customer`-type member whose base role or assignment is system role `customer_admin` (01) in its own organisation; `$sec_cust_admin_cust` is that `workspace_members.customer_id`, null for everybody else, so the arm never matches staff, stubs without org, or customer users |
 
 #### 3.28.5 `security_default_rules`
+**Tier:** launch
+
 Default level applied at creation. Admin-set only (`security.default.manage`).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -993,11 +1127,11 @@ Rules that the fragment relies on:
 5. **Override is audited**: single GET with `$sec_override` also selects `sec_via_override = NOT (<fragment evaluated with $sec_override=false>)`; lists, search and exports check the same expression on the returned page. If any returned row has it true the service emits `security.override_used` (aggregated per actor, resource kind and level per 15 minutes; first use in a session is immediate). Dashboard hidden counts do not use the override.
 6. **Search, FTS, trigram, quick search, key lookup, counts, keyset totals, sub-issue rollup lists, saved views, roadmap, release notes, KB links, SLA reports, embeddings retrieval and AI context** all append the fragment to the candidate query before ranking, never after; the fuzz test (S1 section 8) enumerates every route compiled by `authz.SQL`.
 7. **Entitlement lapse**: `$sec_levels` and the dynamic arrays are computed from stored rows regardless of plan; losing `security_levels` only disables the admin endpoints.
-8. **Hidden-count query** (04, setting `security.show_hidden_counts`): `SELECT count(*) FROM issues i WHERE <non-security filters> AND i.security_level_id IS NOT NULL AND NOT (<L1b fragment>)` using `ix_issues_security_team`; 04 returns `{visible, hidden_count}` and applies the dimension rule of S1 section 4.
+8. **Hidden-count query (not launched, R2-S11)** (04, setting `security.show_hidden_counts`): `SELECT count(*) FROM issues i WHERE <non-security filters> AND i.security_level_id IS NOT NULL AND NOT (<L1b fragment>)` using `ix_issues_security_team`; 04 returns `{visible, hidden_count}` and applies the dimension rule of S1 section 4.
 
 Function surface of schema `security` (migration `013`): `security.actor_context(ws, uid, member_type) -> record`, `security.row_visible(ws, uid, member_type, issue_id) -> boolean` (same logic for batch jobs, rollup recompute and tests; never used on list paths), `security.level_member_users(level_id) -> setof uuid` (preview, subscriber cleanup, fan-out filtering), `security.viewer_scope(ws, uid) -> record(override boolean, full_levels uuid[], mixed_levels uuid[])` (F22 R-5, consumed by F22/F23: `full_levels` are levels the viewer sees through a static member, `mixed_levels` those where only a dynamic subject may match, `override` is `$sec_override`; same inputs as `actor_context`, `STABLE`).
 
-Defence in depth (D-issues-14, recommended): restrictive RLS policy `security_level_guard` on `issues`: `USING (security_level_id IS NULL OR current_setting('app.security_override', true) = 'on' OR security_level_id = ANY (string_to_array(coalesce(nullif(current_setting('app.security_levels', true), ''), ''), ',')::uuid[]) OR <dynamic arms using current_setting('app.user_id')>)`. The request sets `app.security_levels` (static ids) and `app.security_override` next to the GUCs of R22; background workers acting for the system set `app.security_override='on'` explicitly (purge, recompute, rollup, import). A forgotten fragment then returns no restricted rows instead of leaking them.
+Defence in depth (D-issues-14, recommended): restrictive RLS policy `security_level_guard` on `issues`: `USING (security_level_id IS NULL OR pg_has_role(current_user, 'draqen_security_override', 'member') OR security_level_id = ANY (string_to_array(coalesce(nullif(current_setting('app.security_levels', true), ''), ''), ',')::uuid[]) OR <dynamic arms using current_setting('app.user_id')>)`. The request sets `app.security_levels` (static ids) next to the GUCs of R22; background workers acting for the system run as the NOLOGIN role `draqen_security_override` (`SET LOCAL ROLE`, purge, recompute, rollup, import). Privileged modes are roles, not flags (01 section 4.5); the guard placeholder is now the real predicate above. A forgotten fragment then returns no restricted rows instead of leaking them.
 
 #### 3.28.7 Behaviour rules (service, in the write transaction)
 - **S-1 Who may set the level**: only `security.level.assign` (Owners and Admins by default). Creating a sub-issue, merging or moving never needs it because those paths apply rules S-2 to S-6 mechanically. Removing the level (`security_level_id = null`) needs the same atom and a mandatory reason.
@@ -1047,7 +1181,7 @@ All run in the caller's transaction (R11), write `issue_events`/outbox/`change_l
 - `SystemMoveStatus(ctx, tx, issueIDs, toStatusID, via)` and `SystemPatchCustom(ctx, tx, jobID, issueIDs, fieldID, fn)` (F06): normal write path, actor `system`, gates bypassed, bulk optimised; emit `issue.status_changed` / `issue.field_changed` with `via` (`status_deletion_plan`, `field_convert`, `field_rollback`).
 - `BatchSetCycle(ctx, tx, ids, cycleID, reason, changeGroup)` and `SetVersions(ctx, tx, issueID, kind, versionIDs)` (F11): accept an open transaction; `reason in (manual, planning, rollover, bulk, move)` as the catalogue enum; `cycle.team_id = issue.team_id` stays trigger-enforced; versions emit `issue.field_changed` (`fix_versions`/`affects_versions`) after `field.<key>.edit`.
 - `PublishDenormalised(ctx, tx, ws, issueIDs, fields)` (F14): emits `change_log` update packets for `demand_*` writes made by 05 without bumping `version` and without an `issue_events` row; `RepointCustomer(ctx, tx, ws, from, to, batch, afterID)` and `SetCustomerForIDs(ctx, tx, ws, ids, to)` (customer merge and its undo) write `customer_id`, bump `version`, emit `issue.customer_changed` with `via='customer_merge'`.
-- `BulkWriter` (F21 R-F21-1, package `internal/issues/bulk`): `InsertIssues`, `UpdateIssues`, `InsertComments`, `InsertRelations`, `SetParents`, `InsertWorklogs`, `InsertAttachments`, `PurgeForRollback`. Preserves `created_at`/`updated_at`/`completed_at`, reserves one block of `team_counters.next_number` per batch (<= 250), stamps `origin`, `origin_source`, `import_job_id`, `created_by_type='import'`, sets the session flag `app.bulk_import='on'` (parent depth then limited by the column cap 9 only), writes one `issue_events` row per issue (`reason='import'`) and one outbox row with `envelope.suppress` from options. The public path gets the same effect from request header `Draqen-Import-Job: <id>` (callers with `import.create`): suppress `notifications`+`sla`, allow `created_at`/`updated_at` overrides on issues, comments and worklogs, tag rows with the job; ignored with `400 validation_failed` otherwise (R-F21-12).
+- `BulkWriter` (F21 R-F21-1, package `internal/issues/bulk`): `InsertIssues`, `UpdateIssues`, `InsertComments`, `InsertRelations`, `SetParents`, `InsertWorklogs`, `InsertAttachments`, `PurgeForRollback`. Preserves `created_at`/`updated_at`/`completed_at`, reserves one block of `team_counters.next_number` per batch (<= 250), stamps `origin`, `origin_source`, `import_job_id`, `created_by_type='import'`, runs as the NOLOGIN role `draqen_bulk_import` (parent depth then limited by the column cap 9 only), writes one `issue_events` row per issue (`reason='import'`) and one outbox row with `envelope.suppress` from options. The public path gets the same effect from request header `Draqen-Import-Job: <id>` (callers with `import.create`): suppress `notifications`+`sla`, allow `created_at`/`updated_at` overrides on issues, comments and worklogs, tag rows with the job; ignored with `400 validation_failed` otherwise (R-F21-12).
 - `files.PutStream(ctx, ws, PutIn{Purpose, Name, Mime, Size, Body, Source})` and `files.Put` (F21, F02): server-side upload for workers (purposes `import`, `export`, `editor_image`), same `files.scan` pipeline; `files.Resolve`, `files.Attach(purpose='project_resource')`, `files.CopyToPublic(ctx, fileID, key)` (F13, copies to the public bucket, never serves private storage) need no DDL.
 - Read helpers: `issues.CountActive(ctx, tx, ws, limit)` (F25; non-archived, non-deleted, `LIMIT limit+1` index scan), `CountByTeam`, `MoveBatch(tx, ws, from, to, afterID, limit<=500)` (F03; handles key change, `external_refs`, workflow remap), `GetHeader(ctx, id) IssueHeader{ID, Identifier, TeamID, CustomerID, Visibility, SecurityLevelID}` (F02), `Lookup(ctx, ids) []IssueChip{ID, Identifier, Title, StatusCategory, StatusName, Restricted}` (F12; restricted issues return `Restricted=true` with no title to non-members), `ResolveKey(ctx, ws, key) (id, movedTo, err)` (F20, F21; includes `external_refs.old_key`), `CustomerPredicate(actor)` (6.2), `Unsubscribe(ctx, tx, issueID, userID, reason)` (F17; emits `subscriber.removed`), `ReassignOpen(tx, ws, from, to)` (F02, via job `issues.reassign_open`), `labels.EnsureSystem(ctx, tx, ws, 'migrated')` (F21).
 - Write options carry `chain_id`, `chain_depth`, `chain_rules` (F18) and `origin_tag` (F20, F26 header `X-Draqen-Origin: undo`); `chain_id`/`chain_depth`/`origin_tag` land in `issue_events` and the outbox envelope, `chain_rules` in the envelope only.
@@ -1251,7 +1385,7 @@ Rules: Software: epic->issue, epic->bug, issue->sub_issue, bug->sub_issue. Suppo
 | 01 | issue_shares | `issue.share.guest` / `issue.share.customer` must refuse a restricted issue; existing shares stop matching (they are not part of L1b) | 3.28.6 rule 2 |
 | 01 | view-as | view-as requests never carry `$sec_override` | S1 |
 | 01 | roles / groups | resolver reads `roles.deleted_at`, `groups.archived_at`; `customer_admin` system role detection for `$sec_cust_admin_cust` | 3.28.4 |
-| 03 | settings keys | registered per P03.3: `security.admins_see_all` (workspace, bool, true), `security.show_hidden_counts` (workspace, bool, true); **new request**: `security.log_probes` (workspace, bool, false) for `security.access_denied_probe`, `security.cascade_default` (workspace, enum `none`/`children`, `children`, UI default for the cascade choice) | S1, P03.3 |
+| 03 | settings keys | registered per P03.3: `security.admins_see_all` (workspace, bool, true), `security.show_hidden_counts` (workspace, bool, false; not launched, R2-S11); **new request**: `security.log_probes` (workspace, bool, false) for `security.access_denied_probe`, `security.cascade_default` (workspace, enum `none`/`children`, `children`, UI default for the cascade choice) | S1, P03.3 |
 | 03 | blueprints | blueprint apply may seed `security_levels`, `security_level_members` (role and dynamic only) and `security_default_rules` through payload slice `security.v1` (3.28.8) by calling `issues.seed_security(...)`; default Software, Support, Blank seeds are empty (P03.6); applying never touches existing levels with the same key | P03.6 |
 | 03 | field_configs | `security_level` is a core field key: visible only to users who can read the level; never `customer_visible`; its sidebar chip is hidden for non-members by the predicate itself | S1 section 7 |
 | 03 | workflow gates | gates and validators that read other issues (parent, linked) use `security.row_visible` so a gate message cannot disclose a restricted issue | S1 |
@@ -1311,7 +1445,7 @@ Rules: Software: epic->issue, epic->bug, issue->sub_issue, bug->sub_issue. Suppo
 
 | Registry (owner) | Contributions |
 |---|---|
-| settings keys (03) | read-only here: `security.admins_see_all` (bool, true), `security.show_hidden_counts` (bool, true); requested new: `security.log_probes` (bool, false), `security.cascade_default` (enum, `children`); `issues.max_sub_issue_depth` (int, 5), `issues.trash_retention_days` (int, 30), `issues.undo_window_hours` (int, 24), `files.max_upload_bytes` (bytes, 10 MB, max 25 MB, instance cap 100 MB), `comments.allow_edit_window_minutes` (int), `comments.allow_reactions` (bool), `comments.allow_inline` (bool), `teams.duplicate_behavior` (`move_and_link`/`link_only`/`off`), `time_tracking.remaining_mode` (`auto`/`manual`), `time_tracking.billable_default` (bool), read-only: `estimates.customer_visible_worklogs` (bool; F05), `customers.hide_label_id`, `service_desk.show_assignee_to_customers` (05/03) |
+| settings keys (03) | read-only here: `security.admins_see_all` (bool, true), `security.show_hidden_counts` (bool, false; not launched, R2-S11); requested new: `security.log_probes` (bool, false), `security.cascade_default` (enum, `children`); `issues.max_sub_issue_depth` (int, 5), `issues.trash_retention_days` (int, 30), `issues.undo_window_hours` (int, 24), `files.max_upload_bytes` (bytes, 10 MB, max 25 MB, instance cap 100 MB), `comments.allow_edit_window_minutes` (int), `comments.allow_reactions` (bool), `comments.allow_inline` (bool), `teams.duplicate_behavior` (`move_and_link`/`link_only`/`off`), `time_tracking.remaining_mode` (`auto`/`manual`), `time_tracking.billable_default` (bool), read-only: `estimates.customer_visible_worklogs` (bool; F05), `customers.hide_label_id`, `service_desk.show_assignee_to_customers` (05/03) |
 | job kinds (06) | `issues.apply_security_level` (cascade and bulk level changes, on demand, resumable), `issues.purge_trash`, `issues.expire_undo`, `issues.expire_drafts`, `issues.unsnooze_triage`, `issues.thin_text_versions`, `issues.reconcile_rollups`, `issues.recompute_status_category`, `issues.build_custom_indexes`, `issue_events.manage_partitions`, `files.reap_orphans`, `files.scan`, `files.extract_text`, `issues.delete_cascade`, `issues.rebalance_sort_keys`, `issues.validate_sort_keys`, `issues.reassign_open` |
 | retention keys (06) | `issues.trash` (30 d), `issues.undo_entries` (24 h), `issues.drafts` (30 d), `issues.text_versions` (thinning), `issue_events.detach` (off by default), `issues.comment_bodies` (30 d after delete), `files.deleted_objects` (7 d), `files.pending_orphans` (24 h), `external_refs.old_key` (1 y after purge) |
 | entitlement keys (06; plan keys used by the atoms) | `security_levels` (proposed min plan Plus, up to 200 levels; D-issues-17), `core`, `time_tracking`, `issue_types_custom`, `versions` (components), `service_desk` (merge, customer visibility toggle), `search_attachments` (file text extraction) |
@@ -1444,7 +1578,7 @@ Count: 62 rows: 47 accepted, 10 modified, 4 rejected, 1 informational (no reques
 
 ## 11. Migration plan (module `issues`, folder `db/migrations/issues/`)
 1. `001_issue_types`: `issue_types`, `issue_type_rules`, `resolutions` (needs 01 teams). `team_issue_types` is created by 03 after this migration.
-2. `002_team_counters_labels_components`: `team_counters`, `team_issue_counts` (3.1b; trigger `issues_counts_maintain` is created with `003`), `labels`, `components`.
+2. `002_team_counters_labels_components`: `team_counters`, `team_issue_counts` (3.1b; trigger `issues_counts_ins`, `issues_counts_upd` and `issues_counts_del` are created with `003`), `labels`, `components`.
    `002a_security_levels` (S1): `security_levels`, `security_level_owners`, `security_level_members` (needs 01 `roles`, `groups`, `workspace_members`); `security_default_rules` is created here without the `projects` FK (added in `009`). Must precede `003`.
 3. `003_issues`: `issues` (columns incl. `security_level_id` and its FK, checks, generated columns, `unique(workspace_id, id)`, tenant FKs to 01/02 tables; FKs to 03/04/05/06 are deferred), triggers `issues_touch`, `issues_status_guard`, `issues_counts_maintain` (3.1b, Spike patch (Nov 19), S8) (reads 03's `team_issue_types`; created with a stub until 03 `0004` runs), `issues_parent_guard`, `issues_counters`.
 4. `004_issue_children`: `issue_assignees` (+ sync trigger), `issue_labels`, `issue_components`, `issue_relations`, `issue_subscribers`, `checklist_items`.
@@ -1470,6 +1604,7 @@ Source: `features/DECISIONS-ANSWERED.md` batches 6, 7, 8.
 | D-F03-5 / D-F06-6 | Free upload limit is Linear's 10 MB (`files.size_bytes` check against setting `files.max_upload_bytes`, default 10485760); no further Free-only file limits. |
 | F25 draft event name for file creation | The name is deliberately **not** an event (section 11 row F25 now spells it without an event literal). `file.upload_completed` is the creation event; registered since the Nov 16 pass (`02-events.md` section I). |
 | Registry contributions | none new (settings, entitlements, job kinds, retention keys unchanged). User reference columns: none. |
+
 Migration 16: `security_levels.no_external_translation` (ADD COLUMN default false, metadata-only).
 
 ## DB fix pass (Nov 20)
@@ -1486,61 +1621,7 @@ Summary for this file: 1 unique constraints, 23 foreign keys (composite tenant F
 
 ### DDL additions (this file's tables)
 
-```ddl
-ALTER TABLE attachments ADD CONSTRAINT uq_attachments_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
-ALTER TABLE attachments ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE checklist_items ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE components ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE files ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE issue_drafts ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE issue_relations ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE issue_templates ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE issue_type_rules ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE issue_types ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE labels ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE reactions ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE resolutions ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE worklogs ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE attachments ADD CONSTRAINT fk_attachments_import_job_id FOREIGN KEY (workspace_id, import_job_id) REFERENCES import_jobs (workspace_id, id); -- composite tenant FK
-ALTER TABLE attachments ADD CONSTRAINT fk_attachments_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE checklist_items ADD CONSTRAINT fk_checklist_items_done_by_id FOREIGN KEY (done_by_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE checklist_items ADD CONSTRAINT fk_checklist_items_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE comments ADD CONSTRAINT fk_comments_import_job_id FOREIGN KEY (workspace_id, import_job_id) REFERENCES import_jobs (workspace_id, id); -- composite tenant FK
-ALTER TABLE comments ADD CONSTRAINT fk_comments_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE comments ADD CONSTRAINT fk_comments_parent_comment_id FOREIGN KEY (workspace_id, parent_comment_id) REFERENCES comments (workspace_id, id); -- composite tenant FK
-ALTER TABLE comments ADD CONSTRAINT fk_comments_resolved_by_id FOREIGN KEY (resolved_by_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE components ADD CONSTRAINT fk_components_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
-ALTER TABLE issue_drafts ADD CONSTRAINT fk_issue_drafts_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
-ALTER TABLE issue_relations ADD CONSTRAINT fk_issue_relations_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE issue_relations ADD CONSTRAINT fk_issue_relations_related_issue_id FOREIGN KEY (workspace_id, related_issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE issue_subscribers ADD CONSTRAINT fk_issue_subscribers_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE issue_templates ADD CONSTRAINT fk_issue_templates_issue_type_id FOREIGN KEY (workspace_id, issue_type_id) REFERENCES issue_types (workspace_id, id); -- composite tenant FK
-ALTER TABLE issue_templates ADD CONSTRAINT fk_issue_templates_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
-ALTER TABLE issue_text_versions ADD CONSTRAINT fk_issue_text_versions_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE labels ADD CONSTRAINT fk_labels_parent_label_id FOREIGN KEY (workspace_id, parent_label_id) REFERENCES labels (workspace_id, id); -- composite tenant FK
-ALTER TABLE mentions ADD CONSTRAINT fk_mentions_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE reactions ADD CONSTRAINT fk_reactions_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE security_level_members ADD CONSTRAINT fk_security_level_members_group_id FOREIGN KEY (workspace_id, group_id) REFERENCES groups (workspace_id, id); -- composite tenant FK
-ALTER TABLE security_level_members ADD CONSTRAINT fk_security_level_members_user_id FOREIGN KEY (user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE worklogs ADD CONSTRAINT fk_worklogs_import_job_id FOREIGN KEY (workspace_id, import_job_id) REFERENCES import_jobs (workspace_id, id); -- composite tenant FK
-ALTER TABLE worklogs ADD CONSTRAINT fk_worklogs_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-CREATE INDEX ix_attachments_import_job_id ON attachments (workspace_id, import_job_id); -- FK support: parent delete check and the children list of the parent (import_jobs)
-CREATE INDEX ix_checklist_items_assignee_id ON checklist_items (workspace_id, assignee_id) WHERE assignee_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (workspace_members)
-CREATE INDEX ix_comments_import_job_id ON comments (workspace_id, import_job_id); -- FK support: parent delete check and the children list of the parent (import_jobs)
-CREATE INDEX ix_issue_drafts_team_id ON issue_drafts (workspace_id, team_id) WHERE team_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (teams)
-CREATE INDEX ix_issue_templates_issue_type_id ON issue_templates (workspace_id, issue_type_id) WHERE issue_type_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (issue_types)
-CREATE INDEX ix_issues_cycle_id ON issues (workspace_id, cycle_id) WHERE cycle_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (cycles)
-CREATE INDEX ix_issues_milestone_id ON issues (workspace_id, milestone_id) WHERE milestone_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (milestones)
-CREATE INDEX ix_issues_project_id ON issues (workspace_id, project_id) WHERE project_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (projects)
-CREATE INDEX ix_issues_security_level_id ON issues (workspace_id, security_level_id) WHERE security_level_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (security_levels)
-CREATE INDEX ix_reactions_user_id ON reactions (workspace_id, user_id); -- FK support: parent delete check and the children list of the parent (workspace_members)
-CREATE INDEX ix_security_default_rules_issue_type_id ON security_default_rules (workspace_id, issue_type_id) WHERE issue_type_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (issue_types)
-CREATE INDEX ix_security_default_rules_project_id ON security_default_rules (workspace_id, project_id) WHERE project_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (projects)
-CREATE INDEX ix_security_default_rules_team_id ON security_default_rules (workspace_id, team_id) WHERE team_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (teams)
-CREATE INDEX ix_security_level_members_level_id ON security_level_members (workspace_id, level_id); -- FK support: parent delete check and the children list of the parent (security_levels)
-CREATE INDEX ix_security_level_owners_level_id ON security_level_owners (workspace_id, level_id); -- FK support: parent delete check and the children list of the parent (security_levels)
-CREATE INDEX ix_worklogs_import_job_id ON worklogs (workspace_id, import_job_id); -- FK support: parent delete check and the children list of the parent (import_jobs)
-```
+*The generated statements live in `docs/db/ddl/02-issues-core.sql` (one per line; `db/extract.py` reads them and `db/ddl-check/check.py` applies them to an empty PostgreSQL 16).*
 
 ON DELETE actions: promoted FKs keep the action stated in the owning table text (default `NO ACTION`); user references never need one (users are not deleted). `DEFERRABLE INITIALLY DEFERRED` is used where two tables point at each other.
 

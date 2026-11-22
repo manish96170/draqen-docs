@@ -7,13 +7,16 @@ Domain: `automation-integrations-platform`. Postgres 16+ (pgvector 0.8+). Bindin
 |---|---|
 | `STD` | `id uuid PK` (UUIDv7, app-generated), `workspace_id uuid not null`, `created_at timestamptz not null default now()`, `updated_at timestamptz not null default now()` (trigger `set_updated_at`). Plus `unique (workspace_id, id)` so children can use composite FKs. |
 | `ACTOR` | `<prefix>_by_type text not null check (in ('user','api_key','app','rule','loop','integration','sync','import','system','share_link'))` (S9 vocabulary), `<prefix>_by_id uuid null`. |
-| `RLS-STD` | `ENABLE` + `FORCE ROW LEVEL SECURITY`; policy `ws_isolation USING (workspace_id = current_setting('app.workspace_id')::uuid) WITH CHECK (same)`. |
-| `SYS-ONLY` | Table has no tenant policy: `REVOKE ALL FROM draqen_app`; only role `draqen_system` (BYPASSRLS, narrow GRANTs) reads/writes it. Used for cross-tenant machinery. |
-| `INST-RO` | Instance-level table: no `workspace_id`, `GRANT SELECT` to `draqen_app`, writes only by `draqen_system`/migrations. |
+| `RLS-STD` | `ENABLE` + `FORCE ROW LEVEL SECURITY`; policy `ws_isolation USING (workspace_id = nullif(current_setting('app.workspace_id', true), '')::uuid) WITH CHECK (same)` (zero rows when the GUC is unset; 01 4.5). |
+| `SYS-ONLY` | Table has no tenant policy: `REVOKE ALL FROM draqen_app`; only role `draqen_system` (NOBYPASSRLS, NOINHERIT; column grants plus an explicit `system_claim ... TO draqen_system` policy where it must cross tenants) reads/writes it. Used for cross-tenant machinery. |
+| `INST-RO` | Instance-level table: no `workspace_id`, `GRANT SELECT` to `draqen_app`, writes only by `draqen_system`/migrations or a definer function of 01 3.0.3. |
 | `PART-M` | Range-partitioned by month on `created_at`, partitions pre-created 3 months ahead by the partition job (`partition_registry`, section 14.3). PK is `(id, created_at)` because Postgres requires the partition key in every unique constraint. |
-| `PART-D` | Same as `PART-M` but daily partitions pre-created 7 days ahead (only `outbox`, `consumer_inbox`). |
+| `PART-D` | Same as `PART-M` but daily partitions pre-created 30 days ahead (only `outbox`, `consumer_inbox`). **Every PART-M and PART-D table also has a `DEFAULT` partition** (DEC-3): the partition job raises `system.partition_default_used` and the health gate blocks new writes to partitioned tables only when the default holds rows. |
+| Retention class | `S`, `M`, `L` (14.3): one partition family per class per table group; the class decides the drop rule. |
 
-Roles: `draqen_app` (API/worker handlers; RLS applies; `SET LOCAL app.workspace_id` per transaction), `draqen_system` (relay, scheduler sweeps, queue claim; BYPASSRLS; after claiming a row the handler re-enters `draqen_app` context with that row's `workspace_id`), `draqen_reporting` (read-only, `reporting` schema views only).
+Roles (DEC-1; the grant matrix is 01 4.5, binding): `draqen_app` (API, rule runs, importer chunks and every tenant job; NOBYPASSRLS; `app.set_context` at the start of each transaction), `draqen_system` (relay, scheduler sweeps, queue claim, partition upkeep, async audit sealer; NOBYPASSRLS, NOINHERIT, column grants; **after claiming a row the handler does tenant work after `SET LOCAL ROLE draqen_app` plus `app.set_context`**, never as `draqen_system`), `draqen_worker` (login for workers; may enter `draqen_app` and the NOLOGIN privileged-mode roles), `draqen_reporting` (read-only, `reporting` schema views only). No runtime role has BYPASSRLS. Every `SECURITY DEFINER` function of this file (`next_sync_id`, `audit.write`, `redeem_voucher`, `set_placement`, the `instance.*` and `support.*` functions) is in the inventory of 01 3.0.3, has `SET search_path`, `REVOKE ALL ... FROM PUBLIC`, owner `draqen_definer`, and derives `ws` from the GUC.
+
+**Lock order and retention classes (DEC-2, DEC-3; shared with 02 3.1, 06 14.3 and the F docs).** Lock order: `config_drafts` and epochs, status row `FOR KEY SHARE`, `team_counters`, issue rows, other domain rows, (audit head: removed by the async sealer), epochs, `workspace_sync` last (02 3.1 holds the table). Retention classes: S (7 to 30 days, fixed), M (90 days, fixed), L (plan or product rule). Legal wording in this file marked "needs counsel review" is a proposal, not advice.
 
 **Documented exception to the composite-FK rule.** Partitioned log tables (`rule_runs`, `webhook_deliveries`, `notifications`, `audit_log`, `outbox`, `change_log`, `sync_log`, ...) use *logical* references (no FK) to non-partitioned parents (rules, webhooks, users, issues). Reasons: insert cost on hot append paths, independent partition drop, and the log must survive deletion of the parent. Child partitioned tables of the same family (e.g. `rule_run_actions` -> `rule_runs`) do use a composite FK including the partition key, with the child's `created_at` set equal to the parent's `created_at` so both partitions drop together.
 
@@ -116,6 +119,8 @@ erDiagram
 ## 3. Rules engine
 
 ### 3.1 `rules`
+**Tier:** launch
+
 Purpose: one automation (deterministic trigger/conditions/actions). Also holds rules *generated* by channel routes and git status mappings (`kind` tells). Gate rules are NOT here (domain 03). Live (published) definition is stored here; the draft lives in `config_drafts`, history in `config_versions` (`domain='rules'`, `subject_id = rules.id`, per-rule drafts as accepted by 03 R23).
 
 | Column | Type | Null | Default | Notes |
@@ -235,6 +240,8 @@ Rules have scope `workspace`, `team` or `project` (`rule_scope_items`). Admins c
 Raising actions-per-rule or rules-per-workspace above defaults is stored as a `workspace_entitlement_overrides` row (section 13.5) with `audit_ack = true` and the cost-warning acknowledgement (atom `rule.limit.raise`, event `plan_limit.override_set`); the check reads effective entitlements, not constants.
 
 ### 3.2 `rule_scope_items`
+**Tier:** launch
+
 Purpose: queryable scope of a rule. No rows = workspace-wide.
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -242,10 +249,13 @@ Purpose: queryable scope of a rule. No rows = workspace-wide.
 | rule_id | uuid | no | |
 | scope_type | text | no | check in (`team`,`issue_type`,`project`,`actor_group`) ; `actor_group` = fire only for changes made by members of the group (R7.6 "automations scoped to groups") |
 | scope_id | uuid | no | team/issue_type/project/group id; polymorphic, validated in service, tracked by `rule_references` |
+
 PK `(rule_id, scope_type, scope_id)`; FK `(workspace_id, rule_id) -> rules ON DELETE CASCADE`. Index `(workspace_id, scope_type, scope_id)` (overlap checker, "rules touching this team"). RLS-STD. Events: part of `rule.updated`. Atoms: `rule.edit`.
 Semantics: multiple scope types AND together; multiple ids of one type OR.
 
 ### 3.3 `rule_references`
+**Tier:** launch
+
 Purpose: every entity a rule's definition/scope points at, to power "referenced field/status deleted" alerts, the `field_usage` view and delete-blocking.
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -253,9 +263,12 @@ Purpose: every entity a rule's definition/scope points at, to power "referenced 
 | ref_type | text | no | check in (`field`,`custom_field`,`status`,`label`,`team`,`user`,`group`,`role`,`issue_type`,`project`,`integration`,`channel_target`,`webhook`) |
 | ref_id | uuid | no | |
 | path | text | no | JSON pointer into definition, e.g. `/steps/1/params/status` |
+
 PK `(rule_id, ref_type, ref_id, path)`; index `(workspace_id, ref_type, ref_id)`. Rebuilt on publish in the same tx. RLS-STD. When a referenced entity is deleted/archived the owning domain calls `rules.markBroken(ref)` -> `pause_reason = 'broken_reference'` + owner notification.
 
 ### 3.4 `rule_schedules`
+**Tier:** launch
+
 Purpose: next-fire state for `schedule` triggers.
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -269,9 +282,12 @@ Purpose: next-fire state for `schedule` triggers.
 | next_fire_at | timestamptz | yes | | null when the rule is disabled/paused (kept in sync by the enable/disable path) |
 | last_tick_at | timestamptz | yes | | window start for the next relative query |
 | claimed_by / claimed_until | text / timestamptz | yes | | sweep lease |
+
 Index `(next_fire_at) WHERE next_fire_at IS NOT NULL` (SYS sweep `tick-rule-schedules` every minute; EventBridge Scheduler invokes `scheduler` which claims due rows with SKIP LOCKED; the catalog (events.md 6) names this column `rules.next_fire_at`, it lives here in the 1:1 table so the hot update does not touch the wide `rules` row; see Resolved requests). Events: `rule_schedule.fired` (IK `T`: `rule_schedule.fired:{rule_id}:{fire_epoch_s}`). RLS-STD (sweep uses `draqen_system`).
 
 ### 3.5 `rule_runs` (PART-M)
+**Tier:** launch
+
 Purpose: one execution of a rule for one trigger event (history page, explainer, billing meter).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -299,6 +315,7 @@ Purpose: one execution of a rule for one trigger event (history page, explainer,
 | duration_ms | int | yes | | |
 | error_code / error_message | text | yes | | message truncated to 2 KB |
 | finished_at | timestamptz | yes | | |
+
 PK `(id, created_at)`; `unique (workspace_id, id, created_at)` (target of child FK). Indexes (local per partition):
 | Index | Serves |
 |---|---|
@@ -309,6 +326,7 @@ PK `(id, created_at)`; `unique (workspace_id, id, created_at)` (target of child 
 | `(chain_id)` | chain inspection / debugging |
 | `(workspace_id, subject_type, subject_id, created_at desc)` | "automations that touched this issue", explainer lookup (F18) |
 | `(workspace_id, rule_id, created_at desc, id desc) WHERE status IN ('error','partial','blocked_loop','blocked_limit')` | per-rule failure filter (F18) |
+
 `running` (F18): non-terminal; the run row is inserted before the first action so `rule_run_actions` can reference it, and replaced at finish. Job `rules.reap_stuck_runs` (5 min) marks runs `running` for more than 15 min as `error` with `error_code='run_abandoned'`. Dry-run rows (`is_dry_run`) are deleted after 30 days by job `rules.purge_dry_runs` (daily, batches of 5,000); the partition horizon stays 90 days.
 RLS-STD. Idempotency (IK `run:{rule_id}:{trigger_event_id}`): `id = uuidv5(rule_id, trigger_event_id)` and `created_at` = trigger event time, so a replayed event hits the same partition and PK and the insert is `ON CONFLICT DO NOTHING` (a cross-partition unique constraint is impossible). Retention: 90 days via partition drop (policy `rule_runs`, configurable per plan, min 7 d). Events: `rule_run.completed`, `rule_run.failed`, `rule_run.skipped`, `rule_run.dry_run_completed` (webhook resource `RuleRun/create` from completed and failed, never for dry runs). Per D-auto-3 a run that matched nothing is persisted and emitted only under `debug_until` or dry run (catalog text says "matched or not"; see Resolved requests). Atoms: `rule.run.read` (history; before/after of issues the viewer cannot read is filtered by the service), `rule.test`, `rule.test.live`.
 
@@ -321,6 +339,8 @@ RLS-STD. Idempotency (IK `run:{rule_id}:{trigger_event_id}`): `id = uuidv5(rule_
 - **Risk acknowledged (D-auto-1b):** the old numbers are kept although non-matching evaluations count; Free (100) and Pro (5,000) can be exhausted quickly. Limits are data in `plan_entitlements` and can be raised without code or migration; revisit before launch.
 
 ### 3.6 `rule_run_actions` (PART-M, same `created_at` as parent run)
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | id | uuid | no | PK part 1 |
@@ -337,9 +357,12 @@ RLS-STD. Idempotency (IK `run:{rule_id}:{trigger_event_id}`): `id = uuidv5(rule_
 | result | jsonb | yes | e.g. created issue id, webhook delivery id |
 | error_code / error_message | text | yes | |
 | duration_ms | int | yes | |
+
 FK `(workspace_id, run_id, created_at) -> rule_runs(workspace_id, id, created_at) ON DELETE CASCADE`. Unique `(run_id, seq, created_at)`. Index `(workspace_id, run_id, seq)` (run detail), `(workspace_id, target_type, target_id, created_at desc)` (issue "automations that touched this"). RLS-STD. Retention same partitions as runs.
 
 ### 3.7 `rule_delays`
+**Tier:** launch
+
 Purpose: pending delay steps; scheduler resumes them. Lives longer than run history (up to 365 days) so there is no FK to `rule_runs`.
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -361,9 +384,12 @@ Purpose: pending delay steps; scheduler resumes them. Lives longer than run hist
 | fired_at | timestamptz | yes | | |
 | cancel_reason | text | yes | | check in (`condition_false`,`rule_disabled`,`rule_changed`,`issue_deleted`,`manual`,`expired`) (events.md `rule_delay.canceled`) |
 | external_schedule_id | text | yes | | optional EventBridge one-shot id; default is the 1-minute sweep |
+
 Unique `(run_id, step_id)`. Indexes: `(resume_at) WHERE state='pending'` (`tick-rule-delays`, SYS); `(workspace_id, rule_id, state)`; `(workspace_id, subject_type, subject_id) WHERE state='pending'` (cancel when subject deleted / done). RLS-STD (sweep via `draqen_system`). Retention: resolved rows purged 30 d after `fired_at`/cancel. Events: `rule_delay.scheduled`, `rule_delay.fired` (payload `condition_still_true`), `rule_delay.canceled`; `rule_delay.canceled reason=rule_changed` is written when `rule.published` changes the delay step.
 
 ### 3.8 `rule_chain_visits` (UNLOGGED, loop guard)
+**Tier:** launch
+
 Purpose: block same-rule re-entry within one causal chain and record depth. `chain_id` and `chain_depth` travel on every event/outbox row/job (requests to 02).
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -372,9 +398,12 @@ Purpose: block same-rule re-entry within one causal chain and record depth. `cha
 | workspace_id | uuid | no | |
 | depth | smallint | no | |
 | created_at | timestamptz | no | default now() |
+
 PK `(chain_id, rule_id)`; `INSERT ... ON CONFLICT DO NOTHING RETURNING` -> no row = `blocked_loop`. Index `(created_at)` for purge (job deletes rows older than 1 h; crash loses nothing important because depth also rides in payloads). RLS-STD. Rule: new run requires `depth < coalesce(rules.max_chain_depth, workspace default 5)`.
 
 ### 3.9 `rule_stats_daily`
+**Tier:** launch
+
 Purpose: cheap list/usage counters without scanning `rule_runs`.
 | Column | Type | Null | Default |
 |---|---|---|---|
@@ -382,9 +411,12 @@ Purpose: cheap list/usage counters without scanning `rule_runs`.
 | day | date | no | |
 | runs, errors, blocked, actions | int | no | 0 |
 | total_ms | bigint | no | 0 |
+
 PK `(rule_id, day)`; upsert-flushed in batches (same flush as `usage_counters`). Index `(workspace_id, day)`. Retention 400 days. RLS-STD.
 
 ### 3.10 `rule_templates` (INST-RO)
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | key | text PK | no | e.g. `pr_opened_in_review`, `parent_done_when_children_done` |
@@ -395,9 +427,12 @@ PK `(rule_id, day)`; upsert-flushed in batches (same flush as `usage_counters`).
 | params_schema | jsonb | yes | JSON Schema of fill-in parameters (status pickers etc.) |
 | min_plan | text | no | plan key |
 | position | int | no | |
+
 Seed: the 8 templates in ui/admin-automation 2; keys (used by 03 blueprint `rules: [{preset: <key>}]`): `auto_assign_by_component`, `escalate_on_sla_breach`, `reopen_on_customer_reply`, `close_stale_waiting_on_customer`, `notify_on_high_priority`, `pr_opened_in_review`, `pr_merged_code_merged`, `parent_done_when_children_done`.
 
 ### 3.11 `gate_types` (INST-RO)
+**Tier:** launch
+
 Gate *definitions* live in **03 `workflow_gates`** (`workflow_id`, `transition_id`, `gate_type`, `config`, `config_schema_version`, `when_filter`, `message_i18n`, `position`, `is_enabled`; verified against 03 section 3.5). R15: this domain owns only the read-only registry of gate *types*; 03 validates `workflow_gates.gate_type` against `gate_types.key` and `config` against `params_schema` at publish (validation codes `workflow.gate_unknown_type`, `workflow.gate_config_invalid`, `workflow.gate_entitlement_missing`). Gates run **in the issue transaction** (R11, events 1.1); a failure rolls back and returns `422 gate_failed`.
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -408,17 +443,22 @@ Gate *definitions* live in **03 `workflow_gates`** (`workflow_id`, `transition_i
 | requires_entitlement | text | yes | canonical entitlement key checked at publish: `integrations_git` for `pr_merged`, null otherwise (03 `Gate.RequiresEntitlement`) |
 | applicable_on | text[] | no | `{transition}` or `{transition,create}` (03 `Gate.ApplicableOn`) |
 | is_builtin | boolean | no | |
+
 Seed: `required_fields` (transition,create), `role_in` (transition), `pr_merged` (transition; evaluates `git_links`, index in 6.3), `comment_required` (transition). Events (catalog 3.6): `gate.failed` (emitter 06 evaluation service: outbox only, **not** persisted in `rule_runs`; feeds `system_notice` for non-interactive actors), `gate.bypassed` (importer private path, with `import.bypass_gates`). `gate.created/.updated/.deleted` are emitted by 03. `rule_references` is not used for gates (03 `config_references` tracks them).
 
 ## 4. Webhooks
 
+**F19 is normative for webhook behaviour (round 3, Q9).** This section holds the storage shape only. Header names, the signing string, secret rotation and the SSRF and send rules are specified in `features/F19-webhooks-api-keys-oauth.md`; where this section and F19 differ, F19 wins. CI diffs the header list and signing-string contract of F19 against `docs/12-api-conventions.md` and fails on a mismatch (a CI check owned by F19).
+
 ### 4.1 `webhooks` (outbound)
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
 | name | text | no | | |
 | description | text | yes | | |
-| url | text | no | | check `url ~ '^https://'` unless instance config `webhooks.allow_http` (dev) ; max 2048; SSRF-validated at create and at send (no private ranges unless on-prem config allows) |
+| url | text | no | | check `url ~ '^https://'` unless instance config `webhooks.allow_http` (dev) ; max 2048; validation per F19 |
 | resource_types | text[] | no | | check not empty and `<@` the catalog (events.md 4.1: `Issue,Comment,Reaction,IssueLabel,Attachment,Project,ProjectUpdate,Document,Cycle,Customer,CustomerRequest,User,IssueSLA,OAuthApp,Release,Component,RuleRun,Member,Worklog,IssueRelation,Milestone,KbArticle`; the last four are D-evt-8 proposals) |
 | all_public_teams | boolean | no | true | false = only `webhook_teams` |
 | include_internal | boolean | no | false | opt-in internal comments/hidden fields |
@@ -451,23 +491,29 @@ Seed: `required_fields` (transition,create), `role_in` (transition), `pr_merged`
 | version | int | no | 1 | |
 | ACTOR created_by_id | | | | |
 | deleted_at | timestamptz | yes | | |
+
 Constraints: `unique (workspace_id, id)`; `check (include_internal = (include_internal_enabled_by_id IS NOT NULL))`; `check (include_restricted = (include_restricted_enabled_by_id IS NOT NULL))`; `check (status = 'active' OR is_enabled = false)`; FK `owner_id -> users`, `(workspace_id, oauth_app_id) -> oauth_apps`.
 Indexes: `(workspace_id) WHERE is_enabled AND deleted_at IS NULL` (fan-out lookup per event); `gin (resource_types) WHERE is_enabled`; `(workspace_id, status)`; `(workspace_id, oauth_app_id) WHERE oauth_app_id IS NOT NULL` (F19-R2: app-owned hooks on `oauth_app.revoked`).
 RLS-STD. Retention: soft delete, purge 30 d. Events (catalog 3.18): `webhook.created`, `webhook.updated`, `webhook.deleted`, `webhook.enabled` / `webhook.disabled` (payload `by` user|system), `webhook.auto_disabled` (consecutive exhausted deliveries), `webhook.secret_rotated`, `webhook.internal_access_changed` (both directions; **audit level `security`**, writes an `audit_log` row in the same tx, SIEM), `webhook.restricted_access_changed` (same for `include_restricted`; addendum), `webhook.restricted_suppressed` (hourly aggregate when at least one restricted event was suppressed; AU `log`; addendum), `webhook.test_sent`.
 Atoms (catalog 2.13): `webhook.read`, `webhook.manage`, `webhook.secret.rotate`, `webhook.internal.enable`, `webhook.redeliver`. Entitlement `webhooks` (+ limit `webhooks.max_count`).
 **Restricted issues (S1, P06.6).** Fan-out evaluates, per event, the issue's `security_level_id` carried in the outbox envelope (02): if null, normal rules apply; if set and `include_restricted = false`, the event is **suppressed** (no delivery row, no payload copy, counter `suppressed_restricted_count`); if `include_restricted = true`, the event is delivered only while `include_restricted_enabled_by_id` can still see that level (membership re-checked against 01's cached level membership at fan-out; if the enabler lost access the event is suppressed and the webhook shows a warning, it is not auto-disabled). Comments, attachments, worklogs and relations of a restricted issue inherit the level. Enabling `include_restricted` is independent of `include_internal` (both can be on), requires the same confirmation dialog, and is audited with the covered level ids. A change of an issue's level re-evaluates only future events.
-Rules: enabling `include_internal` requires `webhook.internal.enable`; any edit of `url` on an `include_internal` hook resets nothing but is audited with before/after.
+Rules: enabling `include_internal` requires `webhook.internal.enable`; an edit of `url` on an `include_internal` hook is audited with before and after (F19).
 
 #### 4.1.1 Secret handling
 Secret generated server-side (32 random bytes, hex), shown once at create/rotate. Stored with envelope encryption (D-auto-9): `secret_enc = AES-256-GCM(dek, plaintext, aad = workspace_id || webhook_id)`, `secret_dek_wrapped = KMS.Encrypt(kek_id, dek)`. Decrypted per send, DEK cached per instance 5 min. Signature: `hex(HMAC-SHA256(secret, raw_body))` in `Draqen-Signature`.
 
 ### 4.2 `webhook_teams`
+**Tier:** launch
+
 | Column | Type | Null |
 |---|---|---|
 | workspace_id, webhook_id, team_id | uuid | no |
+
 PK `(webhook_id, team_id)`; FKs composite to webhooks and teams (03/01). Index `(workspace_id, team_id)`. RLS-STD.
 
 ### 4.3 `webhook_deliveries` (PART-M, queue + log)
+**Tier:** launch
+
 Purpose: one row per (webhook, event). The row is both the retry queue and the delivery log shown in the UI (ADR-004). The projected body is **not** copied per row: one encrypted object per (event, audience, restricted flag) lives in `webhook_event_payloads` (4.3a, R2-O7). `created_at` = **event time** and `id` = UUIDv5(`webhook_id`, `event_id`) so a replayed outbox message does `INSERT ... ON CONFLICT DO NOTHING` (idempotent fan-out).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -484,6 +530,7 @@ Purpose: one row per (webhook, event). The row is both the retry queue and the d
 | max_attempts | smallint | no | 4 | |
 | next_attempt_at | timestamptz | yes | | null when terminal |
 | payload | jsonb | yes | | **D-03 (batch 15):** no longer stored in clear. Null for every new row; the shared `webhook_event_payloads.payload_enc` holds the body. Kept nullable only for blanked rows (retention) and rows written before the change |
+| entity_id | uuid | yes | | DEC-3: primary entity of the event (issue, comment, ...), copied from `outbox.entity_id`, so erasure by entity (F19 RULE-13) needs no payload scan; index `(workspace_id, entity_id, created_at)` |
 | payload_ref | uuid | no | | R2-O7: logical ref to the shared projected body in `webhook_event_payloads` (4.3a); with `created_at` (the event time, equal on both rows) it identifies the shared row. The body, `payload_kek_id` and `payload_s3_key` now live there |
 | webhook_timestamp | timestamptz | no | | R2-O7: projection time, merged into the JSON at send time in a fixed field order so the body stays byte-identical across retries; a redelivery gets a fresh value |
 | includes_internal | boolean | no | false | **D-03:** the body contains data projected under `include_internal`; readers without `webhook.internal.enable` get the payload redacted |
@@ -499,6 +546,7 @@ Purpose: one row per (webhook, event). The row is both the retry queue and the d
 | attempt_log | jsonb | no | `'[]'` | bounded array (<=4): `[{n,at,status,ms,error}]` |
 | delivered_at | timestamptz | yes | | |
 | claimed_by / claimed_until | text / timestamptz | yes | | lease |
+
 PK `(id, created_at)`. Indexes (local):
 | Index | Serves |
 |---|---|
@@ -506,10 +554,13 @@ PK `(id, created_at)`. Indexes (local):
 | `(workspace_id, webhook_id, created_at desc, id desc)` | delivery log page (keyset) |
 | `(workspace_id, webhook_id, created_at desc) WHERE state = 'dead'` | "failed only" filter, auto-disable evaluation |
 | `(workspace_id, event_id)` | "deliveries for this event" |
+
 Retry schedule: after attempt 1 failure +1 min, after 2 +1 h, after 3 +6 h, then `dead`. Success = HTTP 200 (2xx accepted) within 5 s. In AWS mode the 5-minute reconciliation sweep (`scheduler`) re-enqueues rows whose queue message was lost; dispatch is queue-only (R2-O7) (SQS delay max is 15 min, so 1 h / 6 h cannot rely on it). Auto-disable: when a delivery becomes `dead`, `webhooks.consecutive_failures += 1`; a success resets to 0; at `auto_disable_after` the hook is set `disabled_failures`, owner notified (`system_notice`) and `webhook.auto_disabled` emitted.
 RLS-STD. Retention: partition drop after 30 days (policy `webhook_deliveries`, range 7..90); payloads of succeeded deliveries blanked after 7 days (`payload = '{}'`, hash kept) when policy `webhook_payload_days` set. Events: `webhook_delivery.succeeded` and `webhook_delivery.failed` (per attempt) are written straight to this table and are **not** outbox events (events.md 3.18 note); `webhook_delivery.dead` and `webhook_delivery.redelivered` go through the outbox. Atoms: `webhook.read` (log), `webhook.redeliver`. Delivery `id` = uuidv5(`webhook_id`, `event_id`) = IK `delivery:{id}:{attempt}` base.
 
 ### 4.3a `webhook_event_payloads` (PART-M, shared encrypted payload per event and audience)
+**Tier:** launch
+
 Purpose (R2-O7): one stored projected body per (event, resource type, audience, restricted flag), referenced by every delivery row of that audience (20 hooks no longer mean 20 encrypted copies). `created_at` = event time (partition key, equal to the referencing deliveries). Erasure (F22, F19 RULE-13) crypto-shreds one object.
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -525,9 +576,12 @@ Purpose (R2-O7): one stored projected body per (event, resource type, audience, 
 | payload_kek_id | text | yes | | key id used (rotation) |
 | payload_s3_key | text | yes | | for oversized payloads |
 | payload_blanked | boolean | no | false | true after erasure or retention blanking |
+
 PK `(id, created_at)`; index `(workspace_id, event_id)` (erasure and "deliveries for this event"). RLS-STD (written by the fan-out inside `WorkspaceTx`; `ClaimDue()` never reads it). Retention: partition drop with `webhook_deliveries` (policy `webhook_deliveries`). No events, no atoms.
 
 ### 4.4 `incoming_webhook_endpoints`
+**Tier:** launch
+
 Purpose: `POST /v1/webhooks/in/{rule_id}` target configuration, one per rule with an `incoming_webhook` trigger.
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -543,6 +597,7 @@ Purpose: `POST /v1/webhooks/in/{rule_id}` target configuration, one per rule wit
 | rate_limit_per_min | int | no | 60 | |
 | max_body_bytes | int | no | 262144 | check <= 1048576 |
 | last_received_at | timestamptz | yes | | |
+
 RLS-STD; unique `(rule_id)`. Events: `rule_endpoint.created`, `rule_endpoint.secret_rotated`, `rule_endpoint.deleted` (disable = update of `is_enabled`, covered by `rule.updated`). Atom: `rule.webhook_in.manage` (no read-back: secret is reveal-once only).
 JSONB `payload_mapping` (`v:1`):
 ```json
@@ -554,6 +609,8 @@ JSONB `payload_mapping` (`v:1`):
 Smart values `{{trigger.webhook.body.*}}` and `{{vars.*}}` become available in the rule.
 
 ### 4.5 `incoming_webhook_receipts` (PART-M)
+**Tier:** launch
+
 Delivery log for incoming calls (catalog store name `webhook_in_log`; one `webhook_in.received` event per call, IK `webhook_in:{rule_id}:{webhook_id}`). Idempotency of `Webhook-Id` uses `idempotency_keys` scope `inwh:<endpoint_id>` (24 h), so no cross-partition unique is needed.
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -567,11 +624,14 @@ Delivery log for incoming calls (catalog store name `webhook_in_log`; one `webho
 | payload_sha256 | bytea | yes | |
 | run_id | uuid | yes | logical ref to resulting `rule_runs` |
 | error | text | yes | |
+
 Index `(workspace_id, endpoint_id, created_at desc, id desc)`. RLS-STD (unauthenticated rejects logged by `draqen_system` with the endpoint's workspace). Retention 30 days partition drop.
 
 ## 5. Integrations
 
 ### 5.1 `integrations`
+**Tier:** GA
+
 Purpose: one configured connection to an external system; holds encrypted credentials. Also used for sync connector credentials (`linear`, `jira_cloud`, `jira_server`).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -600,6 +660,7 @@ Purpose: one configured connection to an external system; holds encrypted creden
 | connected_by_id | uuid | yes | | |
 | version | int | no | 1 | |
 | deleted_at | timestamptz | yes | | |
+
 Constraints: `unique (workspace_id, id)`; `check ((scope_type='team') = (team_id IS NOT NULL))`; `check (variant = 'cloud' OR base_url IS NOT NULL)`; unique `(workspace_id, type, external_account_id) WHERE external_account_id IS NOT NULL AND deleted_at IS NULL`.
 Indexes: `(workspace_id, type) WHERE deleted_at IS NULL` (overview cards); `(workspace_id, status)`; `(workspace_id, team_id) WHERE team_id IS NOT NULL`. `(secret_expires_at) WHERE secret_expires_at IS NOT NULL AND deleted_at IS NULL` (F20-Q1, SYS).
 Entitlements: connecting a git/chat/email/sync integration needs `integrations_git` / `chat_integrations` / `email_channel` / `sync_connectors` respectively; the count of connected `git`/`slack`/`teams` integrations is capped by limit `integrations.max_count` (Free 1, Pro 3, Plus/Ent unlimited); `email_*` and sync credentials are not counted. Provider naming: the `type` column keeps `email_sender` / `email_inbound` and `jira_cloud` / `jira_server`; the concrete provider is `config.provider` (`ses`,`smtp`,`sendgrid`,`mailgun`,`imap`) and events use the catalog provider enum (`ses,imap,smtp,sendgrid,mailgun,jira`). 05's request for per-provider types (`email_inbound_imap`, `email_outbound_*`) is modified accordingly: `email_addresses.inbound_integration_id` / `outbound_integration_id` / `email_domains.integration_id` reference `integrations(workspace_id,id)` of type `email_inbound` / `email_sender`.
@@ -630,6 +691,8 @@ RLS-STD. Retention: disconnect = soft delete + secrets nulled immediately; purge
 Encryption: AES-256-GCM, fresh nonce per write, `aad = workspace_id || integration_id || type`; DEK per row wrapped by KMS key (one KEK per stack; on-prem `local:` KEK from instance secret). Never serialised by any API; `GET /v1/integrations` returns `config` and status only.
 
 ### 5.2 `user_integration_accounts`
+**Tier:** GA
+
 Per-user links ("create as me", DMs, Git author mapping, connected accounts in preferences).
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -642,22 +705,29 @@ Per-user links ("create as me", DMs, Git author mapping, connected accounts in p
 | scopes | text[] | no | |
 | status | text | no | `active`/`revoked`/`needs_reauth` |
 | linked_at | timestamptz | no | |
+
 Unique `(integration_id, user_id)`; unique `(integration_id, external_user_id)`; index `(workspace_id, user_id)` (preferences page). RLS-STD. Events: `external_account.linked`, `external_account.unlinked`. Atom: `integration.account.link`.
 
 ### 5.3 `integration_event_receipts` (PART-M)
+**Tier:** GA
+
 Inbound provider event log + dedupe for `POST /v1/integrations/{git|slack|teams}/events` (catalog store `integration_event_log`; one `integration_event.received` event per verified delivery, IK `integration_event:{provider}:{provider_delivery_id}`).
 | Column | Type | Null | Notes |
 |---|---|---|---|
-| id, created_at | | no | PK `(id, created_at)` |
+| id | uuid | no | PK `(id, created_at)` |
+| created_at | timestamptz | no | PK `(id, created_at)` |
 | workspace_id, integration_id | uuid | no | |
 | provider_delivery_id | text | no | `X-GitHub-Delivery`, `X-Gitlab-Event-UUID`, Slack `event_id` |
 | event_type | text | no | |
 | status | text | no | `processed`,`duplicate`,`rejected_signature`,`ignored`,`error` |
 | payload_sha256 | bytea | no | |
 | error | text | yes | |
+
 Dedupe: `idempotency_keys` scope `intg:<integration_id>` key `provider_delivery_id` (24 h). Index `(workspace_id, integration_id, created_at desc)`. Retention 14 days partition drop. RLS-STD.
 
 ### 5.4 `managed_secrets` and `managed_secret_versions` (certificates and keys with rotation)
+**Tier:** GA
+
 Purpose (P06.8): one place for long-lived key material that other domains need: SAML SP signing and encryption certificates and private keys for 01 `auth_realms` (provider `saml`), cached IdP signing certificates, SIEM and webhook secrets are NOT moved here (they keep their `*_enc` columns); OIDC broker realms need no rows.
 `managed_secrets`: STD; `owner_domain text` (`identity`,`integrations`,...), `owner_ref text` (e.g. `auth_realm:{uuid}`), `purpose text` (check in (`saml_sp_signing`,`saml_sp_encryption`,`saml_idp_signing`,`oidc_client_secret`,`generic`)), `status` (`active`,`rotating`,`retired`), `rotation_days int null` (default 365 for SP certs), `expiry_warn_days int[]` default `{60,30,7}`, `current_version_id uuid`, `next_version_id uuid null`, `version int`. Unique `(workspace_id, owner_domain, owner_ref, purpose)`.
 `managed_secret_versions`: STD; `secret_id` composite FK; `version_no int`; `status` (`active`,`next`,`retired`); `public_cert_pem text null` (certificates are public), `fingerprint_sha256 text`, `not_before`, `not_after timestamptz`; private material only as `private_enc bytea`, `private_dek_wrapped bytea`, `private_kek_id text` (KMS envelope, D-auto-9; local KEK on-prem); `created_by_type/created_by_id`, `activated_at`, `retired_at`. Unique `(secret_id, version_no)`; partial unique `(secret_id) WHERE status='active'`; index `(not_after) WHERE status IN ('active','next')` (expiry sweep).
@@ -730,6 +800,8 @@ Indexes:
 - `(not_after) WHERE status IN ('active','next')` : expiry sweep
 
 ### 5.5 `mcp_settings` (F28-R1; one row per workspace)
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | workspace_id | uuid | no | | PK, FK `workspaces` |
@@ -741,9 +813,12 @@ Indexes:
 | version | int | no | 1 | optimistic lock (`expected_version`) |
 | updated_by_id | uuid | yes | | records who changed the settings, including the two ceiling switches |
 | created_at / updated_at | timestamptz | no | now() | |
+
 RLS-STD. Events: `mcp.settings_changed` (catalogue, AU). Atom `mcp.manage`. Allow-list change effective within 30 s (settings cache). Migration tag `0300_mcp_settings` (F28), folded into `0022` below.
 
 ### 5.6 `mcp_usage_log` (F28-R2; PART-M monthly on `created_at`)
+**Tier:** GA
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | id | uuid | no | UUIDv7; PK `(id, created_at)` |
@@ -759,11 +834,14 @@ RLS-STD. Events: `mcp.settings_changed` (catalogue, AU). Atom `mcp.manage`. Allo
 | cost | int | no | complexity units charged |
 | target_count | smallint | yes | number of resolved targets (D-05/A17, R2-S6: identifiers and argument hashes are not logged, so the log cannot reveal objects the reader may not see; debugging uses `request_id`) |
 | request_id | text | yes | `X-Request-Id` |
+
 Indexes: `(workspace_id, created_at desc, id desc)` (log page keyset); `(workspace_id, user_id, created_at desc)`; `(workspace_id, tool, created_at desc)`. RLS-STD; SELECT needs `mcp.manage`. No events (high volume, like `webhook_deliveries`). Retention: 90 days by partition drop (key `mcp_usage_log`, S, registered in `partition_registry`). Not mixed with `api_usage_hourly` (13.10), which keeps the hourly per-credential counters (`deprecated_calls` added there).
 
 ## 6. Git
 
 ### 6.1 `git_repo_links`
+**Tier:** GA
+
 Purpose: repository linked to a team (branch naming, default target branch, provider hook state).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -782,9 +860,12 @@ Purpose: repository linked to a team (branch naming, default target branch, prov
 | is_active | boolean | no | true | |
 | last_event_at | timestamptz | yes | | |
 | last_pr_poll_at | timestamptz | yes | | F20-Q5: Bitbucket Server checks poll-fallback cursor |
+
 Unique `(integration_id, provider_repo_id, team_id)`. Indexes `(workspace_id, team_id) WHERE is_active`; `(integration_id, provider_repo_id)` (inbound event routing). RLS-STD. Events: `git_repo.linked`, `git_repo.unlinked` (branch-format/target edits are `integration.updated`); `git_branch.created` when the "Create branch" button calls the provider. Atoms: `integration.git.manage`, `team.settings.git.edit` (team-scoped repo link, branch format, status mapping), `git.branch.create` (issue-level).
 
 ### 6.2 `git_status_mappings`
+**Tier:** GA
+
 Purpose: admin-facing mapping event -> status per team; each row generates/owns a `rules` row (`kind='git_mapping'`, so history, limits and loop guard apply uniformly).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -799,9 +880,12 @@ Purpose: admin-facing mapping event -> status per team; each row generates/owns 
 | respect_gates | boolean | no | true | false only with audit and permission |
 | is_enabled | boolean | no | true | |
 | rule_id | uuid | yes | | generated rule |
+
 Unique `(team_id, coalesce(repo_link_id, '00000000-0000-0000-0000-000000000000'), event)`. Index `(workspace_id, team_id)`. RLS-STD. Seeded by the Software blueprint (PR opened -> "Code Review", merged -> "Code Merged"). Events: none of its own: each mapping owns a `rules` row (`kind='git_mapping'`), so changes emit `rule.created` / `rule.updated` / `rule.enabled|disabled` / `rule.deleted`. Atoms: `team.settings.git.edit`, `integration.git.manage`.
 
 ### 6.3 `git_links`
+**Tier:** GA
+
 Purpose: branch / PR / commit linked to an issue (issue Links tab, gate `pr_merged`, list "has PR" filter).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -825,9 +909,12 @@ Purpose: branch / PR / commit linked to an issue (issue Links tab, gate `pr_merg
 | link_source | text | no | | `key_in_branch`,`key_in_title`,`key_in_description`,`key_in_commit`,`manual`,`created_by_draqen` |
 | opened_at, merged_at, closed_at | timestamptz | yes | | |
 | last_event_at | timestamptz | no | now() | |
+
 Unique `(issue_id, integration_id, repo_full_name, kind, external_id)`. Indexes: `(workspace_id, issue_id, kind, state)` (Links tab); `(integration_id, repo_full_name, kind, external_id)` (webhook upsert/lookup); `(workspace_id, issue_id) WHERE kind='pr' AND state='merged'` (`pr_merged` gate); `(workspace_id, issue_id) WHERE kind='pr' AND state IN ('open','draft')`. RLS-STD. Retention: cascades with issue; branch rows in `deleted` state purged after 90 d. Events (catalog 3.19): `git_link.created`, `git_link.updated`, `git_link.removed` (webhook `Attachment` kind git); PR state changes also emit `git_pr.opened`, `git_pr.ready_for_review`, `git_pr.review_submitted`, `git_pr.checks_changed`, `git_pr.merged`, `git_pr.closed`, `git_pr.reopened` (all feed the single rule trigger `git_pr_event`, filter `pr_event`); pushes emit `git_commit.pushed`. Atoms: `issue.git_link.read` (visibility inherited from the issue), `issue.git_link.manage` (manual link/unlink).
 
 ### 6.4 `chat_thread_links`
+**Tier:** GA
+
 Slack/Teams thread <-> issue comments sync (decided: external comments only by default; internal opt-in per mapping).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -840,10 +927,13 @@ Slack/Teams thread <-> issue comments sync (decided: external comments only by d
 | sync_internal_comments | boolean | no | false | |
 | source | text | no | | `route_post`,`message_action`,`intake`,`manual` |
 | last_synced_at | timestamptz | yes | | |
+
 Unique `(integration_id, channel_id, thread_id)`; index `(workspace_id, issue_id)`; `(workspace_id, integration_id, channel_id)` (F20: channel-deleted cleanup). RLS-STD. Events: `chat_thread.linked`, `chat_thread.unlinked`; inbound slash commands and message actions are `chat_command.received` / `chat_message_action.received` (store `integration_event_log`). Atom: `integration.chat.use` (not in catalog; registered in `catalogs/addenda/06-permissions.md`).
 Privacy rule enforced in service: a target with `audience = 'external'` never receives internal comments regardless of `sync_internal_comments`.
 
 ### 6.5 `chat_thread_messages` (F20-Q3)
+**Tier:** GA
+
 Message id <-> comment id map for edit, delete and echo suppression of synced chat threads.
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -852,9 +942,12 @@ Message id <-> comment id map for edit, delete and echo suppression of synced ch
 | message_id | text | no | | Slack `ts` / Teams message id |
 | comment_id | uuid | yes | | composite FK `comments(workspace_id,id)` (02) ON DELETE SET NULL |
 | direction | text | no | | check in (`out`,`in`) |
+
 Unique `(workspace_id, id)`, `(thread_link_id, message_id)`. Index `(workspace_id, comment_id) WHERE comment_id IS NOT NULL`. RLS-STD. Retention: with the thread link (cascade).
 
 ### 6.6 `chat_conversation_refs` (F20-Q4; Teams proactive messaging)
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
@@ -865,11 +958,14 @@ Unique `(workspace_id, id)`, `(thread_link_id, message_id)`. Index `(workspace_i
 | conversation_id | text | no | | |
 | service_url | text | no | | check `service_url ~ '^https://'` |
 | tenant_id | text | no | | Teams tenant |
+
 Unique `(workspace_id, id)`, `(integration_id, conversation_id)`. Indexes `(integration_id, channel_id) WHERE channel_id IS NOT NULL`; `(integration_id, external_user_id) WHERE external_user_id IS NOT NULL`. RLS-STD.
 
 ## 7. Channel routing
 
 ### 7.1 `channel_routes`
+**Tier:** GA
+
 Purpose: simple "post to channel(s) when text matches" page; compiles to a normal `rules` row (`kind='channel_route'`, trigger `issue.created`/`issue.updated`, one `notify` action).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -891,6 +987,7 @@ Purpose: simple "post to channel(s) when text matches" page; compiles to a norma
 | version | int | no | 1 | |
 | ACTOR created_by_id | | | | |
 | deleted_at | timestamptz | yes | | |
+
 Constraints: unique `(workspace_id, lower(name)) WHERE deleted_at IS NULL`; `check (text_combine IN ('all','any'))`; `check (jsonb_array_length(text_conditions->'items') > 0 OR filter IS NOT NULL)` (a route must match something); `check (jsonb_array_length(text_conditions->'items') <= 8)`.
 Indexes: `(workspace_id) WHERE is_enabled AND deleted_at IS NULL`; unique `(rule_id)`. RLS-STD. Events: `channel_route.created`, `channel_route.updated` (also enable/disable), `channel_route.deleted` (the generated `rules` row emits its own `rule.*` events). Atoms: `channel_route.manage` (list and edit), `integration.chat.use`. Entitlement `chat_integrations`.
 Runtime note: text matching runs in the rule engine as a pre-filter on `title_text` / `description_text` (plain text derived columns, ADR-007); no index needed because it only evaluates the single event's issue.
@@ -928,6 +1025,8 @@ Full example (the "refund AND chargeback" case from the UI doc):
 `{ v, text (smart values), link bool, include_fields[], mention_assignee bool, locale: "workspace|recipient" }`; rendered to Slack Block Kit / Teams Adaptive Card by the adapter.
 
 ### 7.2 `channel_route_targets`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
@@ -939,9 +1038,12 @@ Full example (the "refund AND chargeback" case from the UI doc):
 | audience | text | no | `'internal'` | `internal`,`external` (Slack Connect / shared channels flagged external) |
 | position | smallint | no | 0 | |
 | bound_security_level_ids | uuid[] | no | `'{}'` | S1: levels this channel is bound to (set by `security.level.manage`). Posts for restricted issues are suppressed unless the issue's level is in this list (and the channel `audience` is `internal`) |
+
 Unique `(route_id, integration_id, channel_id)`; index `(workspace_id, integration_id, channel_id)` (channel deleted -> mark routes broken). RLS-STD. Rule: a route whose text/filter could expose internal data (any template field not customer-visible) cannot target `audience='external'`; enforced at save.
 
 ### 7.3 `channel_route_posts`
+**Tier:** GA
+
 Dedupe ledger and thread anchors.
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -949,11 +1051,14 @@ Dedupe ledger and thread anchors.
 | message_id | text | yes | Slack `ts` / Teams message id (thread anchor) |
 | posted_at | timestamptz | no | |
 | match_hash | bytea | yes | hash of matched text, used when `dedupe_mode = every_match` to skip identical re-posts |
+
 Insert is `ON CONFLICT DO NOTHING RETURNING` in the same tx as the decision -> exactly-once per policy even with worker retries. Index `(posted_at)` for purge (180 days, policy `channel_route_posts`). RLS-STD. Events: `chat_message.posted` (IK `chat:{rule_id}:{issue_id}`; written in the same tx as the ledger insert), `chat_message.failed` (notifies the rule owner via `rule_notice`).
 
 ## 8. Notifications
 
 ### 8.1 `notification_types` (INST-RO)
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | key | text PK | no | exactly the catalog types (events.md 4.2): `mention`,`reply`,`assignment`,`status_change`,`customer_reply`,`sla_warning`,`sla_breach`,`rule_notice`,`system_notice`,`access_request`,`project_update`,`view_match`,`reminder`, customer: `ticket_reply`,`ticket_status`,`ticket_survey`,`release_notes` (D-evt-10 default (a)) |
@@ -966,6 +1071,8 @@ Insert is `ON CONFLICT DO NOTHING RETURNING` in the same tx as the decision -> e
 Seed (consolidated, section 24.3; S12 seeds `project_update`, `view_match`, `release_notes`): `lockable` is true for `sla_breach`, `sla_warning`, `system_notice`, `access_request`; every other type false. Other domains' proposed types are mapped, not added: 04 `project.update` -> `project_update`, `view.new_match` -> `view_match`, `doc.mention`/`doc.comment` -> `mention`/`reply` (target document), `release.published` -> `release_notes` (customers) or `system_notice` (staff), `dashboard.report` -> `system_notice`; 05 `sla.warned` -> `sla_warning`, `sla.breached` -> `sla_breach`, `csat.response_received` and `email.bounced` -> `system_notice`.
 
 ### 8.2 `notifications` (PART-M)
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | | PK 1 |
@@ -989,6 +1096,7 @@ Seed (consolidated, section 24.3; S12 seeds `project_update`, `view_match`, `rel
 | archived_at | timestamptz | yes | | archive/delete from inbox |
 | importance | text | no | `'normal'` | check in (`normal`,`not_important`,`keep`); `not_important` = candidate for the "delete not important" purge (14.4); `keep` = exempt from age purge and from the not-important purge |
 | marked_by_id / marked_at | uuid / timestamptz | yes | | who set `importance` to a non-normal value (user for own rows; admins use bulk marking by type/age through `retention.cleanup`, audited) |
+
 PK `(id, created_at)`. Indexes:
 | Index | Serves |
 |---|---|
@@ -998,13 +1106,17 @@ PK `(id, created_at)`. Indexes:
 | `(workspace_id, user_id, issue_id, created_at desc) WHERE archived_at IS NULL` | group-by-issue expansion; "mark issue read"; unsubscribe cleanup |
 | `(workspace_id, created_at) WHERE importance = 'not_important'` | not-important purge preview and execution (14.4) |
 | unique `(workspace_id, user_id, dedupe_key, created_at)` | idempotent fan-out |
+
 Mark-all-read touches only the unread partial index range. Badge count comes from `inbox_counters` (8.7), not `count(*)`.
 RLS-STD plus per-user predicate at service layer (`user_id = actor`; admins never read others' notification rows; admin pref overrides are on prefs only). Retention: DELETE batches of read rows older than **60 d** (setting `retention.notification_days`, default 60, D-auto-7 answer), archived older than 30 d, unread older than 365 d; rows with `importance='keep'` are exempt from all age purges; partitions dropped after 13 months. Importance changes emit `retention.importance_changed` (addendum; audit only for admin bulk marking). S1: notification payloads for restricted issues are produced only for recipients who can see the level (the fan-out consumer applies 02's predicate on the recipient, recipients who lose access are retracted with `notification.deleted reason=retracted`); `payload.summary` never contains restricted titles for non-members. Events (catalog 3.16, all user-private, IK `notif:...`): `notification.created`, `notification.read`, `notification.unread`, `notification.all_read`, `notification.snoozed`, `notification.unsnoozed`, `notification.archived`, `notification.deleted` (reason `user`/`retracted`/`retention`; `comment.deleted` and `issue.deleted` retract unread `reply`/`mention` rows by `source_event_id`). Atom: `me.notifications.manage` (baseline, own rows only).
 
 ### 8.3 `notification_deliveries` (PART-M, same `created_at` as parent notification)
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
-| id, created_at | | no | | PK `(id, created_at)`; created_at = parent's |
+| id | uuid | no |  | PK `(id, created_at)`; created_at = parent's |
+| created_at | timestamptz | no |  | PK part 2, partition key; the parent's `created_at` |
 | workspace_id | uuid | no | | |
 | notification_id | uuid | no | | FK `(workspace_id, notification_id, created_at) -> notifications(workspace_id,id,created_at) ON DELETE CASCADE` (notifications also has `unique(workspace_id,id,created_at)`) |
 | user_id | uuid | no | | |
@@ -1016,9 +1128,12 @@ RLS-STD plus per-user predicate at service layer (`user_id = actor`; admins neve
 | digest_id | uuid | yes | | -> notification_digests |
 | error | text | yes | | |
 | sent_at | timestamptz | yes | | |
+
 Indexes: `(scheduled_for) WHERE status='queued'` (sweep); `(workspace_id, notification_id)`; `(workspace_id, user_id, created_at desc) WHERE status='digested' AND digest_id IS NULL` (digest builder). RLS-STD. Retention with notifications. Events: `notification.dispatched` (IK `{notification_id}:{channel}`; unique `(notification_id, channel, created_at)` claims the send before calling the provider).
 
 ### 8.4 `notification_prefs`
+**Tier:** launch
+
 Purpose: matrix type x channel at three scopes. Effective value for user U (team T): locked admin row (user scope) > locked team row > locked workspace row > user row > team row > workspace row > `notification_types.default_channels`.
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -1031,9 +1146,12 @@ Purpose: matrix type x channel at three scopes. Effective value for user U (team
 | locked_by_admin | boolean | no | false | mandatory: lower scopes cannot change |
 | set_by_type | text | no | `'user'` | `user`,`admin`,`default` |
 | set_by_id | uuid | yes | | admin who overrode (audited) |
+
 Unique `(workspace_id, scope_type, scope_id, type, channel)`. Checks: `locked_by_admin => set_by_type = 'admin'`; `scope_type='user' OR set_by_type IN ('admin','default')`; `type`/`channel` combination must be allowed by `notification_types.lockable` when locked. Indexes: `(workspace_id, scope_type, scope_id)` (matrix load); `(workspace_id, type, channel) WHERE locked_by_admin` (fan-out locked lookup). RLS-STD; service: users read/write only own `user` scope; admin routes write `user` scope with `set_by_type='admin'`. Events: `notification_prefs.updated` (`scope_type='user'`; audit `log` + AU when `set_by_type='admin'`), `notification_default.updated` (`scope_type` workspace/team, incl. locks; AU). Atoms: `me.notifications.manage` (own prefs), `notification.defaults.manage`, `notification.override.user`, `notification.lock.manage`.
 
 ### 8.5 `notification_user_settings`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | workspace_id, user_id | uuid | no | | PK `(workspace_id, user_id)` |
@@ -1045,9 +1163,12 @@ Unique `(workspace_id, scope_type, scope_id, type, channel)`. Checks: `locked_by
 | group_by_issue | boolean | no | true | |
 | muted_until | timestamptz | yes | | do-not-disturb |
 | notify_own_changes | boolean | no | false | F17-R2: events 4.2 step 2, "notify me of my own changes" |
+
 Timezone from `user_prefs` (03). RLS-STD (user-only at service layer). Events: `notification_prefs.updated` (quiet hours, digest, snooze presets). Atom: `me.notifications.manage`.
 
 ### 8.6 `notification_digests`
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | STD | | | |
@@ -1058,18 +1179,24 @@ Timezone from `user_prefs` (03). RLS-STD (user-only at service layer). Events: `
 | notification_count | int | no | |
 | job_id | uuid | yes | |
 | sent_at | timestamptz | yes | |
+
 Unique `(user_id, window_start, window_end)`; index `(workspace_id, status, window_end)`; `(next_send_at) WHERE status='pending'` (SYS sweep). Retention 90 d (DELETE). RLS-STD. Events: `notification.digest_sent`.
 
 ### 8.7 `inbox_counters`
+**Tier:** launch
+
 | Column | Type | Null | Default |
 |---|---|---|---|
 | workspace_id, user_id | uuid | no | PK |
 | unread_count | int | no | 0 |
 | snoozed_count | int | no | 0 |
 | updated_at | timestamptz | no | now() |
+
 Maintained in the same tx as notification insert/read/archive (single-row upsert; reconciled nightly by `count(*)` job). Serves the bell/sidebar badge in O(1). RLS-STD.
 
 ### 8.8 `push_subscriptions`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
@@ -1082,9 +1209,12 @@ Maintained in the same tx as notification insert/read/archive (single-row upsert
 | failure_count | int | no | 0 | removed after 3 consecutive 404/410 |
 | last_success_at | timestamptz | yes | | |
 | revoked_at | timestamptz | yes | | |
+
 Unique `(workspace_id, endpoint)`; index `(workspace_id, user_id) WHERE revoked_at IS NULL`. VAPID keys in `instance_config` (secret). RLS-STD. Events: `push_subscription.registered`, `push_subscription.revoked` (reason `user`/`gone`).
 
 ### 8.9 `reminders`
+**Tier:** launch
+
 Purpose: "remind me about this issue" (`H` on an issue; store named `reminders` in events.md 3.16). When due, a `reminder` notification is created.
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -1095,6 +1225,7 @@ Purpose: "remind me about this issue" (`H` on an issue; store named `reminders` 
 | state | text | no | `'pending'` | `pending`,`fired`,`canceled` |
 | note | text | yes | | <= 500 chars |
 | fired_at | timestamptz | yes | | |
+
 Indexes: `(remind_at) WHERE state='pending'` (`tick-snooze`, SYS sweep every minute); `(workspace_id, user_id, state, remind_at)` (my reminders list). Unique `(user_id, issue_id) WHERE state='pending'` (one open reminder per issue and user). RLS-STD + own-rows predicate. Retention: fired/canceled rows purged after 90 days. Events: `reminder.set`, `reminder.due` (IK `T`, creates the `reminder` notification), `reminder.canceled`. Atom: `me.favorites.manage` (baseline).
 
 ## 9. Queue, outbox, sync id, idempotency
@@ -1102,6 +1233,8 @@ Indexes: `(remind_at) WHERE state='pending'` (`tick-snooze`, SYS sweep every min
 Shapes below are the ones requested from this domain by `catalogs/events.md` ("Requests to other domains"). One mutation = one transaction: `SET LOCAL app.workspace_id`, authorisation, gates (in-transaction, R11), business change, **`next_sync_id()`**, history row (`issue_events` / `audit_log` / own log table), one `outbox` row per event, one `change_log` row per changed entity; `COMMIT`. Nothing outside the database is touched inside the transaction.
 
 ### 9.1 `jobs`
+**Tier:** launch
+
 Purpose: Postgres queue adapter (ADR-004, events.md 5.2) for container/on-prem mode (`cmd/worker`) and the durable record of long jobs in every mode (in AWS mode work arrives through SQS, but `jobs` still tracks import/export/report/purge state and backs the `job.*` events). Enqueue happens in the business transaction. In Postgres mode the relay also inserts one `jobs` row per `(event, topic)` with `kind='event.dispatch'` and `payload = {outbox_id}`.
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -1129,6 +1262,7 @@ Purpose: Postgres queue adapter (ADR-004, events.md 5.2) for container/on-prem m
 | created_at | timestamptz | no | now() | |
 | started_at / finished_at | timestamptz | yes | | |
 | dispatched_at | timestamptz | yes | | F00: SQS mode only; set when the row has been published to its queue. The `tick-jobs` sweep (job `system.republish_jobs`, 28.13.1) republishes `state='queued' AND dispatched_at IS NULL AND created_at < now() - 30 s` |
+
 Constraints: `unique (id)`; unique `(queue, coalesce(workspace_id, nil), idempotency_key) WHERE idempotency_key IS NOT NULL AND state IN ('queued','running')`. Indexes:
 | Index | Serves |
 |---|---|
@@ -1136,9 +1270,12 @@ Constraints: `unique (id)`; unique `(queue, coalesce(workspace_id, nil), idempot
 | `(locked_until) WHERE state = 'running'` | reaper |
 | `(workspace_id, kind, created_at desc)` | job history pages (import/export) |
 | `(created_at) WHERE state = 'queued' AND dispatched_at IS NULL` | SQS-mode republish sweep (F00; SYS) |
+
 RLS: `USING (workspace_id = current_setting('app.workspace_id')::uuid)`; claim runs as `draqen_system`. F00: `draqen_app` holds INSERT (and tenant-scoped SELECT for history pages) only; handlers enqueue inside the tenant transaction; claim, heartbeat, finish and the reaper run as `draqen_system`. Priority 2 on `jobs-bulk` serves the F06 "interactive" kinds (`fields.recompute`, `config.publish_continue`): no extra queue. Retention: succeeded rows deleted after 1 day, failed/dead after 14 days (policy `jobs`), batch DELETE hourly by job `system.purge_jobs` (28.13.1; events.md D-evt-9 keeps the `job.*` event history 1 year via `job.completed/failed`). Events (catalog 3.23): `job.started`, `job.progress` (ephemeral), `job.completed`, `job.failed`; a message reaching the DLQ / a `dead` row emits `system.dlq_message_received`. Atoms: `instance.health.read` (queue view); workspace admins see only import/export jobs through those APIs.
 
 ### 9.2 `outbox` (PART-D)
+**Tier:** launch
+
 Purpose: transactional outbox and the durable event record for 7 days (D-evt-1, D-evt-9). Written in the business transaction; the relay publishes to queues (SQS, Cloud Tasks, or `jobs` rows) and sets `relayed_at`. Shape per events.md "Requests to other domains".
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -1157,9 +1294,12 @@ Purpose: transactional outbox and the durable event record for 7 days (D-evt-1, 
 | relayed_at | timestamptz | yes | | |
 | attempts | smallint | no | 0 | relay attempts |
 | next_attempt_at | timestamptz | yes | | relay back-off |
-PK `(id, created_at)`. `unique (workspace_id, idempotency_key, created_at)` is the strongest the partitioning allows (a unique constraint cannot span partitions); cross-day duplicates are prevented by the producers: IK `V`/`A`/`N` embed `version`/`sync_id`, IK `X` is also claimed in `idempotency_keys` (scope `ext:<source>`, 24 h) before the transaction, IK `T` uses the due time as `created_at` (D-auto-16). Indexes: `(workspace_id, sync_id, seq, created_at) WHERE relayed_at IS NULL` (relay: `... ORDER BY workspace_id, sync_id, seq FOR UPDATE SKIP LOCKED LIMIT 100`; also the `tick-outbox` sweeper `created_at < now() - 5 s`); `(workspace_id, entity_type, entity_id, sync_id)` (replay/debug, local per partition). Ordering guarantee: per `ordering_key` via `(sync_id, seq)` plus FIFO group where the consumer needs it (events.md D-evt-6); everything else is at-least-once, unordered. Retention: **daily partitions dropped 7 days after the last row was relayed** (D-evt-9; D-auto-10); a partition that still holds unrelayed rows is never dropped and raises `system.outbox_lag_alert` (an unrelayed row older than 10 min). RLS-STD on SELECT for tenants (debug view); relay runs as `draqen_system`. Sizing: ~10 events per issue; 7 days bounded.
+
+PK `(id, created_at)`. `unique (workspace_id, idempotency_key, created_at)` is the strongest the partitioning allows (a unique constraint cannot span partitions); cross-day duplicates are prevented by the producers: IK `V`/`A`/`N` embed `version`/`sync_id`, IK `X` is also claimed in `idempotency_keys` (scope `ext:<source>`, 24 h) before the transaction, IK `T` uses the due time as `created_at` (D-auto-16). Indexes: `(workspace_id, sync_id, seq, created_at) WHERE relayed_at IS NULL` (relay: `... ORDER BY workspace_id, sync_id, seq FOR UPDATE SKIP LOCKED LIMIT 100`; also the `tick-outbox` sweeper `created_at < now() - 5 s`); `(workspace_id, entity_type, entity_id, sync_id)` (replay/debug, local per partition). Ordering guarantee: per `ordering_key` via `(sync_id, seq)` plus FIFO group where the consumer needs it (events.md D-evt-6); everything else is at-least-once, unordered. Retention: **daily partitions dropped 7 days after the last row was relayed** (D-evt-9; D-auto-10); a partition that still holds unrelayed rows is never dropped and raises `system.outbox_lag_alert` (an unrelayed row older than 10 min). **No tenant `SELECT` (DEC-1):** the previous tenant debug view is removed; support reads one row through the definer function `ops.read_outbox_by_id(outbox_id)` behind the atom `ops.outbox.debug`. `draqen_app` has INSERT only; the relay runs as `draqen_system` with column grants on `relayed_at`, `attempts`, `next_attempt_at` and a `TO draqen_system` select policy. Index for erasure by entity (F19 RULE-13): `(workspace_id, entity_id, created_at)`. Sizing: ~10 events per issue; 7 days bounded.
 
 ### 9.3 `outbox_relay_state` (SYS-ONLY)
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | relay_name | text PK | no | e.g. `sqs-events`, `inproc-events`, `analytics` |
@@ -1172,6 +1312,8 @@ PK `(id, created_at)`. `unique (workspace_id, idempotency_key, created_at)` is t
 | paused | boolean | no | ops switch |
 
 ### 9.4 `idempotency_keys`
+**Tier:** launch
+
 Purpose: `Idempotency-Key` on POST/PATCH (24 h) and internal dedupe scopes (`inwh:<endpoint>`, `intg:<integration>`, `import:<job>`, `ext:<source>` for email Message-ID / git delivery ids claimed before a producer transaction).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -1193,25 +1335,31 @@ Purpose: `Idempotency-Key` on POST/PATCH (24 h) and internal dedupe scopes (`inw
 | response_withheld | boolean | no | false | **D-01:** true when the operation is `x-reveal-once` (webhook secret, API key, client secret, rotate): the response body is **never stored** (`response_body` stays null); a replay answers `409 replay_unavailable` |
 | created_at | timestamptz | no | now() | |
 | expires_at | timestamptz | no | `now() + interval '24 hours'` | |
+
 PK `(workspace_id, credential_ref, scope, key)`; index `(expires_at)` (purge every 10 min). Claim: `INSERT ... ON CONFLICT DO NOTHING`; concurrent duplicate sees `in_progress` -> `409 request_in_progress` + `Retry-After`. RLS-STD. No events.
 
 ### 9.5 `workspace_sync` (R7)
+**Tier:** launch
+
 Purpose: the only source of `sync_id` (events.md 1.4, D-evt-2 default (a)). Owner 06; 02 (`issue_events.sync_id`), the outbox and `change_log` consume it. **There is no global sequence anywhere** (`sync_id_seq` requested in earlier 02 text is rejected, see Resolved requests).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | workspace_id | uuid PK | no | | FK `workspaces(id)` (01) |
 | last_sync_id | bigint | no | 0 | highest `sync_id` committed; returned to clients as `last_sync_id` |
 | updated_at | timestamptz | no | now() | |
+
 Allocation, inside the business transaction, once per transaction:
 ```sql
--- function next_sync_id(ws uuid, n int default 1) returns bigint (the LAST id of the reserved range)
+-- function ops.next_sync_id(n int default 1) returns bigint (the LAST id of the reserved range; SECURITY DEFINER, SET search_path = pg_catalog, ops; `ws` is read from the GUC `app.workspace_id`, never passed)
 INSERT INTO workspace_sync (workspace_id, last_sync_id) VALUES ($1, $2)
 ON CONFLICT (workspace_id) DO UPDATE SET last_sync_id = workspace_sync.last_sync_id + $2, updated_at = now()
 RETURNING last_sync_id;
 ```
-The row lock is held until commit, so `sync_id` order equals commit order, a reader that has seen `N` has seen every change `<= N`, and a rolled-back transaction leaves no gap (the increment rolls back with it). All events of one transaction share the `sync_id` and are ordered by `seq`. Bulk paths (importer private path, batch update of 250) call `next_sync_id(ws, 1)` once **per chunk**; the chunk's `change_log` rows share it. Row created lazily on first use (also created by the 01 workspace bootstrap). **Decision (Nov 19, spike S8 R2/H11, events.md 1.4):** the counter row stays (a sequence is not commit-ordered and a delta read could miss a change); measured at 200 tx/s on one workspace: counter row tx p50/p95/p99 = 2.6/18/263 ms, sequence 2.3/5.6/14 ms. Rules: allocate as the last statement before the history, `outbox` and `change_log` inserts; one id per bulk chunk; **no advisory lock** and no network call between allocation and commit; `fillfactor 50` on `workspace_sync` (one tiny hot row per workspace, HOT updates, `autovacuum_vacuum_scale_factor 0` with `autovacuum_vacuum_threshold 200`); metric `SyncAllocMs` and alarm (p99 > 100 ms for 15 min, or more than 100 allocations/s on one workspace). **Hotspot escape hatch:** above that threshold switch the workspace to D-evt-2 option (b), a sequence plus a visibility horizon (`pg_snapshot_xmin(pg_current_snapshot())` taken with each delta read; ids at or above the oldest in-flight transaction are not served), behind the same `last_sync_id` contract; the switch is a per-workspace instance setting `sync.alloc_mode` (`counter` default, `sequence_horizon`), not built before it is needed. RLS-STD; written only through `next_sync_id()` (SECURITY DEFINER, `draqen_app` has no direct UPDATE). Instance-level events have `sync_id = null`. No events.
+The row lock is held until commit, so `sync_id` order equals commit order, a reader that has seen `N` has seen every change `<= N`, and a rolled-back transaction leaves no gap (the increment rolls back with it). All events of one transaction share the `sync_id` and are ordered by `seq`. Bulk paths (importer private path, batch update of 250) call `next_sync_id(ws, 1)` once **per chunk**; the chunk's `change_log` rows share it. Row created lazily on first use (also created by the 01 workspace bootstrap). **Decision (Nov 19, spike S8 R2/H11, events.md 1.4):** the counter row stays (a sequence is not commit-ordered and a delta read could miss a change); measured at 200 tx/s on one workspace: counter row tx p50/p95/p99 = 2.6/18/263 ms, sequence 2.3/5.6/14 ms. Rules (**lock order step 8, DEC-2: `ops.next_sync_id` is the last locking statement of the transaction; after it only inserts into history, `outbox` and `change_log` may follow; `audit.write` and every `team_counters`, issue-row and epoch update come before it, and a CI lint rejects the reverse order**): allocate as the last statement before the history, `outbox` and `change_log` inserts; one id per bulk chunk; **no advisory lock** and no network call between allocation and commit; `fillfactor 50` on `workspace_sync` (one tiny hot row per workspace, HOT updates, `autovacuum_vacuum_scale_factor 0` with `autovacuum_vacuum_threshold 200`); metric `SyncAllocMs` and alarm (p99 > 100 ms for 15 min, or more than 100 allocations/s on one workspace). **Hotspot escape hatch:** above that threshold switch the workspace to D-evt-2 option (b), a sequence plus a visibility horizon (`pg_snapshot_xmin(pg_current_snapshot())` taken with each delta read; ids at or above the oldest in-flight transaction are not served), behind the same `last_sync_id` contract; the switch is a per-workspace instance setting `sync.alloc_mode` (`counter` default, `sequence_horizon`), not built before it is needed. RLS-STD; written only through `next_sync_id()` (SECURITY DEFINER, `draqen_app` has no direct UPDATE). Instance-level events have `sync_id = null`. No events.
 
 ### 9.6 `change_log` (PART-M)
+**Tier:** launch
+
 Purpose: compact invalidation record: one row per (changed entity, transaction); read by realtime/SSE, `GET /v1/events/poll?since=`, `GET /v1/sync?since=` (events.md 1.4, 4.4). No entity data.
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -1226,9 +1374,12 @@ Purpose: compact invalidation record: one row per (changed entity, transaction);
 | security_level_id | uuid | yes | F17-R5: copy of the subject issue's `security_level_id` (null if none); lets `Coarse` skip restricted rows for non-members cheaply; the exact check stays in hydration; no extra index |
 | channels | text[] | no | SSE channels (`ws`,`issue:<id>`,`queue:<team>`,`inbox`,`user`,`job:<id>`,`sys`) |
 | created_at | timestamptz | no | now(); partition key |
+
 PK `(workspace_id, sync_id, seq, created_at)`. Index `(workspace_id, sync_id, seq)` (poll/tail: `WHERE sync_id > $1 ORDER BY sync_id, seq`, keyset); `(workspace_id, entity_type, entity_id, sync_id desc)` (coalescing, debug). Retention: 30 days (D-evt-9): daily batch DELETE `created_at < now() - 30 d` and monthly partitions dropped once older than 60 days; a client whose `since` predates the window gets `410 sync_expired`. Logical refs only. RLS-STD plus audience filtering in the stream function (customers see only rows whose audience matches). No events.
 
 ### 9.7 `consumer_inbox` (PART-D)
+**Tier:** launch
+
 Purpose: generic idempotency for consumers that have no natural unique key (`analytics`, `index`, `siem`, `cache-invalidator`); consumers with natural keys (events.md 1.5: `webhook_deliveries`, `notifications`, `rule_runs`, ...) do not use it.
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -1236,9 +1387,12 @@ Purpose: generic idempotency for consumers that have no natural unique key (`ana
 | event_id | uuid | no | `outbox.id` |
 | workspace_id | uuid | yes | |
 | processed_at | timestamptz | no | now(); partition key |
+
 PK `(consumer, event_id, processed_at)`; claim `INSERT ... ON CONFLICT DO NOTHING RETURNING` against the current and previous day's partition (redelivery beyond 2 days is treated as new; consumers are idempotent anyway, this is an optimisation). Retention: partitions dropped after 3 days. RLS: SYS-ONLY (consumers run as `draqen_system`, then re-enter tenant context). No events.
 
 ### 9.8 `job_kinds` (INST-RO)
+**Tier:** launch
+
 Registry of job handler kinds (R18). Seed = section 24.2 plus 28.13 (jobs-and-schedulers gap resolution, Nov 18).
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -1258,6 +1412,8 @@ Registry of job handler kinds (R18). Seed = section 24.2 plus 28.13 (jobs-and-sc
 | description | text | no | |
 
 ### 9.8a `job_schedules` (SYS-ONLY, 28.13.4)
+**Tier:** launch
+
 Due table of the cadence dispatcher: one row per scheduled kind (class I) and per (kind, workspace) for class W. It replaces one EventBridge schedule per kind.
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -1271,9 +1427,12 @@ Due table of the cadence dispatcher: one row per scheduled kind (class I) and pe
 | consecutive_failures | smallint | no | 0; reset on success; read by `system.health` (28.13.7) |
 | last_job_id | uuid | yes | the `jobs` row of the last queued run |
 | enabled | boolean | no | true; mirror of `instance_config` `jobs.tick.<key>.enabled` / `jobs.kind.<key>.enabled` |
+
 Index `(next_run_at) WHERE enabled`. RLS: SYS-ONLY (`draqen_system`). Size: about 85 rows at 1 workspace, about 1 300 at 50 workspaces. Retention: rows of a purged workspace are deleted by `identity.purge_workspace`; no history is kept (run history is the `jobs` table and `purge_runs`).
 
 ### 9.9 `daily_job_runs`
+**Tier:** launch
+
 Idempotency marker for `tick-daily` (events.md 6): `(job text, day date, workspace_id uuid null)` key `(job, day, workspace)` where an instance sweep stores the nil uuid in `workspace_id` (see the Columns block), `ran_at timestamptz`. Written in the same transaction as the job's effect; hourly tick acts only for workspaces whose local hour matches. Retention 60 days, purged by job `system.purge_job_markers` (28.13.2, new retention key `daily_job_runs`). RLS-STD (nil workspace = instance sweep, `draqen_system` only). 28.13.4: `system.dispatch_due` replaces the hourly local-hour driver (`system.daily` stays as its hourly catch-up sweep); `daily_job_runs` remains the idempotency marker.
 
 
@@ -1293,6 +1452,8 @@ RLS: tenant policy `workspace_id = app.workspace_id`; NIL-workspace rows are vis
 ## 10. Import
 
 ### 10.1 `import_jobs`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
@@ -1328,6 +1489,7 @@ RLS: tenant policy `workspace_id = app.workspace_id`; NIL-workspace rows are vis
 | submitted_via | text | no | `'api'` | **D-10 (batch 15):** `api` (HTTP, any client including `dq import`) or `ops` (the separate `draqen-ops` binary, which runs the private path against the database under an import grant); CHECK in (`api`,`ops`); `ops` rows are audited with the operator id |
 | error | text | yes | | |
 | version | int | no | 1 | |
+
 Checks: `check (bypass_gates = false OR path = 'private_fast')`; `check (is_dry_run = false OR status NOT IN ('rolling_back','rolled_back'))`. Indexes: `(workspace_id, created_at desc, id desc)` (job history); `(workspace_id, status) WHERE status IN ('queued','running','paused','rolling_back')`; `(workspace_id, source, finished_at desc)` (re-run lookup for incremental). RLS-STD. Retention: logs/errors 180 d after finish; rollback records kept until job deleted or 365 d. Events (catalog 3.20): `import_job.created` (AU; payload `path`, `dry_run`; the audit row carries `bypass_gates` and `gate.bypassed` is emitted when set), `import_job.started`, `import_job.progress` (ephemeral, SSE `job` channel), `import_job.paused`, `import_job.resumed`, `import_job.dry_run_completed`, `import_job.completed`, `import_job.failed`, `import_job.canceled`, `import_job.rollback_started`, `import_job.rollback_completed`. Items written by the job are ordinary entity events with `origin.type='import'`, `origin.ref_id = import_jobs.id`. Atoms: `import.create`, `import.read`, `import.rollback`, `import.bypass_gates`. Entitlement `import` (all plans). Catalog `source` enum maps `jira_cloud`/`jira_file` -> `jira`.
 
 #### 10.1.1 `scope` and `mapping` (`v:1`)
@@ -1347,6 +1509,8 @@ Checks: `check (bypass_gates = false OR path = 'private_fast')`; `check (is_dry_
 ```
 
 ### 10.2 `import_errors`
+**Tier:** GA
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | STD | | | |
@@ -1360,9 +1524,12 @@ Checks: `check (bypass_gates = false OR path = 'private_fast')`; `check (is_dry_
 | details | jsonb | yes | <= 4 KB |
 | status | text | no | default `open`; `retried`,`skipped`,`resolved` |
 | retry_count | smallint | no | 0 |
+
 Indexes: `(import_job_id, status, created_at, id)` (error list + retry batch); `(import_job_id, code)` (grouped summary). RLS-STD. Retention with job. Events: none per row (aggregate in `import_job.*`).
 
 ### 10.3 `import_mapping_presets`
+**Tier:** GA
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | STD | | | |
@@ -1371,9 +1538,12 @@ Indexes: `(import_job_id, status, created_at, id)` (error list + retry batch); `
 | mapping | jsonb | no | same schema as 10.1.1 `mapping` |
 | created_by_id | uuid | no | |
 | last_used_at | timestamptz | yes | |
+
 RLS-STD. Events: `import_mapping_preset.saved` (create/update), `import_mapping_preset.deleted` (addendum). Atoms: `import.create`.
 
 ### 10.4 `import_created_entities` (rollback records)
+**Tier:** GA
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | workspace_id, import_job_id | uuid | no | |
@@ -1384,9 +1554,12 @@ RLS-STD. Events: `import_mapping_preset.saved` (create/update), `import_mapping_
 | version_at_import | int | yes | entity `version` after import; rollback blocked when current version differs (user edited) unless forced |
 | before | jsonb | yes | previous values for `updated` (incremental runs), <= 8 KB |
 | created_at | timestamptz | no | |
+
 PK `(import_job_id, entity_type, entity_id)`; index `(workspace_id, entity_type, entity_id)` (is this entity imported?); `(import_job_id, entity_type, op)` (F21-R5: rollback batching in dependency order). Size: ~3 rows per issue; 1M-issue import = 3M narrow rows, deleted 365 d after job. Rollback deletes in reverse dependency order in `jobs` chunks, writes `audit_log`. RLS-STD.
 
 ### 10.5 `import_placeholder_users`
+**Tier:** GA
+
 Purpose: people who exist in the source but not in Draqen. A real `users` row (status `placeholder`, no login, no seat) is created in domain 01; this table keeps the source identity and claim state.
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -1400,9 +1573,12 @@ Purpose: people who exist in the source but not in Draqen. A real `users` row (s
 | claimed_by_id | uuid | yes | real user it merged into |
 | claimed_at | timestamptz | yes | |
 | merge_job_id | uuid | yes | `jobs` row of the reassign-all batch |
+
 Unique `(workspace_id, source, source_user_id)`; index `(workspace_id, lower(email)) WHERE claimed_at IS NULL` (claim on login). Claim = reassign assignee/reporter/comment authorship to the real user in one audited job; placeholders are excluded from seat counts until claimed and active (decided). RLS-STD. Events: `member.placeholder_created`, `member.placeholder_claimed` (catalog 3.21, emitted by 01 membership service on this table's behalf; not seats, R9). Atoms: `import.create`; merging an emailless placeholder into a real user is `member.merge` (01 addendum, `POST /v1/members/{id}/merge`, runs the `import_placeholder_users` hook of section 26).
 
 ### 10.6 `import_bypass_grants`
+**Tier:** GA
+
 Purpose (D-F21-15, Nov 20; F21 section 17): the audited, time-limited permission that lets one user run an import job with `bypass_gates=true`. There is no standing grant: `expires_at` is required. A grant is a row; teams it covers are in 10.7. Issued by a superadmin (instance support access, recorded as `granted_by_type='system'`) or a workspace admin holding `import.bypass_grant.manage`.
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -1426,9 +1602,12 @@ Purpose (D-F21-15, Nov 20; F21 section 17): the audited, time-limited permission
 | expiry_warned_at | timestamptz | yes | set when the 24 h warning notice was sent (once) |
 | created_by_type / created_by_id | ACTOR | no / yes | creator actor (S9 vocabulary) |
 | version | int | no | default 1 |
+
 Constraints: `check (scope_kind = 'import_job') = (import_job_id IS NOT NULL)`; `check (reason <> '' and char_length(reason) <= 500)`; `check (granted_by_type = 'system' OR granted_by_id IS NOT NULL)`; `check (gates_bypassed_count >= 0 and issues_bypassed_count >= 0)`; `check (revoked_at IS NULL OR revoked_at >= created_at)`; FKs `granted_to`, `granted_by_id`, `revoked_by_id` -> `users(id)` (cross-domain, 01); composite FK `(workspace_id, import_job_id) -> import_jobs(workspace_id, id)`. Indexes: `(workspace_id, granted_to, expires_at) WHERE revoked_at IS NULL` (active-grant check at job start and before each chunk); `(workspace_id, created_at desc, id desc)` (grant list, keyset); `(expires_at) WHERE revoked_at IS NULL AND expired_notified_at IS NULL` (expiry sweep and 24 h warning, run as `draqen_system` by the F21 expiry tick; a new `job_kinds` row is not needed because the tick only scans this index); `(workspace_id, import_job_id) WHERE import_job_id IS NOT NULL`. RLS-STD. Retention: kept 365 d after `expires_at`/`revoked_at` for audit (the `audit_log` row is the long-term record). Audit level `security`. Events: `import_bypass_grant.issued`, `import_bypass_grant.revoked`, `import_bypass_grant.expired`, and per gate `gate.bypass_recorded` (catalog addendum F21-events). Atoms: `import.bypass_grant.manage` (issue, revoke), `import.read` (list), `import.bypass_gates` (grantee). Setting: `import.bypass_grant.max_hours` (03, 3.29).
 
 ### 10.7 `import_bypass_grant_teams`
+**Tier:** GA
+
 Purpose: the teams a `scope_kind='team'` grant covers; a job needs a grant covering every target team (F21 section 17).
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -1436,11 +1615,14 @@ Purpose: the teams a `scope_kind='team'` grant covers; a job needs a grant cover
 | grant_id | uuid | no | composite FK `(workspace_id, grant_id) -> import_bypass_grants(workspace_id, id)` ON DELETE CASCADE |
 | team_id | uuid | no | composite FK `(workspace_id, team_id) -> teams(workspace_id, id)` ON DELETE CASCADE |
 | created_at | timestamptz | no | now() |
+
 PK `(grant_id, team_id)`; index `(workspace_id, team_id)` (which grants cover this team). Check by service: at least one row for `scope_kind='team'`, none for `import_job`. RLS-STD. No events (carried in `import_bypass_grant.issued.team_ids`).
 
 ## 11. Sync connectors and export
 
 ### 11.1 `sync_connectors`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
@@ -1464,6 +1646,7 @@ PK `(grant_id, team_id)`; index `(workspace_id, team_id)` (which grants cover th
 | paused_at / paused_by_id | timestamptz / uuid | yes | | |
 | version | int | no | 1 | |
 | ACTOR created_by_id | | | | |
+
 Constraints: unique `(workspace_id, lower(name))`; unique `(workspace_id, origin_tag)`. Indexes: `(workspace_id, status)`; `(next_poll_at) WHERE status='active'` (poll sweep, SYS). RLS-STD. Events (catalog 3.20): `sync_connector.created`, `sync_connector.updated` (also activation), `sync_connector.paused`, `sync_connector.resumed`, `sync_connector.disabled` (payload `unlinked_count`; per-item `sync_item.unlinked`), `sync_connector.deleted`, `sync_connector.lag_alert`, `sync_connector.drift_detected` (timers on `lag_s`, `mapping_drift`). Atoms: `sync.connector.read`, `sync.connector.manage`, `sync.unlink`. Entitlement `sync_connectors`. Catalog `system` enum maps `jira_cloud`/`jira_server` -> `jira`; catalog conflict policies `last_writer`,`source`,`draqen`,`manual` map to `last_writer_wins`,`source_wins`,`draqen_wins`,`manual`; catalog field-set owner `source` = `external`.
 
 #### 11.1.1 `config` (`v:1`), full example (Jira two-way for support team)
@@ -1487,6 +1670,8 @@ Constraints: unique `(workspace_id, lower(name))`; unique `(workspace_id, origin
 F21-R6 additive keys in `config` (still `v:1`): `hold` (reserved, null at launch, D-F21-6) and `loop: {v:1, echo_window_s:120}` (loop prevention, F21 RULE-35).
 
 ### 11.2 `sync_field_sets`
+**Tier:** GA
+
 Per field-set direction, owner side and conflict override.
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -1499,9 +1684,12 @@ Per field-set direction, owner side and conflict override.
 | conflict_policy | text | yes | | null = connector default |
 | value_map | jsonb | yes | | per-set value translation (status/priority) `{v:1, ...}` |
 | is_enabled | boolean | no | true | |
+
 Unique `(connector_id, key)`. RLS-STD. Rule: a field belongs to at most one enabled set per connector (partial unique via exclusion on `fields` overlap, enforced in service + test).
 
 ### 11.3 `sync_errors`
+**Tier:** GA
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | STD | | | |
@@ -1517,9 +1705,12 @@ Unique `(connector_id, key)`. RLS-STD. Rule: a field belongs to at most one enab
 | attempts | smallint | no | 0 |
 | next_retry_at | timestamptz | yes | |
 | status | text | no | `open`,`retrying`,`resolved`,`skipped`,`dead` |
+
 Indexes `(connector_id, status, created_at desc)` (error queue); `(next_retry_at) WHERE status='retrying'`. Retention 90 d after resolution. RLS-STD. Events: `sync_error.queued` (write failed), `sync_error.retried`, `sync_error.skipped`. Atoms: `sync.connector.manage`.
 
 ### 11.4 `sync_conflicts`
+**Tier:** GA
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | STD | | | |
@@ -1532,8 +1723,11 @@ Indexes `(connector_id, status, created_at desc)` (error queue); `(next_retry_at
 | policy_applied | text | no | |
 | status | text | no | `pending_review`,`resolved_draqen`,`resolved_external`,`auto_resolved`,`dismissed` |
 | resolved_by_id / resolved_at | uuid / timestamptz | yes | |
+
 Index `(connector_id, status, created_at desc)`; `(workspace_id, entity_type, entity_id) WHERE status='pending_review'` (issue shows pending conflict). RLS-STD. Events: `sync_conflict.detected` (replaces `.created`), `sync_conflict.resolved`. Atom: `sync.conflict.resolve`.
 ### 11.4a `sync_log` (PART-M)
+**Tier:** GA
+
 Catalog store `sync_log` (30 d) for `sync_event.received`, `sync_item.synced`, `sync_item.unlinked`, `sync_conflict.*`, `sync_error.queued` history; high volume, so it is not an outbox-only record.
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -1547,11 +1741,14 @@ Catalog store `sync_log` (30 d) for `sync_event.received`, `sync_item.synced`, `
 | fields | text[] | yes | |
 | delivery_id | text | yes | provider delivery/event id (IK `X` `sync:{connector_id}:{delivery_id}` claimed in `idempotency_keys` scope `ext:<system>`) |
 | details | jsonb | yes | <= 2 KB |
+
 Index `(workspace_id, connector_id, created_at desc)`; `(workspace_id, entity_type, entity_id, created_at desc)`. Retention 30 days (partition drop; retention key `sync_log`). RLS-STD.
 
 Loop prevention: every write by the connector carries `origin_tag`; `issue_events.origin`/`external_refs.sync_origin_tag` (requests to 02) let the dispatcher skip echoes; conflict timestamps come from `external_refs.last_synced_at`.
 
 ### 11.5 `export_jobs`
+**Tier:** GA
+
 _S1: every export (`export.build`) applies the exporter's visibility predicate including security levels (02); restricted rows the exporter cannot see are excluded and the file header notes `restricted_rows_excluded=N` only when `security.show_hidden_counts` is true._
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -1578,9 +1775,12 @@ _S1: every export (`export.build`) applies the exporter's visibility predicate i
 | download_count | int | no | 0 | |
 | error | text | yes | | |
 | started_at / finished_at | timestamptz | yes | | |
+
 Indexes: `(workspace_id, requested_by_id, created_at desc)` ("my exports"); `(workspace_id, kind, created_at desc)`; `(expires_at) WHERE status='succeeded'` (purge deletes S3 object then marks `expired`). RLS-STD + service: non-admins see only own. Events (catalog 3.20): `export_job.requested` (AU for `workspace`), `export_job.started`, `export_job.completed` (system_notice to requester), `export_job.failed`, `export_job.downloaded` (AU, IP hash only), `export_job.expired` (`tick-expiry`). Atoms: `export.view` (team-scoped), `export.workspace` (entitlement `export_full`), `export.compat`, `export.customer_data` (unredacted customer data; `redact_customer_data=false` requires it), `export.download` (own_only). Entitlement `export`.
 
 ### 11.6 `export_schedules`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
@@ -1601,41 +1801,52 @@ Indexes: `(workspace_id, requested_by_id, created_at desc)` ("my exports"); `(wo
 | last_run_at | timestamptz | yes | | |
 | last_status | text | yes | | |
 | consecutive_failures | int | no | 0 | disabled at 5 |
+
 Index `(next_run_at) WHERE is_enabled` (SYS sweep); `(workspace_id, owner_id)`. RLS-STD. Events: `export_schedule.created`, `export_schedule.updated` (also enable/disable), `export_schedule.deleted`. Atom: `export.scheduled.manage` (entitlement `scheduled_reports`). Rule: the schedule runs with the **owner's** permissions at run time; if the owner loses `export.view` the schedule pauses.
 
 ### 11.7 `export_allowed_recipients`
+**Tier:** GA
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | STD | | | |
 | kind | text | no | `email`,`domain`,`s3_bucket` |
 | value | text | no | stored lower-case |
 | created_by_id | uuid | no | |
+
 Unique `(workspace_id, kind, value)`. RLS-STD. Atom: `export.scheduled.manage` (no separate recipients atom in the catalogue). Events: `export_recipient.added`, `export_recipient.removed` (addendum; AU).
 
 ## 12. Audit
 
 ### 12.1 `audit_chain_heads`
-Serialisation point of the per-workspace hash chain (D-auto-4).
+**Tier:** launch
+
+Per-workspace hash chain head (D-auto-4), **written only by the async sealer** (DEC-2): a request never touches this row, so lock-order step 6 disappears.
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | workspace_id | uuid PK | no | nil UUID `00000000-0000-0000-0000-000000000000` = instance-level events |
 | last_seq | bigint | no | |
 | last_hash | bytea | no | 32 bytes; genesis = sha256('draqen-audit-genesis' || workspace_id) |
 | updated_at | timestamptz | no | |
-Writer: in the audited transaction, `UPDATE audit_chain_heads SET last_seq = last_seq+1, last_hash = $row_hash ... RETURNING last_seq, <old last_hash>` (row lock serialises writers per workspace; audit writes are low-rate), then `INSERT audit_log`. RLS-STD (nil row only for `draqen_system`).
+
+Writer: the sealer job `audit.seal` (`draqen_system`, hourly, plus a nightly catch-up) takes the head row `FOR UPDATE` per workspace with unsealed rows, reads the unsealed rows in `(created_at, id)` order in batches of 5,000, assigns `workspace_seq`, `prev_hash`, `row_hash` and `sealed_at`, and writes the new head. **`audit.write()` only inserts the row** (in the audited transaction, so "the audit row exists at commit" still holds; only the chain link is deferred by at most the sealing interval). Sealing is the single permitted `UPDATE` of `audit_log`: the trigger accepts only `NULL -> value` on `workspace_seq`, `prev_hash`, `row_hash`, `sealed_at` and raises on anything else. RLS-STD (nil row only for `draqen_system`).
 
 ### 12.2 `audit_log` (PART-M)
+**Tier:** launch
+
+Class L (14.3). **Personal data is out of the hash chain (DEC-3):** `actor_label`, `target_label`, `ip`, `user_agent`, `before` and `after` live in `audit_payloads` (12.2a); the chain covers opaque ids and a hash of the payload, so erasing a person's payload does not break verification.
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid | no | | PK 1 |
 | created_at | timestamptz | no | now() | PK 2 |
 | workspace_id | uuid | no | | nil UUID for instance events |
-| workspace_seq | bigint | no | | position in the chain |
-| prev_hash | bytea | no | | previous row's `row_hash` |
-| row_hash | bytea | no | | `sha256(prev_hash || canonical_json(id, created_at, workspace_id, workspace_seq, actor_*, action, target_*, outcome, ip, before, after, metadata))`, RFC 8785 canonical JSON |
+| workspace_seq | bigint | yes | | position in the chain; null until sealed (12.1) |
+| prev_hash | bytea | yes | | previous sealed row's `row_hash`; null until sealed |
+| row_hash | bytea | yes | | `sha256(prev_hash || canonical_json(id, created_at, workspace_id, workspace_seq, actor_type, actor_id, on_behalf_of_user_id, action, level, category, target_type, target_id, outcome, payload_hash, metadata))`, RFC 8785 canonical JSON; null until sealed |
+| payload_hash | bytea | no | | `sha256(canonical_json(audit_payloads row))` at write time; stays valid after the payload is erased (the verifier then checks the hash only against the tombstone marker) |
+| sealed_at | timestamptz | yes | | set by the sealer; the anchor (12.3) covers sealed rows only |
 | actor_type | text | no | | actor vocabulary + `anonymous` |
 | actor_id | uuid | yes | | |
-| actor_label | text | yes | | name/email snapshot (survives user deletion) |
 | on_behalf_of_user_id | uuid | yes | | app user acting for a user; elevation/impersonation target |
 | session_id | uuid | yes | | |
 | elevation_id | uuid | yes | | logical ref to `elevations(id)` (01) when acting under elevation; no FK by design (partitioned append-only log) |
@@ -1644,14 +1855,10 @@ Writer: in the audited transaction, `UPDATE audit_chain_heads SET last_seq = las
 | category | text | no | | `config`,`security`,`access`,`data`,`integration`,`billing` |
 | target_type | text | yes | | |
 | target_id | uuid | yes | | |
-| target_label | text | yes | | |
 | outcome | text | no | `'success'` | `success`,`denied`,`failure` |
-| ip | inet | yes | | |
-| user_agent | text | yes | | truncated 256 |
 | request_id | text | yes | | |
-| before | jsonb | yes | | redacted (secrets removed by a redaction allow-list), <= 16 KB |
-| after | jsonb | yes | | |
-| metadata | jsonb | no | `'{}'` | `{v:1, via, reason, import_job_id, ...}` |
+| metadata | jsonb | no | `'{}'` | `{v:1, via, reason, import_job_id, ...}`; ids and enums only (no free text about a person) |
+
 PK `(id, created_at)`. Indexes (local):
 | Index | Serves |
 |---|---|
@@ -1660,12 +1867,12 @@ PK `(id, created_at)`. Indexes (local):
 | `(workspace_id, action, created_at desc)` | filter by action |
 | `(workspace_id, target_type, target_id, created_at desc)` | "audit trail" link on any entity |
 | `(workspace_id, level, created_at desc) WHERE level='security'` | security view, access-review report |
-| `(workspace_id, workspace_seq)` | verify scan + SIEM cursor |
-| `gin (to_tsvector('simple', action || ' ' || coalesce(actor_label,'') || ' ' || coalesce(target_label,'')))` | audit search box |
-| `(workspace_id, ip, created_at desc)` | filter by IP |
+| `(workspace_id, workspace_seq) WHERE workspace_seq IS NOT NULL` | verify scan + SIEM cursor |
+| `(workspace_id, created_at) WHERE sealed_at IS NULL` | the sealer's unsealed scan |
 | `(workspace_id, ((metadata->>'level_id')::uuid), created_at desc) WHERE metadata ? 'level_id'` | F22-R1: restricted-row filtering (no `security_level_id` column on `audit_log`; the writer sets `metadata.restricted=true` and `metadata.level_id` when the target is a leveled issue) |
-Immutability: `REVOKE UPDATE, DELETE, TRUNCATE` from every role; `BEFORE UPDATE OR DELETE` trigger raises; the only exception is role `draqen_retention`, which may delete a workspace's oldest prefix (`workspace_seq <=` an `audit_anchors.seq_to` with `status='written'`) and drop emptied partitions (14.3). Verification of a purged chain starts from the anchor root of `seq_from - 1`. RLS: tenants `SELECT` own `workspace_id` only (needs `audit.read`); `INSERT` allowed to `draqen_app` through the `audit.write()` function (SECURITY DEFINER) which owns the chain update. Retention: per plan (Plus 1 year, Enterprise configurable up to 7 years; Free/Pro none = nothing offered) via partition drop; policy `audit_log`. Events: none for the row itself (the log is the record); `audit.exported` (CSV export) and `audit.verified` are emitted. Atoms: `audit.read`, `audit.entity.read`, `audit.export`, `audit.verify`, `audit.siem.manage`, `instance.audit.read` (cross-workspace). Entitlement `audit_log` (`audit_siem` for sinks).
-Example row:
+
+Text search and filter by IP use the indexes of `audit_payloads` (12.2a). Immutability: `REVOKE UPDATE, DELETE, TRUNCATE` from every role; `BEFORE UPDATE OR DELETE` trigger raises (except the sealing update above); the only exception is role `draqen_retention`, which may delete a workspace's oldest prefix (`workspace_seq <=` an `audit_anchors.seq_to` with `status='written'`) and drop emptied partitions (14.3, hold-aware). Verification of a purged chain starts from the anchor root of `seq_from - 1`. RLS: tenants `SELECT` own `workspace_id` only (needs `audit.read`); `INSERT` allowed to `draqen_app` through the `audit.write()` function (SECURITY DEFINER, `SET search_path`, `ws` from the GUC), which inserts the unsealed row and the payload row. **Lock order:** `audit.write` runs before `ops.next_sync_id` in every transaction (01 3.0.3 lint). Retention: per plan (Plus 1 year, Enterprise configurable up to 7 years; Free/Pro none = nothing offered) via partition drop; policy `audit_log`. Reviews: setting `reviews.audit_diff_views = all` (06c) does **not** write one chained row per diff view; views are counted in `reviews_access_log` (a non-chained table-less counter in `usage_counters`, metric `review_diff_views`), because `all` on an active repo would otherwise create a chain-head hot spot and unbounded rows. Events: none for the row itself (the log is the record); `audit.exported` (CSV export) and `audit.verified` are emitted. Atoms: `audit.read`, `audit.entity.read`, `audit.export`, `audit.verify`, `audit.siem.manage`, `instance.audit.read` (cross-workspace). Entitlement `audit_log` (`audit_siem` for sinks).
+Example row (the payload is in `audit_payloads`):
 ```json
 {
   "id": "0194c1a2-7f00-7a11-9c3e-5d2b8e4f1a01",
@@ -1674,19 +1881,40 @@ Example row:
   "workspace_seq": 48213,
   "prev_hash": "9f2c...e1",
   "row_hash": "41ab...7d",
-  "actor_type": "user", "actor_id": "0194c0de-0000-7000-8000-0000000000a1", "actor_label": "Maria Lopez <maria@acme.com>",
+  "payload_hash": "c07d...2a",
+  "sealed_at": "2026-11-16T10:00:03Z",
+  "actor_type": "user", "actor_id": "0194c0de-0000-7000-8000-0000000000a1",
   "on_behalf_of_user_id": null, "session_id": "0194c1a2-0000-7000-8000-0000000000b9", "elevation_id": null,
   "action": "webhook.internal_access_changed", "level": "security", "category": "integration",
-  "target_type": "webhook", "target_id": "0194c1a1-0000-7000-8000-0000000000c4", "target_label": "Zapier export",
-  "outcome": "success", "ip": "203.0.113.42", "user_agent": "Mozilla/5.0 ...", "request_id": "req_01HFZ...",
-  "before": { "include_internal": false },
-  "after":  { "include_internal": true, "enabled_by_id": "0194c0de-0000-7000-8000-0000000000a1" },
-  "metadata": { "v": 1, "via": "ui", "reason": "Needs internal comments for CRM sync", "permission": "webhook.internal.enable" }
+  "target_type": "webhook", "target_id": "0194c1a1-0000-7000-8000-0000000000c4",
+  "outcome": "success", "request_id": "req_01HFZ...",
+  "metadata": { "v": 1, "via": "ui", "permission": "webhook.internal.enable" }
 }
 ```
 
+### 12.2a `audit_payloads` (PART-M, DEC-3)
+**Tier:** launch
+
+The personal and free-text part of an audit row, deletable per subject without touching the chain.
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | uuid | no | | PK 1; equals `audit_log.id` |
+| created_at | timestamptz | no | now() | PK 2; equals the audit row's `created_at` (same partition) |
+| workspace_id | uuid | no | | |
+| actor_label | text | yes | | name or email snapshot |
+| target_label | text | yes | | |
+| ip | inet | yes | | |
+| user_agent | text | yes | | truncated 256 |
+| before | jsonb | yes | | redacted (secrets removed by a redaction allow-list), <= 16 KB |
+| after | jsonb | yes | | |
+| erased_at | timestamptz | yes | | set by the redaction job (14.5): the columns above are nulled and `erased_at` stays, the row is kept so counts and hashes still match |
+
+PK `(id, created_at)`. Indexes (local): `(workspace_id, ip, created_at desc) WHERE ip IS NOT NULL` (filter by IP), `gin (to_tsvector('simple', coalesce(actor_label,'') || ' ' || coalesce(target_label,'')))` (audit search box). RLS-STD, tenants `SELECT` with `audit.read`; `draqen_app` INSERT only through `audit.write()`; the redaction job (14.5) is the only UPDATE. Retention: class L, same partitions and drop rule as `audit_log`; `audit_payloads` may also be dropped earlier by plan setting `audit.payload_days` (default equal to the log). Events: none.
+
 ### 12.3 `audit_anchors`
-Hourly anchor of each workspace chain (only when new rows exist), written to an S3 Object Lock bucket (compliance mode, default retention 1 year; on-prem: configurable sink, e.g. WORM share).
+**Tier:** launch
+
+Hourly anchor of each workspace chain over **sealed rows only** (12.1; only when new sealed rows exist), the anchor lock set follows the plan retention of the workspace (14.3), written to an S3 Object Lock bucket (compliance mode, default retention 1 year; on-prem: configurable sink, e.g. WORM share).
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | id | uuid PK | no | |
@@ -1699,9 +1927,12 @@ Hourly anchor of each workspace chain (only when new rows exist), written to an 
 | s3_version_id | text | yes | |
 | object_lock_until | timestamptz | yes | |
 | status | text | no | `pending`,`written`,`failed` |
+
 Unique `(workspace_id, seq_to)`; index `(workspace_id, anchored_at desc)`. Anchor object body: `{v:1, workspace_id, seq_from, seq_to, root_hash, anchored_at, prev_anchor_hash}` (anchors chain to each other too). Anchors are never purged while chain rows they cover exist, and are kept for the Object Lock term. RLS-STD (read via `audit.verify`). Events: `audit_anchor.written`, `audit_anchor.failed` (addendum, ops alarm).
 
 ### 12.4 `audit_verifications`
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | STD | | | |
@@ -1713,16 +1944,21 @@ Unique `(workspace_id, seq_to)`; index `(workspace_id, anchored_at desc)`. Ancho
 | anchor_mismatch | boolean | no | local root differs from S3 anchor |
 | finished_at | timestamptz | yes | |
 | report | jsonb | no | `{v:1, anchors_checked, gaps:[...], notes}` |
+
 Retention 2 years. RLS-STD. Events: `audit.verified` (outcome logged to `audit_log` itself). Atoms: `audit.verify`.
 
 ### 12.5 `audit_sinks` (Enterprise SIEM stream)
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
 | kind | text | no | | `s3`,`webhook`,`splunk_hec`,`syslog` |
 | name | text | no | | |
 | config | jsonb | no | | non-secret: `{v:1, bucket, prefix}` / `{v:1, url}` / `{v:1, host, port, tls, facility}` |
-| config_enc, config_dek_wrapped, config_kek_id | | yes | | tokens (HEC token, webhook secret) envelope |
+| config_enc | bytea | yes |  | tokens (HEC token, webhook secret) envelope |
+| config_dek_wrapped | bytea | yes |  |  |
+| config_kek_id | text | yes |  |  |
 | min_level | text | no | `'log'` | `log` or `security` |
 | categories | text[] | yes | | null = all |
 | is_enabled | boolean | no | true | |
@@ -1730,11 +1966,14 @@ Retention 2 years. RLS-STD. Events: `audit.verified` (outcome logged to `audit_l
 | last_delivery_at / last_error_at | timestamptz | yes | | |
 | consecutive_failures | int | no | 0 | |
 | filter_restricted | text | no | `'drop'` | F22-R2: `drop`,`redact` (keep action and target id, null label/before/after),`include` (needs `audit.siem.manage`, shown with a warning); applies to rows with `metadata.restricted` |
+
 S1: the stream carries `security.override_used`, `issue.security_level_changed`, `security_level.*`, `voucher.*`, `workspace_discount.changed`, `retention.cleanup_executed`, `retention.importance_changed` (bulk), `secret.rotated` and `webhook.restricted_access_changed` at level `security` (min_level `security` includes them). Index `(workspace_id, is_enabled)`. RLS-STD. Events: `audit_sink.created`, `audit_sink.updated`, `audit_sink.deleted`, `audit_sink.delivery_failed`. Atom: `audit.siem.manage`. Entitlement `audit_siem`. Rows are streamed to sinks via queue `events-audit-siem` (FIFO, group = workspace id) from the in-transaction audit rows.
 
 ## 13. Plans, entitlements, usage, rate limits
 
 ### 13.1 `plans` (INST-RO)
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | key | text PK | no | `free`,`pro`,`plus`,`enterprise`,`internal` |
@@ -1744,6 +1983,8 @@ S1: the stream carries `security.override_used`, `issue.security_level_changed`,
 | description_i18n | jsonb | no | |
 
 ### 13.2 `feature_registry` (INST-RO)
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | key | text PK | no | canonical entitlement key: boolean features use the exact names of `catalogs/permissions.md` 1.7 (`rules`, `custom_roles`, `audit_log`, ...); limits and quotas are `<area>.<limit>` (`rules.runs_per_month`, `members.max`); aliases used by other domain files are in section 24.1 |
@@ -1759,6 +2000,8 @@ S1: the stream carries `security.override_used`, `issue.security_level_changed`,
 | description | text | no | |
 
 ### 13.3 `plan_entitlements` (INST-RO)
+**Tier:** launch
+
 `(plan_key text, feature_key text, value jsonb)` PK `(plan_key, feature_key)`; FKs to `plans` / `feature_registry`. `value` is a JSON scalar: boolean, number (`null` = unlimited), string or string array (enum). The complete seed (one row per plan x key) is the **plan x entitlement matrix in section 25**, which also lists the values that differ from or are missing in `16-editions-and-plans.md` (values flagged `*` are proposals, D-auto-13). `feature_registry` additionally carries `aliases text[]` and `owner_domain text` (section 24.1); `feature_registry.kind` stays `boolean`,`limit`,`enum`,`quota`.
 
 
@@ -1779,6 +2022,8 @@ Indexes:
 RLS: none (instance-level seed table, read-only to tenants). Seed = the plan x entitlement matrix in section 25.
 
 ### 13.4 `workspace_plans`
+**Tier:** launch
+
 One current plan row per workspace (history via `plan.changed` events and audit).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -1799,9 +2044,12 @@ One current plan row per workspace (history via `plan.changed` events and audit)
 | billing_ref | text | yes | | external customer/subscription id |
 | updated_by_id | uuid | yes | | |
 | updated_at | timestamptz | no | now() | |
+
 R8: this table is the **only** place a workspace's plan lives; `workspaces.plan` is removed by 01 (no denormalised copy; the 30-60 s entitlement cache is the read path). Created with the workspace by the bootstrap (`plan_key` from the host/billing or `free`; on-prem from the license). RLS: tenants `SELECT` own; writes only by `draqen_system`/instance admin. Events: `plan.changed` (AU; covers upgrade, downgrade, trial end, grace fall-back, license), `plan.expiring` (T-14d, addendum), `license.updated`, `entitlement.changed`. Atoms: `billing.read`, `billing.manage`, `plan.usage.read`, `instance.plan.assign`.
 
 ### 13.5 `workspace_entitlement_overrides`
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | STD | | | |
@@ -1811,10 +2059,13 @@ R8: this table is the **only** place a workspace's plan lives; `workspaces.plan`
 | audit_ack | boolean | no | admin acknowledged cost warning (raising limits above defaults) |
 | expires_at | timestamptz | yes | |
 | created_by_id | uuid | no | |
+
 Unique `(workspace_id, feature_key)`. RLS-STD (select); writes via `rule.limit.raise` (for `rules.*` keys, shows cost notice) or `instance.plan.assign` (instance admin). Events: `plan_limit.override_set` (limit above default, `cost_notice_ack`), `entitlement.changed` (any set/remove); both AU, level `security`.
 Resolution order (cached 30-60 s per instance, invalidated by `plan.changed`/override events): override (unexpired) > license payload override > `plan_entitlements` > `feature_registry.default_value`. Server checks via `entitlements.Has(ws, key)` / `Limit(ws, key)`; denial returns `402/403 entitlement_required` with `feature`.
 
 ### 13.5a `workspace_addons` (Nov 19, add-ons enabled per workspace by the instance superadmin)
+**Tier:** GA
+
 Purpose: paid or granted add-ons that raise a plan-resolved boolean entitlement to true for ONE workspace (registry entries: `docs_collab` -> entitlement `docs.collab`, F12/F25 7.12; `strict_data_rules` -> entitlement `strict_data_rules`, section 32, added Nov 20). Independent of `workspace_plans` (rows survive plan changes). Owner: this domain; migration `db/migrations/billing/0005_workspace_addons.sql` (F25-U38).
 
 ```sql
@@ -1848,6 +2099,8 @@ Events (all `security` level, AU, instance-admin or system actor, catalogue adde
 Usage meter: `docs_editor_seconds` in `usage_counters` (13.7), see 24.5; informational for billing of the add-on (hosted bills a flat subscription item; the meter shows editor-hours per workspace and month and is never a quota).
 
 ### 13.6 `licenses` (INST, on-prem)
+**Tier:** GA
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | id | uuid PK | no | |
@@ -1862,9 +2115,12 @@ Usage meter: `docs_editor_seconds` in `usage_counters` (13.7), see 24.5; informa
 | installed_by_id | uuid | yes | |
 | installed_at | timestamptz | no | |
 | verified_at | timestamptz | no | |
+
 Only one `active` (partial unique on `status='active'`). Verified offline at install and on each boot/daily; expiry follows `grace` as 13.4. Events: `license.updated` (install/renew/supersede), `license.expiring` (30/7 days; expiry itself is `plan.changed source=license`). Atom: `instance.license.manage`. Tenants cannot read it (SYS-ONLY).
 
 ### 13.7 `usage_counters`
+**Tier:** launch
+
 Purpose: metering and enforcement (rule evaluations, translation chars, AI tokens, storage, API cost, emails).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -1878,9 +2134,12 @@ Purpose: metering and enforcement (rule evaluations, translation chars, AI token
 | warned_80_at | timestamptz | yes | | |
 | limit_reached_at | timestamptz | yes | | |
 | last_flushed_at | timestamptz | no | now() | |
-PK `(workspace_id, metric, period_start, dimension)`; index `(workspace_id, period_start)` (usage page). Writes: in-process buffer flushed every 5 s or 200 increments by one multi-row `INSERT ... ON CONFLICT DO UPDATE SET value = usage_counters.value + EXCLUDED.value`. Enforcement reads a per-instance cached copy (TTL 30 s) plus the local unflushed buffer; documented soft overshoot <= flush window x concurrent instances. At `limit_reached_at`: rules get `pause_reason='plan_limit'`, admins notified (`usage.limit_reached`), nothing dropped silently; first job of the next month clears `plan_limit` pauses. Storage gauge: incremental on file add/remove + nightly recompute (D-auto-14). RLS-STD. Retention 25 months. Events (catalog 3.23, IK `usage:{resource}:{period}:{pct}`): `usage.limit_warning` (80 % and 95 %; for `rule_runs` 80 % and 100 % is the contract of 3.5.1, 95 % is additionally emitted), `usage.limit_reached`, `usage.limit_cleared` (period roll-over or upgrade, `tick-daily`). Catalog `resource` <- metric: `rule_runs`<-`rule_evaluations`, `seats`<-`seats_active`, `storage_bytes`<-`storage_bytes`, `translation_chars`<-`translation_chars`, `api_requests`<-`api_requests`, `ai_tokens`<-`ai_tokens_in`+`ai_tokens_out`, `exports`<-`export_bytes`, `webhooks`<-`webhook_deliveries`; `api_cost` and `emails_sent` are metered without limit events. Atoms: `plan.usage.read`, `billing.read`.
+
+PK `(workspace_id, metric, period_start, dimension)`; index `(workspace_id, period_start)` (usage page). Writes: in-process buffer flushed every 5 s or 200 increments by one multi-row `INSERT ... ON CONFLICT DO UPDATE SET value = usage_counters.value + EXCLUDED.value`, **rows sorted by the primary key** `(workspace_id, metric, period_start, dimension)` (DEC-2: two flushers then lock in the same order) and run in their own transaction, never together with lock-order steps 3 to 8. Quota rule (Q4): `system`, `git_mapping` and `channel_route` rules and seeded rules do not count against the Free limits; at the limit only user automations are paused. Enforcement reads a per-instance cached copy (TTL 30 s) plus the local unflushed buffer; documented soft overshoot <= flush window x concurrent instances. At `limit_reached_at`: rules get `pause_reason='plan_limit'`, admins notified (`usage.limit_reached`), nothing dropped silently; first job of the next month clears `plan_limit` pauses. Storage gauge: incremental on file add/remove + nightly recompute (D-auto-14). RLS-STD. Retention 25 months. Events (catalog 3.23, IK `usage:{resource}:{period}:{pct}`): `usage.limit_warning` (80 % and 95 %; for `rule_runs` 80 % and 100 % is the contract of 3.5.1, 95 % is additionally emitted), `usage.limit_reached`, `usage.limit_cleared` (period roll-over or upgrade, `tick-daily`). Catalog `resource` <- metric: `rule_runs`<-`rule_evaluations`, `seats`<-`seats_active`, `storage_bytes`<-`storage_bytes`, `translation_chars`<-`translation_chars`, `api_requests`<-`api_requests`, `ai_tokens`<-`ai_tokens_in`+`ai_tokens_out`, `exports`<-`export_bytes`, `webhooks`<-`webhook_deliveries`; `api_cost` and `emails_sent` are metered without limit events. Atoms: `plan.usage.read`, `billing.read`.
 
 ### 13.8 `rate_limit_buckets` (UNLOGGED, SYS-ONLY)
+**Tier:** launch
+
 Leaky buckets (Linear numbers, 12 sec 8).
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -1892,9 +2151,12 @@ Leaky buckets (Linear numbers, 12 sec 8).
 | capacity | double precision | no | per-hour limit x multiplier |
 | leak_per_s | double precision | no | `capacity / 3600` |
 | updated_at | timestamptz | no | |
+
 PK `(subject_kind, subject_id, dimension)`; index `(updated_at)` (idle buckets > 2 h purged). Algorithm: `level' = max(0, level - leak_per_s * (now - updated_at)) + cost`; reject when `level' > capacity` (429 `ratelimited`/`cost_exceeded`), `Remaining = capacity - level'`, `Reset = now + level'/leak_per_s`. Batched writes: each Lambda/server instance keeps a local copy and flushes deltas every 1 s or every 25 requests with `INSERT ... ON CONFLICT DO UPDATE SET level = GREATEST(0, bucket.level - leak_per_s*extract(epoch from now() - bucket.updated_at)) + EXCLUDED.level` and returns the merged level used to refresh the local view; accuracy bound = (instances x 1 s of traffic) (D-auto-5). UNLOGGED: after crash all buckets reset (acceptable, fail-open for one hour at most). No RLS (never exposed to `draqen_app`).
 
 ### 13.9 `rate_limit_overrides`
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | STD | | | |
@@ -1905,9 +2167,12 @@ PK `(subject_kind, subject_id, dimension)`; index `(updated_at)` (idle buckets >
 | endpoint_limits | jsonb | no | `{v:1, "GET /v1/issues": {"requests_per_hour": 600}}` |
 | reason | text | no | |
 | expires_at | timestamptz | yes | |
+
 Unique `(workspace_id, subject_kind, coalesce(subject_id, nil))`. Defaults (2,500 / 5,000 / 600 requests; 3M / 2M / 100k cost; 10,000 max request cost) live in `instance_config` key `api.rate_limits`. RLS-STD (write: `instance.plan.assign`; no workspace-level write atom exists in the catalogue). Events: `rate_limit_override.set`, `rate_limit_override.removed` (addendum; AU).
 
 ### 13.9a `usage_events`
+**Tier:** GA
+
 Catalog store `usage_events` (events.md 3.23) for `usage.limit_warning|reached|cleared`: `STD`, `metric text`, `period_start date`, `kind text` (`warning_80`,`warning_95`,`limit_reached`,`limit_cleared`), `used bigint`, `limit_value bigint null`, `behavior text` (`paused`,`blocked`,`throttled`). Unique `(workspace_id, metric, period_start, kind)` makes the threshold events idempotent. Retention 25 months. RLS-STD.
 
 
@@ -1932,6 +2197,8 @@ Unique `(workspace_id, metric, period_start, kind)`.
 No FK (by design): `metric` is a registry key, not a table.
 
 ### 13.10 `api_usage_hourly`
+**Tier:** launch
+
 Request cost accounting for the usage panel and abuse analysis (first-party `ui` traffic is not itemised).
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -1947,9 +2214,12 @@ Request cost accounting for the usage panel and abuse analysis (first-party `ui`
 | throttled | int | no | 429 count |
 | errors | int | no | 5xx |
 | deprecated_calls | int | no | calls to endpoints or fields flagged `Deprecation`/`Sunset` (F28-R3; default 0) |
+
 PK `(workspace_id, hour, credential_kind, credential_id, endpoint)`; index `(workspace_id, user_id, hour desc)`. Flushed with the bucket batches. Retention 35 days (hourly DELETE by `hour`). RLS-STD. Atom: `api.usage.read` (panel), `plan.usage.read`.
 
 ### 13.11 `vouchers` (INST, writable only by instance admins)
+**Tier:** GA
+
 Purpose (P06.1): discount codes created by the instance super admin for workspaces on **our hosted deployment**. Deployments running on a licence file (`instance_config.deployment.mode = 'licensed'`) ignore vouchers: the redeem endpoint answers `404 voucher_unsupported`, `billing_events`/`subscriptions` are not used.
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -1970,9 +2240,12 @@ Purpose (P06.1): discount codes created by the instance super admin for workspac
 | created_by_id | uuid | no | | instance admin (`instance_admins.user_id`) |
 | created_at / updated_at | timestamptz | no | now() | |
 | version | int | no | 1 | |
+
 Constraints: `check (kind <> 'amount' OR currency IS NOT NULL)`, `check (kind <> 'percent' OR value BETWEEN 1 AND 100)`, `check (valid_to IS NULL OR valid_to > valid_from)`, `check (max_redemptions IS NULL OR redeemed_count <= max_redemptions)`. Indexes: unique `(code)`; `(active, valid_to)` (expiry job). INST-RO to tenants **except** the redeem function: tenants never `SELECT` the table (only a SECURITY DEFINER `billing.redeem_voucher(code)` and `billing.preview_voucher(code)`), so codes cannot be enumerated; the redeem endpoint is rate limited (10 attempts/h/workspace). Events: `voucher.created`, `voucher.updated` (incl. deactivation), `voucher.expired` (job `voucher.expire`), `voucher.redeemed` (in 13.12), all AU `security` into the instance audit log (17.3). Atom: `instance.voucher.manage` (addendum). Entitlement: none (instance feature).
 
 ### 13.12 `voucher_redemptions`
+**Tier:** GA
+
 STD without per-tenant create from the client (written by `billing.redeem_voucher`). Columns: `voucher_id uuid` FK, `redeemed_by_id uuid` (user, workspace Owner only: atom `billing.manage`), `redeemed_at timestamptz`, `expires_at timestamptz null` (= redeemed_at + `duration_months`, or voucher `valid_to`), `status` (`active`,`expired`,`revoked`), `discount_id uuid` composite FK to `workspace_discounts`. Unique `(voucher_id, workspace_id)` (a code is redeemed once per workspace). Rules in the redeem transaction: voucher active and inside `valid_from/valid_to`; `redeemed_count` increment succeeded; plan matches `plan_keys` when non-empty (at redeem time, the discount is also suspended while the plan does not match); workspace on a hosted deployment; D-auto-20 stacking rule. Index `(workspace_id, status)`, `(expires_at) WHERE status='active'`. RLS-STD (select own). Event `voucher.redeemed` (AU `security`, instance log + workspace audit row) and `workspace_discount.changed`.
 
 
@@ -2004,6 +2277,8 @@ Indexes:
 - `(expires_at) WHERE status = 'active'`
 
 ### 13.13 `workspace_discounts`
+**Tier:** GA
+
 Purpose: the discounts currently applied to a workspace, from a voucher or granted manually by an instance admin (`manual`, e.g. negotiated).
 Columns: STD; `source` (`voucher`,`manual`), `voucher_redemption_id uuid null` (required for `voucher`), `kind` (`percent`,`amount`,`free_months`), `value numeric(12,2)`, `currency text null`, `scope` (`plan`,`seats`,`workspace`), `plan_keys text[]`, `starts_at timestamptz`, `ends_at timestamptz null`, `reason text`, `created_by_type/created_by_id`, `ended_at timestamptz null` (early end). Check `source = 'voucher' OR voucher_redemption_id IS NULL`. Index `(workspace_id, starts_at, ends_at)`; partial `(ends_at) WHERE ended_at IS NULL` (expiry job). Applied discounts are pushed to the payment provider by the adapter (`subscriptions.discount_ref`); the amounts on invoices are the provider's, the mirror only displays them. RLS-STD (select own; writes `draqen_system` / instance admin). Events `workspace_discount.changed` (applied, ended, expired; AU `security`).
 
@@ -2040,6 +2315,8 @@ Indexes:
 - `(ends_at) WHERE ended_at IS NULL` : expiry job
 
 ### 13.14 `seat_snapshots`
+**Tier:** launch
+
 Purpose: daily record of billable seats (Linear model: **unsuspended** users) for billing true-up, usage page and audit of invoices.
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -2052,9 +2329,12 @@ Purpose: daily record of billable seats (Linear model: **unsuspended** users) fo
 | seat_policy / seat_weights | text / jsonb | no / yes | policy in force that day |
 | peak_billable_seats | numeric(10,2) | no | highest intra-day value from `seat.changed` events (used for peak-based true-up if the provider plan bills on peak) |
 | created_at | timestamptz | no | |
+
 PK `(workspace_id, day)`; retention 25 months. RLS-STD (select; `billing.read`). Job `billing.seat_snapshot` (daily via `tick-daily`, idempotent on `daily_job_runs`), writes the gauge `usage_counters seats_active` and `seats_billed`. **Seat query** (owned by 01 `identity.count_seats(ws)` returning counts by member type): `SELECT member_type, count(*) FROM workspace_members m JOIN users u ON u.id = m.user_id WHERE m.workspace_id = $1 AND m.counts_as_seat AND u.kind = 'human' AND u.status = 'active' GROUP BY member_type`; placeholders/stubs/app users never counted; suspended users are not counted (`counts_as_seat` false). The event `seat.changed` (addendum, owner `billing`, emitted by 06 consuming 01's `member.joined/suspended/reactivated/removed/type_changed` events) has 01's payload contract (`user_id, member_type, delta_units, seats_before, seats_after, cause`; key `seat:<workspace_id>:<member_id>:<member.version>`) and drives `billing_events`.
 
 ### 13.15 `billing_events` (append-only)
+**Tier:** GA
+
 Purpose: ledger of seat/plan changes for proration true-ups and invoice reconciliation. Not the payment ledger (the provider owns money).
 | Column | Type | Null | Notes |
 |---|---|---|---|
@@ -2075,9 +2355,12 @@ Purpose: ledger of seat/plan changes for proration true-ups and invoice reconcil
 | external_ref | text | yes | provider invoice item id |
 | source_event_id | uuid | yes | `outbox` event id |
 | idempotency_key | text | no | `seat:{user_id}:{source_event_id}`; unique `(workspace_id, idempotency_key)` |
+
 Indexes `(workspace_id, occurred_at desc)`, `(workspace_id, status) WHERE status='pending'`. RLS-STD (select; `billing.read`). **Proration true-up (monthly):** job `billing.proration_trueup` (first day of the billing period, per workspace) sums `pending` seat events of the previous period, nets added/removed seats per day (a member added and suspended within the same day nets zero), computes `amount_cents` with `proration_fraction`, writes one `trueup_computed` row and, after the adapter creates the provider invoice item, `trueup_applied` (`external_ref`). Failures keep `pending` and retry (`jobs` backoff); never double charge (idempotency key per period `trueup:{workspace_id}:{period_start}`). Discounts (13.13) are applied by the provider, the ledger records `discount_applied`.
 
 ### 13.16 `subscriptions` (provider mirror)
+**Tier:** GA
+
 Provider-agnostic mirror of the external subscription (hosted deployments only). Columns: STD; `billing_provider text` (`stripe`,`paddle`,`manual`; extensible check, D-auto-21), `external_customer_id text`, `external_subscription_id text`, `status` (`incomplete`,`trialing`,`active`,`past_due`,`paused`,`canceled`), `plan_key text`, `interval` (`month`,`year`), `seats int`, `unit_price_cents int`, `currency text`, `period_start / period_end timestamptz`, `cancel_at_period_end boolean`, `trial_end timestamptz null`, `discount_ref text null`, `last_synced_at timestamptz`, `provider_payload jsonb` (`{v:1, ...}` trimmed copy, no card data). Unique `(billing_provider, external_subscription_id)` and `(workspace_id)` where `status <> 'canceled'`. Written only by the provider webhook handler (`billing.sync_subscription`, signature-verified, idempotent on the provider event id through `idempotency_keys`) and by a daily reconcile job; it updates `workspace_plans` (`source='billing'`, `status`, `seats`, `valid_until` = `period_end`, `billing_ref`) and emits `plan.changed`. Seat quantity sent to the provider = `billable_seats` rounded up at each `seat.changed` (monthly true-up covers the proration difference). RLS-STD (select; `billing.read`); no card or bank data is stored anywhere in this schema.
 
 
@@ -2115,6 +2398,8 @@ FK:
 Check: `status IN ('incomplete','trialing','active','past_due','paused','canceled')`; `interval IN ('month','year')`.
 
 ### 13.17 `invoices` (read-only mirror)
+**Tier:** GA
+
 Columns: STD; `subscription_id uuid` composite FK, `external_invoice_id text` (unique per provider), `number text`, `status` (`draft`,`open`,`paid`,`void`,`uncollectible`), `currency`, `subtotal_cents`, `discount_cents`, `tax_cents`, `total_cents`, `amount_paid_cents bigint`, `period_start/period_end date`, `issued_at`, `due_at`, `paid_at`, `hosted_invoice_url text`, `pdf_url text`, `lines jsonb` (`{v:1, items:[{description, quantity, unit_cents, amount_cents, kind: seat|plan|trueup|discount}]}`), `mirrored_at`. No tenant writes at all; the page offers the provider's hosted URL. Index `(workspace_id, issued_at desc)`. RLS-STD select (`billing.read`). Job `billing.invoice_sync` (provider webhook + daily). Event `billing.invoice_synced` (no audit, notification type `system_notice` to Owners when `status='open'`/`payment_failed`).
 
 
@@ -2161,6 +2446,8 @@ Events (addendum, emitter `billing`): `voucher.created|updated|redeemed|expired`
 ## 14. Retention, purge, partitions
 
 ### 14.0 `retention_targets` (INST-RO)
+**Tier:** launch
+
 Registry of retainable data classes (R18): `key text PK`, `owner_domain text`, `default_days int null` (null = keep forever / off), `min_days int`, `max_days int`, `is_workspace_configurable boolean` (false = fixed system retention applied by a job, shown read-only), `mechanism text` (`partition_drop`,`batch_delete`,`archive`), `plan_limit_key text null` (e.g. `audit.retention_days`), `supports_importance boolean` and `purge_fn text null` (14.4), `description`. Seed = the table in 14.1 plus section 24.4. Non-configurable targets have no `retention_policies` rows. F22-R4: the importance-capable targets `audit_log`, `notifications`, `files`, `email_messages` carry `supports_importance` and `purge_fn` (14.4); the other keys contributed by the F-docs are in section 24.4.
 
 
@@ -2175,6 +2462,7 @@ Registry of retainable data classes (R18): `key text PK`, `owner_domain text`, `
 | max_days | int | no |  | (assumed: not null) |
 | is_workspace_configurable | boolean | no |  | false = fixed system retention applied by a job, shown read-only |
 | mechanism | text | no |  | CHECK in (`partition_drop`,`batch_delete`,`archive`) |
+| class | text | yes |  | DEC-3: `S`, `M`, `L` for partitioned targets, null for batch targets (14.1) |
 | plan_limit_key | text | yes |  | e.g. `audit.retention_days`; FK feature_registry(key) |
 | supports_importance | boolean | no | false | (default assumed) |
 | purge_fn | text | yes |  | (14.4) |
@@ -2187,6 +2475,8 @@ Check: `mechanism IN ('partition_drop','batch_delete','archive')`.
 RLS: none (instance-level registry seeded by migration, read-only to tenants). Non-configurable targets have no `retention_policies` rows.
 
 ### 14.1 `retention_policies`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
@@ -2198,28 +2488,35 @@ RLS: none (instance-level registry seeded by migration, read-only to tenants). N
 | last_estimate | jsonb | yes | | `{v:1, rows, bytes, computed_at}` shown before saving |
 | version | int | no | 1 | |
 | updated_by_id | uuid | yes | | |
+
 Unique `(workspace_id, target, coalesce(team_id, nil))`. Check `retention_days >= min` and `<= max` from the table below / audit plan limit. Missing row = default.
 
 **Single source for trash and undo (S13) and for notification/email retention (P03.3).** The same pattern applies to `notifications_read` (setting `retention.notification_days`, default 60) and `email_raw` (setting `retention.email_raw_days`, default 180, owned by 05): they have no `retention_policies` row either; the retention page edits the settings through 03's API. `deleted_items` has **no stored row** in `retention_policies`: the workspace-facing value is the 03 registry setting `issues.trash_retention_days` (scopes workspace and team, default 30, bounds 1 to 365 as above); the retention page edits that setting through 03's settings API and displays it with its source. The purge job and the estimate read the effective setting per team (`retention_policies` is only a read-through projection for the page). `issues.undo_window_hours` likewise is the single value behind the system retention key `issues.undo_entries`. Check constraint on `retention_policies.target`: `target NOT IN ('deleted_items','notifications_read','email_raw')`; `target <> 'deleted_items'` (and the 02/04/05 aliases `issues.trash`, `planning.trash`, `*_deleted`).
-| target | default days | min | max |
-|---|---|---|---|
-| deleted_items | 30 (read from setting `issues.trash_retention_days`, S13) | 1 | 365 |
-| closed_issue_archive | off | 30 | 3650 |
-| rule_runs | 90 | 7 | 365 |
-| webhook_deliveries | 30 | 3 | 90 |
-| incoming_webhook_receipts | 30 | 3 | 90 |
-| notifications_read | 60 (read from setting `retention.notification_days`, S13 pattern) | 7 | 730 |
-| notifications_unread | 365 | 30 | 1095 |
-| export_files | 7 | 1 | 30 |
-| audit_log | plan (`audit.retention_days`) | 30 | plan limit |
-| import_logs | 180 | 30 | 730 |
-| sync_errors | 90 | 14 | 365 |
-| translation_cache | 90 (idle) | 7 | 365 |
-| channel_route_posts | 180 | 30 | 730 |
-| import_source_files | 30 (after job finish; `files.purpose='import'`) | 7 | 365 |
+**Retention classes (DEC-3).** One partition family per class, so one drop rule per family: **S** short and fixed (`outbox` 7 d, `consumer_inbox` 2 d, `change_log` 30 d, `sync_log` 30 d); **M** medium and fixed 90 d (`rule_runs`, `rule_run_actions`, `webhook_deliveries`, `webhook_event_payloads`, `incoming_webhook_receipts`, `integration_event_receipts`, `notification_deliveries`, `mcp_usage_log`); **L** long (`notifications` 13 months, `audit_log` and `audit_payloads` by plan, `issue_events` per 02). **Per-workspace knobs exist only for `notifications_read` and `audit_log`**; every other value is instance-fixed (this reverses the earlier 365-day `rule_runs` and 3 to 90 day `webhook_deliveries` settings: workspaces no longer choose them). Retention-day figures below that are not S, M or L are batch-delete targets, also instance-fixed unless the `Configurable` column says otherwise.
+| target | class | days | Configurable | min | max |
+|---|---|---|---|---|---|
+| deleted_items | batch | 30 (read from setting `issues.trash_retention_days`, S13) | yes (setting) | 1 | 365 |
+| closed_issue_archive | batch | off | yes | 30 | 3650 |
+| rule_runs, rule_run_actions | M | 90 | no | 90 | 90 |
+| webhook_deliveries, webhook_event_payloads | M | 90 | no | 90 | 90 |
+| incoming_webhook_receipts, integration_event_receipts | M | 90 | no | 90 | 90 |
+| notification_deliveries, mcp_usage_log | M | 90 | no | 90 | 90 |
+| notifications_read | L | 60 (read from setting `retention.notification_days`, S13 pattern) | **yes** | 7 | 730 |
+| notifications_unread | L | 365 (partition drop at 13 months; `importance='keep'` rows are copied to `notification_keeps` first, 14.3) | no | 365 | 365 |
+| export_files | batch | 7 | no | 7 | 7 |
+| audit_log, audit_payloads | L | plan (`audit.retention_days`) | **yes** | 30 | plan limit |
+| import_logs | batch | 180 | no | 180 | 180 |
+| sync_errors | batch | 90 | no | 90 | 90 |
+| translation_cache | batch | 90 (idle) | no | 90 | 90 |
+| channel_route_posts | batch | 180 | no | 180 | 180 |
+| import_source_files | batch | 30 (after job finish; `files.purpose='import'`) | no | 30 | 30 |
+| outbox, consumer_inbox, change_log, sync_log | S | 7 / 2 / 30 / 30 | no | fixed | fixed |
+
 RLS-STD. Events: `retention_policy.updated` (AU, before/after, `storage_estimate_bytes`). Atoms: `retention.manage`, `retention.read`. Entitlement `retention`.
 
 ### 14.2 `purge_runs`
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | id | uuid PK | no | |
@@ -2240,7 +2537,8 @@ RLS-STD. Events: `retention_policy.updated` (AU, before/after, `storage_estimate
 | estimate_of | uuid | yes | F22-R3: id of the estimate run an execute run refers to |
 | error | text | yes | |
 | created_at, started_at, finished_at | timestamptz | | |
-Index `(workspace_id, target, created_at desc)`. RLS: tenant select own; instance rows (`workspace_id IS NULL`) invisible. Events: `retention.purge_completed` (daily `tick-retention`; AU with counts per table; failures emit `job.failed`); a purge of `deleted_items` also emits `issue.purged`/entity purge events from the owning domains. Atoms: `retention.manage`. Legal hold (F22 D-F22-3, RULE-43): when `workspaces.legal_hold` is true (column requested from 01, set only through the instance console) every purge job skips the workspace and the run ends `failed` with `error='legal_hold'`. F22-R8: role `draqen_retention` receives EXECUTE on `audit.delete_prefix(ws, up_to_seq)` (SECURITY DEFINER; refuses unless an `audit_anchors` row with `status='written'` covers `up_to_seq`).
+
+Index `(workspace_id, target, created_at desc)`. RLS: tenant select own; instance rows (`workspace_id IS NULL`) invisible. Events: `retention.purge_completed` (daily `tick-retention`; AU with counts per table; failures emit `job.failed`); a purge of `deleted_items` also emits `issue.purged`/entity purge events from the owning domains. Atoms: `retention.manage`. Legal hold (F22 D-F22-3, RULE-43): when `workspaces.legal_hold` is true (column requested from 01, set only through the instance console) every batch purge job skips the workspace and the run ends `failed` with `error='legal_hold'`; partition drops are hold-aware (14.3): a held workspace's rows are copied out before the partition is dropped. Legal wording: **needs counsel review** (what a hold must preserve, notice, release). F22-R8: role `draqen_retention` receives EXECUTE on `audit.delete_prefix(ws, up_to_seq)` (SECURITY DEFINER; refuses unless an `audit_anchors` row with `status='written'` covers `up_to_seq`).
 
 ### 14.4 Importance marking and "delete not important" (P06.5, D-sd-11 / D-auto-7 answers)
 Purpose: admins free space without waiting for age retention, without touching anything someone wants to keep.
@@ -2253,20 +2551,63 @@ Purpose: admins free space without waiting for age retention, without touching a
 - **Defaults:** notifications read 60 d (setting `retention.notification_days`), raw email 180 d (`retention.email_raw_days`), both admin-configurable; unread notifications 365 d.
 
 ### 14.3 `partition_registry` (SYS-ONLY)
+**Tier:** launch
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | partition_name | text PK | no | e.g. `rule_runs_2026_11` |
 | parent_table | text | no | |
+| class | text | no | `S`, `M`, `L` (14.1); decides the drop rule |
 | range_from / range_to | timestamptz | no | |
 | state | text | no | `attached`,`detached`,`archived`,`dropped` |
 | row_estimate / size_bytes | bigint | yes | |
+| held_rows | bigint | yes | rows copied to `<table>_held` before the drop (hold copy-out) |
 | archive_s3_key | text | yes | optional parquet/CSV archive before drop (audit, issue_events) |
 | created_at / detached_at / dropped_at | timestamptz | | |
-Managed tables (monthly unless stated): `rule_runs`, `rule_run_actions`, `webhook_deliveries`, `incoming_webhook_receipts`, `integration_event_receipts`, `notifications`, `notification_deliveries`, `change_log`, `sync_log`, `audit_log`, **daily**: `outbox`, `consumer_inbox` (+ owners' `issue_events` (02), `doc_updates`, `dashboard_schedule_runs`, `kb_search_log`, `daily_issue_stats*` (04), registered by their owners through `partition_registry`). Job `system.partitions` (daily, emits `system.partition_maintained`): create partitions 3 months ahead; drop/detach a partition only when `range_to <= now() - max(effective retention across all workspaces)` -- per-workspace *shorter* retention is applied by batched `DELETE ... WHERE workspace_id=$1 AND created_at < $cutoff` (D-auto-8). `audit_log` is handled by section 12.2 rules (prefix deletion only after anchoring).
+
+Managed tables (monthly unless stated): `rule_runs`, `rule_run_actions`, `webhook_deliveries`, `webhook_event_payloads`, `incoming_webhook_receipts`, `integration_event_receipts`, `notifications`, `notification_deliveries`, `change_log`, `sync_log`, `audit_log`, `audit_payloads`, `mcp_usage_log`, **daily**: `outbox`, `consumer_inbox` (+ owners' `issue_events` (02), `doc_updates`, `dashboard_schedule_runs`, `kb_search_log`, `daily_issue_stats*` (04), registered by their owners through `partition_registry`).
+
+**Drop rule per class (DEC-3).** Job `system.partitions` (daily, emits `system.partition_maintained`): create partitions **30 days ahead** (PART-D: 30 days; PART-M: 3 months) and make sure every partitioned table has a `DEFAULT` partition. A partition is dropped when `range_to <= now() - class retention`, where the class retention is a fixed number of days for S and M and `max(effective plan retention of workspaces with rows in the partition)` for L; per-workspace *shorter* retention for `notifications_read` and `audit_log` is applied by batched `DELETE ... WHERE workspace_id=$1 AND created_at < $cutoff` (D-auto-8). **Hold-aware drop:** before dropping, the job selects rows of workspaces with `legal_hold = true` in the partition; if there are none it drops; otherwise in one transaction it copies those rows to `<table>_held` (same columns, unpartitioned, RLS-STD, not exported) and then drops; the copy is removed when the hold is released. A hold on one workspace therefore never pins other tenants' rows. `notifications` rows with `importance='keep'` are copied the same way to `notification_keeps` (14.5). `audit_log` and `audit_payloads` are handled by section 12.2 rules (prefix deletion only after anchoring, hold-aware). **Default-partition gate:** the job counts rows in each `DEFAULT` partition; `> 0` raises `system.partition_default_used` (alert) and, on a PART table, flips `system.partition_write_gate` to `block`, which makes new inserts into partitioned tables fail fast with `503 maintenance` only while the default holds rows; moving the rows into proper partitions clears the gate.
+
+### 14.5 Erasure registry, keep copies and plaintext stores (DEC-3)
+**Tier:** launch
+
+Erasure of a person (GDPR-style request, F30 tombstones, `reassign_user`) used to mean "wait for retention". The registry makes it a job. Legal wording: **needs counsel review**.
+
+`erasure_targets` (INST-RO, seeded by migration, `key` is the primary key):
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| key | text | no | | PK; `<table>.<column>` |
+| table_name | text | no | | |
+| column_name | text | no | | the plaintext column to redact |
+| subject_column | text | no | | column that identifies the person (user id, email hash) or `entity_id` for entity erasure (F19 RULE-13) |
+| mode | text | no | `'null'` | `null`, `tombstone` (replace by `{"erased":true}`), `delete_row` |
+| partitioned | boolean | no | false | true: the job walks partitions and updates in place |
+| enabled | boolean | no | true | |
+
+Seed rows: `incoming_webhook_receipts.payload`, `rule_delays.context`, `rule_run_actions.before`, `rule_run_actions.after`, `sync_errors.payload`, `notifications.payload`, `outbox.envelope`, `import_created_entities.before`, `audit_payloads.*` (all personal columns), `webhook_deliveries.request_body`, `issue_events.payload` free-text keys (02). Job `erasure.redact` (class W, per subject, idempotent, resumable cursor, one batch of 5k rows per partition per turn, `draqen_app` role with the workspace context) redacts every enabled target for the subject and writes one `erasure.completed` audit row with counts. Holds win: a subject of a held workspace is queued until release. `webhook_deliveries` and `outbox` carry `entity_id` (outbox already, 9.2; `webhook_deliveries.entity_id uuid null` added) so F19 RULE-13 finds rows by entity without scanning payloads.
+
+`notification_keeps` (copy of `importance='keep'` notifications at partition drop):
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| STD | | | | |
+| user_id | uuid | no | | recipient; composite FK `workspace_members` |
+| notification_id | uuid | no | | id of the dropped row |
+| type | text | no | | |
+| payload | jsonb | no | | the original payload (redactable, listed in `erasure_targets`) |
+| marked_by_id | uuid | yes | | |
+| marked_at | timestamptz | yes | | |
+| original_created_at | timestamptz | no | | |
+
+Unique `(workspace_id, notification_id)`; index `(workspace_id, user_id, original_created_at desc)`. RLS-STD. Retention: kept until the user removes the mark or the account is erased. The inbox merges `notifications` and `notification_keeps` for the "kept" filter.
+
+**Key model (Q5).** Payload encryption uses `tenant_data_keys` (06d 30.6); config secrets (`config_enc`, `value_enc`, `*_dek_wrapped`) use one shared envelope helper (`internal/secrets`, one DEK per row, KEK id recorded). No third scheme; per-row KMS wrapping of payloads is rejected.
 
 ## 15. Translation and glossary
 
 ### 15.1 `glossaries`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
@@ -2277,9 +2618,12 @@ Managed tables (monthly unless stated): `rule_runs`, `rule_run_actions`, `webhoo
 | version | int | no | 1 | bumped on any entry change; invalidates cache |
 | is_enabled | boolean | no | true | |
 | ACTOR created_by_id | | | | |
+
 Checks: `(scope='team') = (team_id IS NOT NULL)`; `(scope='customer') = (customer_id IS NOT NULL)`. Unique: one glossary per `(workspace_id, scope, coalesce(team_id, customer_id, nil))`. Precedence customer > team > workspace at lookup. RLS-STD. Events: `glossary.created`, `glossary.updated`, `glossary.deleted`. Atoms: `translation.glossary.read`, `translation.glossary.manage`. Entitlement `translation`.
 
 ### 15.2 `glossary_entries`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
@@ -2293,9 +2637,12 @@ Checks: `(scope='team') = (team_id IS NOT NULL)`; `(scope='customer') = (custome
 | notes | text | yes | | |
 | is_phrase | boolean | no | false | generated: term contains whitespace |
 | priority | smallint | no | 100 | F24-R4: tie-break inside one scope, lower wins; `case_sensitive` is derived from `match_mode` (no column) |
+
 Checks: `action='keep' OR replacements <> '{}'`. Unique `(glossary_id, source_lang, term_normalized, match_mode)`. Indexes `(glossary_id, source_lang)` (load for Aho-Corasick build, cached per glossary version); `gin (term_normalized gin_trgm_ops)` (admin search/conflicts view). Conflicts view = same normalized term in two scopes / duplicate `replace` with different targets. RLS-STD. Events: `glossary_entry.created`, `glossary_entry.updated`, `glossary_entry.deleted`, `glossary_entry.imported` (CSV; each change bumps `glossaries.version` in the same tx). Atoms: `translation.glossary.read`, `translation.glossary.manage`.
 
 ### 15.3 `translation_providers`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
@@ -2303,16 +2650,21 @@ Checks: `action='keep' OR replacements <> '{}'`. Unique `(glossary_id, source_la
 | name | text | no | | |
 | priority | smallint | no | 100 | lower = tried first (fallback chain) |
 | config | jsonb | no | `'{}'` | `{v:1, region, endpoint, model_id, formality, native_glossary:{enabled}, local_only, max_concurrency}` (F24-R1: `local_only` true = counts as a private provider when `external_providers_allowed=false` (self-hosted `libretranslate`, in-region `bedrock`); `max_concurrency` default 4; validated in service, no DDL) |
-| config_enc, config_dek_wrapped, config_kek_id | | yes | | API key (envelope) |
+| config_enc | bytea | yes |  | API key (envelope) |
+| config_dek_wrapped | bytea | yes |  |  |
+| config_kek_id | text | yes |  |  |
 | native_glossaries | jsonb | no | `'{}'` | `{v:1, "<glossary_id>": {"provider_glossary_id":"...", "version":7}}` |
 | monthly_char_cap | bigint | yes | | null = no provider cap (plan quota still applies) |
 | hard_cap | boolean | no | true | stop vs warn at cap |
 | is_enabled | boolean | no | true | |
 | status | text | no | `'untested'` | `untested`,`ok`,`error` |
 | last_tested_at | timestamptz | yes | | |
+
 Unique `(workspace_id, provider, lower(name))`. RLS-STD. Events: `translation_provider.configured` (create/update/delete/budget; no keys in payload), `translation_provider.tested`. Atom: `translation.provider.manage`.
 
 ### 15.4 `translation_settings`
+**Tier:** GA
+
 `workspace_id PK`, `external_providers_allowed boolean not null default true` (privacy switch: false = only `libretranslate` self-hosted/`bedrock` in-region allowed per `config.local_only`), `auto_mode_allowed boolean default true`, `max_auto_requests_per_hour int not null default 600` (F24-R5: per-user auto-mode throttle), `cache_idle_days int default 90`, `detect_language boolean default true`, `updated_at`. RLS-STD. Event `translation_provider.configured` (AU; payload names the changed key). Atom `translation.provider.manage`.
 
 
@@ -2333,6 +2685,8 @@ PK `(workspace_id)`.
 No FK (by design): `workspace_id -> workspaces(id)` (tenant root, ON DELETE CASCADE).
 
 ### 15.5 `translation_cache`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | workspace_id | uuid | no | | |
@@ -2348,9 +2702,12 @@ No FK (by design): `workspace_id -> workspaces(id)` (tenant root, ON DELETE CASC
 | hits | int | no | 0 | |
 | last_hit_at | timestamptz | no | now() | |
 | created_at | timestamptz | no | now() | |
+
 PK `(workspace_id, key)`; index `(workspace_id, last_hit_at)` (idle purge); `(workspace_id, glossary_applied) WHERE glossary_applied = false` (F24-R2: "glossary not applied" report). Source text is never stored (hash only); translated text may be sensitive, hence workspace RLS, idle retention (`translation_settings.cache_idle_days`, default 90; D-auto-15) and purge on glossary version bump is lazy (key includes versions). RLS-STD. No events.
 
 ### 15.6 `translation_usage`
+**Tier:** GA
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | workspace_id | uuid | no | |
@@ -2362,11 +2719,14 @@ PK `(workspace_id, key)`; index `(workspace_id, last_hit_at)` (idle purge); `(wo
 | cache_hit_chars | bigint | no | chars avoided |
 | failures | int | no | |
 | cost_micros | bigint | yes | estimate in micro-USD when provider price known |
+
 PK `(workspace_id, month, provider)`. Written in the same batched flush as `usage_counters(metric='translation_chars')` (the counter is the enforcement source; this table is the breakdown for the Usage page and cache-hit rate). Retention 25 months. RLS-STD. Events: `translation.completed` / `translation.failed` (IK `tr:{target_id}:{target_lang}:{content_hash}`; analytics sink feeds this table), cap: `usage.limit_warning` / `usage.limit_reached` with resource `translation_chars`. Atoms: `translation.usage.read`, `translation.use`, `translation.reply_preview`. Entitlement `translation` (+ limit `translation.chars_per_month`).
 
 ## 16. AI providers and embeddings
 
 ### 16.1 `ai_providers`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | STD | | | | |
@@ -2378,7 +2738,9 @@ PK `(workspace_id, month, provider)`. Written in the same batched flush as `usag
 | external_id | text | yes | | STS external id generated by us (not secret) |
 | endpoint_url | text | yes | | `api_key`/`local` custom endpoint |
 | model_map | jsonb | no | | `{v:1, tasks:{triage:"anthropic.claude-sonnet", reply_draft:"...", nl_search:"...", embed:"amazon.titan-embed-text-v2:0"}}` |
-| config_enc, config_dek_wrapped, config_kek_id | | yes | | API key envelope; null for `bedrock` |
+| config_enc | bytea | yes |  | API key envelope; null for `bedrock` |
+| config_dek_wrapped | bytea | yes |  |  |
+| config_kek_id | text | yes |  |  |
 | monthly_token_budget | bigint | yes | | null = plan quota only |
 | hard_cap | boolean | no | true | |
 | budget_alert_pct | smallint | no | 80 | |
@@ -2386,9 +2748,12 @@ PK `(workspace_id, month, provider)`. Written in the same batched flush as `usag
 | is_enabled | boolean | no | true | |
 | status | text | no | `'untested'` | `untested`,`ok`,`error` |
 | last_tested_at | timestamptz | yes | | |
+
 Checks: `kind='bedrock' OR config_enc IS NOT NULL OR kind='local'`; `kind <> 'api_key' OR vendor IS NOT NULL`. Indexes: unique `(workspace_id) WHERE is_default`; `(workspace_id, is_enabled)`. Token usage is metered in `usage_counters` (`ai_tokens_in/out`, dimension = task key). BYO key requires `ai.byo_key`. RLS-STD. Events: `ai_provider.configured`, `ai_provider.tested` (addendum; no keys in payload), budget alerts as `usage.limit_warning` / `usage.limit_reached` with resource `ai_tokens`. Atoms: `ai.provider.manage`, `ai.use`, `ai.usage.read`. Entitlements `ai` (+ limit `ai.tokens_per_month`), `ai_byo_key`.
 
 ### 16.2 `embeddings`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid PK | no | | |
@@ -2404,11 +2769,14 @@ Checks: `kind='bedrock' OR config_enc IS NOT NULL OR kind='local'`; `kind <> 'ap
 | audience | text | no | `'internal'` | `internal` or `customer` (prefilter; final visibility predicate still applied via entity join, ADR-008) |
 | security_level_id | uuid | yes | | S1 (P04.4): copy of the issue's level (and of comments of that issue); retrieval for duplicate hints, NL search, related issues and AI filters on the caller's visible levels (prefilter) and still applies the entity join; changing the issue's level updates the rows (job `embeddings.upsert`); partial index `(workspace_id, security_level_id) WHERE security_level_id IS NOT NULL` |
 | created_at / updated_at | timestamptz | no | now() | |
+
 Unique `(workspace_id, entity_type, entity_id, chunk_no, model)`. Indexes: `hnsw (embedding halfvec_cosine_ops) WITH (m = 16, ef_construction = 64)` (duplicate hints, NL search, related issues; query sets `hnsw.ef_search=100`, `hnsw.iterative_scan='relaxed_order'` so workspace/team filters do not starve results); `(workspace_id, entity_type, entity_id)` (upsert/delete); `(workspace_id, team_id)`. Sizing: 1M issues x ~1.5 chunks x ~2.1 KB halfvec ~ 3 GB heap + similar HNSW; comments excluded by default (10M rows would triple it). Model switch: new rows coexist under a new `model`; a partial HNSW index per model is created by migration job; old model rows deleted after backfill. Embedding work enqueued by `issue.updated` consumers with `dedupe_key = embed:<entity>` and 60 s debounce. Multi-tenant on-prem is single workspace, so global index is fine; for large multi-workspace instances switch to hash partitioning by `workspace_id` (documented, not default). RLS-STD. Retention: removed with entity. No events (consumer of `events-index`; backfills are jobs `embeddings.backfill` / `search.reindex`, user-visible kind `embedding_backfill`). Atoms: `search.semantic`, `ai.duplicate.detect`, `ai.use`, `search.reindex`.
 
 ## 17. Feature flags and instance config
 
 ### 17.1 `feature_flags`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | id | uuid PK | no | | |
@@ -2421,14 +2789,19 @@ Unique `(workspace_id, entity_type, entity_id, chunk_no, model)`. Indexes: `hnsw
 | expires_at | timestamptz | yes | | flags must be removed in code after expiry; lint reports |
 | updated_by_id | uuid | yes | | |
 | created_at / updated_at | timestamptz | no | now() | |
+
 Unique `(key, coalesce(workspace_id, nil))`. RLS: `workspace_id IS NULL OR workspace_id = current_setting('app.workspace_id')::uuid` for SELECT; writes only `draqen_system`/instance admin. Flags are not entitlements (plan features use `feature_registry`). Events: `instance_setting.updated` (key `feature_flag.<key>`, workspace_id null for instance defaults; AU). Atom: `instance.settings.manage`.
 
 ### 17.2 `instance_config`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | key | text PK | no | | dotted key |
 | value | jsonb | yes | | non-secret value |
-| value_enc, value_dek_wrapped, value_kek_id | | yes | | secret values (envelope) |
+| value_enc | bytea | yes |  | secret values (envelope) |
+| value_dek_wrapped | bytea | yes |  |  |
+| value_kek_id | text | yes |  |  |
 | is_secret | boolean | no | false | secrets never returned by any API |
 | is_public | boolean | no | false | readable by `draqen_app` (e.g. `limits.max_upload_bytes`) |
 | value_schema | jsonb | no | | JSON Schema for validation |
@@ -2437,6 +2810,7 @@ Unique `(key, coalesce(workspace_id, nil))`. RLS: `workspace_id IS NULL OR works
 | version | int | no | 1 | |
 | updated_by_id | uuid | yes | | |
 | updated_at | timestamptz | no | now() | |
+
 Seed keys: `cross_company_workspaces` (false; requested by 01, replaces the earlier `multi_company_mode`), `instance_admins` (user ids; instance atoms are granted from this list, ADR-005), `blueprints.require_signature` (false; 03 D-wfc-3), `limits.max_upload_bytes` (104857600), `limits.workspace_max_upload_bytes_cap` (26214400), `limits.max_chain_depth_cap` (10), `limits.max_delay_days_cap` (365), `rules.min_schedule_interval_s` (300), `webhooks.allow_http` (false), `webhooks.allow_private_targets` (false), `api.rate_limits` (Linear numbers), `observability.level` (`minimal`), `audit.anchor` (`{bucket, retention_days:365, mode:"compliance"}`), `push.vapid_public`/`push.vapid_private` (secret), `kms.default_kek_id`, `translation.default_provider`, `search.embedding_model`. F-doc additions (Nov 17): `api.entitlement_status` (`403` default or `402`, F00; HTTP status of `entitlement_required`), `platform.hot_reload_keys` (json array of keys reread without restart, F00), `api.endpoint_limits` (per-endpoint cost and limit table, F04/F19), `auth.trusted_issuers` (string[], issuers whose verified email may link an existing user, F01-Q9), `auth.break_glass_enabled` (bool, default true on the on-prem profile, false on cloud), `auth.allow_private_idp_hosts` (bool, false), `auth.default_firebase_project`, `auth.instance_allowlist` (cidr[]), `billing.provider` (`"stripe"`), `billing.prices` (json), `billing.currency` (`"usd"`), `billing.trueup_basis` (`"eod"`), `billing.credit_removed_seats` (false), `licence.grace_days` (30), `instance.id` (uuid generated at first boot), `deployment.mode` (`hosted`\|`licensed`) (F25), boolean instance flags mcp.enabled and oauth.dcr (F28, stored as `feature_flags` rows, not events), `limits.*` keys are the F27 "instance settings" (F27 calls this table `instance_settings`; the table is `instance_config`). Events: `instance_setting.updated` (AU, level `security`; secret changes record only a hash). Atom: `instance.settings.manage` (read of non-secret keys by the same atom; instance health via `instance.health.read`). RLS: not applicable (no tenant column); `GRANT SELECT (key, value, version) ON ... TO draqen_app` through view `instance_config_public WHERE is_public`.
 
 ### 17.3 Instance super admin (P01.6, P06)
@@ -2483,6 +2857,7 @@ Seed keys: `cross_company_workspaces` (false; requested by 01, replaces the earl
 | **Software team** | rules (kind `system`, enabled): `parent_done_when_children_done`, `pr_opened_in_review`, `pr_merged_code_merged`; `git_status_mappings`: `pr_opened -> Code Review`, `pr_merged -> Code Merged` (never_backwards, respect_gates) created disabled until a git integration exists; `retention_policies`: defaults only; no channel routes |
 | **Support** | rules: `reopen_on_customer_reply`, `escalate_on_sla_breach` (notify team lead), `close_stale_waiting_on_customer` (schedule daily, `P7D`, delay-free), `notify_on_high_priority`; workspace `notification_prefs` rows (written from the blueprint `notifications` part, event `notification_default.updated`) locking `sla_breach` inbox+email (`locked_by_admin=true`); `export_allowed_recipients` empty |
 | **Blank** | nothing; engine defaults only (`notification_types` defaults apply, no rules) |
+
 All seeded rules are ordinary rows (editable, copy semantics, workspace owns them after apply).
 
 Seed rule JSON (`pr_merged_code_merged`, generated from the mapping row):
@@ -2580,6 +2955,8 @@ Each choice below is already implemented in the schema with the recommended defa
 | D-auto-26 | **RESOLVED (owner, Nov 17, D-F27-13): PNG/PDF renderer built but default off** (`instance_config` `reports.renderer_available=false`; entitlement `reports.snapshots`; meter `report_renders`) | | | |
 
 ## 22. Migration plan (module folder `db/migrations/platform/`, expand/contract; ordering across domains: after 01 and 03 core tables)
+
+**Collapsed (round 3, DEC-5).** Nothing has shipped, so the patch migrations numbered `0023` to `0046` (and the gaps 0023 to 0031, 0040 to 0044, 0046 first, 0032 to 0039 and 0045 unused) are folded into the baseline migrations of their group. The apply order is the generated manifest `db/migrations-order.md` (one global numbering across 01 to 06, lint in `build.sh`); the list below names the content of each step and is history for the numbers. Tables cut until legal sign-off are not in any migration.
 1. `0001_platform_roles_and_helpers`: roles `draqen_system`, `draqen_retention`, `draqen_reporting` (01 R-2: this domain defines `draqen_system`), `set_updated_at()`, `audit.write()` skeleton, `uuidv7()` fallback, RLS helper macro, lint that rejects sequences/identity columns in platform tables (I20).
 2. `0002_instance_config_flags_registry`: `instance_config`, `feature_flags`, `plans`, `feature_registry`, `plan_entitlements` + seeds (section 25), `job_kinds` + `retention_targets` + `notification_types` seeds (section 24).
 3. `0003_plans_usage`: `workspace_plans`, `workspace_entitlement_overrides`, `licenses`, `usage_counters`, `usage_events`.
@@ -2594,14 +2971,14 @@ Each choice below is already implemented in the schema with the recommended defa
 12. `0012_notifications`: `notification_types` (+ seed), `notifications`, `notification_deliveries`, `notification_prefs`, `notification_user_settings`, `notification_digests`, `inbox_counters`, `push_subscriptions`, `reminders`.
 13. `0013_git_chat`: `git_repo_links`, `git_status_mappings`, `git_links`, `chat_thread_links`, `channel_routes`, `channel_route_targets`, `channel_route_posts` (needs 02 `issues`, 03 `statuses`).
 14. `0014_retention`: `retention_policies`, `purge_runs`.
-15. `0015_import_sync_export`: `import_jobs`, `import_errors`, `import_mapping_presets`, `import_created_entities`, `import_placeholder_users`, `sync_connectors`, `sync_field_sets`, `sync_errors`, `sync_conflicts`, `sync_log`, `export_jobs`, `export_schedules`, `export_allowed_recipients`.
+15. `0015_import_sync_export`: `import_jobs`, `import_errors`, `import_mapping_presets`, `import_created_entities`, `import_placeholder_users`, `import_bypass_grants`, `import_bypass_grant_teams` (unique `(workspace_id, id)` on `import_bypass_grants` is the target of the composite FK from `import_bypass_grant_teams`), `sync_connectors`, `sync_field_sets`, `sync_errors`, `sync_conflicts`, `sync_log`, `export_jobs`, `export_schedules`, `export_allowed_recipients`.
 16. `0016_translation`: `glossaries`, `glossary_entries`, `translation_providers`, `translation_settings`, `translation_cache`, `translation_usage`.
 17. `0017_ai_embeddings`: `CREATE EXTENSION vector`, `ai_providers`, `embeddings` + HNSW index (built concurrently in a separate non-transactional migration).
 18. `0018_contract_cleanup`: drop draft-era columns/tables from `11-data-model.md` (`rule_versions`, `webhooks.events[]`, `webhooks.team_ids[]`, `workspaces.plan` is dropped by 01's migration) after data copy; add FKs from other domains to `rules` where requested.
 19. `0019_billing_vouchers`: `vouchers`, `voucher_redemptions`, `workspace_discounts`, `seat_snapshots`, `billing_events`, `subscriptions`, `invoices`; `workspace_plans` columns `seat_policy`, `seat_weights`, `billing_cycle`, `over_limit_since`; `instance_config` seed `billing.seat_policy`, `deployment.mode`; SECURITY DEFINER `billing.redeem_voucher`, `billing.preview_voucher`.
 20. `0020_instance_admin_secrets`: `instance_admins`, `instance_audit_log` (monthly partitions), DB role `draqen_instance`, view `instance.workspace_summary`, `managed_secrets`, `managed_secret_versions`.
 21. `0021_retention_importance_webhooks_s1`: `notifications.importance/marked_by_id/marked_at` + partial index, `retention_targets.supports_importance/purge_fn`, `purge_runs.kind`, `webhooks.include_restricted*`, `channel_route_targets.bound_security_level_ids`, `embeddings.security_level_id` (+ partial index), `usage_counters` metric rename `rule_runs` -> `rule_evaluations` (data copy, then contract), seeds of the Nov 17 matrix (section 25) and registry additions (24.1-24.5). `rule_runs.counted_toward_quota` kept (informational) for one release.
-22. `0022_fdoc_requests` (expand-only, Nov 17): `jobs.dispatched_at` + index and `draqen_app` INSERT-only policy; `rule_runs` `running` status and two indexes; `webhook_deliveries.redelivery_seq`; `webhooks (workspace_id, oauth_app_id)` index; `integrations.secret_expires_at` + index; `git_repo_links.last_pr_poll_at`; `git_status_mappings.require_all_merged`; `chat_thread_messages`; `chat_conversation_refs`; `chat_thread_links` channel index; `notifications.surfaced_at` (backfill `= created_at` in 50k batches, then swap the two inbox indexes with CREATE INDEX CONCURRENTLY); `notification_user_settings.notify_own_changes`; `notification_deliveries.status` check; `change_log` `revoke` action and `security_level_id`; `import_jobs` columns; `import_created_entities` index; `sync_connectors.entity_scope`; `export_jobs` columns and kind `documents`; `audit_log` metadata index; `audit_sinks.filter_restricted`; `purge_runs` columns; `feature_registry.lock_mode`; `workspace_plans.cancel_effective_at`, `grace_days`; `usage_counters` metric check; `rate_limit_*` enum values; `api_usage_hourly.deprecated_calls`; `glossary_entries.priority`; `translation_settings.max_auto_requests_per_hour`; `translation_cache.segment_kind` + index; `mcp_settings` (tag `0300`) and `mcp_usage_log` (tag `0301`, first partitions + `partition_registry` row); registry seeds of section 24 (job kinds, retention targets, `members_all_admin`, aliases); role `draqen_bi_admin` (F23, NOLOGIN, CREATEROLE, no superuser) next to `draqen_reporting`.
+22. `0022_fdoc_requests` (expand-only, Nov 17): `jobs.dispatched_at` + index and `draqen_app` INSERT-only policy; `rule_runs` `running` status and two indexes; `webhook_deliveries.redelivery_seq`; `webhooks (workspace_id, oauth_app_id)` index; `integrations.secret_expires_at` + index; `git_repo_links.last_pr_poll_at`; `git_status_mappings.require_all_merged`; `chat_thread_messages`; `chat_conversation_refs`; `chat_thread_links` channel index; `notifications.surfaced_at` (backfill `= created_at` in 50k batches, then create the two new inbox indexes on the partitioned parent (not concurrent: the parent is created empty in 0005 and the swap runs before launch); for an existing deployment create each index `CONCURRENTLY` on every partition, then `CREATE INDEX ... ON ONLY` the parent and `ATTACH PARTITION INDEX`. Verified on PG16: `CREATE INDEX CONCURRENTLY` on a partitioned parent is rejected); `notification_user_settings.notify_own_changes`; `notification_deliveries.status` check; `change_log` `revoke` action and `security_level_id`; `import_jobs` columns; `import_created_entities` index; `sync_connectors.entity_scope`; `export_jobs` columns and kind `documents`; `audit_log` metadata index; `audit_sinks.filter_restricted`; `purge_runs` columns; `feature_registry.lock_mode`; `workspace_plans.cancel_effective_at`, `grace_days`; `usage_counters` metric check; `rate_limit_*` enum values; `api_usage_hourly.deprecated_calls`; `glossary_entries.priority`; `translation_settings.max_auto_requests_per_hour`; `translation_cache.segment_kind` + index; `mcp_settings` (tag `0300`) and `mcp_usage_log` (tag `0301`, first partitions + `partition_registry` row); registry seeds of section 24 (job kinds, retention targets, `members_all_admin`, aliases); role `draqen_bi_admin` (F23, NOLOGIN, CREATEROLE, no superuser) next to `draqen_reporting`.
 46. `0046_api_review_hardening` (expand then contract, batch 15, D-01..D-10): `idempotency_keys.credential_ref` + `response_withheld` and the new primary key (backfill `credential_ref='system'` for non-http scopes and `'legacy'` for existing http rows, then swap the PK online); `oauth_auth_requests` (01 3.22a); `oauth_grants.audience` and `oauth_auth_codes.audience` (backfill `'api'`, `'mcp'` where the client is `dqc_mcp`) with the new partial unique index; `api_keys.kind='explorer'` + `session_id`; `webhook_deliveries.payload_enc|payload_kek_id|includes_internal|includes_restricted` (`payload` made nullable; backfill job encrypts old rows, then nulls `payload`); `team_key_aliases.team_id` nullable + `reserved_only|purged_at`; `issues.client_id` + `ux_issues_client_id` (CONCURRENTLY); `import_jobs.submitted_via`; `mcp_settings.dcr_enabled` dropped and `tool_allowlist` default changed; `mcp_usage_log.targets` replaced by `target_count`.
 
 ## 23. Resolved requests
@@ -2818,6 +3195,7 @@ Canonical grammar: boolean features = `catalogs/permissions.md` 1.7 name; limits
 | `admin_roles`, `private_teams`, `team_owners`, `security_levels`, `releases`, `insights`, `web_forms`, `slack_intake`, `slack.private_channels`, `chat_channel_config`, `support_integrations`, `triage`, `triage_rules`, `third_party_apps`, `domain_claiming`, `hipaa`, `custom_terms`, `uptime_sla` | boolean (new, Linear-aligned) | 06 (16), 02 (`security_levels`) | `feature.private_teams` -> `private_teams`; `security.levels` -> `security_levels` |
 | `support.level`, `seat_policy` | enum (new) | 06 (16) | |
 | `members_all_admin` | boolean (new) | 06 (F25) | Free T, Pro F, Plus F, Enterprise F, Internal F: Linear Free behaviour "every internal member acts as Admin"; read by the authz hook `authz.EffectiveRoleHook` (F25 RULE-30), not a role grant |
+
 Alias table for every spelling found in 01-06 requests: `roles.custom` -> `custom_roles`; `auth.realms` -> `auth_realms`; `access.tools` -> `access_tools`; `service_desk` -> same; `feature.customers` -> `customers`; `feature.sla` -> `sla`; `feature.email_channel` -> `email_channel`; `feature.csat` -> `csat`; `integration.git` -> `integrations_git`; `feature.config_drafts` -> `draft_publish`; `feature.blueprints_share` -> `blueprint_share`; `feature.terminology` -> `terminology`; `feature.custom_domain` -> `custom_domain`; `docs.collab` -> `documents`; `kb.public_site` -> `kb_public`; `kb.translations` -> `translation`; `share.public_snapshot` -> `public_snapshot`; `reports.scheduled` -> `scheduled_reports`; `bi.read` -> `bi_access`; `export.workspace` -> `export_full`; `export.scheduled` -> `scheduled_reports`; `sso.oidc|sso.saml` -> `auth_realms` (value `oidc`/`all`); `config.draft_publish` -> `draft_publish`; `dashboards.advanced` -> `dashboards_adv`. Limits kept in settings by 04 (`dashboards.max_widgets` 30, `dashboards.max_per_user` 50, `docs.collab.max_editors` 25, `share.max_expiry_days` 365) are not entitlements; plan caps for them are `instance_config` defaults. F-doc aliases (Nov 17): `issues_max` -> `issues.max`; `storage_gb` -> `storage.bytes` (bytes); `integrations_git` stays canonical for F09/F20; `chat_integrations` for Slack/Teams cells (F17); `sla` Pro "basic" (F15) and `canned`/`email_channel` Pro (F16) and `customers` Pro (F14) are NOT aliases: the matrix (section 25) places them at Plus. `lock_mode` per key lives in `feature_registry` (13.2).
 
 Nov 19 amendment to 24.1: **`docs.collab`** is a registered boolean key (kind boolean, contributed by 06/F12/F25); the alias `docs.collab` -> `documents` is removed; `entitlements.Has(ws,'docs.collab')` resolves override > license override > active add-on (`workspace_addons`) > `plan_entitlements` (Enterprise T, others F) > default false.
@@ -2859,6 +3237,7 @@ Nov 19 amendment to 24.1: **`docs.collab`** is a registered boolean key (kind bo
 | 05 | `sla.rebase_policy` | `jobs-bulk` | admin action | `sla_recalc` |
 | 05 | `customer.merge` | `jobs-bulk` | admin action | `customer_merge` |
 | 05 | `customer.visibility_recompute` | `jobs-bulk` | `customer.visibility_changed` | `visibility_recompute` |
+
 F-doc contributions (Nov 17, resolved in the table of "F-doc requests resolved"; all `-` event_kind unless stated):
 | Owner | Kinds | Queue | Cadence / trigger | event_kind |
 |---|---|---|---|---|
@@ -2872,6 +3251,7 @@ F-doc contributions (Nov 17, resolved in the table of "F-doc requests resolved";
 | 06 | `integrations.process_event`, `integrations.refresh_token`, `integrations.expire_prev_secret`, `integrations.rewrap`, `integrations.expiry_warn` (daily), `git.register_hooks`, `git.verify_hooks` (daily), `git.poll_checks` (2 min), `git.resync_issue`, `chat.post`, `chat.outbound_comment`, `chat.inbound_event`, `chat.send_dm`, `chat.unfurl`, `chat.audience_sweep` (15 min) | `jobs-maintenance`, `notify-slack`, `notify-teams`, `events-sync` | edge / tick | - |
 | 06 | `import.attachments`, `sync.reconcile`, `sync.webhook_register`, `sync.unlink_all`, `sync.health` (via `tick-sync`), `export.workspace_part`, `audit.export` | `jobs-import`, `events-sync`, `jobs-maintenance`, `jobs-export` | | - |
 | 06 | `billing.apply_discount`, `billing.sync_seat_quantity`, `billing.apply_downgrade`, `usage.gauges_recompute` (nightly), `plan.expiring_timer` (daily, emits `plan.expiring`) | `jobs-maintenance` | `tick-daily` | - |
+
 F-doc spellings accepted as aliases: `config.domain_verify_poll` = `domain.verify_poll`; `config.blueprint_update_check` = `blueprint.check_updates`; `config.versions_prune` = `config.prune_versions`; `config.drafts_purge` = `config.purge_drafts`; `me.prune_recents`, `search.prune_recents` = `recents.prune`; `planning.project_snapshots` = `planning.snapshot_nightly`; `planning.counter_reconcile` = `planning.reconcile`; `planning.purge_projects` = `planning.purge_trash`; `kb.publish_due` = `kb.publish_scheduled`; `kb.review_due_scan` = `kb.review_due`; `kb.search_log_aggregate` = `kb.aggregate_stats`; `kb.site_full_render` = `kb.prerender`; `integrations.health` = `integrations.health_check`; `audit.verify` = `system.audit_verify`; `translation.cache_purge` = `translate.cache_purge`; `translation_batch` (job payload `{v:1, kind:"kb_article"\|"glossary_warm", article_id?, target_lang, glossary_ids?}`) = `translate.batch`; queue spellings `dq-jobs-bulk`, `dq-jobs-default` = `jobs-bulk`, `jobs-maintenance`. In-process flushers (`rules.flush_stats`, `apikeys.flush_usage`, `ratelimit.flush_usage`) are not job kinds.
 
 05's `email.domain.verify` and `email.send` spellings in its request are normalised to `email.domain_verify`, `email.send`.
@@ -2895,6 +3275,7 @@ Exactly the catalogue's 17 (events.md 4.2); seeded as listed (S12). Every notifi
 | `reminder` | activity | no | no | 06 |
 | `ticket_reply`, `ticket_status`, `ticket_survey` | customer | no | yes | 02, 05 |
 | `release_notes` | customer | no | yes | 04 (`release.notes_published`; addendum `release.notes_announced` for the Slack/Teams/email announcement) |
+
 F-doc check (Nov 17): F00-F28 add no notification type (F05, F08, F09, F14, F15 state it; F07 uses `view_match`, F13/F14 use `system_notice`); the F17 channel gating is `notification_types.min_plan_channels` (8.1).
 
 ### 24.4 Retention keys (`retention_targets`)
@@ -2928,6 +3309,7 @@ F-doc check (Nov 17): F00-F28 add no notification type (F05, F08, F09, F14, F15 
 | `issues_created` | counter | 02 (requested) | none (analytics/billing insight) | none |
 | `issues_active` | gauge | counts non-deleted issues **including archived** (D-F25-9); 02 (incremental on create/delete/restore, not on archive/unarchive) plus 06 `usage.gauges_recompute` (nightly) (F25) | `issues.max` | `issues` |
 | `teams_active` | gauge | 03/01 (incremental) plus `usage.gauges_recompute` (F25) | `teams.max` | `teams` |
+
 Pending: none. F-docs (Nov 17) add only `issues_active` and `teams_active`; MCP calls are itemised in `mcp_usage_log` (5.6), not in counters; 04's `docs.collab.max_editors` (now `docs.collab.max_editors_per_room`) is a settings cap, not a counter.
 
 ### 24.6 Settings keys read by this domain (registered in 03 `setting_defs`)
@@ -3124,7 +3506,7 @@ Format as 01 section 11.3: `table.column | kind | discriminator | conflict / not
 | `export_jobs.requested_by_id` | ownership | | repoint (own exports); files expire in 7 d |
 | `export_schedules.owner_id` | ownership | | repoint; schedule pauses if the new owner lacks `export.view` |
 | `export_allowed_recipients.created_by_id` | attribution | | |
-| `audit_log.actor_id`, `on_behalf_of_user_id` | attribution | `actor_type='user'` | **never rewritten** (immutable hash chain); `actor_label` is a name/email snapshot, erasure happens by retention expiry, not by rewrite |
+| `audit_log.actor_id`, `on_behalf_of_user_id` | attribution | `actor_type='user'` | **never rewritten**; the chain covers ids and `payload_hash` only (DEC-3), `actor_label` and the other personal fields live in `audit_payloads` and are redacted per subject by the erasure registry (14.5) without breaking verification |
 | `audit_verifications.requested_by_id` | attribution | | |
 | `workspace_entitlement_overrides.created_by_id` | attribution | | |
 | `workspace_plans.updated_by_id`, `retention_policies.updated_by_id`, `purge_runs.requested_by_id`, `licenses.installed_by_id` | attribution | | |
@@ -3199,1268 +3581,9 @@ Informational, for the integrator and for migrations of `11-data-model.md` consu
 
 ---
 
-## Owner-answer patches (Nov 17)
-Source: `features/DECISIONS-ANSWERED.md` batches 1, 2, 3, 5, 6. Sections 28.x continue the numbering of this file; migrations in 28.11. Legal caveats of the ban requirement (hosted deployments only; GDPR access/portability; best-effort detection; hashed identifiers with purpose and retention) are binding and repeated where they change a column.
+## 28 to 32. Moved to sibling files
 
-### 28.1 Overview and ownership
-| Table | Level | Purpose |
-|---|---|---|
-| `deployment_licences` | INST (no `workspace_id`) | one current row per deployment: hosting, trial/grace clocks, enforcement mode, link to the signed `licenses` file (13.6) |
-| `workspace_account_state` | INST-with-tenant-read (has `workspace_id`; tenant `SELECT` only) | current base state of a workspace and its read-only exceptions (workspace, team, project) |
-| `ban_events` | INST, append-only | ledger of every state transition and exception |
-| `account_identifiers` | INST | keyed hashes used by the trial-abuse matcher |
-| `trial_abuse_signals` | INST | review queue: new trial resembles an expired/banned/abusive account |
-| `automation_detections` | INST | bot/automation signals (best effort), mostly from banned scopes |
-| `instance_alerts` | INST | superadmin console feed (ban/abuse/licence items, acknowledge) |
-`licenses` (13.6) stays the store of the uploaded signed licence file; `deployment_licences` is the state holder and references it (`license_id`). `workspace_plans.status` (13.4) keeps describing **paid-plan** health (`past_due`, `grace`); the trial -> grace -> ban lifecycle below is a separate, stricter layer evaluated first (`workspace_account_state`), and `plan.changed source=trial|grace_expired` (F25 addendum) is still emitted at the same moments. Roles: DB writes by `draqen_instance` / `draqen_system` only; tenants read their own `workspace_account_state` rows (RLS `workspace_id = app.workspace_id`) so the ban screen and authorizer can render, and nothing else.
-
-### 28.2 `deployment_licences`
-| Column | Type | Null | Default | Notes |
-|---|---|---|---|---|
-| id | uuid | no | app | PK |
-| hosting | text | no | `'ours'` | CHECK in (`ours`,`customer`) (F25 `deployment.hosting`) |
-| ban_enforced | boolean | no | | defaults true for `ours`, false for `customer` (instance config `licence.ban_enforced`); false means the lifecycle only gates features (Free limits) |
-| source | text | no | `'first_boot_trial'` | `first_boot_trial`, `licence_file`, `subscription`, `manual` |
-| license_id | uuid | yes | | FK `licenses(id)` (the active signed file when `source='licence_file'`) |
-| state | text | no | `'trial'` | CHECK in (`trial`,`grace`,`banned`,`active`,`free`); `free` = customer-hosted fall-back (no ban), `active` = valid licence or paid |
-| trial_started_at | timestamptz | no | now() | first boot; stored once, also inside the signed install record |
-| trial_ends_at | timestamptz | no | | `trial_started_at + trial_days` (instance config `licence.trial_days`, 30) |
-| grace_ends_at | timestamptz | yes | | `trial_ends_at + grace_days` (`licence.trial_grace_days`, 30) when the trial lapses without licence/payment |
-| banned_at | timestamptz | yes | | |
-| state_changed_at | timestamptz | no | now() | |
-| install_record | bytea | yes | | signed first-boot record (anti clock rollback and re-install) |
-| instance_fingerprint | text | yes | | same value as `licenses.instance_id` |
-| is_current | boolean | no | true | partial unique `(is_current) WHERE is_current` (one current row); history rows kept |
-| Std | | | | |
-Constraints: `CHECK (state <> 'banned' OR ban_enforced)`; `CHECK ((state IN ('grace','banned')) = (grace_ends_at IS NOT NULL OR state = 'banned'))`. Transitions only through `licensing.Transition()`, daily job `licence.lifecycle_tick` (and on licence install/payment): `trial` -> `grace` (at `trial_ends_at`), `grace` -> `banned` (at `grace_ends_at`; `ban_enforced` true) or `free` (not enforced), any -> `active` (valid licence installed or payment confirmed), `banned` -> `active` only by superadmin action or the automated payment hook. For multi-workspace hosted deployments the trial belongs to the **workspace** (each hosted workspace gets its own base row in `workspace_account_state`, 28.3); the deployment row then tracks the instance's own licence only. Events: `account.trial_started`, `account.grace_started`, `account.banned`, `account.unbanned` (28.9). Retention: forever.
-
-### 28.3 `workspace_account_state`
-One **base** row per workspace (scope `workspace`, state `trial|grace|banned|active`) plus any number of **exception** rows (`readonly_exception`) scoped to the workspace, a team or a project.
-| Column | Type | Null | Default | Notes |
-|---|---|---|---|---|
-| id | uuid | no | app | PK |
-| workspace_id | uuid | no | | FK `workspaces(id)` (01); composite unique `(workspace_id, id)` |
-| scope_type | text | no | `'workspace'` | CHECK in (`workspace`,`team`,`project`) |
-| scope_id | uuid | no | | equals `workspace_id` for scope `workspace`; team/project validated by trigger (composite existence check, same pattern as `settings`) |
-| state | text | no | `'trial'` | CHECK in (`trial`,`grace`,`banned`,`active`,`readonly_exception`) |
-| source | text | no | `'trial_clock'` | `trial_clock`, `deployment_licence`, `subscription`, `superadmin` |
-| deployment_licence_id | uuid | yes | | FK `deployment_licences(id)` (propagated state) |
-| trial_started_at, trial_ends_at | timestamptz | yes | | base rows only |
-| grace_started_at, grace_ends_at | timestamptz | yes | | base rows only |
-| banned_at | timestamptz | yes | | |
-| ban_reason_code | text | yes | | `trial_expired`, `grace_expired`, `payment_failed`, `abuse`, `manual` (CHECK) |
-| ban_note | text | yes | | <= 1000 chars, shown in the console only |
-| allow_export | boolean | no | false | exception rows only: lets a read-only grant also export; settable only by an instance admin with a reason; audited |
-| granted_by_id | uuid | yes | | `users.id`; **required** for exception rows and superadmin-sourced base transitions |
-| granted_at | timestamptz | yes | | |
-| expires_at | timestamptz | yes | | exception rows: null = until revoked or reinstated, otherwise <= 365 days ahead (UI default 90) |
-| revoked_at / revoked_by_id | timestamptz / uuid | yes | | exception rows only; revocation never deletes the row |
-| version | int | no | 1 | optimistic concurrency for console actions |
-| Std | | | | |
-Constraints: PK(id); unique(workspace_id, id); partial unique `(workspace_id) WHERE state <> 'readonly_exception'` (exactly one base row per workspace; the row is created by `workspaces.Create`, so the table is never empty for a live workspace); `CHECK (state <> 'readonly_exception' OR (granted_by_id IS NOT NULL AND granted_at IS NOT NULL))`; `CHECK (scope_type = 'workspace' OR state = 'readonly_exception')` (base rows are workspace-scoped); `CHECK (state <> 'banned' OR banned_at IS NOT NULL)`; `CHECK (allow_export = false OR state = 'readonly_exception')`.
-Indexes: unique base row above (authorizer lookup, hot, cached 5 s); `(workspace_id, scope_type, scope_id) WHERE state = 'readonly_exception' AND revoked_at IS NULL` (exception lookup per request); `(expires_at) WHERE state = 'readonly_exception' AND revoked_at IS NULL` (expiry job); `(state, grace_ends_at)` (lifecycle tick); `(state) WHERE state = 'banned'` (console list).
-RLS: SELECT `workspace_id = app.workspace_id`; INSERT/UPDATE/DELETE only `draqen_instance`/`draqen_system` (no tenant write policy). `trg_bump_authz_version` (01) is attached so the authorizer snapshot refreshes within seconds. Events: `account.trial_started` (workspace create, first boot), `account.grace_started`, `account.banned`, `account.unbanned`, `account.readonly_granted`, `account.readonly_revoked`; expiry of an exception emits `account.readonly_revoked` with `reason='expired'` (job `licence.exception_expiry`, hourly). Plan interplay: while the base state is `trial` the workspace's effective plan is `enterprise` (entitlement resolver reads `source='trial'`); after `grace` it keeps entitlements, with a banner; when `banned` every data entitlement is moot (28.8); `unbanned` returns the base row to `active` (paid) or back to `grace` with a fresh `grace_ends_at` (superadmin chooses, default `active`). A hosted workspace is created by the instance superadmin only (D-F03-4; instance config `workspaces.self_service_signup` default false), and the base row starts in `trial` (hosted) or copies the deployment state (single-tenant installs).
-Effective state rule (service `accountstate.Effective(ws, scope)`): (1) if base `state <> 'banned'` -> allowed (banner flags per state); (2) if base `banned`: an unrevoked, unexpired exception row whose scope covers the resource (workspace > team > project; a project exception covers only that project's data, a team exception that team's data and projects) -> **read-only allowed**, writes/exports/imports denied unless `allow_export` (exports only); (3) otherwise denied with the banned payload. Result cached with key `(workspace, scope chain)`.
-
-### 28.4 `ban_events` (append-only ledger)
-| Column | Type | Null | Notes |
-|---|---|---|---|
-| id | uuid | no | PK (UUIDv7) |
-| workspace_id | uuid | yes | null for deployment-level transitions |
-| deployment_licence_id | uuid | yes | |
-| scope_type, scope_id | text, uuid | yes | exception scope |
-| event | text | no | CHECK in (`trial_started`,`grace_started`,`banned`,`unbanned`,`readonly_granted`,`readonly_revoked`,`readonly_expired`,`reinstated`) |
-| from_state, to_state | text | yes | |
-| actor_kind | text | no | `instance_admin`, `system`, `billing_hook`, `licence_hook` |
-| actor_user_id | uuid | yes | `users.id` for `instance_admin` |
-| reason_code | text | no | |
-| note | text | yes | |
-| allow_export | boolean | yes | for readonly grants |
-| request_id, ip | text, inet | yes | |
-| created_at | timestamptz | no | |
-Constraints/indexes: `REVOKE UPDATE, DELETE`; unique `(workspace_id, event, created_at)` not required; index `(workspace_id, created_at DESC)` (console history), `(event, created_at DESC)`. Every row is mirrored by the instance audit (`instance_audit_log`, 17.3) and the workspace `audit_log` (`actor_type='system'`, visible as "Draqen operator"). Retention: 7 years. Not partitioned (volume: tens of rows per workspace in its life).
-
-### 28.5 Trial-abuse matching: `account_identifiers`, `trial_abuse_signals`
-Privacy design (binding): only **keyed hashes** (HMAC-SHA-256, per-deployment pepper in `managed_secrets`, `pepper_version` stored so a rotation re-hashes by job) are stored; no reversible identifier, no raw card data (the billing provider's card fingerprint is itself hashed again). Purpose: fraud prevention and licence enforcement (legitimate interest), documented in the privacy policy and DPA; access limited to `instance.abuse.review`, every read is audited; needs legal/privacy sign-off before shipping.
-`account_identifiers`:
-| Column | Type | Null | Notes |
-|---|---|---|---|
-| id | uuid | no | PK |
-| workspace_id | uuid | no | **plain column, no FK** (evidence survives workspace deletion) |
-| kind | text | no | CHECK in (`company_name`,`company_domain`,`email`,`email_domain`,`billing_name`,`tax_id`,`postal_address`,`card_fingerprint`,`ip_prefix`,`device_fingerprint`); IP stored as /24 (IPv4) or /48 (IPv6) prefix before hashing; names normalised (lowercase, strip legal suffixes and punctuation) |
-| hash | bytea | no | 32 bytes |
-| pepper_version | smallint | no | |
-| standing | text | no | `active`, `trial`, `expired`, `banned`, `abusive`; updated on every transition by trigger from `workspace_account_state` / console confirmation; the matcher compares new trials only against `expired`, `banned`, `abusive` |
-| first_seen_at, last_seen_at | timestamptz | no | |
-| retain_until | timestamptz | yes | set when `standing` becomes `expired`/`banned`/`abusive`: last ban or expiry + 24 months (`abuse.hash_retention_months`) |
-Constraints: unique `(workspace_id, kind, hash)`. Indexes: `(kind, hash) WHERE standing IN ('expired','banned','abusive')` (matcher), `(workspace_id)`, `(retain_until) WHERE retain_until IS NOT NULL` (purge job).
-`trial_abuse_signals` (review queue; never auto-bans):
-| Column | Type | Null | Default | Notes |
-|---|---|---|---|---|
-| id | uuid | no | app | PK |
-| new_workspace_id | uuid | no | | the trial that resembles an older account (plain column) |
-| matched_workspace_id | uuid | no | | the expired/banned/abusive account it resembles (plain column) |
-| matched_standing | text | no | | snapshot of `standing` |
-| score | numeric(5,2) | no | | sum of weights of distinct matching kinds: card_fingerprint 5, tax_id 5, company_domain 4, email 4 (exact address; email_domain alone 1), company_name 2, device_fingerprint 2, ip_prefix 1 (instance config `abuse.match.weights`) |
-| evidence | jsonb | no | | `{v:1, matches:[{kind, weight, identifier_id}], computed_at}` (identifier ids only, no values) |
-| status | text | no | `'open'` | `open`, `dismissed`, `confirmed` |
-| needs_review | boolean | no | false | true when `score >= abuse.match.threshold_notify` (8): trial continues, superadmin notified |
-| notified_at | timestamptz | yes | | |
-| reviewed_by_id | uuid | yes | | `users.id` (instance admin) |
-| reviewed_at | timestamptz | yes | | |
-| review_note | text | yes | | |
-| retain_until | timestamptz | yes | | dismissed: `reviewed_at + 90 days`; open/confirmed: last related ban + 24 months |
-| Std | | | | |
-Constraints: unique `(new_workspace_id, matched_workspace_id)`; `CHECK (score >= 0)`; only rows with `score >= abuse.match.threshold_flag` (5) are inserted. `confirmed` sets `account_identifiers.standing='abusive'` for the new workspace (strengthens future matches) and may be followed by a manual ban (no automatic ban). Indexes: `(status, score DESC, created_at DESC)` (queue), `(new_workspace_id)`, `(retain_until)`. Triggers: computed on trial creation, on billing detail entry and when a member with a new email domain joins (job `trial_abuse.scan`, event-driven plus nightly re-scan of trials younger than 30 days). Events: `trial_abuse.flagged`, `trial_abuse.reviewed`. Retention keys (14.0): `trial_abuse.signals`, `trial_abuse.identifiers`.
-
-### 28.6 `automation_detections` and `instance_config` additions
-`automation_detections` (best effort; server-side denial of every data endpoint is the real control):
-| Column | Type | Null | Default | Notes |
-|---|---|---|---|---|
-| id | uuid | no | app | PK |
-| workspace_id | uuid | yes | | plain column; null for pre-auth traffic |
-| scope_type, scope_id | text, uuid | yes | | banned scope that triggered it |
-| user_id | uuid | yes | | `users.id` when authenticated |
-| session_id | uuid | yes | | `user_sessions.id` |
-| api_key_id | uuid | yes | | |
-| actor_type | text | no | `'user'` | S9 vocabulary |
-| signals | jsonb | no | | `{v:1, signals:[{key, weight, detail}]}`; keys: `webdriver`, `headless_ua`, `cdp_devtools`, `impossible_timing`, `non_browser_on_ui_route`, `scripted_api_pattern` (fixed-interval polling, id enumeration, bulk GET bursts) |
-| score | smallint | no | | sum of weights, 0..100 |
-| client_fingerprint_hash | bytea | yes | | HMAC of the client-signal hash (F01-U34); same pepper as 28.5 |
-| ip | inet | yes | | full address kept 30 days then truncated by the purge job |
-| user_agent | text | yes | | truncated to 300 chars |
-| method, route | text | yes | | route template, not the URL with ids |
-| was_banned_scope | boolean | no | false | true when raised on a banned scope (these are the ones notified) |
-| action_taken | text | no | `'logged'` | `logged`, `blocked`, `blocked_notified`, `rate_limited` |
-| dedupe_key | text | no | | `<workspace or ip>:<fingerprint>:<10-minute bucket>`; unique; repeat hits increment `occurrences` and `last_seen_at` |
-| occurrences | int | no | 1 | |
-| first_seen_at, last_seen_at | timestamptz | no | now() | |
-| review_status | text | no | `'new'` | `new`, `acknowledged`, `ignored`, `escalated` |
-| reviewed_by_id / reviewed_at | uuid / timestamptz | yes | | |
-| retain_until | timestamptz | no | | default created + 180 days (`automation.detection_retention_days`) |
-Constraints: unique(dedupe_key); `CHECK (score BETWEEN 0 AND 100)`. Indexes: `(review_status, last_seen_at DESC)` (console queue), `(workspace_id, last_seen_at DESC)`, `(retain_until)`. Detection runs for every request on a banned scope; for non-banned scopes only ordinary abuse rate limiting applies (no rows). The request is **always blocked first** (403 `account_banned`), then recorded and the superadmin notified (`instance_alerts`). Events: `automation.detected`, `automation.blocked` (a blocked request with `score >= automation.block_threshold` or any request from an already-flagged fingerprint). Retention key `automation.detections`.
-`instance_alerts` (console feed): `id`, `kind` (`ban`, `trial_abuse`, `automation`, `licence`, `exception_expiring`), `severity` (`info`,`warning`,`critical`), `ref_table`, `ref_id`, `title_key`, `payload jsonb {v:1,...}`, `created_at`, `acknowledged_by_id`, `acknowledged_at`; index `(acknowledged_at NULLS FIRST, created_at DESC)`. Notification delivery: in-app plus email to all active `instance_admins` through `system_notice` (deduped by `kind+ref_id`).
-**`instance_config` seed keys added** (17.2): `licence.trial_days` (30), `licence.trial_grace_days` (30), `licence.ban_enforced` (true hosted, false customer-hosted), `licence.ban_after_grace` (true), `licence.readonly_after_grace` (false), `account.exception_max_days` (365), `abuse.match.threshold_flag` (5), `abuse.match.threshold_notify` (8), `abuse.match.weights` (json), `abuse.hash_retention_months` (24), `abuse.dismissed_retention_days` (90), `automation.detect_enabled` (true), `automation.block_threshold` (40), `automation.detection_retention_days` (180), `workspaces.self_service_signup` (false), `auth.break_glass_enabled` (false everywhere), `auth.trusted_issuers`, `auth.local_bootstrap_after_sso` (false), `integrations.custom_chat_apps` (false hosted, **true** in the on-prem profile), `reports.renderer_available` (false; deployment flag `reportsRenderer`). `failover`, `primaryRegion` and secondary regions are CDK context (infrastructure), not config rows. `instance_config.key='instance_admins'` mirror stays as in 17.3; the authoritative instance-admin and instance-realm tables are 01's `instance_admins` and `instance_auth_realms` (T1: 17.3's "auth_realms row with null workspace" wording is superseded).
-
-### 28.7 Superadmin console data (per deployment)
-Pages and their sources (all through `draqen_instance`, no tenant data): Workspaces (`instance.workspace_summary` + account state), Licences and trials (`deployment_licences`, `licenses`, `workspace_account_state`), Bans (state + `ban_events`), Trial-abuse flags (`trial_abuse_signals` joined to `instance.workspace_summary` for both workspaces), Bot detections (`automation_detections`), Alerts (`instance_alerts`), Vouchers, Usage, Health, Config. Actions require a reason and write both audit logs: ban (`instance.account.ban`), unban/re-enable (`instance.account.unban`), grant/revoke read-only exception (`instance.account.readonly.manage`), dismiss/confirm a trial-abuse flag (`instance.abuse.review`), acknowledge/ignore a detection (`instance.automation.review`). View `instance.workspace_summary` gains `account_state`, `trial_ends_at`, `grace_ends_at`, `banned_at`, `active_exceptions` (count). No new flags are needed on `users`. First-login rules for the bootstrap superadmin are 01 P3.
-
-### 28.8 Enforcement hook points
-| # | Hook | Component | Behaviour for a banned scope |
-|---|---|---|---|
-| H1 | Authorizer (API Gateway Lambda authorizer / middleware) | after token and membership checks, before routing | `accountstate.Effective` (cache 5 s, invalidated by `authz_version`) -> `403 account_banned`; open routes: auth, `/v1/health`, `/v1/version`, billing/payment, `GET /v1/account-state`, console |
-| H2 | `authz.Can` / `authz.Plan` (01 P4) | every data atom | deny reason `account_banned` before role evaluation; exception rows allow read atoms only |
-| H3 | Export | `export_jobs` create, scheduled export run, file download presign, BI/`reporting` credentials, SIEM `audit_sinks`, report snapshots | refuse with the banned payload; running jobs are cancelled (`job.failed reason=account_banned`); downloads of existing export files denied; `allow_export` exception lifts only this hook |
-| H4 | Import and sync | `import_jobs`, `sync_connectors` polling and webhooks (both directions), incoming webhook endpoints | refuse/pause (`sync_connectors.status='paused'` with `status_detail='account_banned'`), inbound events rejected, connector state restored on unban |
-| H5 | Egress channels | outbound webhooks, Slack/Teams routes, email out, git links, MCP/OAuth tokens, SSE/realtime | deliveries not attempted (`webhook_deliveries` rows `skipped`), SSE streams closed with `account_banned`, MCP returns the flags |
-| H6 | UI | SPA | renders only the ban screen from `GET /v1/account-state`, purges workspace caches and the service worker |
-| H7 | Detection | request middleware on banned scopes | collects signals, writes `automation_detections`, alerts superadmin (blocking already happened in H1) |
-| H8 | Workers | job runner | jobs for a banned workspace are not dispatched (`jobs.status='deferred'`, reason `account_banned`) except platform jobs (retention, billing, lifecycle tick); data deletion requested by the customer remains possible through the console |
-**Denial payload** (`12-api-conventions.md` 15): `{type:"account_banned", status:403, account_banned:true, data_extraction_prohibited:true, instruction:"<plain-language: this account is banned; the data must be deleted and must not be copied, exported or used>", scope:{type,id}, readonly_available:false, contact:"<billing url>"}`; advisory text for well-behaved agents, the control is the denial. Data protection note: for deployments we host, banned customers keep the legal right to access/portability of personal data; the process is a documented off-platform request path (legal review required).
-
-### 28.9 Events, atoms, jobs, entitlements
-- **Events** (registered in `catalogs/addenda/Z1-events.md`): `account.trial_started`, `account.grace_started`, `account.banned`, `account.unbanned`, `account.readonly_granted`, `account.readonly_revoked`, `trial_abuse.flagged`, `trial_abuse.reviewed`, `automation.detected`, `automation.blocked`. All internal, instance audit, SIEM. Relayed here to `instance_audit_log` and the workspace `audit_log`.
-- **Permission atoms** (`Z1-permissions.md`): `instance.account.ban`, `instance.account.unban`, `instance.account.readonly.manage`, `instance.abuse.review`, `instance.automation.review` (instance scope, never role-grantable, granted to every active `instance_admins` row). (F25's single draft ban-manage atom is superseded by the three `instance.account.*` atoms.)
-- **Job kinds** (24.2): `licence.lifecycle_tick` (daily, queue `jobs-maintenance`, event_kind `-`), `licence.exception_expiry` (hourly), `trial_abuse.scan` (event + nightly), `trial_abuse.purge` (daily: identifiers past `retain_until`, dismissed signals past 90 days), `automation.detections_purge` (daily; truncates IPs after 30 days), `identity.expire_org_grants`, `identity.purge_recovery_links` (owner 01).
-- **Retention targets** (14.0): `trial_abuse.identifiers` (24 months after last ban/expiry, fixed), `trial_abuse.signals` (dismissed 90 days; others 24 months), `automation.detections` (180 days, instance-configurable), `ban_events` (7 years, fixed).
-- **Entitlements**: `reports.snapshots` (boolean; **Enterprise T**, Free/Pro/Plus F, Internal T; requires instance `reports.renderer_available` and workspace `reports.renderer=on`), usage counter `report_renders` (per month, meter row in 24.5; limit `reports.renders_per_month`, unset = unlimited). `members_all_admin` unchanged. D-F25-9: `issues.max` basis **counts archived issues** (the metric query is `deleted_at IS NULL`, archived included) and the UI quota text says so.
-- **Free-plan limits (D-F03-5 / D-F06-6)**: in the matrix (section 25) the Free column of `custom_fields.max`, `workflow_custom`, `terminology`, `gates`, `issue_types_custom` and related customisation keys loses any extra cap; Free keeps only Linear's limits (2 teams, 250 issues, 10 MB uploads). Row edits are listed in 28.10.
-
-### 28.10 Integrations: Jira REST adapter and chat tags
-- **Jira Server/DC (D-F21-3, both paths).** File path: `import_jobs.source='jira_file'` (unchanged). Direct path: `integrations.type='jira_server'` with `variant='self_hosted'`, `auth_method='pat'` (secret in `config_enc` as `{v:1, pat}`; base URL https only, `custom_ca_pem` allowed), and either an `import_jobs` row with `source='jira_server_rest'` (one-off) or a `sync_connectors` row `system='jira_server'` (ongoing; two-way only when feature flag `f21.sync_two_way` is on for the workspace, D-F21-11). `integrations.config` schema for `jira_server` (additive, `v:1`): `{"api_version":"2","page_size":50,"max_rps":4,"burst":8,"retry":{"honour_retry_after":true,"max_attempts":6,"backoff_s":[1,2,4,8,16,32]},"timeout_s":30,"jql_scope":null,"user_match":"email"}`; pagination `startAt/maxResults` with a stable ordering by `updated`/`id` and the cursor kept in `import_jobs.checkpoint` / `sync_connectors.cursor`; rate-limit handling honours `Retry-After` and slows the shared limiter (`rate_limit_buckets` key `integration:<id>`). No new table: errors land in `import_errors` / `sync_errors`, entity mapping in `external_refs` (02) with connector id.
-- **Chat tags (D-F20-2).** `#internal`, `#customer`, `#external` prefix parsing happens in the chat handler (F20); no table. `chat_thread_messages` (6.5) already records the produced comment id and visibility; the tag-stripped text is what is stored in `comments`, the raw message is not kept. Audit: `comment.created` carries `source='slack'|'teams'`.
-- **One shared chat app per instance (D-F20-1).** `integrations` rows of type `slack`/`teams` use the shared app credentials from `instance_config` unless `integrations.custom_chat_apps` is true **and** the workspace registered its own (`integrations.config.app_mode='custom'`, new optional key; app secrets in `config_enc`). Always allowed in the on-prem profile.
-
-### 28.11 Resolved requests, requests to others, migrations
-| From | Request | Decision | Where |
-|---|---|---|---|
-| F25 7.11 / U28-U33 | state machine, exceptions, ban ledger, abuse queue, detections, deploy password | Accepted; table names as assigned (`deployment_licences`, `workspace_account_state`, `ban_events`, `trial_abuse_signals`, `automation_detections`) plus `account_identifiers`, `instance_alerts` | 28.1-28.7 |
-| F01 U31-U33 | enforcement in authorizer / `authz.Can` | Accepted; 01 P4 | 28.8 |
-| F21 U33 | export/import/sync block | Accepted | 28.8 H3, H4 |
-| F21 D-F21-3, D-F21-11 | Jira REST adapter, two-way flag | Accepted, no new table | 28.10 |
-| F20 D-F20-1, D-F20-2 | shared apps, chat tags | Accepted, config only | 28.10 |
-| F23/F27 | renderer default off, entitlement and meter | Accepted | 28.9 |
-Requests to other domains: **01** attach `trg_bump_authz_version` to `workspace_account_state` (01 migration 0031); **01** invitation checks read `customers.invite_any_domain` (03); **02** `comments.source` accepts `teams`; **03** registry keys listed in 03 patches; **04** `reports` snapshot path checks `accountstate`; no other domain changes.
-User reference columns (R21) added: `workspace_account_state.granted_by_id`, `revoked_by_id` (keep, instance actors), `ban_events.actor_user_id` (keep), `trial_abuse_signals.reviewed_by_id` (keep), `automation_detections.user_id` (rewrite on merge, keep on erasure as hashed reference only), `automation_detections.reviewed_by_id` (keep), `instance_alerts.acknowledged_by_id` (keep).
-Migrations (continue section 22):
-23. `0023_deployment_licences_account_state`: `deployment_licences`, `workspace_account_state` (+ scope triggers, partial uniques, RLS select policy), `ban_events` (revoke update/delete), first-boot seeding function `licensing.seed_first_boot()` (creates trial row and base rows for existing workspaces with `trial_started_at = workspaces.created_at`, `source='deployment_licence'`; **never retroactively bans**: existing hosted workspaces start a fresh 30-day trial window, flagged for review before release).
-24. `0024_trial_abuse_automation`: `account_identifiers`, `trial_abuse_signals`, `automation_detections`, `instance_alerts`, retention targets, job kinds.
-25. `0025_instance_config_owner_answers`: seed keys of 28.6; view `instance.workspace_summary` extended; `feature_flags` row `f21.sync_two_way` (disabled, workspace-targeted).
-26. `0026_import_jira_rest_pat`: widen `import_jobs.source` and `integrations.auth_method` checks, `integrations.config` JSON schema for `jira_server`, optional `app_mode`.
-27. `0027_entitlements_owner_answers`: `reports.snapshots` entitlement and `plan_entitlements` rows, `report_renders` usage counter, Free-plan cap removals in the matrix, `issues.max` metric text.
-
-### 28.12 Owner-answer patches, batches 6-8 (Nov 17)
-Source: `features/DECISIONS-ANSWERED.md` batches 6, 7, 8. Additive; continues 28.11 migrations.
-
-| ID | Change | Where |
-|---|---|---|
-| D-F03-5 / D-F06-6 | Free-plan extra limits **removed** from the plan x entitlement matrix (section 25): `custom_fields.max` 200, `workflows.max` null, `workflow_custom`, `terminology`, `issue_types_custom` T on Free. Free keeps only Linear's limits: `teams.max` 2, `issues.max` 250, `upload.max_bytes` 10 MB. Plan seeds (`plan_entitlements` rows for plan `free`) follow the matrix; no `plan_entitlements` row may carry a Free-only customisation cap | section 25, migration 28 |
-| D-F25-9 | `issues.max` basis: **archived issues count**. Usage gauge `issues_active` = `count(*) WHERE deleted_at IS NULL` (archived included); archive/unarchive does not change it; UI quota text says "archived issues count". 02 `issues.CountActive` implements it | 24.5 counter definition |
-| D-F25-5 | Flag `billing.credit_removed_seats` (bool, default **false**, already seeded in `instance_config` 17.2; confirmed, no tenant setting): removing a seat mid-term gives no credit; `billing.proration_trueup` adds credit lines only when true | billing job |
-| D-F03-2 | Entitlement `sub_teams.max_depth`: Plus 1, Enterprise 5 (matrix row above); service check `422 team_depth_plan_limit` | 01 P5 |
-| D-F03-4 | Workspace creation by instance admin only: setting/instance config `workspaces.self_service_create` (bool, default **false**, `instance_config`, 17.2; supersedes the earlier seed key `workspaces.self_service_signup`, which is kept as a read alias); when false `POST /v1/workspaces` answers `403 workspace_creation_instance_only` for non-instance admins and only `instance.workspace.create` actors (console) may create. Signup flow stays hidden. Consumed by 01 bootstrap | 17.2 seed, 01 P6 |
-| D-F19-7 | Webhook auto-disable threshold default 5 exhausted deliveries, configurable per webhook 3-20 (`webhooks.auto_disable_after`); the `webhook.auto_disabled` payload (`consecutive_failures`) is unchanged | 6.x webhooks |
-| D-F14-5 | CRM connectors Salesforce and HubSpot: `integrations.type` gains `salesforce`, `hubspot` (OAuth 2.0 code flow; secrets in `config_enc`; no DB CHECK, registry validated); `sync_connectors.system` in (`salesforce`,`hubspot`), `entity_scope='customers'`. Connector config schema 11.1.1 gains a `crm` block: `{"v":1,"object_map":[{"remote":"Account|Company","local":"customer"},{"remote":"Contact","local":"customer_contact"}],"field_map":[{"remote":"AnnualRevenue","local":"arr_cents","dir":"in","owner":"source"}],"match_on":"external_id|domain|name","schedule":{"interval_s":3600,"webhook":true},"conflict_policy":"source_wins","delete_policy":"ignore|archive"}`. Links are stored in 02 `external_refs` (kinds `customer`, `customer_contact`, `connector_id`, `last_synced_hash`); **no `crm_sync_links` table is introduced** (reuses `external_refs`); 05 supplies the `Upserter` and customer-side columns. Shared adapter framework with F20: rate limits, backoff, reauth event `sync_connector.reauth_required`. Events: existing `sync_connector.*`; catalogue enum `system` widened to add `salesforce`,`hubspot` (06 addendum) | 11.1, 11.1.1 |
-| D-F23-9 | time logged per person visible to anyone with analytics access for the team: noted for 04 (no 06 impact) | 04 |
-| D-F25-12 | Usage limits pause the feature and notify; **no overage billing in v1** (no overage columns in `usage_*`) | none |
-| D-F22-2 | Audit streaming sinks at launch: S3 and webhook (`audit_sinks.kind` enabled at launch: `s3`, `webhook`; `splunk_hec`, `syslog` stay in the CHECK but are gated by flag `audit.sinks_extended` (off) until "right after" launch) | 12.5 |
-| D-F17-3 | SLA breach alerts bypass quiet hours; workspace admin can change (03 setting `notifications.sla_bypass_quiet_hours`, default true; 03 P7) | 03 P7 |
-Retention keys unchanged. Migration `0028_owner_answers_batch678`: matrix row edits, `webhooks.auto_disable_after` check 3..20, gauge definition, `instance_config` seed `workspaces.self_service_create=false` (alias of `workspaces.self_service_signup`), `sync_connectors.system` doc/enum widening, `audit_sinks` extended-kind flag.
-
-### 28.13 Jobs and schedulers: resolution of gaps G1-G16 (Nov 18)
-Source: `jobs-and-schedulers.md` section 11 (now marked resolved there). Additive to 9.1, 9.8, 9.8a, 9.9 and 24.2; nothing in 24.2 is removed. Rulings use one rule: **the registry (this file) and `catalogs/events.md` win over F-docs; `features/F27` and `ci-cd.md` win for infrastructure (queue topology, schedule groups, backup window); a security or data-correctness requirement of the owning F-doc wins over a looser cadence.** Companion edits: F27 6.4 (schedule table, retry policy), 4.3 (Jobs API), 12.4 (alarms), 16 (units I36-I40); `ci-cd.md` stack table; `catalogs/addenda/Z2-events.md`.
-
-#### 28.13.1 The seven missing job kinds (G1, G2, G3, G4) and three platform kinds this resolution adds
-Registry owner column = `job_kinds.owner_domain`; "impl" = doc whose package implements the handler. Class and queue as in `jobs-and-schedulers.md` section 2. Own-row retention = the `jobs` row (succeeded 1 d, failed/dead 14 d, key `jobs`) unless another store is named.
-| Kind (aliases) | Owner (impl) | Queue / run mode | Trigger and schedule | Idempotency / lock | Retention of own records | event_kind |
-|---|---|---|---|---|---|---|
-| `system.republish_jobs` (`platform.republish_jobs`, tick `tick-jobs`) | 06 (F00) | inline in `scheduler`, no queue | every 1 min (`tick-1m`); selects `jobs` with `state='queued' AND dispatched_at IS NULL AND created_at < now()-30 s`, `FOR UPDATE SKIP LOCKED LIMIT 200`, sends to the row's SQS queue, sets `dispatched_at`; no-op in Postgres mode | row `dispatched_at`; a duplicate send is harmless because consumers claim by `jobs.id` | no rows; `job_schedules` row `tick-jobs`; metric `JobsRepublished` | - |
-| `system.purge_jobs` (`platform.purge_jobs`) | 06 (F00) | `jobs-maintenance` | hourly, slot `:02` | batches of 5 000 by `(finished_at, id)`; deletes are idempotent; skips rows of a workspace under `legal_hold` only when `workspace_id` is set and the row is `failed`/`dead` (a `jobs` row is not tenant evidence otherwise) | enforces key `jobs` (1 d / 14 d); `purge_runs` row target `jobs` | - |
-| `identity.saml_cert_rotate` | 01 (F01 `internal/auth/jobs/saml_cert.go`) | `jobs-maintenance` | class W, daily at local 02:00 + hash offset; state machine of 01 3.5.2: `pending` created `overlap_days` (14) before expiry, `pending -> active` after overlap or admin confirm, old `active -> retiring`, `retiring -> retired` after 30 d and `private_key_enc` nulled | `(realm_id, certificate_id, transition)`; advisory lock per realm | `saml_certificates` rows follow 01 (retired keys nulled, rows kept); event `secret.rotated` | - |
-| `identity.saml_cert_expiry_check` | 01 (F01) | `jobs-maintenance` | class W, daily at local 02:00 + hash offset | emits `secret.expiring` at 30, 14 and 7 days before `not_after`, IK `T` per threshold; metric `SamlCertDaysLeft` (F01 alarm `saml_cert_days_left < 14`) | none | - |
-| `identity.saml_metadata_refresh` (**canonical**; `secrets.refresh_idp_metadata` is an alias, G2 duplicate resolved: one handler, one `jobs` kind) | 01 (F01) | `jobs-maintenance` | class W, daily; only realms with `idp_metadata_url` | `(realm_id, metadata_sha256)`; unchanged metadata is a no-op; a changed signing cert is staged as `pending` and the admin notified | none | - |
-| `issues.reassign_open` | 02 (F02 offboarding) | `jobs-bulk`, priority 5 | admin offboarding action (member removed/suspended with "reassign open issues"); not scheduled | `(offboarding_id)`; keyset batches of 500; per batch one `sync_id`, `via='offboard'`; resumable by cursor, cancellable | `jobs` row; `job.completed` history 1 y | `bulk_batch` |
-| `views.reseed_system` | 04 (F07) | `jobs-bulk` | admin action "re-seed system views" for one team or all teams; not scheduled | `(team_id, blueprint_version)`; never overwrites a view with `modified_by_admin` | `jobs` row; `job.completed` 1 y | `bulk_batch` |
-| `system.dispatch_due` (new) | 06 | inline in `scheduler` (step 2 of `tick-jobs`) | every 1 min; the cadence dispatcher of 28.13.4 | claims due `job_schedules` rows `SKIP LOCKED`; enqueue idempotency key `<kind>:<ws or ->:<next_run_epoch>` | `job_schedules` | - |
-| `system.synthetic_probe` (new; tick `tick-synthetic`) | 06 (F27 12.8) | inline in `scheduler` | every 5 min (`tick-5m`) | none; metric `SyntheticOk` | none | - |
-| `system.purge_job_markers` (new) | 06 | `jobs-maintenance` | daily, I-slot 02:44 UTC | batch delete of `daily_job_runs` older than 60 d | enforces new key `daily_job_runs` | - |
-Aliases accepted from now on (G1b, G5): `platform.relay_sweep` = `system.outbox_sweep`, `platform.reap_jobs` = `system.jobs_reaper`, `platform.purge_idempotency` = `system.idempotency_purge`, `platform.maintain_partitions` = `system.partitions`, `platform.purge_rate_limit_buckets` = `ratelimit.purge_idle`, `issues.reconcile_counters` = `issues.reconcile_rollups`, `sla.recompute` = `sla.rebase_*` (span name only), `search_reindex` = `search.reindex` (event kind), `secrets.refresh_idp_metadata` = `identity.saml_metadata_refresh`.
-
-#### 28.13.2 One named purge job per retention key (G7e)
-Every purge kind has `retention_key` set, `supports_dry_run = true`, and runs as an ordered step of `system.retention` (02:00 UTC, one `purge_runs` row per workspace and target) or as its own scheduled kind where the key is instance-wide. A failed purge ends the `purge_runs` row `failed` and emits `job.failed`; `legal_hold` ends it `failed error='legal_hold'` (14.2). Keys that already had a named job are listed for completeness.
-| Retention key (default) | Purge job (owner) | Scheduled by |
-|---|---|---|
-| `jobs` (1 d / 14 d) | `system.purge_jobs` (06) | hourly `:02` |
-| `daily_job_runs` (60 d; **new key, mode S**) | `system.purge_job_markers` (06) | I-slot 02:44 |
-| `idempotency_keys` (24 h) | `system.idempotency_purge` (06) | `tick-10m` |
-| `outbox`, `change_log`, `consumer_inbox`, `rule_runs` partitions, `mcp_usage_log` (90 d) | `system.partitions`, `system.change_log_purge` (06) | `tick-retention` 02:00 |
-| `rule_delays_resolved` (30 d) | `rules.purge_delays` (06, new) | step of `system.retention` |
-| `rules.dry_runs` (30 d) | `rules.purge_dry_runs` (06) | I-slot 03:49 |
-| `webhook_deliveries` (30 d) | `webhooks.purge_deliveries` (06, new) | step of `system.retention` |
-| `incoming_webhook_receipts` (30 d) | `webhooks.purge_receipts` (06, new) | step of `system.retention` |
-| `reminders` (90 d after fired) | `notifications.purge_reminders` (06, new) | step of `system.retention` |
-| `notification_digests` (90 d) | `notifications.purge_digests` (06, new) | step of `system.retention` |
-| `notifications_read`, `notifications_unread` | `notifications.purge` (06) | step of `system.retention` |
-| `usage_counters` (25 months) | `usage.purge_counters` (06, new) | I-slot 03:37 (acts only on the 1st of a month) |
-| `api_usage_hourly` (35 d) | `apikeys.purge_usage` (06, new) | I-slot 02:47 |
-| `audit_verifications` (2 y) | `audit.purge_verifications` (06, new) | I-slot 02:50 |
-| `integration_event_receipts` (14 d) | `integrations.purge_receipts` (06, new) | I-slot 02:53 |
-| `sync_log` (30 d), `sync_errors` (90 d) | `sync.purge_log` (06, new; both keys) | step of `system.retention` |
-| `channel_route_posts` (180 d) | `chat.purge_posts` (06, new) | I-slot 02:56 |
-| `import_logs`, `import_source_files` | `import.purge_logs` (06) | I-slot 04:04 |
-| `export_files` (7 d) | `export.expire_files` (06) | `tick-expiry` |
-| `translation_cache` | `translate.cache_purge` (06) | I-slot 04:01 |
-| `planning.dashboard_schedule_runs` (90 d) | `dashboard.purge_runs` (04, new) | step of `system.retention` |
-| `planning.report_files` (30 d) | `dashboard.purge_report_files` (04, new) | I-slot 02:59 |
-| `kb.feedback` (2 y) | `kb.purge_feedback` (04, new) | I-slot 03:02 |
-| `kb.search_log` (180 d), `kb.deflections` (365 d) | `kb.aggregate_stats`, `kb.deflection_sweep` (04) | W daily |
-| `email_raw` (180 d) | `email.purge_raw` (05, new) | step of `system.retention` (honours `importance='keep'`) |
-| `email_quarantine` (30 d) | `email.purge_quarantine` (05) | I-slot 04:07 |
-| `customers_deleted`, `customer_requests_deleted`, `customer_notes_deleted` (30 d) | `customer.purge` (05) | W daily |
-Not a job: `files.*` keys are covered by `files.purge_deleted` and `files.reap_orphans` (28.13.3).
-
-#### 28.13.3 Cadence enum, slots for the kinds that had none (G7, G8, G9)
-Enum is `1m,5m,10m,15m,hourly,daily,nightly,weekly,monthly`. Normalisations (G8): `60 s` and `30 s` -> `1m`; `2 min` (`git.poll_checks`) -> `5m` (webhooks are primary, the poll is a fallback; PR check lag up to 5 min is acceptable); `10 min` is added to the enum. `monthly` kinds (`billing.proration_trueup`, `usage.purge_counters`) are class W/I rows whose `next_run_at` is the first run day; no EventBridge schedule exists for them. Slots are UTC unless marked local.
-
-**A. Every-minute to 15-minute kinds (G7a).** `run_mode inline` = runs inside the `scheduler` Lambda within the 25 s tick budget (<= 5 s each); `queued` = enqueued on the queue named.
-| Kind | Cadence / slot | Mode, queue | Note |
-|---|---|---|---|
-| `kb.stats_flush` | 1m | inline | flush `kb_event_buffer` |
-| `desk.template_usage_fold` | 1m | inline | |
-| `presence.sweep` | 1m (was 60 s) | inline | |
-| `doc.sweep_rooms` | 1m | inline | kill switch `docs.collab.enabled` |
-| `email.sweep_retries` | 1m | inline | kill switch `f16.email_outbound` |
-| `csat.send` | 1m via `tick-expiry-content` (`claim_due_csat`) | inline | SQS delay only for the last seconds |
-| `rules.reap_stuck_runs` | 5m, offset `:02` | queued `jobs-maintenance` | |
-| `git.poll_checks` | 5m (was 2 min), offset `:03` | queued `jobs-maintenance` | |
-| `domain.verify_poll`, `email.domain_verify`, `customer.domain_verify` | 5m inside `tick-integrations-health` | queued | after 72 h pending the cadence drops to daily by row `next_check_at` |
-| `rules.purge_chain_visits` | 10m, offset `:03` | inline | `DELETE .. LIMIT 5000` |
-| `chat.audience_sweep` | 15m, offset `:07` | queued `jobs-maintenance` | |
-
-**B. Hourly kinds (G7b), minute offset inside the hour** (spread 3 min apart so no two heavy kinds start together; `tick-1h` itself runs at `:00`).
-`:02` `system.purge_jobs` · `:05` `identity.expire_members` · `:08` `identity.expire_invitations` · `:11` `identity.expire_access_requests` · `:14` `issues.expire_undo` · `:17` `fields.rollback_expire` · `:20` `rules.expire_delays` · `:23` `webhooks.suppressed_aggregate` · `:26` `voucher.expire` · `:29` `licence.exception_expiry` · `:32` `planning.reconcile` · `:35` `email.loop_state_cleanup` · `:38` `email.suppression_expire` · `:41` `identity.gc_challenges` · `:44` `auth.gc_sessions` · `:47` `auth.purge_tokens` · `:50` `issuecontent.strip_stale_anchors` · `:53` `files.reap_orphans` · `:56` `ratelimit.purge_idle` · `:58` `integrations.expire_prev_secret` sweep (rows whose previous secret is due to expire, due column added by F20 with the job). All `queued` on `jobs-maintenance` except `issues.expire_undo` and `voucher.expire` (inline).
-
-**C. Daily kinds.** Class I = one instance-wide row at a fixed UTC time; class W = one row per workspace at the workspace-local `daily_hour` (setting, default 02:00) plus `hash(workspace_id, kind) mod 50` minutes (so 50 workspaces spread over about 50 min; kinds with a documented local time use that time plus 0-19 min). Existing EventBridge groups keep their kinds: `tick-daily-0200` = `system.partitions`, `system.retention`, `system.change_log_purge`, `notifications.purge`; `tick-daily-0330` = `usage.rollover`, `usage.storage_recompute`, `notifications.reconcile_counters`, `issues.reconcile_rollups`, `license.verify`, `issues.purge_trash`, `issues.expire_drafts` (**`files.reap_orphans` removed from this group: hourly wins**); `tick-weekly` = `issues.thin_text_versions`.
-| Class I slot (UTC) | Kinds (one per slot, 3 min apart) |
-|---|---|
-| 02:44 `system.purge_job_markers`, 02:47 `apikeys.purge_usage`, 02:50 `audit.purge_verifications`, 02:53 `integrations.purge_receipts`, 02:56 `chat.purge_posts`, 02:59 `dashboard.purge_report_files` | purge family after `tick-retention` (starts 02:00, expected done by 02:40) |
-| 03:02 `kb.purge_feedback`, 03:05 `files.purge_deleted`, 03:08 `issues.purge_comment_bodies`, 03:11 `config.purge_drafts`, 03:14 `config.prune_versions`, 03:17 `planning.purge_trash`, 03:20 `planning.share_cleanup`, 03:23 `doc.purge_updates`, 03:26 `analytics.purge_cache` | purge family, ends before the 03:30 batch |
-| 03:37 `usage.purge_counters`, 03:40 `usage.gauges_recompute`, 03:43 `webhooks.cancel_stale`, 03:46 `oauth.purge`, 03:49 `rules.purge_dry_runs`, 03:52 `trial_abuse.purge`, 03:55 `automation.detections_purge`, 03:58 `trial_abuse.scan` | after the 03:30 batch |
-| 04:00 `customer.demand_reconcile` (documented, unchanged), 04:01 `translate.cache_purge`, 04:04 `import.purge_logs`, 04:07 `email.purge_quarantine`, 04:10 `identity.gc_users`, 04:12 `identity.sweep_scopes`, 04:14 `identity.expire_org_grants`, 04:15 **`customer.counters_reconcile` (moved from 04:30, G9)**, 04:17 `identity.purge_recovery_links`, 04:19 `secrets.purge_retired`, 04:21 `fields.suggest_index`, 04:23 `security.reconcile_levels`, 04:25 `kb.review_due`, 04:27 `blueprint.check_updates` | last slot 04:27; the RDS backup window is 04:30-05:30; batch loops yield before their 810 s limit |
-| Class W kinds | `licence.lifecycle_tick`, `billing.seat_snapshot`, `billing.reconcile`, `billing.invoice_sync` (daily leg), `plan.expiring_timer`, `secrets.rotate_due`, `secrets.expiry_warn`, `integrations.expiry_warn`, `git.verify_hooks`, `identity.access_review_run`, `identity.api_key_expiry_warning`, `identity.saml_cert_rotate`, `identity.saml_cert_expiry_check`, `identity.saml_metadata_refresh`, `auth.rotate_signing_keys` (daily check), `issues.reconcile_team_counts` (S8, 28.13.9), `planning.snapshot_nightly` (local midnight, `daily_hour=0` override), `planning.auto_health` (local 02:00), `sla.reconcile` (local 02:30), `kb.aggregate_stats`, `kb.deflection_sweep`, `doc.thin_versions`, `views.thin_versions`, `views.digest`, `recents.prune`, `customer.health_recompute`, `customer.purge`, `planning.completion_items_purge`, `trial_abuse.scan` hosted legs, `billing.proration_trueup` (monthly: billing-cycle day) | all marker-guarded by `daily_job_runs(job, day, workspace_id)` |
-
-**D. Conflicting cadences, one value each (G9).** Winner stated.
-| Item | Value chosen | Winner and why |
-|---|---|---|
-| `identity.expire_assignments` | 1 min in `tick-expiry-security` | events.md 6 + this registry; F02 "5 min" superseded (revert lag <= 1 min) |
-| `identity.expire_shares` | 1 min in `tick-expiry-security` | events.md 6; F02 "15 min" superseded |
-| `auth.gc_sessions` | hourly `:44` | registry 24.2; F01 "daily" superseded |
-| `auth.purge_tokens` | hourly `:47` | F01 (rotated API key grace must end within an hour); registry "daily" superseded |
-| `issuecontent.strip_stale_anchors` | hourly `:50` | F05 (anchors older than 10 min); registry "daily" superseded |
-| `files.reap_orphans` | hourly `:53`, not in `tick-daily-0330` | 02 + registry; F27 listing corrected |
-| `planning.snapshot_nightly` | class W, local midnight | F10 and F11 agree once `tick-daily` is the W-class dispatch; no separate hourly job |
-| `planning.cycles_tick` (tick `tick-cycles`) | `scheduler` Lambda in `tick-1h`, not an SQS-triggered `jobs-maintenance` message | events.md 6 + F27; F11 text superseded (G14); long work goes to `jobs-bulk` rollover |
-| `sla.tick` | 1 min on AWS; the container in-process ticker may run at 30 s | registry cadence stays `1m`; 30 s is a container-only detail of F15 |
-| `customer.counters_reconcile` | 04:15 UTC | F27/ci-cd backup window 04:30-05:30 wins over F14 04:30 |
-| `queue name spellings` | `jobs-bulk`, `jobs-maintenance` (no `dq-jobs-*`, no `jobs-interactive`) | events.md 5.2; F06 8.9 wording is stale (G14) |
-
-**E. Further rulings.** G12: all six missing `job.started.job.kind` values are registered by existing addenda (`workflow_rebind`, `field_recompute`, `field_index_build` in F06-events; `release_announce` in 04-/06-events; `analytics_rebuild` in F23-events; `retention_cleanup` in 06-events; `licence_lifecycle` in Z1-events); nothing more to add. G15: `jobs-reports` is one of the 7 ESMs on `worker-jobs`; `worker-jobs` does not render PNG/PDF but invokes the `reports-renderer` container Lambda (F27 I32, F23 8.7); with `reportsRenderer: off` the handler renders CSV only and ends PNG/PDF runs `report_run.failed reason=renderer_off`. G16: `tick-expiry` is split into `tick-expiry-security` (role assignments, elevations, guests, invitations, access requests, shares, api keys; per-tick budget 10 s, own heartbeat) and `tick-expiry-content` (export files, `kb_articles.publish_at`, CSAT; budget 10 s); both run concurrently in the `tick-1m` invocation, so a slow content selector can no longer delay elevation revert. `events.md` section 6 keeps `tick-expiry` as the umbrella name.
-
-#### 28.13.4 Schedule groups and tick fan-out design (cost-aware)
-Decision: **8 EventBridge Scheduler schedules in group `dq-<stage>` (unchanged count) plus one `scheduler` Lambda that dispatches everything else by `job_schedules.next_run_at`.** Not one schedule per kind.
-| Option | Schedules | Invocations per day | Cost at 200 and 10 000 users | Verdict |
-|---|---|---|---|---|
-| One schedule per kind and tick | about 110 (19 one-minute, 6 five-minute, 20 hourly, 60+ daily, per-workspace daily x workspaces) | about 30 000 (1-minute ones dominate), plus per-workspace daily x 50 | Scheduler free (14 M free per month), Lambda about $0.5/mo, but 19 separate DB connections/wake-ups every minute and 110 targets to alarm, retry and disable | rejected |
-| **8 grouped schedules + `tick-jobs` dispatcher (chosen)** | 8 | 1 994 (1440 + 288 + 144 + 96 + 24 + 2 + 1 weekly, unchanged) | free; one DB round trip per minute for the due query; per-workspace fan-out is rows, not schedules | chosen |
-| One schedule per workspace | 50 at 10 k users | grows with tenants | still free, but no benefit over rows | rejected |
-Mechanics. (1) `tick-1m` invokes `scheduler` with `{"ticks":[...]}`; ticks run concurrently under per-tick budgets and a failing tick never blocks others (F27 6.4). (2) `tick-jobs` is a tick like any other with two steps: `system.republish_jobs`, then `system.dispatch_due`. (3) `system.dispatch_due`: `UPDATE job_schedules SET next_run_at = <next>, last_run_at = now() WHERE (key, workspace_id) IN (SELECT .. WHERE enabled AND next_run_at <= now() ORDER BY next_run_at LIMIT 200 FOR UPDATE SKIP LOCKED) RETURNING ..`; for each row `inline` kinds run in process (<= 5 s, concurrently), `queued` kinds get one `jobs` insert (multi-row) and one SQS `SendMessageBatch`, idempotency key `<kind>:<ws>:<epoch>`. (4) Missed-run policy: lateness over one period is `coalesced` (run once, not N times); class W daily kinds catch up once because `daily_job_runs` prevents duplicates; `system.daily` (hourly, `tick-1h`) is retained only as the catch-up sweep with the same code path. (5) Seeding: `job_schedules` rows for class I are inserted from `job_kinds` by the deploy-time `settings.sync_registry` step; class W rows are inserted on `workspace.created` and on first run after deploy (`ON CONFLICT DO NOTHING`), removed by `identity.purge_workspace`. (6) Container/on-prem: the in-process ticker calls the same `Handle("tick-jobs")` under an advisory lock per tick name; Helm `CronJob scheduler` runs it every minute. (7) Each tick and each kind writes `last_status`/`last_duration_ms` into its `job_schedules` row, which is what the Jobs page and `system.health` read.
-Ticks added to the schedule table (G6): `tick-jobs` (`tick-1m`), `tick-synthetic` (`tick-5m`, registered kind `system.synthetic_probe`), `tick-expiry-security` and `tick-expiry-content` (`tick-1m`, G16). `tick-synthetic` is a platform probe, not a domain timer, so it does not belong in `events.md` section 6.
-
-#### 28.13.5 Retry, attempts and DLQ: one value each (G13)
-Winner: `catalogs/events.md` 5.1/5.2 and `features/F27` 6.4 (queue-level `maxReceiveCount`); `jobs.max_attempts` default is lowered from 8 to **5** so Postgres and AWS modes behave the same.
-| Scope | Attempts, then DLQ / `dead` | Backoff |
-|---|---|---|
-| Event queues | 5, except `events-rules` 3, `events-publish` 3, `notify-push` 3 (events.md 5.1) | SQS visibility; Postgres mode `backoff_s` |
-| Job queues (`jobs-*`) | **5** for every queue (import chunk 5 as before) | 30 s, 60 s, 120 s, 240 s; cap 1 h; in SQS mode the handler calls `ChangeMessageVisibility` with this schedule |
-| Kind overrides (lower only) | `integrations.refresh_token` 4; `integrations.expire_prev_secret`, `integrations.expiry_warn` 3 | enforced in the handler from `ApproximateReceiveCount` (SQS redrive is per queue); the message is acked and a DLQ record written |
-| Schedule ticks (EventBridge target) | 2 retries, max event age 300 s (`tick-1m`, `tick-5m`) or 3 600 s | scheduler DLQ `dq-<stage>-scheduler-dlq` |
-| Permanent errors (`jobs.Permanent`) | 0 retries, acked, DLQ record, `system.dlq_message_received` once | n/a |
-
-#### 28.13.6 Admin Jobs page: API and permissions (G11)
-Page `/instance/jobs` (Admin > Instance > Jobs; areas Queues, Ticks, Kinds, Runs) and CLI `dq job|tick|queue` specified in `features/F27` 4.3 (API) and units I36-I40. Permissions use **existing atoms only**: view = `instance.health.read`; act (run now, retry, cancel, pause/resume, redrive, enable/disable) = `instance.settings.manage`. Both are instance-scope atoms of the superadmin console; no tenant role holds them. A dedicated jobs-management atom is **not** created in this pass (the permission addenda are outside this resolution); if one is added later, `instance.settings.manage` stays as a superset. Every act requires a `reason` (>= 10 chars), writes `instance_audit_log` and one event of `Z2-events` (`job.run_requested`, `job.retried`, `job.canceled`, `job_kind.toggled`, `queue.paused`, `queue.resumed`, `queue.redriven`, `tick.toggled`, `tick.run_requested`). Banned workspaces show `deferred`; purge kinds refuse under `legal_hold`; kinds with `supports_dry_run` must be run with `dry_run=true` first and the live run quotes that run's id (`estimate_of`, as 14.4). Kill switches are `instance_config` keys `jobs.kind.<kind>.enabled`, `jobs.queue.<queue>.paused`, `jobs.tick.<tick>.enabled`, read with a 30 s cache by `jobs.Run` and `scheduler.Handle`; on AWS a paused queue also disables its event source mapping so receive counts are not burned.
-
-#### 28.13.7 Alarms (summary; thresholds in F27 12.4 numbers 33-40)
-`JobKindsFailing` (failed/started > 10 % over 1 h, min 20 runs, computed by `system.health` into one metric, not one alarm per kind), `TicksLagging` (any tick without success for 3 x cadence, from `job_schedules.last_success_at`), `JobsStuckRunning` (`state='running' AND heartbeat_at < now()-10 min`), `WorkerJobsSaturated` (reserved concurrency 5 for 10 min while jobs queue age > 5 min), `DailyJobsMissing` (no `daily_job_runs` row for an enabled W/I daily kind by 06:00 UTC), `PurgeVolumeAnomaly` (rows purged > 10 x trailing 7-day median), `RetryStorm` (SQS received/sent > 3 for 15 min), `LegalHoldPurgeBlocked` (info, once per day). `system.health` writes these metrics once a minute from one query set (no extra alarms per queue or kind: about $0.8/month for 8 alarms).
-
-#### 28.13.8 Migration and registry changes
-Migration `0029_job_schedules`: `CREATE TABLE job_schedules` (9.8a) with index and `draqen_system` grants; `ALTER TABLE job_kinds ADD COLUMN schedule_slot, schedule_class, run_mode default 'queued', supports_dry_run default false, retention_key, enabled default true`; widen the cadence CHECK by `10m`; `ALTER TABLE jobs ALTER COLUMN max_attempts SET DEFAULT 5` (queued rows keep their value); seed the 10 kinds of 28.13.1, the 15 new purge kinds of 28.13.2 and the slots of 28.13.3; `retention_targets` insert `daily_job_runs` (60 d, mode S); `instance_config` seeds for the three kill-switch key families (no rows, absent = enabled); backfill `job_schedules` for existing workspaces. Expand-only; contract: none.
-
-#### 28.13.9 `issues.reconcile_team_counts` (S8 spike request, registered Nov 19)
-Request source: `data-model/02-issues-core.md` 3.1b and section 8 (spike S8 H6: exact team and sidebar counts come from `team_issue_counts`; a non-zero drift is a bug). The kind is registered here and is owned by 02 (handler `internal/issues/jobs/reconcile_team_counts.go`, package `issues`).
-| Field | Value |
-|---|---|
-| `key` / `owner_domain` | `issues.reconcile_team_counts` / `02` |
-| `queue` / `run_mode` | `jobs-bulk` (queue names are the catalogue's; the `dq-jobs-bulk` spelling of the first request is superseded, 28.13.3 D) / `queued` |
-| `cadence` / `schedule_class` | `daily` / `W`: one `job_schedules` row per workspace, due at the workspace-local `daily_hour` (default 02) plus `hash(workspace_id, kind) mod 50` minutes; it therefore runs inside the class W dispatch of `system.daily`, **not** in `tick-daily-0330` (F27 list unchanged) and about 90 minutes before the instance-wide `issues.reconcile_rollups` (03:30) in the default UTC deployment |
-| `schedule_slot` | `local+hash` |
-| `timeout_s` / `max_attempts` | 900 / 5 (queue `maxReceiveCount`) |
-| `supports_dry_run` / `retention_key` | `true` (reports drift without correcting; first run of a workspace after deploy is forced to dry run) / none (not a purge kind) |
-| `event_kind` | `-` (silent maintenance; no `job.*` events) |
-| `enabled` | `true`; kill switch `jobs.kind.issues.reconcile_team_counts.enabled` (instance_config, cached 30 s) |
-| Owner of alarm | 02: metric `issues_team_counts_drift` (count of corrected `(team, status_category)` rows per run), alarm when > 0 two days in a row (a single correction is logged at WARN; drift is a bug in the maintenance trigger) |
-**Idempotency.** Marker `daily_job_runs(job, day, workspace_id)` written in the same transaction as the last batch; the recompute is absolute (sets `n` to the observed `count(*)`), so a retry or a double run converges to the same rows. Work is keyset-batched by `team_id` (50 teams per batch, one transaction per batch, resumable from the `jobs` row cursor).
-**Algorithm and concurrency (no advisory lock).** Per batch, under `REPEATABLE READ`: read `count(*) ... GROUP BY team_id, status_category` from `issues` (visibility override on, `app.actor_type='system'`) and the counter rows in the same snapshot (the trigger `issues_counts_maintain` updates them in the writer's transaction, so a snapshot sees both or neither). For each differing row issue `UPDATE team_issue_counts SET n = $observed WHERE team_id = $t AND status_category = $c AND n = $seen` (compare and set): a concurrent writer changes `n` and the correction affects 0 rows, which is re-checked once in the next pass; rows missing in the counters are inserted, stale zero rows deleted. Cost: one index-only aggregate per team (the 100k-row team measured 69-114 ms in S8, up to 1.28 s cold); the job is paced to at most 2 batches per second per workspace.
-**Retention of own records.** The `jobs` row (succeeded 1 d, failed/dead 14 d, key `jobs`); the drift detail (team, category, expected, observed) goes to the structured log and the metric only, no table.
-**Related edits (this pass):** `data-model/02-issues-core.md` 3.1b and section 8 now point here (request resolved); `jobs-and-schedulers.md` section 4 catalogue row added next to `issues.reconcile_rollups`.
-
-## 29. Code reviews (F29, Nov 18): PR mirror, reviewers, user state, preferences, repo settings, guides, cache index
-
-Source: `features/F29-code-reviews.md` (owner decisions of Nov 18: three levels A list / B full diff review / C AI guided, selectable per team and project by settings key `reviews.mode`; providers GitHub, GitLab, Bitbucket; opt-in code access per repository; diffs read with the user's own provider token; **no file or diff content in this database**). Tag shorthand of section 0 applies (`STD`, `RLS-STD`, `ACTOR`). All tables are tenant tables; composite FKs `(workspace_id, id)`.
-
-### 29.1 Overview and ownership
-| Table | Purpose | Retention |
-|---|---|---|
-| `git_pull_requests` | metadata mirror of provider PRs/MRs of linked repos (no code, no comment bodies) | closed/merged: purged 12 months after `closed_at` (`retention_targets.review_pr_mirror`) |
-| `git_pr_reviewers` | requested and submitted reviewers per PR (users and teams), derived team members | with the PR |
-| `review_threads_sync` | pointers to provider review threads (ids, path, line, flags); **no bodies** | with the PR |
-| `review_user_state` | per user and PR: last seen, snooze, reviewed-file marks | with the PR; deleted on member removal |
-| `review_preferences` | personal settings (merge strategy, theme, notifications, list display) | until member removal |
-| `repo_review_settings` | per linked repo: category overrides, compiled `.gitattributes` rules, AI consent, trusted extension authors | with the repo link |
-| `review_guides` | AI guide prose per PR head sha (no code lines) | 30 days after PR close (`retention_targets.review_guides`) |
-| `review_cache_entries` | index of shared-token-cache objects (option 2, normally empty) | row deleted at `expires_at` by `reviews.sweep_cache` |
-`git_links` (6.3) stays the per-issue link and gets `pull_request_id` (29.10). Mode is **not** a column of its own settings: it is the registry key `reviews.mode` (29.11); `git_pull_requests.effective_mode` is its cached resolution.
-
-### 29.2 `git_pull_requests`
-```sql
-CREATE TABLE git_pull_requests (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  integration_id uuid NOT NULL,                       -- composite FK integrations
-  repo_link_id uuid NOT NULL,                         -- composite FK git_repo_links ON DELETE CASCADE
-  provider text NOT NULL CHECK (provider IN ('github','gitlab','bitbucket','bitbucket_server')),
-  provider_repo_id text NOT NULL,
-  repo_full_name text NOT NULL,
-  number bigint NOT NULL,                             -- PR number / MR iid / PR id
-  external_id text NULL,                              -- provider global id (GitHub node id), for GraphQL
-  url text NOT NULL CHECK (url ~ '^https://'),
-  title text NOT NULL CHECK (char_length(title) <= 300),
-  author_external text NULL, author_user_id uuid NULL,  -- user via user_integration_accounts
-  author_is_bot boolean NOT NULL DEFAULT false,
-  state text NOT NULL CHECK (state IN ('open','merged','closed')),
-  draft boolean NOT NULL DEFAULT false,
-  head_branch text NULL, base_branch text NULL, head_sha text NULL, base_sha text NULL,
-  review_state text NOT NULL DEFAULT 'none' CHECK (review_state IN ('none','review_requested','approved','changes_requested')),
-  approvals_count int NOT NULL DEFAULT 0, approvals_required int NULL,
-  checks_state text NOT NULL DEFAULT 'none' CHECK (checks_state IN ('none','pending','success','failure','neutral')),
-  checks_summary jsonb NULL,                          -- {v:1,total,passed,failed,items[<=10]} <= 2 KB (same shape as git_links)
-  merge_state text NOT NULL DEFAULT 'unknown' CHECK (merge_state IN ('unknown','mergeable','blocked','conflicting','behind','queued','merged')),
-  merge_queue_position int NULL,
-  total_additions int NOT NULL DEFAULT 0, total_deletions int NOT NULL DEFAULT 0, total_files int NOT NULL DEFAULT 0,
-  impl_additions int NOT NULL DEFAULT 0, impl_deletions int NOT NULL DEFAULT 0, impl_files int NOT NULL DEFAULT 0,
-  counts_status text NOT NULL DEFAULT 'provider_totals' CHECK (counts_status IN ('provider_totals','computed','partial')),
-  counts_head_sha text NULL,                          -- head the impl counts were computed for
-  size_bucket smallint NOT NULL DEFAULT 0 CHECK (size_bucket BETWEEN 0 AND 4),   -- 0 xs .. 4 xl (F29 RULE-15)
-  labels text[] NOT NULL DEFAULT '{}' CHECK (cardinality(labels) <= 50),
-  labels_lc text[] NOT NULL DEFAULT '{}',             -- lower(labels), maintained by trigger trg_gpr_labels_lc
-  stack_id uuid NULL, stack_parent_pr_id uuid NULL, stack_position smallint NULL,
-  stack_kind text NULL CHECK (stack_kind IN ('native','inferred')),
-  risk_level smallint NULL CHECK (risk_level BETWEEN 1 AND 4),
-  risk jsonb NULL,                                    -- {v:1, sha?, override, explanations[], areas[{name,level,explanation}], reporter, reported_at}; <= 4 KB
-  risk_reporter text NULL, risk_updated_at timestamptz NULL,
-  preview_links jsonb NOT NULL DEFAULT '[]',          -- [{url,label,source}] <= 10, https only
-  agent jsonb NULL,                                   -- {agent, model} from an onBehalfOf plugin on the PR description
-  primary_issue_id uuid NULL,                         -- composite FK issues ON DELETE SET NULL
-  team_id uuid NOT NULL,                              -- = repo link team
-  project_id uuid NULL,                               -- project of the primary issue
-  restricted_level_ids uuid[] NOT NULL DEFAULT '{}',  -- security levels of linked issues (S1 predicate)
-  effective_mode text NOT NULL DEFAULT 'list' CHECK (effective_mode IN ('off','list','full','full_ai')),
-  opened_at timestamptz NULL, merged_at timestamptz NULL, closed_at timestamptz NULL,
-  head_pushed_at timestamptz NULL,
-  last_event_at timestamptz NOT NULL DEFAULT now(),   -- provider event time of the last applied event (ordering guard)
-  last_synced_at timestamptz NULL, sync_error text NULL CHECK (sync_error IN ('gone','forbidden','rate_limited')),
-  version int NOT NULL DEFAULT 1,
-  deleted_at timestamptz NULL,
-  UNIQUE (workspace_id, id),
-  UNIQUE (integration_id, provider_repo_id, number)
-);
--- RLS-STD; trigger set_updated_at; trigger trg_gpr_labels_lc (labels_lc := lower of each label)
-CREATE INDEX ix_gpr_author_state ON git_pull_requests (workspace_id, author_user_id, state, last_event_at DESC, id DESC) WHERE deleted_at IS NULL AND author_user_id IS NOT NULL;       -- Created tab
-CREATE INDEX ix_gpr_team_state   ON git_pull_requests (workspace_id, team_id, state, last_event_at DESC) WHERE deleted_at IS NULL;                                                 -- team list, 'all' tab
-CREATE INDEX ix_gpr_repo_state   ON git_pull_requests (workspace_id, repo_link_id, state, last_event_at DESC) WHERE deleted_at IS NULL;                                            -- repo filter, backfill, purge
-CREATE INDEX ix_gpr_issue        ON git_pull_requests (workspace_id, primary_issue_id) WHERE primary_issue_id IS NOT NULL;                                                          -- panel, mode recompute
-CREATE INDEX ix_gpr_project      ON git_pull_requests (workspace_id, project_id, state) WHERE project_id IS NOT NULL AND deleted_at IS NULL;
-CREATE INDEX ix_gpr_labels       ON git_pull_requests USING gin (labels_lc);
-CREATE INDEX ix_gpr_head         ON git_pull_requests (integration_id, provider_repo_id, head_sha);                                                                                 -- checks and status events keyed by sha
-CREATE INDEX ix_gpr_stack        ON git_pull_requests (workspace_id, stack_id) WHERE stack_id IS NOT NULL;
-CREATE INDEX ix_gpr_poll         ON git_pull_requests (repo_link_id, last_synced_at) WHERE state = 'open' AND deleted_at IS NULL;                                                   -- poll fallback
-CREATE INDEX ix_gpr_purge        ON git_pull_requests (closed_at) WHERE state <> 'open';                                                                                            -- retention (SYS)
-```
-Rules: rows are created only for repos with `git_repo_links.review_enabled`; `title` and `labels` are provider text, truncated (F29 RULE-54); `effective_mode` is maintained by job `reviews.recompute_modes`; `last_event_at` is the provider event time (updates use `WHERE last_event_at <= $t`). **Content boundary:** no description, no comment, no patch column exists; the PR description is fetched live and cached in memory for 60 s. Events (addendum F29): `review_pr.synced`, `review_pr.risk_updated`, `review_pr.stack_changed`, `review_pr.labels_changed`, `review_pr.draft_converted`, `review_pr.merge_requested`. Atoms: `review.read`, `review.manage`.
-
-### 29.3 `git_pr_reviewers`
-```sql
-CREATE TABLE git_pr_reviewers (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  pr_id uuid NOT NULL,                                -- composite FK git_pull_requests ON DELETE CASCADE
-  reviewer_kind text NOT NULL CHECK (reviewer_kind IN ('user','team')),
-  reviewer_external text NOT NULL,                    -- provider login or team slug
-  reviewer_user_id uuid NULL,                         -- mapped user (kind user)
-  is_bot boolean NOT NULL DEFAULT false,
-  via_team text NULL,                                 -- team slug when derived from a team request (<= reviews.team_request_max_members members)
-  team_member_count int NULL,
-  status text NOT NULL CHECK (status IN ('requested','approved','changes_requested','commented','dismissed')),
-  requested_at timestamptz NULL, reviewed_at timestamptz NULL, last_review_sha text NULL,
-  UNIQUE (workspace_id, id)
-);
--- RLS-STD
-CREATE UNIQUE INDEX ux_gpr_rev ON git_pr_reviewers (pr_id, reviewer_kind, reviewer_external, COALESCE(via_team, ''));
-CREATE INDEX ix_gpr_rev_user ON git_pr_reviewers (workspace_id, reviewer_user_id, status) WHERE reviewer_user_id IS NOT NULL;   -- To review tab, badge, snooze wake
-CREATE INDEX ix_gpr_rev_pr   ON git_pr_reviewers (workspace_id, pr_id);
-```
-Rows are replaced as a set per sync (diff applied: insert, update status, delete missing). Events: `review_pr.review_requested` for new `requested` rows. Atoms: `review.read`.
-
-### 29.4 `review_threads_sync`
-```sql
-CREATE TABLE review_threads_sync (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  pr_id uuid NOT NULL,                                -- composite FK git_pull_requests ON DELETE CASCADE
-  provider_thread_id text NOT NULL, root_comment_id text NULL,
-  kind text NOT NULL DEFAULT 'inline' CHECK (kind IN ('inline','file','conversation')),
-  path text NULL CHECK (char_length(path) <= 1024), side text NULL CHECK (side IN ('old','new')),
-  line int NULL, start_line int NULL,
-  outdated boolean NOT NULL DEFAULT false, resolved boolean NOT NULL DEFAULT false,
-  comment_count int NOT NULL DEFAULT 0,
-  last_comment_at timestamptz NULL, last_comment_author_external text NULL, last_comment_is_bot boolean NOT NULL DEFAULT false,
-  UNIQUE (workspace_id, id),
-  UNIQUE (pr_id, provider_thread_id)
-);
--- RLS-STD
-CREATE INDEX ix_rts_pr ON review_threads_sync (workspace_id, pr_id, resolved);
-CREATE INDEX ix_rts_last ON review_threads_sync (workspace_id, pr_id, last_comment_at DESC);
-```
-Holds ids and flags for badges ("3 unresolved"), unread markers and the thread count per file; **never** comment text. Written opportunistically from webhooks and thread reads.
-
-### 29.5 `review_user_state`
-```sql
-CREATE TABLE review_user_state (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  user_id uuid NOT NULL,                              -- -> users(id)
-  pr_id uuid NOT NULL,                                -- composite FK git_pull_requests ON DELETE CASCADE
-  last_seen_at timestamptz NULL, last_seen_head_sha text NULL, last_seen_comment_at timestamptz NULL,
-  snooze_mode text NULL CHECK (snooze_mode IN ('time','until_comment','until_rereview')),
-  snooze_until timestamptz NULL,                      -- required for mode time; max now()+90 d (service check)
-  snoozed_at timestamptz NULL, snooze_baseline_comment_at timestamptz NULL,
-  reviewed_paths jsonb NOT NULL DEFAULT '{}',         -- {path: blob_sha_prefix12} <= 3000 entries (service cap)
-  version int NOT NULL DEFAULT 1,
-  UNIQUE (workspace_id, id),
-  UNIQUE (user_id, pr_id),
-  CHECK ((snooze_mode IS NULL) = (snoozed_at IS NULL)),
-  CHECK (snooze_mode IS DISTINCT FROM 'time' OR snooze_until IS NOT NULL)
-);
--- RLS-STD plus own-row predicate in the service (user_id = actor)
-CREATE INDEX ix_rus_user  ON review_user_state (workspace_id, user_id, snooze_until) WHERE snooze_mode IS NOT NULL;
-CREATE INDEX ix_rus_wake  ON review_user_state (snooze_until) WHERE snooze_mode = 'time';     -- sweep reviews.snooze_wake (SYS)
-CREATE INDEX ix_rus_pr    ON review_user_state (workspace_id, pr_id) WHERE snooze_mode IN ('until_comment','until_rereview');
-```
-Events: `review_snooze.set`, `review_snooze.cleared`. Atom: `review.read` (own rows only).
-
-### 29.6 `review_preferences`
-```sql
-CREATE TABLE review_preferences (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  user_id uuid NOT NULL,
-  enabled boolean NOT NULL DEFAULT true,
-  tab_order text[] NOT NULL DEFAULT '{created,to_review}',
-  list_display jsonb NOT NULL DEFAULT '{}' CHECK (pg_column_size(list_display) <= 4096),   -- {v:1, created:{group,sub_group,order,filters,show_draft,show_closed,fields,pinned}, to_review:{...}}
-  include_team_requests_in_list boolean NOT NULL DEFAULT true,
-  count_team_requests_in_badge boolean NOT NULL DEFAULT true,
-  merge_strategy text NOT NULL DEFAULT 'squash' CHECK (merge_strategy IN ('squash','rebase','merge','ask')),
-  auto_convert_drafts boolean NOT NULL DEFAULT false,
-  diff_layout text NOT NULL DEFAULT 'unified' CHECK (diff_layout IN ('unified','split')),
-  structural_highlight boolean NOT NULL DEFAULT false,
-  hide_test boolean NOT NULL DEFAULT true, hide_generated boolean NOT NULL DEFAULT true, hide_reviewed boolean NOT NULL DEFAULT false,
-  code_theme_light text NOT NULL DEFAULT 'github-light', code_theme_dark text NOT NULL DEFAULT 'github-dark',
-  theme_use_background boolean NOT NULL DEFAULT false, show_diagonal_lines boolean NOT NULL DEFAULT false,
-  font_size smallint NOT NULL DEFAULT 13 CHECK (font_size BETWEEN 10 AND 20),
-  line_height smallint NOT NULL DEFAULT 150 CHECK (line_height BETWEEN 100 AND 200),
-  notif_comments text NOT NULL DEFAULT 'all' CHECK (notif_comments IN ('all','exclude_bots','none')),
-  notif_review_requests boolean NOT NULL DEFAULT true,
-  notif_team_review_requests boolean NOT NULL DEFAULT true,
-  notif_checks boolean NOT NULL DEFAULT true,
-  open_prs_in text NOT NULL DEFAULT 'draqen' CHECK (open_prs_in IN ('draqen','provider')),
-  version int NOT NULL DEFAULT 1,
-  UNIQUE (workspace_id, id),
-  UNIQUE (workspace_id, user_id)
-);
--- RLS-STD; row created lazily on first read with defaults (workspace default merge method from setting reviews.merge_method_default)
-```
-Events: `review_prefs.updated`. Atom: `review.preferences`. Sync-store entity `review_preferences`.
-
-### 29.7 `repo_review_settings`
-```sql
-CREATE TABLE repo_review_settings (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  repo_link_id uuid NOT NULL,                         -- composite FK git_repo_links ON DELETE CASCADE
-  ai_allowed boolean NOT NULL DEFAULT false, ai_allowed_by_id uuid NULL, ai_allowed_at timestamptz NULL,
-  allow_merge_from_draqen boolean NOT NULL DEFAULT true,
-  secret_scan boolean NULL,                           -- NULL inherits setting reviews.secret_scan_warn
-  category_overrides jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_array_length(category_overrides) <= 100),   -- [{glob, category}]
-  attr_rules jsonb NULL,                              -- compiled .gitattributes rules: {v:1, files:[{dir, rules:[{pattern, attrs:{review-test:true,...}}]}]}; patterns only, never file text
-  attr_rules_sha text NULL, attr_rules_fetched_at timestamptz NULL, attr_rules_truncated boolean NOT NULL DEFAULT false,
-  trusted_extension_authors text[] NOT NULL DEFAULT '{}' CHECK (cardinality(trusted_extension_authors) <= 50),
-  allowed_merge_methods text[] NOT NULL DEFAULT '{}', merge_methods_checked_at timestamptz NULL,
-  hook_has_review_events boolean NOT NULL DEFAULT false,
-  version int NOT NULL DEFAULT 1,
-  UNIQUE (workspace_id, id),
-  UNIQUE (repo_link_id)
-);
--- RLS-STD; row created with the repo link (or lazily). code_access_enabled lives on git_repo_links (29.10) as the owner decided.
-```
-Events: `review_code_access.changed` (flag changes, AI consent), `review_mode.changed` not here. Atoms: `review.manage` (edit), `review.code_access.manage` (opt-in and AI consent).
-
-### 29.8 `review_guides`
-```sql
-CREATE TABLE review_guides (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  pr_id uuid NOT NULL,                                -- composite FK git_pull_requests ON DELETE CASCADE
-  head_sha text NOT NULL, prompt_version smallint NOT NULL, model_id text NOT NULL,
-  status text NOT NULL CHECK (status IN ('queued','running','ready','failed','stale')),
-  error_code text NULL CHECK (error_code IN ('quota','too_large','provider_error','not_allowed')),
-  requested_by_id uuid NULL, trigger text NOT NULL CHECK (trigger IN ('user','auto')),
-  sections jsonb NULL CHECK (pg_column_size(sections) <= 65536),   -- [{id,title,kind,summary,why,files:[{path,ranges:[{side,from,to}]}]}]; prose and ranges only, no code lines
-  risk_areas jsonb NULL,
-  input_tokens int NULL, output_tokens int NULL, generated_at timestamptz NULL,
-  UNIQUE (workspace_id, id),
-  UNIQUE (pr_id, head_sha, prompt_version, model_id)
-);
--- RLS-STD
-CREATE INDEX ix_rg_pr ON review_guides (workspace_id, pr_id, generated_at DESC);
-CREATE INDEX ix_rg_purge ON review_guides (updated_at) WHERE status IN ('ready','stale','failed');    -- retention (SYS)
-```
-Events: `review_guide.requested|generated|failed`. Usage metered in `usage_counters` (`ai_tokens_in/out`).
-
-### 29.9 `review_cache_entries` (option 2, normally empty)
-```sql
-CREATE TABLE review_cache_entries (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  repo_link_id uuid NOT NULL, pr_id uuid NULL, head_sha text NOT NULL,
-  key_hash bytea NOT NULL,                            -- sha256 of path + variant; the object key is derived, the path is not stored
-  storage text NOT NULL CHECK (storage IN ('s3','memory')), s3_key text NULL,
-  bytes int NOT NULL, expires_at timestamptz NOT NULL,
-  UNIQUE (workspace_id, id),
-  UNIQUE (workspace_id, repo_link_id, head_sha, key_hash)
-);
--- RLS-STD
-CREATE INDEX ix_rce_expiry ON review_cache_entries (expires_at);                              -- sweep reviews.sweep_cache (SYS)
-CREATE INDEX ix_rce_repo   ON review_cache_entries (workspace_id, repo_link_id);              -- purge on disable
-```
-Events: `review_cache.changed`. The table holds no content, only the index needed to delete objects.
-
-### 29.10 Additive columns on existing tables (requests accepted by this section)
-```sql
-ALTER TABLE git_repo_links
-  ADD COLUMN code_access_enabled boolean NOT NULL DEFAULT false,      -- owner decision: admin opt-in per repository
-  ADD COLUMN code_access_enabled_by_id uuid NULL,
-  ADD COLUMN code_access_enabled_at timestamptz NULL,
-  ADD COLUMN review_enabled boolean NOT NULL DEFAULT true,
-  ADD COLUMN reviews_synced_at timestamptz NULL;
-ALTER TABLE git_links
-  ADD COLUMN pull_request_id uuid NULL;                               -- composite FK git_pull_requests(workspace_id, id) ON DELETE SET NULL
-CREATE INDEX ix_gl_pr ON git_links (workspace_id, pull_request_id) WHERE pull_request_id IS NOT NULL;
-ALTER TABLE user_integration_accounts
-  ADD COLUMN token_expires_at timestamptz NULL,
-  ADD COLUMN purposes text[] NOT NULL DEFAULT '{identity}',           -- identity | code_read | review_write
-  ADD COLUMN last_used_at timestamptz NULL,
-  ADD COLUMN last_refresh_error text NULL;
-```
-`user_integration_accounts.token_enc` for a git integration holds the envelope JSON `{access, refresh, expires_at, scopes}` (aad `workspace_id || integration_id || user_id`, 5.2); `integrations.config` (git, 5.1.1) gains the non-secret block `"reviews": {"enabled": true, "pat_allowed": false, "user_oauth": {"client_id": "...", "scopes": ["..."]}}` (client secret stays in `config_enc.client_secret`). The webhook event list in `config.events` gains `review_comment`, `issue_comment`, `merge_queue` (F20 request R2).
-
-### 29.11 Registry contributions
-**Settings keys** (`setting_defs`; writer `workspace_admin` unless stated; scope chain default -> W -> T -> P where listed):
-| Key | Type / values | Default | Scopes | Lock | Notes |
-|---|---|---|---|---|---|
-| `reviews.mode` | e `off`,`list`,`full`,`full_ai` | `list` | workspace, team, project | yes | `is_sensitive` (audited at `security`); `feature_key=reviews`; resolution F29 1.1 |
-| `reviews.shared_token_cache` | b | `false` | workspace | no | needs instance config `reviews.shared_cache.allowed`; `is_sensitive`; writes need `review.code_access.manage` |
-| `reviews.shared_cache_ttl_s` | i 60..3600 | 900 | workspace | no | `instance_max` 3600 |
-| `reviews.require_code_access_optin` | b | `true` | workspace | no | `false` makes new repo links start with `code_access_enabled=true` (admin choice, audited) |
-| `reviews.merge_method_default` | e `squash`,`rebase`,`merge`,`ask` | `squash` | workspace | no | initial value of personal preference |
-| `reviews.secret_scan_warn` | b | `false` | workspace, team | no | repo override in `repo_review_settings.secret_scan` |
-| `reviews.audit_diff_views` | e `off`,`sampled`,`all` | `sampled` | workspace | no | `all` needs Enterprise (`audit_log`) |
-| `reviews.team_request_max_members` | i 1..50 | 10 | workspace | no | Linear parity |
-| `reviews.accept_linear_extension` | b | `true` | workspace | no | parse `linear:extension` blocks |
-| `reviews.guides.auto_generate` | b | `true` | workspace, team | no | `feature_key=reviews_ai` |
-| `reviews.guides.max_changed_lines` | i | 20000 | workspace | no | `instance_max` 100000 |
-| `reviews.guides.max_input_tokens` | i | 120000 | workspace | no | `instance_max` 400000 |
-| `reviews.ai_risk_enabled` | b | `true` | workspace, team | no | `feature_key=reviews_ai` |
-| `reviews.diff.max_file_bytes` / `reviews.diff.max_files` | i | 1048576 / 3000 | workspace | no | hard caps in code (5 MB, 3000 files) |
-**Instance config** (`instance_config`): `reviews.enabled` (bool, true), `reviews.shared_cache.allowed` (bool, false), `reviews.ai.enabled` (bool, true), `reviews.ai.model_id` (string), `reviews.provider.<kind>.enabled` (bool, true), `egress.ips` (string[], documentation only).
-**Feature keys** (`feature_registry`, owner 06): `reviews` (boolean), `reviews_ai` (boolean); `lock_mode=hide` for both; plan matrix rows in section 25 and `16-editions-and-plans.md`.
-**Notification types** (`notification_types`): `review_request`, `review_activity`, `review_checks` (category `activity`, `default_channels {"inbox":true,"email":true,"slack":false,"teams":false,"push":true}` except `review_checks` email false, `lockable=false`, `customer_visible=false`, `min_plan_channels` as seed).
-**Job kinds** (`job_kinds`, owner `06`/F29): `reviews.sync_pr`, `reviews.recount`, `reviews.backfill_repo`, `reviews.poll_repo`, `reviews.snooze_wake` (cadence `1m`), `reviews.auto_ready`, `reviews.recompute_modes`, `reviews.stack_merge_watch`, `reviews.purge_repo`, `reviews.guide_generate`, `reviews.sweep_cache` (`1m`), `reviews.purge_closed` (`daily`, `retention_key`), `reviews.token_refresh` (`15m`), `reviews.team_membership_sync`; silent (no `job.started` event kinds).
-**Retention targets** (`retention_targets`): `review_pr_mirror` (closed PRs, 365 days after `closed_at`), `review_guides` (30 days after PR close), `review_user_state` (with PR). `importance` does not apply.
-
-### 29.12 Requests to other domains
-| # | To | Request |
-|---|---|---|
-| R1 | F20 / 06 s5.3 | `events.Sink` registry and `GitEvent` fields (metadata only) for the F29 sink |
-| R2 | 06 s5.1.1 | git `config.events` gains `review_comment`, `issue_comment`, `merge_queue`; hook registration includes them when any repo link has `review_enabled` |
-| R3 | F22 / 02 | `security.VisibleLevelIDs(ctx, ws, userID)` batch function (60 s cache) |
-| R4 | F18 | `git_pr_event` filter values `review_requested`, `label_added`, `risk_changed` (optional) |
-| R5 | 03 | `setting_defs` resolver and the 3.29.1 chain table support scope `project` for keys `reviews.*` (`setting_defs.scopes` already allows `project`) |
-| R6 | 06 s24.1 / s25 | feature keys and plan rows (done in this section and in section 25) |
-| R7 | design-system | 5.37 Code diff viewer (F29 9.4) |
-| R8 | F26 | sync entity registrations `review_pr`, `review_user_state`, `review_preferences`; realtime channel `review:{pr_id}`; service worker bypass list for `/v1/reviews/*/{files,threads,commits,guide,merge}` |
-
-### 29.13 Migrations (tags continue section 22 numbering of this file)
-`0030_reviews_core`: tables 29.2-29.9, columns of 29.10, triggers, indexes (`CREATE INDEX CONCURRENTLY` for indexes on `git_links` and `user_integration_accounts`), RLS. `0031_reviews_seed`: settings registry rows and instance config of 29.11, `feature_registry` and `plan_entitlements` rows, `notification_types`, `job_kinds`, `retention_targets`. No data backfill; first sync is job `reviews.backfill_repo`.
-
-### Owner-answer patches (Nov 18): code reviews
-- **Modes (decision):** `reviews.mode` = `off | list | full | full_ai`, default `list`, configurable at workspace, team and project scope (registry key, not columns); `git_pull_requests.effective_mode` caches the resolution.
-- **Code access (decision):** default opt-in per repository by an admin (`git_repo_links.code_access_enabled`, `false` by default; workspace setting `reviews.require_code_access_optin` can flip the default for new links); diffs are read with the connected user's own provider token (`user_integration_accounts`, encrypted); **no diff or file contents are stored in the database**; at most a very short in-memory cache per user.
-- **Shared service token cache (option 2):** designed and implemented but **off**; needs instance config `reviews.shared_cache.allowed` and workspace setting `reviews.shared_token_cache`; index table `review_cache_entries`, TTL objects in S3 or memory.
-- **Providers:** GitHub, GitLab, Bitbucket (Cloud and Server) through the `ReviewProvider` interface with capability flags; merge needs the Draqen atom `review.merge` and provider-side rights.
-- **Privacy and legal note:** see F29 RULE-59; AI guides send code to the configured AI provider only for repos with `ai_allowed=true`.
-
-## 30. Multi-company deployment: control plane, placements, fences, support access (Nov 20, ADR-013)
-
-Owner of this section: 06 (platform). Design and procedures: `multi-company-deployment.md`; decision record `adr/013-multi-company-tenancy-tiers.md`. Migrations live in a **new module** `tenancy` (`db/migrations/tenancy/0001..0005`, section 30.9), so no number of the `platform` folder is used.
-
-### 30.1 Scope, schemas and DB roles
-- **Schema `control`** (control plane): instance-level tables, no `workspace_id` RLS (some carry `workspace_id` as a plain key). Reachable only by DB roles `draqen_control` (read/write, used by the resolver, orchestrators and fleet runner), `draqen_instance` (read-only on `tenant_summary`, `tenant_usage_rollup`, `tenant_limits`, `fleet_*`, `tenant_moves`, and the metadata views of `tenant_placements` and `tenant_databases`; no access to the realm and member indexes), `draqen_auth` (read `tenant_realm_index`, `tenant_member_index`). `draqen_app` has **no** grant on `control` except `EXECUTE` on `control.resolve_placement(uuid)` (read-only, returns the row for `app.workspace_id` only) for tests and the container profile.
-- **Table `app.tenant_fence`** exists in **every** data database (pooled, schema host, silo), one row per company hosted there.
-- **Tenant table `support_access_grants`** exists in every placement (RLS-STD).
-- `control` lives in the primary database by default; with a separate control database (D-MC-3) the same migrations run there. Secrets are never stored: every `*_secret_ref` column holds a reference (Secrets Manager ARN, SSM path or `file:` path) and a CHECK rejects strings that look like DSNs.
-- New DB roles: `draqen_control` (NOLOGIN base; login granted to the control Lambda/job role), `draqen_restore` (NOLOGIN, no BYPASSRLS, used by restore tooling), `t_<id>` per schema-tier company (NOLOGIN, owns its schema, no BYPASSRLS; `draqen_app` is granted membership with NOINHERIT and uses `SET LOCAL ROLE`).
-
-### 30.2 `control.tenant_databases`
-Purpose: one row per physical database (pooled databases and silos) that can host companies. Written by the provisioning orchestrator (F25 U46) and the fleet runner (`schema_head`).
-```sql
-CREATE TABLE control.tenant_databases (
-  database_ref            text PRIMARY KEY CHECK (database_ref ~ '^[a-z][a-z0-9-]{1,40}$'),
-  kind                    text NOT NULL CHECK (kind IN ('pooled','silo')),            -- pooled kind also hosts schema-tier companies
-  engine                  text NOT NULL CHECK (engine IN ('rds','aurora','neon','external')),
-  access_mode             text NOT NULL DEFAULT 'rds' CHECK (access_mode IN ('rds','rds-proxy','neon')),   -- db.Mode of F00
-  region                  text NOT NULL,                                               -- e.g. us-west-2
-  cloud_account_ref       text,                                                        -- alias or account label, never credentials
-  dsn_secret_ref          text NOT NULL,                                               -- reference only (app role)
-  system_dsn_secret_ref   text,                                                        -- draqen_system role reference
-  migrate_dsn_secret_ref  text NOT NULL,                                               -- DIRECT endpoint, draqen_migrate
-  auth_method             text NOT NULL DEFAULT 'secret' CHECK (auth_method IN ('secret','iam')),
-  kms_key_ref             text,                                                        -- storage encryption key ARN/alias (silo CMK)
-  pg_version              int,
-  max_client_connections  int NOT NULL DEFAULT 100 CHECK (max_client_connections > 0), -- budget used by admission and synth checks
-  max_schemas             int CHECK (max_schemas IS NULL OR max_schemas > 0),          -- schema-tier cap, default from instance_config tenancy.max_schemas_per_database
-  accepting_new           boolean NOT NULL DEFAULT true,                               -- false: no new companies placed here
-  status                  text NOT NULL DEFAULT 'provisioning'
-                           CHECK (status IN ('provisioning','active','read_only','draining','failed','retired')),
-  schema_head             jsonb NOT NULL DEFAULT '{}'::jsonb,                          -- {"identity":"20261120...","issues":"..."} per module; schema v:1
-  schema_checked_at       timestamptz,
-  iac_stack_ref           text,                                                        -- CloudFormation/CDK stack name or Neon project ref
-  probe_state             jsonb NOT NULL DEFAULT '{}'::jsonb,                          -- last probe: latency_ms, conns_used, replication_lag_s, ts
-  tags                    jsonb NOT NULL DEFAULT '{}'::jsonb,
-  created_at              timestamptz NOT NULL DEFAULT now(),
-  updated_at              timestamptz NOT NULL DEFAULT now(),
-  version                 int NOT NULL DEFAULT 1,
-  CHECK (dsn_secret_ref !~ '://' AND migrate_dsn_secret_ref !~ '://' AND coalesce(system_dsn_secret_ref,'') !~ '://'),
-  CHECK (dsn_secret_ref ~ '^(arn:aws[a-z-]*:(secretsmanager|ssm):|ssm:|secretsmanager:|file:|iam:)'),
-  CHECK (kind = 'pooled' OR max_schemas IS NULL)
-);
-CREATE INDEX ix_tenant_databases_status ON control.tenant_databases (status) WHERE status <> 'active';
-CREATE INDEX ix_tenant_databases_placeable ON control.tenant_databases (kind, region) WHERE accepting_new AND status = 'active';
-```
-Seed: row `primary` (`kind='pooled'`, references from the deploy parameters). RLS: none (control schema, role-gated). Events: `tenant_database.registered|status_changed` (emitted as `tenant.placement_changed` extras are not needed; instance audit only). Atoms: `instance.tenant.database.manage`.
-
-### 30.3 `control.tenant_placements`
-Purpose: **the** workspace -> database mapping. One row per company, created at reservation time.
-```sql
-CREATE TABLE control.tenant_placements (
-  workspace_id          uuid PRIMARY KEY,                                              -- same id as workspaces.id (no FK across databases)
-  slug                  citext NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9][a-z0-9-]{1,38}$'),
-  database_ref          text NOT NULL REFERENCES control.tenant_databases(database_ref),
-  tier                  text NOT NULL DEFAULT 'pooled' CHECK (tier IN ('pooled','schema','silo')),
-  schema_name           text,                                                          -- schema tier only: t_<12 hex>
-  db_role_name          text,                                                          -- schema tier only: t_<12 hex>
-  region                text NOT NULL,
-  epoch                 bigint NOT NULL DEFAULT 1 CHECK (epoch >= 1),                   -- incremented ONLY by control.set_placement(); fenced in every data DB
-  status                text NOT NULL DEFAULT 'provisioning'
-                         CHECK (status IN ('provisioning','active','read_only','suspended','moving','exporting','pending_deletion','deleted','failed')),
-  status_reason         text,
-  failed_step           text,
-  ring                  text NOT NULL DEFAULT 'standard' CHECK (ring IN ('internal','early','standard','late')),
-  lane                  text NOT NULL DEFAULT 'standard' CHECK (lane IN ('standard','priority','isolated')),
-  kms_mode              text NOT NULL DEFAULT 'shared_kek' CHECK (kms_mode IN ('shared_kek','company_cmk')),
-  kms_key_ref           text,                                                          -- ARN/alias: company CMK, or the shared KEK id; REFERENCE only
-  data_key_version      int NOT NULL DEFAULT 1,                                        -- current wrapped data key generation (wrapped keys live in the tenant DB, 30.6)
-  s3_bucket             text,                                                          -- null = shared files bucket
-  s3_prefix             text NOT NULL,                                                 -- 'files/<workspace_id>/' (shared) or dedicated prefix
-  s3_scope              text NOT NULL DEFAULT 'prefix_check' CHECK (s3_scope IN ('prefix_check','session_policy')),
-  support_access_policy text NOT NULL DEFAULT 'consent_required' CHECK (support_access_policy IN ('consent_required','operator_emergency')),
-  support_access_until  timestamptz,                                                   -- mirror of the latest active grant (console list)
-  schema_epoch          bigint NOT NULL DEFAULT 0,                                     -- bumped when the placement's schema_head changes
-  migration_state       text NOT NULL DEFAULT 'current' CHECK (migration_state IN ('current','pending','running','failed','skewed')),
-  move_id               uuid,                                                          -- active tenant_moves row
-  contract_ref          text,                                                          -- optional contract/DPA reference (no PII)
-  created_at            timestamptz NOT NULL DEFAULT now(),
-  updated_at            timestamptz NOT NULL DEFAULT now(),
-  deleted_at            timestamptz,
-  version               int NOT NULL DEFAULT 1,
-  CHECK ((tier = 'schema') = (schema_name IS NOT NULL AND db_role_name IS NOT NULL)),
-  CHECK (kms_mode <> 'company_cmk' OR kms_key_ref IS NOT NULL),
-  CHECK (status <> 'failed' OR failed_step IS NOT NULL),
-  CHECK (s3_prefix ~ '^[A-Za-z0-9/_-]+/$' AND s3_prefix NOT LIKE '%//%' AND s3_prefix NOT LIKE '%..%')
-);
-CREATE UNIQUE INDEX ux_tenant_placements_silo_db ON control.tenant_placements (database_ref) WHERE tier = 'silo' AND status <> 'deleted';  -- one company per silo
-CREATE UNIQUE INDEX ux_tenant_placements_schema ON control.tenant_placements (database_ref, schema_name) WHERE tier = 'schema' AND status <> 'deleted';
-CREATE INDEX ix_tenant_placements_db ON control.tenant_placements (database_ref, status);
-CREATE INDEX ix_tenant_placements_ring ON control.tenant_placements (ring, status);
-CREATE INDEX ix_tenant_placements_status ON control.tenant_placements (status) WHERE status NOT IN ('active','deleted');
-CREATE UNIQUE INDEX ux_tenant_placements_s3_prefix ON control.tenant_placements (coalesce(s3_bucket,''), s3_prefix) WHERE status <> 'deleted';
-```
-Function `control.set_placement(ws uuid, database_ref text, tier text, schema_name text, db_role_name text, expected_epoch bigint) returns bigint` (`SECURITY DEFINER`, role `draqen_control`): checks `epoch = expected_epoch`, sets the new values and `epoch = epoch + 1` in one statement, `move_id = null`, returns the new epoch; **the only code path that changes `database_ref`, `tier` or `schema_name`**. Trigger `trg_tenant_placements_guard` rejects direct updates of those columns and of `epoch`. Tombstone: `status='deleted'` row stays 30 days (slug quarantine), then the purge job deletes it.
-RLS: none (role-gated). Reads by the resolver are by primary key or `slug`. Events: `tenant.provisioned`, `tenant.placement_changed`, `tenant.status_changed`, `tenant.ring_changed`. Atoms: `instance.tenant.provision`, `instance.tenant.placement.manage`, `workspace.placement.read` (tenant side, via `tenant_summary`).
-
-### 30.4 `control.tenant_limits`
-```sql
-CREATE TABLE control.tenant_limits (
-  workspace_id            uuid PRIMARY KEY REFERENCES control.tenant_placements(workspace_id),
-  rate_rps                int NOT NULL DEFAULT 50 CHECK (rate_rps > 0),              -- requests per second for the whole company (token bucket rate)
-  rate_burst              int NOT NULL DEFAULT 200 CHECK (rate_burst > 0),
-  max_concurrency         int NOT NULL DEFAULT 10 CHECK (max_concurrency > 0),       -- in-flight requests across the fleet
-  strict_concurrency      boolean NOT NULL DEFAULT false,                              -- true: shared counter gate (silo and capped companies)
-  jobs_max_running        int NOT NULL DEFAULT 4 CHECK (jobs_max_running > 0),
-  jobs_per_minute         int NOT NULL DEFAULT 300 CHECK (jobs_per_minute > 0),
-  queue_weight            int NOT NULL DEFAULT 1 CHECK (queue_weight BETWEEN 1 AND 100),
-  max_upload_bytes        bigint,                                                      -- null = instance limits.max_upload_bytes
-  max_db_bytes_soft       bigint,
-  max_db_bytes_hard       bigint CHECK (max_db_bytes_hard IS NULL OR max_db_bytes_soft IS NULL OR max_db_bytes_hard >= max_db_bytes_soft),
-  max_storage_bytes       bigint,
-  kill_switches           jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(kill_switches) = 'object'),  -- {"v":1,"api_writes":false,"webhooks_out":false,...}
-  note                    text,
-  updated_by_id              uuid,                                                        -- instance admin user id (instance-level, never rewritten)
-  created_at              timestamptz NOT NULL DEFAULT now(),
-  updated_at              timestamptz NOT NULL DEFAULT now(),
-  version                 int NOT NULL DEFAULT 1
-);
-```
-Defaults per tier come from `instance_config` `tenancy.limits.<tier>.*`; the plan matrix can override through entitlements (`api.rate_limits` family). Cache 15 s in the resolver. Events: `tenant.limits_changed`, `tenant.kill_switch_set`. Atoms: `instance.tenant.limits.manage`, `instance.tenant.killswitch.manage`.
-
-### 30.5 `control.tenant_moves`, `control.fleet_migration_runs`, `control.fleet_migration_items`
-```sql
-CREATE TABLE control.tenant_moves (
-  id                    uuid PRIMARY KEY,
-  workspace_id          uuid NOT NULL REFERENCES control.tenant_placements(workspace_id),
-  from_database_ref     text NOT NULL, from_tier text NOT NULL, from_schema_name text, from_epoch bigint NOT NULL,
-  to_database_ref       text NOT NULL REFERENCES control.tenant_databases(database_ref), to_tier text NOT NULL CHECK (to_tier IN ('pooled','schema','silo')), to_schema_name text,
-  method                text NOT NULL CHECK (method IN ('logical_replication','copy_readonly')),
-  state                 text NOT NULL DEFAULT 'planned'
-                         CHECK (state IN ('planned','provisioning','copying','verifying','cutover','soak','cleanup','done','failed','aborted','rolled_back')),
-  publication_name      text, subscription_name text,                                   -- names only
-  started_at            timestamptz, cutover_at timestamptz, done_at timestamptz,
-  write_pause_started_at timestamptz, write_pause_ms int,
-  rollback_until        timestamptz,                                                    -- end of soak
-  verify_report         jsonb NOT NULL DEFAULT '{}'::jsonb,                             -- {"v":1,"tables":[{"name","rows_src","rows_dst","checksum_ok"}],"lag_s":..}
-  error                 text, failed_step text,
-  requested_by_id          uuid NOT NULL, approved_by_id uuid,                                 -- instance admins; approval needed for silo moves (two-person rule, D-MC)
-  created_at            timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  CHECK (to_database_ref <> from_database_ref OR to_tier <> from_tier OR to_schema_name IS DISTINCT FROM from_schema_name)
-);
-CREATE UNIQUE INDEX ux_tenant_moves_active ON control.tenant_moves (workspace_id) WHERE state NOT IN ('done','failed','aborted','rolled_back');
-CREATE INDEX ix_tenant_moves_state ON control.tenant_moves (state, updated_at);
-
-CREATE TABLE control.fleet_migration_runs (
-  id uuid PRIMARY KEY, code_version text NOT NULL, min_schema jsonb NOT NULL,           -- {"identity":"...", ...} oldest tolerated heads of this code version
-  target_head jsonb NOT NULL, mode text NOT NULL CHECK (mode IN ('expand','contract')),
-  parallelism int NOT NULL DEFAULT 4 CHECK (parallelism BETWEEN 1 AND 32), fail_fast boolean NOT NULL DEFAULT false,
-  state text NOT NULL DEFAULT 'planned' CHECK (state IN ('planned','running','halted','done','failed','cancelled')),
-  current_ring text, started_at timestamptz, finished_at timestamptz,
-  started_by_type text NOT NULL CHECK (started_by_type IN ('pipeline','instance_admin')), started_by_id uuid NULL,  -- polymorphic actor: pipeline, or the instance admin's users.id
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE TABLE control.fleet_migration_items (
-  id uuid PRIMARY KEY, run_id uuid NOT NULL REFERENCES control.fleet_migration_runs(id) ON DELETE CASCADE,
-  database_ref text NOT NULL REFERENCES control.tenant_databases(database_ref), schema_name text,   -- schema-tier item: the schema, else null
-  ring text NOT NULL CHECK (ring IN ('internal','early','standard','late')), ord int NOT NULL,
-  module text NOT NULL, migration text NOT NULL,
-  state text NOT NULL DEFAULT 'pending' CHECK (state IN ('pending','running','done','failed','skipped')),
-  attempts int NOT NULL DEFAULT 0, started_at timestamptz, finished_at timestamptz, duration_ms int,
-  error text, sqlstate text
-);
-CREATE UNIQUE INDEX ux_fleet_items_unique ON control.fleet_migration_items (run_id, database_ref, coalesce(schema_name,''), module, migration);
-CREATE INDEX ix_fleet_items_run ON control.fleet_migration_items (run_id, state, ring, ord);
-CREATE INDEX ix_fleet_items_failed ON control.fleet_migration_items (database_ref) WHERE state = 'failed';
-```
-Retention: runs and items 400 days; moves forever (audit anchor) except `verify_report` pruned after 400 days. Events: `tenant.move_*`, `fleet.migration_run_*`, `fleet.migration_item_failed`. Atoms: `instance.tenant.move`, `instance.fleet.read`, `instance.fleet.migrate`.
-
-### 30.6 Tenant-side keys and fence
-`control` keeps references only. **Wrapped data keys** live in the company's placement:
-```sql
-CREATE TABLE tenant_data_keys (                                  -- RLS-STD, FORCE; wrapped keys only, plaintext never stored
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL, generation int NOT NULL,
-  wrapped_key bytea NOT NULL,                                    -- KMS Encrypt/GenerateDataKey ciphertext of the 256-bit data key
-  kek_ref text NOT NULL,                                         -- which KEK/CMK wrapped it (ARN or alias), reference only
-  encryption_context jsonb NOT NULL,                             -- {"workspace_id":"<uuid>","purpose":"workspace-data","v":1}
-  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','rotating','retired','shredded')),
-  created_at timestamptz NOT NULL DEFAULT now(), retired_at timestamptz,
-  UNIQUE (workspace_id, generation),
-  CHECK (encryption_context->>'workspace_id' = workspace_id::text)
-);
-CREATE UNIQUE INDEX ux_tenant_data_keys_active ON tenant_data_keys (workspace_id) WHERE status = 'active';
-```
-Existing envelope-encrypted columns (`value_enc`, `config_enc`, `secret_enc`, `*_dek_wrapped`) use the active generation (`dek_generation` column request to owning domains: each `*_enc` table adds `key_generation int`; until then the generation is stored inside the ciphertext envelope header `v:1`). Crypto-shred sets `status='shredded'` and deletes `wrapped_key` content (`bytea` zeroed), then the shared KEK can no longer unwrap anything for the company. `tenant_data_keys` is written only through `tenantkms` (F00).
-
-Fence (in **every data database**, schema `app`):
-```sql
-CREATE TABLE app.tenant_fence (
-  workspace_id uuid PRIMARY KEY,
-  epoch        bigint NOT NULL CHECK (epoch >= 1),
-  state        text NOT NULL CHECK (state IN ('target','active','read_only','moved','deleted')),
-  updated_at   timestamptz NOT NULL DEFAULT now()
-);
-REVOKE ALL ON app.tenant_fence FROM PUBLIC, draqen_app;                   -- app role can only call the function below
-CREATE FUNCTION app.assert_fence(ws uuid, expected_epoch bigint, write boolean) RETURNS void
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = app, pg_temp AS $$
-DECLARE f app.tenant_fence%ROWTYPE;
-BEGIN
-  IF expected_epoch IS NULL THEN                                           -- allowed only when instance_config tenancy.mode = 'single_db' (checked in Go; DB check below)
-    IF current_setting('app.fence_optional', true) IS DISTINCT FROM 'on' THEN RAISE EXCEPTION 'placement_epoch_required' USING ERRCODE = 'DQ001'; END IF;
-    RETURN;
-  END IF;
-  SELECT * INTO f FROM app.tenant_fence WHERE workspace_id = ws;
-  IF NOT FOUND OR f.epoch <> expected_epoch OR f.state NOT IN ('active','read_only')
-     OR (write AND f.state <> 'active') THEN
-    RAISE EXCEPTION 'placement_stale' USING ERRCODE = 'DQ001', DETAIL = coalesce(f.state,'missing');
-  END IF;
-END $$;
-```
-`app.fence_optional` is a database-level setting (`ALTER DATABASE ... SET app.fence_optional = 'on'`) only in single-database dev stacks; production profiles must not set it (migrationlint/`dq doctor` check). `app.set_context` (01 3.0) calls `app.assert_fence(ws, placement_epoch, NOT read_only_tx)` as its second statement in the same round trip (DO block or function body), not a second client call.
-The orchestrators change fence rows only through `app.set_fence(ws, epoch, state)` (`SECURITY DEFINER`, role `draqen_control`/`draqen_migrate`).
-
-### 30.7 `control.tenant_realm_index`, `control.tenant_member_index`, `control.tenant_summary`, `control.tenant_usage_rollup`
-```sql
-CREATE TABLE control.tenant_realm_index (                       -- written by event consumer `tenancy.index_realm` from realm.created|updated|deleted
-  realm_id uuid PRIMARY KEY, workspace_id uuid NOT NULL REFERENCES control.tenant_placements(workspace_id),
-  provider text NOT NULL, issuer text NOT NULL, audience text NOT NULL,
-  member_type text, is_enabled boolean NOT NULL DEFAULT true, updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX ix_realm_index_lookup ON control.tenant_realm_index (issuer, audience) WHERE is_enabled;
-CREATE INDEX ix_realm_index_ws ON control.tenant_realm_index (workspace_id);
-
-CREATE TABLE control.tenant_member_index (                      -- written by `tenancy.index_member` from member.joined|removed|suspended|unsuspended
-  user_id uuid NOT NULL, workspace_id uuid NOT NULL REFERENCES control.tenant_placements(workspace_id),
-  member_type text NOT NULL CHECK (member_type IN ('internal','customer','guest')),
-  status text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (user_id, workspace_id)
-);
-CREATE INDEX ix_member_index_ws ON control.tenant_member_index (workspace_id);
-
-CREATE TABLE control.tenant_summary (                           -- replaces the single-DB view instance.workspace_summary in multi-DB mode
-  workspace_id uuid PRIMARY KEY REFERENCES control.tenant_placements(workspace_id),
-  slug citext NOT NULL, name text NOT NULL, status text NOT NULL, plan_key text, billable_seats numeric(10,2) NOT NULL DEFAULT 0,
-  storage_bytes bigint NOT NULL DEFAULT 0, db_bytes bigint NOT NULL DEFAULT 0, member_count int NOT NULL DEFAULT 0,
-  owner_email citext, tier text NOT NULL, region text NOT NULL, ring text NOT NULL, created_at timestamptz NOT NULL, last_active_at timestamptz,
-  synced_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX ix_tenant_summary_status ON control.tenant_summary (status, plan_key);
-
-CREATE TABLE control.tenant_usage_rollup (
-  workspace_id uuid NOT NULL REFERENCES control.tenant_placements(workspace_id), day date NOT NULL,
-  metrics jsonb NOT NULL CHECK (jsonb_typeof(metrics) = 'object'),                -- {"v":1,"api_requests":..,"lambda_ms":..,"queue_messages":..,"db_bytes":..,"storage_bytes":..,"egress_bytes":..,"email_sent":..,"ai_tokens":..,"seats":..}
-  PRIMARY KEY (workspace_id, day)
-) PARTITION BY RANGE (day);                                                         -- monthly partitions, retention 25 months
-```
-Instance console role `draqen_instance` gets `SELECT` on `tenant_summary`, `tenant_usage_rollup`, `tenant_placements`, `tenant_databases` (minus secret-ref columns through the view `control.tenant_databases_public`), `tenant_limits`, `fleet_*`, `tenant_moves`. `owner_email` is the only personal data in `control`; the member index holds ids only.
-Jobs: `tenant.summary_sync` (every 5 minutes per placement through system role: counts and seat data), `tenant.usage_rollup` (daily). Both read through `usage_counters`/`workspace_plans` of the placement; they never read content tables.
-
-### 30.8 `support_access_grants` (tenant table, RLS-STD) and `instance_operator_scopes`
-```sql
-CREATE TABLE support_access_grants (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  requested_by_id uuid NOT NULL,                            -- operator (instance_admins) or company admin who created it; no FK (instance users are not tenant users)
-  requested_by_kind text NOT NULL CHECK (requested_by_kind IN ('operator','company_admin','superadmin')),
-  grantee_user_id uuid NOT NULL,                                 -- the operator who may use it
-  access_level text NOT NULL CHECK (access_level IN ('diagnostics','read','write')),
-  scope_type text NOT NULL DEFAULT 'workspace' CHECK (scope_type IN ('workspace','team')),
-  scope_ids uuid[] NOT NULL DEFAULT '{}',                        -- team ids when scope_type='team'
-  reason text NOT NULL CHECK (length(reason) BETWEEN 10 AND 1000),
-  ticket_ref text,
-  consent_state text NOT NULL DEFAULT 'pending' CHECK (consent_state IN ('pending','approved','denied','emergency')),
-  customer_consent boolean NOT NULL DEFAULT false,               -- true only when consent_state='approved' by a company Owner/Admin
-  consent_by_id uuid, consent_at timestamptz,
-  cosigned_by_id uuid,                                      -- second instance admin for emergency grants
-  starts_at timestamptz, expires_at timestamptz NOT NULL,
-  revoked_at timestamptz, revoked_by_id uuid, revoke_reason text,
-  last_used_at timestamptz, use_count int NOT NULL DEFAULT 0,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(), version int NOT NULL DEFAULT 1,
-  CHECK (expires_at > coalesce(starts_at, created_at)),
-  CHECK (expires_at <= coalesce(starts_at, created_at) + CASE access_level WHEN 'write' THEN interval '8 hours' ELSE interval '72 hours' END),
-  CHECK (consent_state <> 'approved' OR (customer_consent AND consent_by_id IS NOT NULL)),
-  CHECK (consent_state <> 'emergency' OR cosigned_by_id IS NOT NULL),
-  CHECK (scope_type = 'workspace' OR cardinality(scope_ids) > 0),
-  UNIQUE (workspace_id, id)
-);
-CREATE INDEX ix_support_grants_active ON support_access_grants (workspace_id, grantee_user_id) WHERE revoked_at IS NULL;
-CREATE INDEX ix_support_grants_expiry ON support_access_grants (expires_at) WHERE revoked_at IS NULL;
-```
-Active iff `consent_state IN ('approved','emergency')`, `revoked_at IS NULL`, `starts_at <= now() < expires_at`. The `emergency` state is allowed only when `control.tenant_placements.support_access_policy='operator_emergency'`; trigger copies that fact via `app.workspace_support_policy()` (set by the placement, readable function). Retention: kept for life of the workspace (security audit). `trg_bump_authz_version` attached (column `revoked_at`, `expires_at`, `consent_state`). Events: `support_access.requested|approved|denied|used|revoked|expired`. Atoms: `workspace.support_access.manage` (company), `instance.tenant.support_access.request` (instance operator), `instance.tenant.support_access.cosign` (superadmin). Session behaviour: `multi-company-deployment.md` 4.4.
-
-```sql
-CREATE TABLE instance_operator_scopes (                          -- instance level (role draqen_auth/draqen_instance), no tenant access
-  id uuid PRIMARY KEY, user_id uuid NOT NULL REFERENCES instance_admins(user_id),   -- must have instance_admins.tier = 'operator'
-  atoms text[] NOT NULL CHECK (cardinality(atoms) > 0),            -- subset of instance.* atoms (validated against permission_atoms where scope='instance')
-  scope_kind text NOT NULL DEFAULT 'all' CHECK (scope_kind IN ('all','rings','workspaces','databases')),
-  rings text[], workspace_ids uuid[], database_refs text[],
-  expires_at timestamptz, granted_by_id uuid NOT NULL, revoked_at timestamptz, note text,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  CHECK ((scope_kind='rings') = (rings IS NOT NULL)), CHECK ((scope_kind='workspaces') = (workspace_ids IS NOT NULL)), CHECK ((scope_kind='databases') = (database_refs IS NOT NULL))
-);
-CREATE INDEX ix_operator_scopes_user ON instance_operator_scopes (user_id) WHERE revoked_at IS NULL;
-```
-Rules: only a superadmin (`instance.operator.manage`) writes it; the atoms `instance.account.ban`, `instance.plan.assign`, `instance.license.manage`, `instance.voucher.manage`, `instance.user.manage`, `instance.operator.manage`, `instance.tenant.delete` and `instance.tenant.support_access.cosign` can **never** be placed in `atoms` of an operator (CHECK in trigger); operators never receive atoms that read content. The authorizer evaluates `atoms` and scope against the target workspace's placement.
-
-### 30.9 Other changes, seeds, migrations
-- `feature_flags` gains `rings text[] null` (null = all rings; evaluated with the workspace's `tenant_placements.ring`).
-- `usage_counters` metric registry (24.5) adds: `db_bytes` (gauge), `lambda_ms`, `queue_messages`, `egress_bytes`, `email_sent` (exists), `api_requests` (exists).
-- `feature_registry` and `plan_entitlements` additions: `tenancy.schema`, `tenancy.silo`, `tenancy.region_choice`, `tenancy.dedicated_kms` (boolean, Enterprise true, all other plans false, `lock_mode='hide'`, alias none). An operator may place a company regardless of the entitlement (operator override recorded as `workspace_entitlement_overrides` with reason) so contracts can be honoured.
-- `instance_config` seed keys: `tenancy.mode` (`single_db` | `multi_db`, default `single_db`), `tenancy.max_schemas_per_database` (200), `tenancy.default_ring` (`standard`), `tenancy.resolver.ttl_s` (30), `tenancy.resolver.stale_if_error_s` (600), `tenancy.limits.pooled.*`, `tenancy.limits.schema.*`, `tenancy.limits.silo.*` (rate_rps, burst, max_concurrency, jobs_max_running, jobs_per_minute), `tenancy.support_access.default_hours` (4), `tenancy.support_access.max_hours` (72), `tenancy.move.write_pause_target_s` (30), `tenancy.move.write_pause_max_s` (120), `tenancy.move.soak_hours` (48), `tenancy.move.max_readonly_s` (900), `tenancy.delete_grace_days` (30), `tenancy.slug_quarantine_days` (30), `tenancy.queue.max_batch_share` (0.5).
-- View `instance.workspace_summary`: in `tenancy.mode='multi_db'` it is `SELECT ... FROM control.tenant_summary`; in `single_db` it stays the current definition.
-- **Migrations (module `tenancy`, expand-only, folder `db/migrations/tenancy/`):** `0001_control_schema` (schema, roles, `tenant_databases`, `tenant_placements`, `set_placement`, guards, seed `primary` placement for every existing workspace); `0002_limits_moves_fleet` (`tenant_limits`, `tenant_moves`, fleet tables); `0003_indexes_summary` (realm/member index, `tenant_summary`, `tenant_usage_rollup` and first partitions); `0004_fence_keys` (`app.tenant_fence`, `assert_fence`, `set_fence`, `tenant_data_keys`, `set_context` extension in cooperation with 01); `0005_support_operator` (`support_access_grants`, `instance_operator_scopes`, `instance_admins.tier`, seeds above). Backfill for an existing single-DB deployment: one `tenant_placements` row per workspace (`database_ref='primary'`, `tier='pooled'`, `epoch=1`, `status` from `workspaces.status`), one `tenant_fence` row, indexes filled from existing `auth_realms`/`workspace_members`; the migration is idempotent.
-
-### 30.10 Invariants
-| # | Invariant | Enforced by |
-|---|---|---|
-| T1 | A company has exactly one placement row; `database_ref/tier/schema_name` change only through `control.set_placement` with the expected epoch | PK, trigger, function |
-| T2 | At most one active company per silo database; schema names unique per database | partial unique indexes |
-| T3 | Every transaction of a tenant runs only if the target database fence for `(workspace_id, epoch)` is `active` (or `read_only` for read-only transactions) | `app.assert_fence` in `set_context` |
-| T4 | Secrets columns of `control` contain references, never DSNs or passwords | CHECK constraints, secret-scan test |
-| T5 | Slug unique across the deployment, quarantined 30 days after deletion | unique index + tombstone |
-| T6 | An operator can never hold ban/plan/licence/user/operator-management atoms | trigger on `instance_operator_scopes` |
-| T7 | Support grants have a hard expiry (<= 72 h, `write` <= 8 h) and only an Owner/Admin consent (or a co-signed emergency where the placement policy allows) activates them | CHECKs, trigger |
-| T8 | Move and delete never run while another move is active for the company | `ux_tenant_moves_active` |
-
-### 30.11 DECISIONS-NEEDED (this section)
-`D-MC-3` (control plane location), `D-MC-5` (emergency support), `D-MC-6` (key model), `D-MC-7` (user projection), `D-MC-12` (schema cap), `D-MC-13` (operator modelling); defaults as in `multi-company-deployment.md` section 14. Requests to 01 (`instance_admins.tier`, `set_context` argument, user projection flag) are listed in section 11 of that guide.
-
-## 31. Archive tiering (F30, Nov 20): cold storage for old closed issues
-
-Owner of this section: 06 (platform), written for `features/F30-archive-tiering.md`. Owner decision (batch 13, Nov 20): issues closed more than `archive.after_days` (default 365) move from hot Postgres to object storage; the `issues` row stays as a **stub** so keys, links, parent and relation pointers and title search keep working. Feature flag `features.archive`, default off. Migrations: `db/migrations/platform/0040_archive_tiering.sql` (tags continue the section 22 numbering of this file).
-
-### 31.1 Overview and ownership
-| Table | Purpose | Written by |
-|---|---|---|
-| `archive_manifests` | one row per archive object (one JSONL file of zstd frames per workspace, month and sequence) with checksum, size, key reference and state | job `archive.tier_issues` and `archive.rewrite_object` |
-| `archive_runs` | one row per workspace and day: cutoff, counters, state (idempotence and admin visibility) | job `archive.tier_issues` |
-| `archive_tombstones` | pending and applied removals of single issues inside immutable archive objects (GDPR erasure, retention purge, legal removal) | erasure and purge paths, job `archive.rewrite_object` |
-| `issue_external_ids` (31.9) | every external or source id an issue has from migration (Jira key, Linear identifier and uuid, GitHub or GitLab ref, other importer ids); searchable on stubs (D-F30-3, owner decision Nov 20) | importers (same transaction as `external_refs`), sync connectors, F04 manual add |
-| `issue_archive_search` (31.10) | 1:1 search projection of a stub: settings version and the optional description excerpt | job `archive.tier_issues`, job `archive.rebuild_stubs` |
-| `issues` (additive columns, 31.5) | stub marker and archive pointer | job and restore path |
-
-Archived content = the issue row payload (`description_json`, `description_text`, `acceptance_criteria_json`, `resolution_notes_json`, `custom`) plus the child rows keyed by `issue_id` that carry content: `comments` (with `reactions`, `mentions`), `attachments` metadata and, via the object store, the files themselves are **not** copied (they stay in the files bucket with their own retention; the archive record keeps the file ids), `checklist_items`, `worklogs`, `issue_events` (history), `issue_text_versions`, `issue_versions`, `field_change_backups`, `issue_undo_entries`, `issue_sla`/`issue_sla_pauses`, `email_messages` and `issue_email_participants`, `csat_*`, `git_links`, `chat_thread_links`. Rows that other tables point at and that are cheap stay hot: `issue_assignees`, `issue_labels`, `issue_components`, `issue_relations`, `issue_subscribers`, `cycle_completion_items`, `customer_request_issues`, `kb_deflections`, `notifications` (user inbox rows keep their own retention). The exact per-table decision (archive, keep hot, drop) is the F30-U02 inventory and is validated by the S12 spike.
-
-### 31.2 `archive_manifests`
-```sql
-CREATE TABLE archive_manifests (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  period date NOT NULL CHECK (period = date_trunc('month', period)::date),   -- month of closed_at (UTC)
-  seq smallint NOT NULL DEFAULT 1,                                            -- several objects per month when one exceeds 256 MB
-  store_ref text NOT NULL,                                                    -- ObjectStore adapter id, e.g. 's3:archive' (ADR-014)
-  object_key text NOT NULL,                                                   -- ws/<workspace_id>/issues/<yyyy>/<mm>/<seq>.jsonl.zst-frames
-  index_key text NOT NULL,                                                    -- sidecar index object: issue_id, key, offset, length, sha256 per frame
-  format text NOT NULL DEFAULT 'jsonl_zstd_frames' CHECK (format IN ('jsonl_zstd_frames')),
-  schema_version smallint NOT NULL DEFAULT 1,
-  issue_count int NOT NULL CHECK (issue_count >= 0),
-  byte_size bigint NOT NULL CHECK (byte_size >= 0),
-  sha256 text NOT NULL CHECK (sha256 ~ '^[0-9a-f]{64}$'),                     -- of the whole object, checked before any hot row is cleared
-  data_key_enc bytea NOT NULL,                                                -- per-object data key wrapped by the workspace key (tenant_data_keys); never the plain key
-  key_epoch int NOT NULL,
-  state text NOT NULL DEFAULT 'writing' CHECK (state IN ('writing','verified','live','rewriting','deleted')),
-  verified_at timestamptz NULL, deleted_at timestamptz NULL,
-  UNIQUE (workspace_id, id),
-  UNIQUE (workspace_id, object_key),
-  UNIQUE (workspace_id, period, seq)
-);
--- RLS-STD
-CREATE INDEX ix_am_period ON archive_manifests (workspace_id, period DESC) WHERE state IN ('verified','live');
-CREATE INDEX ix_am_open ON archive_manifests (updated_at) WHERE state IN ('writing','rewriting');   -- janitor for abandoned writes
-```
-Indexes: `ix_am_period (workspace_id, period DESC) WHERE state IN ('verified','live')` (manifest list for the admin page and rewrite jobs); `ix_am_open (updated_at) WHERE state IN ('writing','rewriting')` (janitor for abandoned writes).
-
-State flow: `writing` (object upload) -> `verified` (read back, checksum and frame count equal) -> `live` (hot rows cleared, stubs point here). `rewriting` while a tombstone batch is applied; `deleted` after the whole object is purged (workspace deletion or all issues erased). Events: `archive.object_written`, `archive.object_deleted` (audit_log; see `catalogs/addenda/F30-events.md`).
-
-### 31.3 `archive_runs`
-```sql
-CREATE TABLE archive_runs (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  day date NOT NULL,
-  cutoff timestamptz NOT NULL,                        -- now() - archive.after_days at run start
-  state text NOT NULL DEFAULT 'running' CHECK (state IN ('running','done','partial','failed','skipped')),
-  skip_reason text NULL CHECK (skip_reason IN ('flag_off','legal_hold','banned','object_store_down','lock_busy')),
-  candidates int NOT NULL DEFAULT 0, archived int NOT NULL DEFAULT 0, failed int NOT NULL DEFAULT 0,
-  bytes_written bigint NOT NULL DEFAULT 0, hot_bytes_freed_estimate bigint NULL,
-  cursor jsonb NULL,                                  -- {closed_at, id} resume position
-  error_code text NULL, finished_at timestamptz NULL,
-  UNIQUE (workspace_id, id),
-  UNIQUE (workspace_id, day)
-);
--- RLS-STD
-CREATE INDEX ix_ar_day ON archive_runs (workspace_id, day DESC);
-```
-Indexes: `ix_ar_day (workspace_id, day DESC)` (admin history). Retention: 400 days (SYS purge, same job as `daily_job_runs`). Idempotence: the unique `(workspace_id, day)` makes a re-delivered job resume the same run.
-
-### 31.4 `archive_tombstones`
-```sql
-CREATE TABLE archive_tombstones (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  issue_id uuid NOT NULL,                             -- no FK: the stub may already be purged
-  manifest_id uuid NOT NULL,                          -- composite FK archive_manifests
-  reason text NOT NULL CHECK (reason IN ('erasure_request','retention_purge','workspace_delete','legal_removal')),
-  requested_by_id uuid NULL, requested_at timestamptz NOT NULL DEFAULT now(),
-  state text NOT NULL DEFAULT 'pending' CHECK (state IN ('pending','applied','blocked_legal_hold')),
-  applied_at timestamptz NULL,
-  UNIQUE (workspace_id, id),
-  UNIQUE (workspace_id, issue_id, manifest_id)
-);
--- RLS-STD
-CREATE INDEX ix_at_pending ON archive_tombstones (workspace_id, manifest_id) WHERE state = 'pending';
-```
-Indexes: `ix_at_pending (workspace_id, manifest_id) WHERE state = 'pending'` (rewrite job input).
-
-A pending tombstone hides the issue immediately (the read path checks it); the physical removal happens when job `archive.rewrite_object` rewrites the object without that frame (batched, at most once a day per object, and within 30 days of the request). Retention: applied rows kept 400 days as the erasure record (no personal data: ids only).
-
-### 31.5 Additive columns on `issues`
-```sql
-ALTER TABLE issues
-  ADD COLUMN storage_tier text NOT NULL DEFAULT 'hot' CHECK (storage_tier IN ('hot','archived')),
-  ADD COLUMN archive_manifest_id uuid NULL,           -- composite FK archive_manifests(workspace_id, id) ON DELETE RESTRICT
-  ADD COLUMN archive_offset bigint NULL,              -- byte range of this issue's frame in the object
-  ADD COLUMN archive_length int NULL,
-  ADD COLUMN tiered_at timestamptz NULL,              -- when the job cleared the hot payload
-  ADD COLUMN archive_exempt_until timestamptz NULL,   -- set by admin unarchive: the job skips the issue until then
-  ADD CONSTRAINT issues_archive_ptr CHECK ((storage_tier = 'archived') = (archive_manifest_id IS NOT NULL AND archive_offset IS NOT NULL AND archive_length IS NOT NULL));
-CREATE INDEX ix_issues_archive_candidates ON issues (workspace_id, (COALESCE(completed_at, canceled_at)), id)
-  WHERE storage_tier = 'hot' AND status_category IN ('completed','canceled') AND deleted_at IS NULL;
-CREATE INDEX ix_issues_archive_manifest ON issues (workspace_id, archive_manifest_id) WHERE storage_tier = 'archived';
-```
-Indexes added to `issues`: `ix_issues_archive_candidates (workspace_id, (COALESCE(completed_at, canceled_at)), id) WHERE storage_tier = 'hot' AND status_category IN ('completed','canceled') AND deleted_at IS NULL` (daily candidate scan; partial, so only closed hot rows are indexed); `ix_issues_archive_manifest (workspace_id, archive_manifest_id) WHERE storage_tier = 'archived'` (rewrite and purge by object).
-
-A stub keeps: `id`, `workspace_id`, `team_id`, `number`, `issue_type_id`, `title`, `status_id`, `status_category`, `priority`, `assignee_id`, `created_by_id`, `parent_id`, `project_id`, `cycle_id`, `merged_into_issue_id`, `completed_at`, `canceled_at`, `visibility`, `security_level_id`, `created_at`, `updated_at`, `version`, the counters and the archive pointer. The job sets `description_json`, `description_text`, `acceptance_criteria_json`, `resolution_notes_json` to NULL and `custom` to `'{}'`; the generated `search` vector then contains the title only. A trigger `issues_archive_guard` rejects any user-facing update of a stub (service error `issue_archived`, HTTP 409) unless the session flag `app.archive_restore='on'` (admin unarchive and the job) is set. Counters `team_issue_counts` are unchanged by tiering (closed issues are not counted as LIVE open work; archived-by-tier issues still count as existing for the plan limit, see F30 RULE-14).
-
-### 31.6 Registry contributions
-| Kind | Key | Value |
-|---|---|---|
-| Feature flag | `features.archive` | boolean, default **false**, workspace scope, admin-enabled (superadmin can force off) |
-| Setting | `archive.after_days` | int 90..1825, default 365, workspace scope, lockable, `sync.scope_days` is capped at this value |
-| Setting | `archive.restore_cache_ttl_s` | int 0..3600, default 300 |
-| Setting | `archive.include_in_search_default` | boolean, default false |
-| Setting | `archive.stub_search_fields` | json (schema 31.11), workspace scope, written by the migration wizard step "What stays searchable after archive" and editable by admins with `archive.manage`; defaults in 31.11; a change enqueues `archive.rebuild_stubs` |
-| Entitlement | `archive_tiering` | boolean per plan (F30 D-F30-6 default: Plus and above) |
-| Usage metrics (`usage_counters`) | `archive_bytes`, `archive_issues`, `archive_restores` | gauges and counter, metered for storage billing |
-| Job kinds | `archive.tier_issues`, `archive.verify_object`, `archive.rewrite_object`, `archive.janitor`, `archive.meter`, `archive.rebuild_stubs` | see `jobs-and-schedulers.md` 4.9a |
-
-### 31.7 Invariants
-| # | Invariant | Enforced by |
-|---|---|---|
-| A1 | A stub points at exactly one `live` manifest, offset and length | CHECK `issues_archive_ptr`, FK, job order |
-| A2 | Hot payload is cleared only after the object is read back and its checksum and frame count match | job state machine, test |
-| A3 | Archive objects are encrypted with a per-object key wrapped by the workspace key and live under the per-tenant prefix `ws/<workspace_id>/`; only the API reads them | KMS grants, bucket policy, adapter tests |
-| A4 | A workspace with `legal_hold` is never tiered and never rewritten; erasure tombstones stay `blocked_legal_hold` | job guard |
-| A6 | Every external id an issue had at tiering time is on `issue_external_ids` (the table is never cleared by tiering) and inside the frame; unique per `(workspace_id, source, external_id)` | unique index, job test |
-| A7 | `issue_archive_search.excerpt` is NULL unless `archive.stub_search_fields.excerpt.enabled`, never longer than `excerpt.chars`, and is deleted with an erasure tombstone in the same transaction | CHECK, tombstone path, test |
-| A5 | Every read of an archived issue passes the same visibility and security-level predicate as a hot read, evaluated on the stub columns | handler, tenant isolation tests |
-
-### 31.8 Migrations
-`0040_archive_tiering.sql` (tables incl. `issue_external_ids` and `issue_archive_search`, columns, indexes, trigger), `0041_archive_seed.sql` (registry rows, entitlement, job kinds), `0042_issue_external_ids_backfill.sql` (batched copy of `external_refs` rows with `entity_type='issue'` and `kind IN ('origin','link','old_key')` into `issue_external_ids`, idempotent on the unique index; runs before the first tiering run, see F30 RULE-21). Additive and expand-only; `issues` gets a metadata-only `ADD COLUMN ... DEFAULT 'hot'` on Postgres 11+ (no table rewrite); the candidate index is built `CONCURRENTLY` in its own migration step.
-
-### 31.9 `issue_external_ids`
-Purpose (D-F30-3, owner decision Nov 20): the typed, indexed list of **every** external id an issue carries from migration, so stubs of archived issues can be found by Jira key (`ABC-123`), Linear identifier (`ENG-45`) or Linear uuid, GitHub or GitLab issue ref, or any other importer source id. An issue can have several rows (migrated from Jira and then Linear, or a Linear issue with identifier and uuid). The table is a **lookup projection** of `external_refs` (02 3.27, kinds `origin` and `link`, plus `old_key`): `external_refs` stays the idempotency and sync map; this table exists because it carries the issue-only, lower-cased trigram index that a polymorphic table cannot afford. Writers keep both in one transaction.
-```sql
-CREATE TABLE issue_external_ids (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  issue_id uuid NOT NULL,                              -- composite FK issues(workspace_id, id) ON DELETE CASCADE
-  source text NOT NULL CHECK (source ~ '^[a-z][a-z0-9_]{1,31}$'),   -- jira, jira_server, linear, github, gitlab, csv, other importer ids (open set, registry validated)
-  id_kind text NOT NULL CHECK (id_kind IN ('key','uuid','ref','number')),   -- key = human key (ABC-123, ENG-45); uuid = source primary id; ref = owner/repo#123 or group/project#45; number = bare number
-  external_id text NOT NULL CHECK (length(external_id) BETWEEN 1 AND 300),  -- the value people type and the importer saw
-  external_url text NULL,
-  external_ref_id uuid NULL,                           -- logical pointer to external_refs.id (no FK: external_refs is polymorphic and is purged separately)
-  import_job_id uuid NULL,                             -- composite FK import_jobs(workspace_id, id) ON DELETE SET NULL (import_job_id)
-  UNIQUE (workspace_id, id),
-  UNIQUE (workspace_id, source, external_id)
-);
--- RLS-STD
-CREATE INDEX ix_iei_issue ON issue_external_ids (workspace_id, issue_id);
-CREATE INDEX ix_iei_lookup ON issue_external_ids (workspace_id, lower(external_id));
-CREATE INDEX ix_iei_trgm ON issue_external_ids USING gin (workspace_id, lower(external_id) gin_trgm_ops);
-CREATE INDEX ix_iei_import_job ON issue_external_ids (workspace_id, import_job_id) WHERE import_job_id IS NOT NULL;
-```
-Constraints: PK; `unique(workspace_id, id)`; **unique `(workspace_id, source, external_id)`** (one issue per source id; a second claim of the same source id is a conflict the importer resolves through `on_existing`, F21 RULE-21); composite tenant FKs `issue_id` (CASCADE) and `import_job_id` (SET NULL (import_job_id)).
-Indexes: `ix_iei_issue (workspace_id, issue_id)` (child list of an issue and the cascade FK check); `ix_iei_lookup (workspace_id, lower(external_id))` (exact, case-insensitive lookup for `GET /v1/issues/by-external-id` and the search box when the query looks like a key); `ix_iei_trgm gin (workspace_id, lower(external_id) gin_trgm_ops)` (prefix and substring lookup of source ids in search; `btree_gin` makes the tenant column leading; ids are short so posting lists stay small); `ix_iei_import_job (workspace_id, import_job_id) WHERE import_job_id IS NOT NULL` (rollback and import report).
-RLS: standard. Retention: kept with the issue and the stub; deleted by the cascade when the stub is purged (including erasure) and by import rollback; **never** cleared by tiering. Events: none directly (changes ride `issue.updated` for hot issues; the importer logs counts in `import_jobs.stats`). Permissions: read through `issue.read` and the issue's visibility predicate (the lookup joins `issues`); writes only by the importer (`import.create`), sync connectors and F04 add-external-id (`issue.update`), never on a stub. Backfill: migration `0042` copies existing `external_refs` rows.
-Key rules: Linear gets two rows per issue (`id_kind='key'` `ENG-45`, `id_kind='uuid'`); `old_key` aliases (`DQ-5`) are copied with `source='draqen_key'`; Jira gets the issue key and, when known, the numeric id (`id_kind='number'`); GitHub and GitLab store `owner/repo#123` (`ref`). A moved Jira issue (old key) is stored as an additional `key` row. The frame of an archived issue contains these rows so `archive.rebuild_stubs` can recreate them.
-
-### 31.10 `issue_archive_search`
-Purpose: the searchable projection of a stub that goes beyond the stub columns. One row per tiered issue, written by `archive.tier_issues` in the clearing transaction and rewritten by `archive.rebuild_stubs`. It carries the **version of the workspace setting** `archive.stub_search_fields` the stub was built with and, only if the admin enabled it, a short **excerpt** of the description (first N characters, default 200). Full text and body search still do not exist for archived issues (F30 D-F30-3).
-```sql
-CREATE TABLE issue_archive_search (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  issue_id uuid NOT NULL,                              -- composite FK issues(workspace_id, id) ON DELETE CASCADE
-  fields_version int NOT NULL,                         -- archive.stub_search_fields.version used to build this row
-  excerpt text NULL CHECK (excerpt IS NULL OR length(excerpt) <= 1000),   -- first N characters of description_text; NULL when the excerpt is off
-  excerpt_chars smallint NULL CHECK (excerpt_chars IS NULL OR excerpt_chars BETWEEN 50 AND 1000),
-  search tsvector GENERATED ALWAYS AS (to_tsvector('simple', coalesce(excerpt, ''))) STORED,
-  UNIQUE (workspace_id, id),
-  UNIQUE (workspace_id, issue_id),
-  CHECK ((excerpt IS NULL) = (excerpt_chars IS NULL))
-);
--- RLS-STD
-CREATE INDEX ix_ias_search ON issue_archive_search USING gin (workspace_id, search) WHERE excerpt IS NOT NULL;
-CREATE INDEX ix_ias_version ON issue_archive_search (workspace_id, fields_version);
-```
-Indexes: `ix_ias_search gin (workspace_id, search) WHERE excerpt IS NOT NULL` (excerpt search, partial: only workspaces that turned the excerpt on pay for it); `ix_ias_version (workspace_id, fields_version)` (the rebuild job finds stubs with `fields_version < current`, resumable by cursor); the unique `(workspace_id, issue_id)` doubles as the FK index.
-RLS: standard; the excerpt is read only through the issue's visibility predicate (security level, customer visibility), as the title is. Retention: deleted by the cascade with the stub, **and** the row's excerpt is deleted in the same transaction as an erasure tombstone is written (A7), and when an admin unarchives the issue (the row is removed). The excerpt is plaintext in Postgres: it is the only archived body text that stays hot, so it is off by default and the admin page and wizard say so. Events: none; `setting.updated` covers the change, `archive.stub_rebuild_completed` the rebuild.
-
-### 31.11 `archive.stub_search_fields` (setting schema)
-Workspace setting, JSON, validated by the registry (`additionalProperties: false`). Written at migration time (wizard step "What stays searchable after archive") and editable later with `archive.manage` (Admin > Data > Archive).
-```json
-{"v":1,"version":1,
- "fields":{"assignee":true,"labels":true,"status":true,"project":true,"team":true,"created_at":true,"closed_at":true},
- "excerpt":{"enabled":false,"chars":200}}
-```
-| Field | Always on | Default | Meaning on archived results |
-|---|---|---|---|
-| title, Draqen key | yes, not removable | on | match by word prefix (title) and key prefix |
-| source ids (`issue_external_ids`) | yes, not removable | on | match by exact or prefix value, any source |
-| `assignee`, `labels`, `status`, `project`, `team` | no | on | the filter is offered and accepted on archived results; when off the API answers `422 filter_not_searchable` for that field with `include_archived=true` |
-| `created_at`, `closed_at` | no | on | date range filters and sort |
-| `excerpt.enabled` | no | **off** | matches the first `chars` characters of the description; `chars` 50..1000, default 200 |
-`version` is incremented by the service on every change. Only stub **facets** are gated by the setting; the stub columns themselves stay because pointers, visibility and relation chips need them. Rebuild cost: toggling a facet is metadata only (no object reads). Enabling the excerpt or raising `chars` needs one ranged object GET plus decrypt per archived issue (job `archive.rebuild_stubs`, same read path as restore-on-read): about 20,000 issues per invocation, so a 100,000-issue workspace is about 100,000 GET requests (about USD 0.04 at the S3 list price for GET, unverified) and 5 invocations, throttled to protect Neon. Turning the excerpt off or lowering `chars` is a database-only update. The change is accepted at once; results use the old values until the job finishes (admin page shows progress).
-
-## 32. Strict data rules: per-device browser store keys (F17, Nov 20, D-BDB-8)
-
-Owner of this section: 06 (platform), written for `features/F17-notifications-realtime.md` section 8.9a and `browser-database.md` section 16. Owner decision (batch 14, Nov 20): browser-side encryption at rest is **off by default**; the workspace policy `security.strict_data_rules` (entitlement `strict_data_rules`, default off, Enterprise or add-on) forces the strict profile, whose encryption uses a **server-issued per-device key** derived by HKDF. This section holds the only new table, the registry contributions and the invariants. The policy value itself is an ordinary `settings` row (R4); no policy table exists. Migration: `db/migrations/platform/0043_browser_store_keys.sql` (tags continue the section 22 numbering of this file).
-
-### 32.1 `browser_store_keys`
-Purpose: one row per (workspace, user, browser profile) that has asked for an encryption key. It stores **no key**: it stores the random **salt** and the **epoch** from which the device key is derived (HKDF-SHA256 over the workspace data key `tenant_data_keys.generation = root_generation`, with `key_salt` as salt and `workspace|user|device|epoch` in `info`). Zeroing `key_salt` is the **crypto-shred**: the device key can no longer be derived, so the encrypted IndexedDB copy on that device is unreadable for good. A graceful rotation keeps the previous epoch and salt for 7 days so the client can re-encrypt without losing unsent work.
-```sql
-CREATE TABLE browser_store_keys (
-  id uuid PRIMARY KEY, workspace_id uuid NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now(),
-  user_id uuid NOT NULL,                                -- FK users(id), R21 credential kind
-  device_id uuid NOT NULL,                              -- random id created by the browser once per profile (meta and device index); not a fingerprint
-  session_id uuid NULL,                                 -- composite FK user_sessions(workspace_id, id) ON DELETE SET NULL (session_id); the session of the last unlock
-  label text NULL CHECK (label IS NULL OR char_length(label) <= 80),   -- browser family and OS, from the user agent (display in "my devices")
-  last_ip inet NULL,
-  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','revoked')),
-  key_epoch int NOT NULL DEFAULT 1 CHECK (key_epoch >= 1),
-  key_salt bytea NULL CHECK (key_salt IS NULL OR octet_length(key_salt) = 32),   -- NULL when revoked (shredded)
-  root_generation int NOT NULL,                         -- composite FK tenant_data_keys(workspace_id, generation); the workspace data key generation used as HKDF input
-  prev_key_epoch int NULL,                              -- graceful rotation window: previous epoch, salt and generation
-  prev_key_salt bytea NULL CHECK (prev_key_salt IS NULL OR octet_length(prev_key_salt) = 32),
-  prev_root_generation int NULL,                        -- logical reference to tenant_data_keys.generation (no FK: that generation may be retired before the row is cleaned)
-  prev_valid_until timestamptz NULL,
-  rotated_at timestamptz NOT NULL DEFAULT now(),        -- when key_epoch last changed (drives security.strict_key_rotate_days)
-  policy_version int NOT NULL,                          -- strict policy version at the last issue
-  last_issued_at timestamptz NOT NULL DEFAULT now(),
-  issue_count int NOT NULL DEFAULT 1 CHECK (issue_count >= 1),
-  revoked_at timestamptz NULL,
-  revoke_reason text NULL CHECK (revoke_reason IN ('sign_out','device_removed','session_revoked','member_removed','banned','user_rotated','admin_rotated','policy_disabled','workspace_deleted','cap_evicted','idle_expired')),
-  revoked_by_type text NULL, revoked_by_id uuid NULL,   -- polymorphic actor (S9 vocabulary): user, system; NULL id = system
-  UNIQUE (workspace_id, id),
-  UNIQUE (workspace_id, user_id, device_id),
-  CHECK ((status = 'active') = (key_salt IS NOT NULL)),
-  CHECK ((status = 'revoked') = (revoked_at IS NOT NULL AND revoke_reason IS NOT NULL)),
-  CHECK ((prev_key_epoch IS NULL) = (prev_key_salt IS NULL) AND (prev_key_epoch IS NULL) = (prev_valid_until IS NULL) AND (prev_key_epoch IS NULL) = (prev_root_generation IS NULL))
-);
--- RLS-STD plus a second RESTRICTIVE policy: user_id = app.user_id (the unlock path only ever touches the caller's own rows)
-CREATE INDEX ix_bsk_user ON browser_store_keys (workspace_id, user_id) WHERE status = 'active';
-CREATE INDEX ix_bsk_session ON browser_store_keys (workspace_id, session_id) WHERE status = 'active' AND session_id IS NOT NULL;
-CREATE INDEX ix_bsk_root ON browser_store_keys (workspace_id, root_generation);
-CREATE INDEX ix_bsk_idle ON browser_store_keys (last_issued_at) WHERE status = 'active';
-CREATE INDEX ix_bsk_prev ON browser_store_keys (prev_valid_until) WHERE prev_key_epoch IS NOT NULL;
-CREATE INDEX ix_bsk_purge ON browser_store_keys (revoked_at) WHERE status = 'revoked';
-```
-Constraints: PK; `unique(workspace_id, id)`; `unique(workspace_id, user_id, device_id)` (the upsert target of the unlock call); the four CHECKs above (an active row has a salt, a revoked row has none and a reason; the previous-epoch columns are all set or all null); FKs `user_id` to `users(id)`, `(workspace_id, session_id)` to `user_sessions` (SET NULL (session_id)), `(workspace_id, root_generation)` to `tenant_data_keys` (no action: a generation with `status='shredded'` keeps its row).
-Indexes: `ix_bsk_user (workspace_id, user_id) WHERE status = 'active'` (device cap check of 10 per user, "my devices", revoke all for a member); `ix_bsk_session (workspace_id, session_id) WHERE status = 'active' AND session_id IS NOT NULL` (revoke on `auth.session_revoked`, also the FK check); `ix_bsk_root (workspace_id, root_generation)` (FK support and "which devices depend on this data key generation" when a generation is shredded); `ix_bsk_idle (last_issued_at) WHERE status = 'active'` (revoke after 180 days without an unlock, `idle_expired`); `ix_bsk_prev (prev_valid_until) WHERE prev_key_epoch IS NOT NULL` (clear expired previous keys); `ix_bsk_purge (revoked_at) WHERE status = 'revoked'` (purge 90 days after revoke).
-RLS: tenant policy plus a **RESTRICTIVE** policy `AS RESTRICTIVE FOR ALL USING (user_id = nullif(current_setting('app.user_id', true), '')::uuid)`; admins never read rows: the admin page reads aggregates through the `SECURITY DEFINER` function `app.strict_device_stats(workspace_id)` (counts of active devices, devices per user bucket, oldest epoch age; no ids, no salts) and per-user lists through the service with the target user set explicitly (needs `security_policy.manage`, audited). `GRANT SELECT, INSERT, UPDATE, DELETE` to `draqen_app`; `key_salt` and `prev_key_salt` are never selected by list queries (a view `browser_store_keys_public` omits them; code reads the salts only inside the derive function).
-Retention: purged 90 days after `revoked_at`; active rows unused for 180 days are revoked (`idle_expired`) first. Both run in the existing hourly job `auth.gc_sessions` (extended, no new job kind); expired `prev_*` columns are cleared by the same sweep. No separate retention key (it follows `identity.sessions`, 90 d).
-Events (see `catalogs/addenda/F17-events.md`): `browser_store_key.registered`, `.rotated`, `.revoked`, `.denied`; `strict_data_rules.enabled`, `.disabled`. Atoms: none new; `security_policy.manage` (write the policy, rotate all keys, remove a user's devices), `security_policy.read`, `me.sessions.manage` (own devices).
-
-### 32.2 Registry contributions
-| Kind | Key | Value |
-|---|---|---|
-| Entitlement (`feature_registry`) | `strict_data_rules` | boolean, `lock_mode` `write_block` with one exception: **turning the policy off is always allowed** (a downgrade or an expired add-on never silently removes the protection; the admin can only switch it off, and the UI says why). Plan x entitlement: Free F, Pro F, Plus F, Enterprise T, Internal T; below Enterprise through the add-on `strict_data_rules` (13.5a) |
-| Add-on key | `strict_data_rules` | added to the `workspace_addons.addon_key` CHECK list by migration `0043`; same rules as `docs_collab` (enabled by the instance superadmin, `409 already_included` on Enterprise) |
-| Setting | `security.strict_data_rules` | boolean, default false, scope workspace only, `is_sensitive`, writer `security_policy.manage`; write refused with `403 entitlement_required` unless entitled (the disable direction is exempt) |
-| Setting | `security.strict_local_storage` | enum `encrypted`, `memory`, default `encrypted`, workspace |
-| Setting | `security.strict_key_rotate_days` | integer 0..365, default 90, 0 = never |
-| Setting | `sync.at_rest_encryption` | enum `off`, `device_key`, default `off`; while the policy is on the resolver returns `device_key` with source `strict_data_rules` and writes return `409 setting_locked` |
-| Settings overlay | strict profile rows | the caps and forced values of `browser-database.md` 16.2 live in code (`internal/strictdata/overlay.go`) as one declarative table, not as rows |
-| Rate limits (`rate_limit_buckets`) | `endpoint:sync.storage_key` | subjects `user` (20 per hour, burst 10), `identifier` (sha256 of `device_id`, 6 per minute), `ip` (60 per minute) |
-| Instance config | `strict_data.max_devices_per_user` (10), `strict_data.prev_key_days` (7) | deploy-time defaults, not registry rows |
-
-### 32.3 Invariants
-| # | Invariant | Enforced by |
-|---|---|---|
-| K1 | No device key, no workspace data key and no salt is ever returned by a list or read API, written to a log, an event payload or the audit log; the only response carrying a key is `POST /v1/sync/storage-key` with `Cache-Control: no-store` | log scrubber field names, contract test, code review checklist |
-| K2 | An `active` row always has `key_salt`; a `revoked` row never has one (and never has `prev_key_salt`) | CHECKs, revoke function zeroes both in one statement |
-| K3 | A device key is a pure function of (data key generation, salt, workspace, user, device, epoch); the server stores nothing from which it could be read | derive function, known-answer tests |
-| K4 | Enabling the policy never issues keys retroactively for plaintext data: the client migrates (browser-database 16.2) | client tests |
-| K5 | Disabling the policy revokes every active row of the workspace in one transaction before the setting change is committed (no window with the policy off and live keys) | `strictdata.Disable` transaction, test |
-| K6 | At most `strict_data.max_devices_per_user` active rows per user; the least recently issued one is revoked (`cap_evicted`) | unlock transaction, test |
-| K7 | A row can only be read or changed through the caller's own `user_id` (RESTRICTIVE policy) except by the `SECURITY DEFINER` stats function and the service-role revoke paths | RLS tests |
-
-### 32.4 Migrations
-`0043_browser_store_keys.sql` (table, indexes, RLS, view, stats function, `workspace_addons.addon_key` CHECK extended to `('docs_collab','strict_data_rules')`), `0044_strict_data_rules_seed.sql` (registry rows, entitlement and plan matrix, rate-limit dimension, `auth.gc_sessions` sweep clauses). Additive and expand-only; the CHECK extension is a constraint swap (`NOT VALID` then `VALIDATE`).
+Sections 28 (account lifecycle, trial and ban, jobs and schedulers G1-G16) are in `06b-account-lifecycle.md`, 29 (code reviews) in `06c-code-reviews.md`, 30 (multi-company control plane) in `06d-multi-company-control-plane.md`, 31 and 32 (archive tiering, browser store keys) in `06e-archive-tiering-and-browser-keys.md`. All keep the domain key `06`.
 
 ## DB fix pass (Nov 20)
 
@@ -4477,146 +3600,7 @@ Summary for this file: 9 unique constraints, 72 foreign keys (composite tenant F
 
 ### DDL additions (this file's tables)
 
-```ddl
-ALTER TABLE browser_store_keys ADD CONSTRAINT fk_browser_store_keys_root_generation FOREIGN KEY (workspace_id, root_generation) REFERENCES tenant_data_keys (workspace_id, generation); -- composite tenant FK (32.1); `tenant_data_keys` has unique (workspace_id, generation)
-ALTER TABLE browser_store_keys ADD CONSTRAINT fk_browser_store_keys_session_id FOREIGN KEY (workspace_id, session_id) REFERENCES user_sessions (workspace_id, id) ON DELETE SET NULL; -- composite tenant FK (32.1); the DB action is SET NULL (session_id)
-ALTER TABLE browser_store_keys ADD CONSTRAINT fk_browser_store_keys_user_id FOREIGN KEY (user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE issue_archive_search ADD CONSTRAINT fk_issue_archive_search_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id) ON DELETE CASCADE; -- composite tenant FK (F30 31.10)
-ALTER TABLE issue_external_ids ADD CONSTRAINT fk_issue_external_ids_import_job_id FOREIGN KEY (workspace_id, import_job_id) REFERENCES import_jobs (workspace_id, id) ON DELETE SET NULL; -- composite tenant FK (F30 31.9); the DB action is SET NULL (import_job_id)
-ALTER TABLE issue_external_ids ADD CONSTRAINT fk_issue_external_ids_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id) ON DELETE CASCADE; -- composite tenant FK (F30 31.9)
-ALTER TABLE chat_thread_links ADD CONSTRAINT uq_chat_thread_links_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
-ALTER TABLE deployment_licences ADD CONSTRAINT uq_deployment_licences_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
-ALTER TABLE glossaries ADD CONSTRAINT uq_glossaries_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
-ALTER TABLE import_jobs ADD CONSTRAINT uq_import_jobs_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
-ALTER TABLE import_mapping_presets ADD CONSTRAINT uq_import_mapping_presets_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
-ALTER TABLE jobs ADD CONSTRAINT uq_jobs_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
-ALTER TABLE notification_digests ADD CONSTRAINT uq_notification_digests_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
-ALTER TABLE notifications ADD CONSTRAINT uq_notifications_workspace_id_id_created_at UNIQUE (workspace_id, id, created_at); -- target of composite FKs (referenced columns not covered by the PK)
-ALTER TABLE sync_connectors ADD CONSTRAINT uq_sync_connectors_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
-ALTER TABLE automation_detections ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE job_schedules ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE workspace_addons ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE workspace_addons ADD COLUMN updated_at timestamptz NOT NULL DEFAULT now(); -- standard column (trigger) on a versioned, user-editable aggregate (00-conventions section 2)
-ALTER TABLE workspace_plans ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(); -- standard column missing in the original text (00-conventions section 2)
-ALTER TABLE automation_detections ADD CONSTRAINT fk_automation_detections_api_key_id FOREIGN KEY (workspace_id, api_key_id) REFERENCES api_keys (workspace_id, id); -- composite tenant FK
-ALTER TABLE automation_detections ADD CONSTRAINT fk_automation_detections_user_id FOREIGN KEY (user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE ban_events ADD CONSTRAINT fk_ban_events_actor_user_id FOREIGN KEY (actor_user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE ban_events ADD CONSTRAINT fk_ban_events_deployment_licence_id FOREIGN KEY (workspace_id, deployment_licence_id) REFERENCES deployment_licences (workspace_id, id); -- composite tenant FK
-ALTER TABLE channel_route_posts ADD CONSTRAINT fk_channel_route_posts_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE channel_route_targets ADD CONSTRAINT fk_channel_route_targets_integration_id FOREIGN KEY (workspace_id, integration_id) REFERENCES integrations (workspace_id, id); -- composite tenant FK
-ALTER TABLE channel_routes ADD CONSTRAINT fk_channel_routes_rule_id FOREIGN KEY (workspace_id, rule_id) REFERENCES rules (workspace_id, id); -- composite tenant FK
-ALTER TABLE chat_thread_links ADD CONSTRAINT fk_chat_thread_links_integration_id FOREIGN KEY (workspace_id, integration_id) REFERENCES integrations (workspace_id, id); -- composite tenant FK
-ALTER TABLE chat_thread_links ADD CONSTRAINT fk_chat_thread_links_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE chat_thread_messages ADD CONSTRAINT fk_chat_thread_messages_comment_id FOREIGN KEY (workspace_id, comment_id) REFERENCES comments (workspace_id, id); -- composite tenant FK
-ALTER TABLE export_jobs ADD CONSTRAINT fk_export_jobs_job_id FOREIGN KEY (workspace_id, job_id) REFERENCES jobs (workspace_id, id); -- composite tenant FK
-ALTER TABLE export_jobs ADD CONSTRAINT fk_export_jobs_source_view_id FOREIGN KEY (workspace_id, source_view_id) REFERENCES saved_views (workspace_id, id); -- composite tenant FK
-ALTER TABLE export_jobs ADD CONSTRAINT fk_export_jobs_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
-ALTER TABLE export_schedules ADD CONSTRAINT fk_export_schedules_source_view_id FOREIGN KEY (workspace_id, source_view_id) REFERENCES saved_views (workspace_id, id); -- composite tenant FK
-ALTER TABLE git_links ADD CONSTRAINT fk_git_links_author_user_id FOREIGN KEY (author_user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE git_links ADD CONSTRAINT fk_git_links_integration_id FOREIGN KEY (workspace_id, integration_id) REFERENCES integrations (workspace_id, id); -- composite tenant FK
-ALTER TABLE git_links ADD CONSTRAINT fk_git_links_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE git_pr_reviewers ADD CONSTRAINT fk_git_pr_reviewers_reviewer_user_id FOREIGN KEY (reviewer_user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE git_pull_requests ADD CONSTRAINT fk_git_pull_requests_author_user_id FOREIGN KEY (author_user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE git_pull_requests ADD CONSTRAINT fk_git_pull_requests_integration_id FOREIGN KEY (workspace_id, integration_id) REFERENCES integrations (workspace_id, id); -- composite tenant FK
-ALTER TABLE git_pull_requests ADD CONSTRAINT fk_git_pull_requests_primary_issue_id FOREIGN KEY (workspace_id, primary_issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE git_pull_requests ADD CONSTRAINT fk_git_pull_requests_project_id FOREIGN KEY (workspace_id, project_id) REFERENCES projects (workspace_id, id); -- composite tenant FK
-ALTER TABLE git_pull_requests ADD CONSTRAINT fk_git_pull_requests_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
-ALTER TABLE git_repo_links ADD CONSTRAINT fk_git_repo_links_integration_id FOREIGN KEY (workspace_id, integration_id) REFERENCES integrations (workspace_id, id); -- composite tenant FK
-ALTER TABLE git_repo_links ADD CONSTRAINT fk_git_repo_links_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
-ALTER TABLE git_status_mappings ADD CONSTRAINT fk_git_status_mappings_rule_id FOREIGN KEY (workspace_id, rule_id) REFERENCES rules (workspace_id, id); -- composite tenant FK
-ALTER TABLE git_status_mappings ADD CONSTRAINT fk_git_status_mappings_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
-ALTER TABLE git_status_mappings ADD CONSTRAINT fk_git_status_mappings_to_status_id FOREIGN KEY (workspace_id, to_status_id) REFERENCES statuses (workspace_id, id); -- composite tenant FK
-ALTER TABLE glossaries ADD CONSTRAINT fk_glossaries_customer_id FOREIGN KEY (workspace_id, customer_id) REFERENCES customers (workspace_id, id); -- composite tenant FK
-ALTER TABLE glossaries ADD CONSTRAINT fk_glossaries_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
-ALTER TABLE glossary_entries ADD CONSTRAINT fk_glossary_entries_glossary_id FOREIGN KEY (workspace_id, glossary_id) REFERENCES glossaries (workspace_id, id); -- composite tenant FK
-ALTER TABLE import_created_entities ADD CONSTRAINT fk_import_created_entities_import_job_id FOREIGN KEY (workspace_id, import_job_id) REFERENCES import_jobs (workspace_id, id); -- composite tenant FK
-ALTER TABLE import_errors ADD CONSTRAINT fk_import_errors_import_job_id FOREIGN KEY (workspace_id, import_job_id) REFERENCES import_jobs (workspace_id, id); -- composite tenant FK
-ALTER TABLE import_jobs ADD CONSTRAINT fk_import_jobs_integration_id FOREIGN KEY (workspace_id, integration_id) REFERENCES integrations (workspace_id, id); -- composite tenant FK
-ALTER TABLE import_jobs ADD CONSTRAINT fk_import_jobs_job_id FOREIGN KEY (workspace_id, job_id) REFERENCES jobs (workspace_id, id); -- composite tenant FK
-ALTER TABLE import_jobs ADD CONSTRAINT fk_import_jobs_preset_id FOREIGN KEY (workspace_id, preset_id) REFERENCES import_mapping_presets (workspace_id, id); -- composite tenant FK
-ALTER TABLE import_jobs ADD CONSTRAINT fk_import_jobs_previous_job_id FOREIGN KEY (workspace_id, previous_job_id) REFERENCES import_jobs (workspace_id, id); -- composite tenant FK
-ALTER TABLE import_jobs ADD CONSTRAINT fk_import_jobs_source_file_id FOREIGN KEY (workspace_id, source_file_id) REFERENCES files (workspace_id, id); -- composite tenant FK
-ALTER TABLE import_placeholder_users ADD CONSTRAINT fk_import_placeholder_users_claimed_by_id FOREIGN KEY (claimed_by_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE import_placeholder_users ADD CONSTRAINT fk_import_placeholder_users_import_job_id FOREIGN KEY (workspace_id, import_job_id) REFERENCES import_jobs (workspace_id, id); -- composite tenant FK
-ALTER TABLE inbox_counters ADD CONSTRAINT fk_inbox_counters_user_id FOREIGN KEY (user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE incoming_webhook_endpoints ADD CONSTRAINT fk_incoming_webhook_endpoints_rule_id FOREIGN KEY (workspace_id, rule_id) REFERENCES rules (workspace_id, id); -- composite tenant FK
-ALTER TABLE instance_operator_scopes ADD CONSTRAINT fk_instance_operator_scopes_granted_by_id FOREIGN KEY (granted_by_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE integrations ADD CONSTRAINT fk_integrations_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
-ALTER TABLE notification_deliveries ADD CONSTRAINT fk_notification_deliveries_digest_id FOREIGN KEY (workspace_id, digest_id) REFERENCES notification_digests (workspace_id, id); -- composite tenant FK
-ALTER TABLE notification_digests ADD CONSTRAINT fk_notification_digests_job_id FOREIGN KEY (workspace_id, job_id) REFERENCES jobs (workspace_id, id); -- composite tenant FK
-ALTER TABLE notification_digests ADD CONSTRAINT fk_notification_digests_user_id FOREIGN KEY (user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE notification_prefs ADD CONSTRAINT fk_notification_prefs_set_by_id FOREIGN KEY (set_by_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE notification_user_settings ADD CONSTRAINT fk_notification_user_settings_user_id FOREIGN KEY (user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE purge_runs ADD CONSTRAINT fk_purge_runs_job_id FOREIGN KEY (workspace_id, job_id) REFERENCES jobs (workspace_id, id); -- composite tenant FK
-ALTER TABLE push_subscriptions ADD CONSTRAINT fk_push_subscriptions_user_id FOREIGN KEY (user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE reminders ADD CONSTRAINT fk_reminders_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE retention_policies ADD CONSTRAINT fk_retention_policies_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
-ALTER TABLE review_preferences ADD CONSTRAINT fk_review_preferences_user_id FOREIGN KEY (user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE review_user_state ADD CONSTRAINT fk_review_user_state_user_id FOREIGN KEY (user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE rule_chain_visits ADD CONSTRAINT fk_rule_chain_visits_rule_id FOREIGN KEY (workspace_id, rule_id) REFERENCES rules (workspace_id, id); -- composite tenant FK
-ALTER TABLE rule_delays ADD CONSTRAINT fk_rule_delays_rule_id FOREIGN KEY (workspace_id, rule_id) REFERENCES rules (workspace_id, id); -- composite tenant FK
-ALTER TABLE rule_references ADD CONSTRAINT fk_rule_references_rule_id FOREIGN KEY (workspace_id, rule_id) REFERENCES rules (workspace_id, id); -- composite tenant FK
-ALTER TABLE rule_schedules ADD CONSTRAINT fk_rule_schedules_rule_id FOREIGN KEY (workspace_id, rule_id) REFERENCES rules (workspace_id, id); -- composite tenant FK
-ALTER TABLE rules ADD CONSTRAINT fk_rules_config_version_id FOREIGN KEY (workspace_id, config_version_id) REFERENCES config_versions (workspace_id, id); -- composite tenant FK
-ALTER TABLE support_access_grants ADD CONSTRAINT fk_support_access_grants_consent_by_id FOREIGN KEY (consent_by_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE support_access_grants ADD CONSTRAINT fk_support_access_grants_cosigned_by_id FOREIGN KEY (cosigned_by_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE support_access_grants ADD CONSTRAINT fk_support_access_grants_grantee_user_id FOREIGN KEY (grantee_user_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE support_access_grants ADD CONSTRAINT fk_support_access_grants_requested_by_id FOREIGN KEY (requested_by_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE support_access_grants ADD CONSTRAINT fk_support_access_grants_revoked_by_id FOREIGN KEY (revoked_by_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE sync_connectors ADD CONSTRAINT fk_sync_connectors_integration_id FOREIGN KEY (workspace_id, integration_id) REFERENCES integrations (workspace_id, id); -- composite tenant FK
-ALTER TABLE user_integration_accounts ADD CONSTRAINT fk_user_integration_accounts_integration_id FOREIGN KEY (workspace_id, integration_id) REFERENCES integrations (workspace_id, id); -- composite tenant FK
-ALTER TABLE webhook_teams ADD CONSTRAINT fk_webhook_teams_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
-ALTER TABLE webhook_teams ADD CONSTRAINT fk_webhook_teams_webhook_id FOREIGN KEY (workspace_id, webhook_id) REFERENCES webhooks (workspace_id, id); -- composite tenant FK
-ALTER TABLE workspace_account_state ADD CONSTRAINT fk_workspace_account_state_deployment_licence_id FOREIGN KEY (workspace_id, deployment_licence_id) REFERENCES deployment_licences (workspace_id, id); -- composite tenant FK
-ALTER TABLE workspace_account_state ADD CONSTRAINT fk_workspace_account_state_granted_by_id FOREIGN KEY (granted_by_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-ALTER TABLE workspace_account_state ADD CONSTRAINT fk_workspace_account_state_revoked_by_id FOREIGN KEY (revoked_by_id) REFERENCES users (id); -- user reference (R21); `users` rows are never deleted, so no ON DELETE action
-CREATE INDEX ix_automation_detections_api_key_id ON automation_detections (workspace_id, api_key_id) WHERE api_key_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (api_keys)
-CREATE INDEX ix_ban_events_deployment_licence_id ON ban_events (workspace_id, deployment_licence_id) WHERE deployment_licence_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (deployment_licences)
-CREATE INDEX ix_channel_route_posts_issue_id ON channel_route_posts (workspace_id, issue_id); -- FK support: parent delete check and the children list of the parent (issues)
-CREATE INDEX ix_chat_thread_messages_thread_link_id ON chat_thread_messages (workspace_id, thread_link_id); -- FK support: parent delete check and the children list of the parent (chat_thread_links)
-CREATE INDEX ix_export_jobs_job_id ON export_jobs (workspace_id, job_id) WHERE job_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (jobs)
-CREATE INDEX ix_export_jobs_source_view_id ON export_jobs (workspace_id, source_view_id) WHERE source_view_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (saved_views)
-CREATE INDEX ix_export_jobs_source_view_id ON export_jobs (workspace_id, source_view_id) WHERE source_view_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (saved_views)
-CREATE INDEX ix_export_jobs_team_id ON export_jobs (workspace_id, team_id) WHERE team_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (teams)
-CREATE INDEX ix_export_schedules_source_view_id ON export_schedules (workspace_id, source_view_id) WHERE source_view_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (saved_views)
-CREATE INDEX ix_export_schedules_source_view_id ON export_schedules (workspace_id, source_view_id) WHERE source_view_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (saved_views)
-CREATE INDEX ix_git_pull_requests_primary_issue_id ON git_pull_requests (workspace_id, primary_issue_id) WHERE primary_issue_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (issues)
-CREATE INDEX ix_git_pull_requests_project_id ON git_pull_requests (workspace_id, project_id) WHERE project_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (projects)
-CREATE INDEX ix_git_pull_requests_team_id ON git_pull_requests (workspace_id, team_id); -- FK support: parent delete check and the children list of the parent (teams)
-CREATE INDEX ix_git_status_mappings_rule_id ON git_status_mappings (workspace_id, rule_id) WHERE rule_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (rules)
-CREATE INDEX ix_git_status_mappings_to_status_id ON git_status_mappings (workspace_id, to_status_id); -- FK support: parent delete check and the children list of the parent (statuses)
-CREATE INDEX ix_git_status_mappings_to_status_id ON git_status_mappings (workspace_id, to_status_id); -- FK support: parent delete check and the children list of the parent (statuses)
-CREATE INDEX ix_glossaries_customer_id ON glossaries (workspace_id, customer_id) WHERE customer_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (customers)
-CREATE INDEX ix_glossaries_customer_id ON glossaries (workspace_id, customer_id) WHERE customer_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (customers)
-CREATE INDEX ix_glossaries_team_id ON glossaries (workspace_id, team_id) WHERE team_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (teams)
-CREATE INDEX ix_import_jobs_integration_id ON import_jobs (workspace_id, integration_id) WHERE integration_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (integrations)
-CREATE INDEX ix_import_jobs_job_id ON import_jobs (workspace_id, job_id) WHERE job_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (jobs)
-CREATE INDEX ix_import_jobs_preset_id ON import_jobs (workspace_id, preset_id) WHERE preset_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (import_mapping_presets)
-CREATE INDEX ix_import_jobs_preset_id ON import_jobs (workspace_id, preset_id) WHERE preset_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (import_mapping_presets)
-CREATE INDEX ix_import_jobs_previous_job_id ON import_jobs (workspace_id, previous_job_id) WHERE previous_job_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (import_jobs)
-CREATE INDEX ix_import_jobs_source_file_id ON import_jobs (workspace_id, source_file_id) WHERE source_file_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (files)
-CREATE INDEX ix_import_jobs_source_file_id ON import_jobs (workspace_id, source_file_id) WHERE source_file_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (files)
-CREATE INDEX ix_import_placeholder_users_import_job_id ON import_placeholder_users (workspace_id, import_job_id); -- FK support: parent delete check and the children list of the parent (import_jobs)
-CREATE INDEX ix_instance_operator_scopes_user_id ON instance_operator_scopes (workspace_id, user_id); -- FK support: parent delete check and the children list of the parent (instance_admins)
-CREATE INDEX ix_managed_secrets_current_version_id ON managed_secrets (workspace_id, current_version_id); -- FK support: parent delete check and the children list of the parent (managed_secret_versions)
-CREATE INDEX ix_managed_secrets_next_version_id ON managed_secrets (workspace_id, next_version_id) WHERE next_version_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (versions)
-CREATE INDEX ix_notification_deliveries_digest_id ON notification_deliveries (workspace_id, digest_id) WHERE digest_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (notification_digests)
-CREATE INDEX ix_notification_deliveries_digest_id ON notification_deliveries (workspace_id, digest_id) WHERE digest_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (notification_digests)
-CREATE INDEX ix_notification_digests_job_id ON notification_digests (workspace_id, job_id) WHERE job_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (jobs)
-CREATE INDEX ix_purge_runs_job_id ON purge_runs (workspace_id, job_id) WHERE job_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (jobs)
-CREATE INDEX ix_reminders_issue_id ON reminders (workspace_id, issue_id); -- FK support: parent delete check and the children list of the parent (issues)
-CREATE INDEX ix_reminders_issue_id ON reminders (workspace_id, issue_id); -- FK support: parent delete check and the children list of the parent (issues)
-CREATE INDEX ix_retention_policies_team_id ON retention_policies (workspace_id, team_id) WHERE team_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (teams)
-CREATE INDEX ix_rule_chain_visits_rule_id ON rule_chain_visits (workspace_id, rule_id); -- FK support: parent delete check and the children list of the parent (rules)
-CREATE INDEX ix_rules_config_version_id ON rules (workspace_id, config_version_id) WHERE config_version_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (config_versions)
-CREATE INDEX ix_rules_config_version_id ON rules (workspace_id, config_version_id) WHERE config_version_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (config_versions)
-CREATE INDEX ix_rules_run_as_role_id ON rules (workspace_id, run_as_role_id) WHERE run_as_role_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (roles)
-CREATE INDEX ix_sync_connectors_integration_id ON sync_connectors (workspace_id, integration_id); -- FK support: parent delete check and the children list of the parent (integrations)
-CREATE INDEX ix_voucher_redemptions_discount_id ON voucher_redemptions (workspace_id, discount_id) WHERE discount_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (workspace_discounts)
-CREATE INDEX ix_workspace_account_state_deployment_licence_id ON workspace_account_state (workspace_id, deployment_licence_id) WHERE deployment_licence_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (deployment_licences)
-CREATE INDEX ix_workspace_account_state_deployment_licence_id ON workspace_account_state (workspace_id, deployment_licence_id) WHERE deployment_licence_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (deployment_licences)
-CREATE INDEX ix_workspace_discounts_voucher_redemption_id ON workspace_discounts (workspace_id, voucher_redemption_id) WHERE voucher_redemption_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (voucher_redemptions)
-```
+*The generated statements live in `docs/db/ddl/06-automation-integrations-platform.sql` (one per line; `db/extract.py` reads them and `db/ddl-check/check.py` applies them to an empty PostgreSQL 16).*
 
 ON DELETE actions: promoted FKs keep the action stated in the owning table text (default `NO ACTION`); user references never need one (users are not deleted). `DEFERRABLE INITIALLY DEFERRED` is used where two tables point at each other.
 

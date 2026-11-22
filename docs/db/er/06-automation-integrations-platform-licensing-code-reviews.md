@@ -1,6 +1,6 @@
 # Automation, integrations, platform: Licences, abuse state, code reviews
 
-Domain `automation-integrations-platform` (data-model file `06-automation-integrations-platform.md`). 14 tables, 20 relationships drawn, 7 stub entities for tables of other subsystems.
+Domain `automation-integrations-platform` (data-model file `06-automation-integrations-platform.md`). 12 tables, 17 relationships drawn, 6 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -8,7 +8,6 @@ Domain `automation-integrations-platform` (data-model file `06-automation-integr
 erDiagram
   deployment_licences {
     uuid id PK
-    uuid workspace_id
     text hosting
     boolean ban_enforced
     text source
@@ -24,6 +23,7 @@ erDiagram
     boolean is_current
     timestamptz created_at
     timestamptz updated_at
+    int version
   }
   workspace_account_state {
     uuid id PK
@@ -68,62 +68,14 @@ erDiagram
     text ip "null"
     timestamptz created_at
   }
-  account_identifiers {
-    uuid id PK
-    uuid workspace_id
-    text kind
-    bytea hash
-    smallint pepper_version
-    text standing
-    timestamptz first_seen_at
-    timestamptz last_seen_at
-    timestamptz retain_until "null"
-  }
-  trial_abuse_signals {
-    uuid id PK
-    uuid workspace_id
-    uuid new_workspace_id
-    uuid matched_workspace_id
-    text matched_standing
-    numeric score
-    jsonb evidence
-    text status
-    boolean needs_review
-    timestamptz notified_at "null"
-    uuid reviewed_by_id FK "-> users"
-    timestamptz reviewed_at "null"
-    text review_note "null"
-    timestamptz retain_until "null"
+  instance_alerts {
+    text ref_table
+    uuid ref_id
+    text title_key
+    jsonb payload
     timestamptz created_at
-    timestamptz updated_at
-  }
-  automation_detections {
-    uuid id PK
-    uuid workspace_id "null"
-    text scope_type "null"
-    text scope_id "null"
-    uuid user_id FK "-> users"
-    uuid session_id "null"
-    uuid api_key_id FK "-> api_keys"
-    text actor_type
-    jsonb signals
-    smallint score
-    bytea client_fingerprint_hash "null"
-    inet ip "null"
-    text user_agent "null"
-    text method "null"
-    text route "null"
-    boolean was_banned_scope
-    text action_taken
-    text dedupe_key UK
-    int occurrences
-    timestamptz first_seen_at
-    timestamptz last_seen_at
-    text review_status
-    uuid reviewed_by_id FK "-> users"
-    timestamptz reviewed_at "null"
-    timestamptz retain_until
-    timestamptz created_at
+    uuid acknowledged_by_id FK "-> users"
+    timestamptz acknowledged_at
   }
   git_pull_requests {
     uuid id PK
@@ -309,15 +261,11 @@ erDiagram
   users {
     uuid id PK
   }
-  api_keys {
-    uuid id PK
-  }
   integrations {
     uuid id PK
   }
   issues {
     uuid id PK
-    uuid client_id PK
   }
   projects {
     uuid id PK
@@ -326,15 +274,12 @@ erDiagram
     uuid id PK
   }
   licenses |o--o{ deployment_licences : "license_id"
-  deployment_licences |o--o{ workspace_account_state : "deployment_licence_id (tenant)"
+  deployment_licences |o--o{ workspace_account_state : "deployment_licence_id"
   users |o--o{ workspace_account_state : "granted_by_id"
   users |o--o{ workspace_account_state : "revoked_by_id"
   users |o--o{ ban_events : "actor_user_id"
-  deployment_licences |o--o{ ban_events : "deployment_licence_id (tenant)"
-  users |o..o{ trial_abuse_signals : "reviewed_by_id"
-  api_keys |o--o{ automation_detections : "api_key_id (tenant)"
-  users |o--o{ automation_detections : "user_id"
-  users |o..o{ automation_detections : "reviewed_by_id"
+  deployment_licences |o--o{ ban_events : "deployment_licence_id"
+  users ||..o{ instance_alerts : "acknowledged_by_id"
   users |o--o{ git_pull_requests : "author_user_id"
   integrations ||--o{ git_pull_requests : "integration_id (tenant)"
   issues |o--o{ git_pull_requests : "primary_issue_id (tenant)"
@@ -354,9 +299,7 @@ erDiagram
 | [`deployment_licences`](../tables/06-automation-integrations-platform.md#deployment_licences) | 17 | `id` | 1 | 2 | - |
 | [`workspace_account_state`](../tables/06-automation-integrations-platform.md#workspace_account_state) | 23 | `id` | 3 | 0 | - |
 | [`ban_events`](../tables/06-automation-integrations-platform.md#ban_events) | 16 | `id` | 2 | 0 | append-only, audit |
-| [`account_identifiers`](../tables/06-automation-integrations-platform.md#account_identifiers) | 9 | `id` | 0 | 0 | - |
-| [`trial_abuse_signals`](../tables/06-automation-integrations-platform.md#trial_abuse_signals) | 16 | `id` | 1 | 0 | - |
-| [`automation_detections`](../tables/06-automation-integrations-platform.md#automation_detections) | 26 | `id` | 3 | 0 | - |
+| [`instance_alerts`](../tables/06-automation-integrations-platform.md#instance_alerts) | 7 | - | 1 | 0 | - |
 | [`git_pull_requests`](../tables/06-automation-integrations-platform.md#git_pull_requests) | 64 | `id` | 5 | 0 | - |
 | [`git_pr_reviewers`](../tables/06-automation-integrations-platform.md#git_pr_reviewers) | 15 | `id` | 1 | 0 | - |
 | [`review_threads_sync`](../tables/06-automation-integrations-platform.md#review_threads_sync) | 18 | `id` | 0 | 0 | - |

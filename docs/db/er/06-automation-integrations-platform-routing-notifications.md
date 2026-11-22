@@ -87,8 +87,8 @@ erDiagram
     timestamptz updated_at
   }
   notification_deliveries {
-    text id PK
-    text created_at PK,FK "-> notifications"
+    uuid id PK
+    timestamptz created_at PK,FK "-> notifications"
     uuid workspace_id
     uuid notification_id FK "-> notifications"
     uuid user_id
@@ -191,7 +191,6 @@ erDiagram
   }
   issues {
     uuid id PK
-    uuid client_id PK
   }
   users {
     uuid id PK
@@ -208,7 +207,7 @@ erDiagram
   notification_digests |o--o{ notification_deliveries : "digest_id (tenant)"
   notifications ||--o{ notification_deliveries : "notification_id, created_at (tenant)"
   users |o--o{ notification_prefs : "set_by_id"
-  users ||--o{ notification_user_settings : "user_id"
+  users ||--o| notification_user_settings : "user_id"
   jobs |o--o{ notification_digests : "job_id (tenant)"
   users ||--o{ notification_digests : "user_id"
   users ||--o{ inbox_counters : "user_id"
@@ -226,12 +225,12 @@ erDiagram
 |---|---|---|---|---|---|
 | [`channel_routes`](../tables/06-automation-integrations-platform.md#channel_routes) | 20 | `id` | 1 | 2 | - |
 | [`channel_route_targets`](../tables/06-automation-integrations-platform.md#channel_route_targets) | 12 | `id` | 2 | 0 | - |
-| [`channel_route_posts`](../tables/06-automation-integrations-platform.md#channel_route_posts) | 7 | `workspace_id`, `route_id`, `issue_id`, `target_id` | 2 | 0 | - |
+| [`channel_route_posts`](../tables/06-automation-integrations-platform.md#channel_route_posts) | 7 | `route_id`, `issue_id`, `target_id` | 2 | 0 | - |
 | [`notification_types`](../tables/06-automation-integrations-platform.md#notification_types) | 6 | `key` | 0 | 2 | instance-level |
-| [`notifications`](../tables/06-automation-integrations-platform.md#notifications) | 25 | `id`, `created_at` | 3 | 1 | partitioned |
+| [`notifications`](../tables/06-automation-integrations-platform.md#notifications) | 25 | `id`, `created_at` | 3 | 2 | partitioned |
 | [`notification_deliveries`](../tables/06-automation-integrations-platform.md#notification_deliveries) | 13 | `id`, `created_at` | 2 | 0 | partitioned |
 | [`notification_prefs`](../tables/06-automation-integrations-platform.md#notification_prefs) | 12 | `id` | 2 | 0 | - |
-| [`notification_user_settings`](../tables/06-automation-integrations-platform.md#notification_user_settings) | 13 | `id`, `workspace_id`, `user_id` | 1 | 0 | - |
+| [`notification_user_settings`](../tables/06-automation-integrations-platform.md#notification_user_settings) | 13 | `workspace_id`, `user_id` | 1 | 0 | - |
 | [`notification_digests`](../tables/06-automation-integrations-platform.md#notification_digests) | 12 | `id` | 2 | 1 | - |
 | [`inbox_counters`](../tables/06-automation-integrations-platform.md#inbox_counters) | 7 | `id` | 1 | 0 | - |
 | [`push_subscriptions`](../tables/06-automation-integrations-platform.md#push_subscriptions) | 16 | `id` | 1 | 0 | - |

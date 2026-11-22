@@ -1,15 +1,15 @@
-# Issues core: table reference (32 tables)
+# Issues core: table reference (34 tables)
 
 Generated from `docs/data-model/` by `db/extract.py` + `db/generate_diagrams.py`; do not edit by hand. A `~` after a type means the type was inferred from the column name; `?` after an FK target means the FK is inferred from the column name. See [EXTRACT-REPORT](../EXTRACT-REPORT.md) for parse limits.
 
 ## Contents
 
-[`team_counters`](#team_counters), [`team_issue_counts`](#team_issue_counts), [`issue_types`](#issue_types), [`issue_type_rules`](#issue_type_rules), [`resolutions`](#resolutions), [`issues`](#issues), [`issue_assignees`](#issue_assignees), [`labels`](#labels), [`issue_labels`](#issue_labels), [`components`](#components), [`issue_components`](#issue_components), [`issue_relations`](#issue_relations), [`issue_subscribers`](#issue_subscribers), [`comments`](#comments), [`reactions`](#reactions), [`mentions`](#mentions), [`files`](#files), [`rich_text_file_refs`](#rich_text_file_refs), [`attachments`](#attachments), [`checklist_items`](#checklist_items), [`worklogs`](#worklogs), [`issue_drafts`](#issue_drafts), [`issue_templates`](#issue_templates), [`issue_events`](#issue_events), [`issue_text_versions`](#issue_text_versions), [`issue_undo_entries`](#issue_undo_entries), [`issue_merges`](#issue_merges), [`external_refs`](#external_refs), [`security_levels`](#security_levels), [`security_level_owners`](#security_level_owners), [`security_level_members`](#security_level_members), [`security_default_rules`](#security_default_rules)
+[`team_counters`](#team_counters), [`team_issue_counts`](#team_issue_counts), [`issue_types`](#issue_types), [`issue_type_rules`](#issue_type_rules), [`resolutions`](#resolutions), [`issues`](#issues), [`issue_support`](#issue_support), [`issue_stats`](#issue_stats), [`issue_assignees`](#issue_assignees), [`labels`](#labels), [`issue_labels`](#issue_labels), [`components`](#components), [`issue_components`](#issue_components), [`issue_relations`](#issue_relations), [`issue_subscribers`](#issue_subscribers), [`comments`](#comments), [`reactions`](#reactions), [`mentions`](#mentions), [`files`](#files), [`rich_text_file_refs`](#rich_text_file_refs), [`attachments`](#attachments), [`checklist_items`](#checklist_items), [`worklogs`](#worklogs), [`issue_drafts`](#issue_drafts), [`issue_templates`](#issue_templates), [`issue_events`](#issue_events), [`issue_text_versions`](#issue_text_versions), [`issue_undo_entries`](#issue_undo_entries), [`issue_merges`](#issue_merges), [`external_refs`](#external_refs), [`security_levels`](#security_levels), [`security_level_owners`](#security_level_owners), [`security_level_members`](#security_level_members), [`security_default_rules`](#security_default_rules)
 
 ### `team_counters`
 
-domain `issues-core` · scope **tenant** · tags: `append-only`  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#31-team_counters) (line 109, section 3.1)
+domain `issues-core` · scope **tenant**  
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#31-team_counters) (line 117, section 3.1)
 
 **Purpose.** per-team issue number allocator (numbers are unique and increasing; gaps are allowed, R2-O2).
 
@@ -30,7 +30,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#31-team_counter
 ### `team_issue_counts`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#31b-team_issue_counts-exact-counters-for-sidebar-and-team-counts) (line 121, section 3.1b)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#31b-team_issue_counts-exact-counters-for-sidebar-and-team-counts) (line 146, section 3.1b)
 
 **Purpose.** number of LIVE issues (not deleted, not archived) per team and status category **with `security_level_id IS NULL` only**. Rows with a level are never counted here, so the counters leak nothing; the restricted part is counted live per request through `ix_issues_security_team` and L1b (3.28.6).
 
@@ -46,12 +46,13 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#31b-team_issue_
 
 - RLS: **tenant-custom** - RLS: standard
 - Retention: dropped with the team (purge).
+- Events: `issues.reassign_open`
 - Diagram: [Issues, types, counters, assignees, labels, relations](../er/02-issues-core-issue-core.md)
 
 ### `issue_types`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#32-issue_types) (line 153, section 3.2)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#32-issue_types) (line 180, section 3.2)
 
 **Purpose.** workspace-level configurable types; names are data (per language).
 
@@ -94,7 +95,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#32-issue_types)
 ### `issue_type_rules`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#33-issue_type_rules) (line 177, section 3.3)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#33-issue_type_rules) (line 206, section 3.3)
 
 **Purpose.** which type may be a child of which.
 
@@ -120,7 +121,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#33-issue_type_r
 ### `resolutions`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#35-resolutions) (line 197, section 3.5)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#35-resolutions) (line 228, section 3.5)
 
 **Purpose.** configurable resolution values (Fixed, Won't fix, Duplicate ...) and triage decline reasons.
 
@@ -154,9 +155,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#35-resolutions)
 ### `issues`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (line 213, section 3.6)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (line 246, section 3.6)
 
-**Purpose.** the core table. ~1M rows per workspace.
+**Purpose.** the core table. ~1M rows per workspace. **DEC-4:** the SLA, demand and reply-timestamp columns (`sla_next_due_at`, `sla_state`, `has_sla`, `demand_*`, `last_customer_reply_at`, `last_agent_reply_at`) moved to `issue_support` (3.6a) and the counters and rollups (`child_count`, `child_done_count`, `comment_count`, `external_comment_count`, `attachment_count`, `customer_attachment_count`, `time_spent_s`, `rollup_*`) mov
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -164,7 +165,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (lin
 | `workspace_id` | uuid | no |  |  |  |
 | `team_id` | uuid | no |  | FK -&gt; `teams`.id | tenant FK `teams` |
 | `number` | bigint | no |  |  | from `team_counters`; `CHECK (number &gt; 0)`; key = `teams.key \|\| '-' \|\| number` |
-| `client_id` | uuid | yes |  | PK | **D-07 (batch 15):** client token for idempotent create and offline replay, **not** the PK (the server generates `id`). Unique per workspace and creator (see Constraints); a collision with a row the … |
+| `client_id` | uuid | yes |  |  | **D-07 (batch 15):** client token for idempotent create and offline replay, **not** the PK (the server generates `id`). Unique per workspace and creator (see Constraints); a collision with a row the … |
 | `issue_type_id` | uuid | no |  | FK -&gt; `issue_types`.id | tenant FK |
 | `title` | text | no |  |  | plain text as typed; `CHECK (char_length(title) BETWEEN 1 AND 500)` after trim |
 | `title_text` | text | no | generated stored |  | `lower(btrim(regexp_replace(title, '\s+', ' ', 'g')))`; case-folded, whitespace-normalised copy used by the rule engine (`title contains`), duplicate hints and the trigram index without touching JSON… |
@@ -191,11 +192,6 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (lin
 | `estimate_points` | numeric(8,2) | yes |  |  | `CHECK &gt;= 0` |
 | `original_estimate_s` | int | yes |  |  | `CHECK &gt;= 0` |
 | `remaining_estimate_s` | int | yes |  |  | `CHECK &gt;= 0` |
-| `time_spent_s` | int | no | 0 |  | = sum(worklogs.seconds) of this issue |
-| `rollup_points` | numeric(10,2) | no | 0 |  | own + all descendants |
-| `rollup_original_estimate_s` | int | no | 0 |  | same |
-| `rollup_remaining_estimate_s` | int | no | 0 |  | same |
-| `rollup_time_spent_s` | int | no | 0 |  | same |
 | `start_date` | date | yes |  |  |  |
 | `due_date` | date | yes |  |  | `CHECK (start_date IS NULL OR due_date IS NULL OR start_date &lt;= due_date)` |
 | `sort_key` | text | no |  |  | fractional index, team-wide manual order (D-issues-1) |
@@ -210,21 +206,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (lin
 | `started_at` | timestamptz | yes |  |  | first entry into a `started` status |
 | `completed_at` | timestamptz | yes |  |  | set on entry to category `completed`, cleared on reopen |
 | `canceled_at` | timestamptz | yes |  |  | same for `canceled` |
-| `last_customer_reply_at` | timestamptz | yes |  |  | maintained by comment service (external comment by customer author) |
-| `last_agent_reply_at` | timestamptz | yes |  |  | external comment by an internal author (05's name; was `last_staff_reply_at`) |
-| `sla_next_due_at` | timestamptz | yes |  |  | earliest running breach time over the issue's `issue_sla` timers; **written only by the SLA engine (05)** in the same tx (05 `sla.Recompute`); null when no running timer. Replaces `sla_due_at` |
-| `sla_state` | text | no | 'none' |  | `CHECK in ('none','ok','at_risk','breached','paused','met')`; written only by 05. `met` is 05's addition to R5's list. Pause is decided by `sla_pause_rules` (05), never by a status flag (R3) |
-| `has_sla` | boolean | no | generated stored |  | `sla_state &lt;&gt; 'none'` (R5) |
-| `is_support_item` | boolean | no | generated stored |  | `customer_id IS NOT NULL OR sla_state &lt;&gt; 'none'` (support queue predicate, issue-list s11; generated columns cannot read other generated columns, hence the expanded form) |
-| `demand_customer_count` | int | no | 0 |  | distinct customers with linked requests; written by 05 (`customer_request_issues` rollup) |
-| `demand_request_count` | int | no | 0 |  | linked requests; written by 05 |
-| `demand_revenue_cents` | bigint | no | 0 |  | sum of `customers.arr_cents` over the distinct linked customers in the workspace currency; written by 05 (S3: `demand_revenue_cents` is the only name; filter field `demand.revenue`) |
-| `child_count` | int | no | 0 |  | direct children excluding `canceled` |
-| `child_done_count` | int | no | 0 |  | direct children in `completed` (list shows 3/5) |
-| `comment_count` | int | no | 0 |  | non-deleted comments (internal + external) |
-| `external_comment_count` | int | no | 0 |  | non-deleted external comments (shown to customers) |
-| `attachment_count` | int | no | 0 |  |  |
-| `customer_attachment_count` | int | no | 0 |  | `visibility='customer'` |
+| `is_support_item` | boolean | no | false |  | support queue predicate (issue-list s11): `customer_id IS NOT NULL OR issue_support.sla_state &lt;&gt; 'none'`. A generated column cannot read another table, so the service sets it in the same transaction … |
 | `visibility` | text | no | 'internal' |  | `CHECK in ('internal','customer_shared')`; initial from `issue_types.default_customer_visible` (customer-created issues: `customer_shared`); the customer predicate input |
 | `security_level_id` | uuid | yes |  | FK -&gt; `security_levels`.id | S1: the issue's security level; null = unrestricted. Tenant FK `(workspace_id, security_level_id) -&gt; security_levels(workspace_id, id)` ON DELETE RESTRICT (3.28). Input of predicate layer L1b (3.28.6… |
 | `custom` | jsonb | no | '{}' |  | schema in 3.6.2 |
@@ -232,6 +214,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (lin
 | `origin_source` | text | yes |  |  | `linear,jira,csv,github,...`; required when origin &lt;&gt; native |
 | `imported_at` | timestamptz | yes |  |  |  |
 | `import_job_id` | uuid | yes |  | FK -&gt; `import_jobs`.id | tenant FK `import_jobs` (06) |
+| `sync_id` | bigint | yes |  |  | allocated from `workspace_sync` inside the transaction (06 9.5, lock order step 8), set by the writer, never by a default; null until the first sync write; **not** bumped by counter-only, rollup, SLA… |
 | `source_lang` | text | yes |  |  | detected language of title/description (ADR-009), e.g. `en`, `pt-BR`; `CHECK char_length &lt;= 10` |
 | `search` | tsvector | no | generated stored |  | s3.6.3 |
 | `version` | int | no | 1 |  | bumped by trigger on user-facing columns only (3.6.4); rich-text saves do **not** bump it (R2-O1) |
@@ -247,7 +230,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (lin
 | `archive_manifest_id` | uuid | yes |  | FK -&gt; `archive_manifests`.id? | composite FK archive_manifests(workspace_id, id) ON DELETE RESTRICT |
 | `tiered_at` | timestamptz | yes |  |  | when the job cleared the hot payload |
 
-- **PK** (documented): `id`, `client_id`
+- **PK** (documented): `id`
 - **Unique** (workspace_id, id)
 - **Unique** (team_id, number)
 - **Unique** (workspace_id, created_by_type, created_by_id, client_id) WHERE client_id IS NOT NULL
@@ -299,15 +282,10 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (lin
 | ix_issues_team_backlog_manual | team_id, sort_key, id | LIVE AND status_category = 'backlog' |  | Backlog, manual |
 | ix_issues_team_triage_queue | team_id, triage_entered_at, id | deleted_at IS NULL AND triage_state = 'pending' |  | Triage tab, oldest first, and the count badge |
 | ix_issues_triage_snooze | triage_snoozed_until | triage_state = 'snoozed' |  | job un-snoozing items |
-| ix_issues_team_sla | team_id, sla_next_due_at, id | LIVE AND is_support_item AND sla_next_due_at IS NOT NULL |  | Support queue, order_by=sla_due (items without SLA are fetched in a second keyset phase ordered by `last_cust… |
-| ix_issues_team_sla_state | team_id, sla_state, sla_next_due_at, id | LIVE AND sla_state IN ('at_risk','breached','paused') |  | "Breaching soon", "Waiting on customer" (paused) queues |
 | ix_issues_team_support_updated | team_id, updated_at DESC, id DESC | LIVE AND is_support_item |  | Support queue Unassigned/All views (assignee filter via `NOT EXISTS issue_assignees`) |
-| ix_issues_team_demand | team_id, demand_customer_count DESC, id DESC | LIVE AND demand_customer_count &gt; 0 |  |  |
-| ix_issues_ws_demand_rev | workspace_id, demand_revenue_cents DESC, id DESC | LIVE AND demand_request_count &gt; 0 |  | sort/group by demand and by revenue ("top requested" widget, 04) |
 | ix_issues_ws_updated | workspace_id, updated_at DESC, id DESC | LIVE |  | workspace view default; "recently updated" widget |
 | ix_issues_ws_prio | workspace_id, priority_sort, updated_at DESC, id DESC | LIVE |  | workspace view default sort |
 | ix_issues_ws_due_open | workspace_id, due_date, id | LIVE AND due_date IS NOT NULL AND completed_at IS NULL AND canceled_at IS NULL |  | "due soon" widget, overdue |
-| ix_issues_ws_sla | workspace_id, sla_next_due_at, id | LIVE AND sla_next_due_at IS NOT NULL |  | "SLA at risk" widget, cross-team queue |
 | ix_issues_creator | workspace_id, created_by_id, created_at DESC, id DESC | LIVE AND created_by_id IS NOT NULL |  | My issues &gt; Created; `own` condition |
 | ix_issues_reporter | workspace_id, reporter_id, created_at DESC, id DESC | LIVE |  | Reported by me. Customer `own` mode |
 | ix_issues_cust_own | workspace_id, reporter_id, updated_at DESC, id DESC | deleted_at IS NULL AND visibility = 'customer_shared' |  | (requested by 05 s7.3) |
@@ -335,7 +313,6 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (lin
 | ix_issues_custom | custom jsonb_path_ops | deleted_at IS NULL | gin | containment filters on custom fields |
 | ix_issues_team_backlog | workspace_id, team_id, sort_key, id | deleted_at IS NULL AND archived_at IS NULL AND cycle_id IS NULL AND status_category IN ('… |  | (F11 R-F11-8: planning backlog pane) |
 | ix_issues_cust_cat | workspace_id, customer_id, status_category | deleted_at IS NULL AND customer_id IS NOT NULL |  | (F14 R-F14-8: counters refresh, customer ticket counts) |
-| ix_issues_ws_sla_state | workspace_id, sla_state | sla_state &lt;&gt; 'none' AND deleted_at IS NULL |  | (F15 Q-F15-6: `sla_state` and `has_sla` filters, group-by-state counts). The team-led SLA sort F15 asked for … |
 | ix_issues_started_age | workspace_id, team_id, started_at | status_category = 'started' AND deleted_at IS NULL AND archived_at IS NULL |  | (F23 R-F23-5: `flow.aging` live query) |
 | ix_issues_cycle_id | workspace_id, cycle_id | cycle_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (cycles) |
 | ix_issues_milestone_id | workspace_id, milestone_id | milestone_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (milestones) |
@@ -345,13 +322,85 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (lin
 - RLS: **tenant-custom** - RLS: standard. **Customer predicate** is not RLS; it is the compiled predicate in section 6.2 (ADR-008)
 - Permission atoms: `issue.read`, `issue.create`, `issue.update`, `issue.delete`, `issue.restore`, `issue.archive`, `issue.purge`, `issue.move_team`, `issue.type.change`, `issue.transition`, `workflow.transition.<from>.<to>`, `issue.reopen`, `issue.assign.self`, `issue.triage` ...
 - JSONB columns: `description_json`, `acceptance_criteria_json`, `resolution_notes_json`, `custom`
-- Referenced by (42): `archive_tombstones`, `attachments`, `channel_route_posts`, `chat_thread_links`, `checklist_items`, `comments`, `csat_responses`, `csat_surveys`, `customer_request_issues`, `cycle_completion_items`, `email_messages`, `external_refs`, `field_change_backups`, `field_requirement_exemptions`, `git_links`, `git_pull_requests`, `invitation_shares`, `issue_archive_search` ...
+- Referenced by (44): `archive_tombstones`, `attachments`, `channel_route_posts`, `chat_thread_links`, `checklist_items`, `comments`, `csat_responses`, `csat_surveys`, `customer_request_issues`, `cycle_completion_items`, `email_messages`, `external_refs`, `field_change_backups`, `field_requirement_exemptions`, `git_links`, `git_pull_requests`, `invitation_shares`, `issue_archive_search` ...
+- Diagram: [Issues, types, counters, assignees, labels, relations](../er/02-issues-core-issue-core.md)
+
+### `issue_support`
+
+domain `issues-core` · scope **tenant**  
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36a-issue_support) (line 424, section 3.6a)
+
+**Purpose.** 1:1 side table of `issues` for the support and SLA columns that used to dirty the hot row (DEC-4).
+
+| Column | Type | Null | Default | Keys | Notes |
+|---|---|---|---|---|---|
+| `workspace_id` | uuid | no |  |  |  |
+| `issue_id` | uuid | no |  | PK, FK -&gt; `issues`.id | PK; tenant FK `(workspace_id, issue_id) -&gt; issues(workspace_id, id)` ON DELETE CASCADE |
+| `team_id` | uuid | no |  | FK -&gt; `teams`.id? | copy of `issues.team_id` (set by the same trigger that moves an issue) so the team-led indexes need no join |
+| `last_customer_reply_at` | timestamptz | yes |  |  | maintained by the comment service (external comment by a customer author) |
+| `last_agent_reply_at` | timestamptz | yes |  |  | external comment by an internal author |
+| `sla_next_due_at` | timestamptz | yes |  |  | earliest running breach time over the issue's `issue_sla` timers; written only by the SLA engine (05); null when no running timer |
+| `sla_state` | text | no | 'none' |  | `CHECK in ('none','ok','at_risk','breached','paused','met')`; written only by 05 |
+| `has_sla` | boolean | no | generated stored |  | `sla_state &lt;&gt; 'none'` |
+| `demand_customer_count` | int | no | 0 |  | distinct customers with linked requests; written by 05 |
+| `demand_request_count` | int | no | 0 |  | linked requests; written by 05 |
+| `demand_revenue_cents` | bigint | no | 0 |  | sum of `customers.arr_cents` over the distinct linked customers in the workspace currency; filter field `demand.revenue` (S3) |
+| `updated_at` | timestamptz | no | now() |  |  |
+
+- **PK** (documented): `issue_id`
+- **Unique** (workspace_id, issue_id)
+- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id) ON DELETE CASCADE
+- **FK (inferred)**: (team_id) -> `teams`(id)
+
+| Index | Columns | Predicate | Method | Purpose |
+|---|---|---|---|---|
+| ix_issue_support_team_sla | workspace_id, team_id, sla_next_due_at, issue_id | sla_next_due_at IS NOT NULL |  |  |
+| ix_issue_support_sla_state | workspace_id, sla_state, issue_id | sla_state &lt;&gt; 'none' |  |  |
+| ix_issue_support_demand | workspace_id, team_id, demand_customer_count DESC, issue_id DESC | demand_customer_count &gt; 0 |  |  |
+| ix_issue_support_demand_rev | workspace_id, demand_revenue_cents DESC, issue_id DESC | demand_request_count &gt; 0 |  | List queries that sort or filter by these columns join `issues` on |
+|  | workspace_id, id |  |  | after the keyset on the side-table index (same two-step shape as the security predicate) |
+
+- RLS: **tenant-custom** - RLS: standard
+- Retention: dropped with the issue
+- Diagram: [Issues, types, counters, assignees, labels, relations](../er/02-issues-core-issue-core.md)
+
+### `issue_stats`
+
+domain `issues-core` · scope **tenant**  
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36b-issue_stats) (line 446, section 3.6b)
+
+**Purpose.** 1:1 side table with the counters and rollups of an issue (DEC-4).
+
+| Column | Type | Null | Default | Keys | Notes |
+|---|---|---|---|---|---|
+| `workspace_id` | uuid | no |  |  |  |
+| `issue_id` | uuid | no |  | PK, FK -&gt; `issues`.id | PK; tenant FK `(workspace_id, issue_id) -&gt; issues(workspace_id, id)` ON DELETE CASCADE |
+| `child_count` | int | no | 0 |  | direct children excluding `canceled` |
+| `child_done_count` | int | no | 0 |  | direct children in `completed` (list shows 3/5) |
+| `comment_count` | int | no | 0 |  | non-deleted comments (internal + external) |
+| `external_comment_count` | int | no | 0 |  | non-deleted external comments (shown to customers) |
+| `attachment_count` | int | no | 0 |  |  |
+| `customer_attachment_count` | int | no | 0 |  | `visibility='customer'` |
+| `time_spent_s` | int | no | 0 |  | = sum(worklogs.seconds) of this issue |
+| `rollup_points` | numeric(10,2) | no | 0 |  | own + all descendants |
+| `rollup_original_estimate_s` | int | no | 0 |  | same |
+| `rollup_remaining_estimate_s` | int | no | 0 |  | same |
+| `rollup_time_spent_s` | int | no | 0 |  | same |
+| `updated_at` | timestamptz | no | now() |  |  |
+
+- **PK** (documented): `issue_id`
+- **Unique** (workspace_id, issue_id)
+- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id) ON DELETE CASCADE
+
+- RLS: **tenant-custom** - RLS: standard
 - Diagram: [Issues, types, counters, assignees, labels, relations](../er/02-issues-core-issue-core.md)
 
 ### `issue_assignees`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#37-issue_assignees) (line 405, section 3.7)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#37-issue_assignees-37-issue_assignees) (line 470, section 3.7)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -383,7 +432,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#37-issue_assign
 ### `labels`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#38-labels) (line 417, section 3.8)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#38-labels) (line 484, section 3.8)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -426,7 +477,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#38-labels) (lin
 ### `issue_labels`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#39-issue_labels) (line 438, section 3.9)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#39-issue_labels) (line 507, section 3.9)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -454,7 +507,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#39-issue_labels
 ### `components`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#310-components) (line 449, section 3.10)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#310-components) (line 520, section 3.10)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -466,8 +521,8 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#310-components)
 | `lead_id` | uuid | yes |  | FK -&gt; `workspace_members`.id | composite FK `workspace_members` |
 | `default_assignee_id` | uuid | yes |  |  | applied on create when no assignee (gate-safe rule) |
 | `archived_at` | timestamptz | yes |  |  |  |
-| `version` |  | ? |  |  |  |
-| `updated_at` |  | ? |  |  |  |
+| `version` | int | no | 1 |  |  |
+| `updated_at` | timestamptz | no | now() |  |  |
 | `created_at` | timestamptz | no | now() |  |  |
 
 - **PK** (documented): `id`
@@ -491,9 +546,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#310-components)
 ### `issue_components`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#311-issue_components) (line 464, section 3.11)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#311-issue_components) (line 538, section 3.11)
 
-**Purpose.** **Columns of `issue_components`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -519,9 +574,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#311-issue_compo
 ### `issue_relations`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#312-issue_relations) (line 485, section 3.12)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#312-issue_relations) (line 561, section 3.12)
 
-**Purpose.** Security levels (S-6): when the viewer can see only one side of a relation the other side is returned as `{restricted: true}` (no key, title, status, type or team) and counts include it; the relation is never listed to a viewer who cannot see their own side.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -530,15 +585,15 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#312-issue_relat
 | `issue_id` | uuid | no |  | FK -&gt; `issues`.id, UK | "source" side; for `duplicate`: the duplicate; for `blocks`: the blocker |
 | `related_issue_id` | uuid | no |  | FK -&gt; `issues`.id | `duplicate`: the original; `blocks`: the blocked |
 | `type` | text | no |  |  | `CHECK in ('blocks','relates','duplicate')` |
-| `created_by_type` |  | ? |  |  |  |
-| `created_by_id` |  | ? |  |  |  |
+| `created_by_type` | text | no |  |  |  |
+| `created_by_id` | uuid | yes |  |  |  |
 | `created_at` | timestamptz | no | now() |  |  |
 
 - **PK** (documented): `id`
 - **Unique** (issue_id, related_issue_id, type)
 - **Unique** (issue_id) WHERE type='duplicate'
-- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id)
-- **tenant composite FK**: (workspace_id, related_issue_id) -> `issues`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id) ON DELETE CASCADE
+- **tenant composite FK**: (workspace_id, related_issue_id) -> `issues`(workspace_id, id) ON DELETE CASCADE
 - **Polymorphic ref**: (`created_by_type`, `created_by_id`) (targets not stated)
 - **CHECK** `issue_id &lt;&gt; related_issue_id`
 - **CHECK** `type &lt;&gt; 'relates' OR issue_id &lt; related_issue_id`
@@ -556,7 +611,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#312-issue_relat
 ### `issue_subscribers`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#313-issue_subscribers) (line 499, section 3.13)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#313-issue_subscribers) (line 578, section 3.13)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -565,11 +622,11 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#313-issue_subsc
 | `user_id` | uuid | no |  | PK, FK -&gt; `workspace_members`.id | composite FK `workspace_members` |
 | `state` | text | no | 'subscribed' |  | `CHECK in ('subscribed','unsubscribed')`; `unsubscribed` blocks auto-subscribe |
 | `source` | text | no | 'manual' |  | `manual, creator, assignee, mention, commenter, duplicate_merge, rule, api` (same list as the catalogue `reason`) |
-| `created_at` |  | ? |  |  |  |
-| `updated_at` |  | ? |  |  |  |
+| `created_at` | timestamptz | no | now() |  |  |
+| `updated_at` | timestamptz | no | now() |  |  |
 
 - **PK** (documented): `issue_id`, `user_id`
-- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id) ON DELETE CASCADE
 - **tenant composite FK**: (workspace_id, user_id) -> `workspace_members`(workspace_id, id)
 
 | Index | Columns | Predicate | Method | Purpose |
@@ -584,9 +641,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#313-issue_subsc
 ### `comments`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#315-comments) (line 516, section 3.15)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#315-comments) (line 598, section 3.15)
 
-**Purpose.** RLS: standard **plus restrictive guard** (D-issues-3): `AS RESTRICTIVE USING (coalesce(current_setting('app.member_type', true),'customer') = 'internal' OR (visibility = 'external' AND deleted_at IS NULL))` so an internal comment can never be read on a customer/guest connection even with a query bug.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -610,28 +667,28 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#315-comments) (
 | `exposed_at` | timestamptz | yes |  |  | when the comment became customer-visible; set on create if external, or on internal-&gt;external change |
 | `edited_at` | timestamptz | yes |  |  |  |
 | `resolved_at` | timestamptz | yes |  |  | thread resolve (root only) |
-| `resolved_by_id` | uuid | yes |  | FK -&gt; `users`.id |  |
+| `resolved_by_id` | uuid | yes |  | FK -&gt; `workspace_members`.user_id |  |
 | `merged_from_issue_id` | uuid | yes |  |  | set on ticket merge; no FK |
 | `sent_translation_lang` | text | yes |  |  | F24 R3: language of the translation sent with an agent reply (&lt;= 10 chars); `body_json` always stays the text the agent wrote |
 | `sent_translation_json` | jsonb | yes |  |  | F24 R3: `{schema:1, doc}` of the translated text actually sent (email and portal use it when present); `CHECK ((sent_translation_lang IS NULL) = (sent_translation_json IS NULL))`; set only on create … |
 | `sent_translation_provider` | text | yes |  |  | F24 R3: translation provider key; `NULL` iff the two columns above are null |
-| `origin` |  | ? |  |  | as issues |
-| `origin_source` |  | ? |  |  | as issues |
-| `import_job_id` |  | ? |  | FK -&gt; `import_jobs`.id | as issues |
+| `origin` | text | no | 'native' |  | as issues |
+| `origin_source` | text | yes |  |  |  |
+| `import_job_id` | uuid | yes |  | FK -&gt; `import_jobs`.id |  |
 | `search` | tsvector | no | generated |  | `to_tsvector('simple', left(body_text, 200000))` |
 | `version` | int | no | 1 |  |  |
 | `deleted_at` | timestamptz | yes |  |  | soft delete: body replaced by tombstone for others; kept for threads, retention 30 days then purge body (row kept as tombstone if it has replies) |
-| `deleted_by_type` |  | ? |  |  |  |
-| `deleted_by_id` |  | ? |  |  |  |
-| `created_at` |  | ? |  |  |  |
-| `updated_at` |  | ? |  |  |  |
+| `deleted_by_type` | text | yes |  |  |  |
+| `deleted_by_id` | uuid | yes |  |  |  |
+| `created_at` | timestamptz | no | now() |  |  |
+| `updated_at` | timestamptz | no | now() |  |  |
 
 - **PK** (documented): `id`
 - **Unique** (workspace_id, id)
-- **tenant composite FK**: (workspace_id, import_job_id) -> `import_jobs`(workspace_id, id)
-- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, import_job_id) -> `import_jobs`(workspace_id, id) ON DELETE SET NULL
+- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id) ON DELETE CASCADE
 - **tenant composite FK**: (workspace_id, parent_comment_id) -> `comments`(workspace_id, id)
-- **FK**: (resolved_by_id) -> `users`(id)
+- **tenant composite FK**: (workspace_id, resolved_by_id) -> `workspace_members`(workspace_id, user_id)
 - **tenant composite FK**: (workspace_id, email_message_id) -> `email_messages`(workspace_id, id) ON DELETE SET NULL
 - **Polymorphic ref**: (`author_type`, `author_id`) -> `customers`, `users`, `workspace_members`
 - **Polymorphic ref**: (`deleted_by_type`, `deleted_by_id`) (targets not stated)
@@ -663,7 +720,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#315-comments) (
 ### `reactions`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#316-reactions) (line 556, section 3.16)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#316-reactions) (line 644, section 3.16)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -678,7 +737,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#316-reactions) 
 
 - **PK** (documented): `id`
 - **Unique** (target_type, target_id, user_id, emoji)
-- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id) ON DELETE CASCADE
 - **tenant composite FK**: (workspace_id, user_id) -> `workspace_members`(workspace_id, id)
 - **Polymorphic ref**: (`target_type`, `target_id`) -> `issues`, `comments`, `document_comments`, `project_updates`
 
@@ -696,7 +755,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#316-reactions) 
 ### `mentions`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#317-mentions) (line 569, section 3.17)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#317-mentions) (line 659, section 3.17)
 
 **Purpose.** exact fan-out of notifications; derived from rich text nodes in the same tx.
 
@@ -712,7 +771,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#317-mentions) (
 | `created_at` | timestamptz | no |  |  | default now() |
 
 - **PK** (documented): `entity_type`, `entity_id`, `user_id`
-- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id) ON DELETE CASCADE
 - **tenant composite FK**: (workspace_id, user_id) -> `workspace_members`(workspace_id, id)
 - **Polymorphic ref**: (`entity_type`, `entity_id`) -> `comments`, `documents`, `document_comments`, `project_updates`, `kb_articles`
 
@@ -729,7 +788,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#317-mentions) (
 ### `files`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#318-files) (line 585, section 3.18)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#318-files) (line 677, section 3.18)
 
 **Purpose.** bytes in S3/MinIO; one row per upload.
 
@@ -784,9 +843,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#318-files) (lin
 ### `rich_text_file_refs`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#318a-rich_text_file_refs) (line 614, section 3.18a)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#318a-rich_text_file_refs) (line 708, section 3.18a)
 
-**Purpose.** Purpose (F05 request, accepted): maps editor-embedded images and files (`files.purpose='editor_image'`) to the entity whose rich text embeds them, so download authorisation never trusts a bare file id (a file is readable only through a ref the viewer may read, or through an attachment).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -815,7 +874,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#318a-rich_text_
 ### `attachments`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#319-attachments) (line 629, section 3.19)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#319-attachments) (line 725, section 3.19)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -829,18 +890,18 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#319-attachments
 | `title` | text | yes |  |  |  |
 | `visibility` | text | no | 'internal' |  | `internal`, `customer`; trigger: when `comment_id` set, equals comment's visibility mapped (`external`-&gt;`customer`) |
 | `source` | text | no | 'upload' |  | `upload, paste, email, import, unfurl` |
-| `created_by_type` |  | ? |  |  |  |
-| `created_by_id` |  | ? |  |  |  |
-| `origin` |  | ? |  |  |  |
-| `origin_source` |  | ? |  |  |  |
-| `import_job_id` |  | ? |  | FK -&gt; `import_jobs`.id |  |
+| `created_by_type` | text | no | 'user' |  |  |
+| `created_by_id` | uuid | yes |  |  |  |
+| `origin` | text | no | 'native' |  |  |
+| `origin_source` | text | yes |  |  |  |
+| `import_job_id` | uuid | yes |  | FK -&gt; `import_jobs`.id |  |
 | `deleted_at` | timestamptz | yes |  |  |  |
 | `created_at` | timestamptz | no | now() |  |  |
 
 - **PK** (documented): `id`
 - **Unique** (workspace_id, id)
-- **tenant composite FK**: (workspace_id, import_job_id) -> `import_jobs`(workspace_id, id)
-- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, import_job_id) -> `import_jobs`(workspace_id, id) ON DELETE SET NULL
+- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id) ON DELETE CASCADE
 - **tenant composite FK**: (workspace_id, comment_id) -> `comments`(workspace_id, id) ON DELETE CASCADE
 - **tenant composite FK**: (workspace_id, file_id) -> `files`(workspace_id, id) ON DELETE RESTRICT
 - **Polymorphic ref**: (`created_by_type`, `created_by_id`) (targets not stated)
@@ -863,7 +924,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#319-attachments
 ### `checklist_items`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#320-checklist_items) (line 648, section 3.20)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#320-checklist_items) (line 749, section 3.20)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -873,17 +936,17 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#320-checklist_i
 | `text` | text | no |  |  | `CHECK (char_length BETWEEN 1 AND 1000)` plain text |
 | `is_done` | boolean | no | false |  |  |
 | `assignee_id` | uuid | yes |  | FK -&gt; `workspace_members`.id | optional item assignee (catalogue item snapshot); composite FK `workspace_members` |
-| `done_at` |  | yes |  |  |  |
-| `done_by_id` |  | yes |  | FK -&gt; `users`.id |  |
+| `done_at` | timestamptz | yes |  |  |  |
+| `done_by_id` | uuid | yes |  | FK -&gt; `workspace_members`.user_id |  |
 | `sort_key` | text | no |  |  |  |
 | `converted_issue_id` | uuid | yes |  | FK -&gt; `issues`.id | set when converted to sub-issue; tenant FK `issues` SET NULL |
-| `version` |  | ? |  |  |  |
-| `updated_at` |  | ? |  |  |  |
+| `version` | int | no | 1 |  |  |
+| `updated_at` | timestamptz | no | now() |  |  |
 | `created_at` | timestamptz | no | now() |  |  |
 
 - **PK** (documented): `id`
-- **FK**: (done_by_id) -> `users`(id)
-- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, done_by_id) -> `workspace_members`(workspace_id, user_id)
+- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id) ON DELETE CASCADE
 - **tenant composite FK**: (workspace_id, assignee_id) -> `workspace_members`(workspace_id, id)
 - **tenant composite FK**: (workspace_id, converted_issue_id) -> `issues`(workspace_id, id) ON DELETE SET NULL
 
@@ -901,7 +964,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#320-checklist_i
 ### `worklogs`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#321-worklogs) (line 664, section 3.21)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#321-worklogs) (line 769, section 3.21)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -916,16 +981,16 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#321-worklogs) (
 | `description` | text | yes |  |  |  |
 | `is_customer_visible` | boolean | no | false |  |  |
 | `remaining_estimate_after_s` | int | yes |  |  | Jira-style snapshot when team mode is `auto` |
-| `origin` |  | ? |  |  |  |
-| `origin_source` |  | ? |  |  |  |
-| `import_job_id` |  | ? |  | FK -&gt; `import_jobs`.id |  |
-| `version` |  | ? |  |  |  |
-| `updated_at` |  | ? |  |  |  |
+| `origin` | text | no | 'native' |  |  |
+| `origin_source` | text | yes |  |  |  |
+| `import_job_id` | uuid | yes |  | FK -&gt; `import_jobs`.id |  |
+| `version` | int | no | 1 |  |  |
+| `updated_at` | timestamptz | no | now() |  |  |
 | `created_at` | timestamptz | no | now() |  |  |
 
 - **PK** (documented): `id`
-- **tenant composite FK**: (workspace_id, import_job_id) -> `import_jobs`(workspace_id, id)
-- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, import_job_id) -> `import_jobs`(workspace_id, id) ON DELETE SET NULL
+- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id) ON DELETE CASCADE
 - **tenant composite FK**: (workspace_id, user_id) -> `workspace_members`(workspace_id, id)
 
 | Index | Columns | Predicate | Method | Purpose |
@@ -945,7 +1010,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#321-worklogs) (
 ### `issue_drafts`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#322-issue_drafts) (line 683, section 3.22)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#322-issue_drafts) (line 793, section 3.22)
 
 **Purpose.** Payload schema (`schema:1`): `{schema, team_id, issue_type_id, template_id, title, description_json, acceptance_criteria_json, resolution_notes_json, status_id, priority, assignee_ids[], primary_assignee_id, label_ids[], component_ids[], project_id, milestone_id, cycle_id, parent_id, due_date, start_date, estimate_points, custom{}, customer_id, reporter_id, requester_contact_id, visibility, security_level_id (admins
 
@@ -980,7 +1045,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#322-issue_draft
 ### `issue_templates`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#323-issue_templates) (line 698, section 3.23)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#323-issue_templates) (line 810, section 3.23)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -995,8 +1060,8 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#323-issue_templ
 | `payload` | jsonb | no |  |  | schema below, `schema:1` |
 | `sort_key` | text | no |  |  |  |
 | `archived_at` | timestamptz | yes |  |  |  |
-| `version` |  | ? |  |  |  |
-| `updated_at` |  | ? |  |  |  |
+| `version` | int | no | 1 |  |  |
+| `updated_at` | timestamptz | no | now() |  |  |
 | `created_at` | timestamptz | no | now() |  |  |
 
 - **PK** (documented): `id`
@@ -1021,7 +1086,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#323-issue_templ
 ### `issue_events`
 
 domain `issues-core` · scope **tenant** · tags: `append-only`, `audit`  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#324-issue_events) (line 716, section 3.24)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#324-issue_events) (line 831, section 3.24)
 
 **Purpose.** append-only activity log; single source for History tab, webhooks, notifications, rules, SLA, realtime, analytics.
 
@@ -1058,7 +1123,6 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#324-issue_event
 - **CHECK** `"same entity, same field set, same chain"`
 
 - RLS: **tenant-custom** - RLS: standard + restrictive guard `member_type='internal' OR visibility='customer'`
-- Retention: default keep (history is product); `retention_policies` (06) may detach partitions older than N months to cold storage (catalogue: optional cold archive after 24 months); History then shows "older history archived". Immutable: n…
 - Permission atoms: `issue.history.read`, `issue.read`
 - JSONB columns: `payload`, `updated_from`, `origin`
 - Diagram: [Checklists, worklogs, drafts, events, undo, security levels](../er/02-issues-core-worklogs-events-security.md)
@@ -1066,7 +1130,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#324-issue_event
 ### `issue_text_versions`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#325-issue_text_versions) (line 781, section 3.25)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#325-issue_text_versions) (line 898, section 3.25)
 
 **Purpose.** description/acceptance criteria/resolution notes history with restore (B16).
 
@@ -1085,7 +1149,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#325-issue_text_
 
 - **PK** (documented): `id`
 - **Unique** (issue_id, field, seq)
-- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id) ON DELETE CASCADE
 - **Polymorphic ref**: (`editor_type`, `editor_id`) (targets not stated)
 - **CHECK** `ADR-007`
 
@@ -1102,7 +1166,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#325-issue_text_
 ### `issue_undo_entries`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326-issue_undo_entries) (line 798, section 3.26)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326-issue_undo_entries) (line 917, section 3.26)
 
 **Purpose.** server-side undo for the `Mod+Z` toast (move, delete, status change, archive, bulk, merge).
 
@@ -1122,12 +1186,12 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326-issue_undo_
 
 | Index | Columns | Predicate | Method | Purpose |
 |---|---|---|---|---|
-|  | actor_id, created_at DESC | consumed_at IS NULL |  |  |
+|  | actor_id, expires_at DESC | consumed_at IS NULL |  | (the table has no `created_at` on purpose; `expires_at` is created plus 24 h so the order is the same) |
 |  | change_group_id |  |  |  |
-|  | expires_at |  |  | (purge job hourly). Undo of a move restores the original |
-|  | team_id, number |  |  | (the number is still reserved because numbers are never reused and the old key alias exists); if another chan… |
+|  | expires_at |  |  | ** |
 
 - RLS: **tenant**
+- Retention:** `issues.expire_undo` deletes expired and consumed entries hourly; the snapshot (`before`) lives at most `issues.undo_window_hours` (default 24 h), so no title, comment body or other personal text outlives the window
 - Events: `issue.undo_applied`
 - JSONB columns: `before`
 - Diagram: [Checklists, worklogs, drafts, events, undo, security levels](../er/02-issues-core-worklogs-events-security.md)
@@ -1135,7 +1199,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326-issue_undo_
 ### `issue_merges`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326a-issue_merges) (line 815, section 3.26a)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326a-issue_merges) (line 936, section 3.26a)
 
 **Purpose.** ticket merge record (requested by 05 R-3c) with its undo window.
 
@@ -1176,7 +1240,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#326a-issue_merg
 ### `external_refs`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#327-external_refs) (line 837, section 3.27)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#327-external_refs) (line 960, section 3.27)
 
 **Purpose.** idempotent import/sync identity map, links to external systems, and old-key redirects.
 
@@ -1199,8 +1263,8 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#327-external_re
 | `sync_origin_tag` | text | yes |  |  | origin tag of the last write (`draqen` or `sync:&lt;connector_id&gt;`); matches `issue_events.origin_tag` for echo suppression (R20; replaces `last_write_origin`) |
 | `field_hashes` | jsonb | yes |  |  | F21 R-F21-11: `{field_key: hex sha256 of the value at last sync}`, `CHECK (pg_column_size(field_hashes) &lt;= 4096)`; base values for three-way conflict detection without storing the values; `last_synce… |
 | `redirect_until` | timestamptz | yes |  |  | null = forever (old keys never expire by default) |
-| `created_at` |  | ? |  |  |  |
-| `updated_at` |  | ? |  |  |  |
+| `created_at` | timestamptz | no | now() |  |  |
+| `updated_at` | timestamptz | no | now() |  |  |
 
 - **PK** (documented): `id`
 - **Unique** (workspace_id, source, entity_type, external_id) WHERE kind IN
@@ -1231,7 +1295,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#327-external_re
 ### `security_levels`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3281-security_levels) (line 869, section 3.28.1)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3281-security_levels) (line 995, section 3.28.1)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1269,9 +1335,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3281-security_l
 ### `security_level_owners`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3282-security_level_owners) (line 888, section 3.28.2)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3282-security_level_owners) (line 1016, section 3.28.2)
 
-**Purpose.** Level owners manage the membership of their own level (S1 section 2, decided); they cannot rename, archive, or assign issues to the level, and ownership does not make them viewers.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1306,7 +1372,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3282-security_l
 ### `security_level_members`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3283-security_level_members) (line 905, section 3.28.3)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3283-security_level_members) (line 1035, section 3.28.3)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1314,7 +1382,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3283-security_l
 | `workspace_id` | uuid | no |  |  |  |
 | `level_id` | uuid | no |  | FK -&gt; `security_levels`.id | tenant FK `security_levels` CASCADE |
 | `subject_type` | text | no |  |  | `CHECK in ('user','group','role','dynamic')` |
-| `user_id` | uuid | yes |  | FK -&gt; `users`.id | internal user; composite FK as in 3.28.2 |
+| `user_id` | uuid | yes |  | FK -&gt; `workspace_members`.user_id | internal user; composite FK as in 3.28.2 |
 | `group_id` | uuid | yes |  | FK -&gt; `groups`.id | internal group; resolved through `group_members` (01) |
 | `role_id` | uuid | yes |  | FK -&gt; `roles`.id | internal role; composite FK `(workspace_id, role_id, subject_member_type) -&gt; roles(workspace_id, id, member_type)` (01 3.16); matches every member whose base role (`workspace_members.role_id`) or any… |
 | `dynamic_kind` | text | yes |  |  | `reporter`, `assignees`, `customer_admins_of_issue_customer` (section 3.28.4) |
@@ -1324,7 +1392,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3283-security_l
 
 - **PK** (documented): `id`
 - **tenant composite FK**: (workspace_id, group_id) -> `groups`(workspace_id, id)
-- **FK**: (user_id) -> `users`(id)
+- **tenant composite FK**: (workspace_id, user_id) -> `workspace_members`(workspace_id, user_id)
 - **tenant composite FK**: (workspace_id, level_id) -> `security_levels`(workspace_id, id) ON DELETE CASCADE
 - **tenant composite FK**: (workspace_id, role_id, subject_member_type) -> `roles`(workspace_id, id, member_type)
 - **tenant composite FK**: (workspace_id, added_by_id) -> `workspace_members`(workspace_id, id)
@@ -1346,9 +1414,9 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3283-security_l
 ### `security_default_rules`
 
 domain `issues-core` · scope **tenant**  
-Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3285-security_default_rules) (line 930, section 3.28.5)
+Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#3285-security_default_rules) (line 1062, section 3.28.5)
 
-**Purpose.** Default level applied at creation.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|

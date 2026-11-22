@@ -208,7 +208,6 @@ erDiagram
   }
   issues {
     uuid id PK
-    uuid client_id PK
   }
   calendars ||--o{ calendar_hours : "calendar_id (tenant)"
   calendars ||--o{ holidays : "calendar_id (tenant)"

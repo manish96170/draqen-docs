@@ -205,7 +205,6 @@ erDiagram
   }
   issues {
     uuid id PK
-    uuid client_id PK
   }
   statuses {
     uuid id PK

@@ -231,7 +231,6 @@ erDiagram
   }
   issues {
     uuid id PK
-    uuid client_id PK
   }
   kb_translation_groups |o--o{ kb_categories : "translation_group_id (tenant)"
   kb_categories |o--o{ kb_categories : "parent_id (tenant)"

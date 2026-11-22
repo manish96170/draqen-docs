@@ -2106,6 +2106,504 @@
    "on_critical_path": false
   },
   {
+   "id": "F00:U58",
+   "feature": "F00",
+   "local_id": "U58",
+   "num": 58,
+   "title": "Roles, grants and RLS migration `0006_roles_and_grants` (DEC-1)",
+   "side": "infra",
+   "files_raw": "`db/migrations/platform/0006_roles_and_grants.sql`, `db/migrations/platform/0006_roles_and_grants_test.sql`",
+   "paths": [
+    "db/migrations/platform/0006_roles_and_grants.sql",
+    "db/migrations/platform/0006_roles_and_grants_test.sql"
+   ],
+   "deps_raw": "U05, U55",
+   "acceptance": "roles of `data-model/01` 4.5 exist (`draqen_app`, `draqen_worker`, `draqen_system` NOINHERIT, `draqen_authn`, `draqen_public`, `draqen_definer`, NOLOGIN privileged-mode roles); no `BYPASSRLS` role (`pg_roles` query empty); column grants of the matrix; `draqen_authn` holds `EXECUTE` on its three functions only; bare-session policy form `nullif(current_setting(.., true), '')` on every tenant table",
+   "size": "M",
+   "parallel_with": "U59",
+   "source": "features/F00-platform-kit.md:1156",
+   "slice": "",
+   "deps": [
+    "F00:U05",
+    "F00:U55"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U05",
+    "F00:U55"
+   ],
+   "level": 4,
+   "level_after_spikes": 4,
+   "duration_days": 1.0,
+   "earliest_finish_days": 6.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U59",
+   "feature": "F00",
+   "local_id": "U59",
+   "num": 59,
+   "title": "Definer-function inventory lint",
+   "side": "infra",
+   "files_raw": "`tools/lint/definerlint/main.go`, `tools/lint/definerlint/testdata/*.sql`",
+   "paths": [
+    "tools/lint/definerlint/main.go",
+    "tools/lint/definerlint/testdata/*.sql"
+   ],
+   "deps_raw": "U58",
+   "acceptance": "CI fails a `SECURITY DEFINER` function that is not in `data-model/01` 3.0.3, lacks `SET search_path`, is executable by PUBLIC, or takes the workspace as an argument outside the PRE list",
+   "size": "S",
+   "parallel_with": "U58",
+   "source": "features/F00-platform-kit.md:1157",
+   "slice": "",
+   "deps": [
+    "F00:U58"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U58"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 0.5,
+   "earliest_finish_days": 6.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U60",
+   "feature": "F00",
+   "local_id": "U60",
+   "num": 60,
+   "title": "Two-step claim helper (`SET LOCAL ROLE draqen_app` after the claim)",
+   "side": "api",
+   "files_raw": "`internal/platform/db/{claim,roleswitch}.go`, `tools/lint/systemrolelint/main.go`",
+   "paths": [
+    "internal/platform/db/claim.go",
+    "internal/platform/db/roleswitch.go",
+    "tools/lint/systemrolelint/main.go"
+   ],
+   "deps_raw": "U05, U58",
+   "acceptance": "a claimed job runs its handler as `draqen_app` with `app.set_context`; lint rejects a tenant table access in a function that runs as `draqen_system`; works through the Neon pooler (S4 step 12 measurement recorded, fallback two pools)",
+   "size": "M",
+   "parallel_with": "U59",
+   "source": "features/F00-platform-kit.md:1158",
+   "slice": "",
+   "deps": [
+    "F00:U05",
+    "F00:U58"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U05",
+    "F00:U58"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 1.0,
+   "earliest_finish_days": 7.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U61",
+   "feature": "F00",
+   "local_id": "U61",
+   "num": 61,
+   "title": "Zero-rows suite (extension of U57)",
+   "side": "infra",
+   "files_raw": "`internal/platform/testkit/oracle/zerorows.go`, `tests/oracle/zero_rows_test.go`",
+   "paths": [
+    "internal/platform/testkit/oracle/zerorows.go",
+    "tests/oracle/zero_rows_test.go"
+   ],
+   "deps_raw": "U57, U58",
+   "acceptance": "a bare session as `draqen_app` sees 0 rows and writes 0 rows in every table of `schema.json` with `scope=tenant`; `draqen_system` cannot `SELECT *` from a tenant table; every definer function has `proconfig search_path`",
+   "size": "S",
+   "parallel_with": "U59, U60",
+   "source": "features/F00-platform-kit.md:1159",
+   "slice": "",
+   "deps": [
+    "F00:U57",
+    "F00:U58"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U57",
+    "F00:U58"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 0.5,
+   "earliest_finish_days": 6.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U62",
+   "feature": "F00",
+   "local_id": "U62",
+   "num": 62,
+   "title": "`NextSyncID` helper and lock-order lint (DEC-2)",
+   "side": "api",
+   "files_raw": "`internal/platform/syncid/{next,order}.go`, `tools/lint/lockorderlint/main.go`",
+   "paths": [
+    "internal/platform/syncid/next.go",
+    "internal/platform/syncid/order.go",
+    "tools/lint/lockorderlint/main.go"
+   ],
+   "deps_raw": "U05",
+   "acceptance": "`ops.next_sync_id` reads `ws` from the GUC; one id per chunk; lint rejects `NextSyncID` before `audit.write`, a `team_counters` or issue-row statement, or an epoch bump in the same function (`data-model/02` 3.1 table)",
+   "size": "M",
+   "parallel_with": "U63, U64",
+   "source": "features/F00-platform-kit.md:1160",
+   "slice": "",
+   "deps": [
+    "F00:U05"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U05"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 1.0,
+   "earliest_finish_days": 5.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U63",
+   "feature": "F00",
+   "local_id": "U63",
+   "num": 63,
+   "title": "Lock-order concurrency test (six transaction shapes)",
+   "side": "infra",
+   "files_raw": "`tests/lockorder/{shapes,pairs}_test.go`",
+   "paths": [
+    "tests/lockorder/shapes_test.go",
+    "tests/lockorder/pairs_test.go"
+   ],
+   "deps_raw": "U62",
+   "acceptance": "pairs of create, move, bulk status change, comment, access change and publish run concurrently under `lock_timeout = 2s` for 60 s with no deadlock and no timeout",
+   "size": "M",
+   "parallel_with": "U62",
+   "source": "features/F00-platform-kit.md:1161",
+   "slice": "",
+   "deps": [
+    "F00:U62"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U62"
+   ],
+   "level": 4,
+   "level_after_spikes": 4,
+   "duration_days": 1.0,
+   "earliest_finish_days": 6.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U64",
+   "feature": "F00",
+   "local_id": "U64",
+   "num": 64,
+   "title": "Async audit sealer and verifier (DEC-2, DEC-3)",
+   "side": "api",
+   "files_raw": "`internal/platform/audit/{seal,verify,anchor}.go`, `db/migrations/platform/0007_audit_sealing.sql`",
+   "paths": [
+    "internal/platform/audit/seal.go",
+    "internal/platform/audit/verify.go",
+    "internal/platform/audit/anchor.go",
+    "db/migrations/platform/0007_audit_sealing.sql"
+   ],
+   "deps_raw": "U05, U58",
+   "acceptance": "`audit.write` inserts an unsealed row and a payload row; the hourly sealer assigns `workspace_seq`, `prev_hash`, `row_hash`, `sealed_at` in batches of 5,000; the anchor covers sealed rows only; verification passes after a payload is erased; only the NULL to value update is allowed",
+   "size": "L",
+   "parallel_with": "U62",
+   "source": "features/F00-platform-kit.md:1162",
+   "slice": "",
+   "deps": [
+    "F00:U05",
+    "F00:U58"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U05",
+    "F00:U58"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 2.0,
+   "earliest_finish_days": 8.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U65",
+   "feature": "F00",
+   "local_id": "U65",
+   "num": 65,
+   "title": "Per-user cursor for user-private state",
+   "side": "api",
+   "files_raw": "`internal/platform/usercursor/{cursor,store}.go`, `db/migrations/platform/0008_user_cursor.sql`",
+   "paths": [
+    "internal/platform/usercursor/cursor.go",
+    "internal/platform/usercursor/store.go",
+    "db/migrations/platform/0008_user_cursor.sql"
+   ],
+   "deps_raw": "U05",
+   "acceptance": "read, unread and snooze changes write a per-user cursor row and never allocate a `sync_id`; a sync client sees them through its own cursor",
+   "size": "M",
+   "parallel_with": "U62",
+   "source": "features/F00-platform-kit.md:1163",
+   "slice": "",
+   "deps": [
+    "F00:U05"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U05"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 1.0,
+   "earliest_finish_days": 5.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U66",
+   "feature": "F00",
+   "local_id": "U66",
+   "num": 66,
+   "title": "Segmented authorization epochs (`roles_epoch`, per-subject epoch)",
+   "side": "api",
+   "files_raw": "`internal/platform/authzepoch/{bump,read}.go`, `db/migrations/platform/0009_authz_epochs.sql`",
+   "paths": [
+    "internal/platform/authzepoch/bump.go",
+    "internal/platform/authzepoch/read.go",
+    "db/migrations/platform/0009_authz_epochs.sql"
+   ],
+   "deps_raw": "U05, U58",
+   "acceptance": "`app.set_context` returns both epochs in the same round trip; a group change bumps member epochs in one ascending batch; a role change bumps only `roles_epoch`; snapshot key is the pair",
+   "size": "M",
+   "parallel_with": "U62",
+   "source": "features/F00-platform-kit.md:1164",
+   "slice": "",
+   "deps": [
+    "F00:U05",
+    "F00:U58"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U05",
+    "F00:U58"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 1.0,
+   "earliest_finish_days": 7.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U67",
+   "feature": "F00",
+   "local_id": "U67",
+   "num": 67,
+   "title": "Partition job v2: classes S, M, L, 30-day pre-creation, default partitions (DEC-3)",
+   "side": "infra",
+   "files_raw": "`internal/platform/partitions/{classes,create,gate}.go`, `db/migrations/platform/0010_partition_classes.sql`",
+   "paths": [
+    "internal/platform/partitions/classes.go",
+    "internal/platform/partitions/create.go",
+    "internal/platform/partitions/gate.go",
+    "db/migrations/platform/0010_partition_classes.sql"
+   ],
+   "deps_raw": "U05",
+   "acceptance": "`partition_registry.class` set for every managed table; every PART table has a `DEFAULT` partition; a row in a default partition raises the alert and flips the write gate, clearing when moved; PART-D pre-created 30 days",
+   "size": "M",
+   "parallel_with": "U68",
+   "source": "features/F00-platform-kit.md:1165",
+   "slice": "",
+   "deps": [
+    "F00:U05"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U05"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 1.0,
+   "earliest_finish_days": 5.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U68",
+   "feature": "F00",
+   "local_id": "U68",
+   "num": 68,
+   "title": "Hold-aware drop with copy-out and `notification_keeps`",
+   "side": "api",
+   "files_raw": "`internal/platform/partitions/{hold,copyout}.go`, `db/migrations/platform/0011_held_tables.sql`",
+   "paths": [
+    "internal/platform/partitions/hold.go",
+    "internal/platform/partitions/copyout.go",
+    "db/migrations/platform/0011_held_tables.sql"
+   ],
+   "deps_raw": "U67",
+   "acceptance": "a partition with rows of a held workspace is copied to `<table>_held` and then dropped in one transaction; other tenants' rows are not pinned; `keep` notifications land in `notification_keeps`; release removes the copy",
+   "size": "L",
+   "parallel_with": "U67",
+   "source": "features/F00-platform-kit.md:1166",
+   "slice": "",
+   "deps": [
+    "F00:U67"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U67"
+   ],
+   "level": 4,
+   "level_after_spikes": 4,
+   "duration_days": 2.0,
+   "earliest_finish_days": 7.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U69",
+   "feature": "F00",
+   "local_id": "U69",
+   "num": 69,
+   "title": "`audit_payloads` writer and retention matrix test",
+   "side": "api",
+   "files_raw": "`internal/platform/audit/{payload,matrix_test}.go`, `docs/runbooks/retention-classes.md`",
+   "paths": [
+    "internal/platform/audit/payload.go",
+    "internal/platform/audit/matrix_test.go",
+    "docs/runbooks/retention-classes.md"
+   ],
+   "deps_raw": "U64",
+   "acceptance": "personal fields are written to `audit_payloads` only; the class table of `data-model/06` 14.1 equals the seeded `retention_targets`; per-workspace knobs exist only for `notifications_read` and `audit_log`",
+   "size": "M",
+   "parallel_with": "U68",
+   "source": "features/F00-platform-kit.md:1167",
+   "slice": "",
+   "deps": [
+    "F00:U64"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U64"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 1.0,
+   "earliest_finish_days": 9.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U70",
+   "feature": "F00",
+   "local_id": "U70",
+   "num": 70,
+   "title": "`erasure_targets` registry and `erasure.redact` job",
+   "side": "api",
+   "files_raw": "`internal/platform/erasure/{registry,redact,job}.go`, `db/migrations/platform/0012_erasure_targets.sql`",
+   "paths": [
+    "internal/platform/erasure/registry.go",
+    "internal/platform/erasure/redact.go",
+    "internal/platform/erasure/job.go",
+    "db/migrations/platform/0012_erasure_targets.sql"
+   ],
+   "deps_raw": "U69",
+   "acceptance": "every plaintext store of 06 14.5 is registered; the job redacts by subject and by entity id (F19 RULE-13), skips held workspaces until release, writes one audit row; a test fails when a new column named in a payload catalogue is not registered",
+   "size": "L",
+   "parallel_with": "U69",
+   "source": "features/F00-platform-kit.md:1168",
+   "slice": "",
+   "deps": [
+    "F00:U69"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U69"
+   ],
+   "level": 7,
+   "level_after_spikes": 7,
+   "duration_days": 2.0,
+   "earliest_finish_days": 11.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U71",
+   "feature": "F00",
+   "local_id": "U71",
+   "num": 71,
+   "title": "PG16 apply CI step and manifest lint (DEC-5)",
+   "side": "infra",
+   "files_raw": "`.github/workflows/ddl-check.yml`, `tools/lint/migrationmanifest/main.go`",
+   "paths": [
+    ".github/workflows/ddl-check.yml",
+    "tools/lint/migrationmanifest/main.go"
+   ],
+   "deps_raw": "U58",
+   "acceptance": "CI applies `docs/db/ddl/*.sql` after the tables of `schema.json` to an empty PostgreSQL 16 with 0 errors; every table appears exactly once in `docs/db/migrations-order.md` and every FK target is created in the same or an earlier migration",
+   "size": "S",
+   "parallel_with": "none",
+   "source": "features/F00-platform-kit.md:1169",
+   "slice": "",
+   "deps": [
+    "F00:U58"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U58"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 0.5,
+   "earliest_finish_days": 6.5,
+   "on_critical_path": false
+  },
+  {
    "id": "F01:F01-U01",
    "feature": "F01",
    "local_id": "F01-U01",
@@ -9702,7 +10200,7 @@
    "acceptance": "migrations apply and roll forward on empty and populated DB; RLS forced; composite FK tests; max-30 trigger; one default status; `check_transition_workflow`",
    "size": "M",
    "parallel_with": "17",
-   "source": "features/F06-workflow-fields-gates.md:2001",
+   "source": "features/F06-workflow-fields-gates.md:2010",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -9724,9 +10222,9 @@
    "feature": "F06",
    "local_id": "F06-02",
    "num": 2,
-   "title": "Gate registry and evaluator",
+   "title": "Gate registry and evaluator (launch types `comment_required`, `pr_merged`)",
    "side": "api",
-   "files_raw": "`internal/gates/{registry,evaluator,select,override,detached_event}.go` + 4 type files",
+   "files_raw": "`internal/gates/{registry,evaluator,select,override,detached_event}.go` + 2 type files",
    "paths": [
     "internal/gates/registry.go",
     "internal/gates/evaluator.go",
@@ -9735,10 +10233,10 @@
     "internal/gates/detached_event.go"
    ],
    "deps_raw": "F06-01 interfaces, F00-U40 (`events.EmitDetached`), 06 `gate_types` seed",
-   "acceptance": "all RULE-15..27 unit tests; fails closed on unknown type; boot self-check against `gate_types`",
-   "size": "L",
+   "acceptance": "all RULE-15..27 unit tests; fails closed on unknown type; boot self-check against `gate_types`; non-interactive callers (rules, git, macros) that fail a gate fail without partial write and surface on the run log (Q10)",
+   "size": "M",
    "parallel_with": "03, 10",
-   "source": "features/F06-workflow-fields-gates.md:2002",
+   "source": "features/F06-workflow-fields-gates.md:2011",
    "slice": "",
    "deps": [
     "F00:U40",
@@ -9756,8 +10254,8 @@
    ],
    "level": 5,
    "level_after_spikes": 5,
-   "duration_days": 2.0,
-   "earliest_finish_days": 8.5,
+   "duration_days": 1.0,
+   "earliest_finish_days": 7.5,
    "on_critical_path": false
   },
   {
@@ -9775,7 +10273,7 @@
    "acceptance": "RULE-8..14, 28; p95 < 5 ms warm (benchmark); `AclReader` contract test with 01",
    "size": "L",
    "parallel_with": "02, 10",
-   "source": "features/F06-workflow-fields-gates.md:2003",
+   "source": "features/F06-workflow-fields-gates.md:2012",
    "slice": "",
    "deps": [
     "F06:F06-01",
@@ -9794,7 +10292,7 @@
    "level": 6,
    "level_after_spikes": 6,
    "duration_days": 2.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 9.5,
    "on_critical_path": false
   },
   {
@@ -9813,7 +10311,7 @@
    "acceptance": "every op pure and idempotent; validation codes of 03 3.32 (workflow) each have a failing test; strict reachability",
    "size": "L",
    "parallel_with": "05",
-   "source": "features/F06-workflow-fields-gates.md:2004",
+   "source": "features/F06-workflow-fields-gates.md:2013",
    "slice": "",
    "deps": [
     "F06:F06-01"
@@ -9846,7 +10344,7 @@
    "acceptance": "single-tx publish; events with `origin=publish`; SLA write-through rolled back on failure; RULE-56..58",
    "size": "L",
    "parallel_with": "07",
-   "source": "features/F06-workflow-fields-gates.md:2005",
+   "source": "features/F06-workflow-fields-gates.md:2014",
    "slice": "",
    "deps": [
     "F00:U00",
@@ -9892,7 +10390,7 @@
    "acceptance": "contract tests green for those operations; below-Plus auto-publish path; idempotency replay",
    "size": "M",
    "parallel_with": "08, 09",
-   "source": "features/F06-workflow-fields-gates.md:2006",
+   "source": "features/F06-workflow-fields-gates.md:2015",
    "slice": "",
    "deps": [
     "F06:F06-04",
@@ -9930,7 +10428,7 @@
    "acceptance": "RULE-31..36; 100k-issue integration moves with progress, resumable after kill -9",
    "size": "L",
    "parallel_with": "06, 08",
-   "source": "features/F06-workflow-fields-gates.md:2007",
+   "source": "features/F06-workflow-fields-gates.md:2016",
    "slice": "",
    "deps": [
     "F03:F03-33",
@@ -9972,7 +10470,7 @@
    "acceptance": "RULE-28..30; `409 workflow.unmapped_issues` body; hidden statuses omitted per caller",
    "size": "M",
    "parallel_with": "06, 07",
-   "source": "features/F06-workflow-fields-gates.md:2008",
+   "source": "features/F06-workflow-fields-gates.md:2017",
    "slice": "",
    "deps": [
     "F06:F06-03"
@@ -9987,7 +10485,7 @@
    "level": 7,
    "level_after_spikes": 7,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 10.5,
    "on_critical_path": false
   },
   {
@@ -10006,7 +10504,7 @@
    "acceptance": "RULE-37/38; hierarchy cycles rejected; events",
    "size": "M",
    "parallel_with": "06",
-   "source": "features/F06-workflow-fields-gates.md:2009",
+   "source": "features/F06-workflow-fields-gates.md:2018",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -10021,248 +10519,6 @@
    "level_after_spikes": 1,
    "duration_days": 1.0,
    "earliest_finish_days": 2.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F06:F06-10",
-   "feature": "F06",
-   "local_id": "F06-10",
-   "num": 10,
-   "title": "Field resolver, fold, golden vectors",
-   "side": "api",
-   "files_raw": "`internal/fieldcfg/{fold,units,resolver,for_actor,missing,defaults}.go`, `testdata/resolver_vectors.json`",
-   "paths": [
-    "internal/fieldcfg/fold.go",
-    "internal/fieldcfg/units.go",
-    "internal/fieldcfg/resolver.go",
-    "internal/fieldcfg/for_actor.go",
-    "internal/fieldcfg/missing.go",
-    "internal/fieldcfg/defaults.go",
-    "testdata/resolver_vectors.json"
-   ],
-   "deps_raw": "F06-01",
-   "acceptance": "RULE-43/44/51/54; Go SQL-fold equals Go fold on 5k random cases",
-   "size": "L",
-   "parallel_with": "02, 03",
-   "source": "features/F06-workflow-fields-gates.md:2010",
-   "slice": "",
-   "deps": [
-    "F06:F06-01"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F06:F06-01"
-   ],
-   "level": 2,
-   "level_after_spikes": 2,
-   "duration_days": 2.0,
-   "earliest_finish_days": 4.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F06:F06-11",
-   "feature": "F06",
-   "local_id": "F06-11",
-   "num": 11,
-   "title": "Effective cache, recompute job, create-config and field-config endpoints",
-   "side": "api",
-   "files_raw": "`internal/fieldcfg/{effective_cache,recompute_job}.go`, `internal/fields/http/{create_config,issue_field_config}.go`",
-   "paths": [
-    "internal/fieldcfg/effective_cache.go",
-    "internal/fieldcfg/recompute_job.go",
-    "internal/fields/http/create_config.go",
-    "internal/fields/http/issue_field_config.go"
-   ],
-   "deps_raw": "F06-10, 01 `FieldMatrix`",
-   "acceptance": "RULE-52/53; ETag/304; stale-epoch recompute single-flight test; p95 targets in section 11",
-   "size": "M",
-   "parallel_with": "12, 13",
-   "source": "features/F06-workflow-fields-gates.md:2011",
-   "slice": "",
-   "deps": [
-    "F06:F06-10"
-   ],
-   "soft_deps": [],
-   "external": [
-    "01"
-   ],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F06:F06-10"
-   ],
-   "level": 3,
-   "level_after_spikes": 3,
-   "duration_days": 1.0,
-   "earliest_finish_days": 5.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F06:F06-12",
-   "feature": "F06",
-   "local_id": "F06-12",
-   "num": 12,
-   "title": "Field defs, options, role fields, index job",
-   "side": "api",
-   "files_raw": "`internal/fields/{defs,options,typeconfig,valuecheck,archive,usage,index_job}.go`, `internal/fields/http/{list_fields,create_field,get_field,patch_field,put_options,archive_field,restore_field,usage}.go`",
-   "paths": [
-    "internal/fields/defs.go",
-    "internal/fields/options.go",
-    "internal/fields/typeconfig.go",
-    "internal/fields/valuecheck.go",
-    "internal/fields/archive.go",
-    "internal/fields/usage.go",
-    "internal/fields/index_job.go",
-    "internal/fields/http/list_fields.go",
-    "internal/fields/http/create_field.go",
-    "internal/fields/http/get_field.go",
-    "internal/fields/http/patch_field.go",
-    "internal/fields/http/put_options.go",
-    "internal/fields/http/archive_field.go",
-    "internal/fields/http/restore_field.go",
-    "internal/fields/http/usage.go"
-   ],
-   "deps_raw": "F06-01",
-   "acceptance": "RULE-39..42,45,49,50; 200-field limit; type_config validation per type",
-   "size": "L",
-   "parallel_with": "11, 13",
-   "source": "features/F06-workflow-fields-gates.md:2012",
-   "slice": "",
-   "deps": [
-    "F06:F06-01"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F06:F06-01"
-   ],
-   "level": 2,
-   "level_after_spikes": 2,
-   "duration_days": 2.0,
-   "earliest_finish_days": 4.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F06:F06-13",
-   "feature": "F06",
-   "local_id": "F06-13",
-   "num": 13,
-   "title": "Field config matrix API, cells, validation, publish applier",
-   "side": "api",
-   "files_raw": "`internal/fieldcfg/{matrix,cells,validate,publish_apply,backfill_gate}.go`, `internal/fields/http/matrix_*.go`, `versions.go`, `restore_version.go`, `role_access.go`",
-   "paths": [
-    "internal/fieldcfg/matrix.go",
-    "internal/fieldcfg/cells.go",
-    "internal/fieldcfg/validate.go",
-    "internal/fieldcfg/publish_apply.go",
-    "internal/fieldcfg/backfill_gate.go",
-    "internal/fields/http/matrix_*.go",
-    "internal/fields/http/versions.go",
-    "internal/fields/http/restore_version.go",
-    "internal/fields/http/role_access.go"
-   ],
-   "deps_raw": "F06-10, F06-12, F3",
-   "acceptance": "RULE-47,48,55..58; every validation code tested; resets delete rows",
-   "size": "L",
-   "parallel_with": "11",
-   "source": "features/F06-workflow-fields-gates.md:2013",
-   "slice": "",
-   "deps": [
-    "F00:U00",
-    "F06:F06-10",
-    "F06:F06-12"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F06:F06-10",
-    "F06:F06-12"
-   ],
-   "level": 3,
-   "level_after_spikes": 3,
-   "duration_days": 2.0,
-   "earliest_finish_days": 6.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F06:F06-14",
-   "feature": "F06",
-   "local_id": "F06-14",
-   "num": 14,
-   "title": "Convert, backfill, rollback jobs",
-   "side": "api",
-   "files_raw": "`internal/fields/convert/*.go`, `internal/fields/backfill/*.go`, `internal/fields/http/{convert_preview,convert,backfill,job_*}.go`",
-   "paths": [
-    "internal/fields/convert/*.go",
-    "internal/fields/backfill/*.go",
-    "internal/fields/http/convert_preview.go",
-    "internal/fields/http/convert.go",
-    "internal/fields/http/backfill.go",
-    "internal/fields/http/job_*.go"
-   ],
-   "deps_raw": "F06-12, 02 `SystemPatchCustom`",
-   "acceptance": "RULE-46..48; compat matrix tests; rollback restores byte-identical values; 100k issue run < 60 s",
-   "size": "L",
-   "parallel_with": "15",
-   "source": "features/F06-workflow-fields-gates.md:2014",
-   "slice": "",
-   "deps": [
-    "F06:F06-12"
-   ],
-   "soft_deps": [],
-   "external": [
-    "02"
-   ],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F06:F06-12"
-   ],
-   "level": 3,
-   "level_after_spikes": 3,
-   "duration_days": 2.0,
-   "earliest_finish_days": 6.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F06:F06-15",
-   "feature": "F06",
-   "local_id": "F06-15",
-   "num": 15,
-   "title": "Role defaults API and resolver",
-   "side": "api",
-   "files_raw": "`internal/fieldcfg/roledefaults.go`, `internal/fields/http/role_defaults_*.go`",
-   "paths": [
-    "internal/fieldcfg/roledefaults.go",
-    "internal/fields/http/role_defaults_*.go"
-   ],
-   "deps_raw": "F06-12",
-   "acceptance": "RULE-51; member removal hook deletes rows",
-   "size": "S",
-   "parallel_with": "14",
-   "source": "features/F06-workflow-fields-gates.md:2015",
-   "slice": "",
-   "deps": [
-    "F06:F06-12"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F06:F06-12"
-   ],
-   "level": 3,
-   "level_after_spikes": 3,
-   "duration_days": 0.5,
-   "earliest_finish_days": 4.5,
    "on_critical_path": false
   },
   {
@@ -10281,7 +10537,7 @@
    "acceptance": "RULE-7; publish failure leaves 05 rows unchanged; entitlement `sla` gating",
    "size": "S",
    "parallel_with": "14",
-   "source": "features/F06-workflow-fields-gates.md:2016",
+   "source": "features/F06-workflow-fields-gates.md:2019",
    "slice": "",
    "deps": [
     "F06:F06-05"
@@ -10319,7 +10575,7 @@
    "acceptance": "spec lints (valid OpenAPI 3.1); every operation has a conformance test hitting a real handler; generated SDK builds",
    "size": "M",
    "parallel_with": "all api",
-   "source": "features/F06-workflow-fields-gates.md:2017",
+   "source": "features/F06-workflow-fields-gates.md:2020",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -10356,7 +10612,7 @@
    "acceptance": "mock server serves every endpoint with Software/Support/Blank data; used by UI units",
    "size": "M",
    "parallel_with": "01",
-   "source": "features/F06-workflow-fields-gates.md:2018",
+   "source": "features/F06-workflow-fields-gates.md:2021",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -10396,7 +10652,7 @@
    "acceptance": "Vitest runs both vector files identical to Go; draft store replay/conflict tests",
    "size": "M",
    "parallel_with": "20..",
-   "source": "features/F06-workflow-fields-gates.md:2019",
+   "source": "features/F06-workflow-fields-gates.md:2022",
    "slice": "",
    "deps": [
     "F06:F06-18"
@@ -10433,7 +10689,7 @@
    "acceptance": "drag + `Alt+Up/Down` reorder; SLA toggle hidden without entitlement; draft bar states; pseudo-locale clean",
    "size": "L",
    "parallel_with": "21, 24",
-   "source": "features/F06-workflow-fields-gates.md:2020",
+   "source": "features/F06-workflow-fields-gates.md:2023",
    "slice": "",
    "deps": [
     "F06:F06-19"
@@ -10469,7 +10725,7 @@
    "acceptance": "grid a11y (axe), keyboard navigation, schema-driven gate forms from `/gate-types`, strict banner",
    "size": "L",
    "parallel_with": "20",
-   "source": "features/F06-workflow-fields-gates.md:2021",
+   "source": "features/F06-workflow-fields-gates.md:2024",
    "slice": "",
    "deps": [
     "F06:F06-19"
@@ -10505,7 +10761,7 @@
    "acceptance": "deletion wizard drives plan->execute->progress against mock; rebind mapping prefilled",
    "size": "M",
    "parallel_with": "20, 21",
-   "source": "features/F06-workflow-fields-gates.md:2022",
+   "source": "features/F06-workflow-fields-gates.md:2025",
    "slice": "",
    "deps": [
     "F06:F06-19"
@@ -10540,119 +10796,6 @@
    "acceptance": "create/edit/archive/restore; hierarchy chips validation",
    "size": "M",
    "parallel_with": "20",
-   "source": "features/F06-workflow-fields-gates.md:2023",
-   "slice": "",
-   "deps": [
-    "F06:F06-19"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F06:F06-19"
-   ],
-   "level": 3,
-   "level_after_spikes": 3,
-   "duration_days": 1.0,
-   "earliest_finish_days": 4.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F06:F06-24",
-   "feature": "F06",
-   "local_id": "F06-24",
-   "num": 24,
-   "title": "Field catalogue and field editor",
-   "side": "ui",
-   "files_raw": "`src/features/admin-fields/{FieldCataloguePage,FieldEditorDrawer,OptionsEditor,TypeConfigForm,RoleDefaultsEditor}.tsx`",
-   "paths": [
-    "src/features/admin-fields/FieldCataloguePage.tsx",
-    "src/features/admin-fields/FieldEditorDrawer.tsx",
-    "src/features/admin-fields/OptionsEditor.tsx",
-    "src/features/admin-fields/TypeConfigForm.tsx",
-    "src/features/admin-fields/RoleDefaultsEditor.tsx"
-   ],
-   "deps_raw": "F06-19",
-   "acceptance": "all 12 types create/edit; key slug validation; role field toggle; options reorder",
-   "size": "L",
-   "parallel_with": "25",
-   "source": "features/F06-workflow-fields-gates.md:2024",
-   "slice": "",
-   "deps": [
-    "F06:F06-19"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F06:F06-19"
-   ],
-   "level": 3,
-   "level_after_spikes": 3,
-   "duration_days": 2.0,
-   "earliest_finish_days": 5.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F06:F06-25",
-   "feature": "F06",
-   "local_id": "F06-25",
-   "num": 25,
-   "title": "Field configuration matrix and live preview",
-   "side": "ui",
-   "files_raw": "`src/features/admin-fields/{FieldConfigMatrixPage,ScopeSelector,CellEditors,RequiredModePopover,LivePreviewPane}.tsx`",
-   "paths": [
-    "src/features/admin-fields/FieldConfigMatrixPage.tsx",
-    "src/features/admin-fields/ScopeSelector.tsx",
-    "src/features/admin-fields/CellEditors.tsx",
-    "src/features/admin-fields/RequiredModePopover.tsx",
-    "src/features/admin-fields/LivePreviewPane.tsx"
-   ],
-   "deps_raw": "F06-19, F06-24 (types)",
-   "acceptance": "scope switching shows source badges; reset to inherited; preview updates < 100 ms; role/customer selector",
-   "size": "L",
-   "parallel_with": "24",
-   "source": "features/F06-workflow-fields-gates.md:2025",
-   "slice": "",
-   "deps": [
-    "F06:F06-19",
-    "F06:F06-24"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F06:F06-19",
-    "F06:F06-24"
-   ],
-   "level": 4,
-   "level_after_spikes": 4,
-   "duration_days": 2.0,
-   "earliest_finish_days": 7.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F06:F06-26",
-   "feature": "F06",
-   "local_id": "F06-26",
-   "num": 26,
-   "title": "Field lifecycle dialogs",
-   "side": "ui",
-   "files_raw": "`src/features/admin-fields/{ConvertDialog,BackfillDialog,UsageDrawer,ArchiveConfirm,JobProgressToast}.tsx`",
-   "paths": [
-    "src/features/admin-fields/ConvertDialog.tsx",
-    "src/features/admin-fields/BackfillDialog.tsx",
-    "src/features/admin-fields/UsageDrawer.tsx",
-    "src/features/admin-fields/ArchiveConfirm.tsx",
-    "src/features/admin-fields/JobProgressToast.tsx"
-   ],
-   "deps_raw": "F06-19",
-   "acceptance": "convert preview counts and samples; backfill choices block publish until chosen",
-   "size": "M",
-   "parallel_with": "25",
    "source": "features/F06-workflow-fields-gates.md:2026",
    "slice": "",
    "deps": [
@@ -10821,7 +10964,7 @@
    "level": 8,
    "level_after_spikes": 8,
    "duration_days": 2.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 12.5,
    "on_critical_path": false
   },
   {
@@ -10857,12 +11000,6 @@
     "F06:F06-07",
     "F06:F06-08",
     "F06:F06-09",
-    "F06:F06-10",
-    "F06:F06-11",
-    "F06:F06-12",
-    "F06:F06-13",
-    "F06:F06-14",
-    "F06:F06-15",
     "F06:F06-16",
     "F06:F06-17",
     "F06:F06-18",
@@ -10871,9 +11008,6 @@
     "F06:F06-21",
     "F06:F06-22",
     "F06:F06-23",
-    "F06:F06-24",
-    "F06:F06-25",
-    "F06:F06-26",
     "F06:F06-27",
     "F06:F06-28",
     "F06:F06-29"
@@ -10893,12 +11027,6 @@
     "F06:F06-07",
     "F06:F06-08",
     "F06:F06-09",
-    "F06:F06-10",
-    "F06:F06-11",
-    "F06:F06-12",
-    "F06:F06-13",
-    "F06:F06-14",
-    "F06:F06-15",
     "F06:F06-16",
     "F06:F06-17",
     "F06:F06-18",
@@ -10907,9 +11035,6 @@
     "F06:F06-21",
     "F06:F06-22",
     "F06:F06-23",
-    "F06:F06-24",
-    "F06:F06-25",
-    "F06:F06-26",
     "F06:F06-27",
     "F06:F06-28",
     "F06:F06-29"
@@ -10917,7 +11042,7 @@
    "level": 9,
    "level_after_spikes": 9,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 13.5,
    "on_critical_path": false
   },
   {
@@ -10966,7 +11091,7 @@
    "feature": "F06",
    "local_id": "F06-40",
    "num": 40,
-   "title": "Free-plan parity: remove plan caps on workflows, gates, custom fields",
+   "title": "Free-plan parity test (no plan caps on workflows, gates, custom fields; the four always-true entitlement keys and `x-entitlement` marks are dropped)",
    "side": "api",
    "files_raw": "`internal/entitlements/f06_limits.go`, `internal/entitlements/f06_limits_test.go`",
    "paths": [
@@ -10994,7 +11119,401 @@
    "level": 7,
    "level_after_spikes": 7,
    "duration_days": 0.5,
-   "earliest_finish_days": 11.0,
+   "earliest_finish_days": 10.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F06:F06-41",
+   "feature": "F06",
+   "local_id": "F06-41",
+   "num": 41,
+   "title": "Status guard: `FOR KEY SHARE`, soft-deleted status rejection, dual-workflow validity during rebind",
+   "side": "api",
+   "files_raw": "`internal/workflow/statuslock/{lock,guard}.go`, `db/migrations/wfc/0008_status_guard.sql` (extends `issues_status_guard`, 03), `internal/workflow/statuslock/lock_test.go`",
+   "paths": [
+    "internal/workflow/statuslock/lock.go",
+    "internal/workflow/statuslock/guard.go",
+    "db/migrations/wfc/0008_status_guard.sql",
+    "internal/workflow/statuslock/lock_test.go"
+   ],
+   "deps_raw": "F06-01, F06-03, F06-07",
+   "acceptance": "write into a status while its deletion final transaction commits returns `status_not_in_workflow` or lands before the plan and is moved, never orphaned; role deletion is blocked while a transition references the role (Q7); lock-order test of 02 3.1 passes with the publish shape",
+   "size": "M",
+   "parallel_with": "08",
+   "source": "features/F06-workflow-fields-gates.md:2033",
+   "slice": "",
+   "deps": [
+    "F06:F06-01",
+    "F06:F06-03",
+    "F06:F06-07"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F06:F06-01",
+    "F06:F06-03",
+    "F06:F06-07"
+   ],
+   "level": 7,
+   "level_after_spikes": 7,
+   "duration_days": 1.0,
+   "earliest_finish_days": 10.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F06:F06-10",
+   "feature": "F06",
+   "local_id": "F06-10",
+   "num": 10,
+   "title": "Field resolver, fold, golden vectors [launch]",
+   "side": "api",
+   "files_raw": "`internal/fieldcfg/{fold,units,resolver,for_actor,missing,defaults}.go`, `testdata/resolver_vectors.json`",
+   "paths": [
+    "internal/fieldcfg/fold.go",
+    "internal/fieldcfg/units.go",
+    "internal/fieldcfg/resolver.go",
+    "internal/fieldcfg/for_actor.go",
+    "internal/fieldcfg/missing.go",
+    "internal/fieldcfg/defaults.go",
+    "testdata/resolver_vectors.json"
+   ],
+   "deps_raw": "F06-01",
+   "acceptance": "RULE-43/44/51/54; the SQL fold is deferred (Go fold only)",
+   "size": "L",
+   "parallel_with": "02, 03",
+   "source": "features/F06b-fields-and-field-config.md:25",
+   "slice": "",
+   "deps": [
+    "F06:F06-01"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F06:F06-01"
+   ],
+   "level": 2,
+   "level_after_spikes": 2,
+   "duration_days": 2.0,
+   "earliest_finish_days": 4.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F06:F06-11",
+   "feature": "F06",
+   "local_id": "F06-11",
+   "num": 11,
+   "title": "Effective cache, recompute job, create-config and field-config endpoints [launch]",
+   "side": "api",
+   "files_raw": "`internal/fieldcfg/{effective_cache,recompute_job}.go`, `internal/fields/http/{create_config,issue_field_config}.go`",
+   "paths": [
+    "internal/fieldcfg/effective_cache.go",
+    "internal/fieldcfg/recompute_job.go",
+    "internal/fields/http/create_config.go",
+    "internal/fields/http/issue_field_config.go"
+   ],
+   "deps_raw": "F06-10, 01 `FieldMatrix`",
+   "acceptance": "RULE-52/53; ETag/304; stale-epoch recompute single-flight test; p95 targets in section 11",
+   "size": "M",
+   "parallel_with": "12, 13",
+   "source": "features/F06b-fields-and-field-config.md:26",
+   "slice": "",
+   "deps": [
+    "F06:F06-10"
+   ],
+   "soft_deps": [],
+   "external": [
+    "01"
+   ],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F06:F06-10"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 1.0,
+   "earliest_finish_days": 5.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F06:F06-12",
+   "feature": "F06",
+   "local_id": "F06-12",
+   "num": 12,
+   "title": "Field defs, options, role fields [launch: text, number, date, select, user, checkbox]",
+   "side": "api",
+   "files_raw": "`internal/fields/{defs,options,typeconfig,valuecheck,archive,usage,}.go`, `internal/fields/http/{list_fields,create_field,get_field,patch_field,put_options,archive_field,restore_field,usage}.go`",
+   "paths": [
+    "internal/fields/defs.go",
+    "internal/fields/options.go",
+    "internal/fields/typeconfig.go",
+    "internal/fields/valuecheck.go",
+    "internal/fields/archive.go",
+    "internal/fields/usage.go",
+    "internal/fields/.go",
+    "internal/fields/http/list_fields.go",
+    "internal/fields/http/create_field.go",
+    "internal/fields/http/get_field.go",
+    "internal/fields/http/patch_field.go",
+    "internal/fields/http/put_options.go",
+    "internal/fields/http/archive_field.go",
+    "internal/fields/http/restore_field.go",
+    "internal/fields/http/usage.go"
+   ],
+   "deps_raw": "F06-01",
+   "acceptance": "RULE-39..42,45,49,50; 200-field limit; `fields.index_build` deferred; type_config validation per type",
+   "size": "L",
+   "parallel_with": "11, 13",
+   "source": "features/F06b-fields-and-field-config.md:27",
+   "slice": "",
+   "deps": [
+    "F06:F06-01"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F06:F06-01"
+   ],
+   "level": 2,
+   "level_after_spikes": 2,
+   "duration_days": 2.0,
+   "earliest_finish_days": 4.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F06:F06-13",
+   "feature": "F06",
+   "local_id": "F06-13",
+   "num": 13,
+   "title": "Field config matrix API, cells, validation, publish applier [launch; workspace and team layers; requirements apply to new writes, publish shows a violation count]",
+   "side": "api",
+   "files_raw": "`internal/fieldcfg/{matrix,cells,validate,publish_apply}.go`, `internal/fields/http/matrix_*.go`, `versions.go`, `restore_version.go`, `role_access.go`",
+   "paths": [
+    "internal/fieldcfg/matrix.go",
+    "internal/fieldcfg/cells.go",
+    "internal/fieldcfg/validate.go",
+    "internal/fieldcfg/publish_apply.go",
+    "internal/fields/http/matrix_*.go",
+    "internal/fields/http/versions.go",
+    "internal/fields/http/restore_version.go",
+    "internal/fields/http/role_access.go"
+   ],
+   "deps_raw": "F06-10, F06-12, F3",
+   "acceptance": "RULE-47,48,55..58; every validation code tested; resets delete rows",
+   "size": "L",
+   "parallel_with": "11",
+   "source": "features/F06b-fields-and-field-config.md:28",
+   "slice": "",
+   "deps": [
+    "F00:U00",
+    "F06:F06-10",
+    "F06:F06-12"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F06:F06-10",
+    "F06:F06-12"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 2.0,
+   "earliest_finish_days": 6.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F06:F06-14",
+   "feature": "F06",
+   "local_id": "F06-14",
+   "num": 14,
+   "title": "Convert, backfill, rollback jobs [later]",
+   "side": "api",
+   "files_raw": "`internal/fields/convert/*.go`, `internal/fields/backfill/*.go`, `internal/fields/http/{convert_preview,convert,backfill,job_*}.go`",
+   "paths": [
+    "internal/fields/convert/*.go",
+    "internal/fields/backfill/*.go",
+    "internal/fields/http/convert_preview.go",
+    "internal/fields/http/convert.go",
+    "internal/fields/http/backfill.go",
+    "internal/fields/http/job_*.go"
+   ],
+   "deps_raw": "F06-12, 02 `SystemPatchCustom`",
+   "acceptance": "RULE-46..48; compat matrix tests; rollback restores byte-identical values; 100k issue run < 60 s",
+   "size": "M",
+   "parallel_with": "15",
+   "source": "features/F06b-fields-and-field-config.md:29",
+   "slice": "",
+   "deps": [
+    "F06:F06-12"
+   ],
+   "soft_deps": [],
+   "external": [
+    "02"
+   ],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F06:F06-12"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 1.0,
+   "earliest_finish_days": 5.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F06:F06-15",
+   "feature": "F06",
+   "local_id": "F06-15",
+   "num": 15,
+   "title": "Role defaults API and resolver [later]",
+   "side": "api",
+   "files_raw": "`internal/fieldcfg/roledefaults.go`, `internal/fields/http/role_defaults_*.go`",
+   "paths": [
+    "internal/fieldcfg/roledefaults.go",
+    "internal/fields/http/role_defaults_*.go"
+   ],
+   "deps_raw": "F06-12",
+   "acceptance": "RULE-51; member removal hook deletes rows",
+   "size": "S",
+   "parallel_with": "14",
+   "source": "features/F06b-fields-and-field-config.md:30",
+   "slice": "",
+   "deps": [
+    "F06:F06-12"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F06:F06-12"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 0.5,
+   "earliest_finish_days": 4.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F06:F06-24",
+   "feature": "F06",
+   "local_id": "F06-24",
+   "num": 24,
+   "title": "Field catalogue and field editor [launch]",
+   "side": "ui",
+   "files_raw": "`src/features/admin-fields/{FieldCataloguePage,FieldEditorDrawer,OptionsEditor,TypeConfigForm,RoleDefaultsEditor}.tsx`",
+   "paths": [
+    "src/features/admin-fields/FieldCataloguePage.tsx",
+    "src/features/admin-fields/FieldEditorDrawer.tsx",
+    "src/features/admin-fields/OptionsEditor.tsx",
+    "src/features/admin-fields/TypeConfigForm.tsx",
+    "src/features/admin-fields/RoleDefaultsEditor.tsx"
+   ],
+   "deps_raw": "F06-19",
+   "acceptance": "all 12 types create/edit; key slug validation; role field toggle; options reorder",
+   "size": "L",
+   "parallel_with": "25",
+   "source": "features/F06b-fields-and-field-config.md:31",
+   "slice": "",
+   "deps": [
+    "F06:F06-19"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F06:F06-19"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 2.0,
+   "earliest_finish_days": 5.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F06:F06-25",
+   "feature": "F06",
+   "local_id": "F06-25",
+   "num": 25,
+   "title": "Field configuration matrix and live preview [launch]",
+   "side": "ui",
+   "files_raw": "`src/features/admin-fields/{FieldConfigMatrixPage,ScopeSelector,CellEditors,RequiredModePopover,LivePreviewPane}.tsx`",
+   "paths": [
+    "src/features/admin-fields/FieldConfigMatrixPage.tsx",
+    "src/features/admin-fields/ScopeSelector.tsx",
+    "src/features/admin-fields/CellEditors.tsx",
+    "src/features/admin-fields/RequiredModePopover.tsx",
+    "src/features/admin-fields/LivePreviewPane.tsx"
+   ],
+   "deps_raw": "F06-19, F06-24 (types)",
+   "acceptance": "scope switching shows source badges; reset to inherited; preview updates < 100 ms; role/customer selector",
+   "size": "L",
+   "parallel_with": "24",
+   "source": "features/F06b-fields-and-field-config.md:32",
+   "slice": "",
+   "deps": [
+    "F06:F06-19",
+    "F06:F06-24"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F06:F06-19",
+    "F06:F06-24"
+   ],
+   "level": 4,
+   "level_after_spikes": 4,
+   "duration_days": 2.0,
+   "earliest_finish_days": 7.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F06:F06-26",
+   "feature": "F06",
+   "local_id": "F06-26",
+   "num": 26,
+   "title": "Field lifecycle dialogs [later]",
+   "side": "ui",
+   "files_raw": "`src/features/admin-fields/{ConvertDialog,BackfillDialog,UsageDrawer,ArchiveConfirm,JobProgressToast}.tsx`",
+   "paths": [
+    "src/features/admin-fields/ConvertDialog.tsx",
+    "src/features/admin-fields/BackfillDialog.tsx",
+    "src/features/admin-fields/UsageDrawer.tsx",
+    "src/features/admin-fields/ArchiveConfirm.tsx",
+    "src/features/admin-fields/JobProgressToast.tsx"
+   ],
+   "deps_raw": "F06-19",
+   "acceptance": "convert preview counts and samples; backfill choices block publish until chosen",
+   "size": "M",
+   "parallel_with": "25",
+   "source": "features/F06b-fields-and-field-config.md:33",
+   "slice": "",
+   "deps": [
+    "F06:F06-19"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F06:F06-19"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 1.0,
+   "earliest_finish_days": 4.0,
    "on_critical_path": false
   },
   {
@@ -43435,7 +43954,7 @@
    "level_after_spikes": 7,
    "duration_days": 1.0,
    "earliest_finish_days": 9.5,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F29:F29-U12",
@@ -43479,7 +43998,7 @@
    "level_after_spikes": 8,
    "duration_days": 2.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F29:F29-U13",
@@ -43548,7 +44067,7 @@
    "level_after_spikes": 7,
    "duration_days": 1.0,
    "earliest_finish_days": 9.5,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F29:F29-U15",
@@ -43631,7 +44150,7 @@
    "level_after_spikes": 8,
    "duration_days": 2.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F29:F29-U17",
@@ -44718,8 +45237,8 @@
   "F20:F20-U09",
   "F20:F20-U13",
   "F29:F29-U02",
-  "F29:F29-U14",
-  "F29:F29-U16",
+  "F29:F29-U11",
+  "F29:F29-U12",
   "F29:F29-U18",
   "F29:F29-U19",
   "F29:F29-U31",
@@ -44730,10 +45249,10 @@
  ],
  "critical_path_days": 22.0,
  "simulation_days": {
-  "5": 274.5,
-  "10": 138.0,
-  "20": 69.5,
-  "40": 35.5,
+  "5": 277.5,
+  "10": 139.5,
+  "20": 70.5,
+  "40": 36.0,
   "80": 22.0
  }
 }

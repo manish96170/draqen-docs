@@ -9,7 +9,7 @@ Generated from `docs/data-model/` by `db/extract.py` + `db/generate_diagrams.py`
 ### `workspaces`
 
 domain `identity-access` · scope **tenant-root**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#31-workspaces-tenant-root) (line 147, section 3.1)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#31-workspaces-tenant-root) (line 177, section 3.1)
 
 **Purpose.** one row per tenant.
 
@@ -21,7 +21,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#31-work
 | `status` | text | no | 'active' |  | `active`, `suspended` (billing/instance admin; API 403 `workspace_suspended`), `pending_deletion`, `deleted` |
 | `mode` | text | no | 'single_company' |  | `single_company`, `cross_company`; `cross_company` only allowed when instance setting `cross_company_workspaces` is true and plan entitlement `cross_company` (Enterprise) |
 | `security_policy` | jsonb | no | seed (section 5.1) |  | Schema in 3.1.1; `security_policy_version` key `v` |
-| `authz_version` | bigint | no | 1 |  | Bumped by trigger on any access-affecting write (3.1.2) |
+| `roles_epoch` | bigint | no | 1 |  | DEC-2: bumped on a change of roles, role permissions, groups and the workspace security policy (3.1.2); replaces the single workspace-wide `authz_version`. Other documents that say `authz_version` me… |
 | `suspended_reason` | text | yes |  |  | set with `status='suspended'` by `identity.set_workspace_status`: `billing`, `abuse`, `admin`, `license`; surfaced in the 403 `workspace_suspended` problem (F25); `CHECK (status &lt;&gt; 'suspended' OR sus… |
 | `suspended_at` | timestamptz | yes |  |  | set with the reason |
 | `created_by_id` | uuid | yes |  | FK -&gt; `users`.id | FK `users.id`, null for system/instance bootstrap |
@@ -53,7 +53,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#31-work
 ### `users`
 
 domain `identity-access` · scope **global**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#32-users-global) (line 202, section 3.2)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#32-users-global) (line 236, section 3.2)
 
 **Purpose.** one row per natural person or app actor across the whole instance.
 
@@ -80,20 +80,20 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#32-user
 - **CHECK** `status IN ('active','invited','suspended','deactivated','placeholder','stub')`
 - **CHECK** `kind='app' OR status='placeholder' OR email IS NOT NULL`
 - **CHECK** `kind='human' OR status IN ('active','deactivated')`
-- **CHECK** `claimed_at IS NOT NULL OR status IN ('placeholder','stub','invited')`
+- **CHECK** `claimed_at IS NOT NULL OR status IN ('placeholder','stub','invited','deactivated')`
 - **CHECK** `merged_into_user_id IS NULL OR merged_into_user_id &lt;&gt; id`
 
 - RLS: **none** - RLS: global table, so policy is membership based: `USING (id = nullif(current_setting('app.user_id',true),'')::uuid OR EXISTS (SELECT 1 FROM workspace_members wm WHERE wm.user_id = users.id AND wm.wo…
 - Retention: never hard-deleted by tenants (no erasure requirement, R9.2)
 - Events: `member.profile_updated`, `member.placeholder_created`, `member.stub_created`, `member.placeholder_claimed`, `member.merged`, `user.disabled`, `user.created`, `user.updated`, `member.joined`
 - Permission atoms: `me.profile.edit`, `member.update`, `member.merge`
-- Referenced by (115): `access_requests`, `access_review_items`, `access_reviews`, `api_keys`, `app_users`, `archive_tombstones`, `audit_verifications`, `auth_challenges`, `auth_identities`, `automation_detections`, `ban_events`, `blueprint_versions`, `browser_store_keys`, `checklist_items`, `collab_connections`, `comments`, `config_drafts`, `control.tenant_limits` ...
+- Referenced by (112): `access_requests`, `access_review_items`, `access_reviews`, `api_keys`, `app_users`, `archive_tombstones`, `audit_verifications`, `auth_challenges`, `auth_identities`, `ban_events`, `blueprint_versions`, `browser_store_keys`, `collab_connections`, `config_drafts`, `control.tenant_limits`, `control.tenant_moves`, `csat_responses`, `csat_surveys` ...
 - Diagram: [Tenancy, users and authentication](../er/01-identity-access-tenancy-users.md)
 
 ### `auth_identities`
 
 domain `identity-access` · scope **global**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#33-auth_identities-global) (line 249, section 3.3)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#33-auth_identities-global) (line 286, section 3.3)
 
 **Purpose.** links a user to an identity at an identity provider.
 
@@ -129,7 +129,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#33-auth
 ### `local_credentials`
 
 domain `identity-access` · scope **global**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#34-local_credentials-global) (line 271, section 3.4)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#34-local_credentials-global) (line 310, section 3.4)
 
 **Purpose.** password and TOTP for `local` provider (on-prem, offline).
 
@@ -157,7 +157,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#34-loca
 ### `auth_realms`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#35-auth_realms) (line 289, section 3.5)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#35-auth_realms) (line 330, section 3.5)
 
 **Purpose.** how people of a given member type sign in to a workspace (ADR-006).
 
@@ -171,7 +171,8 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#35-auth
 | `issuer` | text | yes |  |  | verification key: firebase `https://securetoken.google.com/&lt;project&gt;`, oidc issuer, saml IdP entity id; null for `local`/`magic_link` (Draqen-signed, `iss='draqen'`) |
 | `audience` | text | yes |  |  | firebase project id / oidc client id / saml SP entity id (3.5.2); for Draqen-signed tokens the realm id |
 | `config` | jsonb | no | '{}' |  | Schema 3.5.1, key `v` |
-| `secret_enc` | bytea | yes |  |  | KMS-encrypted OIDC client secret; never returned by the API |
+| `secret_enc` | bytea | yes |  |  | KMS-encrypted OIDC client secret; never returned by the API; **column grant: no `SELECT` for `draqen_app`**, read only by the key-wrap service through a definer function |
+| `verified_at` | timestamptz | yes |  |  | DEC-1 (Q1): set when the realm's issuer was verified by the instance (`auth.trusted_issuers`) or a domain proof; a tenant realm never sets `users.email_verified_at` |
 | `allowed_email_domains` | text[] | no | '{}' |  | empty = any domain; compared lower-case |
 | `require_email_verified` | boolean | no | true |  | token must carry `email_verified=true` |
 | `is_default` | boolean | no | false |  | default realm for the member type (login page, invite links) |
@@ -207,7 +208,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#35-auth
 ### `saml_realm_config`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#352-saml_realm_config-and-saml_certificates-native-saml-20-sp-d-identity-5) (line 336, section 3.5.2)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#352-saml_realm_config-and-saml_certificates-native-saml-20-sp-d-identity-5) (line 382, section 3.5.2)
 
 **Purpose.** Constraints: `CHECK (idp_sso_binding IN ('redirect','post'))`; `CHECK (name_id_format IN ('emailAddress','persistent','unspecified'))`; unique(sp_entity_id); https checked by service.
 
@@ -256,7 +257,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#352-sam
 ### `saml_certificates`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#352-saml_realm_config-and-saml_certificates-native-saml-20-sp-d-identity-5) (line 368, section 3.5.2)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#352-saml_realm_config-and-saml_certificates-native-saml-20-sp-d-identity-5) (line 415, section 3.5.2)
 
 **Purpose.** Indexes: `(realm_id, use, status)` (login path); `(not_after) WHERE status IN ('active','pending','retiring')` (expiry job).
 
@@ -299,7 +300,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#352-sam
 ### `auth_challenges`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#36-auth_challenges) (line 394, section 3.6)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#36-auth_challenges) (line 442, section 3.6)
 
 **Purpose.** one-time codes for magic link, email OTP (2FA fallback) and password reset.
 
@@ -343,7 +344,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#36-auth
 ### `session_refresh_tokens`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#361-session_refresh_tokens-f01-q3) (line 417, section 3.6.1)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#361-session_refresh_tokens-f01-q3) (line 467, section 3.6.1)
 
 **Purpose.** refresh with reuse detection for Draqen-signed sessions (`local`, `magic_link`, SAML/OIDC exchange).
 
@@ -376,7 +377,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#361-ses
 ### `auth_signing_keys`
 
 domain `identity-access` · scope **instance** · tags: `instance-level`  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#362-auth_signing_keys-instance-table-f01-q4) (line 433, section 3.6.2)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#362-auth_signing_keys-instance-table-f01-q4) (line 486, section 3.6.2)
 
 **Purpose.** signing keys of Draqen-issued tokens (session, instance, view-as, `render` of F23; token type in claim `typ`) and the JWKS endpoint `GET /v1/auth/jwks`.
 
@@ -385,24 +386,24 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#362-aut
 | `kid` | text | no |  | PK | PK |
 | `alg` | text | no | 'EdDSA' |  | `CHECK (alg = 'EdDSA')` |
 | `public_jwk` | jsonb | no |  |  |  |
-| `private_key_enc` | bytea | no |  |  | envelope-encrypted with the key-wrap service of 06 (as `saml_certificates.private_key_enc`); never returned |
+| `private_key_enc` | bytea | yes |  |  | `CHECK ((status = 'retired') = (private_key_enc IS NULL))`; envelope-encrypted with the key-wrap service of 06 (as `saml_certificates.private_key_enc`); never returned |
 | `status` | text | no | 'pending' |  | `pending`, `active`, `retiring`, `retired`; `CHECK`; partial unique `(status) WHERE status='active'` (one signer) |
 | `not_before` | timestamptz | no |  |  |  |
 | `retire_after` | timestamptz | yes |  |  |  |
 | `created_at` | timestamptz | no | now() |  |  |
 
 - **PK** (documented): `kid`
-- **CHECK** `status &lt;&gt; 'retired' OR private_key_enc IS NULL`
+- **CHECK** `(status = 'retired') = (private_key_enc IS NULL)`
 
 - RLS: **none**
-- Retention: `retired` rows kept 1 year, private key nulled at retirement (`CHECK (status &lt;&gt; 'retired' OR private_key_enc IS NULL)` implies the column is nullable at that point)
+- Retention: `retired` rows kept 1 year, private key nulled at retirement (`CHECK ((status = 'retired') = (private_key_enc IS NULL))`; the column is nullable)
 - JSONB columns: `public_jwk`
 - Diagram: [Tenancy, users and authentication](../er/01-identity-access-tenancy-users.md)
 
 ### `user_sessions`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#37-user_sessions-sessions-meta) (line 447, section 3.7)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#37-user_sessions-sessions-meta) (line 503, section 3.7)
 
 **Purpose.** device/session list for "sessions/devices (revoke)" (`ui/preferences.md`), revocation list consulted by the authorizer, session max-age enforcement.
 
@@ -451,7 +452,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#37-user
 ### `domain_join_rules`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#38-domain_join_rules) (line 478, section 3.8)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#38-domain_join_rules) (line 536, section 3.8)
 
 **Purpose.** email-domain auto-join (ADR-006 point 3), customer self-signup (`security_policy.customer_self_signup`) and the email-domain to customer mapping used by inbound email. **R14: this is the only place customer domains live**; `05 customer_domains` is dropped by 05 and 05 reads these rows (`member_type='customer'`).
 
@@ -501,7 +502,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#38-doma
 ### `workspace_members`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#39-workspace_members) (line 504, section 3.9)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#39-workspace_members) (line 564, section 3.9)
 
 **Purpose.** membership of a global user in a workspace: member type, base role, status, customer org, organisation, expiry.
 
@@ -514,7 +515,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#39-work
 | `role_id` | uuid | no |  | FK -&gt; `roles`.id | base role at workspace scope; composite FK `(workspace_id, role_id, member_type) -&gt; roles(workspace_id, id, member_type)` (declaratively blocks customer/guest with internal roles) |
 | `status` | text | no | 'active' |  | `active`, `pending` (created by a `domain_join_rules` rule with `mode='approval'`, waiting for approval by admin / Support lead / customer admin; can authenticate only to see a "waiting for approval"… |
 | `customer_id` | uuid | yes |  | FK -&gt; `customers`.id | customer org; **a contact belongs to exactly one organisation** (D-sd-1: single column plus `unique(workspace_id, user_id)`; a consultant working for two customers needs two user accounts or shared i… |
-| `organization_id` | uuid | yes |  | FK -&gt; `workspace_organizations`.organization_id | cross-company mode company (3.12); null in `single_company` mode |
+| `organization_id` | uuid | yes |  | FK -&gt; `workspace_organizations`.organization_id | cross-company mode company (3.11); null in `single_company` mode |
 | `title` | text | yes |  |  | job title shown in profile (workspace-specific) |
 | `expires_at` | timestamptz | yes |  |  | required for `guest`; optional for others (contractors) |
 | `invited_by_id` | uuid | yes |  | FK -&gt; `users`.id |  |
@@ -525,6 +526,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#39-work
 | `removed_at` | timestamptz | yes |  |  |  |
 | `removed_by_id` | uuid | yes |  | FK -&gt; `users`.id |  |
 | `counts_as_seat` | boolean | no | generated |  | `GENERATED ALWAYS AS (status = 'active') STORED` (D-identity-2 answered: **every active member of any member type** is a seat candidate; interview Nov 16/P01.1; billing counts unsuspended users, `sus… |
+| `authz_epoch` | bigint | no | 1 |  | DEC-2: per-subject authorization epoch (3.1.2); bumped in the same transaction as any access change of this member |
 | `created_at` | timestamptz | no | now() |  | standard column (macro) |
 | `updated_at` | timestamptz | no | now() |  | standard column (macro) |
 | `version` | int | no | 1 |  | macro [ver] |
@@ -553,17 +555,17 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#39-work
 | ix_workspace_members_organization_id | workspace_id, organization_id | organization_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (workspace_organizations) |
 | ix_workspace_members_role_id | workspace_id, role_id |  |  | FK support: parent delete check and the children list of the parent (roles) |
 
-- RLS: **tenant-custom** - RLS: `USING (workspace_id = current_setting('app.workspace_id')::uuid)`; additional permissive SELECT policy `USING (user_id = nullif(current_setting('app.user_id',true),'')::uuid)` for the workspace…
+- RLS: **tenant-custom** - RLS: `USING (workspace_id = nullif(current_setting('app.workspace_id', true), '')::uuid)` only. **DEC-1:** the second permissive SELECT policy for the workspace switcher is removed (it raised when no…
 - Retention: `removed` rows are kept while any domain table holds a composite FK to `(workspace_id, user_id)` (FK `ON DELETE RESTRICT`; 02 requires this so issue tables stay valid); a purge job deletes a `removed` row after 2 years only when…
 - Events: `member.joined`, `member.profile_updated`, `member.role_changed`, `member.suspended`, `member.unsuspended`, `member.removed`, `member.guest_expiring`, `member.guest_expired`, `member.expired`, `member.updated`, `member.merged`, `member.placeholder_created`, `member.placeholder_claimed`, `member.stub_created` ...
 - Permission atoms: `member.read`, `customer.org.read`, `customer.org.member.manage`, `member.update`, `member.merge`, `member.suspend`, `member.remove`, `member.role.assign`, `member.admin.manage`, `member.owner.manage`
-- Referenced by (52): `access_requests`, `api_keys`, `app_users`, `bi_credentials`, `checklist_items`, `collab_chunks`, `collab_connections`, `components`, `cycle_completions`, `dashboard_schedules`, `doc_drafts`, `doc_edit_requests`, `document_comments`, `elevations`, `favorites`, `files`, `group_members`, `issue_assignees` ...
+- Referenced by (54): `access_requests`, `api_keys`, `app_users`, `bi_credentials`, `checklist_items`, `collab_chunks`, `collab_connections`, `comments`, `components`, `cycle_completions`, `dashboard_schedules`, `doc_drafts`, `doc_edit_requests`, `document_comments`, `elevations`, `favorites`, `files`, `group_members` ...
 - Diagram: [Membership, invitations, organisations, teams](../er/01-identity-access-membership-teams.md)
 
 ### `invitations`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#310-invitations-and-invitation_teams) (line 548, section 3.10)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#310-invitations-and-invitation_teams) (line 613, section 3.10)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -622,7 +624,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#310-inv
 ### `invitation_teams`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#310-invitations-and-invitation_teams) (line 577, section 3.10)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#310-invitations-and-invitation_teams) (line 642, section 3.10)
 
 **Purpose.** RLS: tenant policy; the accept endpoint resolves token via `auth.redeem_invitation(token_hash)` SECURITY DEFINER.
 
@@ -651,9 +653,9 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#310-inv
 ### `invitation_shares`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#3101-invitation_shares-f02-32-accepted) (line 593, section 3.10.1)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#3101-invitation_shares-f02-32-accepted) (line 658, section 3.10.1)
 
-**Purpose.** Share-by-email: a guest or customer invited from an issue receives the share when the invitation is accepted (accept creates the `issue_shares` row in the same transaction; failure rolls the accept back).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -685,7 +687,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#3101-in
 ### `organizations`
 
 domain `identity-access` · scope **instance** · tags: `instance-level`  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#311-organizations-and-workspace_organizations-cross-company-mode) (line 607, section 3.11)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#311-organizations-and-workspace_organizations-cross-company-mode) (line 677, section 3.11)
 
 **Purpose.** companies known to the instance.
 
@@ -707,7 +709,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#311-org
 ### `workspace_organizations`
 
 domain `identity-access` · scope **instance** · tags: `instance-level`  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#311-organizations-and-workspace_organizations-cross-company-mode) (line 616, section 3.11)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#311-organizations-and-workspace_organizations-cross-company-mode) (line 686, section 3.11)
 
 **Purpose.** **Columns of `workspace_organizations`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -734,7 +736,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#311-org
 ### `teams`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#312-teams) (line 640, section 3.12)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#312-teams) (line 710, section 3.12)
 
 **Purpose.** teams own issues (key + number), workflows etc.
 
@@ -779,13 +781,13 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#312-tea
 - Retention: `deleted_at` purge after 30 days
 - Events: `team.created`, `team.updated`, `team.key_changed`, `team.reparented`, `team.visibility_changed`, `team.archived`, `team.restored`, `team.deleted`
 - Permission atoms: `team.read`, `team.private.view_all`, `team.create`, `team.edit`, `team.key.change`, `team.archive`, `team.reparent`
-- Referenced by (50): `canned_response_categories`, `canned_responses`, `components`, `csat_responses`, `csat_survey_templates`, `csat_surveys`, `cycles`, `dashboards`, `document_templates`, `documents`, `effective_field_configs`, `email_templates`, `export_jobs`, `field_configs`, `git_pull_requests`, `git_repo_links`, `git_status_mappings`, `glossaries` ...
+- Referenced by (51): `canned_response_categories`, `canned_responses`, `components`, `csat_responses`, `csat_survey_templates`, `csat_surveys`, `cycles`, `dashboards`, `document_templates`, `documents`, `effective_field_configs`, `email_templates`, `export_jobs`, `field_configs`, `git_pull_requests`, `git_repo_links`, `git_status_mappings`, `glossaries` ...
 - Diagram: [Membership, invitations, organisations, teams](../er/01-identity-access-membership-teams.md)
 
 ### `team_key_aliases`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#3122-team_key_aliases-r13) (line 677, section 3.12.2)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#3122-team_key_aliases-r13) (line 749, section 3.12.2)
 
 **Purpose.** retired team keys, so old links, branch names and pasted identifiers (`DQ-123`) keep resolving after a key change; also reserves the key forever (keys are never reused by another team).
 
@@ -819,7 +821,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#3122-te
 ### `team_closure`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#313-team_closure) (line 697, section 3.13)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#313-team_closure) (line 771, section 3.13)
 
 **Purpose.** flattened ancestor/descendant pairs so predicates and snapshots avoid recursive CTEs.
 
@@ -845,7 +847,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#313-tea
 ### `team_members`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#314-team_members) (line 709, section 3.14)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#314-team_members) (line 785, section 3.14)
 
 **Purpose.** people belonging to a team (private-team visibility, "my teams" in sidebar, owner role).
 
@@ -881,7 +883,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#314-tea
 ### `permission_atoms`
 
 domain `identity-access` · scope **instance** · tags: `instance-level`  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#315-permission_atoms-instance-level-read-only-to-tenants) (line 726, section 3.15)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#315-permission_atoms-instance-level-read-only-to-tenants) (line 804, section 3.15)
 
 **Purpose.** mirror of `catalogs/permissions.md` static atoms, generated at deploy time by `dq gen permissions` and applied by a migration step; lets the DB validate `role_permissions.permission` and enforce internal-only rules.
 
@@ -916,9 +918,9 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#315-per
 ### `roles`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#316-roles) (line 749, section 3.16)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#316-roles) (line 829, section 3.16)
 
-**Purpose.** Indexes: unique(workspace_id, system_key) (blueprints, invite defaults, last-owner trigger); `(workspace_id, member_type, sort_key) WHERE deleted_at IS NULL` (role pickers by type); `(workspace_id, base_role_id) WHERE base_role_id IS NOT NULL`.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -969,7 +971,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#316-rol
 ### `role_permissions`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#317-role_permissions) (line 774, section 3.17)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#317-role_permissions) (line 856, section 3.17)
 
 **Purpose.** matrix cells and scoped overrides.
 
@@ -1016,7 +1018,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#317-rol
 ### `role_assignments`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#318-role_assignments) (line 812, section 3.18)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#318-role_assignments) (line 896, section 3.18)
 
 **Purpose.** grant a role to a user or group at a scope, optionally time-boxed.
 
@@ -1073,7 +1075,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#318-rol
 ### `groups`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#319-groups-and-group_members) (line 848, section 3.19)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#319-groups-and-group_members) (line 936, section 3.19)
 
 **Purpose.** Constraints: PK; unique(workspace_id, id); unique(workspace_id, id, member_type); unique(workspace_id, lower(name)) WHERE archived_at IS NULL; unique `(workspace_id, source, external_id) WHERE external_id IS NOT NULL`.
 
@@ -1114,7 +1116,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#319-gro
 ### `group_members`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#319-groups-and-group_members) (line 864, section 3.19)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#319-groups-and-group_members) (line 952, section 3.19)
 
 **Purpose.** RLS tenant.
 
@@ -1144,7 +1146,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#319-gro
 ### `app_users`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#320-app_users) (line 889, section 3.20)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#320-app_users) (line 977, section 3.20)
 
 **Purpose.** the actor for OAuth apps and workspace-scoped API keys (API.2: no separate service-account type).
 
@@ -1180,7 +1182,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#320-app
 ### `api_keys`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#321-api_keys) (line 908, section 3.21)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#321-api_keys) (line 998, section 3.21)
 
 **Purpose.** Bearer `dq_&lt;prefix&gt;_&lt;secret&gt;` keys.
 
@@ -1233,13 +1235,12 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#321-api
 - Retention: revoked/expired kept 1 year (audit), then deleted
 - Events: `api_key.created`, `api_key.rotated`, `api_key.revoked`, `api_key.expiring`, `api_key.expired`
 - Permission atoms: `apikey.personal.manage`, `apikey.workspace.manage`, `apikey.read.all`, `apikey.revoke.any`
-- Referenced by (1): `automation_detections`
 - Diagram: [Apps, API keys, OAuth, access tools, shares, instance admin](../er/01-identity-access-apps-access-tools.md)
 
 ### `oauth_apps`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322-oauth-oauth_apps-oauth_grants-oauth_auth_codes-oauth_tokens-p2) (line 942, section 3.22)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322-oauth-oauth_apps-oauth_grants-oauth_auth_codes-oauth_tokens-p2) (line 1036, section 3.22)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1280,7 +1281,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322-oau
 ### `oauth_grants`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322-oauth-oauth_apps-oauth_grants-oauth_auth_codes-oauth_tokens-p2) (line 962, section 3.22)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322-oauth-oauth_apps-oauth_grants-oauth_auth_codes-oauth_tokens-p2) (line 1057, section 3.22)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1312,13 +1313,13 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322-oau
 |  | workspace_id, grantor_user_id | revoked_at IS NULL |  | ("connected apps" in preferences) |
 
 - RLS: **tenant**
-- Referenced by (2): `oauth_auth_requests`, `oauth_tokens`
+- Referenced by (1): `oauth_tokens`
 - Diagram: [Apps, API keys, OAuth, access tools, shares, instance admin](../er/01-identity-access-apps-access-tools.md)
 
 ### `oauth_auth_codes`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322-oauth-oauth_apps-oauth_grants-oauth_auth_codes-oauth_tokens-p2) (line 978, section 3.22)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322-oauth-oauth_apps-oauth_grants-oauth_auth_codes-oauth_tokens-p2) (line 1074, section 3.22)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1350,35 +1351,45 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322-oau
 ### `oauth_tokens`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322-oauth-oauth_apps-oauth_grants-oauth_auth_codes-oauth_tokens-p2) (line 979, section 3.22)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322-oauth-oauth_apps-oauth_grants-oauth_auth_codes-oauth_tokens-p2) (line 1075, section 3.22)
+
+**Purpose.** **Columns of `oauth_tokens`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
-| `workspace_id` | uuid~ | no |  |  | tenant key (inferred from constraints/indexes naming workspace_id) |
-| `token_hash` | bytea | ? |  | UK | unique |
-| `expires_at` | timestamptz~ | ? |  |  |  |
-| `revoked_at` | timestamptz~ | ? |  |  |  |
-| `rotated_to_id` | uuid~ | ? |  |  |  |
-| `last_used_at` | timestamptz~ | ? |  |  |  |
-| `ip` | inet | yes |  |  | null |
-| `user_agent` | text | yes |  |  | null |
+| `id` | uuid | no |  | PK | PK |
+| `workspace_id` | uuid | no |  |  | tenant key |
+| `grant_id` | uuid | no |  | FK -&gt; `oauth_grants`.id | FK `oauth_grants`, ON DELETE CASCADE |
+| `kind` | text | no |  |  | CHECK in (`access`,`refresh`) |
+| `token_hash` | bytea | no |  | UK | unique; SHA-256 of the token |
+| `expires_at` | timestamptz | no |  |  | access 1 h, refresh 90 days sliding |
+| `revoked_at` | timestamptz | yes |  |  |  |
+| `rotated_to_id` | uuid | yes |  | FK -&gt; `oauth_tokens`.id | self FK: the refresh token that replaced this one (reuse of a rotated token revokes the whole grant) |
+| `last_used_at` | timestamptz | yes |  |  |  |
+| `ip` | inet | yes |  |  |  |
+| `user_agent` | text | yes |  |  | set on the refresh row for the connected-app audit, truncated to 300 (F19 R-F19-3) |
+| `created_at` | timestamptz | no | now() |  |  |
 
+- **PK** (documented): `id`
 - **Unique** (token_hash)
+- **Unique** (workspace_id, id)
+- **tenant composite FK**: (workspace_id, grant_id) -> `oauth_grants`(workspace_id, id) ON DELETE CASCADE
+- **tenant composite FK**: (workspace_id, rotated_to_id) -> `oauth_tokens`(workspace_id, id)
 
 | Index | Columns | Predicate | Method | Purpose |
 |---|---|---|---|---|
-|  | workspace_id, grant_id | revoked_at IS NULL |  |  |
+|  | workspace_id, grant_id | revoked_at IS NULL |  | revoke-all for a grant, connected-apps list |
 |  | expires_at |  |  | (purge 30 days after expiry). Refresh rotation with reuse detection (reuse of a rotated token revokes the who… |
 | ix_oauth_tokens_rotated_to_id | workspace_id, rotated_to_id | rotated_to_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (oauth_tokens) |
 
 - RLS: **tenant**
-- Referenced by (1): `oauth_auth_requests`
+- Referenced by (1): `oauth_tokens`
 - Diagram: [Apps, API keys, OAuth, access tools, shares, instance admin](../er/01-identity-access-apps-access-tools.md)
 
 ### `oauth_auth_requests`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322a-oauth_auth_requests-d-01-d-04-batch-15) (line 980, section 3.22a)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322a-oauth_auth_requests-d-01-d-04-batch-15) (line 1106, section 3.22a)
 
 **Purpose.** the short-lived, single-use consent request created by `GET /v1/oauth/authorize`.
 
@@ -1402,30 +1413,18 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322a-oa
 | `redirect_uri` | text | no |  |  |  |
 | `code_challenge` | text | no |  |  | PKCE challenge |
 | `code_challenge_method` | text | no | 'S256' |  | CHECK = `S256` |
-| `grant_id` | uuid | no |  | FK -&gt; `oauth_grants`.id | FK `oauth_grants`, ON DELETE CASCADE |
-| `kind` | text | no |  |  | CHECK in (`access`,`refresh`) |
-| `token_hash` | bytea | no |  | UK | unique; SHA-256 of the token |
-| `revoked_at` | timestamptz | yes |  |  |  |
-| `rotated_to_id` | uuid | yes |  | FK -&gt; `oauth_tokens`.id | self FK: the refresh token that replaced this one (reuse of a rotated token revokes the whole grant) |
-| `last_used_at` | timestamptz | yes |  |  |  |
-| `ip` | inet | yes |  |  |  |
-| `user_agent` | text | yes |  |  | set on the refresh row for the connected-app audit, truncated to 300 (F19 R-F19-3) |
 
 - **PK** (documented): `id`
 - **Unique** (workspace_id, id)
 - **Unique** (request_hash)
-- **Unique** (token_hash)
 - **tenant composite FK**: (workspace_id, oauth_app_id) -> `oauth_apps`(workspace_id, id)
 - **FK**: (grantor_user_id) -> `users`(id)
-- **tenant composite FK**: (workspace_id, grant_id) -> `oauth_grants`(workspace_id, id) ON DELETE CASCADE
-- **tenant composite FK**: (workspace_id, rotated_to_id) -> `oauth_tokens`(workspace_id, id)
 - **FK**: (session_id) -> `user_sessions`(workspace_id, id) ON DELETE CASCADE
 - **CHECK** `num_nonnulls(oauth_app_id, instance_client_id) = 1`
 
 | Index | Columns | Predicate | Method | Purpose |
 |---|---|---|---|---|
 |  | expires_at |  |  | (purge, rows deleted 1 day after expiry by `oauth.purge`) |
-|  | workspace_id, grant_id | revoked_at IS NULL |  | revoke-all for a grant, connected-apps list |
 
 - RLS: **tenant** - RLS tenant (the authorize endpoint resolves the client through the SECURITY DEFINER function first)
 - Retention: 1 day after expiry.
@@ -1437,7 +1436,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#322a-oa
 ### `access_requests`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#323-access_requests) (line 1063, section 3.23)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#323-access_requests) (line 1162, section 3.23)
 
 **Purpose.** a user hits a forbidden page and asks for access (`ui/admin-access.md` 5). **Internal members only (D-perm-12, answered Nov 17): customers and guests cannot file** (trigger on `member_type`, service check, UI hides the button; the 403 page of an external member offers "contact your administrator").
 
@@ -1488,7 +1487,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#323-acc
 ### `elevations`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#324-elevations) (line 1090, section 3.24)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#324-elevations) (line 1192, section 3.24)
 
 **Purpose.** temporary role grants with reason, auto-revert, admin notification.
 
@@ -1540,7 +1539,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#324-ele
 ### `view_as_sessions`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#325-view_as_sessions) (line 1116, section 3.25)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#325-view_as_sessions) (line 1221, section 3.25)
 
 **Purpose.** audit trail and server-side state for "View as". Token is read-only, carries `act_as` and `view_as_session_id`.
 
@@ -1590,7 +1589,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#325-vie
 ### `access_reviews`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#326-access_reviews) (line 1141, section 3.26)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#326-access_reviews) (line 1249, section 3.26)
 
 **Purpose.** periodic access review report and reviewer sign-off.
 
@@ -1630,9 +1629,9 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#326-acc
 ### `access_review_items`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#3261-access_review_items-f02-32-accepted) (line 1160, section 3.26.1)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#3261-access_review_items-f02-32-accepted) (line 1271, section 3.26.1)
 
-**Purpose.** Per-row evidence and reviewer decisions; `access_reviews.summary` stays the roll-up.
+**Purpose.** **Tier:** later
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1675,7 +1674,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#3261-ac
 ### `issue_shares`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#327-issue_shares-r1-owned-here-complete) (line 1179, section 3.27)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#327-issue_shares-r1-owned-here-complete) (line 1293, section 3.27)
 
 **Purpose.** explicit extra visibility of one issue for **external parties**: a guest user, an individual customer-type user, or a whole customer organisation.
 
@@ -1721,7 +1720,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#327-iss
 ### `instance_admins`
 
 domain `identity-access` · scope **instance** · tags: `instance-level`  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#328-instance-super-admin-instance_admins-instance_auth_realms-p016) (line 1215, section 3.28)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#328-instance-super-admin-instance_admins-instance_auth_realms-p016) (line 1333, section 3.28)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1744,7 +1743,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#328-ins
 ### `instance_auth_realms`
 
 domain `identity-access` · scope **instance** · tags: `instance-level`  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#328-instance-super-admin-instance_admins-instance_auth_realms-p016) (line 1226, section 3.28)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#328-instance-super-admin-instance_admins-instance_auth_realms-p016) (line 1345, section 3.28)
 
 **Purpose.** **Columns of `instance_auth_realms`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1773,7 +1772,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#328-ins
 ### `instance_sessions`
 
 domain `identity-access` · scope **instance** · tags: `instance-level`  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#328-instance-super-admin-instance_admins-instance_auth_realms-p016) (line 1228, section 3.28)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#328-instance-super-admin-instance_admins-instance_auth_realms-p016) (line 1347, section 3.28)
 
 **Purpose.** **Columns of `instance_sessions`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1809,7 +1808,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#328-ins
 ### `organization_grants`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#p1-organization_grants-and-the-l1c-visibility-extension-d-f10-3) (line 1957)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#p1-organization_grants-and-the-l1c-visibility-extension-d-f10-3) (line 2104)
 
 **Purpose.** in `cross_company` mode company A authorises company B to see A's items at issue, team or project level; company C sees nothing.
 
@@ -1820,7 +1819,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#p1-orga
 | `grantor_org_id` | uuid | no |  | FK -&gt; `workspace_organizations`.organization_id | composite FK `(workspace_id, grantor_org_id) -&gt; workspace_organizations(workspace_id, organization_id)`; derived from the scope's owning organisation (service), never trusted from the client except f… |
 | `grantee_org_id` | uuid | no |  |  | same FK; `CHECK (grantee_org_id &lt;&gt; grantor_org_id)` |
 | `scope_type` | text | no |  |  | `issue`, `team`, `project` (CHECK) |
-| `scope_id` | uuid | no |  | FK -&gt; `teams`.id | polymorphic; validated by trigger `trg_org_grant_scope` (row exists in the workspace and its owning organisation = `grantor_org_id`: issue -&gt; `teams.organization_id` of its team, team -&gt; `teams.organ… |
+| `scope_id` | uuid | no |  | FK -&gt; `teams`.organization_id | polymorphic; validated by trigger `trg_org_grant_scope` (row exists in the workspace and its owning organisation = `grantor_org_id`: issue -&gt; `teams.organization_id` of its team, team -&gt; `teams.organ… |
 | `level` | text | no | 'view' |  | `view`, `comment` (CHECK); effective permission = grantee role atoms AND level ceiling (F02 RULE-70) |
 | `expires_at` | timestamptz | no | now() + interval '90 days' |  | no never-expiring grant at launch; `CHECK (expires_at &lt;= created_at + interval '365 days')`; ceilings come from settings `organizations.grants.default_expiry_days` / `max_expiry_days` (03) |
 | `granted_by_id` | uuid | no |  | FK -&gt; `users`.id? | `users.id` (actor of the create) |
@@ -1834,8 +1833,8 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#p1-orga
 - **PK** (documented): `id`
 - **Unique** (workspace_id, id)
 - **Unique** (workspace_id, grantor_org_id, grantee_org_id, scope_type, scope_id) WHERE revoked_at IS NULL
-- **tenant composite FK**: (workspace_id, scope_id) -> `teams`(workspace_id, id)
 - **tenant composite FK**: (workspace_id, grantor_org_id) -> `workspace_organizations`(workspace_id, organization_id)
+- **FK**: (scope_id) -> `teams`(organization_id)
 - **FK (inferred)**: (granted_by_id) -> `users`(id)
 - **FK (inferred)**: (revoked_by_id) -> `users`(id)
 

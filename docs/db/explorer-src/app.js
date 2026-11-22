@@ -37,7 +37,10 @@ var TAGS = [
   ['append-only', 'append-only', function (t) { return t.g.indexOf('append-only') >= 0; }],
   ['partitioned', 'partitioned', function (t) { return t.g.indexOf('partitioned') >= 0; }],
   ['ephemeral', 'ephemeral (UNLOGGED)', function (t) { return t.g.indexOf('ephemeral') >= 0; }],
-  ['ref-only', 'reference-only', function (t) { return !!t.ro; }]
+  ['ref-only', 'reference-only', function (t) { return !!t.ro; }],
+  ['tier-launch', 'tier: launch', function (t) { return t.tr === 'launch'; }],
+  ['tier-ga', 'tier: GA', function (t) { return t.tr === 'GA'; }],
+  ['tier-later', 'tier: later', function (t) { return t.tr === 'later'; }]
 ];
 function tableDeg(i) { return DEG[i]; }
 

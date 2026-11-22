@@ -1,6 +1,6 @@
 # Issues core: Comments, reactions, mentions, files, attachments
 
-Domain `issues-core` (data-model file `02-issues-core.md`). 6 tables, 18 relationships drawn, 5 stub entities for tables of other subsystems.
+Domain `issues-core` (data-model file `02-issues-core.md`). 6 tables, 18 relationships drawn, 4 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -27,21 +27,21 @@ erDiagram
     timestamptz exposed_at "null"
     timestamptz edited_at "null"
     timestamptz resolved_at "null"
-    uuid resolved_by_id FK "-> users"
+    uuid resolved_by_id FK "-> workspace_members"
     uuid merged_from_issue_id "null"
     text sent_translation_lang "null"
     jsonb sent_translation_json "null"
     text sent_translation_provider "null"
     text origin
-    text origin_source
-    text import_job_id FK "-> import_jobs"
+    text origin_source "null"
+    uuid import_job_id FK "-> import_jobs"
     tsvector search
     int version
     timestamptz deleted_at "null"
-    text deleted_by_type
-    text deleted_by_id
-    text created_at
-    text updated_at
+    text deleted_by_type "null"
+    uuid deleted_by_id "null"
+    timestamptz created_at
+    timestamptz updated_at
   }
   reactions {
     uuid id PK
@@ -110,10 +110,10 @@ erDiagram
     text visibility
     text source
     text created_by_type
-    text created_by_id
+    uuid created_by_id "null"
     text origin
-    text origin_source
-    text import_job_id FK "-> import_jobs"
+    text origin_source "null"
+    uuid import_job_id FK "-> import_jobs"
     timestamptz deleted_at "null"
     timestamptz created_at
   }
@@ -122,21 +122,17 @@ erDiagram
   }
   issues {
     uuid id PK
-    uuid client_id PK
   }
-  users {
+  workspace_members {
     uuid id PK
   }
   email_messages {
     uuid id PK
   }
-  workspace_members {
-    uuid id PK
-  }
-  import_jobs ||--o{ comments : "import_job_id (tenant)"
+  import_jobs |o--o{ comments : "import_job_id (tenant)"
   issues ||--o{ comments : "issue_id (tenant)"
   comments |o--o{ comments : "parent_comment_id (tenant)"
-  users |o--o{ comments : "resolved_by_id"
+  workspace_members |o--o{ comments : "resolved_by_id (tenant)"
   email_messages |o--o{ comments : "email_message_id (tenant)"
   issues |o--o{ reactions : "issue_id (tenant)"
   workspace_members ||--o{ reactions : "user_id (tenant)"
@@ -145,7 +141,7 @@ erDiagram
   workspace_members |o--o{ files : "marked_by_id (tenant)"
   files ||--o{ rich_text_file_refs : "file_id (tenant)"
   issues ||--o{ rich_text_file_refs : "issue_id (tenant)"
-  import_jobs ||--o{ attachments : "import_job_id (tenant)"
+  import_jobs |o--o{ attachments : "import_job_id (tenant)"
   issues ||--o{ attachments : "issue_id (tenant)"
   comments |o--o{ attachments : "comment_id (tenant)"
   files |o--o{ attachments : "file_id (tenant)"

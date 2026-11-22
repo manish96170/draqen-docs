@@ -16,6 +16,8 @@ import sys
 import datetime
 from collections import OrderedDict, defaultdict, Counter
 
+# INST tables of 06 section 28/30 that never carry workspace_id (a Std macro or heading text must not add it)
+INSTANCE_NO_WORKSPACE_ID = {'deployment_licences', 'trial_abuse_signals', 'instance_operator_scopes'}
 HERE = os.path.dirname(os.path.abspath(__file__))
 DM = os.path.normpath(os.path.join(HERE, '..', 'data-model'))
 
@@ -26,6 +28,13 @@ DOMAINS = [
     ('04', 'planning-views-content', '04-planning-views-content.md', 'Planning, views, content'),
     ('05', 'service-desk', '05-service-desk.md', 'Service desk'),
     ('06', 'automation-integrations-platform', '06-automation-integrations-platform.md', 'Automation, integrations, platform'),
+]
+# 06 is split into sibling files (round 3, DEC-4); they keep the domain key 06 so explorer domain counts do not move
+FILES = DOMAINS + [
+    ('06', 'automation-integrations-platform', '06b-account-lifecycle.md', 'Automation, integrations, platform'),
+    ('06', 'automation-integrations-platform', '06c-code-reviews.md', 'Automation, integrations, platform'),
+    ('06', 'automation-integrations-platform', '06d-multi-company-control-plane.md', 'Automation, integrations, platform'),
+    ('06', 'automation-integrations-platform', '06e-archive-tiering-and-browser-keys.md', 'Automation, integrations, platform'),
 ]
 DOMAIN_BY_NUM = {d[0]: d for d in DOMAINS}
 SCHEMAS = {'control', 'reporting', 'auth', 'authn', 'identity', 'app', 'instance'}
@@ -351,7 +360,7 @@ def parse_columns_table(header, rows):
             if default in ('-', '—', ''):
                 default = None
             notes = nt_cell.strip()
-            if re.search(r'\bPK\b', notes) and not re.search(r'\bFK\b.*\bPK\b', notes):
+            if re.search(r'\bPK\b', notes) and not re.search(r'\bFK\b.*\bPK\b', notes) and not re.search(r'(?i)\bnot\W+(?:the |a )?PK\b', notes):
                 pk = True
             cols.append(mk_col(nm, ty, nullable, default, notes, pk))
     return cols, macros
@@ -1129,6 +1138,12 @@ def finalize_table(t, tenant_names):
     # --- PK
     pk = [c['name'] for c in cols if c['is_pk']]
     tpk = extract_pk(full)
+    if not tpk:
+        for c in cols:
+            mm = re.search(r'\bPK\s*`?\s*\(([^)]*)\)', c.get('notes') or '')
+            if mm:
+                tpk = cols_list(mm.group(1))
+                break
     if tpk and pk and not all(x in colmap for x in tpk):
         tpk = None  # a `PK(...)` sentence about another table (e.g. a join table described inside this section)
     if tpk and not all(x in colmap for x in tpk) and all(RE_IDENT.match(x) for x in tpk) and len(tpk) <= 6:
@@ -1378,6 +1393,24 @@ def finalize_table(t, tenant_names):
 # Main extraction
 # ----------------------------------------------------------------------------------------------
 
+def section_tier(sec, name):
+    """`**Tier:** launch` or `**Tier:** launch (`a`, `b`); GA (`c`)` line of a section (round 3, DEC-4). None when untagged."""
+    for ln, tx in sec.body:
+        m = re.match(r'\*\*Tier:\*\*\s*(.*)$', tx.strip())
+        if not m:
+            continue
+        txt = m.group(1)
+        parts = re.findall(r'(launch|GA|later|cut until legal sign-off|cut)\s*\(([^)]*)\)', txt)
+        if parts:
+            for tier, names in parts:
+                if '`%s`' % name in names:
+                    return tier
+            return None
+        mm = re.match(r'(launch|GA|later|cut until legal sign-off|cut)\b', txt)
+        return mm.group(1) if mm else None
+    return None
+
+
 def parse_fixpass(all_secs):
     """DB fix pass sections (end of each data-model file): ```ddl fences with one statement per line
     (ALTER TABLE .. ADD CONSTRAINT .. UNIQUE/FOREIGN KEY/CHECK, CREATE [UNIQUE] INDEX) are turned into the text syntax the
@@ -1385,10 +1418,17 @@ def parse_fixpass(all_secs):
     intentional unconstrained references. Returns (patches, decisions)."""
     patches = defaultdict(list)
     decisions = {}
+    ddl_done = set()
     for fi, s in all_secs:
         if not getattr(s, 'fixpass', False):
             continue
-        for lang, ln0, content in s.fences:
+        fences = list(s.fences)
+        if fi not in ddl_done:
+            ddl_done.add(fi)
+            p = os.path.join(HERE, 'ddl', os.path.splitext(FILES[fi][2])[0] + '.sql')
+            if os.path.exists(p):
+                fences.append(('ddl', 0, open(p, encoding='utf-8').read()))
+        for lang, ln0, content in fences:
             if lang not in ('ddl', 'sql'):
                 continue
             for k, raw in enumerate(content.split('\n')):
@@ -1453,12 +1493,17 @@ def main():
     file_lines = {}
     heading_count = {}
     claims = []
-    for fi, (num, dkey, fname, dname) in enumerate(DOMAINS):
+    for fi, (num, dkey, fname, dname) in enumerate(FILES):
         path = os.path.join(DM, fname)
         secs, merm, lines = read_sections(path, fi)
         file_lines[fname] = lines
         infix = False
+        skipping = False
         for s in secs:
+            if s.level == 2:
+                skipping = bool(re.search(r'(?i)legal sign-off required', s.heading))
+            if skipping:
+                continue
             if s.level == 2 and re.match(r'(?i)^DB fix pass', s.heading):
                 infix = True
             elif s.level == 2:
@@ -1510,13 +1555,13 @@ def main():
     for fi, s in all_secs:
         if s.cands and hdr_re.match(s.heading):
             for c in s.cands:
-                heading_names[DOMAINS[fi][0]].append(c)
+                heading_names[FILES[fi][0]].append(c)
 
     # build tables
     raw_tables = []
     ref_pat = re.compile(r'(?i)reference only|not defined here|reference-only|owned by (\d\d)|owner:\s*(\d\d)|\(owned by')
     for fi, s in all_secs:
-        meta = DOMAINS[fi]
+        meta = FILES[fi]
         if not s.blocks:
             continue
         for name, b in s.blocks.items():
@@ -1534,6 +1579,7 @@ def main():
                     owner_hint = om.group(1)
             t = make_table(s, b, meta, ref_only, owner_hint, hdr)
             t['_sec'] = s
+            t['tier'] = section_tier(s, name)
             t['_has_cols'] = bool(t['columns'])
             t['_cand'] = name in s.cands
             raw_tables.append(t)
@@ -1586,7 +1632,7 @@ def main():
             b = Block(nm, ln)
             b.text = [(ln, sx.body[[l for l, _ in sx.body].index(ln)][1])]
             b.is_marker = True
-            t = make_table(sx, b, DOMAINS[fi], False, None, [sx.heading])
+            t = make_table(sx, b, FILES[fi], False, None, [sx.heading])
             t['columns'] = cl
             t['flags'].append('columns-from-signature')
             t['_sec'] = sx
@@ -1712,9 +1758,12 @@ def main():
     # ---- patches: ALTER TABLE ... ADD COLUMN and "table.col type" with gain keyword
     patch_log = []
     all_text_lines = []
-    for fi, (num, dkey, fname, dname) in enumerate(DOMAINS):
+    for fi, (num, dkey, fname, dname) in enumerate(FILES):
         lines = file_lines[fname]
         text = '\n'.join(lines)
+        _p = os.path.join(HERE, 'ddl', os.path.splitext(fname)[0] + '.sql')
+        if os.path.exists(_p):
+            text += '\n' + open(_p, encoding='utf-8').read()
         for m in re.finditer(r'(?is)ALTER\s+TABLE\s+([a-z_][\w\.]*)\s+((?:ADD\s+COLUMN[^;]*?)(?:;|$))', text):
             tn = m.group(1)
             if tn not in tables:
@@ -1789,6 +1838,8 @@ def main():
 
     # tenant root FK
     for t in tables.values():
+        if t['name'] in INSTANCE_NO_WORKSPACE_ID:
+            t['columns'] = [c for c in t['columns'] if c['name'] != 'workspace_id']
         colnames = {c['name'] for c in t['columns']}
         t['has_workspace_id'] = 'workspace_id' in colnames
         # strip implicit workspace FK if present
@@ -2080,7 +2131,7 @@ def main():
     R.append('')
     R.append('### Claim vs parsed (per domain)\n')
     for c in claims:
-        dd = next(d for d in DOMAINS if d[2] == c['file'])
+        dd = next(d for d in FILES if d[2] == c['file'])
         ts = {t['name'] for t in out_tables if t['domain'] == dd[1]}
         line_names = set()
         for sp in RE_SPAN.findall(c['text'] if len(c['text']) > 199 else c['text']):
@@ -2175,7 +2226,7 @@ def main():
     for fi, s in all_secs:
         for ln, tx in s.pre:
             if tx.startswith('[orphan') or tx.startswith('[ambiguous'):
-                R.append('  - %s:%d %s (%s)' % (DOMAINS[fi][2][:2], ln, tx, s.heading[:60]))
+                R.append('  - %s:%d %s (%s)' % (FILES[fi][2][:2], ln, tx, s.heading[:60]))
     R.append('')
     R.append('### Tables mentioned in FKs/ERDs but not defined\n')
     R.append(', '.join('`%s`' % k for k in sorted(undefined)) or 'none')

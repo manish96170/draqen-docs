@@ -1,6 +1,19 @@
-# F06 Workflows, statuses, gates, custom fields and field configuration
+# F06a Workflows, statuses and gates (custom fields moved to F06b)
 
 Status: draft for review. Conventions: `features/_CONVENTIONS-v2.md`. Data model owner: `data-model/03-workflow-fields-config.md` (sections 3.1-3.18, 4.1-4.4, 5.4). Rulings applied: R2, R3, R4, R11, R15, R23, R24, S10 (`99-reconciliation.md`). Addenda: `catalogs/addenda/F06-events.md`, `catalogs/addenda/F06-permissions.md`.
+
+## 0. Problem, goals, non-goals, alternatives, risks (round 3, DEC-4)
+
+**Split.** F06 is two features. **F06a** (this file, name kept for links) owns workflows, statuses, transitions and their ACL, gates, issue types, status deletion and rebind. **F06b** (`F06b-fields-and-field-config.md`) owns custom fields and field configuration. Unit ids stay numeric and stable (`F06-01` to `F06-40`; the new unit is `F06-41`); nothing is renamed. The OpenAPI fragments of section 4.5 stay in this file until the contract files are split at the next version bump.
+
+- **Problem.** Admins need to say what states an issue can be in, who may move it, what must be true to move it, and which fields exist and are required, per team and type, without a developer. Without it, every customer asks for a custom branch of the workflow code, and a wrong status write corrupts counters and SLA clocks.
+- **Goals.** One workflow engine called by 02 on every status change (`CheckChange`, p95 < 8 ms warm); a gate registry with a stable `gate_failed` wire contract and atomic retry; safe status deletion and rebind (resumable job, no orphaned issue); draft and publish for Plus and above, auto-publish below.
+- **Non-goals.** No graph workflow editor (Wave 3); no scripting in gates; no gate types that duplicate the transition ACL or field requirements; no per-issue workflows; no blueprint authoring (separate feature).
+- **Alternatives and one-line rejections.** Status as free text on issue (rejected: no categories, no SLA pause rule); workflow per team only (rejected: types with different lifecycles); gates as rule-engine rules (rejected: gate failure must be synchronous and part of the write); a gate type per condition (rejected: `role_in` and `required_fields` duplicate transition ACL and field config, trimmed); SQL-side fold of field configs (deferred: Go fold is enough at launch); eventual consistency for status deletion (rejected: the final transaction takes `FOR UPDATE`).
+- **Risks.** Status deletion racing a write into the status (mitigated: `FOR KEY SHARE` and DB guard, 8.2); a 100k-issue rebind blocking admin edits (`rebind_in_progress`); gate prompt UX on non-interactive callers (Q10: fail with no partial write); the `f06.gates_enforce` kill switch left on (Q6: 24 h expiry).
+- **Glossary of codes used in this file.** R2, R3, R4, R11, R15, R23, R24: rulings of `99-reconciliation.md`. S10: reconciliation item on config drafts. R18: registry contributions (jobs, retention keys). S1: issue security levels. D-sd-12: service-desk decision on status categories. D-wfc-1: workflow-config decision on draft scope. D-F21-15: importer gate bypass decision. R-F-codes: the request ids of the F docs. The full glossary is `docs/glossary.md`.
+
+**Trim list applied (owner Nov 22).** Requirements apply to new writes only and publish shows a violation count as a warning; `field_requirement_exemptions`, `block_publish`, `waiting_backfill` and the continuation job are dropped (F06b); `role_in` and `required_fields` are no longer gate types (use the transition ACL and the field-config `on_transition` effect); launch gate types are `comment_required` and `pr_merged`; the four always-true entitlement keys and `x-entitlement` marks are dropped and F06-40 stays only as the Free-plan test; `fields.index_build` and the SQL fold are deferred.
 
 ## 1. Summary and scope
 
@@ -11,10 +24,8 @@ Status: draft for review. Conventions: `features/_CONVENTIONS-v2.md`. Data model
 - Issue types admin (workspace-level CRUD, hierarchy rules, archive) over 02's `issue_types` / `issue_type_rules`; `team_issue_types` binding (enable per team, workflow per type, template, SLA policy, position).
 - Status visibility per team/role/group/member type.
 - Status deletion with replacement plan and batch job; workflow rebind with status mapping job.
-- Gate registry code and evaluator (`required_fields`, `role_in`, `pr_merged`, `comment_required`), the `422 gate_failed` payload, atomic retry, override and importer bypass hooks.
-- Custom fields (12 types), options, role fields, role defaults (team/project), indexing flag.
-- Field config layers and attribute-level resolver, `effective_field_configs` cache, endpoints `create-config` and `field-config`.
-- Field lifecycle: archive/restore, type convert (preview, job, rollback), backfill (set value / exempt / block publish), usage report.
+- Gate registry code and evaluator (launch types `comment_required` and `pr_merged`; field requirements are a field-config effect, F06b), the `422 gate_failed` payload with `extensions.failures[]`, atomic retry, override and importer bypass hooks.
+- Custom fields, field config layers, resolver, lifecycle: **moved to F06b** (launch: text, number, date, select, user, checkbox; workspace and team layers; Go fold only).
 - Draft/publish integration for domains `workflow` and `fields` (Plus+; auto-publish below Plus), versions, diff, restore.
 - SLA pause toggle write-through to 05 (`sla_pause_rules`).
 - Admin UIs: workflow list + editor + transition matrix + gate editor (`ui/admin-workflow.md`), team workflow settings, status visibility, issue types page, field catalogue + editor + configuration matrix with live preview (`ui/admin-fields.md`), shared gate prompt dialog for retries.
@@ -36,7 +47,7 @@ Status: draft for review. Conventions: `features/_CONVENTIONS-v2.md`. Data model
 |---|---|---|
 | F2 contract | `contract/common.yaml` components: schemas `Problem`, `PageInfo`; parameters `First`, `After`, `IfNoneMatch`, `IdempotencyKey`; responses `Unauthenticated`, `Forbidden`, `NotFound`, `Conflict`, `ValidationFailed`, `RateLimited`, `EntitlementRequired` | names as in `12-api-conventions.md` section 7; F06 contract refs them as `./common.yaml#/components/...` |
 | F00 core | `config.Engine` (F00 2.2: `Open(ctx, tx, Subject, by)`, `Save(ctx, tx, id, doc, expectedVersion, by)`, `Validate`, `Publish(ctx, tx, id, comment, by)`, `Discard`, `Restore`, `Rebase`, `DirectPublish(ctx, tx, Subject, doc, by)` for plans without `draft_publish`), `config.Bump(ctx, tx, ws, kind)`, the `config.Domain` plug-in interface of F00 (F06 implements it for `workflow` and `fields`; see 2.2), generic rebase | F3 implements steps 1,2,6 of 03 section 4.4; F06 implements 3-5 per domain |
-| F00 core | `events.Begin(ctx, tx, UnitOpts).Emit(ctx, Event)` (alias `events.Emit(tx, evt)` accepted by F00 2.3), `events.EmitDetached(ctx, db.DB, Event) error` (own short transaction, best effort; **request to F00, work unit F00-U40 in INTEGRATION-REPORT**, needed for `gate.failed`), `jobs.Enqueue(ctx, tx, kind, payload, opts)`, `entitlements.Service`: `Check(ctx, ws, key) error`, `Limit(ctx, ws, key) (n int64, limited bool)` (F06 text `Limit(...) int` was wrong), `settings.Get`/`GetAt` (F00 2.3), `Event.Audit` / `Unit.AuditOnly` instead of `audit.Log` | signatures per F00 (canonical) |
+| F00 core | `events.Begin(ctx, tx, UnitOpts).Emit(ctx, Event)` (alias `events.Emit(tx, evt)` accepted by F00 2.3), `events.EmitDetached(ctx, db.DB, Event) error` (own short transaction, best effort; **request to F00, work unit F00-U40 in INTEGRATION-REPORT**, needed for `gate.failed`), `jobs.Enqueue(ctx, tx, kind, payload, opts)`, `entitlements.Service`: `Check(ctx, ws, key) error`, `Limit(ctx, ws, key) (n int64, limited bool)`, `settings.Get`/`GetAt` (F00 2.3), `Event.Audit` / `Unit.AuditOnly` instead of `audit.Log` | signatures per F00 (canonical) |
 | F00 / F02 | `authz.Authorizer.Can(ctx, actor, atom, scope) (Decision, error)` (use `.Allow`; `Require` for 403/404 mapping); **request**: `authz.FieldMatrix(ctx, actor Actor, scope Scope, keys []string) (map[string]FieldAccess, error)` with `FieldAccess{View, Edit bool}` (one indexed query per request, handles open-by-default and closure per `permissions.md` 1.6); `authz.EvaluateForRole(ctx, roleID uuid, scope, keys) map[string]FieldAccess` (matrix preview); `roles.Holds(ctx, userID, roleID, teamID) bool`; `groups.IsMember(ctx, userID, groupID) bool`; hooks on role/group deletion | |
 | 02 | `issues.port.SystemMoveStatus(ctx, tx, issueIDs []uuid, toStatusID uuid, via string) (moved int, err error)` (normal write path, emits `issue.status_changed` actor `system`, bypass gates, bulk-optimised); `issues.port.SystemPatchCustom(ctx, tx, jobID, issueIDs, fieldID, fn func(old json.RawMessage) (new json.RawMessage, ok bool))`; table `issues(status_id)` index (confirmed by 05 section 4.10); GIN on `issues.custom`; filter evaluator `filter.Match(ast, IssueSnapshot) bool` and `filter.ToSQL`; job `issues.recompute_status_category`; `issue_types`, `issue_type_rules`, `issue_templates` tables; PATCH body accepts optional `gate_override {reason}` and `comment {body_json, visibility}` (**request**: needed for atomic retry of `comment_required`) | |
 | 04 | `projects(workspace_id,id)`; `ProjectService.Exists` | |
@@ -152,10 +163,9 @@ Tables are owned by 03 (see header). F06 creates **no new tables**. Requests (ne
 | To | Request | Reason |
 |---|---|---|
 | 03 (migration file) | none structural; F06 uses migrations 0002-0007 and 0010 as written (module folder `db/migrations/wfc/`) | |
-| 03 `statuses` | index `(workspace_id, workflow_id, deleted_at)` not needed; confirm partial unique `(workflow_id) WHERE is_default AND deleted_at IS NULL` is `DEFERRABLE INITIALLY DEFERRED` so a default swap works in one transaction | publish applier swaps defaults |
+| 03 `statuses` | confirm partial unique `(workflow_id) WHERE is_default AND deleted_at IS NULL` is `DEFERRABLE INITIALLY DEFERRED` so a default swap works in one transaction | publish applier swaps defaults |
 | 03 `workflow_transitions` | same: unique `(workflow_id, from_status_id, to_status_id)` `DEFERRABLE INITIALLY DEFERRED` | edge replacement in one publish |
 | 03 `workflow_gates` | add index `(workspace_id, workflow_id, is_enabled)` for the `gates.max` entitlement count | limits |
-| 03 `field_configs` | add generated column `scope_key text` not needed; unique index already suffices | |
 | 02 `issues` | index `(workspace_id, status_id) INCLUDE (issue_type_id)` (for status deletion batches grouped per type) | section 8.5 |
 | 02 `issues` | PATCH `custom.<key>` returns `409 field_locked` while a `field_change_jobs` row for that field is `queued/running` (F06 exposes `fields.IsLocked(ctx, fieldID) bool`, cached 5 s) | convert consistency |
 | 06 `jobs` | kinds in section 8.9 | registry (R18) |
@@ -245,7 +255,7 @@ Client may supply UUIDv7 `id`s for new objects (optimistic UI); the server rejec
 
 ### 4.3 `gate_failed` payload (HTTP 422, `application/problem+json`)
 
-`code=gate_failed`. `extensions.gate` is the primary (first by gate `position`) failure and is what 12-api-conventions calls `gate`; its `rule_id` key is superseded by `gate_id`/`gate_type` (03 3.5). `extensions.gates` lists every failing gate so one retry fixes all.
+`code=gate_failed`. `extensions.gate` is the primary (first by gate `position`) failure and is what 12-api-conventions calls `gate`; its `rule_id` key is superseded by `gate_id`/`gate_type` (03 3.5). `extensions.gates` lists every failing gate so one retry fixes all. **Wire contract (round 3, W-M2):** `extensions.failures[]` is the new list; each element is `{kind: gate | requirement | acl | workflow, ...}` (a gate failure keeps the `gate_id`, `gate_type`, `message`, `missing[]` keys; a requirement failure replaces the zero-UUID pseudo gate; `acl` and `workflow` carry `reason`). `gate` and `gates` stay one release as aliases of the first and of all `kind=gate` elements.
 
 ```json
 {
@@ -273,7 +283,7 @@ Client may supply UUIDv7 `id`s for new objects (optimistic UI); the server rejec
 }
 ```
 Field naming in `missing[].field`: `builtin:<key>`, `custom:<key>`, `comment`, `role`, `pr`. Reasons: `required, invalid, not_exempt, role_not_allowed, no_merged_pr, comment_missing, comment_too_short, comment_not_new, unknown_gate_type`.
-Other business errors: `403 forbidden` with `extensions.reason="transition_acl"`; `422 validation_failed` with `fields[].code` in (`transition_not_allowed`, `status_not_in_workflow`, `type_not_enabled`, `field_locked`).
+Other business errors: `403 forbidden` with `extensions.reason="transition_acl"`; `422 validation_failed` with `fields[].code` in (`transition_not_allowed`, `status_not_in_workflow`, `not_enabled_in_team`); `409 field_locked` is a conflict, not a validation code. A type that is not enabled for the team is `422 validation_failed` with code `not_enabled_in_team` (RULE-5 spelling; the earlier `type_not_enabled` is dropped, RULE-28 and RULE-53 read the same).
 
 ### 4.4 Resolved field element (create-config / field-config)
 
@@ -1315,7 +1325,7 @@ paths:
           content: {application/json: {schema: {$ref: '#/components/schemas/ResolvedConfig'}}}
         '304': {description: Not modified}
         '404': {$ref: './common.yaml#/components/responses/NotFound'}
-        '422': {description: Type not enabled in team (type_not_enabled), content: {application/problem+json: {schema: {$ref: './common.yaml#/components/schemas/Problem'}}}}
+        '422': {description: Type not enabled in team (validation_failed not_enabled_in_team), content: {application/problem+json: {schema: {$ref: './common.yaml#/components/schemas/Problem'}}}}
   /issues/{id}/field-config:
     parameters: [{$ref: '#/components/parameters/Id'}]
     get:
@@ -1694,7 +1704,7 @@ Each rule is testable; `RULE-n` is referenced by tests (`F06-RULE-n`).
 27. RULE-27: publish validation: unknown gate type -> `workflow.gate_unknown_type`; config schema fail -> `workflow.gate_config_invalid` (path `/transitions/<i>/gates/<j>/config`); missing entitlement -> `workflow.gate_entitlement_missing`; `required_fields` refs to archived/nonexistent field -> `workflow.gate_config_invalid`.
 
 **Team/type binding, deletion**
-28. RULE-28: a type is usable in a team only with an enabled `team_issue_types` row; creation of an issue of a disabled type returns `422 type_not_enabled`; existing issues keep their type.
+28. RULE-28: a type is usable in a team only with an enabled `team_issue_types` row; creation of an issue of a disabled type returns `422 validation_failed` (`not_enabled_in_team`); existing issues keep their type.
 29. RULE-29: rebinding `workflow_id` of an (team,type) with N>0 issues requires `status_mapping` covering every live status used by those issues; otherwise `409` `workflow.unmapped_issues` with `required_mapping`. With mapping: job `workflow.rebind_run` moves issues in batches through `SystemMoveStatus` (gates bypassed, audited, `via='workflow_rebind'`), then the binding switches **atomically with the last batch**; meanwhile the binding stays old and the `(team,type)` is locked for edits of its binding (`409 rebind_in_progress`).
 30. RULE-30: archiving a workflow is blocked while any `team_issue_types` row or `teams.default_workflow_id` uses it (`409 workflow.in_use`).
 31. RULE-31: status deletion: replacement must be a live status of the same workflow other than the deleted one; per-type replacements override the default (`issue_type_id=null`); different category requires `confirm_category_change=true`; if the status is the only one of its category and the category is required (completed/canceled/default constraint) the replacement must keep the invariants (validated on the post-delete state) else `422 workflow.no_completed_status` etc.
@@ -1723,7 +1733,7 @@ Each rule is testable; `RULE-n` is referenced by tests (`F06-RULE-n`).
 50. RULE-50: `is_indexed=true` runs job `fields.index_build` (`CREATE INDEX CONCURRENTLY` partial per workspace); a failed build leaves `is_indexed=false`; nightly job suggests indexes via `index_suggested_at`.
 51. RULE-51: role defaults resolution on create: first level with **any** row wins as the whole list: project -> team+type -> team -> workspace static `field_configs` default; a row with `user_id NULL` means explicit empty; users not active members are skipped at resolution; `user` fields use the first user only.
 52. RULE-52: effective-config cache: miss or stale epoch recomputes inline with a single-flight advisory lock; a never-computed key under load is computed once; ETag changes only when the folded content changes.
-53. RULE-53: `create-config` for a type not enabled in the team returns `422 type_not_enabled`; for a team without `team_issue_types` (type omitted) returns the team-level context (`issue_type_id=null`).
+53. RULE-53: `create-config` for a type not enabled in the team returns `422 validation_failed` (`not_enabled_in_team`); for a team without `team_issue_types` (type omitted) returns the team-level context (`issue_type_id=null`).
 54. RULE-54: customer fields: `customer_editable=until_triaged` means editable while `issues.status_category IN ('triage','backlog','unstarted')` (D-F06-5); customer attributes are effective only if `customer_visible` is true (validation error `fields.customer_editable_not_visible`).
 
 **Drafts and versions**
@@ -1772,6 +1782,7 @@ internal/fields/ defs.go options.go typeconfig.go valuecheck.go archive.go usage
 ```
 func CheckChange(ctx, q, in):
   wf  := cache.Workflow(in.TeamID, in.IssueTypeID)            // team_issue_types lookup, process LRU by workflow_epoch
+  // in the write transaction, before this check: SELECT 1 FROM statuses WHERE id = $to AND deleted_at IS NULL FOR KEY SHARE (lock order step 2, 02 3.1)
   to  := wf.Status(in.ToStatusID); if to == nil || to.WorkflowID != wf.ID: deny "status_not_in_workflow"
   mode := settings.Get("workflow.transition_mode", team)
   edges := wf.EdgesInto(to.ID)                                 // exact(from) and wildcard; disabled edges excluded
@@ -1792,7 +1803,7 @@ func CheckChange(ctx, q, in):
 ```
 Edge pick uses unique index `(workflow_id, from_status_id, to_status_id)`; the cache holds per workflow: statuses, edges (+ACL subjects), gates ordered. Epoch = `config_epochs.workflow_epoch`; the cache validates with one cheap `SELECT workflow_epoch` per request (shared with the request's other epoch reads; cached 1 s in-process, bumps arrive via `workspace.config_changed` for instant invalidation).
 
-Field-requirement failures use `gate_id = 00000000-0000-0000-0000-000000000000`, `gate_type="field_requirement"` (documented value, UI renders as field prompt). Handler mapping (02 calls F06 helper `workflow.ToProblem(decision) *problem.Error`) builds the 422 body of section 4.3 and, after the transaction rollback, calls `gates.EmitFailedDetached(...)`.
+**Status race (DEC-2).** `CheckChange` runs inside the issue transaction and takes `FOR KEY SHARE` on the target status row; the deletion and rebind jobs take `FOR UPDATE` on it only in their final transaction, and `issues_status_guard` (03) rejects a soft-deleted status, so a write into a status that is being deleted either commits first (the deletion plan sees the issue) or fails with `status_not_in_workflow`; during a rebind both workflows are valid for the type until the final transaction. RULE-56 note: the publish transaction is lock-order step 1 and never holds issue locks. Failures are reported as `extensions.failures[]` elements of `kind=requirement` (the zero-UUID pseudo gate stays in the `gate`/`gates` aliases for one release): `gate_id = 00000000-0000-0000-0000-000000000000`, `gate_type="field_requirement"` (documented value, UI renders as field prompt). Handler mapping (02 calls F06 helper `workflow.ToProblem(decision) *problem.Error`) builds the 422 body of section 4.3 and, after the transaction rollback, calls `gates.EmitFailedDetached(...)`.
 
 Allowed moves SQL (cache miss path):
 ```sql
@@ -1810,20 +1821,18 @@ Gates fetch: `SELECT * FROM workflow_gates WHERE transition_id = ANY($1) AND is_
 ### 8.3 Gate types (internal/gates)
 
 ```go
-// required_fields: config {"fields":[{"field":"builtin:x"|"custom:key"}],"allow_exempt":bool}
+// Round 3 trim: `required_fields` and `role_in` are no longer gate types. Requirements come from the field-config `on_transition` effect (F06b); who may move is the transition ACL. The sketch below is kept for the field-requirement evaluator (no gate row, no exemptions).
 func (requiredFields) Evaluate(ctx, q, ch, g) (Result, error) {
   var cfg RFConfig; json.Unmarshal(g.Config, &cfg)
   var miss []Missing
   for _, f := range cfg.Fields {
      if isEmpty(ch.After.Value(f.Field)) {
-        if cfg.AllowExempt && exemptions.Has(ctx, q, ch.IssueID, f.Field) { continue }
-        reason := "required"; if exemptionsExistButNotAllowed { reason = "not_exempt" }
+        reason := "required"
         miss = append(miss, Missing{Field: f.Field, Reason: reason})
      }
   }
   return Result{Passed: len(miss)==0, Missing: miss}, nil
 }
-// role_in:  allowed := roles.HoldsAny(actor, cfg.RoleIDs, ch.TeamID) || groups.InAny(...) || contains(cfg.MemberTypes, actor.MemberType)
 // pr_merged: SELECT state, kind, provider FROM git_links WHERE issue_id=$1 AND kind = ANY($2) AND provider = ANY($3)   -- idx (issue_id)
 // comment_required: ch.NewComment != nil && vis ok && utf8 length(plain) >= min_length, else recent comment check
 ```
@@ -1994,12 +2003,12 @@ Read (bootstrap + delta, server-filtered): `workflow`, `status` (customer label 
 
 ## 10. Work units
 
-Sizes: S <= 0.5 day, M ~ 1-2 days, L ~ 3-4 days. "Mock" = mock server fixtures from unit F06-17.
+Fields and field-config units (F06-10 to F06-15, F06-24 to F06-26) are in `F06b-fields-and-field-config.md`; this table lists the F06a units. Launch tier: all units below are launch (23 units plus F06-41). Sizes: S <= 0.5 day, M ~ 1-2 days, L ~ 3-4 days. "Mock" = mock server fixtures from unit F06-17.
 
 | ID | Title | Side | Files to create | Depends on | Acceptance criteria | Size | Parallel with |
 |---|---|---|---|---|---|---|---|
 | F06-01 | Migrations for F06 tables | infra | `db/migrations/wfc/0002_workflows_statuses.sql` ... `0007_role_defaults.sql` (as in 03 section 12; plus the deferrable-unique and index requests of section 3) | 01/02/05/06 migrations present (stubs ok) | migrations apply and roll forward on empty and populated DB; RLS forced; composite FK tests; max-30 trigger; one default status; `check_transition_workflow` | M | 17 |
-| F06-02 | Gate registry and evaluator | api | `internal/gates/{registry,evaluator,select,override,detached_event}.go` + 4 type files | F06-01 interfaces, F00-U40 (`events.EmitDetached`), 06 `gate_types` seed | all RULE-15..27 unit tests; fails closed on unknown type; boot self-check against `gate_types` | L | 03, 10 |
+| F06-02 | Gate registry and evaluator (launch types `comment_required`, `pr_merged`) | api | `internal/gates/{registry,evaluator,select,override,detached_event}.go` + 2 type files | F06-01 interfaces, F00-U40 (`events.EmitDetached`), 06 `gate_types` seed | all RULE-15..27 unit tests; fails closed on unknown type; boot self-check against `gate_types`; non-interactive callers (rules, git, macros) that fail a gate fail without partial write and surface on the run log (Q10) | M | 03, 10 |
 | F06-03 | Workflow engine (resolve, CheckChange, ACL, allowed moves) | api | `internal/workflow/engine/*.go` | 01, 02 interfaces, F06-02 | RULE-8..14, 28; p95 < 5 ms warm (benchmark); `AclReader` contract test with 01 | L | 02, 10 |
 | F06-04 | Draft ops and validation | api | `internal/workflow/draft/*.go`, `internal/workflow/validate/*.go` | F06-01 | every op pure and idempotent; validation codes of 03 3.32 (workflow) each have a failing test; strict reachability | L | 05 |
 | F06-05 | Workflow publish applier, versions, restore | api | `internal/workflow/publish/*.go` | F06-04, F3 publisher | single-tx publish; events with `origin=publish`; SLA write-through rolled back on failure; RULE-56..58 | L | 07 |
@@ -2007,12 +2016,6 @@ Sizes: S <= 0.5 day, M ~ 1-2 days, L ~ 3-4 days. "Mock" = mock server fixtures f
 | F06-07 | Status deletion plan + job + remap | api | `internal/workflow/deletion/*.go`, `internal/workflow/http/delete_plan_*.go` | F06-05, 02 `SystemMoveStatus`, F03-33 (referrer remappers) | RULE-31..36; 100k-issue integration moves with progress, resumable after kill -9 | L | 06, 08 |
 | F06-08 | Team issue types, rebind job, status visibility | api | `internal/workflow/{teamtypes,rebind}/*.go`, `internal/workflow/http/{team_issue_types_get,team_issue_types_put,allowed_transitions,status_visibility}.go` | F06-03 | RULE-28..30; `409 workflow.unmapped_issues` body; hidden statuses omitted per caller | M | 06, 07 |
 | F06-09 | Issue types admin API | api | `internal/workflow/issuetypes/*.go`, `internal/workflow/http/issue_types_*.go` | 02 tables | RULE-37/38; hierarchy cycles rejected; events | M | 06 |
-| F06-10 | Field resolver, fold, golden vectors | api | `internal/fieldcfg/{fold,units,resolver,for_actor,missing,defaults}.go`, `testdata/resolver_vectors.json` | F06-01 | RULE-43/44/51/54; Go SQL-fold equals Go fold on 5k random cases | L | 02, 03 |
-| F06-11 | Effective cache, recompute job, create-config and field-config endpoints | api | `internal/fieldcfg/{effective_cache,recompute_job}.go`, `internal/fields/http/{create_config,issue_field_config}.go` | F06-10, 01 `FieldMatrix` | RULE-52/53; ETag/304; stale-epoch recompute single-flight test; p95 targets in section 11 | M | 12, 13 |
-| F06-12 | Field defs, options, role fields, index job | api | `internal/fields/{defs,options,typeconfig,valuecheck,archive,usage,index_job}.go`, `internal/fields/http/{list_fields,create_field,get_field,patch_field,put_options,archive_field,restore_field,usage}.go` | F06-01 | RULE-39..42,45,49,50; 200-field limit; type_config validation per type | L | 11, 13 |
-| F06-13 | Field config matrix API, cells, validation, publish applier | api | `internal/fieldcfg/{matrix,cells,validate,publish_apply,backfill_gate}.go`, `internal/fields/http/matrix_*.go`, `versions.go`, `restore_version.go`, `role_access.go` | F06-10, F06-12, F3 | RULE-47,48,55..58; every validation code tested; resets delete rows | L | 11 |
-| F06-14 | Convert, backfill, rollback jobs | api | `internal/fields/convert/*.go`, `internal/fields/backfill/*.go`, `internal/fields/http/{convert_preview,convert,backfill,job_*}.go` | F06-12, 02 `SystemPatchCustom` | RULE-46..48; compat matrix tests; rollback restores byte-identical values; 100k issue run < 60 s | L | 15 |
-| F06-15 | Role defaults API and resolver | api | `internal/fieldcfg/roledefaults.go`, `internal/fields/http/role_defaults_*.go` | F06-12 | RULE-51; member removal hook deletes rows | S | 14 |
 | F06-16 | SLA pause write-through | api | `internal/workflow/slaadapter/apply_sla.go`, `internal/workflow/slaadapter/adapter.go` (invoked from the publish applier via the `SlaApplier` interface owned by F06-05) | F06-05, 05 `SetStatusPause` | RULE-7; publish failure leaves 05 rows unchanged; entitlement `sla` gating | S | 14 |
 | F06-17 | Contracts and contract tests | api | `contract/workflow.yaml`, `contract/fields.yaml`, `internal/workflow/contract_test.go`, `internal/fields/contract_test.go` | F2 common.yaml | spec lints (valid OpenAPI 3.1); every operation has a conformance test hitting a real handler; generated SDK builds | M | all api |
 | F06-18 | Seeds, fixtures and mocks | infra | `testdata/f06/{workflows,fields,field_configs}.json`, `testdata/draft_ops_vectors.json`, `mocks/f06/*.ts` | none | mock server serves every endpoint with Software/Support/Blank data; used by UI units | M | 01 |
@@ -2021,15 +2024,13 @@ Sizes: S <= 0.5 day, M ~ 1-2 days, L ~ 3-4 days. "Mock" = mock server fixtures f
 | F06-21 | Transition matrix, panel, gate editor | ui | `src/features/admin-workflow/{TransitionMatrix,TransitionPanel,GateEditor,AclEditor}.tsx` | F06-19 | grid a11y (axe), keyboard navigation, schema-driven gate forms from `/gate-types`, strict banner | L | 20 |
 | F06-22 | Team workflow settings, mapping dialog, status visibility, delete dialog | ui | `src/features/admin-workflow/{TeamWorkflowSettings,StatusMappingDialog,StatusVisibilityPanel,StatusDeleteDialog}.tsx` | F06-19 | deletion wizard drives plan->execute->progress against mock; rebind mapping prefilled | M | 20, 21 |
 | F06-23 | Issue types page | ui | `src/features/admin-issue-types/{IssueTypesPage,IssueTypeDrawer,HierarchyEditor}.tsx` | F06-19 | create/edit/archive/restore; hierarchy chips validation | M | 20 |
-| F06-24 | Field catalogue and field editor | ui | `src/features/admin-fields/{FieldCataloguePage,FieldEditorDrawer,OptionsEditor,TypeConfigForm,RoleDefaultsEditor}.tsx` | F06-19 | all 12 types create/edit; key slug validation; role field toggle; options reorder | L | 25 |
-| F06-25 | Field configuration matrix and live preview | ui | `src/features/admin-fields/{FieldConfigMatrixPage,ScopeSelector,CellEditors,RequiredModePopover,LivePreviewPane}.tsx` | F06-19, F06-24 (types) | scope switching shows source badges; reset to inherited; preview updates < 100 ms; role/customer selector | L | 24 |
-| F06-26 | Field lifecycle dialogs | ui | `src/features/admin-fields/{ConvertDialog,BackfillDialog,UsageDrawer,ArchiveConfirm,JobProgressToast}.tsx` | F06-19 | convert preview counts and samples; backfill choices block publish until chosen | M | 25 |
 | F06-27 | Gate prompt library | ui | `src/features/gates/{GatePromptDialog,withGateRetry,buildRetryPatch}.ts(x)` | F06-18 | atomic retry replays PATCH with new idempotency key; card snaps back on cancel; override reason flow | M | 20-26 |
 | F06-28 | Draft/version UI (diff, history, restore) | ui | `src/features/admin-workflow/{DiffView,VersionsDrawer}.tsx`, `src/features/admin-fields/{FieldsDiffView,FieldVersionsDrawer}.tsx` | F06-19 | diff renders JSON-patch semantically; restore opens draft; conflict banner | M | 25 |
 | F06-29 | End-to-end tests | infra | `e2e/f06/{workflow-publish,gate-retry,status-delete,fields-matrix,convert-rollback,customer-view}.spec.ts` | F06-06..28 | all scenarios in section 11 pass on Floci stack | L | none |
 | F06-30 | Observability, docs, i18n catalogue | docs | `internal/{workflow,fields,gates}/metrics.go`, `docs/runbooks/f06-config.md`, `src/i18n/en/{admin-workflow,admin-fields,gates}.json` | all | dashboards render; every i18n key in section 9.4 exists; runbook covers stuck jobs | M | 29 |
 | F06-31 | Sync providers for status, workflow, field def, field config | api | `internal/workflow/syncprov/{status,workflow,transition}.go`, `internal/fieldcfg/syncprov/{field_def,field_config}.go` | F06-05, F06-10, F17-U14 | Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for Status, Workflow, FieldDef, FieldConfig and gate-less transitions with `authz.SQL` / S1 / customer projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms | M | F17-U14 |
-| F06-40 | Free-plan parity: remove plan caps on workflows, gates, custom fields | api | `internal/entitlements/f06_limits.go`, `internal/entitlements/f06_limits_test.go` | F06-03, F06-02 | Free workspace creates a 2nd workflow, 20 gates and 30 custom fields without 402; only the plan-independent safety ceilings (200 fields) reject; table test across all four plans shows identical limits | S | |
+| F06-40 | Free-plan parity test (no plan caps on workflows, gates, custom fields; the four always-true entitlement keys and `x-entitlement` marks are dropped) | api | `internal/entitlements/f06_limits.go`, `internal/entitlements/f06_limits_test.go` | F06-03, F06-02 | Free workspace creates a 2nd workflow, 20 gates and 30 custom fields without 402; only the plan-independent safety ceilings (200 fields) reject; table test across all four plans shows identical limits | S | |
+| F06-41 | Status guard: `FOR KEY SHARE`, soft-deleted status rejection, dual-workflow validity during rebind | api | `internal/workflow/statuslock/{lock,guard}.go`, `db/migrations/wfc/0008_status_guard.sql` (extends `issues_status_guard`, 03), `internal/workflow/statuslock/lock_test.go` | F06-01, F06-03, F06-07 | write into a status while its deletion final transaction commits returns `status_not_in_workflow` or lands before the plan and is moved, never orphaned; role deletion is blocked while a transition references the role (Q7); lock-order test of 02 3.1 passes with the publish shape | M | 08 |
 
 ## 11. Test plan
 
@@ -2069,12 +2070,12 @@ Sizes: S <= 0.5 day, M ~ 1-2 days, L ~ 3-4 days. "Mock" = mock server fixtures f
 - **Log fields** (structured): `workspace_id, user_id, request_id, actor_type, team_id, issue_type_id, workflow_id, from_status_id, to_status_id, via, gate_ids, gate_types, decision(allowed|acl|not_allowed|gate_failed|overridden|bypassed), draft_id, draft_version, config_version, plan_id, job_id, field_id, epoch`.
 - **Metrics:** `workflow_check_change_duration_seconds{result}`; `gate_eval_total{type,result}`, `gate_eval_duration_seconds{type}`; `gate_failed_total{type,via}`; `gate_override_total`; `workflow_cache_hit_ratio`; `fieldcfg_effective_lookup_total{hit|stale|miss}`, `fieldcfg_recompute_duration_seconds`, `fieldcfg_recompute_singleflight_waits_total`; `config_publish_duration_seconds{domain}`, `config_publish_conflict_total{domain}`, `config_validation_errors_total{code}`; `status_deletion_moved_total`, `status_deletion_batch_duration_seconds`; `field_job_processed_total{kind}`, `field_job_failed_total{kind}`; `field_locked_rejections_total`.
 - **Traces:** spans `workflow.check_change` (children: `acl`, `gates.evaluate`, `fieldcfg.missing`), `config.publish` (children per applier step), `fieldcfg.recompute`, `jobs.status_deletion.batch`; attributes carry ids above, never user content.
-- **Alarms:** gate eval p95 > 25 ms for 10 min; effective cache `stale+miss` ratio > 5% for 10 min after steady state; recompute job > 120 s; any job `failed` or no heartbeat 5 min; publish conflict rate > 20% (UX); `unknown_gate_type` failures > 0 (downgrade drift); status deletion throughput < 500 issues/s.
+- **Alarms:** gate evaluation alone (own budget, `gate_eval_duration_seconds` p95 > 25 ms; `CheckChange` as a whole keeps its 8 ms budget) for 10 min; effective cache `stale+miss` ratio > 5% for 10 min after steady state; recompute job > 120 s; any job `failed` or no heartbeat 5 min; publish conflict rate > 20% (UX); `unknown_gate_type` failures > 0 (downgrade drift); status deletion throughput < 500 issues/s.
 - **Dashboard** "Config engine": gate outcomes by type, top failing gates (admin insight), cache health, publish rate and latency, job queue depth and durations, field lock rejections.
 
 ## 13. Rollout
 
-- **Flags/entitlements:** `workflow_custom`, `issue_types_custom`, `gates`, `custom_fields`, `draft_publish`, `integrations_git`, `sla` (existing keys); platform flag `f06.gate_prompt_ui` (default on) and kill switch `f06.gates_enforce` (default on; off = gates and field requirements log-only, ACL still enforced; instance-admin only, audited); `f06.matrix_preview` (default on).
+- **Flags/entitlements:** `workflow_custom`, `issue_types_custom`, `gates`, `custom_fields`, `draft_publish`, `integrations_git`, `sla` (existing keys); platform flag `f06.gate_prompt_ui` (default on) and kill switch `f06.gates_enforce` (default on; off = gates and field requirements log-only, ACL still enforced; instance-admin only; **expires after 24 h by default and writes one audit row per use**, Q6); `f06.matrix_preview` (default on).
 - **Order:** migrations `wfc/0002-0007` -> deploy API behind routes -> seed blueprints (blueprint feature) -> enable UI chunks. Backfill: on first deploy run `fields.recompute` for all workspaces and `config_references` rebuild job for gates/field configs (owners' nightly self-healing job covers the rest).
 - **Back-compat:** additive routes only; `gate_failed` body superset of 12-api-conventions (`gate.rule_id` -> `gate_id`); announced in API changelog.
 - **Kill switch / rollback:** feature flags above; draft/published content is versioned so a bad publish is undone by restore; convert has the 14-day rollback; status deletion has no undo (documented in the confirm dialog).
@@ -2098,12 +2099,12 @@ Sizes: S <= 0.5 day, M ~ 1-2 days, L ~ 3-4 days. "Mock" = mock server fixtures f
 
 ## 15. Definition of done
 
-- [ ] All 30 work units merged; every RULE-n has a passing automated test referencing its id.
+- [ ] All F06a work units merged (F06b has its own); every RULE-n has a passing automated test referencing its id.
 - [ ] `contract/workflow.yaml` and `contract/fields.yaml` lint, merged into `openapi.yaml`, SDKs regenerated, conformance tests green.
 - [ ] 02 calls `workflow.Engine.CheckChange` on every status change and create, and `gates.EmitFailedDetached` after rollback; 01 uses `AclReader`; 05 write-through verified in an integration test.
 - [ ] Draft/publish for `workflow` and `fields` works with F3 framework; below-Plus auto-publish verified; versions list, diff and restore work.
 - [ ] Events and atoms used exist in catalogues or addenda (`F06-events.md`, `F06-permissions.md`); entitlement keys and limits registered with 06.
-- [ ] Security tests pass (tenant isolation, IDOR, atom matrix, customer view, ReDoS guard); no gate bypass except audited paths.
+- [ ] Security tests pass (tenant isolation, IDOR, atom matrix, customer view, ReDoS guard); no gate bypass except audited paths and the `f06.gates_enforce` kill switch (24 h expiry, one audit row per use).
 - [ ] Performance targets in section 11 met on the 1M-issue dataset; recompute and deletion throughput verified.
 - [ ] UI: both admin areas, dialogs and gate prompt complete with all states (loading/empty/error/forbidden/offline); axe clean; keyboard paths work; pseudo-locale and RTL pass; Shadow DOM verified in the embedded host; bundle budgets met.
 - [ ] Metrics, logs, traces, alarms and dashboard live; runbook written; kill switches tested.

@@ -15,9 +15,9 @@ erDiagram
     int position
     uuid default_template_id FK "-> issue_templates"
     uuid sla_policy_id FK "-> sla_policies"
-    text created_at
-    text updated_at
-    text version
+    timestamptz created_at
+    timestamptz updated_at
+    int version
   }
   workflows {
     uuid id PK

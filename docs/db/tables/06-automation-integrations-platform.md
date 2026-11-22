@@ -1,15 +1,15 @@
-# Automation, integrations, platform: table reference (139 tables)
+# Automation, integrations, platform: table reference (140 tables)
 
 Generated from `docs/data-model/` by `db/extract.py` + `db/generate_diagrams.py`; do not edit by hand. A `~` after a type means the type was inferred from the column name; `?` after an FK target means the FK is inferred from the column name. See [EXTRACT-REPORT](../EXTRACT-REPORT.md) for parse limits.
 
 ## Contents
 
-[`rules`](#rules), [`rule_scope_items`](#rule_scope_items), [`rule_references`](#rule_references), [`rule_schedules`](#rule_schedules), [`rule_runs`](#rule_runs), [`rule_run_actions`](#rule_run_actions), [`rule_delays`](#rule_delays), [`rule_chain_visits`](#rule_chain_visits), [`rule_stats_daily`](#rule_stats_daily), [`rule_templates`](#rule_templates), [`gate_types`](#gate_types), [`webhooks`](#webhooks), [`webhook_teams`](#webhook_teams), [`webhook_deliveries`](#webhook_deliveries), [`webhook_event_payloads`](#webhook_event_payloads), [`incoming_webhook_endpoints`](#incoming_webhook_endpoints), [`incoming_webhook_receipts`](#incoming_webhook_receipts), [`integrations`](#integrations), [`user_integration_accounts`](#user_integration_accounts), [`integration_event_receipts`](#integration_event_receipts), [`managed_secrets`](#managed_secrets), [`managed_secret_versions`](#managed_secret_versions), [`mcp_settings`](#mcp_settings), [`mcp_usage_log`](#mcp_usage_log), [`git_repo_links`](#git_repo_links), [`git_status_mappings`](#git_status_mappings), [`git_links`](#git_links), [`chat_thread_links`](#chat_thread_links), [`chat_thread_messages`](#chat_thread_messages), [`chat_conversation_refs`](#chat_conversation_refs), [`channel_routes`](#channel_routes), [`channel_route_targets`](#channel_route_targets), [`channel_route_posts`](#channel_route_posts), [`notification_types`](#notification_types), [`notifications`](#notifications), [`notification_deliveries`](#notification_deliveries), [`notification_prefs`](#notification_prefs), [`notification_user_settings`](#notification_user_settings), [`notification_digests`](#notification_digests), [`inbox_counters`](#inbox_counters), [`push_subscriptions`](#push_subscriptions), [`reminders`](#reminders), [`jobs`](#jobs), [`outbox`](#outbox), [`outbox_relay_state`](#outbox_relay_state), [`idempotency_keys`](#idempotency_keys), [`workspace_sync`](#workspace_sync), [`change_log`](#change_log), [`consumer_inbox`](#consumer_inbox), [`job_kinds`](#job_kinds), [`job_schedules`](#job_schedules), [`daily_job_runs`](#daily_job_runs), [`import_jobs`](#import_jobs), [`import_errors`](#import_errors), [`import_mapping_presets`](#import_mapping_presets), [`import_created_entities`](#import_created_entities), [`import_placeholder_users`](#import_placeholder_users), [`import_bypass_grants`](#import_bypass_grants), [`import_bypass_grant_teams`](#import_bypass_grant_teams), [`sync_connectors`](#sync_connectors), [`sync_field_sets`](#sync_field_sets), [`sync_errors`](#sync_errors), [`sync_conflicts`](#sync_conflicts), [`sync_log`](#sync_log), [`export_jobs`](#export_jobs), [`export_schedules`](#export_schedules), [`export_allowed_recipients`](#export_allowed_recipients), [`audit_chain_heads`](#audit_chain_heads), [`audit_log`](#audit_log), [`audit_anchors`](#audit_anchors), [`audit_verifications`](#audit_verifications), [`audit_sinks`](#audit_sinks), [`plans`](#plans), [`feature_registry`](#feature_registry), [`plan_entitlements`](#plan_entitlements), [`workspace_plans`](#workspace_plans), [`workspace_entitlement_overrides`](#workspace_entitlement_overrides), [`workspace_addons`](#workspace_addons), [`licenses`](#licenses), [`usage_counters`](#usage_counters), [`rate_limit_buckets`](#rate_limit_buckets), [`rate_limit_overrides`](#rate_limit_overrides), [`usage_events`](#usage_events), [`api_usage_hourly`](#api_usage_hourly), [`vouchers`](#vouchers), [`voucher_redemptions`](#voucher_redemptions), [`workspace_discounts`](#workspace_discounts), [`seat_snapshots`](#seat_snapshots), [`billing_events`](#billing_events), [`subscriptions`](#subscriptions), [`invoices`](#invoices), [`retention_targets`](#retention_targets), [`retention_policies`](#retention_policies), [`purge_runs`](#purge_runs), [`partition_registry`](#partition_registry), [`glossaries`](#glossaries), [`glossary_entries`](#glossary_entries), [`translation_providers`](#translation_providers), [`translation_settings`](#translation_settings), [`translation_cache`](#translation_cache), [`translation_usage`](#translation_usage), [`ai_providers`](#ai_providers), [`embeddings`](#embeddings), [`feature_flags`](#feature_flags), [`instance_config`](#instance_config), [`deployment_licences`](#deployment_licences), [`workspace_account_state`](#workspace_account_state), [`ban_events`](#ban_events), [`account_identifiers`](#account_identifiers), [`trial_abuse_signals`](#trial_abuse_signals), [`automation_detections`](#automation_detections), [`git_pull_requests`](#git_pull_requests), [`git_pr_reviewers`](#git_pr_reviewers), [`review_threads_sync`](#review_threads_sync), [`review_user_state`](#review_user_state), [`review_preferences`](#review_preferences), [`repo_review_settings`](#repo_review_settings), [`review_guides`](#review_guides), [`review_cache_entries`](#review_cache_entries), [`control.tenant_databases`](#controltenant_databases), [`control.tenant_placements`](#controltenant_placements), [`control.tenant_limits`](#controltenant_limits), [`control.tenant_moves`](#controltenant_moves), [`control.fleet_migration_runs`](#controlfleet_migration_runs), [`control.fleet_migration_items`](#controlfleet_migration_items), [`tenant_data_keys`](#tenant_data_keys), [`app.tenant_fence`](#apptenant_fence), [`control.tenant_realm_index`](#controltenant_realm_index), [`control.tenant_member_index`](#controltenant_member_index), [`control.tenant_summary`](#controltenant_summary), [`control.tenant_usage_rollup`](#controltenant_usage_rollup), [`support_access_grants`](#support_access_grants), [`instance_operator_scopes`](#instance_operator_scopes), [`archive_manifests`](#archive_manifests), [`archive_runs`](#archive_runs), [`archive_tombstones`](#archive_tombstones), [`issue_external_ids`](#issue_external_ids), [`issue_archive_search`](#issue_archive_search), [`browser_store_keys`](#browser_store_keys)
+[`rules`](#rules), [`rule_scope_items`](#rule_scope_items), [`rule_references`](#rule_references), [`rule_schedules`](#rule_schedules), [`rule_runs`](#rule_runs), [`rule_run_actions`](#rule_run_actions), [`rule_delays`](#rule_delays), [`rule_chain_visits`](#rule_chain_visits), [`rule_stats_daily`](#rule_stats_daily), [`rule_templates`](#rule_templates), [`gate_types`](#gate_types), [`webhooks`](#webhooks), [`webhook_teams`](#webhook_teams), [`webhook_deliveries`](#webhook_deliveries), [`webhook_event_payloads`](#webhook_event_payloads), [`incoming_webhook_endpoints`](#incoming_webhook_endpoints), [`incoming_webhook_receipts`](#incoming_webhook_receipts), [`integrations`](#integrations), [`user_integration_accounts`](#user_integration_accounts), [`integration_event_receipts`](#integration_event_receipts), [`managed_secrets`](#managed_secrets), [`managed_secret_versions`](#managed_secret_versions), [`mcp_settings`](#mcp_settings), [`mcp_usage_log`](#mcp_usage_log), [`git_repo_links`](#git_repo_links), [`git_status_mappings`](#git_status_mappings), [`git_links`](#git_links), [`chat_thread_links`](#chat_thread_links), [`chat_thread_messages`](#chat_thread_messages), [`chat_conversation_refs`](#chat_conversation_refs), [`channel_routes`](#channel_routes), [`channel_route_targets`](#channel_route_targets), [`channel_route_posts`](#channel_route_posts), [`notification_types`](#notification_types), [`notifications`](#notifications), [`notification_deliveries`](#notification_deliveries), [`notification_prefs`](#notification_prefs), [`notification_user_settings`](#notification_user_settings), [`notification_digests`](#notification_digests), [`inbox_counters`](#inbox_counters), [`push_subscriptions`](#push_subscriptions), [`reminders`](#reminders), [`jobs`](#jobs), [`outbox`](#outbox), [`outbox_relay_state`](#outbox_relay_state), [`idempotency_keys`](#idempotency_keys), [`workspace_sync`](#workspace_sync), [`change_log`](#change_log), [`consumer_inbox`](#consumer_inbox), [`job_kinds`](#job_kinds), [`job_schedules`](#job_schedules), [`daily_job_runs`](#daily_job_runs), [`import_jobs`](#import_jobs), [`import_errors`](#import_errors), [`import_mapping_presets`](#import_mapping_presets), [`import_created_entities`](#import_created_entities), [`import_placeholder_users`](#import_placeholder_users), [`import_bypass_grants`](#import_bypass_grants), [`import_bypass_grant_teams`](#import_bypass_grant_teams), [`sync_connectors`](#sync_connectors), [`sync_field_sets`](#sync_field_sets), [`sync_errors`](#sync_errors), [`sync_conflicts`](#sync_conflicts), [`sync_log`](#sync_log), [`export_jobs`](#export_jobs), [`export_schedules`](#export_schedules), [`export_allowed_recipients`](#export_allowed_recipients), [`audit_chain_heads`](#audit_chain_heads), [`audit_log`](#audit_log), [`audit_payloads`](#audit_payloads), [`audit_anchors`](#audit_anchors), [`audit_verifications`](#audit_verifications), [`audit_sinks`](#audit_sinks), [`plans`](#plans), [`feature_registry`](#feature_registry), [`plan_entitlements`](#plan_entitlements), [`workspace_plans`](#workspace_plans), [`workspace_entitlement_overrides`](#workspace_entitlement_overrides), [`workspace_addons`](#workspace_addons), [`licenses`](#licenses), [`usage_counters`](#usage_counters), [`rate_limit_buckets`](#rate_limit_buckets), [`rate_limit_overrides`](#rate_limit_overrides), [`usage_events`](#usage_events), [`api_usage_hourly`](#api_usage_hourly), [`vouchers`](#vouchers), [`voucher_redemptions`](#voucher_redemptions), [`workspace_discounts`](#workspace_discounts), [`seat_snapshots`](#seat_snapshots), [`billing_events`](#billing_events), [`subscriptions`](#subscriptions), [`invoices`](#invoices), [`retention_targets`](#retention_targets), [`retention_policies`](#retention_policies), [`purge_runs`](#purge_runs), [`partition_registry`](#partition_registry), [`erasure_targets`](#erasure_targets), [`notification_keeps`](#notification_keeps), [`glossaries`](#glossaries), [`glossary_entries`](#glossary_entries), [`translation_providers`](#translation_providers), [`translation_settings`](#translation_settings), [`translation_cache`](#translation_cache), [`translation_usage`](#translation_usage), [`ai_providers`](#ai_providers), [`embeddings`](#embeddings), [`feature_flags`](#feature_flags), [`instance_config`](#instance_config), [`deployment_licences`](#deployment_licences), [`workspace_account_state`](#workspace_account_state), [`ban_events`](#ban_events), [`instance_alerts`](#instance_alerts), [`git_pull_requests`](#git_pull_requests), [`git_pr_reviewers`](#git_pr_reviewers), [`review_threads_sync`](#review_threads_sync), [`review_user_state`](#review_user_state), [`review_preferences`](#review_preferences), [`repo_review_settings`](#repo_review_settings), [`review_guides`](#review_guides), [`review_cache_entries`](#review_cache_entries), [`control.tenant_databases`](#controltenant_databases), [`control.tenant_placements`](#controltenant_placements), [`control.tenant_limits`](#controltenant_limits), [`control.tenant_moves`](#controltenant_moves), [`control.fleet_migration_runs`](#controlfleet_migration_runs), [`control.fleet_migration_items`](#controlfleet_migration_items), [`tenant_data_keys`](#tenant_data_keys), [`app.tenant_fence`](#apptenant_fence), [`control.tenant_realm_index`](#controltenant_realm_index), [`control.tenant_member_index`](#controltenant_member_index), [`control.tenant_summary`](#controltenant_summary), [`control.tenant_usage_rollup`](#controltenant_usage_rollup), [`support_access_grants`](#support_access_grants), [`instance_operator_scopes`](#instance_operator_scopes), [`archive_manifests`](#archive_manifests), [`archive_runs`](#archive_runs), [`archive_tombstones`](#archive_tombstones), [`issue_external_ids`](#issue_external_ids), [`issue_archive_search`](#issue_archive_search), [`browser_store_keys`](#browser_store_keys)
 
 ### `rules`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#31-rules) (line 118, section 3.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#31-rules) (line 121, section 3.1)
 
 **Purpose.** one automation (deterministic trigger/conditions/actions).
 
@@ -87,7 +87,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rule_scope_items`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#32-rule_scope_items) (line 237, section 3.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#32-rule_scope_items) (line 242, section 3.2)
 
 **Purpose.** queryable scope of a rule.
 
@@ -114,7 +114,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rule_references`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#33-rule_references) (line 248, section 3.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#33-rule_references) (line 256, section 3.3)
 
 **Purpose.** every entity a rule's definition/scope points at, to power "referenced field/status deleted" alerts, the `field_usage` view and delete-blocking.
 
@@ -140,7 +140,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rule_schedules`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#34-rule_schedules) (line 258, section 3.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#34-rule_schedules) (line 269, section 3.4)
 
 **Purpose.** next-fire state for `schedule` triggers.
 
@@ -173,7 +173,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rule_runs`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#35-rule_runs-part-m) (line 274, section 3.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#35-rule_runs-part-m) (line 288, section 3.5)
 
 **Purpose.** one execution of a rule for one trigger event (history page, explainer, billing meter).
 
@@ -236,7 +236,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rule_run_actions`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#36-rule_run_actions-part-m-same-created_at-as-parent-run) (line 323, section 3.6)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#36-rule_run_actions-part-m-same-created_at-as-parent-run) (line 341, section 3.6)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -275,7 +277,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rule_delays`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#37-rule_delays) (line 342, section 3.7)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#37-rule_delays) (line 363, section 3.7)
 
 **Purpose.** pending delay steps; scheduler resumes them.
 
@@ -326,7 +328,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rule_chain_visits`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `ephemeral`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#38-rule_chain_visits-unlogged-loop-guard) (line 366, section 3.8)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#38-rule_chain_visits-unlogged-loop-guard) (line 390, section 3.8)
 
 **Purpose.** block same-rule re-entry within one causal chain and record depth.
 
@@ -352,7 +354,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rule_stats_daily`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#39-rule_stats_daily) (line 377, section 3.9)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#39-rule_stats_daily) (line 404, section 3.9)
 
 **Purpose.** cheap list/usage counters without scanning `rule_runs`.
 
@@ -379,7 +381,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rule_templates`
 
 domain `automation-integrations-platform` · scope **instance** · tags: `instance-level`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#310-rule_templates-inst-ro) (line 387, section 3.10)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#310-rule_templates-inst-ro) (line 417, section 3.10)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -401,7 +405,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `gate_types`
 
 domain `automation-integrations-platform` · scope **instance** · tags: `instance-level`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#311-gate_types-inst-ro) (line 400, section 3.11)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#311-gate_types-inst-ro) (line 433, section 3.11)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -424,7 +430,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `webhooks`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#41-webhooks-outbound) (line 415, section 4.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#41-webhooks-outbound) (line 453, section 4.1)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -432,7 +440,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `workspace_id` | uuid | no |  |  | standard column (macro) |
 | `name` | text | no |  |  |  |
 | `description` | text | yes |  |  |  |
-| `url` | text | no |  |  | check `url ~ '^https://'` unless instance config `webhooks.allow_http` (dev) ; max 2048; SSRF-validated at create and at send (no private ranges unless on-prem config allows) |
+| `url` | text | no |  |  | check `url ~ '^https://'` unless instance config `webhooks.allow_http` (dev) ; max 2048; validation per F19 |
 | `resource_types` | text[] | no |  |  | check not empty and `&lt;@` the catalog (events.md 4.1: `Issue,Comment,Reaction,IssueLabel,Attachment,Project,ProjectUpdate,Document,Cycle,Customer,CustomerRequest,User,IssueSLA,OAuthApp,Release,Compone… |
 | `all_public_teams` | boolean | no | true |  | false = only `webhook_teams` |
 | `include_internal` | boolean | no | false |  | opt-in internal comments/hidden fields |
@@ -497,9 +505,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `webhook_teams`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#42-webhook_teams) (line 464, section 4.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#42-webhook_teams) (line 505, section 4.2)
 
-**Purpose.** PK `(webhook_id, team_id)`; FKs composite to webhooks and teams (03/01).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -524,7 +532,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `webhook_deliveries`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#43-webhook_deliveries-part-m-queue--log) (line 470, section 4.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#43-webhook_deliveries-part-m-queue--log) (line 514, section 4.3)
 
 **Purpose.** one row per (webhook, event).
 
@@ -543,6 +551,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `max_attempts` | smallint | no | 4 |  |  |
 | `next_attempt_at` | timestamptz | yes |  |  | null when terminal |
 | `payload` | jsonb | yes |  |  | **D-03 (batch 15):** no longer stored in clear. Null for every new row; the shared `webhook_event_payloads.payload_enc` holds the body. Kept nullable only for blanked rows (retention) and rows writte… |
+| `entity_id` | uuid | yes |  |  | DEC-3: primary entity of the event (issue, comment, ...), copied from `outbox.entity_id`, so erasure by entity (F19 RULE-13) needs no payload scan; index `(workspace_id, entity_id, created_at)` |
 | `payload_ref` | uuid | no |  |  | R2-O7: logical ref to the shared projected body in `webhook_event_payloads` (4.3a); with `created_at` (the event time, equal on both rows) it identifies the shared row. The body, `payload_kek_id` and… |
 | `webhook_timestamp` | timestamptz | no |  |  | R2-O7: projection time, merged into the JSON at send time in a fixed field order so the body stays byte-identical across retries; a redelivery gets a fresh value |
 | `includes_internal` | boolean | no | false |  | **D-03:** the body contains data projected under `include_internal`; readers without `webhook.internal.enable` get the payload redacted |
@@ -581,9 +590,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `webhook_event_payloads`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#43a-webhook_event_payloads-part-m-shared-encrypted-payload-per-event-and-audience) (line 512, section 4.3a)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#43a-webhook_event_payloads-part-m-shared-encrypted-payload-per-event-and-audience) (line 561, section 4.3a)
 
-**Purpose.** Purpose (R2-O7): one stored projected body per (event, resource type, audience, restricted flag), referenced by every delivery row of that audience (20 hooks no longer mean 20 encrypted copies).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -615,7 +624,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `incoming_webhook_endpoints`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#44-incoming_webhook_endpoints) (line 530, section 4.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#44-incoming_webhook_endpoints) (line 582, section 4.4)
 
 **Purpose.** `POST /v1/webhooks/in/{rule_id}` target configuration, one per rule with an `incoming_webhook` trigger.
 
@@ -650,9 +659,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `incoming_webhook_receipts`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#45-incoming_webhook_receipts-part-m) (line 556, section 4.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#45-incoming_webhook_receipts-part-m) (line 611, section 4.5)
 
-**Purpose.** Index `(workspace_id, endpoint_id, created_at desc, id desc)`.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -683,7 +692,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `integrations`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#51-integrations) (line 574, section 5.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#51-integrations) (line 632, section 5.1)
 
 **Purpose.** one configured connection to an external system; holds encrypted credentials.
 
@@ -747,7 +756,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `user_integration_accounts`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#52-user_integration_accounts) (line 632, section 5.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#52-user_integration_accounts) (line 693, section 5.2)
 
 **Purpose.** Per-user links ("create as me", DMs, Git author mapping, connected accounts in preferences).
 
@@ -789,12 +798,12 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `integration_event_receipts`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#53-integration_event_receipts-part-m) (line 647, section 5.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#53-integration_event_receipts-part-m) (line 711, section 5.3)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
-| `id` |  | no |  | PK | PK `(id, created_at)` |
-| `created_at` |  | no |  | PK | PK `(id, created_at)` |
+| `id` | uuid | no |  | PK | PK `(id, created_at)` |
+| `created_at` | timestamptz | no |  | PK | PK `(id, created_at)` |
 | `workspace_id` | uuid | no |  |  |  |
 | `integration_id` | uuid | no |  |  |  |
 | `provider_delivery_id` | text | no |  |  | `X-GitHub-Delivery`, `X-Gitlab-Event-UUID`, Slack `event_id` |
@@ -816,7 +825,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `managed_secrets`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#54-managed_secrets-and-managed_secret_versions-certificates-and-keys-with-rotation) (line 662, section 5.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#54-managed_secrets-and-managed_secret_versions-certificates-and-keys-with-rotation) (line 732, section 5.4)
 
 **Purpose.** **Columns of `managed_secrets`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -855,7 +864,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `managed_secret_versions`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#54-managed_secrets-and-managed_secret_versions-certificates-and-keys-with-rotation) (line 663, section 5.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#54-managed_secrets-and-managed_secret_versions-certificates-and-keys-with-rotation) (line 733, section 5.4)
 
 **Purpose.** **Columns of `managed_secret_versions`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -901,7 +910,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `mcp_settings`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#55-mcp_settings-f28-r1-one-row-per-workspace) (line 732, section 5.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#55-mcp_settings-f28-r1-one-row-per-workspace) (line 802, section 5.5)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -928,12 +937,12 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `mcp_usage_log`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#56-mcp_usage_log-f28-r2-part-m-monthly-on-created_at) (line 746, section 5.6)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#56-mcp_usage_log-f28-r2-part-m-monthly-on-created_at) (line 819, section 5.6)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
 | `id` | uuid | no |  | PK | UUIDv7; PK `(id, created_at)` |
-| `created_at` | timestamptz | no |  |  | partition key |
+| `created_at` | timestamptz | no |  | PK | partition key |
 | `workspace_id` | uuid | no |  |  |  |
 | `user_id` | uuid | no |  |  | acting user (the app user for workspace keys) |
 | `credential_kind` | text | no |  |  | `api_key` (audience `mcp`), `oauth` (audience `mcp`) |
@@ -947,7 +956,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `request_id` | text | yes |  |  | `X-Request-Id` |
 | `updated_at` | timestamptz | no | now() |  | standard column (macro) |
 
-- **PK** (documented): `id`
+- **PK** (documented): `id`, `created_at`
 
 | Index | Columns | Predicate | Method | Purpose |
 |---|---|---|---|---|
@@ -963,7 +972,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `git_repo_links`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#61-git_repo_links) (line 766, section 6.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#61-git_repo_links) (line 842, section 6.1)
 
 **Purpose.** repository linked to a team (branch naming, default target branch, provider hook state).
 
@@ -1011,7 +1020,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `git_status_mappings`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#62-git_status_mappings) (line 787, section 6.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#62-git_status_mappings) (line 866, section 6.2)
 
 **Purpose.** admin-facing mapping event -&gt; status per team; each row generates/owns a `rules` row (`kind='git_mapping'`, so history, limits and loop guard apply uniformly).
 
@@ -1052,7 +1061,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `git_links`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#63-git_links) (line 804, section 6.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#63-git_links) (line 886, section 6.3)
 
 **Purpose.** branch / PR / commit linked to an issue (issue Links tab, gate `pr_merged`, list "has PR" filter).
 
@@ -1109,7 +1118,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `chat_thread_links`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#64-chat_thread_links) (line 830, section 6.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#64-chat_thread_links) (line 915, section 6.4)
 
 **Purpose.** Slack/Teams thread &lt;-&gt; issue comments sync (decided: external comments only by default; internal opt-in per mapping).
 
@@ -1148,7 +1157,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `chat_thread_messages`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#65-chat_thread_messages-f20-q3) (line 846, section 6.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#65-chat_thread_messages-f20-q3) (line 934, section 6.5)
 
 **Purpose.** Message id &lt;-&gt; comment id map for edit, delete and echo suppression of synced chat threads.
 
@@ -1180,7 +1189,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `chat_conversation_refs`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#66-chat_conversation_refs-f20-q4-teams-proactive-messaging) (line 857, section 6.6)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#66-chat_conversation_refs-f20-q4-teams-proactive-messaging) (line 948, section 6.6)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1211,7 +1220,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `channel_routes`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#71-channel_routes) (line 872, section 7.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#71-channel_routes) (line 966, section 7.1)
 
 **Purpose.** simple "post to channel(s) when text matches" page; compiles to a normal `rules` row (`kind='channel_route'`, trigger `issue.created`/`issue.updated`, one `notify` action).
 
@@ -1261,7 +1270,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `channel_route_targets`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#72-channel_route_targets) (line 930, section 7.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#72-channel_route_targets) (line 1027, section 7.2)
 
 **Purpose.** Unique `(route_id, integration_id, channel_id)`; index `(workspace_id, integration_id, channel_id)` (channel deleted -&gt; mark routes broken).
 
@@ -1294,7 +1303,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `channel_route_posts`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#73-channel_route_posts) (line 944, section 7.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#73-channel_route_posts) (line 1044, section 7.3)
 
 **Purpose.** Dedupe ledger and thread anchors.
 
@@ -1308,7 +1317,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `posted_at` | timestamptz | no |  |  |  |
 | `match_hash` | bytea | yes |  |  | hash of matched text, used when `dedupe_mode = every_match` to skip identical re-posts |
 
-- **PK** (documented): `workspace_id`, `route_id`, `issue_id`, `target_id`
+- **PK** (documented): `route_id`, `issue_id`, `target_id`
 - **tenant composite FK**: (workspace_id, issue_id) -> `issues`(workspace_id, id)
 
 | Index | Columns | Predicate | Method | Purpose |
@@ -1323,7 +1332,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `notification_types`
 
 domain `automation-integrations-platform` · scope **instance** · tags: `instance-level`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#81-notification_types-inst-ro) (line 956, section 8.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#81-notification_types-inst-ro) (line 1059, section 8.1)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1344,9 +1355,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `notifications`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#82-notifications-part-m) (line 968, section 8.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#82-notifications-part-m) (line 1073, section 8.2)
 
-**Purpose.** PK `(id, created_at)`.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1400,18 +1411,20 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 - Events: `notification.created`, `notification.read`, `notification.unread`, `notification.all_read`, `notification.snoozed`, `notification.unsnoozed`, `notification.archived`, `notification.deleted`
 - Permission atoms: `me.notifications.manage`
 - JSONB columns: `payload` (v1)
-- Referenced by (1): `notification_deliveries`
+- Referenced by (2): `notification_deliveries`, `notification_keeps`
 - Diagram: [Channel routing and notifications](../er/06-automation-integrations-platform-routing-notifications.md)
 
 ### `notification_deliveries`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#83-notification_deliveries-part-m-same-created_at-as-parent-notification) (line 1004, section 8.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#83-notification_deliveries-part-m-same-created_at-as-parent-notification) (line 1113, section 8.3)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
-| `id` |  | no |  | PK | PK `(id, created_at)`; created_at = parent's |
-| `created_at` |  | no |  | PK, FK -&gt; `notifications`.created_at | PK `(id, created_at)`; created_at = parent's |
+| `id` | uuid | no |  | PK | PK `(id, created_at)`; created_at = parent's |
+| `created_at` | timestamptz | no |  | PK, FK -&gt; `notifications`.created_at | PK part 2, partition key; the parent's `created_at` |
 | `workspace_id` | uuid | no |  |  |  |
 | `notification_id` | uuid | no |  | FK -&gt; `notifications`.id | FK `(workspace_id, notification_id, created_at) -&gt; notifications(workspace_id,id,created_at) ON DELETE CASCADE` (notifications also has `unique(workspace_id,id,created_at)`) |
 | `user_id` | uuid | no |  |  |  |
@@ -1444,7 +1457,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `notification_prefs`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#84-notification_prefs) (line 1021, section 8.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#84-notification_prefs) (line 1134, section 8.4)
 
 **Purpose.** matrix type x channel at three scopes.
 
@@ -1481,9 +1494,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `notification_user_settings`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#85-notification_user_settings) (line 1036, section 8.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#85-notification_user_settings) (line 1152, section 8.5)
 
-**Purpose.** Timezone from `user_prefs` (03).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1501,7 +1514,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `created_at` | timestamptz | no | now() |  | standard column (macro) |
 | `updated_at` | timestamptz | no | now() |  | standard column (macro) |
 
-- **PK** (documented): `id`, `workspace_id`, `user_id`
+- **PK** (documented): `workspace_id`, `user_id`
 - **FK**: (user_id) -> `users`(id)
 
 - RLS: **tenant**
@@ -1513,7 +1526,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `notification_digests`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#86-notification_digests) (line 1050, section 8.6)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#86-notification_digests) (line 1169, section 8.6)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1550,9 +1565,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `inbox_counters`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#87-inbox_counters) (line 1063, section 8.7)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#87-inbox_counters) (line 1185, section 8.7)
 
-**Purpose.** Maintained in the same tx as notification insert/read/archive (single-row upsert; reconciled nightly by `count(*)` job).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1573,7 +1588,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `push_subscriptions`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#88-push_subscriptions) (line 1072, section 8.8)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#88-push_subscriptions) (line 1197, section 8.8)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1609,7 +1626,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `reminders`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#89-reminders) (line 1087, section 8.9)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#89-reminders) (line 1215, section 8.9)
 
 **Purpose.** "remind me about this issue" (`H` on an issue; store named `reminders` in events.md 3.16).
 
@@ -1647,7 +1664,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `jobs`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#91-jobs) (line 1104, section 9.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#91-jobs) (line 1235, section 9.1)
 
 **Purpose.** Postgres queue adapter (ADR-004, events.md 5.2) for container/on-prem mode (`cmd/worker`) and the durable record of long jobs in every mode (in AWS mode work arrives through SQS, but `jobs` still tracks import/export/report/purge state and backs the `job.*` events).
 
@@ -1705,7 +1722,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `outbox`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#92-outbox-part-d) (line 1141, section 9.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#92-outbox-part-d) (line 1276, section 9.2)
 
 **Purpose.** transactional outbox and the durable event record for 7 days (D-evt-1, D-evt-9).
 
@@ -1740,15 +1757,17 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 
 - RLS: **tenant**
 - Partitioning: PART-D: range-partitioned by day on created_at; partitions pre-created 7 days ahead (06 section 0, 14.3)
-- Partitioning: daily partitions dropped 7 days after the last row was relayed** (D-evt-9; D-auto-10); a partition that still holds unrelayed rows is never dropped and raises `system.outbox_lag_alert` (an unrelayed row older than 10 min)
-- Retention: **daily partitions dropped 7 days after the last row was relayed** (D-evt-9; D-auto-10); a partition that still holds unrelayed rows is never dropped and raises `system.outbox_lag_alert` (an unrelayed row older than 10 min)
+- Partitioning: daily partitions dropped 7 days after the last row was relayed** (D-evt-9; D-auto-10); a partition that still holds unrelayed rows is never dropped and raises `system.outbox_lag_alert` (an unrelayed row older than 10 min). **No tenant `SEL…
+- Retention: **daily partitions dropped 7 days after the last row was relayed** (D-evt-9; D-auto-10); a partition that still holds unrelayed rows is never dropped and raises `system.outbox_lag_alert` (an unrelayed row older than 10 min). **N…
 - JSONB columns: `envelope`
 - Diagram: [Queue, outbox, sync id, idempotency](../er/06-automation-integrations-platform-queue-outbox.md)
 
 ### `outbox_relay_state`
 
 domain `automation-integrations-platform` · scope **system** · tags: `system`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#93-outbox_relay_state-sys-only) (line 1162, section 9.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#93-outbox_relay_state-sys-only) (line 1300, section 9.3)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1770,7 +1789,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `idempotency_keys`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#94-idempotency_keys) (line 1174, section 9.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#94-idempotency_keys) (line 1314, section 9.4)
 
 **Purpose.** `Idempotency-Key` on POST/PATCH (24 h) and internal dedupe scopes (`inwh:&lt;endpoint&gt;`, `intg:&lt;integration&gt;`, `import:&lt;job&gt;`, `ext:&lt;source&gt;` for email Message-ID / git delivery ids claimed before a producer transaction).
 
@@ -1807,8 +1826,8 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 
 ### `workspace_sync`
 
-domain `automation-integrations-platform` · scope **instance** · tags: `instance-level`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#95-workspace_sync-r7) (line 1198, section 9.5)
+domain `automation-integrations-platform` · scope **tenant**  
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#95-workspace_sync-r7) (line 1341, section 9.5)
 
 **Purpose.** the only source of `sync_id` (events.md 1.4, D-evt-2 default (a)).
 
@@ -1827,7 +1846,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `change_log`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `audit`, `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#96-change_log-part-m) (line 1214, section 9.6)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#96-change_log-part-m) (line 1360, section 9.6)
 
 **Purpose.** compact invalidation record: one row per (changed entity, transaction); read by realtime/SSE, `GET /v1/events/poll?since=`, `GET /v1/sync?since=` (events.md 1.4, 4.4).
 
@@ -1863,7 +1882,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `consumer_inbox`
 
 domain `automation-integrations-platform` · scope **system** · tags: `partitioned`, `system`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#97-consumer_inbox-part-d) (line 1231, section 9.7)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#97-consumer_inbox-part-d) (line 1380, section 9.7)
 
 **Purpose.** generic idempotency for consumers that have no natural unique key (`analytics`, `index`, `siem`, `cache-invalidator`); consumers with natural keys (events.md 1.5: `webhook_deliveries`, `notifications`, `rule_runs`, ...) do not use it.
 
@@ -1885,9 +1904,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `job_kinds`
 
 domain `automation-integrations-platform` · scope **instance** · tags: `instance-level`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#98-job_kinds-inst-ro) (line 1241, section 9.8)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#98-job_kinds-inst-ro) (line 1393, section 9.8)
 
-**Purpose.** Registry of job handler kinds (R18).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1915,9 +1934,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `job_schedules`
 
 domain `automation-integrations-platform` · scope **system** · tags: `system`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#98a-job_schedules-sys-only-28134) (line 1260, section 9.8a)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#98a-job_schedules-sys-only-28134) (line 1414, section 9.8a)
 
-**Purpose.** Due table of the cadence dispatcher: one row per scheduled kind (class I) and per (kind, workspace) for class W. It replaces one EventBridge schedule per kind.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1947,9 +1966,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `daily_job_runs`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#99-daily_job_runs) (line 1276, section 9.9)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#99-daily_job_runs) (line 1433, section 9.9)
 
-**Purpose.** **Columns of `daily_job_runs`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1966,7 +1985,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `import_jobs`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#101-import_jobs) (line 1295, section 10.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#101-import_jobs) (line 1454, section 10.1)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2043,7 +2062,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `import_errors`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#102-import_errors) (line 1349, section 10.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#102-import_errors) (line 1511, section 10.2)
 
 **Purpose.** Indexes: `(import_job_id, status, created_at, id)` (error list + retry batch); `(import_job_id, code)` (grouped summary).
 
@@ -2080,7 +2099,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `import_mapping_presets`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#103-import_mapping_presets) (line 1365, section 10.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#103-import_mapping_presets) (line 1530, section 10.3)
 
 **Purpose.** RLS-STD. Events: `import_mapping_preset.saved` (create/update), `import_mapping_preset.deleted` (addendum).
 
@@ -2110,7 +2129,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `import_created_entities`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#104-import_created_entities-rollback-records) (line 1376, section 10.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#104-import_created_entities-rollback-records) (line 1544, section 10.4)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2140,7 +2159,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `import_placeholder_users`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#105-import_placeholder_users) (line 1389, section 10.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#105-import_placeholder_users) (line 1560, section 10.5)
 
 **Purpose.** people who exist in the source but not in Draqen.
 
@@ -2179,7 +2198,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `import_bypass_grants`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#106-import_bypass_grants) (line 1405, section 10.6)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#106-import_bypass_grants) (line 1579, section 10.6)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2209,6 +2228,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `updated_at` | timestamptz | no | now() |  | standard column (macro) |
 
 - **PK** (documented): `id`
+- **Unique** (workspace_id, id)
 - **tenant composite FK**: (workspace_id, import_job_id) -> `import_jobs`(workspace_id, id)
 - **FK**: (granted_to) -> `users`(id)
 - **FK (inferred)**: (revoked_by_id) -> `users`(id)
@@ -2237,7 +2257,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `import_bypass_grant_teams`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#107-import_bypass_grant_teams) (line 1431, section 10.7)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#107-import_bypass_grant_teams) (line 1608, section 10.7)
 
 **Purpose.** the teams a `scope_kind='team'` grant covers; a job needs a grant covering every target team (F21 section 17).
 
@@ -2262,7 +2282,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `sync_connectors`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#111-sync_connectors) (line 1443, section 11.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#111-sync_connectors) (line 1623, section 11.1)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2316,7 +2336,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `sync_field_sets`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#112-sync_field_sets) (line 1489, section 11.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#112-sync_field_sets) (line 1672, section 11.2)
 
 **Purpose.** Per field-set direction, owner side and conflict override.
 
@@ -2345,7 +2365,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `sync_errors`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#113-sync_errors) (line 1504, section 11.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#113-sync_errors) (line 1690, section 11.3)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2383,7 +2403,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `sync_conflicts`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#114-sync_conflicts) (line 1522, section 11.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#114-sync_conflicts) (line 1711, section 11.4)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2423,7 +2443,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `sync_log`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#114a-sync_log-part-m) (line 1536, section 11.4a)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#114a-sync_log-part-m) (line 1728, section 11.4a)
 
 **Purpose.** Index `(workspace_id, connector_id, created_at desc)`; `(workspace_id, entity_type, entity_id, created_at desc)`.
 
@@ -2459,7 +2479,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `export_jobs`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#115-export_jobs) (line 1554, section 11.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#115-export_jobs) (line 1749, section 11.5)
 
 **Purpose.** _S1: every export (`export.build`) applies the exporter's visibility predicate including security levels (02); restricted rows the exporter cannot see are excluded and the file header notes `restricted_rows_excluded=N` only when `security.show_hidden_counts` is true._
 
@@ -2518,7 +2538,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `export_schedules`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#116-export_schedules) (line 1583, section 11.6)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#116-export_schedules) (line 1781, section 11.6)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2563,7 +2583,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `export_allowed_recipients`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#117-export_allowed_recipients) (line 1606, section 11.7)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#117-export_allowed_recipients) (line 1807, section 11.7)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2587,9 +2607,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `audit_chain_heads`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `audit`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#121-audit_chain_heads) (line 1617, section 12.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#121-audit_chain_heads) (line 1821, section 12.1)
 
-**Purpose.** Serialisation point of the per-workspace hash chain (D-auto-4).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2607,21 +2627,22 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `audit_log`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `audit`, `partitioned`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#122-audit_log-part-m) (line 1627, section 12.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#122-audit_log-part-m) (line 1834, section 12.2)
 
-**Purpose.** PK `(id, created_at)`.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
 | `id` | uuid | no |  | PK | PK 1 |
 | `created_at` | timestamptz | no | now() | PK | PK 2 |
 | `workspace_id` | uuid | no |  |  | nil UUID for instance events |
-| `workspace_seq` | bigint | no |  |  | position in the chain |
-| `prev_hash` | bytea | no |  |  | previous row's `row_hash` |
-| `row_hash` | bytea | no |  |  | `sha256(prev_hash |
+| `workspace_seq` | bigint | yes |  |  | position in the chain; null until sealed (12.1) |
+| `prev_hash` | bytea | yes |  |  | previous sealed row's `row_hash`; null until sealed |
+| `row_hash` | bytea | yes |  |  | `sha256(prev_hash |
+| `payload_hash` | bytea | no |  |  | `sha256(canonical_json(audit_payloads row))` at write time; stays valid after the payload is erased (the verifier then checks the hash only against the tombstone marker) |
+| `sealed_at` | timestamptz | yes |  |  | set by the sealer; the anchor (12.3) covers sealed rows only |
 | `actor_type` | text | no |  |  | actor vocabulary + `anonymous` |
 | `actor_id` | uuid | yes |  |  |  |
-| `actor_label` | text | yes |  |  | name/email snapshot (survives user deletion) |
 | `on_behalf_of_user_id` | uuid | yes |  |  | app user acting for a user; elevation/impersonation target |
 | `session_id` | uuid | yes |  |  |  |
 | `elevation_id` | uuid | yes |  |  | logical ref to `elevations(id)` (01) when acting under elevation; no FK by design (partitioned append-only log) |
@@ -2630,14 +2651,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `category` | text | no |  |  | `config`,`security`,`access`,`data`,`integration`,`billing` |
 | `target_type` | text | yes |  |  |  |
 | `target_id` | uuid | yes |  |  |  |
-| `target_label` | text | yes |  |  |  |
 | `outcome` | text | no | 'success' |  | `success`,`denied`,`failure` |
-| `ip` | inet | yes |  |  |  |
-| `user_agent` | text | yes |  |  | truncated 256 |
 | `request_id` | text | yes |  |  |  |
-| `before` | jsonb | yes |  |  | redacted (secrets removed by a redaction allow-list), &lt;= 16 KB |
-| `after` | jsonb | yes |  |  |  |
-| `metadata` | jsonb | no | '{}' |  | `{v:1, via, reason, import_job_id, ...}` |
+| `metadata` | jsonb | no | '{}' |  | `{v:1, via, reason, import_job_id, ...}`; ids and enums only (no free text about a person) |
 
 - **PK** (documented): `id`, `created_at`
 - **Polymorphic ref**: (`actor_type`, `actor_id`) (targets not stated)
@@ -2650,24 +2666,57 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 |  | workspace_id, action, created_at desc |  |  | filter by action |
 |  | workspace_id, target_type, target_id, created_at desc |  |  | "audit trail" link on any entity |
 |  | workspace_id, level, created_at desc | level='security' |  | security view, access-review report |
-|  | workspace_id, workspace_seq |  |  | verify scan + SIEM cursor |
-|  | workspace_id, ip, created_at desc |  |  | filter by IP |
+|  | workspace_id, workspace_seq | workspace_seq IS NOT NULL |  | verify scan + SIEM cursor |
+|  | workspace_id, created_at | sealed_at IS NULL |  | the sealer's unsealed scan |
 |  | workspace_id, ((metadata-&gt;&gt;'level_id')::uuid), created_at desc | metadata ? 'level_id' |  | F22-R1: restricted-row filtering (no `security_level_id` column on `audit_log`; the writer sets `metadata.res… |
 
-- RLS: **tenant** - RLS: tenants `SELECT` own `workspace_id` only (needs `audit.read`); `INSERT` allowed to `draqen_app` through the `audit.write()` function (SECURITY DEFINER) which owns the chain update
+- RLS: **tenant** - RLS: tenants `SELECT` own `workspace_id` only (needs `audit.read`); `INSERT` allowed to `draqen_app` through the `audit.write()` function (SECURITY DEFINER, `SET search_path`, `ws` from the GUC), whi…
 - Partitioning: PART-M: range-partitioned by month on created_at; partitions pre-created 3 months ahead (06 section 0, 14.3); PK includes created_at
 - Retention: per plan (Plus 1 year, Enterprise configurable up to 7 years; Free/Pro none = nothing offered) via partition drop; policy `audit_log`
 - Events: `audit.exported`, `audit.verified`
 - Permission atoms: `audit.read`, `audit.entity.read`, `audit.export`, `audit.verify`, `audit.siem.manage`, `instance.audit.read`
-- JSONB columns: `before`, `after`, `metadata` (v1)
+- JSONB columns: `metadata` (v1)
+- Diagram: [Audit, retention, translation, AI, flags](../er/06-automation-integrations-platform-audit-retention-platform.md)
+
+### `audit_payloads`
+
+domain `automation-integrations-platform` · scope **tenant** · tags: `audit`, `partitioned`  
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#122a-audit_payloads-part-m-dec-3) (line 1895, section 12.2a)
+
+**Purpose.** **Tier:** launch
+
+| Column | Type | Null | Default | Keys | Notes |
+|---|---|---|---|---|---|
+| `id` | uuid | no |  | PK | PK 1; equals `audit_log.id` |
+| `created_at` | timestamptz | no | now() | PK | PK 2; equals the audit row's `created_at` (same partition) |
+| `workspace_id` | uuid | no |  |  |  |
+| `actor_label` | text | yes |  |  | name or email snapshot |
+| `target_label` | text | yes |  |  |  |
+| `ip` | inet | yes |  |  |  |
+| `user_agent` | text | yes |  |  | truncated 256 |
+| `before` | jsonb | yes |  |  | redacted (secrets removed by a redaction allow-list), &lt;= 16 KB |
+| `after` | jsonb | yes |  |  |  |
+| `erased_at` | timestamptz | yes |  |  | set by the redaction job (14.5): the columns above are nulled and `erased_at` stays, the row is kept so counts and hashes still match |
+
+- **PK** (documented): `id`, `created_at`
+
+| Index | Columns | Predicate | Method | Purpose |
+|---|---|---|---|---|
+|  | workspace_id, ip, created_at desc | ip IS NOT NULL |  | (filter by IP) |
+|  | to_tsvector('simple', coalesce(actor_label,'') \|\| ' ' \|\| coalesce(target_label,'')) |  | gin | (audit search box) |
+
+- RLS: **tenant**
+- Partitioning: PART-M: range-partitioned by month on created_at; partitions pre-created 3 months ahead (06 section 0, 14.3); PK includes created_at
+- Retention: class L, same partitions and drop rule as `audit_log`; `audit_payloads` may also be dropped earlier by plan setting `audit.payload_days` (default equal to the log)
+- JSONB columns: `before`, `after`
 - Diagram: [Audit, retention, translation, AI, flags](../er/06-automation-integrations-platform-audit-retention-platform.md)
 
 ### `audit_anchors`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `audit`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#123-audit_anchors) (line 1688, section 12.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#123-audit_anchors) (line 1914, section 12.3)
 
-**Purpose.** Hourly anchor of each workspace chain (only when new rows exist), written to an S3 Object Lock bucket (compliance mode, default retention 1 year; on-prem: configurable sink, e.g.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2699,9 +2748,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `audit_verifications`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `audit`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#124-audit_verifications) (line 1704, section 12.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#124-audit_verifications) (line 1933, section 12.4)
 
-**Purpose.** Retention 2 years.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2731,7 +2780,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `audit_sinks`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `audit`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#125-audit_sinks-enterprise-siem-stream) (line 1718, section 12.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#125-audit_sinks-enterprise-siem-stream) (line 1950, section 12.5)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2740,9 +2791,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `kind` | text | no |  |  | `s3`,`webhook`,`splunk_hec`,`syslog` |
 | `name` | text | no |  |  |  |
 | `config` | jsonb | no |  |  | non-secret: `{v:1, bucket, prefix}` / `{v:1, url}` / `{v:1, host, port, tls, facility}` |
-| `config_enc` |  | yes |  |  | tokens (HEC token, webhook secret) envelope |
-| `config_dek_wrapped` |  | yes |  |  | tokens (HEC token, webhook secret) envelope |
-| `config_kek_id` |  | yes |  |  | tokens (HEC token, webhook secret) envelope |
+| `config_enc` | bytea | yes |  |  | tokens (HEC token, webhook secret) envelope |
+| `config_dek_wrapped` | bytea | yes |  |  |  |
+| `config_kek_id` | text | yes |  |  |  |
 | `min_level` | text | no | 'log' |  | `log` or `security` |
 | `categories` | text[] | yes |  |  | null = all |
 | `is_enabled` | boolean | no | true |  |  |
@@ -2769,7 +2820,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `plans`
 
 domain `automation-integrations-platform` · scope **instance** · tags: `instance-level`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#131-plans-inst-ro) (line 1737, section 13.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#131-plans-inst-ro) (line 1974, section 13.1)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2789,7 +2842,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `feature_registry`
 
 domain `automation-integrations-platform` · scope **instance** · tags: `instance-level`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#132-feature_registry-inst-ro) (line 1746, section 13.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#132-feature_registry-inst-ro) (line 1985, section 13.2)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2815,9 +2870,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `plan_entitlements`
 
 domain `automation-integrations-platform` · scope **instance** · tags: `instance-level`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#133-plan_entitlements-inst-ro) (line 1761, section 13.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#133-plan_entitlements-inst-ro) (line 2002, section 13.3)
 
-**Purpose.** **Columns of `plan_entitlements`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2840,9 +2895,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `workspace_plans`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#134-workspace_plans) (line 1781, section 13.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#134-workspace_plans) (line 2024, section 13.4)
 
-**Purpose.** One current plan row per workspace (history via `plan.changed` events and audit).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2881,7 +2936,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `workspace_entitlement_overrides`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#135-workspace_entitlement_overrides) (line 1804, section 13.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#135-workspace_entitlement_overrides) (line 2050, section 13.5)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2908,7 +2965,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `workspace_addons`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#135a-workspace_addons-nov-19-add-ons-enabled-per-workspace-by-the-instance-superadmin) (line 1817, section 13.5a)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#135a-workspace_addons-nov-19-add-ons-enabled-per-workspace-by-the-instance-superadmin) (line 2066, section 13.5a)
 
 **Purpose.** paid or granted add-ons that raise a plan-resolved boolean entitlement to true for ONE workspace (registry entries: `docs_collab` -&gt; entitlement `docs.collab`, F12/F25 7.12; `strict_data_rules` -&gt; entitlement `strict_data_rules`, section 32, added Nov 20).
 
@@ -2946,7 +3003,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `licenses`
 
 domain `automation-integrations-platform` · scope **system** · tags: `instance-level`, `system`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#136-licenses-inst-on-prem) (line 1850, section 13.6)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#136-licenses-inst-on-prem) (line 2101, section 13.6)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -2976,7 +3033,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `usage_counters`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#137-usage_counters) (line 1867, section 13.7)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#137-usage_counters) (line 2121, section 13.7)
 
 **Purpose.** metering and enforcement (rule evaluations, translation chars, AI tokens, storage, API cost, emails).
 
@@ -2998,6 +3055,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | Index | Columns | Predicate | Method | Purpose |
 |---|---|---|---|---|
 |  | workspace_id, period_start |  |  | (usage page). Writes: in-process buffer flushed every 5 s or 200 increments by one multi-row `INSERT ... ON C… |
+|  | workspace_id, metric, period_start, dimension |  |  | (DEC-2: two flushers then lock in the same order) and run in their own transaction, never together with lock-… |
 
 - RLS: **tenant**
 - Events: `usage.limit_warning`, `usage.limit_reached`, `usage.limit_cleared`
@@ -3007,9 +3065,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rate_limit_buckets`
 
 domain `automation-integrations-platform` · scope **system** · tags: `ephemeral`, `system`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#138-rate_limit_buckets-unlogged-sys-only) (line 1883, section 13.8)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#138-rate_limit_buckets-unlogged-sys-only) (line 2140, section 13.8)
 
-**Purpose.** Leaky buckets (Linear numbers, 12 sec 8).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3034,7 +3092,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rate_limit_overrides`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#139-rate_limit_overrides) (line 1897, section 13.9)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#139-rate_limit_overrides) (line 2157, section 13.9)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3062,7 +3122,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `usage_events`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#139a-usage_events) (line 1910, section 13.9a)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#139a-usage_events) (line 2173, section 13.9a)
 
 **Purpose.** **Columns of `usage_events`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -3089,9 +3149,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `api_usage_hourly`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1310-api_usage_hourly) (line 1934, section 13.10)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1310-api_usage_hourly) (line 2199, section 13.10)
 
-**Purpose.** Request cost accounting for the usage panel and abuse analysis (first-party `ui` traffic is not itemised).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3121,7 +3181,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `vouchers`
 
 domain `automation-integrations-platform` · scope **instance** · tags: `instance-level`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1311-vouchers-inst-writable-only-by-instance-admins) (line 1952, section 13.11)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1311-vouchers-inst-writable-only-by-instance-admins) (line 2220, section 13.11)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3167,7 +3227,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `voucher_redemptions`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1312-voucher_redemptions) (line 1975, section 13.12)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1312-voucher_redemptions) (line 2246, section 13.12)
 
 **Purpose.** **Columns of `voucher_redemptions`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -3205,7 +3265,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `workspace_discounts`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1313-workspace_discounts) (line 2006, section 13.13)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1313-workspace_discounts) (line 2279, section 13.13)
 
 **Purpose.** the discounts currently applied to a workspace, from a voucher or granted manually by an instance admin (`manual`, e.g. negotiated).
 
@@ -3247,13 +3307,12 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `seat_snapshots`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1314-seat_snapshots) (line 2042, section 13.14)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1314-seat_snapshots) (line 2317, section 13.14)
 
 **Purpose.** daily record of billable seats (Linear model: **unsuspended** users) for billing true-up, usage page and audit of invoices.
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
-| `id` | uuid | no |  | PK | standard column (macro) |
 | `workspace_id` | uuid | no |  | PK |  |
 | `day` | date | no |  | PK | UTC day |
 | `internal_count` | int | no |  |  | active humans by `workspace_members.member_type` (`counts_as_seat`) |
@@ -3266,7 +3325,6 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `seat_weights` | jsonb | yes |  |  | policy in force that day |
 | `peak_billable_seats` | numeric(10,2) | no |  |  | highest intra-day value from `seat.changed` events (used for peak-based true-up if the provider plan bills on peak) |
 | `created_at` | timestamptz | no |  |  |  |
-| `updated_at` | timestamptz | no | now() |  | standard column (macro) |
 
 - **PK** (documented): `workspace_id`, `day`
 
@@ -3277,7 +3335,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `billing_events`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `append-only`, `audit`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1315-billing_events-append-only) (line 2057, section 13.15)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1315-billing_events-append-only) (line 2335, section 13.15)
 
 **Purpose.** ledger of seat/plan changes for proration true-ups and invoice reconciliation.
 
@@ -3318,7 +3376,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `subscriptions`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1316-subscriptions-provider-mirror) (line 2080, section 13.16)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1316-subscriptions-provider-mirror) (line 2361, section 13.16)
 
 **Purpose.** **Columns of `subscriptions`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -3359,7 +3417,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `invoices`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1317-invoices-read-only-mirror) (line 2117, section 13.17)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1317-invoices-read-only-mirror) (line 2400, section 13.17)
 
 **Purpose.** **Columns of `invoices`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -3405,9 +3463,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `retention_targets`
 
 domain `automation-integrations-platform` · scope **instance** · tags: `instance-level`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#140-retention_targets-inst-ro) (line 2163, section 14.0)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#140-retention_targets-inst-ro) (line 2448, section 14.0)
 
-**Purpose.** **Columns of `retention_targets`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3418,6 +3476,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `max_days` | int | no |  |  | (assumed: not null) |
 | `is_workspace_configurable` | boolean | no |  |  | false = fixed system retention applied by a job, shown read-only |
 | `mechanism` | text | no |  |  | CHECK in (`partition_drop`,`batch_delete`,`archive`) |
+| `class` | text | yes |  |  | DEC-3: `S`, `M`, `L` for partitioned targets, null for batch targets (14.1) |
 | `plan_limit_key` | text | yes |  | FK -&gt; `feature_registry`.key | e.g. `audit.retention_days`; FK feature_registry(key) |
 | `supports_importance` | boolean | no | false |  | (default assumed) |
 | `purge_fn` | text | yes |  |  | (14.4) |
@@ -3433,9 +3492,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `retention_policies`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#141-retention_policies) (line 2189, section 14.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#141-retention_policies) (line 2477, section 14.1)
 
-**Purpose.** Unique `(workspace_id, target, coalesce(team_id, nil))`.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3471,7 +3530,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `purge_runs`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#142-purge_runs) (line 2222, section 14.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#142-purge_runs) (line 2517, section 14.2)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3508,23 +3569,28 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | ix_purge_runs_job_id | workspace_id, job_id | job_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (jobs) |
 
 - RLS: **tenant** - RLS: tenant select own; instance rows (`workspace_id IS NULL`) invisible
+- Partitioning: partition is dropped
 - JSONB columns: `cursor` (v1), `filter` (v1)
 - Diagram: [Audit, retention, translation, AI, flags](../er/06-automation-integrations-platform-audit-retention-platform.md)
 
 ### `partition_registry`
 
-domain `automation-integrations-platform` · scope **system** · tags: `system`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#143-partition_registry-sys-only) (line 2255, section 14.3)
+domain `automation-integrations-platform` · scope **system** · tags: `partitioned`, `system`  
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#143-partition_registry-sys-only) (line 2553, section 14.3)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
 | `partition_name` | text | no |  | PK | e.g. `rule_runs_2026_11` |
 | `parent_table` | text | no |  |  |  |
+| `class` | text | no |  |  | `S`, `M`, `L` (14.1); decides the drop rule |
 | `range_from` | timestamptz | no |  |  |  |
 | `range_to` | timestamptz | no |  |  |  |
 | `state` | text | no |  |  | `attached`,`detached`,`archived`,`dropped` |
 | `row_estimate` | bigint | yes |  |  |  |
 | `size_bytes` | bigint | yes |  |  |  |
+| `held_rows` | bigint | yes |  |  | rows copied to `&lt;table&gt;_held` before the drop (hold copy-out) |
 | `archive_s3_key` | text | yes |  |  | optional parquet/CSV archive before drop (audit, issue_events) |
 | `created_at` | timestamptz | ? |  |  |  |
 | `detached_at` | timestamptz | ? |  |  |  |
@@ -3533,12 +3599,68 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 - **PK** (documented): `partition_name`
 
 - RLS: **system-only**
+- Partitioning: PART-D: 30 days; PART-M: 3 months) and make sure every partitioned table has a `DEFAULT` partition
+- Partitioning: PART-M: 3 months) and make sure every partitioned table has a `DEFAULT` partition
+- Diagram: [Audit, retention, translation, AI, flags](../er/06-automation-integrations-platform-audit-retention-platform.md)
+
+### `erasure_targets`
+
+domain `automation-integrations-platform` · scope **instance**  
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#145-erasure-registry-keep-copies-and-plaintext-stores-dec-3) (line 2577, section 14.5)
+
+| Column | Type | Null | Default | Keys | Notes |
+|---|---|---|---|---|---|
+| `key` | text | no |  | PK | PK; `&lt;table&gt;.&lt;column&gt;` |
+| `table_name` | text | no |  |  |  |
+| `column_name` | text | no |  |  | the plaintext column to redact |
+| `subject_column` | text | no |  |  | column that identifies the person (user id, email hash) or `entity_id` for entity erasure (F19 RULE-13) |
+| `mode` | text | no | 'null' |  | `null`, `tombstone` (replace by `{"erased":true}`), `delete_row` |
+| `partitioned` | boolean | no | false |  | true: the job walks partitions and updates in place |
+| `enabled` | boolean | no | true |  |  |
+
+- **PK** (documented): `key`
+
+- RLS: **instance-readonly**
+- Diagram: [Audit, retention, translation, AI, flags](../er/06-automation-integrations-platform-audit-retention-platform.md)
+
+### `notification_keeps`
+
+domain `automation-integrations-platform` · scope **tenant**  
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#145-erasure-registry-keep-copies-and-plaintext-stores-dec-3) (line 2590, section 14.5)
+
+| Column | Type | Null | Default | Keys | Notes |
+|---|---|---|---|---|---|
+| `id` | uuid | no |  | PK | standard column (macro) |
+| `workspace_id` | uuid | no |  |  | standard column (macro) |
+| `user_id` | uuid | no |  | FK -&gt; `workspace_members`.id | recipient; composite FK `workspace_members` |
+| `notification_id` | uuid | no |  | FK -&gt; `notifications`.id? | id of the dropped row |
+| `type` | text | no |  |  |  |
+| `payload` | jsonb | no |  |  | the original payload (redactable, listed in `erasure_targets`) |
+| `marked_by_id` | uuid | yes |  | FK -&gt; `users`.id? |  |
+| `marked_at` | timestamptz | yes |  |  |  |
+| `original_created_at` | timestamptz | no |  |  |  |
+| `created_at` | timestamptz | no | now() |  | standard column (macro) |
+| `updated_at` | timestamptz | no | now() |  | standard column (macro) |
+
+- **PK** (documented): `id`
+- **Unique** (workspace_id, notification_id)
+- **tenant composite FK**: (workspace_id, user_id) -> `workspace_members`(workspace_id, id)
+- **FK (inferred)**: (notification_id) -> `notifications`(id)
+- **FK (inferred)**: (marked_by_id) -> `users`(id)
+
+| Index | Columns | Predicate | Method | Purpose |
+|---|---|---|---|---|
+|  | workspace_id, user_id, original_created_at desc |  |  |  |
+
+- RLS: **tenant**
+- Retention: kept until the user removes the mark or the account is erased
+- JSONB columns: `payload`
 - Diagram: [Audit, retention, translation, AI, flags](../er/06-automation-integrations-platform-audit-retention-platform.md)
 
 ### `glossaries`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#151-glossaries) (line 2269, section 15.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#151-glossaries) (line 2608, section 15.1)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3572,7 +3694,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `glossary_entries`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#152-glossary_entries) (line 2282, section 15.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#152-glossary_entries) (line 2624, section 15.2)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3609,7 +3731,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `translation_providers`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#153-translation_providers) (line 2298, section 15.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#153-translation_providers) (line 2643, section 15.3)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3619,9 +3741,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `name` | text | no |  |  |  |
 | `priority` | smallint | no | 100 |  | lower = tried first (fallback chain) |
 | `config` | jsonb | no | '{}' |  | `{v:1, region, endpoint, model_id, formality, native_glossary:{enabled}, local_only, max_concurrency}` (F24-R1: `local_only` true = counts as a private provider when `external_providers_allowed=false… |
-| `config_enc` |  | yes |  |  | API key (envelope) |
-| `config_dek_wrapped` |  | yes |  |  | API key (envelope) |
-| `config_kek_id` |  | yes |  |  | API key (envelope) |
+| `config_enc` | bytea | yes |  |  | API key (envelope) |
+| `config_dek_wrapped` | bytea | yes |  |  |  |
+| `config_kek_id` | text | yes |  |  |  |
 | `native_glossaries` | jsonb | no | '{}' |  | `{v:1, "&lt;glossary_id&gt;": {"provider_glossary_id":"...", "version":7}}` |
 | `monthly_char_cap` | bigint | yes |  |  | null = no provider cap (plan quota still applies) |
 | `hard_cap` | boolean | no | true |  | stop vs warn at cap |
@@ -3644,7 +3766,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `translation_settings`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#154-translation_settings) (line 2315, section 15.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#154-translation_settings) (line 2665, section 15.4)
 
 **Purpose.** **Columns of `translation_settings`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -3667,7 +3789,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `translation_cache`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#155-translation_cache) (line 2335, section 15.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#155-translation_cache) (line 2687, section 15.5)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3700,7 +3822,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `translation_usage`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#156-translation_usage) (line 2353, section 15.6)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#156-translation_usage) (line 2708, section 15.6)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3724,7 +3846,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `ai_providers`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#161-ai_providers) (line 2369, section 16.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#161-ai_providers) (line 2727, section 16.1)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3738,9 +3860,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `external_id` | text | yes |  |  | STS external id generated by us (not secret) |
 | `endpoint_url` | text | yes |  |  | `api_key`/`local` custom endpoint |
 | `model_map` | jsonb | no |  |  | `{v:1, tasks:{triage:"anthropic.claude-sonnet", reply_draft:"...", nl_search:"...", embed:"amazon.titan-embed-text-v2:0"}}` |
-| `config_enc` |  | yes |  |  | API key envelope; null for `bedrock` |
-| `config_dek_wrapped` |  | yes |  |  | API key envelope; null for `bedrock` |
-| `config_kek_id` |  | yes |  |  | API key envelope; null for `bedrock` |
+| `config_enc` | bytea | yes |  |  | API key envelope; null for `bedrock` |
+| `config_dek_wrapped` | bytea | yes |  |  |  |
+| `config_kek_id` | text | yes |  |  |  |
 | `monthly_token_budget` | bigint | yes |  |  | null = plan quota only |
 | `hard_cap` | boolean | no | true |  |  |
 | `budget_alert_pct` | smallint | no | 80 |  |  |
@@ -3768,7 +3890,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `embeddings`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#162-embeddings) (line 2391, section 16.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#162-embeddings) (line 2754, section 16.2)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3805,7 +3927,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `feature_flags`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#171-feature_flags) (line 2411, section 17.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#171-feature_flags) (line 2777, section 17.1)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3835,15 +3959,17 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `instance_config`
 
 domain `automation-integrations-platform` · scope **instance**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#172-instance_config) (line 2426, section 17.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#172-instance_config) (line 2795, section 17.2)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
 | `key` | text | no |  | PK | dotted key |
 | `value` | jsonb | yes |  |  | non-secret value |
-| `value_enc` |  | yes |  |  | secret values (envelope) |
-| `value_dek_wrapped` |  | yes |  |  | secret values (envelope) |
-| `value_kek_id` |  | yes |  |  | secret values (envelope) |
+| `value_enc` | bytea | yes |  |  | secret values (envelope) |
+| `value_dek_wrapped` | bytea | yes |  |  |  |
+| `value_kek_id` | text | yes |  |  |  |
 | `is_secret` | boolean | no | false |  | secrets never returned by any API |
 | `is_public` | boolean | no | false |  | readable by `draqen_app` (e.g. `limits.max_upload_bytes`) |
 | `value_schema` | jsonb | no |  |  | JSON Schema for validation |
@@ -3864,13 +3990,12 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 
 ### `deployment_licences`
 
-domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#282-deployment_licences) (line 3217, section 28.2)
+domain `automation-integrations-platform` · scope **instance**  
+Source: [`06b-account-lifecycle.md`](../../data-model/06b-account-lifecycle.md#282-deployment_licences) (line 21, section 28.2)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
 | `id` | uuid | no | app | PK | PK |
-| `workspace_id` | uuid | no |  |  | standard column (macro) |
 | `hosting` | text | no | 'ours' |  | CHECK in (`ours`,`customer`) (F25 `deployment.hosting`) |
 | `ban_enforced` | boolean | no |  |  | defaults true for `ours`, false for `customer` (instance config `licence.ban_enforced`); false means the lifecycle only gates features (Free limits) |
 | `source` | text | no | 'first_boot_trial' |  | `first_boot_trial`, `licence_file`, `subscription`, `manual` |
@@ -3884,17 +4009,17 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `install_record` | bytea | yes |  |  | signed first-boot record (anti clock rollback and re-install) |
 | `instance_fingerprint` | text | yes |  |  | same value as `licenses.instance_id` |
 | `is_current` | boolean | no | true |  | partial unique `(is_current) WHERE is_current` (one current row); history rows kept |
-| `created_at` | timestamptz | no | now() |  | standard column (macro) |
-| `updated_at` | timestamptz | no | now() |  | standard column (macro) |
+| `created_at` | timestamptz | no | now() |  | instance table: no `workspace_id` |
+| `updated_at` | timestamptz | no | now() |  |  |
+| `version` | int | no | 1 |  |  |
 
 - **PK** (documented): `id`
-- **Unique** (workspace_id, id)
 - **FK**: (license_id) -> `licenses`(id)
 - **CHECK** `state &lt;&gt; 'banned' OR ban_enforced`
 - **CHECK** `(state IN ('grace','banned')) = (grace_ends_at IS NOT NULL OR state = 'banned')`
 
-- RLS: **tenant**
-- Retention: forever
+- RLS: **none**
+- Retention: forever.
 - Events: `account.trial_started`, `account.grace_started`, `account.banned`, `account.unbanned`
 - Referenced by (2): `ban_events`, `workspace_account_state`
 - Diagram: [Licences, abuse state, code reviews](../er/06-automation-integrations-platform-licensing-code-reviews.md)
@@ -3902,7 +4027,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `workspace_account_state`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#283-workspace_account_state) (line 3237, section 28.3)
+Source: [`06b-account-lifecycle.md`](../../data-model/06b-account-lifecycle.md#283-workspace_account_state) (line 46, section 28.3)
 
 **Purpose.** One **base** row per workspace (scope `workspace`, state `trial\|grace\|banned\|active`) plus any number of **exception** rows (`readonly_exception`) scoped to the workspace, a team or a project.
 
@@ -3935,7 +4060,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 - **PK** (documented): `id`
 - **Unique** (workspace_id, id)
 - **Unique** (workspace_id) WHERE state &lt;&gt; 'readonly_exception'
-- **tenant composite FK**: (workspace_id, deployment_licence_id) -> `deployment_licences`(workspace_id, id)
+- **FK**: (deployment_licence_id) -> `deployment_licences`(id)
 - **FK**: (granted_by_id) -> `users`(id)
 - **FK**: (revoked_by_id) -> `users`(id)
 - **Polymorphic ref**: (`scope_type`, `scope_id`) -> `workspaces`, `teams`, `projects`, `settings`
@@ -3950,7 +4075,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 |  | expires_at | state = 'readonly_exception' AND revoked_at IS NULL |  | (expiry job) |
 |  | state, grace_ends_at |  |  | (lifecycle tick) |
 |  | state | state = 'banned' |  | (console list) |
-| ix_workspace_account_state_deployment_licence_id | workspace_id, deployment_licence_id | deployment_licence_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (deployment_licences) |
+| ix_workspace_account_state_deployment_licence_id | deployment_licence_id | deployment_licence_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (deployment_licences) |
 
 - RLS: **tenant-custom** - RLS: SELECT `workspace_id = app.workspace_id`; INSERT/UPDATE/DELETE only `draqen_instance`/`draqen_system` (no tenant write policy)
 - Events: `account.trial_started`, `account.grace_started`, `account.banned`, `account.unbanned`, `account.readonly_granted`, `account.readonly_revoked`, `licence.exception_expiry`, `workspaces.self_service_signup`
@@ -3959,7 +4084,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `ban_events`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `append-only`, `audit`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#284-ban_events-append-only-ledger) (line 3265, section 28.4)
+Source: [`06b-account-lifecycle.md`](../../data-model/06b-account-lifecycle.md#284-ban_events-append-only-ledger) (line 77, section 28.4)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3983,7 +4108,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 - **PK** (documented): `id`
 - **Unique** (workspace_id, event, created_at)
 - **FK**: (actor_user_id) -> `users`(id)
-- **tenant composite FK**: (workspace_id, deployment_licence_id) -> `deployment_licences`(workspace_id, id)
+- **FK**: (deployment_licence_id) -> `deployment_licences`(id)
 - **Polymorphic ref**: (`scope_type`, `scope_id`) (targets not stated)
 
 | Index | Columns | Predicate | Method | Purpose |
@@ -3991,140 +4116,43 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | UNIQUE | workspace_id, event, created_at |  |  | not required; index |
 |  | workspace_id, created_at DESC |  |  | (console history) |
 |  | event, created_at DESC |  |  | Every row is mirrored by the instance audit (`instance_audit_log`, 17.3) and the workspace `audit_log` (`acto… |
-| ix_ban_events_deployment_licence_id | workspace_id, deployment_licence_id | deployment_licence_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (deployment_licences) |
+| ix_ban_events_deployment_licence_id | deployment_licence_id | deployment_licence_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (deployment_licences) |
 
 - RLS: **tenant**
 - Retention: 7 years
 - Diagram: [Licences, abuse state, code reviews](../er/06-automation-integrations-platform-licensing-code-reviews.md)
 
-### `account_identifiers`
+### `instance_alerts`
 
-domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#285-trial-abuse-matching-account_identifiers-trial_abuse_signals) (line 3285, section 28.5)
-
-| Column | Type | Null | Default | Keys | Notes |
-|---|---|---|---|---|---|
-| `id` | uuid | no |  | PK | PK |
-| `workspace_id` | uuid | no |  |  | **plain column, no FK** (evidence survives workspace deletion) |
-| `kind` | text | no |  |  | CHECK in (`company_name`,`company_domain`,`email`,`email_domain`,`billing_name`,`tax_id`,`postal_address`,`card_fingerprint`,`ip_prefix`,`device_fingerprint`); IP stored as /24 (IPv4) or /48 (IPv6) p… |
-| `hash` | bytea | no |  |  | 32 bytes |
-| `pepper_version` | smallint | no |  |  |  |
-| `standing` | text | no |  |  | `active`, `trial`, `expired`, `banned`, `abusive`; updated on every transition by trigger from `workspace_account_state` / console confirmation; the matcher compares new trials only against `expired`… |
-| `first_seen_at` | timestamptz | no |  |  |  |
-| `last_seen_at` | timestamptz | no |  |  |  |
-| `retain_until` | timestamptz | yes |  |  | set when `standing` becomes `expired`/`banned`/`abusive`: last ban or expiry + 24 months (`abuse.hash_retention_months`) |
-
-- **PK** (documented): `id`
-- **Unique** (workspace_id, kind, hash)
-
-| Index | Columns | Predicate | Method | Purpose |
-|---|---|---|---|---|
-|  | kind, hash | standing IN ('expired','banned','abusive') |  | (matcher) |
-|  | workspace_id |  |  |  |
-|  | retain_until | retain_until IS NOT NULL |  | (purge job) |
-
-- RLS: **tenant**
-- Diagram: [Licences, abuse state, code reviews](../er/06-automation-integrations-platform-licensing-code-reviews.md)
-
-### `trial_abuse_signals`
-
-domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#285-trial-abuse-matching-account_identifiers-trial_abuse_signals) (line 3297, section 28.5)
+domain `automation-integrations-platform` · scope **instance**  
+Source: [`06b-account-lifecycle.md`](../../data-model/06b-account-lifecycle.md#286-instance_alerts-and-instance_config-additions) (line 105, section 28.6)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
-| `id` | uuid | no | app | PK | PK |
-| `workspace_id` | uuid | no |  |  | standard column (macro) |
-| `new_workspace_id` | uuid | no |  |  | the trial that resembles an older account (plain column) |
-| `matched_workspace_id` | uuid | no |  |  | the expired/banned/abusive account it resembles (plain column) |
-| `matched_standing` | text | no |  |  | snapshot of `standing` |
-| `score` | numeric(5,2) | no |  |  | sum of weights of distinct matching kinds: card_fingerprint 5, tax_id 5, company_domain 4, email 4 (exact address; email_domain alone 1), company_name 2, device_fingerprint 2, ip_prefix 1 (instance c… |
-| `evidence` | jsonb | no |  |  | `{v:1, matches:[{kind, weight, identifier_id}], computed_at}` (identifier ids only, no values) |
-| `status` | text | no | 'open' |  | `open`, `dismissed`, `confirmed` |
-| `needs_review` | boolean | no | false |  | true when `score &gt;= abuse.match.threshold_notify` (8): trial continues, superadmin notified |
-| `notified_at` | timestamptz | yes |  |  |  |
-| `reviewed_by_id` | uuid | yes |  | FK -&gt; `users`.id? | `users.id` (instance admin) |
-| `reviewed_at` | timestamptz | yes |  |  |  |
-| `review_note` | text | yes |  |  |  |
-| `retain_until` | timestamptz | yes |  |  | dismissed: `reviewed_at + 90 days`; open/confirmed: last related ban + 24 months |
-| `created_at` | timestamptz | no | now() |  | standard column (macro) |
-| `updated_at` | timestamptz | no | now() |  | standard column (macro) |
+| `ref_table` | text~ | ? |  |  |  |
+| `ref_id` | uuid~ | ? |  |  |  |
+| `title_key` | text~ | ? |  |  |  |
+| `payload` | jsonb | ? |  |  | {v:1,...} |
+| `created_at` | timestamptz~ | ? |  |  |  |
+| `acknowledged_by_id` | uuid~ | ? |  | FK -&gt; `users`.id? |  |
+| `acknowledged_at` | timestamptz~ | ? |  |  |  |
 
-- **PK** (documented): `id`
-- **Unique** (new_workspace_id, matched_workspace_id)
-- **FK (inferred)**: (reviewed_by_id) -> `users`(id)
-- **CHECK** `score &gt;= 0`
+- **FK (inferred)**: (acknowledged_by_id) -> `users`(id)
 
 | Index | Columns | Predicate | Method | Purpose |
 |---|---|---|---|---|
-|  | status, score DESC, created_at DESC |  |  | (queue) |
-|  | new_workspace_id |  |  |  |
-|  | retain_until |  |  | Triggers: computed on trial creation, on billing detail entry and when a member with a new email domain joins… |
-
-- RLS: **tenant**
-- Events: `trial_abuse.flagged`, `trial_abuse.reviewed`
-- JSONB columns: `evidence` (v1)
-- Diagram: [Licences, abuse state, code reviews](../er/06-automation-integrations-platform-licensing-code-reviews.md)
-
-### `automation_detections`
-
-domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#286-automation_detections-and-instance_config-additions) (line 3317, section 28.6)
-
-| Column | Type | Null | Default | Keys | Notes |
-|---|---|---|---|---|---|
-| `id` | uuid | no | app | PK | PK |
-| `workspace_id` | uuid | yes |  |  | plain column; null for pre-auth traffic |
-| `scope_type` | text | yes |  |  | banned scope that triggered it |
-| `scope_id` | text | yes |  |  | banned scope that triggered it |
-| `user_id` | uuid | yes |  | FK -&gt; `users`.id | `users.id` when authenticated |
-| `session_id` | uuid | yes |  |  | `user_sessions.id` |
-| `api_key_id` | uuid | yes |  | FK -&gt; `api_keys`.id |  |
-| `actor_type` | text | no | 'user' |  | S9 vocabulary |
-| `signals` | jsonb | no |  |  | `{v:1, signals:[{key, weight, detail}]}`; keys: `webdriver`, `headless_ua`, `cdp_devtools`, `impossible_timing`, `non_browser_on_ui_route`, `scripted_api_pattern` (fixed-interval polling, id enumerat… |
-| `score` | smallint | no |  |  | sum of weights, 0..100 |
-| `client_fingerprint_hash` | bytea | yes |  |  | HMAC of the client-signal hash (F01-U34); same pepper as 28.5 |
-| `ip` | inet | yes |  |  | full address kept 30 days then truncated by the purge job |
-| `user_agent` | text | yes |  |  | truncated to 300 chars |
-| `method` | text | yes |  |  | route template, not the URL with ids |
-| `route` | text | yes |  |  | route template, not the URL with ids |
-| `was_banned_scope` | boolean | no | false |  | true when raised on a banned scope (these are the ones notified) |
-| `action_taken` | text | no | 'logged' |  | `logged`, `blocked`, `blocked_notified`, `rate_limited` |
-| `dedupe_key` | text | no |  | UK | `&lt;workspace or ip&gt;:&lt;fingerprint&gt;:&lt;10-minute bucket&gt;`; unique; repeat hits increment `occurrences` and `last_seen_at` |
-| `occurrences` | int | no | 1 |  |  |
-| `first_seen_at` | timestamptz | no | now() |  |  |
-| `last_seen_at` | timestamptz | no | now() |  |  |
-| `review_status` | text | no | 'new' |  | `new`, `acknowledged`, `ignored`, `escalated` |
-| `reviewed_by_id` | uuid | yes |  | FK -&gt; `users`.id? |  |
-| `reviewed_at` | timestamptz | yes |  |  |  |
-| `retain_until` | timestamptz | no |  |  | default created + 180 days (`automation.detection_retention_days`) |
-| `created_at` | timestamptz | no | now() |  |  |
-
-- **PK** (documented): `id`
-- **Unique** (dedupe_key)
-- **tenant composite FK**: (workspace_id, api_key_id) -> `api_keys`(workspace_id, id)
-- **FK**: (user_id) -> `users`(id)
-- **FK (inferred)**: (reviewed_by_id) -> `users`(id)
-- **Polymorphic ref**: (`scope_type`, `scope_id`) (targets not stated)
-- **CHECK** `score BETWEEN 0 AND 100`
-
-| Index | Columns | Predicate | Method | Purpose |
-|---|---|---|---|---|
-|  | review_status, last_seen_at DESC |  |  | (console queue) |
-|  | workspace_id, last_seen_at DESC |  |  |  |
-|  | retain_until |  |  | Detection runs for every request on a banned scope; for non-banned scopes only ordinary abuse rate limiting a… |
 |  | acknowledged_at NULLS FIRST, created_at DESC |  |  | Notification delivery: in-app plus email to all active `instance_admins` through `system_notice` (deduped by … |
-| ix_automation_detections_api_key_id | workspace_id, api_key_id | api_key_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (api_keys) |
 
-- RLS: **tenant**
-- Events: `automation.detected`, `automation.blocked`
-- JSONB columns: `signals` (v1)
+- RLS: **none**
+- JSONB columns: `payload` (v1)
 - Diagram: [Licences, abuse state, code reviews](../er/06-automation-integrations-platform-licensing-code-reviews.md)
 
 ### `git_pull_requests`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#292-git_pull_requests) (line 3573, section 29.2)
+Source: [`06c-code-reviews.md`](../../data-model/06c-code-reviews.md#292-git_pull_requests) (line 23, section 29.2)
+
+**Purpose.** **Tier:** later
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4230,9 +4258,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `git_pr_reviewers`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#293-git_pr_reviewers) (line 3640, section 29.3)
+Source: [`06c-code-reviews.md`](../../data-model/06c-code-reviews.md#293-git_pr_reviewers) (line 92, section 29.3)
 
-**Purpose.** Rows are replaced as a set per sync (diff applied: insert, update status, delete missing).
+**Purpose.** **Tier:** later
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4266,9 +4294,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `review_threads_sync`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#294-review_threads_sync) (line 3663, section 29.4)
+Source: [`06c-code-reviews.md`](../../data-model/06c-code-reviews.md#294-review_threads_sync) (line 117, section 29.4)
 
-**Purpose.** Holds ids and flags for badges ("3 unresolved"), unread markers and the thread count per file; **never** comment text.
+**Purpose.** **Tier:** later
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4304,9 +4332,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `review_user_state`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#295-review_user_state) (line 3685, section 29.5)
+Source: [`06c-code-reviews.md`](../../data-model/06c-code-reviews.md#295-review_user_state) (line 141, section 29.5)
 
-**Purpose.** Events: `review_snooze.set`, `review_snooze.cleared`.
+**Purpose.** **Tier:** later
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4343,9 +4371,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `review_preferences`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#296-review_preferences) (line 3710, section 29.6)
+Source: [`06c-code-reviews.md`](../../data-model/06c-code-reviews.md#296-review_preferences) (line 168, section 29.6)
 
-**Purpose.** Events: `review_prefs.updated`.
+**Purpose.** **Tier:** later
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4400,7 +4428,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `repo_review_settings`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#297-repo_review_settings) (line 3743, section 29.7)
+Source: [`06c-code-reviews.md`](../../data-model/06c-code-reviews.md#297-repo_review_settings) (line 203, section 29.7)
+
+**Purpose.** **Tier:** later
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4441,9 +4471,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `review_guides`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#298-review_guides) (line 3766, section 29.8)
+Source: [`06c-code-reviews.md`](../../data-model/06c-code-reviews.md#298-review_guides) (line 228, section 29.8)
 
-**Purpose.** Events: `review_guide.requested\|generated\|failed`.
+**Purpose.** **Tier:** later
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4482,9 +4512,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `review_cache_entries`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#299-review_cache_entries-option-2-normally-empty) (line 3788, section 29.9)
+Source: [`06c-code-reviews.md`](../../data-model/06c-code-reviews.md#299-review_cache_entries-option-2-normally-empty) (line 252, section 29.9)
 
-**Purpose.** Events: `review_cache.changed`.
+**Purpose.** **Tier:** later
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4512,7 +4542,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `control.tenant_databases`
 
 domain `automation-integrations-platform` · scope **instance**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#302-controltenant_databases) (line 3882, section 30.2)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#302-controltenant_databases) (line 16, section 30.2)
 
 **Purpose.** one row per physical database (pooled databases and silos) that can host companies.
 
@@ -4566,7 +4596,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `control.tenant_placements`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#303-controltenant_placements) (line 3920, section 30.3)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#303-controltenant_placements) (line 56, section 30.3)
 
 **Purpose.** **the** workspace -&gt; database mapping.
 
@@ -4627,7 +4657,9 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `control.tenant_limits`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#304-controltenant_limits) (line 3969, section 30.4)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#304-controltenant_limits) (line 107, section 30.4)
+
+**Purpose.** **Tier:** later
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4671,7 +4703,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `control.tenant_moves`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#305-controltenant_moves-controlfleet_migration_runs-controlfleet_migration_items) (line 3994, section 30.5)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#305-controltenant_moves-controlfleet_migration_runs-controlfleet_migration_items) (line 134, section 30.5)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4719,7 +4751,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `control.fleet_migration_runs`
 
 domain `automation-integrations-platform` · scope **instance**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#305-controltenant_moves-controlfleet_migration_runs-controlfleet_migration_items) (line 3994, section 30.5)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#305-controltenant_moves-controlfleet_migration_runs-controlfleet_migration_items) (line 134, section 30.5)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4753,7 +4785,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `control.fleet_migration_items`
 
 domain `automation-integrations-platform` · scope **instance**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#305-controltenant_moves-controlfleet_migration_runs-controlfleet_migration_items) (line 3994, section 30.5)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#305-controltenant_moves-controlfleet_migration_runs-controlfleet_migration_items) (line 134, section 30.5)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4785,7 +4817,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `tenant_data_keys`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#306-tenant-side-keys-and-fence) (line 4041, section 30.6)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#306-tenant-side-keys-and-fence) (line 183, section 30.6)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4812,7 +4844,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `app.tenant_fence`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#306-tenant-side-keys-and-fence) (line 4041, section 30.6)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#306-tenant-side-keys-and-fence) (line 183, section 30.6)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4831,7 +4863,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `control.tenant_realm_index`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#307-controltenant_realm_index-controltenant_member_index-controltenant_summary-controltenant_usage_rollup) (line 4085, section 30.7)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#307-controltenant_realm_index-controltenant_member_index-controltenant_summary-controltenant_usage_rollup) (line 229, section 30.7)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4853,7 +4885,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `control.tenant_member_index`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#307-controltenant_realm_index-controltenant_member_index-controltenant_summary-controltenant_usage_rollup) (line 4085, section 30.7)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#307-controltenant_realm_index-controltenant_member_index-controltenant_summary-controltenant_usage_rollup) (line 229, section 30.7)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4873,7 +4905,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `control.tenant_summary`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#307-controltenant_realm_index-controltenant_member_index-controltenant_summary-controltenant_usage_rollup) (line 4085, section 30.7)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#307-controltenant_realm_index-controltenant_member_index-controltenant_summary-controltenant_usage_rollup) (line 229, section 30.7)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4903,7 +4935,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `control.tenant_usage_rollup`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#307-controltenant_realm_index-controltenant_member_index-controltenant_summary-controltenant_usage_rollup) (line 4085, section 30.7)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#307-controltenant_realm_index-controltenant_member_index-controltenant_summary-controltenant_usage_rollup) (line 229, section 30.7)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4922,7 +4954,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `support_access_grants`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#308-support_access_grants-tenant-table-rls-std-and-instance_operator_scopes) (line 4121, section 30.8)
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#308-support_access_grants-tenant-table-rls-std-and-instance_operator_scopes) (line 267, section 30.8)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -4975,13 +5007,12 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 
 ### `instance_operator_scopes`
 
-domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#308-support_access_grants-tenant-table-rls-std-and-instance_operator_scopes) (line 4121, section 30.8)
+domain `automation-integrations-platform` · scope **global**  
+Source: [`06d-multi-company-control-plane.md`](../../data-model/06d-multi-company-control-plane.md#308-support_access_grants-tenant-table-rls-std-and-instance_operator_scopes) (line 267, section 30.8)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
 | `id` | uuid | no |  | PK |  |
-| `workspace_id` | uuid | no |  |  | standard column (macro) |
 | `user_id` | uuid | no |  | FK -&gt; `instance_admins`.user_id |  |
 | `atoms` | text[] | no |  |  |  |
 | `scope_kind` | text | no | 'all' |  |  |
@@ -5004,17 +5035,13 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 - **CHECK** `atoms: cardinality(atoms) &gt; 0`
 - **CHECK** `scope_kind: scope_kind IN ('all','rings','workspaces','databases')`
 
-| Index | Columns | Predicate | Method | Purpose |
-|---|---|---|---|---|
-| ix_instance_operator_scopes_user_id | workspace_id, user_id |  |  | FK support: parent delete check and the children list of the parent (instance_admins) |
-
 - RLS: **tenant**
 - Diagram: [Multi-company control plane](../er/06-automation-integrations-platform-control-plane.md)
 
 ### `archive_manifests`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#312-archive_manifests) (line 4206, section 31.2)
+Source: [`06e-archive-tiering-and-browser-keys.md`](../../data-model/06e-archive-tiering-and-browser-keys.md#312-archive_manifests) (line 21, section 31.2)
 
 **Purpose.** Indexes: `ix_am_period (workspace_id, period DESC) WHERE state IN ('verified','live')` (manifest list for the admin page and rewrite jobs); `ix_am_open (updated_at) WHERE state IN ('writing','rewriting')` (janitor for abandoned writes).
 
@@ -5064,7 +5091,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `archive_runs`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#313-archive_runs) (line 4237, section 31.3)
+Source: [`06e-archive-tiering-and-browser-keys.md`](../../data-model/06e-archive-tiering-and-browser-keys.md#313-archive_runs) (line 54, section 31.3)
 
 **Purpose.** Indexes: `ix_ar_day (workspace_id, day DESC)` (admin history).
 
@@ -5105,7 +5132,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `archive_tombstones`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#314-archive_tombstones) (line 4258, section 31.4)
+Source: [`06e-archive-tiering-and-browser-keys.md`](../../data-model/06e-archive-tiering-and-browser-keys.md#314-archive_tombstones) (line 77, section 31.4)
 
 **Purpose.** Indexes: `ix_at_pending (workspace_id, manifest_id) WHERE state = 'pending'` (rewrite job input).
 
@@ -5142,7 +5169,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `issue_external_ids`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#319-issue_external_ids) (line 4323, section 31.9)
+Source: [`06e-archive-tiering-and-browser-keys.md`](../../data-model/06e-archive-tiering-and-browser-keys.md#319-issue_external_ids) (line 144, section 31.9)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -5184,7 +5211,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `issue_archive_search`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#3110-issue_archive_search) (line 4350, section 31.10)
+Source: [`06e-archive-tiering-and-browser-keys.md`](../../data-model/06e-archive-tiering-and-browser-keys.md#3110-issue_archive_search) (line 173, section 31.10)
 
 **Purpose.** the searchable projection of a stub that goes beyond the stub columns.
 
@@ -5222,7 +5249,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `browser_store_keys`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#321-browser_store_keys) (line 4392, section 32.1)
+Source: [`06e-archive-tiering-and-browser-keys.md`](../../data-model/06e-archive-tiering-and-browser-keys.md#321-browser_store_keys) (line 218, section 32.1)
 
 **Purpose.** one row per (workspace, user, browser profile) that has asked for an encryption key.
 

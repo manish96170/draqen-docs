@@ -13,7 +13,7 @@ erDiagram
     text status
     text mode
     jsonb security_policy
-    bigint authz_version
+    bigint roles_epoch
     text suspended_reason "null"
     timestamptz suspended_at "null"
     uuid created_by_id FK "-> users"
@@ -72,6 +72,7 @@ erDiagram
     text audience "null"
     jsonb config
     bytea secret_enc "null"
+    timestamptz verified_at "null"
     text_array allowed_email_domains
     boolean require_email_verified
     boolean is_default
@@ -159,7 +160,7 @@ erDiagram
     text kid PK
     text alg
     jsonb public_jwk
-    bytea private_key_enc
+    bytea private_key_enc "null"
     text status
     timestamptz not_before
     timestamptz retire_after "null"
@@ -213,10 +214,10 @@ erDiagram
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
 | [`workspaces`](../tables/01-identity-access.md#workspaces) | 14 | `id` | 1 | 14 | - |
-| [`users`](../tables/01-identity-access.md#users) | 13 | `id` | 1 | 144 | - |
+| [`users`](../tables/01-identity-access.md#users) | 13 | `id` | 1 | 140 | - |
 | [`auth_identities`](../tables/01-identity-access.md#auth_identities) | 10 | `id` | 1 | 0 | - |
 | [`local_credentials`](../tables/01-identity-access.md#local_credentials) | 11 | `user_id` | 1 | 0 | - |
-| [`auth_realms`](../tables/01-identity-access.md#auth_realms) | 18 | `id` | 1 | 5 | - |
+| [`auth_realms`](../tables/01-identity-access.md#auth_realms) | 19 | `id` | 1 | 5 | - |
 | [`saml_realm_config`](../tables/01-identity-access.md#saml_realm_config) | 27 | `realm_id` | 1 | 0 | - |
 | [`saml_certificates`](../tables/01-identity-access.md#saml_certificates) | 14 | `id` | 2 | 0 | - |
 | [`auth_challenges`](../tables/01-identity-access.md#auth_challenges) | 14 | `id` | 3 | 0 | - |

@@ -208,7 +208,6 @@ erDiagram
     timestamptz updated_at
   }
   seat_snapshots {
-    uuid id PK
     uuid workspace_id PK
     date day PK
     int internal_count
@@ -221,7 +220,6 @@ erDiagram
     jsonb seat_weights "null"
     numeric peak_billable_seats
     timestamptz created_at
-    timestamptz updated_at
   }
   billing_events {
     uuid id PK
@@ -334,7 +332,7 @@ erDiagram
 | [`vouchers`](../tables/06-automation-integrations-platform.md#vouchers) | 19 | `id` | 1 | 1 | instance-level |
 | [`voucher_redemptions`](../tables/06-automation-integrations-platform.md#voucher_redemptions) | 10 | `id` | 3 | 1 | - |
 | [`workspace_discounts`](../tables/06-automation-integrations-platform.md#workspace_discounts) | 17 | `id` | 1 | 1 | - |
-| [`seat_snapshots`](../tables/06-automation-integrations-platform.md#seat_snapshots) | 14 | `workspace_id`, `day` | 0 | 0 | - |
+| [`seat_snapshots`](../tables/06-automation-integrations-platform.md#seat_snapshots) | 12 | `workspace_id`, `day` | 0 | 0 | - |
 | [`billing_events`](../tables/06-automation-integrations-platform.md#billing_events) | 21 | `id` | 0 | 0 | append-only, audit |
 | [`subscriptions`](../tables/06-automation-integrations-platform.md#subscriptions) | 20 | `id` | 1 | 1 | - |
 | [`invoices`](../tables/06-automation-integrations-platform.md#invoices) | 23 | `id` | 1 | 0 | - |

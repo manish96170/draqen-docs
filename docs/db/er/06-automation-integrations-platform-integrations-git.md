@@ -58,8 +58,8 @@ erDiagram
     text last_refresh_error "null"
   }
   integration_event_receipts {
-    text id PK
-    text created_at PK
+    uuid id PK
+    timestamptz created_at PK
     uuid workspace_id
     uuid integration_id
     text provider_delivery_id
@@ -118,7 +118,7 @@ erDiagram
   }
   mcp_usage_log {
     uuid id PK
-    timestamptz created_at
+    timestamptz created_at PK
     uuid workspace_id
     uuid user_id
     text credential_kind
@@ -255,7 +255,6 @@ erDiagram
   }
   issues {
     uuid id PK
-    uuid client_id PK
   }
   comments {
     uuid id PK
@@ -296,7 +295,7 @@ erDiagram
 | [`managed_secrets`](../tables/06-automation-integrations-platform.md#managed_secrets) | 13 | `id` | 3 | 1 | - |
 | [`managed_secret_versions`](../tables/06-automation-integrations-platform.md#managed_secret_versions) | 18 | `id` | 1 | 2 | - |
 | [`mcp_settings`](../tables/06-automation-integrations-platform.md#mcp_settings) | 11 | `id`, `workspace_id` | 1 | 0 | - |
-| [`mcp_usage_log`](../tables/06-automation-integrations-platform.md#mcp_usage_log) | 14 | `id` | 0 | 0 | partitioned |
+| [`mcp_usage_log`](../tables/06-automation-integrations-platform.md#mcp_usage_log) | 14 | `id`, `created_at` | 0 | 0 | partitioned |
 | [`git_repo_links`](../tables/06-automation-integrations-platform.md#git_repo_links) | 22 | `id` | 2 | 2 | - |
 | [`git_status_mappings`](../tables/06-automation-integrations-platform.md#git_status_mappings) | 14 | `id` | 4 | 0 | - |
 | [`git_links`](../tables/06-automation-integrations-platform.md#git_links) | 27 | `id` | 4 | 0 | - |

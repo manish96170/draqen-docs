@@ -1,6 +1,6 @@
 # Issues core: Issues, types, counters, assignees, labels, relations
 
-Domain `issues-core` (data-model file `02-issues-core.md`). 13 tables, 38 relationships drawn, 12 stub entities for tables of other subsystems.
+Domain `issues-core` (data-model file `02-issues-core.md`). 15 tables, 41 relationships drawn, 12 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -59,7 +59,7 @@ erDiagram
     uuid workspace_id
     uuid team_id FK "-> teams"
     bigint number
-    uuid client_id PK
+    uuid client_id "null"
     uuid issue_type_id FK "-> issue_types"
     text title
     text title_text
@@ -91,7 +91,37 @@ erDiagram
     uuid import_job_id FK "-> import_jobs"
     uuid archived_by_id FK "-> workspace_members"
     uuid archive_manifest_id FK "-> archive_manifests"
-    text more_columns "+50 more, see tables doc"
+    text more_columns "+32 more, see tables doc"
+  }
+  issue_support {
+    uuid workspace_id
+    uuid issue_id PK,FK "-> issues"
+    uuid team_id FK "-> teams"
+    timestamptz last_customer_reply_at "null"
+    timestamptz last_agent_reply_at "null"
+    timestamptz sla_next_due_at "null"
+    text sla_state
+    boolean has_sla
+    int demand_customer_count
+    int demand_request_count
+    bigint demand_revenue_cents
+    timestamptz updated_at
+  }
+  issue_stats {
+    uuid workspace_id
+    uuid issue_id PK,FK "-> issues"
+    int child_count
+    int child_done_count
+    int comment_count
+    int external_comment_count
+    int attachment_count
+    int customer_attachment_count
+    int time_spent_s
+    numeric rollup_points
+    int rollup_original_estimate_s
+    int rollup_remaining_estimate_s
+    int rollup_time_spent_s
+    timestamptz updated_at
   }
   issue_assignees {
     uuid workspace_id
@@ -137,8 +167,8 @@ erDiagram
     uuid lead_id FK "-> workspace_members"
     uuid default_assignee_id "null"
     timestamptz archived_at "null"
-    text version
-    text updated_at
+    int version
+    timestamptz updated_at
     timestamptz created_at
   }
   issue_components {
@@ -154,7 +184,7 @@ erDiagram
     uuid related_issue_id FK "-> issues"
     text type
     text created_by_type
-    text created_by_id
+    uuid created_by_id "null"
     timestamptz created_at
   }
   issue_subscribers {
@@ -163,8 +193,8 @@ erDiagram
     uuid user_id PK,FK "-> workspace_members"
     text state
     text source
-    text created_at
-    text updated_at
+    timestamptz created_at
+    timestamptz updated_at
   }
   teams {
     uuid id PK
@@ -226,6 +256,9 @@ erDiagram
   issues |o--o{ issues : "merged_into_issue_id (tenant)"
   workspace_members |o--o{ issues : "archived_by_id (tenant)"
   archive_manifests |o..o{ issues : "archive_manifest_id"
+  issues ||--o| issue_support : "issue_id (tenant)"
+  teams ||..o{ issue_support : "team_id"
+  issues ||--o| issue_stats : "issue_id (tenant)"
   issues ||--o{ issue_assignees : "issue_id (tenant)"
   workspace_members ||--o{ issue_assignees : "user_id (tenant)"
   labels |o--o{ labels : "parent_label_id (tenant)"
@@ -246,12 +279,14 @@ erDiagram
 
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
-| [`team_counters`](../tables/02-issues-core.md#team_counters) | 4 | `team_id` | 1 | 0 | append-only |
+| [`team_counters`](../tables/02-issues-core.md#team_counters) | 4 | `team_id` | 1 | 0 | - |
 | [`team_issue_counts`](../tables/02-issues-core.md#team_issue_counts) | 4 | `team_id`, `status_category` | 1 | 0 | - |
 | [`issue_types`](../tables/02-issues-core.md#issue_types) | 17 | `id` | 0 | 11 | - |
 | [`issue_type_rules`](../tables/02-issues-core.md#issue_type_rules) | 4 | `parent_type_id`, `child_type_id` | 2 | 0 | - |
 | [`resolutions`](../tables/02-issues-core.md#resolutions) | 9 | `id` | 0 | 1 | - |
-| [`issues`](../tables/02-issues-core.md#issues) | 86 | `id`, `client_id` | 20 | 46 | - |
+| [`issues`](../tables/02-issues-core.md#issues) | 68 | `id` | 20 | 48 | - |
+| [`issue_support`](../tables/02-issues-core.md#issue_support) | 12 | `issue_id` | 2 | 0 | - |
+| [`issue_stats`](../tables/02-issues-core.md#issue_stats) | 14 | `issue_id` | 1 | 0 | - |
 | [`issue_assignees`](../tables/02-issues-core.md#issue_assignees) | 7 | `issue_id`, `user_id` | 2 | 0 | - |
 | [`labels`](../tables/02-issues-core.md#labels) | 16 | `id` | 2 | 3 | - |
 | [`issue_labels`](../tables/02-issues-core.md#issue_labels) | 6 | `issue_id`, `label_id` | 2 | 0 | - |

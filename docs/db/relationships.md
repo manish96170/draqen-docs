@@ -7,22 +7,22 @@ Generated from `schema.json`. Counts include only FKs written in the data-model 
 | child / parent | 01 | 02 | 03 | 04 | 05 | 06 | total out |
 |---|---|---|---|---|---|---|---|
 | 01 identity-access | 94 | 2 | 1 | . | 6 | . | 103 |
-| 02 issues-core | 34 | 36 | 1 | 4 | 4 | 6 | 85 |
+| 02 issues-core | 34 | 38 | 1 | 4 | 4 | 6 | 87 |
 | 03 workflow-fields-config | 12 | 10 | 33 | 1 | 1 | 3 | 60 |
 | 04 planning-views-content | 52 | 6 | 1 | 65 | 2 | 4 | 130 |
 | 05 service-desk | 20 | 17 | 7 | 1 | 40 | 6 | 91 |
-| 06 automation-integrations-platform | 45 | 9 | 2 | 4 | 1 | 65 | 126 |
+| 06 automation-integrations-platform | 44 | 9 | 2 | 4 | 1 | 65 | 125 |
 
-Cross-domain FKs only (a != b): 262; same-domain FKs: 333.
+Cross-domain FKs only (a != b): 261; same-domain FKs: 335.
 
 ## Top 20 most referenced tables
 
 | # | Table | Domain | Incoming FKs | Distinct child tables |
 |---|---|---|---|---|
-| 1 | `users` | identity-access | 144 | 115 |
-| 2 | `workspace_members` | identity-access | 65 | 52 |
-| 3 | `teams` | identity-access | 51 | 50 |
-| 4 | `issues` | issues-core | 46 | 42 |
+| 1 | `users` | identity-access | 140 | 112 |
+| 2 | `workspace_members` | identity-access | 69 | 54 |
+| 3 | `teams` | identity-access | 52 | 51 |
+| 4 | `issues` | issues-core | 48 | 44 |
 | 5 | `customers` | service-desk | 21 | 20 |
 | 6 | `projects` | planning-views-content | 17 | 16 |
 | 7 | `import_jobs` | automation-integrations-platform | 16 | 16 |
@@ -50,15 +50,15 @@ FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id)
 -- plus RLS: USING (workspace_id = current_setting('app.workspace_id')::uuid)
 ```
 
-This extraction found **457** composite tenant FKs out of 706 FK edges in total; the rest are plain FKs to global or instance-level tables (`users`, `plans`, `languages`), inferred FKs, or logical references on partitioned log tables.
+This extraction found **459** composite tenant FKs out of 708 FK edges in total; the rest are plain FKs to global or instance-level tables (`users`, `plans`, `languages`), inferred FKs, or logical references on partitioned log tables.
 
 Parents that receive the most tenant composite FKs:
 
 | Parent | Tenant FKs |
 |---|---|
-| `workspace_members` | 65 |
-| `teams` | 50 |
-| `issues` | 42 |
+| `workspace_members` | 69 |
+| `teams` | 49 |
+| `issues` | 44 |
 | `customers` | 21 |
 | `projects` | 17 |
 | `import_jobs` | 16 |
@@ -71,7 +71,7 @@ Parents that receive the most tenant composite FKs:
 
 ## Polymorphic references (no FK, validated by trigger or service)
 
-89 `<x>_type` / `<x>_id` column pairs have no FK. Examples with known targets:
+88 `<x>_type` / `<x>_id` column pairs have no FK. Examples with known targets:
 
 | Table | Type column | Id column | Known targets |
 |---|---|---|---|
@@ -103,9 +103,9 @@ Parents that receive the most tenant composite FKs:
 
 ## All cross-domain FK edges, grouped
 
-<details><summary>automation-integrations-platform -> identity-access (45)</summary>
+<details><summary>automation-integrations-platform -> identity-access (44)</summary>
 
-`rules.run_as_role_id` -> `roles`, `rules.owner_id` -> `users`, `webhooks.oauth_app_id` -> `oauth_apps`, `webhook_teams.team_id` -> `teams`, `integrations.team_id` -> `teams`, `user_integration_accounts.user_id` -> `users`, `git_repo_links.team_id` -> `teams`, `git_status_mappings.team_id` -> `teams`, `git_links.author_user_id` -> `users`, `notifications.user_id` -> `users`, `notification_prefs.set_by_id` -> `users`, `notification_user_settings.user_id` -> `users`, `notification_digests.user_id` -> `users`, `inbox_counters.user_id` -> `users`, `push_subscriptions.user_id` -> `users`, `reminders.user_id` -> `users`, `import_placeholder_users.claimed_by_id` -> `users`, `import_placeholder_users.user_id` -> `users`, `import_bypass_grants.granted_to` -> `users`, `import_bypass_grant_teams.team_id` -> `teams`, `export_jobs.team_id` -> `teams`, `workspace_addons.enabled_by_id` -> `users`, `workspace_addons.disabled_by_id` -> `users`, `voucher_redemptions.redeemed_by_id` -> `users`, `retention_policies.team_id` -> `teams`, `glossaries.team_id` -> `teams`, `workspace_account_state.granted_by_id` -> `users`, `workspace_account_state.revoked_by_id` -> `users`, `ban_events.actor_user_id` -> `users`, `automation_detections.api_key_id` -> `api_keys`, `automation_detections.user_id` -> `users`, `git_pull_requests.author_user_id` -> `users`, `git_pull_requests.team_id` -> `teams`, `git_pr_reviewers.reviewer_user_id` -> `users`, `review_user_state.user_id` -> `users`, `review_preferences.user_id` -> `users`, `support_access_grants.consent_by_id` -> `users`, `support_access_grants.cosigned_by_id` -> `users`, `support_access_grants.grantee_user_id` -> `users`, `support_access_grants.requested_by_id` -> `users`, `support_access_grants.revoked_by_id` -> `users`, `instance_operator_scopes.granted_by_id` -> `users`, `instance_operator_scopes.user_id` -> `instance_admins`, `browser_store_keys.session_id` -> `user_sessions`, `browser_store_keys.user_id` -> `users`
+`rules.run_as_role_id` -> `roles`, `rules.owner_id` -> `users`, `webhooks.oauth_app_id` -> `oauth_apps`, `webhook_teams.team_id` -> `teams`, `integrations.team_id` -> `teams`, `user_integration_accounts.user_id` -> `users`, `git_repo_links.team_id` -> `teams`, `git_status_mappings.team_id` -> `teams`, `git_links.author_user_id` -> `users`, `notifications.user_id` -> `users`, `notification_prefs.set_by_id` -> `users`, `notification_user_settings.user_id` -> `users`, `notification_digests.user_id` -> `users`, `inbox_counters.user_id` -> `users`, `push_subscriptions.user_id` -> `users`, `reminders.user_id` -> `users`, `import_placeholder_users.claimed_by_id` -> `users`, `import_placeholder_users.user_id` -> `users`, `import_bypass_grants.granted_to` -> `users`, `import_bypass_grant_teams.team_id` -> `teams`, `export_jobs.team_id` -> `teams`, `workspace_addons.enabled_by_id` -> `users`, `workspace_addons.disabled_by_id` -> `users`, `voucher_redemptions.redeemed_by_id` -> `users`, `retention_policies.team_id` -> `teams`, `notification_keeps.user_id` -> `workspace_members`, `glossaries.team_id` -> `teams`, `workspace_account_state.granted_by_id` -> `users`, `workspace_account_state.revoked_by_id` -> `users`, `ban_events.actor_user_id` -> `users`, `git_pull_requests.author_user_id` -> `users`, `git_pull_requests.team_id` -> `teams`, `git_pr_reviewers.reviewer_user_id` -> `users`, `review_user_state.user_id` -> `users`, `review_preferences.user_id` -> `users`, `support_access_grants.consent_by_id` -> `users`, `support_access_grants.cosigned_by_id` -> `users`, `support_access_grants.grantee_user_id` -> `users`, `support_access_grants.requested_by_id` -> `users`, `support_access_grants.revoked_by_id` -> `users`, `instance_operator_scopes.granted_by_id` -> `users`, `instance_operator_scopes.user_id` -> `instance_admins`, `browser_store_keys.session_id` -> `user_sessions`, `browser_store_keys.user_id` -> `users`
 
 </details>
 
@@ -159,7 +159,7 @@ Parents that receive the most tenant composite FKs:
 
 <details><summary>issues-core -> identity-access (34)</summary>
 
-`team_counters.team_id` -> `teams`, `team_issue_counts.team_id` -> `teams`, `issues.team_id` -> `teams`, `issues.assignee_id` -> `workspace_members`, `issues.created_by_id` -> `workspace_members`, `issues.reporter_id` -> `workspace_members`, `issues.triaged_by_id` -> `workspace_members`, `issues.archived_by_id` -> `workspace_members`, `issue_assignees.user_id` -> `workspace_members`, `labels.team_id` -> `teams`, `components.team_id` -> `teams`, `components.lead_id` -> `workspace_members`, `issue_subscribers.user_id` -> `workspace_members`, `comments.resolved_by_id` -> `users`, `reactions.user_id` -> `workspace_members`, `mentions.user_id` -> `workspace_members`, `files.marked_by_id` -> `workspace_members`, `checklist_items.done_by_id` -> `users`, `checklist_items.assignee_id` -> `workspace_members`, `worklogs.user_id` -> `workspace_members`, `issue_drafts.team_id` -> `teams`, `issue_drafts.user_id` -> `workspace_members`, `issue_templates.team_id` -> `teams`, `issue_merges.merged_by_id` -> `workspace_members`, `security_levels.created_by_id` -> `workspace_members`, `security_level_owners.user_id,subject_member_type` -> `workspace_members`, `security_level_owners.group_id,subject_member_type` -> `groups`, `security_level_owners.created_by_id` -> `workspace_members`, `security_level_members.group_id` -> `groups`, `security_level_members.user_id` -> `users`, `security_level_members.role_id,subject_member_type` -> `roles`, `security_level_members.added_by_id` -> `workspace_members`, `security_default_rules.team_id` -> `teams`, `security_default_rules.created_by_id` -> `workspace_members`
+`team_counters.team_id` -> `teams`, `team_issue_counts.team_id` -> `teams`, `issues.team_id` -> `teams`, `issues.assignee_id` -> `workspace_members`, `issues.created_by_id` -> `workspace_members`, `issues.reporter_id` -> `workspace_members`, `issues.triaged_by_id` -> `workspace_members`, `issues.archived_by_id` -> `workspace_members`, `issue_assignees.user_id` -> `workspace_members`, `labels.team_id` -> `teams`, `components.team_id` -> `teams`, `components.lead_id` -> `workspace_members`, `issue_subscribers.user_id` -> `workspace_members`, `comments.resolved_by_id` -> `workspace_members`, `reactions.user_id` -> `workspace_members`, `mentions.user_id` -> `workspace_members`, `files.marked_by_id` -> `workspace_members`, `checklist_items.done_by_id` -> `workspace_members`, `checklist_items.assignee_id` -> `workspace_members`, `worklogs.user_id` -> `workspace_members`, `issue_drafts.team_id` -> `teams`, `issue_drafts.user_id` -> `workspace_members`, `issue_templates.team_id` -> `teams`, `issue_merges.merged_by_id` -> `workspace_members`, `security_levels.created_by_id` -> `workspace_members`, `security_level_owners.user_id,subject_member_type` -> `workspace_members`, `security_level_owners.group_id,subject_member_type` -> `groups`, `security_level_owners.created_by_id` -> `workspace_members`, `security_level_members.group_id` -> `groups`, `security_level_members.user_id` -> `workspace_members`, `security_level_members.role_id,subject_member_type` -> `roles`, `security_level_members.added_by_id` -> `workspace_members`, `security_default_rules.team_id` -> `teams`, `security_default_rules.created_by_id` -> `workspace_members`
 
 </details>
 

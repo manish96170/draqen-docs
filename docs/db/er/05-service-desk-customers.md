@@ -215,7 +215,6 @@ erDiagram
   }
   issues {
     uuid id PK
-    uuid client_id PK
   }
   projects {
     uuid id PK

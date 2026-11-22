@@ -26,7 +26,7 @@ erDiagram
     int version
     timestamptz archived_at "null"
     text created_by_type
-    text created_by_id
+    uuid created_by_id "null"
     timestamptz created_at
     timestamptz updated_at
   }
@@ -156,7 +156,6 @@ erDiagram
   }
   issues {
     uuid id PK
-    uuid client_id PK
   }
   workspace_members {
     uuid id PK

@@ -7,12 +7,12 @@ Domain-level view and the most central tables. Numbers on the arrows are FK coun
 ```mermaid
 flowchart LR
   identity_access["01 Identity and access<br/>45 tables"]
-  issues_core["02 Issues core<br/>32 tables"]
+  issues_core["02 Issues core<br/>34 tables"]
   workflow_fields_config["03 Workflow fields config<br/>35 tables"]
   planning_views_content["04 Planning views content<br/>75 tables"]
   service_desk["05 Service desk<br/>43 tables"]
-  automation_integrations_platform["06 Automation integrations platform<br/>139 tables"]
-  automation_integrations_platform -->|"45"| identity_access
+  automation_integrations_platform["06 Automation integrations platform<br/>140 tables"]
+  automation_integrations_platform -->|"44"| identity_access
   automation_integrations_platform -->|"9"| issues_core
   automation_integrations_platform -->|"4"| planning_views_content
   automation_integrations_platform -->|"1"| service_desk
@@ -72,7 +72,6 @@ erDiagram
   issues {
     uuid id PK
     uuid team_id FK "-> teams"
-    uuid client_id PK
     uuid issue_type_id FK "-> issue_types"
     uuid status_id FK "-> statuses"
     uuid assignee_id FK "-> workspace_members"
@@ -186,8 +185,8 @@ erDiagram
     uuid issue_id FK "-> issues"
     uuid parent_comment_id FK "-> comments"
     uuid email_message_id FK "-> email_messages"
-    uuid resolved_by_id FK "-> users"
-    text import_job_id FK "-> import_jobs"
+    uuid resolved_by_id FK "-> workspace_members"
+    uuid import_job_id FK "-> import_jobs"
   }
   email_messages {
     uuid id PK
@@ -275,10 +274,10 @@ erDiagram
   issues |o--o{ issues : "parent_id (tenant)"
   issues |o--o{ issues : "merged_into_issue_id (tenant)"
   workspace_members |o--o{ issues : "archived_by_id (tenant)"
-  import_jobs ||--o{ comments : "import_job_id (tenant)"
+  import_jobs |o--o{ comments : "import_job_id (tenant)"
   issues ||--o{ comments : "issue_id (tenant)"
   comments |o--o{ comments : "parent_comment_id (tenant)"
-  users |o--o{ comments : "resolved_by_id"
+  workspace_members |o--o{ comments : "resolved_by_id (tenant)"
   email_messages |o--o{ comments : "email_message_id (tenant)"
   workspace_members |o--o{ files : "marked_by_id (tenant)"
   workflows ||--o{ statuses : "workflow_id (tenant)"
@@ -332,10 +331,10 @@ erDiagram
 
 | # | Table | Domain | Incoming FKs | Outgoing FKs |
 |---|---|---|---|---|
-| 1 | `users` | identity-access | 144 | 1 |
-| 2 | `workspace_members` | identity-access | 65 | 9 |
-| 3 | `issues` | issues-core | 46 | 20 |
-| 4 | `teams` | identity-access | 51 | 5 |
+| 1 | `users` | identity-access | 140 | 1 |
+| 2 | `workspace_members` | identity-access | 69 | 9 |
+| 3 | `issues` | issues-core | 48 | 20 |
+| 4 | `teams` | identity-access | 52 | 5 |
 | 5 | `customers` | service-desk | 21 | 8 |
 | 6 | `projects` | planning-views-content | 17 | 5 |
 | 7 | `import_jobs` | automation-integrations-platform | 16 | 7 |

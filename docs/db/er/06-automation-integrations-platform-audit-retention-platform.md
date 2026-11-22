@@ -1,6 +1,6 @@
 # Automation, integrations, platform: Audit, retention, translation, AI, flags
 
-Domain `automation-integrations-platform` (data-model file `06-automation-integrations-platform.md`). 19 tables, 16 relationships drawn, 5 stub entities for tables of other subsystems.
+Domain `automation-integrations-platform` (data-model file `06-automation-integrations-platform.md`). 22 tables, 19 relationships drawn, 7 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -16,12 +16,13 @@ erDiagram
     uuid id PK
     timestamptz created_at PK
     uuid workspace_id
-    bigint workspace_seq
-    bytea prev_hash
-    bytea row_hash
+    bigint workspace_seq "null"
+    bytea prev_hash "null"
+    bytea row_hash "null"
+    bytea payload_hash
+    timestamptz sealed_at "null"
     text actor_type
     uuid actor_id "null"
-    text actor_label "null"
     uuid on_behalf_of_user_id "null"
     uuid session_id "null"
     uuid elevation_id "null"
@@ -30,14 +31,21 @@ erDiagram
     text category
     text target_type "null"
     uuid target_id "null"
-    text target_label "null"
     text outcome
+    text request_id "null"
+    jsonb metadata
+  }
+  audit_payloads {
+    uuid id PK
+    timestamptz created_at PK
+    uuid workspace_id
+    text actor_label "null"
+    text target_label "null"
     inet ip "null"
     text user_agent "null"
-    text request_id "null"
     jsonb before "null"
     jsonb after "null"
-    jsonb metadata
+    timestamptz erased_at "null"
   }
   audit_anchors {
     uuid id PK
@@ -74,8 +82,8 @@ erDiagram
     text kind
     text name
     jsonb config
-    text config_enc "null"
-    text config_dek_wrapped "null"
+    bytea config_enc "null"
+    bytea config_dek_wrapped "null"
     text config_kek_id "null"
     text min_level
     text_array categories "null"
@@ -96,6 +104,7 @@ erDiagram
     int max_days
     boolean is_workspace_configurable
     text mechanism
+    text class "null"
     text plan_limit_key FK "-> feature_registry"
     boolean supports_importance
     text purge_fn "null"
@@ -142,15 +151,39 @@ erDiagram
   partition_registry {
     text partition_name PK
     text parent_table
+    text class
     timestamptz range_from
     timestamptz range_to
     text state
     bigint row_estimate "null"
     bigint size_bytes "null"
+    bigint held_rows "null"
     text archive_s3_key "null"
     timestamptz created_at
     timestamptz detached_at
     timestamptz dropped_at
+  }
+  erasure_targets {
+    text key PK
+    text table_name
+    text column_name
+    text subject_column
+    text mode
+    boolean partitioned
+    boolean enabled
+  }
+  notification_keeps {
+    uuid id PK
+    uuid workspace_id
+    uuid user_id FK "-> workspace_members"
+    uuid notification_id FK "-> notifications"
+    text type
+    jsonb payload
+    uuid marked_by_id FK "-> users"
+    timestamptz marked_at "null"
+    timestamptz original_created_at
+    timestamptz created_at
+    timestamptz updated_at
   }
   glossaries {
     uuid id PK
@@ -187,8 +220,8 @@ erDiagram
     text name
     smallint priority
     jsonb config
-    text config_enc "null"
-    text config_dek_wrapped "null"
+    bytea config_enc "null"
+    bytea config_dek_wrapped "null"
     text config_kek_id "null"
     jsonb native_glossaries
     bigint monthly_char_cap "null"
@@ -247,8 +280,8 @@ erDiagram
     text external_id "null"
     text endpoint_url "null"
     jsonb model_map
-    text config_enc "null"
-    text config_dek_wrapped "null"
+    bytea config_enc "null"
+    bytea config_dek_wrapped "null"
     text config_kek_id "null"
     bigint monthly_token_budget "null"
     boolean hard_cap
@@ -293,8 +326,8 @@ erDiagram
   instance_config {
     text key PK
     jsonb value "null"
-    text value_enc "null"
-    text value_dek_wrapped "null"
+    bytea value_enc "null"
+    bytea value_dek_wrapped "null"
     text value_kek_id "null"
     boolean is_secret
     boolean is_public
@@ -317,6 +350,13 @@ erDiagram
   jobs {
     uuid id PK
   }
+  workspace_members {
+    uuid id PK
+  }
+  notifications {
+    uuid id PK
+    timestamptz created_at PK
+  }
   customers {
     uuid id PK
   }
@@ -327,6 +367,9 @@ erDiagram
   users |o..o{ retention_policies : "updated_by_id"
   jobs |o--o{ purge_runs : "job_id (tenant)"
   users |o..o{ purge_runs : "requested_by_id"
+  workspace_members ||--o{ notification_keeps : "user_id (tenant)"
+  notifications ||..o| notification_keeps : "notification_id"
+  users |o..o{ notification_keeps : "marked_by_id"
   customers |o--o{ glossaries : "customer_id (tenant)"
   teams |o--o{ glossaries : "team_id (tenant)"
   glossaries ||--o{ glossary_entries : "glossary_id (tenant)"
@@ -343,14 +386,17 @@ erDiagram
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
 | [`audit_chain_heads`](../tables/06-automation-integrations-platform.md#audit_chain_heads) | 4 | `workspace_id` | 0 | 1 | audit |
-| [`audit_log`](../tables/06-automation-integrations-platform.md#audit_log) | 25 | `id`, `created_at` | 2 | 0 | audit, partitioned |
+| [`audit_log`](../tables/06-automation-integrations-platform.md#audit_log) | 21 | `id`, `created_at` | 2 | 0 | audit, partitioned |
+| [`audit_payloads`](../tables/06-automation-integrations-platform.md#audit_payloads) | 10 | `id`, `created_at` | 0 | 0 | audit, partitioned |
 | [`audit_anchors`](../tables/06-automation-integrations-platform.md#audit_anchors) | 12 | `id` | 0 | 1 | audit |
 | [`audit_verifications`](../tables/06-automation-integrations-platform.md#audit_verifications) | 13 | `id` | 1 | 0 | audit |
 | [`audit_sinks`](../tables/06-automation-integrations-platform.md#audit_sinks) | 18 | `id` | 0 | 0 | audit |
-| [`retention_targets`](../tables/06-automation-integrations-platform.md#retention_targets) | 11 | `key` | 1 | 1 | instance-level |
+| [`retention_targets`](../tables/06-automation-integrations-platform.md#retention_targets) | 12 | `key` | 1 | 1 | instance-level |
 | [`retention_policies`](../tables/06-automation-integrations-platform.md#retention_policies) | 12 | `id` | 3 | 1 | - |
 | [`purge_runs`](../tables/06-automation-integrations-platform.md#purge_runs) | 22 | `id` | 3 | 0 | - |
-| [`partition_registry`](../tables/06-automation-integrations-platform.md#partition_registry) | 11 | `partition_name` | 0 | 0 | system |
+| [`partition_registry`](../tables/06-automation-integrations-platform.md#partition_registry) | 13 | `partition_name` | 0 | 0 | partitioned, system |
+| [`erasure_targets`](../tables/06-automation-integrations-platform.md#erasure_targets) | 7 | `key` | 0 | 0 | - |
+| [`notification_keeps`](../tables/06-automation-integrations-platform.md#notification_keeps) | 11 | `id` | 3 | 0 | - |
 | [`glossaries`](../tables/06-automation-integrations-platform.md#glossaries) | 10 | `id` | 2 | 1 | - |
 | [`glossary_entries`](../tables/06-automation-integrations-platform.md#glossary_entries) | 14 | `id` | 1 | 0 | - |
 | [`translation_providers`](../tables/06-automation-integrations-platform.md#translation_providers) | 17 | `id` | 0 | 1 | - |

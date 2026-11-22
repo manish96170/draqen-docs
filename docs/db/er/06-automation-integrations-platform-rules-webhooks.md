@@ -241,6 +241,7 @@ erDiagram
     smallint max_attempts
     timestamptz next_attempt_at "null"
     jsonb payload "null"
+    uuid entity_id "null"
     uuid payload_ref
     timestamptz webhook_timestamp
     boolean includes_internal
@@ -355,7 +356,7 @@ erDiagram
 | [`gate_types`](../tables/06-automation-integrations-platform.md#gate_types) | 7 | `key` | 0 | 1 | instance-level |
 | [`webhooks`](../tables/06-automation-integrations-platform.md#webhooks) | 41 | `id` | 3 | 2 | - |
 | [`webhook_teams`](../tables/06-automation-integrations-platform.md#webhook_teams) | 6 | `webhook_id`, `team_id` | 2 | 0 | - |
-| [`webhook_deliveries`](../tables/06-automation-integrations-platform.md#webhook_deliveries) | 29 | `id`, `created_at` | 1 | 0 | partitioned |
+| [`webhook_deliveries`](../tables/06-automation-integrations-platform.md#webhook_deliveries) | 30 | `id`, `created_at` | 1 | 0 | partitioned |
 | [`webhook_event_payloads`](../tables/06-automation-integrations-platform.md#webhook_event_payloads) | 12 | `id`, `created_at` | 0 | 0 | partitioned |
 | [`incoming_webhook_endpoints`](../tables/06-automation-integrations-platform.md#incoming_webhook_endpoints) | 15 | `id` | 1 | 0 | - |
 | [`incoming_webhook_receipts`](../tables/06-automation-integrations-platform.md#incoming_webhook_receipts) | 12 | `id`, `created_at` | 0 | 0 | partitioned |

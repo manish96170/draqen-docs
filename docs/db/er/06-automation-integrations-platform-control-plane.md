@@ -230,7 +230,6 @@ erDiagram
   }
   instance_operator_scopes {
     uuid id PK
-    uuid workspace_id
     uuid user_id FK "-> instance_admins"
     text_array atoms
     text scope_kind
@@ -355,7 +354,6 @@ erDiagram
   }
   issues {
     uuid id PK
-    uuid client_id PK
   }
   import_jobs {
     uuid id PK
@@ -414,7 +412,7 @@ erDiagram
 | [`control.tenant_summary`](../tables/06-automation-integrations-platform.md#controltenant_summary) | 16 | `workspace_id` | 1 | 0 | - |
 | [`control.tenant_usage_rollup`](../tables/06-automation-integrations-platform.md#controltenant_usage_rollup) | 3 | `workspace_id`, `day` | 1 | 0 | - |
 | [`support_access_grants`](../tables/06-automation-integrations-platform.md#support_access_grants) | 25 | `id` | 5 | 0 | - |
-| [`instance_operator_scopes`](../tables/06-automation-integrations-platform.md#instance_operator_scopes) | 14 | `id` | 2 | 0 | - |
+| [`instance_operator_scopes`](../tables/06-automation-integrations-platform.md#instance_operator_scopes) | 13 | `id` | 2 | 0 | - |
 | [`archive_manifests`](../tables/06-automation-integrations-platform.md#archive_manifests) | 19 | `id` | 0 | 1 | - |
 | [`archive_runs`](../tables/06-automation-integrations-platform.md#archive_runs) | 16 | `id` | 0 | 0 | - |
 | [`archive_tombstones`](../tables/06-automation-integrations-platform.md#archive_tombstones) | 11 | `id` | 2 | 0 | - |
