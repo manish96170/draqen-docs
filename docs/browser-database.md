@@ -553,7 +553,7 @@ Existing keys come from F26 R-F26-1; **NEW** keys are proposals for the settings
 | Key | Type | Default | Scope | Effect | Source |
 |---|---|---|---|---|---|
 | `sync.offline_enabled` | bool | true | workspace, team override (NEW scope) | Off: no entity persistence for the scope (memory only). Server marks chunks persist:false in the bootstrap manifest (F17-U31 addition). | F26 R-F26-1 (workspace only today) |
-| `sync.max_issues` | int | 50000 (1,000 to 100,000) | workspace; mobile 15,000; customer 5,000 | Rows kept in memory and on disk (tiers T1..T5 until the cap). Strict data rules: capped at 20,000. | ADR-012 item 9 (F26 R-F26-1 aligned to 100,000 on Nov 20) |
+| `sync.max_issues` | int | 50000 (1,000 to 100,000) | workspace; mobile 15,000; customer 5,000 | Rows kept in memory and on disk (open or recently updated issues, newest first, until the cap; F26 2.3). Strict data rules: capped at 20,000. | ADR-012 item 9 (F26 R-F26-1 aligned to 100,000 on Nov 20) |
 | `sync.scope_days` | int | 90 (7 to 365) | workspace, lockable | Bootstrap horizon for closed and recently updated issues. Strict data rules: capped at 30. | F26 R-F26-1 |
 | `sync.evict_closed_days` | int | 30 (7 to 365) | workspace | Pressure-time horizon: closed issues older than this go first at 85% quota. NEW. Strict data rules: capped at 14. | this doc |
 | `sync.cache_comments` | bool | true | workspace | Off: comment_cache and issue_details bodies are not persisted. NEW. Strict data rules: forced off. | this doc |

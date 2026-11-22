@@ -1,5 +1,7 @@
 # UI: Admin / Integrations (Git, Slack, Teams, Email, Webhooks, API keys, OAuth apps, MCP) (reviewed)
 
+Tier: P, after first release (default, owner may change); see `README-ui-set.md` section 1b.
+
 Pattern (N14 b, Nov 20): settings rows, source badges, draft/publish bar, entitlement locks and permission gates follow design-system 5.37 and `ui/admin.md` section 3; this spec lists only its differences. Full text slimming of the repeated parts is a follow-up (see `review/ui-design/RESOLUTION.md`).
 Provenance: Nov 16 answers. Related: `12-api-conventions.md` sections 9 and 11, ADR-004, ADR-008, `09-automation-rules-and-loops.md`.
 
@@ -48,12 +50,4 @@ Create-PR/MR deferred; Slack/Teams thread sync posts external comments only by d
 - **MCP:** Dynamic Client Registration toggle is off by default; enabling it shows that new clients wait for admin approval.
 - **Docs:** API reference and guides are public; the interactive explorer link requires login.
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | Team, Member, Group, Status, Workflow, IssueType, Label, Component, CustomFieldDef, FieldConfig, Setting, Branding, Terminology are synced metadata: after an admin change the delta refreshes them (config epochs), the admin page does not write them locally |
-| On demand / RTK Query | admin lists and editors are server-driven RTK Query endpoints (`api` in `defineFeature`); drafts, publish and impact previews are server calls |
-| Mutations | admin saves are online-only (not queued), with the effective value and source taken from the response |
-| Server fallback | server only |
+**Data access:** `ui/data-access.md`. This page differs: admin saves are online-only (not queued); the effective value and source come from the response.

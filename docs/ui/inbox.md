@@ -16,6 +16,7 @@ Mentions and replies, assignments, status changes on subscribed issues, customer
 | User (self) | Per type, per channel (inbox, email, Slack, Teams, push) enable/disable; digest settings; snooze |
 | Admin | Can change defaults for the workspace/team and **override for any user** (stored with `set_by_admin`, shown to the user as managed); can lock specific types as mandatory (e.g. SLA breach to assignee) |
 | Plan | Channels per plan (`16-editions-and-plans.md`) |
+
 Data: `notification_prefs(user_id, workspace_id, channel, type, enabled, locked_by_admin, set_by_type)` with workspace/team defaults (X1).
 
 ## 4. Row anatomy and actions
@@ -35,12 +36,4 @@ Customers have a minimal notification centre (replies on my tickets, status chan
 1. Retention of read notifications (proposal 90 days, then purge).
 2. Do rule notices go to the rule owner only or also assignees? (proposal: rule owner plus whoever the action targets)
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | Notification (last 200 plus unread) |
-| On demand / RTK Query | older notifications by `GET /v1/notifications` (RTK Query, cursor), notification prefs |
-| Mutations | mark read, archive, snooze, mark all read (queued, optimistic) |
-| Server fallback | `fetchEntity` for an issue outside local scope |
+**Data access:** `ui/data-access.md`. This page differs: Synced: Notification (last 200 plus unread). On demand: older notifications by `GET /v1/notifications` (RTK Query, cursor), notification prefs. Mutations: mark read, archive, snooze, mark all read (queued, optimistic). Server fallback: `fetchEntity` for an issue outside local scope.

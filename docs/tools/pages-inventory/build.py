@@ -36,17 +36,58 @@ def spec_status(doc):
 
 # Pages named in the docs that have no mock route: (area, page, route or '-', where it is mentioned, spec)
 EXTRA = [
-    ('Admin', 'Notifications (admin)', '-', 'ui/admin.md section 4; needed by ui/inbox.md', 'no spec'),
-    ('Platform', 'Status screens: 404, maintenance, account banned', '-', 'ui/shell.md (403 only), F26 9.4 NotFound, F25 ban screen', 'no ui spec'),
-    ('Platform', 'Standalone login', '-', 'ui/shell.md modes table', 'no spec'),
-    ('Customer shell', 'Customer profile', '-', 'ui/shell.md (customer layout)', 'no spec'),
-    ('Insights', 'TV wall display (token URL and kiosk session)', '/tv/<token>, /dashboards/tv', 'ui/dashboards.md', 'section in ui/dashboards.md, no mock'),
-    ('Insights', 'Dashboard share link (guest principal)', '/s/<token>', 'ui/dashboards.md', 'section in ui/dashboards.md, no mock'),
-    ('Work', 'Provider link resolver (interstitial)', '/r/{provider}/{path}', 'ui/reviews.md', 'section in ui/reviews.md, no mock'),
-    ('Content', 'Public knowledge-base site (server-delivered)', 'separate origin', 'ui/knowledge-docs.md', 'section in ui/knowledge-docs.md; mock `kb-site` previews it'),
-    ('Personal', 'Preferences > Sync diagnostics', '-', 'features/F26 9.x status chip and sync popover', 'no ui spec'),
-    ('Admin', 'Realtime settings (workspace and team tab)', 'tab', 'ui/admin-workspace.md, ui/admin-teams.md', 'section in spec, no mock'),
+    ('Admin', 'Notifications (admin)', '-', 'ui/admin.md section 4; needed by ui/inbox.md', 'no spec', 'T'),
+    ('Platform', 'Status screens: 404, maintenance, account banned', '-', 'ui/shell.md (403 only), F26 9.4 NotFound, F25 ban screen', 'no ui spec', 'T'),
+    ('Platform', 'Standalone login', '-', 'ui/shell.md modes table', 'no spec', 'T'),
+    ('Customer shell', 'Customer profile', '-', 'ui/shell.md (customer layout)', 'no spec', 'T'),
+    ('Insights', 'TV wall display (token URL and kiosk session)', '/tv/<token>', 'ui/dashboards.md', 'section in ui/dashboards.md, no mock', 'P (N20)'),
+    ('Insights', 'TV wall display (dashboards route)', '/dashboards/tv', 'ui/dashboards.md', 'section in ui/dashboards.md, no mock', 'P (N20)'),
+    ('Insights', 'Dashboard share link (guest principal)', '/s/<token>', 'ui/dashboards.md', 'section in ui/dashboards.md, no mock', 'P (N20)'),
+    ('Work', 'Provider link resolver (interstitial)', '/r/{provider}/{path}', 'ui/reviews.md', 'section in ui/reviews.md, no mock', 'P (default, owner may change)'),
+    ('Content', 'Public knowledge-base site (server-delivered)', 'separate origin', 'ui/knowledge-docs.md', 'section in ui/knowledge-docs.md; mock `kb-site` previews it', 'P (N20)'),
+    ('Personal', 'Preferences > Sync diagnostics', '-', 'features/F26 9.x status chip and sync popover', 'no ui spec', 'L'),
+    ('Personal', 'Preferences > Sessions/devices', '-', 'features/F26-U50; ui/preferences.md section 1', 'row in ui/preferences.md, no mock', 'L'),
+    ('Admin', 'Strict data rules', '-', 'ui/admin-workspace.md 6a; follows F26-U48 to U51', 'section in spec, no mock', 'L (default, owner may change)'),
+    ('Admin', 'Local data on devices', '-', 'ui/admin-data.md 3a', 'section in spec, no mock', 'L (default, owner may change)'),
+    ('Admin', 'Organisations > Sharing (cross-company)', '-', 'ui/admin-access.md', 'section in spec, no mock', 'P (default, owner may change)'),
+    ('Admin', 'Team code-review settings', '/admin/teams/:id/reviews', 'ui/reviews.md section 8', 'section in spec, no mock', 'P (default, owner may change)'),
+    ('Admin', 'Project code-review settings', '/projects/:id/settings/reviews', 'ui/reviews.md section 8', 'section in spec, no mock', 'P (default, owner may change)'),
+    ('Admin', 'Data > Archive (F30)', '-', 'features/F30 section 9; F30 is after the first release (draft)', 'no ui spec', 'P (F30 after first release)'),
+    ('Admin', 'Realtime settings (workspace and team tab)', 'tab', 'ui/admin-workspace.md, ui/admin-teams.md', 'section in spec, no mock', 'P (N2)'),
 ]
+
+# Tier (ui/README-ui-set.md section 1b): L = first-release slice, P = after first release,
+# T = decide when its unit is scheduled. A trailing '*' marks a default the owner has not confirmed.
+TIER_BY_DOC = {
+    'ui/shell.md': 'L', 'ui/inbox.md': 'L', 'ui/issue-list.md': 'L', 'ui/issue-detail.md': 'L',
+    'ui/issue-create.md': 'L', 'ui/views-search-home.md': 'L', 'ui/preferences.md': 'L',
+    'ui/responsive-pwa.md': 'L',
+    'ui/planning.md': 'L*', 'ui/customers-support.md': 'P*', 'ui/knowledge-docs.md': 'P*',
+    'ui/dashboards.md': 'P*', 'ui/reviews.md': 'P*', 'ui/admin-workspace.md': 'L*',
+    'ui/admin-teams.md': 'L*', 'ui/admin-access.md': 'L*', 'ui/admin-fields.md': 'L*',
+    'ui/admin-workflow.md': 'L*', 'ui/admin-automation.md': 'P*', 'ui/admin-integrations.md': 'P*',
+    'ui/admin-data.md': 'P*', 'ui/admin-sla.md': 'P*', 'ui/admin.md': 'P*',
+}
+TIER_BY_ROUTE = {
+    '/roadmap': 'P*', '/releases': 'P*',
+    '/admin/blueprints': 'P*', '/admin/branding': 'P*',
+    '/admin/auth': 'P*', '/admin/customers': 'P*', '/admin/access-tools': 'P*',
+    '/portal/tickets': 'P (N20)', '/portal/new': 'P (N20)', '/portal/ticket/:id': 'P (N20)',
+    '/portal/kb': 'P (N20)', '/kb/site': 'P (N20)',
+    '/admin/import': 'L*',
+    '/admin/reviews': 'P*', '/preferences/code-reviews': 'P*',
+}
+
+
+def tier_of(doc, route):
+    if route in TIER_BY_ROUTE:
+        t = TIER_BY_ROUTE[route]
+    elif doc in TIER_BY_DOC:
+        t = TIER_BY_DOC[doc]
+    else:
+        t = 'T'
+    return t.replace('*', ' (default, owner may change)')
+
 
 MOCK_ONLY = ('hub', 'diagrams', 'diagram-view', 'design-map')
 
@@ -60,14 +101,14 @@ def main():
     L.append('')
     L.append('Generated by `tools/pages-inventory/build.py` from the mock route list (`draqen-mock-ui/src/pages/inventory.js`, aliases and page folders). Do not edit the tables by hand: change the mock inventory or the `EXTRA` list in the script and rerun.')
     L.append('')
-    L.append('Each page spec in `ui/` should cover: purpose, roles, layout (regions), components, states (empty/loading/error/no-permission), actions, keyboard shortcuts, data access (F26 contract), API calls, realtime behaviour, i18n keys, responsive behaviour, analytics events. Most specs do not yet cover every item; section coverage is not tracked here.')
+    L.append('Each page spec in `ui/` covers the five items of `ui/README-ui-set.md` section 4: layout, states, actions, data access and shortcuts. Pages outside the first-release slice (tier P or T) need only layout and actions. The Tier column follows `ui/README-ui-set.md` section 1b: L = first-release slice, P = after first release, T = decide when its unit is scheduled; "default, owner may change" marks a value the owner has not confirmed.')
     L.append('')
-    L.append('Spec status is the suffix of the spec title. Mock column: `built` = own page folder, `alias -> route` = redirects to a built page, `stub` = placeholder from the inventory. The route table of record is the mock; spec routes were aligned to it.')
+    L.append('Spec status is the suffix of the spec title. Mock column: `built` = own page folder, `alias -> route` = redirects to a built page, `stub` = placeholder from the inventory. The route table of record is the mock.')
     L.append('')
     L.append('## Product pages (mock routes)')
     L.append('')
-    L.append('| Area | Page | Route | Spec | Spec status | Mock |')
-    L.append('|---|---|---|---|---|---|')
+    L.append('| Area | Page | Route | Spec | Spec status | Mock | Tier |')
+    L.append('|---|---|---|---|---|---|---|')
     nospec = []
     for r in rows:
         if r['id'] in MOCK_ONLY:
@@ -86,15 +127,15 @@ def main():
             m = f"alias -> `{al[r['id']]}`"
         else:
             m = 'stub'
-        route = r['path'] + (' (customer shell)' if r['kind'] == 'customer' else '')
-        L.append(f"| {r['area']} | {r['title']} | `{route}` | {spec} | {st} | {m} |")
+        route = r['path']
+        L.append(f"| {r['area']} | {r['title']} | `{route}` | {spec} | {st} | {m} | {tier_of(doc, route)} |")
     L.append('')
     L.append('## Pages named in the docs without a mock route')
     L.append('')
-    L.append('| Area | Page | Route | Mentioned in | Spec |')
-    L.append('|---|---|---|---|---|')
-    for a, p, rt, w, s in EXTRA:
-        L.append(f'| {a} | {p} | {"`"+rt+"`" if rt not in ("-","tab") else rt} | {w} | {s} |')
+    L.append('| Area | Page | Route | Mentioned in | Spec | Tier |')
+    L.append('|---|---|---|---|---|---|')
+    for a, p, rt, w, s, t in EXTRA:
+        L.append(f'| {a} | {p} | {"`"+rt+"`" if rt not in ("-","tab") else rt} | {w} | {s} | {t} |')
     L.append('')
     L.append('## Mock-only pages (not product scope)')
     L.append('')

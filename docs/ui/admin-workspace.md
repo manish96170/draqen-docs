@@ -1,13 +1,15 @@
 # UI: Admin / Workspace settings, terminology, blueprints, branding, regional (reviewed)
 
+Tier: mixed (some pages L, some P, after first release); see `README-ui-set.md` section 1b.
+
 Pattern (N14 b, Nov 20): settings rows, source badges, draft/publish bar, entitlement locks and permission gates follow design-system 5.37 and `ui/admin.md` section 3; this spec lists only its differences. Full text slimming of the repeated parts is a follow-up (see `review/ui-design/RESOLUTION.md`).
 Provenance: Nov 16 answers. Related: ADR-009, `11-data-model.md` 3.16-3.17, `16-editions-and-plans.md`.
 
 ## 1. Pages
-General, Terminology, Blueprints, Branding, Regional, Realtime, Security policy, **Strict data rules** (Security group, Nov 20), Plan and usage, Danger zone (export/delete, owner transfer).
+General, Terminology, Blueprints, Branding, Regional, Realtime, Security policy, **Strict data rules** (Security group; section 6a), Plan and usage and Danger zone (export/delete, owner transfer; no separate sections yet).
 
 ## 2. Terminology (decided)
-Renameable terms (singular + plural, per language): **Issue, Sub-issue, Team, Project, Milestone, Cycle, Customer, Label, Component, Version, Workspace, Status, Priority, Resolution.** Arbitrary UI-string overrides are **not** offered (you said only if Linear does it; as far as I know Linear does not, **unverified**). The `ui_string_overrides` table stays for our own support/white-label use only, not exposed in admin.
+Renameable terms (singular + plural, per language): **Issue, Sub-issue, Team, Project, Milestone, Cycle, Customer, Label, Component, Version, Workspace, Status, Priority, Resolution.** Arbitrary UI-string overrides are **not** offered (decision: offer only what Linear offers; Linear's behaviour **unverified**). The `ui_string_overrides` table stays for our own support/white-label use only, not exposed in admin.
 - Terms are looked up from `terminology` (workspace) with fallback to the language catalogue; shortcuts/help text and emails use the same lookup.
 - Issue **types** are separate and have their own names (ui/admin-workflow.md).
 - Preview panel shows how sidebar, list headers and a sample issue look with the new words.
@@ -23,6 +25,7 @@ Renameable terms (singular + plural, per language): **Issue, Sub-issue, Team, Pr
 | Share | Import file via UI/CLI/API; **share with another deployment** (including clients' deployments) by file or from a blueprint registry URL; recipient can start from it **without touching or logging into a source account**; also usable at deployment time (`bootstrap.blueprint` in instance config) so a new client stack starts pre-configured |
 | Trust | Imports validate schema version, plan entitlements and permission atoms; unknown/forbidden items are listed and skipped; import is previewed and audited |
 | Updates | A workspace remembers `blueprint_id@version`; admin can see "newer version available" and open the additive merge preview |
+
 Data: `blueprints(id, key, name, version, definition jsonb, signature, source, is_builtin)`, `workspace_blueprint_applications(workspace_id, blueprint_id, version, applied_by_id, applied_at, merge_report jsonb)`.
 
 ## 4. Branding (decided)
@@ -63,8 +66,8 @@ One page for one workspace-wide switch. **Off by default.** It exists for regula
 
 **API:** `GET/PUT /v1/workspace/strict-data-rules`, `POST /v1/workspace/strict-data-rules/rotate-keys` (F17 section 4). **i18n:** namespace `admin`, keys `admin.strict.*` (`i18n-keys.md` section 20, namespaces `admin`, `prefs`, `sync`); the Locked screen and device list texts are in `platform`/`prefs` (`sync.locked.*`, `prefs.devices.*`). **Data access (F26 contract):** server-driven RTK Query, online only, nothing is stored locally; the policy reaches devices through `me.settings` and the config frame.
 
-## Realtime (settings section, Nov 18, F17 8.6a) - post-launch (N2, Nov 20)
-The Realtime admin pages are not built at launch (F17-U39 is in F17 10.1); this section is the target design and shares its table with `admin-teams.md`.
+## 6b. Realtime (settings section, F17 8.6a) - after first release (N2)
+The Realtime admin pages are not built in the first release (F17-U39 is in F17 10.1); this section is the target design and shares its table with `admin-teams.md`.
 A **Realtime** section is a page of the workspace settings (**Realtime**, next to Regional); it sets the workspace default that teams may override. It edits `realtime.mode`, `realtime.poll_interval_s`, `realtime.push_channels` (instance default -> workspace; instance floor and plan floor shown read-only) and shows the **requested** mode (what this scope asks for, default `Hybrid`) next to the **effective** mode (what the server actually serves) with the reason (Nov 19, F17 8.6a, ADR-012 amendment).
 | Control | Behaviour |
 |---|---|
@@ -75,6 +78,7 @@ A **Realtime** section is a page of the workspace settings (**Realtime**, next t
 | Push channels | switches `issue`, `inbox`, `thread` (hybrid only; `list` and `presence` appear in push mode) |
 | Cost hint | live estimate from the cost model (F27 6.7a): requests per active user-hour (3600 / interval) and the per-200/10k user estimate for the chosen mode |
 | Test connection | opens a probe connection with a single-use ticket, reports ok + latency, or "Blocked (will poll)"; always safe, no data |
+
 Permissions: `workspace.settings.edit` (workspace) / `team.settings.collaboration.edit` (team); instance floor and kill switch only in the instance console (`instance.settings.manage`). Saved immediately (simple setting), audited, emits `realtime_policy.updated`; connected clients re-read the config within seconds (poll-only clients via `X-Realtime-Config-Version`).
 
 ## 7. API
@@ -83,12 +87,4 @@ Permissions: `workspace.settings.edit` (workspace) / `team.settings.collaboratio
 ## 8. Decisions (Nov 16)
 Blueprints: file and URL import/export now, hosted gallery later; owners/admins export; sharing from Plus plan up. Status: **reviewed**.
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | Team, Member, Group, Status, Workflow, IssueType, Label, Component, CustomFieldDef, FieldConfig, Setting, Branding, Terminology are synced metadata: after an admin change the delta refreshes them (config epochs), the admin page does not write them locally |
-| On demand / RTK Query | admin lists and editors are server-driven RTK Query endpoints (`api` in `defineFeature`); drafts, publish and impact previews are server calls |
-| Mutations | admin saves are online-only (not queued), with the effective value and source taken from the response |
-| Server fallback | server only |
+**Data access:** `ui/data-access.md`. This page differs: admin saves are online-only (not queued); the effective value and source come from the response.

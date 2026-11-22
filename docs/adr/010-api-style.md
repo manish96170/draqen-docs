@@ -1,6 +1,6 @@
 # ADR-010: API style = REST + OpenAPI with Linear's conventions
 
-Status: **Accepted (Nov 16)**. You asked for "same as Linear"; Linear's API is GraphQL, and you chose to **keep REST** and copy Linear's rules (pagination, filtering, rate limits, webhooks, errors).
+Status: **Accepted (Nov 16)**. Requirement: "same as Linear"; Linear's API is GraphQL, and the owner chose to **keep REST** and copy Linear's rules (pagination, filtering, rate limits, webhooks, errors).
 
 ## What we copy from Linear
 Cursor pagination (`first`/`after`, `pageInfo`), comparator filters with `or`, relative ISO-8601 dates, the `{success, entity, lastSyncId}` mutation result, leaky-bucket rate limits with the same header names and numbers, signed webhooks with the same retry schedule, `DQ-123` identifiers accepted wherever an id is, API keys and OAuth apps (with actor authorization), and an MCP server wrapping the same API.

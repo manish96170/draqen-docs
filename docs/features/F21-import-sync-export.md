@@ -1534,10 +1534,18 @@ Legend: side api/ui/infra/docs. Sizes S/M/L (one focused session; L = a long ses
 | F21-U32 | Two-way sync flag and rollout gate | api | `internal/syncer/flags/two_way.go`, `internal/syncer/flags/two_way_test.go` | U16, U18 | flag `f21.sync_two_way` per workspace, on for our workspace only by default; others forced one-way (outbound writes refused with `sync_two_way_disabled`); toggle audited; loop-prevention layers unchanged | S | U31 |
 | F21-U33 | Ban guard for export, import, sync and schedules | api | `internal/importer/ban/guard.go`, `internal/exporter/ban/guard.go`, `internal/syncer/ban/guard.go`, `src/features/admin-data/ban/BannedNotice.tsx` | U15, U22, F25-U29 | banned scope: create/run of any import, export, sync, scheduled export refused with `account_banned` payload; running jobs stopped and download URLs revoked; UI shows the notice; read-only grant does not allow export unless `allow_export` | M | U31 |
 | F21-U34 | UI: Jira Server/DC connect step | ui | `src/features/admin-data/import/jiraserver/{ConnectJiraServerStep,PatHelp}.tsx` | U24, U31 | URL + PAT form with connection test; file path alternative offered; errors for TLS/private host; axe clean | S | U33 |
+
+Critical path: U01 -> U02/U03 -> U08 -> (U10 or U11) -> U14 -> U15 -> U25. Sync and export are independent streams after U01.
+
+### 10.1 After first release (draft; not counted by `tools/work-units/build.py`)
+
+F21-U35 and F21-U36 follow F30 (after first release, entry criteria in `F30-archive-tiering.md` 1.5). The table is parsed by nothing, so these IDs carry no dependency edges until F30 moves back into the build.
+
+| ID | Title | Side | Files to create | Depends on | Acceptance criteria | Size | Parallel with |
+|---|---|---|---|---|---|---|---|
 | F21-U35 | External ids for every source and sink (D-F30-3) | api | `internal/importer/extids/{canon,write,collide}.go`, `internal/importer/extids/adapters/{linear,jira,jirafile,jiraserver,github,csv}.go` (id extraction called by each adapter), `internal/importer/sink/{private,public}_extids.go` | U08, U09, U10, U11, U12, U13, U31, F30-U16 | RULE-57: each adapter fixture yields all ids (Jira key and numeric id plus moved keys, Linear identifier and uuid, GitHub ref and node id, CSV id column); private sink writes `issue_external_ids` in the chunk transaction; second-source import adds rows and keeps the first; duplicate id on another issue is a `duplicate_external_id` item error; dry run counts and writes none; rollback removes them; public sink accepts `external_ids` only with the import header; lookup `by-external-id` finds every id after the run | M | U36 |
 | F21-U36 | UI: wizard step "What stays searchable after archive" | ui | `src/features/admin-data/import/steps/StubSearchStep.tsx`, `src/features/admin-data/import/useStubSearchDraft.ts`, `src/features/admin-data/import/i18n/searchable.json` | U24, U25, F30-U17 | step shown only with entitlement and `archive.manage`; locked rows not removable; defaults (facets on, excerpt off, N 200) match 31.11; N validated 50..1000; draft saved with the job and applied at Start per RULE-57(g); all states; axe 0 serious; pseudo-locale; Playwright covers a Jira plus Linear import ending with the setting stored | S | none |
 
-Critical path: U01 -> U02/U03 -> U08 -> (U10 or U11) -> U14 -> U15 -> U25 (U35 and U36 hang off it and are not longer). Sync and export are independent streams after U01.
 
 ---
 

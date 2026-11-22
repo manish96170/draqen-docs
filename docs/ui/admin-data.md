@@ -1,5 +1,7 @@
 # UI: Admin / Data: import, sync, export, audit, retention, translation (reviewed)
 
+Tier: mixed (some pages L, some P, after first release); see `README-ui-set.md` section 1b.
+
 Pattern (N14 b, Nov 20): settings rows, source badges, draft/publish bar, entitlement locks and permission gates follow design-system 5.37 and `ui/admin.md` section 3; this spec lists only its differences. Full text slimming of the repeated parts is a follow-up (see `review/ui-design/RESOLUTION.md`).
 Provenance: Nov 16 answers. Related: `12-api-conventions.md` section 14, ADR-007, ADR-009, `11-data-model.md` 3.11-3.12, 3.16.
 
@@ -13,6 +15,7 @@ Provenance: Nov 16 answers. Related: `12-api-conventions.md` section 14, ADR-007
 | 4b Searchable (shown only with the archive entitlement and `archive.manage`; F30 D-F30-3, Nov 20) | "What stays searchable after archive": title, Draqen key and all source ids (Jira, Linear, GitHub, others) are locked on; optional switches for assignee, labels, status, project, team, created and closed dates (defaults on); optional short excerpt of the description (default off, N default 200, 50 to 1000, stored as readable text); cost note; "Use recommended"; stored as the workspace setting `archive.stub_search_fields` when the job starts (editable later in Settings > Data > Archive; a change rebuilds stubs in the background) |
 | 5 Dry run (optional toggle) | Simulated run: counts, warnings (unmapped values, over-limit files, gate conflicts), downloadable report |
 | 6 Run | Progress bar by entity, throughput, pause/resume, error list with retry, notification when done; path choice public API vs **private fast path** (default private, `bypass_gates` audited); all items get `origin=imported` and the **"Migrated" label** |
+
 Also: **rollback** (delete everything a job created, with confirmation and impact count; blocked once users edited items unless forced), **incremental re-run** (only changed since last run using `external_refs`), attachments and inline images downloaded and re-hosted, rate-limit aware with backoff, idempotent.
 Job history page with logs, stats, re-run, rollback, mapping presets saved for reuse. Every imported issue keeps **all** its source ids (Jira key and id, Linear identifier and uuid, GitHub or GitLab ref); a second import from another source adds ids and never replaces the first; `GET /v1/issues/by-external-id` finds any of them, hot or archived (F21 RULE-57).
 
@@ -24,6 +27,7 @@ Job history page with logs, stats, re-run, rollback, mapping presets saved for r
 | Two-way | Per mapped **field set** (e.g. status, assignee, comments); each field has an owner side; loop prevention with origin tags in `external_refs` |
 | Conflict policy | Admin picks per connector or field set: last writer wins (by timestamp), source wins, Draqen wins, or manual review queue |
 | Health | Dashboard: lag, last event, error queue with retry/skip, mapping drift warnings, pause/resume, disable safely |
+
 Items touched by sync keep `origin=synced` and the Migrated label while linked; unlink action available.
 
 ## 3. Export (decided)
@@ -38,6 +42,7 @@ A read-mostly section under Admin > Data that answers "what stays in people's br
 | Wipe rules | "Always wiped on sign-out, on losing access and on workspace removal. Idle wipe: {n} h." (always-wipe is not a setting, D-BDB-10) |
 | Encryption | `Off (device disk encryption applies)` or `On (strict data rules): {active} browsers, oldest key {n} days`; link to the Strict data rules page; plan note when not entitled |
 | Export and print | Greyed row "Block exports and printing for this workspace" with a Planned badge (future hook, not built) |
+
 API: `GET /v1/workspace/strict-data-rules` (aggregates) and the settings endpoints already listed in `ui/admin-workspace.md`. Nothing here writes local data.
 
 ## 4. Audit log (decided)
@@ -55,12 +60,4 @@ Pages: Providers (Google/AWS/DeepL/LibreTranslate/Bedrock, keys, budget cap, tes
 ## 8. Decisions (Nov 16)
 Audit hash-chain anchored hourly to an S3 Object Lock bucket (default retention 1 year). Placeholder users do not count as seats until claimed and active. Status: **reviewed**.
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | Team, Member, Group, Status, Workflow, IssueType, Label, Component, CustomFieldDef, FieldConfig, Setting, Branding, Terminology are synced metadata: after an admin change the delta refreshes them (config epochs), the admin page does not write them locally |
-| On demand / RTK Query | admin lists and editors are server-driven RTK Query endpoints (`api` in `defineFeature`); drafts, publish and impact previews are server calls |
-| Mutations | admin saves are online-only (not queued), with the effective value and source taken from the response |
-| Server fallback | server only |
+**Data access:** `ui/data-access.md`. This page differs: admin saves are online-only (not queued); the effective value and source come from the response.

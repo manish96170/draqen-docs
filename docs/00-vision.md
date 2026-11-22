@@ -16,6 +16,8 @@
 - Time tracking/billing, wiki/docs product, full ITSM service desk (tracked as P3 in the catalog).
 - Mobile native apps.
 
+Note (Nov 22): the UI specs in `ui/` and the feature docs cover worklogs, a knowledge base, documents and a service desk, which the first non-goal above names. The owner has not said which text governs; the conflict is flagged for the owner and is not decided here.
+
 ## Principles
 - Contract first: OpenAPI + generated types are the seam between api and ui, so both build in parallel.
 - Workflow rules are data, not code (declarative transition rules, required fields).

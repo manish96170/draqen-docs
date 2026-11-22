@@ -54,14 +54,14 @@ Legend: **V** = verified in Linear's official docs (Nov 2026). **M** = from memo
 | Shift+C | Cycle | M |
 | Shift+S | Subscribe / unsubscribe | V |
 | Shift+W | Manage subscribers (Linear `Mod+Shift+S` is Edge web capture / Firefox screenshot) | Draqen |
-| Shift+M | Move to another team | V |
-| Shift+U | Set parent issue | V |
-| Shift+O | Create sub-issue(s) | V |
+| Shift+M | Move to another team | Draqen |
+| Shift+U | Set parent issue | Draqen |
+| Shift+O | Create sub-issue(s) | Draqen |
 | Mod+Delete | Delete issue | V |
-| Shift+F | Toggle favorite | V |
+| Shift+F | Toggle favorite | Draqen |
 | H | Snooze / remind | V |
-| Shift+A | Attach file | V |
-| Shift+Q | Inline comment on selection | V |
+| Shift+A | Attach file | Draqen |
+| Shift+Q | Inline comment on selection | Draqen |
 
 ## Selection and lists
 | Keys | Action | Src |
@@ -98,7 +98,7 @@ Markdown shortcuts (`~~x~~`); strikethrough also from the toolbar (Linear `Mod+S
 Rule used for the merge: a binding may repeat only across **disjoint scopes** (a scope is a page or a focus region; `list`, `board`, `inbox`, `triage`, `issue`, `composer`, `editor`, `roadmap`, `dashboard`, `customer-detail`, `docs-tree`, `automation`, `kb-authoring`); the narrower scope wins while it has focus and the help sheet shows the override. Global and chord bindings must be unique. Single-letter keys never fire in inputs. Everything below is also a command-menu entry. Bindings are data in `shortcuts.json`.
 
 ### Editor leader chord `Mod+Shift+Space`
-`Mod+Shift+Space` is the one leader in every editor-like field (support composer, document editor, KB editor, filter query input). It opens a small action menu (`ActionChordMenu`) listing the letters valid in that editor; press the letter, or arrow keys and Enter, or Esc to cancel (the menu also closes after about 3 s without input and never types `;`). The leader is **`Mod+Shift+Space`** (Cmd+Shift+Space on macOS, Ctrl+Shift+Space elsewhere), matched by `event.code === 'Space'` with `Shift` and the platform modifier and no Alt. The previous `Mod+;` was dropped (N6 follow-up, Nov 20): `;` needs Shift or AltGr on German, Nordic, Spanish and Italian layouts, and the physical `Semicolon` key is `M` on AZERTY, `S` on Dvorak and `P` on Colemak, so matching `event.code` would hijack `Mod+M`, `Mod+S` and `Mod+P`. The Space key has the same `code` on every layout. The leader is rebindable and the toolbar button shows the live hint. See Layout check below. Letters per editor:
+`Mod+Shift+Space` is the one leader in every editor-like field (support composer, document editor, KB editor, filter query input). It opens a small action menu (`ActionChordMenu`) listing the letters valid in that editor; press the letter, or arrow keys and Enter, or Esc to cancel (the menu also closes after about 3 s without input and never types `;`). The leader is **`Mod+Shift+Space`** (Cmd+Shift+Space on macOS, Ctrl+Shift+Space elsewhere), matched by `event.code === 'Space'` with `Shift` and the platform modifier and no Alt. The previous `Mod+Shift+Space` was dropped (N6 follow-up, Nov 20): `;` needs Shift or AltGr on German, Nordic, Spanish and Italian layouts, and the physical `Semicolon` key is `M` on AZERTY, `S` on Dvorak and `P` on Colemak, so matching `event.code` would hijack `Mod+M`, `Mod+S` and `Mod+P`. The Space key has the same `code` on every layout. The leader is rebindable and the toolbar button shows the live hint. See Layout check below. Letters per editor:
 | Editor | Letters |
 |---|---|
 | Support composer (F16, F05, F24, F13) | `I` internal/external, `T` translate preview, `R` canned responses, `M` macros, `A` attach, `S` send and set status, `K` insert KB article |
@@ -106,6 +106,7 @@ Rule used for the merge: a binding may repeat only across **disjoint scopes** (a
 | KB editor (F13) | `R` submit for review, `P` publish dialog |
 | Filter query input (F07) | `F` toggle builder / text |
 | Every rich-text editor (comments, documents, KB, descriptions) | `L` insert link, `X` toggle checklist item (N6) |
+
 Every letter is also a command-menu (`Mod+K`) command and has a visible button that shows the hint (`Mod+Shift+Space T`).
 
 ### Navigation chords (global, unique)
@@ -139,7 +140,7 @@ Every letter is also a command-menu (`Mod+K`) command and has a visible button t
 | Keys | Action | Scope | Src doc |
 |---|---|---|---|
 | E | Toggle Home edit mode | home | F09 |
-| 1 / 2 / 3 / H | accept / decline / duplicate / snooze | triage only (not bound in inbox) | F09, F17 |
+| 1 / 2 / 3 | accept / decline / duplicate | triage only (not bound in inbox); `H` snoozes in inbox and triage | F09, F17 |
 | Space | Expand / collapse notification group | inbox | F17 |
 | Shift+S | Unsubscribe from the issue of the focused notification | inbox | F17 |
 
@@ -264,6 +265,7 @@ Navigation chords (global): `G Shift+R` = Reviews (plain `G R` stays Roadmap, F1
 | . | Copy permalink of focused line | review-diff |
 | Mod+Enter | Post comment (global binding, inside the thread composer) | review composer |
 | Esc | Close composer / popover | review-diff |
+
 Merge has no dedicated shortcut (command menu action "Merge pull request"). Note for implementers: `J`/`K`, `N`, `C`, `H`, `Mod+B`, `F`, `Shift+V` repeat bindings of the issue list or triage scopes with the same meaning or in disjoint scopes (reviews list, PR page and diff are separate scopes).
 
 ### Conflict check result
@@ -289,7 +291,7 @@ Duplicate bindings found while merging and how they were resolved:
 
 ## Source of truth, generated tables and per-platform bindings (owner decision N6, Nov 20)
 - `shortcuts/shortcuts.json` (in `draqen-ui`, built by F26-U07) is the single source of truth. `scripts/build-shortcuts-docs.mjs` generates the binding tables of this file (Global, scoped tables, the legend, the browser-conflict audit rows with `reserved_by`) from it and CI fails when the checked-in tables differ from the generated ones. Until U07 lands these tables are hand-kept and are the input to the first `shortcuts.json`. The mock's `src/keymap/shortcuts.js` is evidence, not the source.
-- Each action has `keys` per platform: `{ "mac": [...], "win": [...], "linux": [...] }` (default `all`). Rows with a browser reservation on one platform (`Shift+O`, `Shift+M`, `Shift+A` on Windows and Linux, which the browser takes first) get a platform array: the Linear key stays on macOS and, where the page can still intercept it, on the others; the Linear keys are not bound on any platform; replacements are `Shift+O`, `Shift+M`, `Shift+A` (and see the second-tier list in Browser conflicts), identical on all platforms, so per-platform arrays are needed only for `Mod`. Every such action stays reachable from the command menu and a visible button. No action may be reachable only by a dead key.
+- Each action has `keys` per platform: `{ "mac": [...], "win": [...], "linux": [...] }` (default `all`). Replacements for browser-reserved keys (`Shift+O`, `Shift+M`, `Shift+A`, and the second-tier list in Browser conflicts) are bound on every platform with no per-platform array for these rows (K1); per-platform arrays are needed only for `Mod`. Every such action stays reachable from the command menu and a visible button. No action may be reachable only by a dead key.
 - `Mod+Shift+Space` is matched by `event.code === 'Space'`; Shift+letter bindings are matched by `event.key` (the produced character, so they follow the user's layout). The keymap tests include the fixture table in `docs/tools/keymap-layouts/layout-test.mjs` (see Layout check); real-OS verification is a U07 manual checklist item, status: unverified.
 
 ## Help dialog (`Mod+/`, alias `?`)
@@ -310,8 +312,8 @@ Mod = Cmd (macOS) or Ctrl (Windows, Linux). Claims come from memory and no sourc
 | Binding | Who reserves it | Severity | Origin | Mitigation |
 |---|---|---|---|---|
 | Mod+Shift+N | Chrome, Edge, Firefox (private / incognito window); Safari (private window) | High | Draqen (removed) | Replaced by single key `N` in the queue |
-| Mod+Shift+T | all browsers (reopen closed tab) | High | Draqen (removed) | Replaced by `Mod+;` then `T`; `T` in the rule editor |
-| Mod+Shift+I | Chrome, Edge, Firefox on Windows/Linux (DevTools); macOS uses Cmd+Opt+I; Safari Cmd+Shift+I = mail page (unverified) | High | Draqen (removed) | Replaced by `Mod+;` then `I` |
+| Mod+Shift+T | all browsers (reopen closed tab) | High | Draqen (removed) | Replaced by `Mod+Shift+Space` then `T`; `T` in the rule editor |
+| Mod+Shift+I | Chrome, Edge, Firefox on Windows/Linux (DevTools); macOS uses Cmd+Opt+I; Safari Cmd+Shift+I = mail page (unverified) | High | Draqen (removed) | Replaced by `Mod+Shift+Space` then `I` |
 | Mod+Shift+P | Firefox (private window), Chrome Windows/Linux (print preview, unverified), Safari (page setup, unverified) | High | Linear (set parent) | **Replaced by `Shift+U`** (Up to parent); command menu, header button |
 | Mod+Shift+O | Chrome, Edge, Firefox on Windows/Linux (bookmark manager / library); Chrome macOS Cmd+Shift+O (bookmark manager, unverified) | High | Linear (sub-issue) | **Replaced by `Shift+O`** (issue and list scope; `Shift+O` in reviews is a disjoint scope); command menu, button |
 | Mod+Shift+M | Chrome (profile switcher, all platforms), Firefox (responsive design mode) | High | Linear (move to team) | **Replaced by `Shift+M`** (documents `Shift+M` move is a disjoint scope); command menu, button |
@@ -328,14 +330,14 @@ Mod = Cmd (macOS) or Ctrl (Windows, Linux). Claims come from memory and no sourc
 | Mod+Shift+Space | none known on Chrome, Edge, Firefox, Safari. OS: ChromeOS Ctrl+Shift+Space (previous input method, unverified), some IBus / CJK IME configurations (unverified) | Low | Draqen leader | Matches `event.code === 'Space'` (layout independent), ignored while `isComposing`, rebindable, visible button, command menu entry |
 | Mod+Shift+F | Chrome macOS (always show toolbar in full screen, unverified); Firefox / Edge on some builds (unverified) | Medium | Draqen (removed) | Replaced by `G F` |
 | Mod+Alt+T | Ubuntu/GNOME terminal and other Linux desktops | High on Linux | Draqen (removed) | Replaced by `W` |
-| Mod+Alt+H | macOS "Hide Others" | High on macOS | Draqen (removed) | Replaced by `Mod+;` then `H` |
-| Mod+Alt+J | Chrome DevTools console on macOS (Cmd+Opt+J), Linux desktop shortcuts | High | Draqen (removed) | Replaced by `Mod+;` then `M` |
-| Mod+Alt+K | Firefox web console on macOS (Cmd+Opt+K, unverified) | Medium | Draqen (removed) | Replaced by `Mod+;` then `K` |
-| Mod+Alt+V / R / P / F | Linux desktop `Ctrl+Alt+letter` shortcuts (unverified); macOS Cmd+Opt+letter system and browser menu items (unverified) | Medium | Draqen (removed) | `Mod+;` leader letters |
-| Mod+Alt+Enter | none known; Windows/Linux desktops (unverified) | Low | Draqen (removed) | `Mod+;` then `S` menu |
+| Mod+Alt+H | macOS "Hide Others" | High on macOS | Draqen (removed) | Replaced by `Mod+Shift+Space` then `H` |
+| Mod+Alt+J | Chrome DevTools console on macOS (Cmd+Opt+J), Linux desktop shortcuts | High | Draqen (removed) | Replaced by `Mod+Shift+Space` then `M` |
+| Mod+Alt+K | Firefox web console on macOS (Cmd+Opt+K, unverified) | Medium | Draqen (removed) | Replaced by `Mod+Shift+Space` then `K` |
+| Mod+Alt+V / R / P / F | Linux desktop `Ctrl+Alt+letter` shortcuts (unverified); macOS Cmd+Opt+letter system and browser menu items (unverified) | Medium | Draqen (removed) | `Mod+Shift+Space` leader letters |
+| Mod+Alt+Enter | none known; Windows/Linux desktops (unverified) | Low | Draqen (removed) | `Mod+Shift+Space` then `S` menu |
 | Mod+. | Safari (stop loading, unverified), macOS (cancel) | Medium | Draqen (removed) | Replaced by `U` |
 | Mod+Shift+L | Safari (show sidebar, unverified) | Medium | Draqen F22 (removed) | Replaced by `Shift+L` |
-| Mod+Shift+V | all browsers (paste as plain text) | High | Draqen composer visibility (removed) | Replaced by `Mod+;` then `I` |
+| Mod+Shift+V | all browsers (paste as plain text) | High | Draqen composer visibility (removed) | Replaced by `Mod+Shift+Space` then `I` |
 | Mod+Shift+. | macOS file dialogs (show hidden files), no browser use known | Low | Linear (copy branch name, kept) | Command menu entry; unverified |
 | Alt+Left / Alt+Right | all browsers on Windows/Linux (back / forward) | High | Draqen (removed) | Board `[` / `]`, roadmap `Shift+Left/Right` |
 | Alt+1 .. Alt+8 | Chrome and Firefox on Linux (select tab); Firefox Windows (tabs, unverified) | High on Linux | Draqen (removed) | Plain `1`..`8` in the page scope |
@@ -359,5 +361,5 @@ Fixture test: `node docs/tools/keymap-layouts/layout-test.mjs` (9 layouts x 3 pl
 
 ### Rules that follow
 - Linear-shipped bindings stay and keep Linear behaviour; each flagged row above must have (a) a command-menu entry, (b) a visible button with the hint, (c) a note in the help dialog.
-- A Draqen-originated binding that conflicts is replaced in this order: single key in a list/queue/page scope, `G`/`O` chord, `Mod+;` leader in editors, `Mod+Enter` family. Never `Alt+letter` in editors on macOS, `Alt+Shift+letter` on Windows/Linux, `Ctrl+Alt+letter` on Linux.
+- A Draqen-originated binding that conflicts is replaced in this order: single key in a list/queue/page scope, `G`/`O` chord, `Mod+Shift+Space` leader in editors, `Mod+Enter` family. Never `Alt+letter` in editors on macOS, `Alt+Shift+letter` on Windows/Linux, `Ctrl+Alt+letter` on Linux.
 - The mock keeps the `RESERVED` list in `src/keymap/shortcuts.js` and a test fails when a non-Linear binding collides with it.

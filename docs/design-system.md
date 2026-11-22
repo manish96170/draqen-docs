@@ -4,7 +4,7 @@ Status: draft for review. Related: ADR-003 (Shadow DOM web component), ADR-007 (
 
 Goal: a fast, keyboard-first UI whose responsiveness is measured, not described: interaction < 100 ms, 60 fps scroll, INP < 100 ms, no layout jumps, focus never lost, no spinner for local data. This document is the contract between design and code. Feature docs in `ui/` reference components and tokens by the names used here.
 
-Conventions: plain JavaScript + JSDoc, React 19 (`ref` is a normal prop, no `forwardRef`), CSS per component, no TypeScript, no Tailwind, no CSS-in-JS runtime. Text sizes and text-carrying control heights are `rem` tokens (D-ds-23, 6.14); other geometry (borders, radii, spacing grid) stays `px`. "gz" = gzip.
+Conventions: plain JavaScript + JSDoc, React 19 (`ref` is a normal prop, no `forwardRef`), CSS per component, no TypeScript, no Tailwind, no CSS-in-JS runtime. Text sizes and text-carrying control heights are `em` tokens anchored on `.dq-root` (1.5, D-ds-23); other geometry (borders, radii, spacing grid) stays `px`. "gz" = gzip.
 
 Conflicts between the ADRs and this document (resolved here; ADR-003 now carries the resolutions in its body):
 | Topic | Source A | Source B | Resolution in this doc |
@@ -53,20 +53,7 @@ CSS custom properties inherit through the shadow boundary in both directions of 
 - Fallback for browsers without constructable stylesheets (Safari < 16.4): `<style>` elements with the same text, injected once per root. Same code path via `adoptSheet`.
 - CSP: no inline `style` attributes for static values; dynamic values use CSS custom properties set through `element.style.setProperty` (CSP `style-src-attr` impact **to verify**; if the host CSP blocks it we fall back to adopted per-instance sheets, D-ds-2).
 
-```js
-// src/ui-kit/styles/sheets.js
-const cache = new Map();
-/** @param {string} key @param {string} css @returns {CSSStyleSheet} */
-export function getSheet(key, css) {
-  let s = cache.get(key);
-  if (!s) { s = new CSSStyleSheet(); s.replaceSync(css); cache.set(key, s); }
-  return s;
-}
-/** @param {ShadowRoot} root @param {CSSStyleSheet} sheet */
-export function adoptSheet(root, sheet) {
-  if (!root.adoptedStyleSheets.includes(sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
-}
-```
+`getSheet(key, css)` returns one cached constructable stylesheet per key; `adoptSheet(root, sheet)` adds it to a root once.
 
 ### 1.5 Fonts
 - `@font-face` does not work inside a shadow root in several engines, so fonts are registered on the document with the **`FontFace` API** (no `<style>` injection, friendlier to CSP; needs `font-src` for our asset origin).
@@ -75,7 +62,7 @@ export function adoptSheet(root, sheet) {
 - `font-display: swap` semantics via `new FontFace(name, src, { display: 'swap' })`. Preload `Latin` face with `fetch` + `FontFace` at module start (before React mounts) so first text paint usually has the real font; the fallback stack is metric-adjusted (`size-adjust`, `ascent-override` computed against Arial/system-ui at build, stored in tokens) to avoid layout shift.
 - Stack: `--dq-font-sans: "Draqen Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;` CJK/Arabic/Hebrew/Thai use system fonts (no web font), with `lang`-specific `font-family` additions (`"Noto Sans Arabic"` etc. are *not* bundled).
 - Option `font-source="host"` (attribute): never register fonts, use the host's `font-family` via `inherit`. Option `font-source="system"`: system-ui only (on-prem, zero font bytes).
-- Rem trap (decided Nov 20, N3 b): `rem` inside a shadow root resolves against the host's `<html>` font-size, and hosts that set `html { font-size: 62.5% }` would shrink every `rem` text token (and `:host { all: initial }` resets `font-size` to `medium`). **The text tokens are anchored on `.dq-root`:** the reset gives `.dq-root` a `font-size` of `1rem`-equivalent taken from the browser default (`medium`, the user's text size), and every `--dq-text-*` token is defined in `em` relative to `.dq-root` and declared on `.dq-root` only, so a host root size does not change them while user text zoom still does (D-ds-23 holds: text follows the user's text scale). Lint rule: no `em` font-size inside nested components (only `var(--dq-text-*)`). The shadow-DOM harness (4.7) runs a 62.5% host fixture. Text size pref `font_size` (`small`, `medium`, `large`, `user_prefs` CHECK in `data-model/03`, no schema change) sets `--dq-font-scale` to 0.875 / 1 / 1.125; the 1.25 step is dropped (browser zoom covers larger text). `--dq-row-h` and `--dq-control-h` multiply by `--dq-font-scale` so large text does not clip virtual rows (VirtualList reads the value on scale change).
+- Rem trap (N3 b): `rem` inside a shadow root resolves against the host's `<html>` font-size, and hosts that set `html { font-size: 62.5% }` would shrink every `rem` text token (and `:host { all: initial }` resets `font-size` to `medium`). **The text tokens are anchored on `.dq-root`:** the reset gives `.dq-root` a `font-size` of `1rem`-equivalent taken from the browser default (`medium`, the user's text size), and every `--dq-text-*` token is defined in `em` relative to `.dq-root` and declared on `.dq-root` only, so a host root size does not change them while user text zoom still does (D-ds-23 holds: text follows the user's text scale). Lint rule: no `em` font-size inside nested components (only `var(--dq-text-*)`). The shadow-DOM harness (4.7) runs a 62.5% host fixture. Text size pref `font_size` (`small`, `medium`, `large`, `user_prefs` CHECK in `data-model/03`, no schema change) sets `--dq-font-scale` to 0.875 / 1 / 1.125; the 1.25 step is dropped (browser zoom covers larger text). `--dq-row-h` and `--dq-control-h` multiply by `--dq-font-scale` so large text does not clip virtual rows (VirtualList reads the value on scale change).
 
 ### 1.6 Events and keyboard across the boundary
 - Handlers read `event.composedPath()[0]` for the real target (retargeting hides it for host listeners).
@@ -186,6 +173,7 @@ Activated by `prefers-contrast: more` (when pref = system), user pref "High cont
 | `--dq-accent-solid` | #3B46A8 | #8C97FF (text-on-accent #0F1011) |
 | `--dq-bg-hover/active` | add 2 px inset outline in addition to tint |  |
 | `--dq-focus-ring` | #000000 + 2 px white halo | #FFFFFF + 2 px black halo |
+
 Rules: no alpha-blended text or borders; every control gets a visible border; selected state adds a 3 px start-edge bar plus tint (not tint alone); `forced-colors: active` (Windows) is respected: we use `forced-color-adjust: auto`, system colours (`CanvasText`, `Highlight`) for borders/focus in that media query, SVG icons use `currentColor`, no background-image-only meaning.
 
 ### 2.4 Status, priority, label, SLA colour rules
@@ -200,6 +188,7 @@ Colour is never the only carrier of meaning (WCAG 1.4.1): every status, priority
 | started | pie fill 25/50/75 % by order inside the category | `--dq-status-started` | #D9960B | #F2B01E |
 | completed | filled circle with check | `--dq-status-completed` | #30A46C | #3DB27B |
 | canceled | filled circle with x | `--dq-status-canceled` | neutral-9 | neutral-9 |
+
 Admin colour override is a hex; the renderer computes the on-surface colour so the 14 px glyph keeps >= 3:1 against `--dq-bg-surface` (auto-darken in light, auto-lighten in dark; admin sees a warning in the editor).
 
 **Priority** (fixed 5 levels, names localisable): icon encodes level (urgent = rounded square with "!", high = 3 bars, medium = 2 bars, low = 1 bar, none = 3 dashes). Colour: urgent `--dq-danger-solid`; high/medium/low `--dq-text-secondary` (bars filled vs outlined do the work); none `--dq-text-tertiary`. Tokens `--dq-priority-urgent|high|medium|low|none` allow branding without losing shape.
@@ -210,7 +199,7 @@ Admin colour override is a hex; the renderer computes the on-surface colour so t
 
 **Avatar fallback colours:** 12 hues hashed from user id, fixed saturation and lightness so white initials hold 4.5:1 (L 0.50, C 0.13 in OKLCH).
 
-**Chart categorical palette** (8 series; light and dark share the values; every mark needs >= 3:1 on both `#FFFFFF` and `#141517`, checked by `scripts/check-contrast.js` in CI, F26-U05). Revised twice on Nov 20: first for contrast (N19, after spike SL2), then for colour-blind distinguishability (owner: "darker light-theme variants and colour-blind safe"). Contrast by `tools/chart-palette/contrast.py` (recomputed with a WCAG script on Nov 20, values below match), colour-blind simulation (Machado 2009, severity 1.0) and CIEDE2000 by `tools/chart-palette/cvd.py` (the search is reproducible, fixed seed, hue of each series kept within 20 degrees of its family):
+**Chart categorical palette** (8 series; light and dark share the values; every mark needs >= 3:1 on both `#FFFFFF` and `#141517`, checked by `scripts/check-contrast.js` in CI, F26-U05). Contrast by `tools/chart-palette/contrast.py`, colour-blind simulation (Machado 2009, severity 1.0) and CIEDE2000 by `tools/chart-palette/cvd.py` (the search is reproducible, fixed seed, hue of each series kept within 20 degrees of its family):
 
 | Series | Name | Original | N19 (superseded) | **Final** | on white | on dark `#141517` |
 |---|---|---|---|---|---|---|
@@ -235,10 +224,11 @@ Measured minimum pairwise colour difference (CIEDE2000) over the closest pair: n
 | `--dq-space-4` | 8 | `--dq-space-11` | 64 |
 | `--dq-space-5` | 12 | `--dq-space-12` | 96 |
 | `--dq-space-6` | 16 | | |
+
 Rules: components use density variables (2.8) for their own height and padding and `--dq-space-*` for gaps between children; no magic numbers.
 
 ### 2.6 Typography
-Base size is 13 px (compact) / 14 px (comfortable) times `--dq-font-scale`. **Tokens are defined in `rem` (px column below is the 16 px root equivalent, e.g. 13 px = 0.8125 rem), see 6.14.** Line heights are unitless-multiples chosen so rows land on the 4 px grid. Feature settings: `"cv11", "ss03"` off by default; `font-variant-numeric: tabular-nums` on counters, dates, SLA timers, table numerics.
+Base size is 13 px (compact) / 14 px (comfortable) times `--dq-font-scale`. **Tokens are defined in `em` anchored on `.dq-root` (1.5); the px column below is the equivalent at the browser default size, e.g. 13 px = 0.8125em.** Line heights are unitless-multiples chosen so rows land on the 4 px grid. Feature settings: `"cv11", "ss03"` off by default; `font-variant-numeric: tabular-nums` on counters, dates, SLA timers, table numerics.
 | Token | Size (px, scale 1) | Line height | Weight | Use |
 |---|---|---|---|---|
 | `--dq-text-2xs` | 11 | 16 | 500 | kbd hints, badges |
@@ -249,6 +239,7 @@ Base size is 13 px (compact) / 14 px (comfortable) times `--dq-font-scale`. **To
 | `--dq-text-xl` | 20 | 28 | 600 | page titles, issue title in peek |
 | `--dq-text-2xl` | 24 | 32 | 600 | issue title full page, dashboard KPI |
 | `--dq-text-3xl` | 32 | 40 | 650 | empty-state hero, TV mode KPI (scaled up in TV mode x1.5) |
+
 Mono: 12/18 (`--dq-text-code`). Letter-spacing: -0.005em at xl+, 0 elsewhere. Max line length for prose (editor, KB): 72ch.
 
 ### 2.7 Radii and borders
@@ -260,10 +251,11 @@ Mono: 12/18 (`--dq-text-code`). Letter-spacing: -0.005em at xl+, 0 elsewhere. Ma
 | `--dq-radius-lg` | 8 | cards, popovers, menus |
 | `--dq-radius-xl` | 12 | dialogs, sheets |
 | `--dq-radius-full` | 9999 | avatars, pills, switch |
+
 Branding may scale all radii by `--dq-radius-scale` (0 = square, 1 default, 1.5 soft); `calc(6px * var(--dq-radius-scale))`. Borders: 1 px (`--dq-border-width`, HC: 1.5 px). Use `box-shadow: inset 0 0 0 1px` for control outlines (no layout shift on hover).
 
 ### 2.8 Density and sizing (compact / comfortable)
-`data-density="compact|comfortable"` on `dq-root`. The px values in this table are 16 px-root equivalents; text-carrying sizes ship as `rem` (6.14). Default compact for staff, comfortable for customer members (R11.4). Coarse pointers (`pointer: coarse`) force the comfortable column *and* a 44 px hit area via `--dq-hit-min`.
+`data-density="compact|comfortable"` on `dq-root`. The px values in this table are equivalents at the browser default size; text-carrying sizes ship as `em` tokens (1.5). Default compact for staff, comfortable for customer members (R11.4). Coarse pointers (`pointer: coarse`) force the comfortable column *and* a 44 px hit area via `--dq-hit-min`.
 | Token | Compact | Comfortable | Use |
 |---|---|---|---|
 | `--dq-font-size` | 13 | 14 | body |
@@ -280,6 +272,7 @@ Branding may scale all radii by `--dq-radius-scale` (0 = square, 1 default, 1.5 
 | `--dq-hit-min` | 24 (WCAG 2.5.8) | 24 | min pointer target; 44 when `pointer: coarse` |
 | `--dq-sidebar-w` | 244 | 256 | default sidebar width |
 | `--dq-sidebar-rail-w` | 52 | 56 | collapsed rail |
+
 Row heights are exactly these values; any component that renders inside a virtualised row must not exceed `--dq-row-h`.
 
 ### 2.9 Focus ring and selection
@@ -293,6 +286,7 @@ Row heights are exactly these values; any component that renders inside a virtua
 | `--dq-shadow-2` | 0 4px 12px rgb(16 17 20 / .10), 0 0 0 1px neutral-5 | 0 4px 16px rgb(0 0 0 / .45), 0 0 0 1px neutral-6 | popovers, menus, tooltips |
 | `--dq-shadow-3` | 0 12px 32px rgb(16 17 20 / .16), 0 0 0 1px neutral-5 | 0 12px 40px rgb(0 0 0 / .55), 0 0 0 1px neutral-6 | dialogs, command menu |
 | `--dq-shadow-4` | 0 24px 64px rgb(16 17 20 / .22) | 0 24px 72px rgb(0 0 0 / .65) | sheets over fullscreen (rare) |
+
 Shadows are static (never animated; animate opacity/transform of the shadowed element instead). Peek panel uses `--dq-shadow-2` on its start edge only.
 
 ### 2.11 Motion
@@ -308,6 +302,7 @@ Shadows are static (never animated; animate opacity/transform of the shadowed el
 | `--dq-ease-out` | cubic-bezier(.16, 1, .3, 1) | entering (decelerate) |
 | `--dq-ease-in` | cubic-bezier(.4, 0, 1, 1) | leaving (accelerate) |
 | `--dq-ease-spring` | `linear(0, .55, .93, 1.05, 1.02, 1)` (approximation; fallback `--dq-ease-out`) | drop settle, toggle thumb |
+
 Rules: only `transform` and `opacity` (plus `background-color`/`color` at 80 ms) are animated; never `width/height/top/left/margin` (exception: disclosure uses `grid-template-rows: 0fr -> 1fr`, <= 200 ms, small content only); exits are ~25 % faster than enters; nothing animates while a virtualised list scrolls; one running animation per element; `will-change` is set only for the duration of an animation, then removed.
 
 ### 2.12 Z-index layers
@@ -326,6 +321,7 @@ Own stacking context: `dq-root { isolation: isolate; }` so our numbers never fig
 | `--dq-z-toast` | 500 | toasts |
 | `--dq-z-tooltip` | 600 | tooltips |
 | `--dq-z-drag` | 700 | drag overlay |
+
 When native top-layer (`popover`, `<dialog>`) is used, DOM order of showing decides stacking; the numbers are the fallback and the in-stack order for non-top-layer browsers.
 
 ### 2.13 Example: token declarations
@@ -341,8 +337,8 @@ When native top-layer (`popover`, `<dialog>`) is used, DOM order of showing deci
     --dq-ease-out: cubic-bezier(.16, 1, .3, 1);
     --dq-dur-fast: 80ms; --dq-dur-base: 140ms; --dq-dur-slow: 180ms; --dq-dur-layout: 200ms;
   }
-  .dq-root[data-density="compact"]     { --dq-font-size: 0.8125rem; --dq-row-h: 32px; --dq-control-h: 28px; --dq-pad-x: 8px; --dq-gap: 6px; }
-  .dq-root[data-density="comfortable"] { --dq-font-size: 0.875rem; --dq-row-h: 40px; --dq-control-h: 32px; --dq-pad-x: 12px; --dq-gap: 8px; }
+  .dq-root[data-density="compact"]     { --dq-font-size: 0.8125em; --dq-row-h: 32px; --dq-control-h: 28px; --dq-pad-x: 8px; --dq-gap: 6px; }
+  .dq-root[data-density="comfortable"] { --dq-font-size: 0.875em; --dq-row-h: 40px; --dq-control-h: 32px; --dq-pad-x: 12px; --dq-gap: 8px; }
   @media (pointer: coarse) { .dq-root { --dq-hit-min: 44px; --dq-control-h: max(var(--dq-control-h), 44px); } }
 
   .dq-root[data-theme="light"] {
@@ -380,7 +376,8 @@ When native top-layer (`popover`, `<dialog>`) is used, DOM order of showing deci
 | `dq.theme.host` (above workspace; see rule above) | host element: `--draqen-*` inputs, `theme` attribute/property | host page | colour mode default, accent, neutral tint, font family, radius scale, density default |
 | `dq.theme.workspace` | `workspace_settings.branding` (admin-workspace.md section 4: logo, accent, theme tokens), after contrast check | `GET /v1/workspace/branding` | accent ramp, neutral tint, radius scale, logo, favicon, status/priority default colours |
 | `dq.theme.user` | `user_prefs` (preferences.md): theme (light/dark/system/host), density, font size, contrast, motion, focus ring (no user custom theme JSON in v1, D-ds-18 and N4 a; see Extension path below) | `GET /v1/me/prefs` | mode, density, font scale, contrast, motion, no free-form token overrides (workspace admins keep custom theme JSON in `dq.theme.workspace`) |
-**Extension path: user custom themes (later, not in v1).** Owner decision N4 a (Nov 20): only light and dark ship (plus `system` = follow OS and `host`). The design keeps user themes addable without a breaking change:
+
+**Extension path: user custom themes (later, not in v1).** Owner decision N4 a: only light and dark ship (plus `system` = follow OS and `host`). The design keeps user themes addable without a breaking change:
 - `user_prefs.custom_theme` stays a nullable, reserved column; `dq.theme.user` is already an ordered layer that only sets `--dq-*`.
 - A new theme value = migration of the `theme` CHECK (or a lookup table) and a `PrefsValues` schema version bump; the server rejects unknown values, the client falls back to `system` on an unknown theme.
 - When enabled, the token whitelist and the 3.4 contrast guard are enforced on save, as for workspace branding. Feature flag `ui.user_custom_themes` (data-model/03 registry), default off.
@@ -409,6 +406,7 @@ Set as CSS on `<draqen-app>` (or inherited), or as the `theme` property:
 | `--draqen-header-offset` | 0px | embedded: height of the host header for sticky offsets/scroll-padding |
 | `--draqen-max-width` | none | content max width in embedded mode |
 | `color-scheme` (standard CSS) | | read through `getComputedStyle(host).colorScheme` for "follow host" |
+
 "Follow host theme" is explicit, not guessed: the host sets `theme="light|dark|auto"` or `el.colorScheme = 'dark'`; optional `theme-observe="html[data-theme]"` makes us watch an attribute/class selector with a `MutationObserver` and map it. Auto-guessing from background luminance is not done.
 
 ### 3.3 Ramp derivation (branding and host accent)
@@ -429,7 +427,7 @@ Set as CSS on `<draqen-app>` (or inherited), or as the `theme` property:
 | Placeholder (`text-tertiary`) | 4.5:1 *in HC*, 3:1 normal; placeholder is never the only label | lint: inputs need a label |
 | Link text vs surrounding text | 3:1 plus underline or other non-colour cue | prose styles underline links |
 - `scripts/check-contrast.js` takes `contrast-pairs.json` (about 120 role pairs x 3 modes x 2 densities where relevant) and fails CI when a ratio drops. APCA is reported as information only.
-- Admin branding editor: live preview, pass/fail per pair, "auto-fix" button; **save blocked** when text pairs fail (workspace layer). Host themes: auto-fixed silently, a console warning lists changes. Users have no custom themes in v1 (N4 a, Nov 20); `user_prefs.custom_theme` stays a nullable, unused column so user themes can be added later without a breaking change.
+- Admin branding editor: live preview, pass/fail per pair, "auto-fix" button; **save blocked** when text pairs fail (workspace layer). Host themes: auto-fixed silently, a console warning lists changes. Users have no custom themes in v1 (N4 a); `user_prefs.custom_theme` stays a nullable, unused column so user themes can be added later without a breaking change.
 - Colour-blind check: status/priority/SLA/chart palettes are simulated (deuteranopia, protanopia, tritanopia) in the catalog (7.4), shape redundancy mandatory.
 
 ---
@@ -444,15 +442,7 @@ Folder `src/ui-kit/primitives/`. Each is a small plain-JS module with JSDoc, no 
 - `LayerManager` (singleton per root): a stack of `{id, type: 'tooltip'|'popover'|'menu'|'dialog'|'peek'|'command', dismiss(), restoreFocusTo}`. Rules: `Esc` dismisses the top layer only; outside `pointerdown` dismisses popovers/menus above the clicked layer; max 2 modal levels (a third `openDialog` is refused with a dev warning, ADR-012); layers close on route change; focus restoration is handled here (4.2).
 - Scroll lock: while a modal dialog is open set `overflow: hidden` on `.dq-app` scroller (not on host `body`); embedded host page still scrolls, which is acceptable because the modal is fixed. Fullscreen sets nothing on the host page except the host element's own style (6.1).
 
-```js
-// primitives/layer/getLayerRoot.js
-/** @param {Element} trigger @returns {HTMLElement} */
-export function getLayerRoot(trigger) {
-  const root = /** @type {ShadowRoot} */ (trigger.getRootNode());
-  return trigger.closest('dialog[open]') || root.querySelector('[data-dq-layer-root]');
-}
-export const getActiveElement = (root) => { let a = root.activeElement; while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement; return a; };
-```
+`getLayerRoot(trigger)` returns the trigger's own open `dialog[open]` if any, otherwise the `[data-dq-layer-root]` element of the trigger's root; `getActiveElement(root)` descends through nested shadow roots to the focused element.
 
 ### 4.2 Focus management
 | Mechanism | Rule |
@@ -526,18 +516,6 @@ Every primitive and component is exercised in `test/shadow-harness.js` which mou
 | Focus | stays on button after click except when it opens a layer (focus moves into the layer) |
 | Motion | bg colour 80 ms; press `scale(.98)` 80 ms |
 | Sizes | sm = `--dq-control-h-sm`, md = `--dq-control-h`, lg = `--dq-control-h-lg`; min width = 2 x pad; radius md |
-| Budget | 0.9 KB gz JS + 0.6 KB CSS |
-```css
-.dq-button { display: inline-flex; align-items: center; gap: var(--dq-gap); block-size: var(--dq-control-h);
-  padding-inline: var(--dq-pad-x); border: 0; border-radius: var(--dq-radius-md); cursor: pointer; white-space: nowrap;
-  background: var(--dq-bg-surface); color: var(--dq-text-primary); box-shadow: inset 0 0 0 1px var(--dq-border-default);
-  transition: background-color var(--dq-dur-fast) var(--dq-ease-standard), transform var(--dq-dur-fast) var(--dq-ease-standard); }
-.dq-button:hover { background: var(--dq-bg-hover); }
-.dq-button:active { background: var(--dq-bg-active); transform: scale(.98); }
-.dq-button[data-variant="primary"] { background: var(--dq-accent-solid); color: var(--dq-text-on-accent); box-shadow: none; }
-.dq-button[data-variant="primary"]:hover { background: var(--dq-accent-solid-hover); }
-.dq-button[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
-```
 
 ### 5.3 IconButton
 Props: `icon` (required), `label` (required, becomes `aria-label` and Tooltip text; build-time dev warning if missing), `shortcut`, `variant: 'ghost'|'secondary'|'primary'|'danger'`, `size`, `pressed`, `tooltip: boolean` (default true), `href`. Square `--dq-control-h`; hit area expands to `--dq-hit-min` through `::after` inset negative when smaller. Keyboard/ARIA/motion as Button. Tooltip shows label + Kbd. Event `onClick`. Used in rows (hover actions), top bar, composer toolbars.
@@ -561,7 +539,6 @@ Props: `icon` (required), `label` (required, becomes `aria-label` and Tooltip te
 | Focus | never takes focus |
 | Motion | fade + 2 px translate from side, in `--dq-dur-base` ease-out; out `--dq-dur-fast`; none when `data-motion=reduce` |
 | Rendering | Portal into layer root; one shared tooltip element per root is reused (no per-trigger DOM) |
-| Budget | 1.2 KB gz (+ positioner shared) |
 
 ### 5.7 Popover
 | | |
@@ -595,7 +572,7 @@ The workhorse: status, priority, assignee, labels, project, cycle, milestone, co
 | Motion | Popover motion; highlight moves without animation (instant); checkmark fade 80 ms; list swap on query change has no animation (avoid flicker) |
 | Perf | Local filtering runs a small scorer (prefix > word-prefix > substring > subsequence, with diacritic folding via `Intl.Collator`/`normalize('NFD')`) over up to 5k items in < 4 ms; results sorted stable by score then label; above 5k or when `loadItems` is given, scoring moves to the query worker. Opens within 1 frame because items come from the sync store. Server fetch aborts via `AbortController` on each keystroke |
 | Layout | width `max(--dq-anchor-w, 240px)` up to 360; row = `--dq-row-h-sm`; sections sticky; footer for "Create new..." or "Manage" links |
-| Budget | 3.8 KB gz JS + 1.1 KB CSS (core chunk, prefetched at idle) |
+
 Multi-value trigger (`PickerField`): chips + inline input; chips are a roving group (`ArrowLeft/Right`, `Backspace/Delete` removes), overflow "+N" opens the list.
 ```js
 /** @typedef {{id:string,label:string,icon?:any,description?:string,group?:string,keywords?:string[],disabled?:boolean,disabledReason?:string}} PickerItem */
@@ -618,7 +595,7 @@ Multi-value trigger (`PickerField`): chips + inline input; chips are a roving gr
 | Focus | first item (or checked one) on keyboard open; the menu itself on pointer open (no highlight until move); restore to trigger |
 | Submenus | hover intent with a **safe triangle** (pointer path polygon, 300 ms grace) so diagonal moves do not close; open delay 100 ms |
 | Motion | as Popover; submenu slides 4 px |
-| Budget | 3.2 KB gz |
+
 Menu items show shortcuts right-aligned in `Kbd`, mirrored in RTL. Destructive items are last, red text, separated, and ask Undo toast instead of a confirm (undo-over-confirm rule, 6.6).
 
 ### 5.10 Dialog
@@ -632,7 +609,6 @@ Menu items show shortcuts right-aligned in `Kbd`, mirrored in RTL. Destructive i
 | Stacking | max 2 modal levels (ADR-012): Create issue + gate dialog is the deepest legal case; a third is refused |
 | Motion | scrim opacity 0 -> 1 over `--dq-dur-slow`; panel opacity + translateY(8 px) -> 0 + scale .98 -> 1 over `--dq-dur-slow` ease-out; exit 120 ms |
 | Phone | becomes full-screen sheet below 640 container width (header with close, sticky footer, safe-area insets) |
-| Budget | 2.4 KB gz |
 
 ### 5.11 Sheet and Drawer
 - **Sheet** (bottom, phone): same API as Dialog plus `snap: ['auto'|'half'|'full']`, `onSnapChange`; drag handle (`role="separator"`, drag by pointer, `ArrowUp/Down` keyboard), swipe-down to dismiss with velocity threshold 0.5 px/ms or 40 % distance; used for filters, pickers, menus, date pickers on phone.
@@ -651,7 +627,6 @@ The issue/preview side panel (`?peek=KEY`, issue-detail.md section 1) and Inbox 
 | Motion | see 6.2 recipe "peek open": translateX(24 px logical) + opacity 0 -> 1, 160 ms ease-out; content crossfade 100 ms when switching issue (no slide); first paint uses cached data (< 100 ms) |
 | Resize | start edge handle `role="separator"` with arrow key support (16 px steps) |
 | Phone | full-screen route-like sheet with sticky action bar |
-| Budget | shell 2.0 KB gz; contents are the issue-detail lazy tabs |
 
 ### 5.13 Toast with Undo
 | | |
@@ -664,7 +639,6 @@ The issue/preview side panel (`?peek=KEY`, issue-detail.md section 1) and Inbox 
 | ARIA | region `role="region" aria-label="Notifications"`; each toast `role="status"` (polite) or `role="alert"` (danger); action buttons are focusable but focus is never stolen by a new toast (toasts are reachable by Tab from the end of the document order and by `Mod+Z` for Undo); the message is also sent to the Announcer |
 | Motion | enter: translateY(12 px) + opacity, 180 ms ease-out; exit: opacity + translateX(-8 px logical) 140 ms ease-in; stack reflow FLIP 200 ms; progress bar for timer uses `transform: scaleX` |
 | Reduced motion | opacity only, 80 ms |
-| Budget | 2.0 KB gz |
 ```js
 // usage
 const t = toast.show({ title: 'Moved 3 issues to Done', undo: () => store.dispatch(undoLast()), duration: 8000 });
@@ -679,7 +653,6 @@ const t = toast.show({ title: 'Moved 3 issues to Done', undo: () => store.dispat
 | Focus | moving selection with arrows in auto mode does not move focus into the panel |
 | Motion | indicator is one element animated with `transform: translateX() scaleX()` over `--dq-dur-layout` ease-standard; panel content swaps instantly (no slide) |
 | Counts | tab count (`Triage 4`) uses Badge, updates live without announcements except `aria-label` text |
-| Budget | 1.6 KB gz |
 
 ### 5.15 Sidebar (collapsible, resizable, reorderable)
 Per `ui/shell.md` sections 2.1, 3.
@@ -695,7 +668,6 @@ Per `ui/shell.md` sections 2.1, 3.
 | Focus | arrow keys not used for navigation among links (plain Tab order) except in a group header: `ArrowRight/Left` expand/collapse (RTL swapped), `Home/End` among visible items in the nav when focus is inside (optional roving, on by default for > 12 items) |
 | Motion | collapse to rail: width via CSS variable animated with `transition: width` is layout; instead animate `transform` of an inner clip and swap width instantly at start/end (`--dq-dur-layout`); text fades 80 ms; reorder uses FLIP |
 | Phone | `Drawer`; swipe from start edge; bottom tab bar (Inbox, My issues, Search, Create, Menu) replaces persistent nav |
-| Budget | 4.5 KB gz including reorder (DnD engine shared) |
 
 ### 5.16 Breadcrumbs
 Props: `items[] {id, label, href, icon, menu?: Menu items (sibling switcher)}`, `maxVisible` (auto from container width, collapses middle items into an overflow Menu "...", always keeps first and last two), `separator` (default chevron glyph, mirrored in RTL via `.dq-icon--mirror`). `<nav aria-label="Breadcrumb"><ol>`; last item `aria-current="page"` not a link; each link `Enter` navigates (emits `draqen:navigate` through the router adapter in embedded mode); items truncate at 24 ch with Tooltip; keyboard Tab order only (no roving). Back/forward/recents (`ui/shell.md` top bar) are IconButtons next to it. No motion. Phone: shows only the parent link as "Back".
@@ -710,7 +682,6 @@ Props: `items[] {id, label, href, icon, menu?: Menu items (sibling switcher)}`, 
 | ARIA | dialog containing `role="combobox"` input + `role="listbox"` results + group headings; `aria-activedescendant`; result count announced; items disabled with reason when plan/permission blocks (hidden by default, shown via "Show unavailable" in admin shortcuts) |
 | Motion | opacity + scale .98 -> 1, 120 ms (fast because it is used constantly); result updates are instant, no list animation |
 | Virtual | list virtualised past 60 rows; row height `--dq-row-h-sm` |
-| Budget | 4.0 KB gz core; providers contribute their own small modules |
 
 ### 5.18 Filter builder
 `F` opens the field picker; renders the filter AST shared with the API (ADR-012 item 4, `ui/views-search-home.md`).
@@ -722,7 +693,6 @@ Props: `items[] {id, label, href, icon, menu?: Menu items (sibling switcher)}`, 
 | ARIA | container `role="toolbar" aria-label="Filters"`; chip `role="group"` with `aria-label="Status is In progress, Done"`; remove button labelled; live announcement "Filter added: ..., 128 issues" |
 | Behaviour | applies instantly to the local query engine (worker) as soon as a value is chosen; result count and list update in the same frame budget; invalid/unavailable values (deleted label) show as a warning chip with "Fix" |
 | Motion | chip add: opacity + scale .96, 100 ms; remove: collapse width via FLIP 140 ms |
-| Budget | 4.6 KB gz (prefetched at idle; opened by `F`) |
 
 ### 5.19 Query editor (text query)
 Single/multi-line editor for the text form of the same AST, with autocomplete and inline errors (views-search-home.md).
@@ -745,7 +715,6 @@ Generic over `ids[]`. Implements 4.5.
 | Focus | 4.2: id-based; focus ring inset |
 | States | empty (`EmptyState`), loading first time (skeleton rows of `rowHeight`), error row with retry, "N more" sentinel, `data-pending` rows (queued) |
 | Motion | none during scroll; reorder/insert/remove use FLIP on a **small** animated set (only rows within window and only when the change is user-initiated, <= 40 rows animate, rest jump); row enter highlight (accent-subtle fade-out 600 ms) for realtime-inserted rows when the user is not interacting |
-| Budget | 3.5 KB gz (virtual primitive shared) |
 
 ### 5.21 VirtualTable
 Table mode of the issue list and admin tables (issue-list.md section 3).
@@ -755,7 +724,6 @@ Table mode of the issue list and admin tables (issue-list.md section 3).
 - Resize: header edge `role="separator"` with `ArrowLeft/Right` 8 px; reorder columns by drag (DnD engine) or `Shift+Left/Right` on header (`Alt+Left/Right` is browser back/forward); widths in px written as CSS vars on the table root, no per-cell style.
 - Header: sortable columns are `<button>`; `aria-sort` ascending/descending; click cycles.
 - Column picker = Menu with checkbox items. Phone: table collapses to card list (container query), columns reduced (issue-list.md section 8).
-- Budget: 6.2 KB gz (lazy chunk `table`, prefetch on hover of the layout toggle).
 
 ### 5.22 Board (columns, swimlanes, drag)
 | | |
@@ -767,7 +735,6 @@ Table mode of the issue list and admin tables (issue-list.md section 3).
 | States | empty column (dashed drop zone with "Drop here" only while dragging), column collapsed to a 40 px vertical header, gate-pending card (spinner overlay no; shows clock icon), restricted drop (cursor + `data-invalid-drop`, tooltip "Needs a resolution to move to Done") |
 | Motion | card lift: shadow-2 and rotate none (rotation disabled, jank-free), scale 1.02 over 100 ms; drop settle spring 200 ms; column reorder FLIP; swimlane collapse via grid-rows 200 ms; auto-scroll horizontal during drag |
 | Perf | windowed per column; 10k cards total fine; card content is a pure component (memo by id) subscribed to its own entity |
-| Budget | 7.5 KB gz lazy chunk `board`, prefetch on `Mod+B` hover/idle on list pages |
 
 ### 5.23 Timeline (roadmap, Gantt-like)
 For roadmap, cycles planning, release timeline (planning.md section 3).
@@ -785,7 +752,7 @@ For roadmap, cycles planning, release timeline (planning.md section 3).
 - Rendering: SVG for <= 400 nodes (with `content-visibility` on off-screen subgroups), Canvas 2D above (hit-testing by spatial grid), edges as orthogonal/bezier paths. Layout: own layered layout (longest-path layering, barycenter ordering) in a worker, **0.6 KB gz and 1.4 ms p95 for 500 nodes / 750 edges measured (SL2)**. **Cycle handling (required, workflow transition graphs have cycles):** before layering, run an iterative DFS and mark each back edge as reversed; layer the resulting DAG; draw reversed edges in their real direction with an arrowhead at the original target and an `aria-describedby` note "loop back"; self-loops are drawn as a small arc on the node and ignored by layering; the result is deterministic (nodes visited in `id` order). **Long edges** spanning more than one layer get one dummy node per skipped layer (barycenter-ordered) so edges route around nodes. Known gap: about 19 % more adjacent-layer crossings than dagre on the 500-node test DAG; accepted. `elkjs` is not permitted without a licence decision (EPL-2.0 OR GPL-3.0, 436 KB gz) and dagre is rejected (D-ds-12). Test: cyclic fixture (3-cycle, self-loop, two cycles sharing a node) lays out without throwing and keeps every node on a layer. Pan/zoom by pointer capture + `transform: matrix` on one `<g>`.
 - Keyboard: nodes are in a roving list sorted by layout order (`Tab` into graph, `ArrowKeys` move to the nearest neighbour in that direction, `Enter` open, `Shift+Arrow` extend selection, `C` to connect in editor mode then `Enter` on target), `+/-/0` zoom, `Esc` cancel. **Every graph has a list/table alternative** ("View as list") because spatial graphs are poor for screen readers.
 - ARIA: `role="application"` is avoided; container `role="group" aria-label`, nodes `role="button"`/links with `aria-describedby` listing relations ("blocks DQ-12, blocked by DQ-4").
-- Colour: edge types by dash style + label, not colour alone. Lazy chunk `graph` 8 KB gz estimate (renderer not built, UNMEASURED) + layout worker 0.6 KB measured.
+- Colour: edge types by dash style + label, not colour alone. Lazy chunk `graph`: size in 7.5.
 
 ### 5.25 Property row (details sidebar field)
 The atomic unit of `ui/issue-detail.md` section 4 and inline create.
@@ -798,15 +765,14 @@ The atomic unit of `ui/issue-detail.md` section 4 and inline create.
 | ARIA | label associated with value button through `aria-labelledby` (label + value read: "Status, In progress, button") |
 | Motion | none for value change; saved flash: background accent-subtle fade-out 400 ms (opacity only) |
 | Group | `PropertyGroup` collapsible section (`aria-expanded`, grid-rows animation 200 ms), order configurable |
-| Budget | 1.8 KB gz (editors are shared Pickers) |
 
 ### 5.26 Rich-text editor chrome (TipTap, ADR-007)
 The editor itself is a lazy chunk (`editor`, size in the 7.5 lazy chunk map; **must not** enter the 180 KB first-load). This section specifies the *chrome* the kit owns.
-- Components: `EditorFrame` (border, focus ring, min/max height, placeholder, autosave status "Saved"/"Saving"/"Offline - queued"), `BubbleToolbar` (on selection: bold, italic, strike, code, link, heading toggle, list toggle, comment `Shift+Q`), `SlashMenu` (typed `/` opens a Picker-style list anchored at the caret; commands: headings, lists, checklist, table, code, quote, image, mention, embed, divider), `MentionList` (`@` users/groups, `#` issues; Picker with async search, avatars), `BlockHandle` (drag handle at block start, `+` to insert; drag via DnD engine, keyboard `Alt+Up/Down` move block), `LinkPopover` (`Mod+K`), `TableControls`, `EmojiPicker` (lazy), `ImageNodeView` (placeholder with aspect ratio to avoid shift, progress overlay, alt text field required hint), `EmbedNodeView` (allow-listed hosts).
+- Components: `EditorFrame` (border, focus ring, min/max height, placeholder, autosave status "Saved"/"Saving"/"Offline - queued"), `BubbleToolbar` (on selection: bold, italic, strike, code, link, heading toggle, list toggle, comment `Shift+Q`), `SlashMenu` (typed `/` opens a Picker-style list anchored at the caret; commands: headings, lists, checklist, table, code, quote, image, mention, embed, divider), `MentionList` (`@` users/groups, `#` issues; Picker with async search, avatars), `BlockHandle` (drag handle at block start, `+` to insert; drag via DnD engine, keyboard `Alt+Up/Down` move block), `LinkPopover` (opened with `Mod+Shift+Space` then `L`; `Mod+K` is the command menu), `TableControls`, `EmojiPicker` (lazy), `ImageNodeView` (placeholder with aspect ratio to avoid shift, progress overlay, alt text field required hint), `EmbedNodeView` (allow-listed hosts).
 - Positioning: Floating UI virtual anchors from the ProseMirror selection rect; toolbars render in the layer root.
-- Keyboard: markdown shortcuts and `Mod+B/I/K/Shift+S/Enter(checklist)` per 08-keyboard-shortcuts; `Esc` in the editor closes the open menu first, then blurs; `Tab`/`Shift+Tab` indent in lists, otherwise move focus out (**no keyboard trap**: `Esc` then `Tab` is documented in the editor help and in the a11y checklist); `Mod+Enter` submit (comment/create). The fixed toolbar (when shown) is `role="toolbar"`, roving, reached with `Shift+Tab` from the editor.
+- Keyboard: markdown shortcuts and `Mod+B`, `Mod+I`, `Mod+Enter` (submit) and the leader `Mod+Shift+Space` (link `L`, checklist `X`) per 08-keyboard-shortcuts; strikethrough from the toolbar only; `Esc` in the editor closes the open menu first, then blurs; `Tab`/`Shift+Tab` indent in lists, otherwise move focus out (**no keyboard trap**: `Esc` then `Tab` is documented in the editor help and in the a11y checklist); `Mod+Enter` submit (comment/create). The fixed toolbar (when shown) is `role="toolbar"`, roving, reached with `Shift+Tab` from the editor.
 - ARIA: editor `role="textbox"` `aria-multiline="true"` `aria-label`/`labelledby` ("Description"), `aria-describedby` placeholder/hint; toolbar buttons `aria-pressed`; slash/mention lists use the Picker combobox pattern with `aria-activedescendant` **on the editor element**; checklist items `role="checkbox"`-equivalent via native input in node view; tables `role="table"` markup.
-- Shadow DOM: ProseMirror must use `view.root` (shadow root) for `getSelection`/`elementFromPoint`; use the `contenteditable` host in the shadow DOM with `beforeinput` handling. **Verified (S3, D-ds-8 resolved): the editor runs in an OPEN shadow root in Chromium, Firefox and WebKit.** Required: `injectCSS: false` on every TipTap instance and our own stylesheet (TipTap/ProseMirror base rules in `pm-base.css`) adopted into the root (`adoptedStyleSheets` with a `<style>` fallback); popovers (slash, mention, bubble toolbar) rendered in the layer root inside the editor's root and positioned with Floating UI `computePosition` + `autoUpdate`; **never `attachShadow({mode:'closed'})`** (ProseMirror cannot read the selection on WebKit: `deepActiveElement` cannot descend a closed root); host-level shortcut scoping may use `composedPath()[0]` (open root); a modal `<dialog>` holding an editor must live in the shadow root, not in an iframe (a dialog inside an iframe cannot trap focus against the parent page). The editor is a **lazy chunk** (see 7.5). The **iframe** variant (served from a separate origin, ADR-003) is kept only as the untrusted-host fallback (ADR-003 iframe mode). Known observable globals: passive `document` `selectionchange` listeners and `window` `dragstart`/`dragend` listeners (React + ProseMirror + TipTap paste rules) and `ShadowRoot.prototype.getSelection` patched by ProseMirror where missing. Open item: a mount/unmount cycle leaks about 130 event listeners and about 0.3 MB heap per instance (identical in light DOM, unchanged by `editor.destroy()`, not root-caused); tracked as `F12:F12-U17` (mount/unmount leak test, F12 is owned by another writer) and F05 unit `F05-U29`. *Spike patch (Nov 19): S3 report 'Fixes required' 1-5, H5, Memory.*
+- Shadow DOM: ProseMirror must use `view.root` (shadow root) for `getSelection`/`elementFromPoint`; use the `contenteditable` host in the shadow DOM with `beforeinput` handling. **Verified (S3, D-ds-8 resolved): the editor runs in an OPEN shadow root in Chromium, Firefox and WebKit.** Required: `injectCSS: false` on every TipTap instance and our own stylesheet (TipTap/ProseMirror base rules in `pm-base.css`) adopted into the root (`adoptedStyleSheets` with a `<style>` fallback); popovers (slash, mention, bubble toolbar) rendered in the layer root inside the editor's root and positioned with Floating UI `computePosition` + `autoUpdate`; **never `attachShadow({mode:'closed'})`** (ProseMirror cannot read the selection on WebKit: `deepActiveElement` cannot descend a closed root); host-level shortcut scoping may use `composedPath()[0]` (open root); a modal `<dialog>` holding an editor must live in the shadow root, not in an iframe (a dialog inside an iframe cannot trap focus against the parent page). The editor is a **lazy chunk** (see 7.5). The **iframe** variant (served from a separate origin, ADR-003) is kept only as the untrusted-host fallback (ADR-003 iframe mode). Known observable globals: passive `document` `selectionchange` listeners and `window` `dragstart`/`dragend` listeners (React + ProseMirror + TipTap paste rules) and `ShadowRoot.prototype.getSelection` patched by ProseMirror where missing. Open item: a mount/unmount cycle leaks about 130 event listeners and about 0.3 MB heap per instance (identical in light DOM, unchanged by `editor.destroy()`, not root-caused); tracked as `F12:F12-U17` (mount/unmount leak test, F12 is owned by another writer) and F05 unit `F05-U29`. Source: `spikes/reports/S3-report.md`.
 - Content styling (`.dq-prose`): max 72ch, headings 20/16 semibold, lists with 24 px indent (logical), code blocks `--dq-bg-sunken`, tables bordered and scrollable, images `max-inline-size: 100%`, link underline; mirrors in RTL; `dir="auto"` on blocks.
 - Autosave: debounced 600 ms to the mutation queue with `expected_version`; the chrome shows status; conflict 409 shows banner "This text changed. Review changes" (Diff viewer 5.36).
 - Perf: editor mounts on focus/click for read-only content (view mode is plain rendered HTML from JSON via a 3 KB renderer, zero TipTap cost until edit); typing latency budget < 16 ms per keystroke.
@@ -823,7 +789,6 @@ The editor itself is a lazy chunk (`editor`, size in the 7.5 lazy chunk map; **m
 | Format | all rendering via `Intl.DateTimeFormat`/`Intl.RelativeTimeFormat` with prefs (date/time/number formats, ADR-009 and preferences.md); stored values are UTC ISO; due dates without time are date-only (no TZ shift) |
 | Motion | month change slides 12 px + fade 140 ms (disabled for reduced motion) |
 | Phone | Sheet with larger cells (44 px) |
-| Budget | `datepicker` lazy chunk 6.0 KB gz (no moment/date-fns bundle; own date maths on `Date` + `Intl`) |
 
 ### 5.28 Composer (comments, replies, issue-create, inline add)
 Single `Composer` used by comment box, reply, create modal description, inline quick add, sub-issue add (R11.1), customer reply, translate preview.
@@ -835,7 +800,6 @@ Single `Composer` used by comment box, reply, create modal description, inline q
 | ARIA | editor labelled "Write a comment" or "Reply to {name}"; submit button `aria-disabled` while empty; sending announces "Comment posted"; attachments list `role="list"` with remove buttons; progress via `role="progressbar"` |
 | States | idle, focused (expands from 1 line to min 96 px over 140 ms, `max-height` 40 vh then scroll), typing, uploading (per attachment progress), sending (optimistic: appears in the thread immediately with `data-pending`), failed (stays in the thread with Retry/Discard, not lost), offline queued, draft restored banner |
 | Motion | expand/collapse height 140 ms (height animation allowed here because the composer sits at the end of the content and does not reflow a virtualised list); sent message slides in 8 px + fade 160 ms |
-| Budget | shell 3 KB gz; editor chunk lazy on first focus (prefetch on hover/idle) |
 
 ### 5.29 Empty state
 Props: `icon` or `illustration` (name), `title`, `description`, `primaryAction` (Button with shortcut hint, e.g. "Create issue C"), `secondaryAction`, `tone: 'neutral'|'info'|'error'|'locked'`, `compact` (inline in a list), `code` (error code/request id). Variants by cause (see 6.5): **first-use** (invites action), **no-results** (cites the filter and "Clear filters"), **no-permission** (explains who can grant access, `role="status"`, admin contact), **error** (`role="alert"`, Retry + request id), **offline**. Layout: centred, max 360 px, icon 32 px (or 120 px illustration on pages), title `--dq-text-lg`, description `--dq-text-sm` secondary. Never animated except a 140 ms fade-in after 150 ms delay to prevent flash while data arrives. Heading level configurable (`as`).
@@ -871,6 +835,7 @@ All controls are labelled through `Field` (below). Native elements underneath, c
 | `FileDrop` | `accept`, `maxSize`, `multiple`, `onFiles`, `capture` (phone camera) | button + drop zone + paste; progress per file; keyboard through the button |
 | `KeyValueList` / `TagInput` | | roving chips, `Enter` adds, `Backspace` removes last |
 | `ShortcutRecorder` | `value`, `onChange`, `conflicts` | button enters capture mode (`aria-live` "Press the new shortcut"), `Esc` cancels, conflict warning with replace/keep |
+
 Form layout rules: single column up to 560 px, two columns only on desktop; label above input in dialogs, left column in settings pages (row layout, container query to stack); required marked by text "Required" or `*` with `aria-required`, not colour; inline validation on blur, summary on submit with link list that moves focus to the first invalid field (`role="alert"` summary, WCAG 3.3.1/3.3.3); autosave settings pages show a "Saved" status (`aria-live="polite"`), draft/publish pages (workflow, fields, roles, rules) show a sticky "Draft" bar with Discard / Review changes (Diff viewer) / Publish.
 
 ### 5.34 Matrix table (admin permission, field-config, transition matrices)
@@ -884,10 +849,9 @@ Used by `ui/admin-access.md` (roles x permissions), `ui/admin-fields.md` (fields
 | ARIA | each cell `aria-label="{row label}, {col label}: Allowed, inherited from Member role"`; changes announced "Delete issue for Developer: denied"; `aria-readonly` for locked; selected cells `aria-selected` |
 | Diff | changed cells carry a corner marker (a triangle shape) and `data-changed`; a legend; "Review changes" opens the Diff viewer in table mode |
 | Motion | none (data-dense) except 80 ms cell colour change |
-| Budget | `matrix` lazy chunk 5.0 KB gz (on top of `table`) |
 
 ### 5.35 Charts primitives
-Used by dashboards.md, cycles (burndown, velocity), project burn-up, SLA stats. SVG primitives on `d3-shape` and `d3-array` (ISC) with about 40 lines of own `scaleLinear`/`scaleBand`/tick helpers (SL2, Nov 20: `d3-scale` adds 8.7 KB gz and the three-module stack at 20.87 KB gz fails the 20 KB gate; uPlot, Chart.js, ECharts, Plot and Lightweight Charts are NO-GO in `spikes/reports/SL2-report.md`; the own primitives of D-ds-11 are the documented fallback). Stacked bar and area need fill patterns (hatch, dots, cross-hatch) or direct end labels because marker and dash cannot encode fills. The focusable plot is the `role="img"` element itself with `aria-label` and `aria-describedby` (table); a scrolling "Show as table" container needs `tabindex="0" role="region" aria-label`; listeners only on the plot element, never `window` (size in the 7.5 lazy chunk map, D-ds-11: do not import them whole) rather than a chart framework (Recharts/ECharts exceed the lazy budget and fight Shadow DOM tooltips). Chunk `charts`.
+Used by dashboards.md, cycles (burndown, velocity), project burn-up, SLA stats. SVG primitives on `d3-shape` and `d3-array` (ISC) with about 40 lines of own `scaleLinear`/`scaleBand`/tick helpers (SL2: `d3-scale` adds 8.7 KB gz and the three-module stack at 20.87 KB gz fails the 20 KB gate; uPlot, Chart.js, ECharts, Plot and Lightweight Charts are NO-GO in `spikes/reports/SL2-report.md`; the own primitives of D-ds-11 are the documented fallback). Stacked bar and area need fill patterns (hatch, dots, cross-hatch) or direct end labels because marker and dash cannot encode fills. The focusable plot is the `role="img"` element itself with `aria-label` and `aria-describedby` (table); a scrolling "Show as table" container needs `tabindex="0" role="region" aria-label`; listeners only on the plot element, never `window`. The chunk size is in the 7.5 lazy chunk map (D-ds-11: do not import the d3 modules whole). Own SVG primitives are used rather than a chart framework (Recharts/ECharts exceed the lazy budget and fight Shadow DOM tooltips). Chunk `charts`.
 - Primitives: `ChartFrame` (responsive via `ResizeObserver`, `viewBox`, padding), `Axis` (time/linear/band, ticks via `Intl`), `Grid`, `Line`, `Area`, `Bar` (grouped/stacked), `Dot/Scatter`, `Donut`, `Sparkline` (16 px tall, no axes, used in table cells), `ReferenceLine` (today, target date, scope line), `Legend` (toggle series, `role="group"` buttons `aria-pressed`), `Tooltip` (crosshair, snaps to nearest point, shows all series, uses Popover in layer root), `Brush` (range select), `ChartTable` (accessible data table).
 - Interaction: pointer move updates one crosshair element via `transform` (no React render per move); click point/segment => `onDrill(datum)` (opens filtered issue list, dashboards.md); keyboard: the chart is `role="img"` with a focusable plot `tabindex=0`, `ArrowLeft/Right` move between data points (RTL swapped), `ArrowUp/Down` between series, `Enter` drill, `Esc` leave; tooltip content mirrored into a live region ("Mar 12: 14 open, 9 closed").
 - A11y: `aria-label` summary + `aria-describedby` hidden data table (toggle "Show as table" visible); series use **colour + marker shape + dash pattern**; palette 2.4; text 12 px minimum; contrast 3:1 for marks, 4.5:1 for labels.
@@ -899,7 +863,7 @@ Uses: draft vs published (roles, fields, workflow, rules: admin docs), descripti
 | | |
 |---|---|
 | Props | `before`, `after`, `kind: 'text'\|'json'\|'richtext'\|'table'\|'config'`, `layout: 'unified'\|'split'` (default split above 720 px container, unified below), `context` (lines around hunks, default 3), `wordLevel` (true), `onResolve(hunkId, 'ours'\|'theirs')` (conflict mode), `labels {before, after}`, `collapsedUnchanged`, `renderEntity` (for config diffs: human labels instead of raw JSON) |
-| Engine | line diff + word diff in a worker (`diff` (jsdiff 9.x, BSD-3-Clause) in the `diff` worker, SL3 GO Nov 20: `lines` and `words` are the only engine primitives and every call passes `maxEditLength` (default 2000) or `timeout` (200 ms), falling back to replace-whole-block when it returns `undefined`; own Myers sketch is the documented fallback; lazy chunk `diff`, size in 7.5); `richtext` diffs ProseMirror JSON by block then word on text nodes (marks shown as underline/strike in context), `config` diffs by entity id (added / removed / changed fields) with a summary list first ("3 added, 1 removed, 5 changed"). **JSON key order (decision Nov 20, SL3):** the `json` and `config` kinds take `keyOrder: 'ignore' | 'respect'`, default `'ignore'` (object keys are sorted before diffing, because JSON objects are unordered by RFC 8259 and a pure reorder is noise; array order always counts). `'respect'` skips the sort and is one flag in the normaliser, so a customer who wants order-sensitive diffs needs no migration and no new engine; expose it as a per-caller prop first and a workspace setting only on request. Both modes have fixture tests (SL3 fixture J7) |
+| Engine | line diff + word diff in a worker (`diff` (jsdiff 9.x, BSD-3-Clause) in the `diff` worker, SL3 GO: `lines` and `words` are the only engine primitives and every call passes `maxEditLength` (default 2000) or `timeout` (200 ms), falling back to replace-whole-block when it returns `undefined`; own Myers sketch is the documented fallback; lazy chunk `diff`, size in 7.5); `richtext` diffs ProseMirror JSON by block then word on text nodes (marks shown as underline/strike in context), `config` diffs by entity id (added / removed / changed fields) with a summary list first ("3 added, 1 removed, 5 changed"). **JSON key order (decision, SL3):** the `json` and `config` kinds take `keyOrder: 'ignore' | 'respect'`, default `'ignore'` (object keys are sorted before diffing, because JSON objects are unordered by RFC 8259 and a pure reorder is noise; array order always counts). `'respect'` skips the sort and is one flag in the normaliser, so a customer who wants order-sensitive diffs needs no migration and no new engine; expose it as a per-caller prop first and a workspace setting only on request. Both modes have fixture tests (SL3 fixture J7) |
 | Rendering | virtualised lines (fixed `--dq-row-h-sm`, monospace), sticky hunk headers, line numbers `aria-hidden`, additions `+` / removals `-` gutter signs **plus** tint (not colour only), moved/unchanged collapsed with "Show 24 unchanged lines" button |
 | Keyboard | `]` / `[` (within the viewer scope) or `Alt+Down/Up` next/previous change, `Enter` on a collapsed block expands, `U` toggle unified/split (viewer scope), `Mod+F` find, conflict mode: `1` keep mine, `2` take theirs, `3` edit |
 | ARIA | `role="table"` (split: two columns with `aria-label`), each change group `role="rowgroup"` inside `role="table"` (`role="group"` fails axe, SL3) `aria-label="Change 3 of 12: removed 2 lines, added 3"`, `<ins>`/`<del>` elements for inline words with visually hidden "added"/"removed" prefix; summary status live region |
@@ -950,18 +914,6 @@ All recipes: transform/opacity only, `--dq-dur-*`/`--dq-ease-*` tokens, interrup
 `--dq-dir` is `1` (LTR) or `-1` (RTL). Content is rendered from the store in the same frame (no skeleton); heavy tabs mount after `requestIdleCallback`. When the user presses `J/K`, only the content crossfades (100 ms) and the panel does not move.
 
 **List reorder / insert / remove (FLIP, <= 40 rows)**
-```js
-// primitives/flip.js
-/** @param {Map<string,DOMRect>} first @param {HTMLElement[]} els */
-export function playFlip(first, els, { duration = 200, easing = 'cubic-bezier(.2,0,0,1)' } = {}) {
-  for (const el of els) {                                    // 1 read pass
-    const f = first.get(el.dataset.id); if (!f) continue;
-    const l = el.getBoundingClientRect(); const dy = f.top - l.top;
-    if (Math.abs(dy) < 1) continue;
-    el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration, easing }); // 2 write pass
-  }
-}
-```
 Read all rects first, then write all animations (no thrash). Rows entering get opacity 0 -> 1 over 140 ms; rows leaving collapse after a 140 ms fade only when the removal was user-triggered. Virtualised lists snapshot only rendered rows.
 
 **Toast**: 5.13. **Dialog / popover**: 5.10, 5.7. **Drop settle**: overlay animates to the target rect with `--dq-ease-spring`, 200 ms.
@@ -1021,7 +973,7 @@ Voice: direct, calm, specific, short. Sentence case everywhere (titles, buttons,
 - Length budgets (English source, to leave room for expansion): button <= 20 ch, tab <= 16 ch, menu item <= 32 ch, toast title <= 60 ch, description <= 140 ch, tooltip <= 80 ch, empty-state title <= 40 ch.
 - Overridable strings (terminology overrides, and `ui_string_overrides` for support and white-label use, not exposed in admin per `ui/admin-workspace.md`) can break layout: all containers must tolerate 3x length (truncate + Tooltip) and fallback when an override is empty.
 
-### 6.7 Accessibility checklist (WCAG 2.2 AA), applies to every feature
+### 6.7 Accessibility checklist (WCAG 2.2 AA), applies to kit components (README-ui-set section 4, N21); pages follow the kit
 Perceivable
 - [ ] 1.1.1 Non-text content has text alternatives; decorative icons hidden.
 - [ ] 1.3.1/1.3.2 Real landmarks, headings in order (`h1` per route in the page title, `h2` sections), lists/tables use semantic markup; DOM order equals visual order (CSS `order` and absolute positioning do not reorder reading).
@@ -1066,6 +1018,7 @@ The root and major panes are containers, so an embedded 700 px area behaves like
 | phone | < 640 | single column, bottom tab bar, drawer nav, full-screen peek/detail, bottom sheets for pickers/filters/menus, cards instead of tables, comfortable density, 44 px targets |
 | tablet | 640 to 1023 | sidebar rail (52 px), peek overlays, board horizontal scroll, 44 px targets on coarse pointers (`--dq-hit-min`, N7) |
 | desktop | >= 1024 | docked sidebar, peek docked or overlay, tables, multi-pane inbox |
+
 `@container` conditions cannot read custom properties, so breakpoints are literals, kept in one file `styles/breakpoints.css` (documented comment block) and mirrored in JS `primitives/useContainerSize.js` (one `ResizeObserver` per root publishing `data-bp="phone|tablet|desktop"` on `dq-root`; JS uses the attribute for behaviour such as Sheet vs Popover, not `window.innerWidth`).
 ```css
 .dq-root { container: dq-app / inline-size; }
@@ -1116,7 +1069,7 @@ Source: `draqen-mock-ui/MODERN-WEB-AUDIT.md`, guides from `modern-web-guidance` 
 |---|---|
 | Browser support | Evergreen Chromium, Firefox, Safari 16.4+ (D-ds-20). Baseline **Widely available** features are used without fallbacks. **Newly available** features (Popover, `light-dark()`, view transitions, `content-visibility`, Trusted Types, `:user-invalid`) only with a guide-backed fallback or feature detection. **Limited availability** features (CSS anchor positioning, `interestfor`, `closedby`, customizable `<select>`, Temporal, Sanitizer API, `moveBefore`) are progressive enhancement only. Polyfills load conditionally, never unconditionally |
 | Positioning | Floating UI stays the primary positioner for Popover, Menu, Picker, Tooltip (anchor positioning is not in Firefox). Revisit when anchor positioning is Baseline in all three engines (D-ds-14) |
-| Text scale | All font sizes, line heights and control heights that carry text are `rem` tokens (`--dq-text-*` are rem, 1 rem = 16 px; the 13/14 px density sizes become 0.8125/0.875 rem times `--dq-font-scale`). No `font-size: Npx` in component CSS (stylelint `declaration-property-unit-disallowed-list`). Layout must survive 200 % browser text zoom and OS text scale (WCAG 1.4.4, 1.4.12). `<meta name="text-scale">` is an optional enhancement in standalone mode only |
+| Text scale | Text tokens are `em` values anchored on `.dq-root` (1.5: three steps 0.875 / 1 / 1.125). No `font-size: Npx` in component CSS (stylelint `declaration-property-unit-disallowed-list`). Layout must survive 200 % browser text zoom and OS text scale (WCAG 1.4.4, 1.4.12). `<meta name="text-scale">` is an optional enhancement in standalone mode only |
 | IME-safe Enter | Any text input, inline cell editor or row editor that submits, commits or adds on `Enter` must ignore the key while composing: `if (e.nativeEvent.isComposing \|\| e.keyCode === 229) return;`. Provided once by `useImeSafeEnter` in the input kit; components must not hand-roll `onKeyDown` Enter handlers. `Mod+Enter` sends are exempt |
 | Sanitisation | All HTML the UI inserts (`dangerouslySetInnerHTML`, `innerHTML`: Prose, comments, peek, inbox, Mermaid SVG, markdown, diff content) goes through the **single** module `platform/sanitize` and nowhere else (ESLint bans `dangerouslySetInnerHTML` outside it). Implementation: native Sanitizer API (`setHTML`) where available as progressive enhancement, otherwise DOMPurify (lazy chunk) with the same allow-list (ADR-007: no scripts, no event handlers, `javascript:`/`data:` URLs rejected, `rel="noopener noreferrer"` on links). Rich text is rendered from the TipTap JSON by our own renderer, not from stored HTML. **Server side**: JSON to HTML for emails and notifications is sanitised on the server per ADR-007 (`internal/richtext`), the client never trusts server HTML either. Trusted Types in report-only mode for the embed (allow-listed policy name `draqen-sanitize`) |
 | Reorder keyboard | Every drag surface (SortableList, Board, TreeView, WidgetGrid, Timeline bar, Sidebar reorder) has a non-pointer path: a drag handle with move buttons or `[`/`]` (Board columns) / `Alt+Up/Down` (reorder within a list) keys, a polite live-region announcement of the new position (`"Moved Fix login to position 2 of 7"`, debounced about 500 ms), and an explicit `.focus()` on the moved item. `moveBefore()` is used when present, else `before()`/`append()` plus re-focus |
@@ -1194,24 +1147,25 @@ export function Button({ variant = 'secondary', size = 'md', loading, children, 
 - **Catalog also hosts:** token tables auto-generated from `tokens.json` (colour swatches with contrast numbers), icon gallery, motion playground (durations/easings), keyboard map from `shortcuts.json`, component API tables generated from JSDoc (`jsdoc-to-markdown`/`react-docgen` JS mode).
 
 ### 7.5 Bundle budget and lazy chunk map
-First load (gzip, **excluding lazy chunks**) must stay <= 180 KB (15-performance-budget; raised from 150 KB by the product owner, D-ds-4 answered Nov 17). Allocation, **updated to the measured numbers of the S5 spike** (Spike patch (Nov 19), S5 report 'Slice table' and 'Doc changes required' 1; allocations sum to 170 KB, leaving 10 KB under the cap that may only be used with a documented waiver):
+First load (gzip, **excluding lazy chunks**) must stay <= 180 KB (15-performance-budget; raised from 150 KB by the product owner, D-ds-4 answered Nov 17). Allocation, **updated to the measured numbers of the S5 spike** (S5 report 'Slice table' and 'Doc changes required' 1; allocations sum to 170 KB, leaving 10 KB under the cap that may only be used with a documented waiver):
 | Slice | Budget (gz) | Measured (S5 skeleton) |
 |---|---|---|
-| React 19.3 + ReactDOM (own copy in shadow module; `react-dom/client` only) | **66 KB** (was 55) | 65.7 isolated, about 61 attributed in-app, brotli 56.6: over the old 55 KB slice by 6-11 KB, inherent to React 19.3.1 |
-| Redux Toolkit (`createEntityAdapter` only, no RTK Query in first load) + react-redux + **custom table-driven router** | **14 KB** (was 24) | 10.9 (RTK+react-redux+immer+reselect 10.2, custom router 0.7). react-router 8.5 would be +12 KB, TanStack Router +25 KB: neither fits |
-| Sync client shell (engine worker incl. raw `idb` wrapper, bootstrap, delta apply, mutation queue, hybrid transport client; main-thread client) | **10 KB** (was 17) | 2.7 (stub with real code paths; ADR-012 and the F26 spike S7 refine). **No Dexie** (+29 KB, would break the allocation) |
-| App shell + route table + i18n runtime + core catalog (en) | **18 KB** (was 24) | 10.5 (600 generated keys; real ICU messages compress worse, assume 10-12 KB) |
+| React 19.3 + ReactDOM (own copy in shadow module; `react-dom/client` only) | **66 KB** | 65.7 isolated, about 61 attributed in-app, brotli 56.6: inherent to React 19.3.1 |
+| Redux Toolkit (`createEntityAdapter` only, no RTK Query in first load) + react-redux + **custom table-driven router** | **14 KB** | 10.9 (RTK+react-redux+immer+reselect 10.2, custom router 0.7). react-router 8.5 would be +12 KB, TanStack Router +25 KB: neither fits |
+| Sync client shell (engine worker incl. raw `idb` wrapper, bootstrap, delta apply, mutation queue, hybrid transport client; main-thread client) | **10 KB** | 2.7 (stub with real code paths; ADR-012 and the F26 spike S7 refine). **No Dexie** (+29 KB, would break the allocation) |
+| App shell + route table + i18n runtime + core catalog (en) | **18 KB** | 10.5 (600 generated keys; real ICU messages compress worse, assume 10-12 KB) |
 | **ui-kit core** (tokens CSS 3 KB, primitives 6 KB, Button/IconButton/Chip/Avatar/Tooltip/Popover/Menu/Picker/Dialog/Toast/Tabs/Sidebar/Breadcrumbs/Property row/VirtualList/Empty/Skeleton/Banner/Progress/Field/Input/Checkbox/Switch, 40 icons; includes `@floating-ui/dom` 4.8 KB and CSS 3.5 KB measured) | **35 KB** | 13.8 with stand-ins; real components land 1.5-2.5x higher, so the allocation stays |
-| Slack for growth | 27 KB (was 15; absorbs the React overshoot and the stand-in growth) | not used (4.2 unattributed bundler overhead) |
+| Slack for growth | 27 KB (absorbs the React overshoot and the stand-in growth) | not used (4.2 unattributed bundler overhead) |
 | **Total allocated** | **170 KB** (cap 180 KB) | **107.8 KB gz / 92.6 KB brotli** first load measured for the skeleton (entry 105.4 + sync worker 2.5; raw 375.6 KB). This is a floor for the chosen stack, not a forecast |
-**First-load budget statement (S5, binding):** first-load JS <= 180 KB gz (hard cap), <= 160 KB target, CI soft warning at 165 KB; the first-load graph is entry + static imports + the sync worker; the CSS part <= 12 KB gz. The stack that fits is **custom router + raw `idb` in a worker**; the router/IDB matrix (skeleton, gz): custom + idb 107.8; custom + Dexie 136.8; react-router + idb 119.6; TanStack + idb 132.3 (+Dexie 161.3). Kit rules from S5 H7: icon factories must be `/*#__PURE__*/`, the kit `package.json` declares `"sideEffects": ["**/*.css"]`, and the lint rule `no-eager-heavy-import` plus `scripts/check-lazy.mjs` run in CI (a single-component import must not pull all 40 icons: Button 0.50 KB vs 2.12 KB before the fix). Escape hatch only if the cap is ever threatened: a Preact compat alias (-56 KB) changes ADR-003's own-React-copy rule and needs a product owner decision (not adopted).
-Per-component targets (JS + CSS gz, enforced by `size-limit` in `.size-limit.json`; all 17 measured stand-ins pass, expect real components at 1.5-2.5x; the positioner target 3.5 means own code only, Floating UI itself is 4.8 KB shared): Button 1.5, IconButton 0.8, Chip/Badge 1.2, Avatar 1.6, Tooltip 1.4, Popover 2.2 (+3.5 positioner shared), Menu 3.4, Picker 4.9, Dialog 2.6, Sheet/Drawer 2.8, Toast 2.2, Tabs 1.8, Sidebar 5.0, Breadcrumbs 1.0, Property row 2.0, VirtualList 3.9, Empty/Skeleton/Banner/Progress 3.5 together, Form controls 4.5 together, Command menu 4.2. Any component over its target needs a documented waiver.
+
+**First-load budget statement (S5, binding):** first-load JS <= 180 KB gz (hard cap), <= 160 KB target (the CI warning level; stated here once); the first-load graph is entry + static imports + the sync worker; the CSS part <= 12 KB gz. The stack that fits is **custom router + raw `idb` in a worker**; the router/IDB matrix (skeleton, gz): custom + idb 107.8; custom + Dexie 136.8; react-router + idb 119.6; TanStack + idb 132.3 (+Dexie 161.3). Kit rules from S5 H7: icon factories must be `/*#__PURE__*/`, the kit `package.json` declares `"sideEffects": ["**/*.css"]`, and the lint rule `no-eager-heavy-import` plus `scripts/check-lazy.mjs` run in CI (a single-component import must not pull all 40 icons: Button 0.50 KB vs 2.12 KB before the fix). Escape hatch only if the cap is ever threatened: a Preact compat alias (-56 KB) changes ADR-003's own-React-copy rule and needs a product owner decision (not adopted).
+Per-component targets (JS + CSS gz, enforced by `size-limit` in `.size-limit.json`; all 17 measured stand-ins pass, expect real components at 1.5-2.5x; the positioner target 3.5 means own code only, Floating UI itself is 4.8 KB shared): Button 1.5, IconButton 0.8, Chip/Badge 1.2, Avatar 1.6, Tooltip 1.4, Popover 2.2 (+3.5 positioner shared), Menu 3.4, Picker 4.9, Dialog 2.6, Sheet/Drawer 2.8, Toast 2.2, Tabs 1.8, Sidebar 5.0, Breadcrumbs 1.0, Property row 2.0, VirtualList 3.9, Empty/Skeleton/Banner/Progress 3.5 together, Form controls 4.5 together, Command menu 4.2. Any component over its target needs a documented waiver. This section is the only place that states component and chunk budgets.
 
 Lazy chunk map (loaded on demand, prefetched by the stated trigger):
 | Chunk | Contents | Size (gz) | Prefetch trigger |
 |---|---|---|---|
-| `editor` | TipTap core + ADR-007 v1 extensions, editor chrome, Floating UI glue | **140-160 KB** (was 110-130; S3 measured 143.4 KB without React for the v1 set; S5 measured 149.6 KB for a full StarterKit; waiver approved to 160, see ADR-007 amendment) | focus/hover on any editable text, idle after first issue open |
-| `editor-extras` | tables (+14.3 KB measured), task list, embeds, emoji data | **16 KB** tables/tasks (was 25; embeds/emoji data counted separately when built) | on slash-menu use |
+| `editor` | TipTap core + ADR-007 v1 extensions, editor chrome, Floating UI glue | **140-160 KB** (S3 measured 143.4 KB without React for the v1 set; S5 measured 149.6 KB for a full StarterKit; waiver approved to 160, see ADR-007 amendment) | focus/hover on any editable text, idle after first issue open |
+| `editor-extras` | tables (+14.3 KB measured), task list, embeds, emoji data | **16 KB** tables/tasks (embeds/emoji data counted separately when built) | on slash-menu use |
 | `command` | command menu providers (heavy) | 3 KB | idle after load |
 | `filter` | filter builder + query editor + parser | 8 KB | hover on Filter button, idle on list routes |
 | `table` | VirtualTable + column picker | 6 KB | hover on layout toggle |
@@ -1219,19 +1173,19 @@ Lazy chunk map (loaded on demand, prefetched by the stated trigger):
 | `matrix` | matrix table (admin) | 5 KB | admin route entry |
 | `datepicker` | calendar, natural-language parser | 6 KB | focus/hover on a date property |
 | `timeline` | roadmap/gantt | 9 KB | roadmap route hover |
-| `graph` | graph + layout worker | 11 KB | open "Graph" view |
+| `graph` | graph + layout worker | 8 KB (estimate, UNMEASURED; renderer not built) + layout worker 0.6 KB measured | open "Graph" view |
 | `charts` | chart primitives + d3 parts | **12.2 KB gz measured (SL2)** with `d3-shape` + `d3-array` + own scales, all eight chart types, canvas path, LTTB, tooltip, keyboard and table; limit 20 KB; `d3-scale` as well is 20.9 KB and fails, so it is not imported; no `document` use at import | dashboard/cycle route hover |
 | `diff` | diff engine + viewer | 9.4 KB gz measured (jsdiff worker 4.6 + own viewer sketch 4.8, SL3); budget 15 KB; syntax highlighting is a separate `highlight` chunk: Shiki worker core 56.2 KB gz plus 0.8 to 15.3 KB gz per grammar loaded on demand (71.5 KB gz for a first TypeScript highlight; SL3b) | "Review changes", history tab |
 | `icon-picker` | curated 180 icons + emoji | 14 KB | open the picker |
 | `illustrations` | 6 spot SVGs | 8 KB | first empty state |
 | `locale-<lang>` | ICU catalog, date parser packs | 6-12 KB | user language |
 | `inbox`, `issue-detail-tabs`, `admin-*` | page chunks | per page | route hover/idle |
-*Spike patch (Nov 19): `editor`, `editor-extras` and `charts` rows follow S3 H4 (143.4 KB + 14.3 KB) and S5 'Lazy chunk table' (149.6 / 15.8 / 21.0 KB); `diff` measured 3.4 KB (budget 6 KB kept); `graph`, `timeline`, `datepicker`, `board`, `table`, `filter` not yet measured.*
+
 Chunk rules: no chunk imports another page's chunk; shared code goes to `core` only if used by >= 3 routes or in the first paint path; `import()` is always triggered by an explicit prefetcher so first use has no waterfall (editor and datepicker are fetched before the user finishes moving the pointer to the field).
 
 ---
 
-## 8. Smoothness checklist (every feature must pass before merge)
+## 8. Smoothness checklist (kit components must pass before merge; pages follow the kit, README-ui-set section 4, N21)
 Mark each item in the MR template. "N/A" requires a one-line reason.
 **Speed and data**
 1. No spinner for data that exists locally; skeleton only on first-ever load of that dataset; the first paint of a route uses cached data.
@@ -1289,5 +1243,5 @@ Defaults are what the build team implements unless overridden. Open questions th
 | D-ds-20 | Minimum browser support | **Evergreen Chromium, Firefox, Safari 16.4+** (adoptedStyleSheets, container queries, `:has`, `<dialog>`); older Safari gets `<style>` fallback but not tested for VRT. **Policy (audit Nov 19, 6.14): Widely available features without fallback; Newly available only with a guide-backed fallback; Limited availability is progressive enhancement only; the Safari 16.4 floor is kept (owner decision)** | Container queries are mandatory for responsive-pwa.md |
 | D-ds-21 | Pseudo-locale and RTL in CI from Phase 1 | **Yes** (`en-XA`, `ar-XB`, RTL stories) even if Arabic UI ships later | Retrofitting logical CSS later is expensive |
 | D-ds-22 | Where the token JSON lives for non-JS consumers (email templates, server-rendered KB/public site) | **`tokens.json` published as a package asset and consumed by the Go server for email/KB themes** | One brand source across UI, emails and public site (admin-workspace.md branding) |
-| D-ds-23 | Modern web platform rules (audit Nov 19): rem text tokens, IME-safe Enter, single sanitise module, keyboard reorder with live announcements, native dialog adoption plan | **Adopted as in 6.14**; work units F26-U42 to U47; native `<dialog>` switch and native popover only after spike F26-U46 passes in the shadow root | Owner decision: best option for the product; WCAG 1.4.4, 2.2.1, security |
-| D-ds-24 | Review follow-up answers (batch 12, Nov 20) | N3 b: `.dq-root` em anchor and three font steps; N4 a: no user custom themes; N6 a + per-platform bindings; N7: 44 px coarse hit target; N11: libraries for DnD, charts, diff after one-day spikes SL1-SL3 (results Nov 20: DnD no library, charts d3-shape + d3-array only, diff jsdiff engine + own viewer); N14: mock-proven layers added (5.37); N19 c: corrected palette recorded in 2.2 and CI contrast check | See `features/DECISIONS-ANSWERED.md` batch 12 |
+| D-ds-23 | Modern web platform rules (audit Nov 19): `em` text tokens (1.5), IME-safe Enter, single sanitise module, keyboard reorder with live announcements, native dialog adoption plan | **Adopted as in 6.14**; work units F26-U42 to U47; native `<dialog>` switch and native popover only after spike F26-U46 passes in the shadow root | Owner decision: best option for the product; WCAG 1.4.4, 2.2.1, security |
+| D-ds-24 | Review follow-up answers (batch 12, Nov 20) | N3 b: `.dq-root` em anchor and three font steps; N4 a: no user custom themes; N6 a + per-platform bindings; N7: 44 px coarse hit target; N11: libraries for DnD, charts, diff after one-day spikes SL1-SL3 (results Nov 20: DnD no library, charts d3-shape + d3-array only, diff jsdiff engine + own viewer); N14: mock-proven layers added (5.37); N19 c: corrected palette recorded in 2.1 (chart palette: 2.4) and CI contrast check | See `features/DECISIONS-ANSWERED.md` batch 12 |

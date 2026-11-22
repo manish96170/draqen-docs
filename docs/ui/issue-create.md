@@ -61,12 +61,4 @@ Modal opens < 50 ms (config cached per team/type); editor lazy-loaded but prefet
 1. Max sub-issue rows at create time (proposal 20)?
 2. Should "Create" be allowed with an unresolved duplicate hint without a confirmation? (proposal: yes, no confirmation)
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | FieldConfig (effective), IssueType, Team, Label, Member, Project, Cycle, Status |
-| On demand / RTK Query | drafts (`PUT /v1/drafts/{id}`), templates, similar issues (`GET /v1/issues/similar`) via RTK Query |
-| Mutations | `createIssue` with a client UUIDv7 id (queued, optimistic with pending key) |
-| Server fallback | none |
+**Data access:** `ui/data-access.md`. This page differs: Synced: FieldConfig (effective), IssueType, Team, Label, Member, Project, Cycle, Status. On demand: drafts (`PUT /v1/drafts/{id}`), templates, similar issues (`GET /v1/issues/similar`) via RTK Query. Mutations: `createIssue` with `client_id` (queued; optimistic row keyed by `client_id` until ack, F26 8.4a).

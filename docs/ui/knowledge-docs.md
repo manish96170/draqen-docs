@@ -1,5 +1,7 @@
 # UI: Knowledge base and Documents (draft v0.1)
 
+Tier: P, after first release (default, owner may change); see `README-ui-set.md` section 1b.
+
 Status: draft from Nov 16 answers. Related: ADR-007, ADR-009, ADR-008, catalog G11, M1.
 
 ## 1. Knowledge base (KB)
@@ -14,6 +16,7 @@ Status: draft from Nov 16 answers. Related: ADR-007, ADR-009, ADR-008, catalog G
 | Feedback | Helpful/not helpful with optional comment, view counts, "no result" search log for gap analysis |
 | Insert in reply | Agent composer picks an article: inserts link or content snippet |
 | Public site | Server-delivered (static/ISR-like) pages from a separate edge-cached origin (CloudFront + S3 pre-render + API), custom domain per workspace, SEO metadata, sitemap, no login, rate limited; honours branding (see admin-workspace) |
+
 Data: `kb_articles`, `kb_article_versions`, `kb_categories`, `kb_feedback`, `kb_search_log`; audience enforced by predicate like issue visibility.
 
 ## 2. Documents (project/team docs)
@@ -27,6 +30,7 @@ Data: `kb_articles`, `kb_article_versions`, `kb_categories`, `kb_feedback`, `kb_
 | Templates | Doc templates (meeting notes, spec, runbook, cycle review) |
 | **Editing: single-editor lock mode (DEFAULT)** | One person edits at a time: soft lock with heartbeat, visible banner "Maria is editing since 14:02", **Request edit access** with a timeout and **Take over**, automatic draft saving (local and server), version-checked saves and a **merge dialog** when two people changed the same text; comments, history and mentions stay concurrent (F12 section 12) |
 | **Collaborative editing (OPTIONAL, off by default)** | Real-time multi-user editing with presence cursors (CRDT, Yjs-compatible). Available only when the deployment has it (`features.collab`), the workspace has the entitlement `docs.collab` (Enterprise, or a paid add-on enabled by the instance superadmin) **and** a workspace admin switched `docs.collab.enabled` on. Default 10 editors per document (admin 2-20, instance cap 25); more people join read-only. Switching modes is safe: the app hands over per document without losing edits |
+
 **Collaboration architecture (optional layer):** real-time editing needs a long-lived connection and server-side document state, which does not fit pure Lambda request/response. Proposal: API Gateway WebSocket API + a small Go `collab` Lambda that stores Yjs updates in Postgres (`doc_updates`, periodic compaction to snapshot) and fans out through a connection table (DynamoDB or Postgres) -- workable for small rooms; fallback for container/on-prem mode: a `cmd/collab` websocket server. This **supersedes ADR-007's "no collaborative editing"** for Documents only; issue descriptions stay last-write-wins with version check. Editor schema must stay ProseMirror/TipTap with Yjs binding. The Wave 0 spike S2 passed locally (F12 10.7; real-AWS confirmation pending). Because the WebSocket API and the `collab` Lambda are deployed only with CDK context `features.collab` (default `off`), a default deployment has no collab infrastructure at all and the editor never opens a socket; the realtime push transport is a separate flag (`features.push`) and does not depend on it.
 
 ## 3. Permissions and plans
@@ -39,12 +43,4 @@ Data: `kb_articles`, `kb_article_versions`, `kb_categories`, `kb_feedback`, `kb_
 1. KB "Public site" hosting: same stack (CloudFront + S3 pre-render triggered on publish) acceptable? (proposal yes)
 2. **Answered Nov 19:** default 10 concurrent editors per document, workspace admin may set 2-20, only the instance superadmin above 20, hard instance cap 25 (the tested limit); viewers beyond the cap are read-only; idle-room timeout 5 min (proposal kept). Live co-editing is off by default and needs the entitlement or add-on.
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | Team, Member, Label |
-| On demand / RTK Query | Document and KbArticle on demand via RTK Query with channel invalidation; collaborative editing via F12 (separate transport) |
-| Mutations | article and document saves with `expected_version` (autosave to the mutation queue) |
-| Server fallback | server only |
+**Data access:** `ui/data-access.md`. This page differs: Synced: Team, Member, Label. On demand: Document and KbArticle via RTK Query with channel invalidation; collaborative editing via F12 (separate transport). Mutations: article and document saves go to `PUT` with `expected_version` (online, not the mutation queue).

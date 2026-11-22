@@ -19,6 +19,7 @@ Rows = fields. Scope selector at top: **Workspace default -> Team -> Issue type 
 | Default value | static, current user, team default, from project/team role defaults |
 | Position and group | order and group in form/sidebar (drag) |
 | Placement | create form, issue sidebar, list default column, board card |
+
 Row actions: archive, change type, usage report, duplicate config to another scope. Live preview pane shows the create form and issue sidebar for the selected scope and a chosen role (incl. customer).
 
 ## 3. Lifecycle tools (decided)
@@ -41,12 +42,4 @@ Owned by F06 (`features/F06-workflow-fields-gates.md` section 4.1): definitions 
 ## 7. Decisions (Nov 16)
 Max 200 custom fields per workspace (plan-limited); `sensitive` flag deferred. Status: **reviewed**.
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | Team, Member, Group, Status, Workflow, IssueType, Label, Component, CustomFieldDef, FieldConfig, Setting, Branding, Terminology are synced metadata: after an admin change the delta refreshes them (config epochs), the admin page does not write them locally |
-| On demand / RTK Query | admin lists and editors are server-driven RTK Query endpoints (`api` in `defineFeature`); drafts, publish and impact previews are server calls |
-| Mutations | admin saves are online-only (not queued), with the effective value and source taken from the response |
-| Server fallback | server only |
+**Data access:** `ui/data-access.md`. This page differs: admin saves are online-only (not queued); the effective value and source come from the response.

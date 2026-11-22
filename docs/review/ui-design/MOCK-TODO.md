@@ -9,7 +9,7 @@ Docs-only pass (Nov 20). The mock (`draqen-mock-ui`) is evidence for look and ke
 | 3 | `Mod+K` in rich-text editors (link) | Command menu wins; link on `Mod+Shift+Space` then `L`; checklist toggle `Mod+Shift+Space` then `X`; `Mod+Enter` submits in comment composers | 08 (N6) |
 | 4 | `src/keymap/shortcuts.js` | Add per-platform binding arrays; later generate from `shortcuts.json` | 08 (N6), F26-U07 |
 | 5 | `instancePushEnabled: true` default | Default off (poll) | ADR-012 Nov 19 amendment |
-| 6 | `--dq-warning-9`, `--dq-status-triage`, `--dq-status-started`, chart yellow | Adopt the proposed values of design-system 2.2 once CI contrast passes; `--dq-danger-9 #D13438` is already correct | design-system 2.2 (N19) |
+| 6 | `--dq-warning-9`, `--dq-status-triage`, `--dq-status-started`, chart yellow | Adopt the proposed values of design-system 2.1 once CI contrast passes; `--dq-danger-9 #D13438` is already correct | design-system 2.2 (N19) |
 | 7 | Touch target tokens | 44 px on coarse pointers everywhere (tablet rows use 40 px today) | design-system 2.8 (N7) |
 | 8 | Font size pref | Three steps 0.875 / 1 / 1.125 | design-system 1.5 (N3) |
 | 9 | Preferences theme editor | Remove the user custom-theme editor | N4 a |

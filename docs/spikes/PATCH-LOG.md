@@ -377,3 +377,21 @@ Docs only. UNVERIFIED/proposal marks on the about-15-per-user-per-month price re
 
 ## Nov 21: owner decisions recorded (D-BDB-17 resolved)
 Docs only. D-BDB-17 strict numbers marked "owner-approved Nov 21" in `browser-database.md` (16.2, settings row, D-BDB-17 row, status table), `browser-db/spec.json` (regenerated via `browser-db/build.py`), `data-model/03` (`security.strict_key_rotate_days`), `PLAN-FOR-REVIEW.md`, `HANDOFF.md`; estimates stay estimates. `HANDOFF.md` section 5 records the Nov 21 decisions (manual checks to build/test, GitHub private repos, Neon key Nov 22, Goldfish re-review before Wave 1, step order). Logged in `DECISIONS-ANSWERED.md` batch 16 addendum.
+
+## Nov 22 batch 17: UI design review round 2 applied
+Docs only. Owner "take your picks" on `review/ui-design-round2/DECISIONS-NEEDED.md` (D1 to D8) and the apply-now groups of `APPLY-PLAN.md`.
+| File | Patch |
+|---|---|
+| `tools/pages-inventory/build.py`, `13-ui-pages-inventory.md` | five-item template sentence, no `(customer shell)` in route cells, TV row split, new rows (Strict data rules, Local data on devices, Sessions/devices, Organisations > Sharing, review settings routes, Archive), Tier column |
+| `tools/work-units/build.py` | `DEFERRED_DOCS = {"F30"}`: F30 is not counted |
+| `08-keyboard-shortcuts.md` | `Mod+;` to `Mod+Shift+Space`, `H` in inbox, K1 wording, legend, blank lines |
+| `design-system.md` | `em` tokens (1.5), pointers 2.1, history deleted, one budget table (7.5), kit-only checklists, code blocks removed, text fixes |
+| `features/F26-ui-shell-sync-engine.md` | D1 rule 2.3, 8.8, U13 (N23 size rule), tiers T1-T5 to 10.1; D2 stable key; D3 `blocked_auth`; D8 no scroll lock, no dashboard header adapter; client ids, inline engine, history tags, headings, tests and DoD, file trees and pseudocode, D-F26-5/6/7 |
+| `features/F30-archive-tiering.md`, `features/F21-import-sync-export.md` | F30 after first release (1.5 entry criteria), F21-U35, U36 in 10.1 |
+| `adr/008`, `adr/010`, `adr/012`, `browser-database.md`, `features/F00`, `11-data-model.md`, `features/F17` 10.1 | role list and status Accepted, wording, sizing check, idempotency key, "after first release" |
+| `ui/*.md`, new `ui/data-access.md` | front page, 1b tiers, one shared Data access page, route and text fixes, Tier lines, blank lines |
+| `features/DECISIONS-ANSWERED.md` | batch 17; `B13-` prefix on S1..S9 and A1..A4; pointers 2.1 |
+| `00-vision.md`, `HANDOFF.md`, `PLAN-FOR-REVIEW.md`, `review/ui-design/*` | non-goals conflict flagged, counts, stale text |
+| Numbers | `build.py` 1,114 units, 1,353.5 session-days, critical path 22.0 d (16 units), 0 problems; `merge.py` 438 atoms, 823 events, 0 conflicts |
+Open for the API writer: D2 clause in `12-api-conventions.md` section 6, F04 RULE-23, F04-U14, F04 checklist; F19 and F28 not touched. Not applied: `draqen-ui/size-limit.json` and `perf-budget.json` (A8, separate repo); the F02 role seeds were not checked against the 12-role list (`11-data-model.md` lists 8 built-ins).
+

@@ -9,7 +9,7 @@ All 22 owner decisions (N1-N22) are answered ("take your picks", binding). Every
 
 **N23 resolved (Nov 20, owner, binding):** keep partial local-first (option C) after the sizing check; ADR-012 sizing check note now reads "confirmed by owner". The SL spikes have run (SL1 NO-GO, own pointer-events engine; SL2 charts `d3-shape` + `d3-array` GO-with-fallback, graph own; SL3 jsdiff engine GO, own viewer; `spikes/PATCH-LOG.md`).
 
-Follow-ups (not done, listed): drop `custom` from the `user_prefs.theme` CHECK in `data-model/03` (schema, left unedited); full text slimming of the nine admin specs; SL1-SL3 have run (no unit size reduced, savings not booked); verify `Mod+;` and the Safari eviction claim; pick Windows/Linux alternatives for the three browser-reserved bindings; decide whether F27-I35 is deferred with the WebSocket push units; owner numbers marked TBD in `ui/README-ui-set.md`; mock code changes in `MOCK-TODO.md`.
+Follow-ups (not done, listed): full text slimming of the nine admin specs; SL1-SL3 have run (no unit size reduced, savings not booked); verify the Safari eviction claim; pick Windows/Linux alternatives for the three browser-reserved bindings; decide whether F27-I35 is deferred with the WebSocket push units; owner numbers marked TBD in `ui/README-ui-set.md`; mock code changes in `MOCK-TODO.md`.
 
 ## Counts
 

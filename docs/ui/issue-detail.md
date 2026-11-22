@@ -51,6 +51,7 @@ Every block is a **field/section** governed by field configuration (D4): visible
 | Customer and visibility | Customer org, visible to customer toggle, customer hidden-label effect indicator |
 | Subscribers | avatars, manage `Shift+W` |
 | Origin | native/imported/synced, source system, external key/URL, imported at |
+
 All pickers open with the same single-key shortcuts as in lists (`S`, `P`, `A`, `L`, `Shift+P`, `Shift+E`, `Shift+D`, `Shift+C`).
 
 ### 4.1 Configurable role fields (new requirement)
@@ -78,7 +79,7 @@ Same component, member_type=customer: only customer-visible sections/fields/comm
 `GET /v1/issues/{id|KEY}?include=assignees,labels,components,parent,sub_issues,relations,attachments,git_links,customer,sla,custom_fields`; `PATCH /v1/issues/{id}`; `POST /v1/issues/{id}/comments`; `GET /v1/issues/{id}/events`; `POST /v1/issues/{id}/worklogs`; relations/attachments/subscribers sub-resources; `GET /v1/issues/{id}/field-config` (effective fields for this user and type, including required/visible/labels).
 
 ## 9. States and errors
-Loading from cache instantly then revalidate; `409`: scalar fields are re-sent with the fresh version and a quiet "Overwrote <name>'s change" toast with Undo is shown, rich text and structured config open the conflict dialog (F26 RULE-31); `gate_failed` opens gate dialog; permission loss mid-edit shows read-only banner; offline queue (launch scope, F26 RULE-23) shows pending badge on fields.
+Loading from cache instantly then revalidate; `409`: scalar fields are re-sent with the fresh version and a quiet "Overwrote <name>'s change" toast with Undo is shown, rich text and structured config open the conflict dialog (F26 RULE-31); `gate_failed` opens gate dialog; permission loss mid-edit shows read-only banner; offline queue (first-release scope, F26 RULE-28 to 30) shows pending badge on fields.
 
 ## 10. Performance
 Peek opens from cache < 100 ms; heavy sections (history, git, worklog) lazy per tab; editors lazy chunk; prefetch on row hover; images lazy.
@@ -89,12 +90,4 @@ Peek opens from cache < 100 ms; heavy sections (history, git, worklog) lazy per 
 3. **Customers and assignee names:** workspace default shows only the team name; per team override `show_assignee_to_customers` (names/team name only/hidden). Applies to API responses for customer member types, not only the UI.
 Status: **reviewed**.
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | Issue (windowed), Status, Workflow, FieldConfig, Member, Label |
-| On demand / RTK Query | Comment, Attachment, Worklog, history (`issue_events`) on demand with the `issue:<id>` channel |
-| Mutations | field edits, comment create/edit, worklog, relations, subscribe (queued; rich text and structured config use the manual conflict dialog) |
-| Server fallback | `fetchEntity` by id or key outside local scope |
+**Data access:** `ui/data-access.md`. This page differs: Synced/windowed: Issue (windowed), Status, Workflow, FieldConfig, Member, Label. On demand: Comment, Attachment, Worklog, history (`issue_events`) with the `issue:<id>` channel. Mutations: only field edits are queued (rich text and structured config use the manual conflict dialog); comment create/edit, worklog, relations and subscribe are online. Server fallback: `fetchEntity` by id or key outside local scope.

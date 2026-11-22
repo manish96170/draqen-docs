@@ -17,6 +17,8 @@ Teams list (create, archive, reorder, private/sub-teams), then per team:
 | Defaults | Default assignee, component default assignees, auto-assign-to-self rules, templates (default per type), default priority, default labels, role-field defaults |
 | Git | Linked repositories, branch naming format (`{key}-{slug}`), status mapping (PR open -> In Review, merged -> Code Merged), auto-link by key |
 | Collaboration and visibility | Comment feature switches (threads, reactions, edit window, delete, resolve, canned, translate, inline), internal/external default, customer assignee display, notification defaults for the team |
+| Realtime (after first release, section 2a) | `realtime.mode`, `realtime.poll_interval_s`, `realtime.push_channels` with requested and effective mode |
+
 Everything shows effective value + source (X1 inheritance: workspace default, team override).
 
 ## 2. Behaviour
@@ -27,8 +29,8 @@ Everything shows effective value + source (X1 inheritance: workspace default, te
 - Changes that affect gates/rules/fields use draft and publish where applicable (workflow, fields, roles, rules); simple settings save immediately.
 
 
-## Realtime (settings section, Nov 18, F17 8.6a) - post-launch (N2, Nov 20)
-The Realtime admin pages are not built at launch (F17-U39 is in F17 10.1); the poll interval stays a setting and a config key (`realtime.poll_interval_s`). This section is the target design. The same section in `admin-workspace.md` is the workspace-level copy; keep one owner when it is built.
+## 2a. Realtime (settings section, F17 8.6a) - after first release (N2)
+The Realtime admin pages are not built in the first release (F17-U39 is in F17 10.1); the poll interval stays a setting and a config key (`realtime.poll_interval_s`). This section is the target design. The same section in `admin-workspace.md` is the workspace-level copy; keep one owner when it is built.
 A **Realtime** section appears on the team settings page (tab **Realtime**, after Collaboration) and overrides the workspace value for this team. It edits `realtime.mode`, `realtime.poll_interval_s`, `realtime.push_channels` (each shows value + source: workspace default or team override) and shows the **requested** mode (what this scope asks for, default `Hybrid`) next to the **effective** mode (what the server actually serves) with the reason (Nov 19, F17 8.6a, ADR-012 amendment).
 | Control | Behaviour |
 |---|---|
@@ -39,6 +41,7 @@ A **Realtime** section appears on the team settings page (tab **Realtime**, afte
 | Push channels | switches `issue`, `inbox`, `thread` (hybrid only; `list` and `presence` appear in push mode) |
 | Cost hint | live estimate from the cost model (F27 6.7a): requests per active user-hour (3600 / interval) and the per-200/10k user estimate for the chosen mode |
 | Test connection | opens a probe connection with a single-use ticket, reports ok + latency, or "Blocked (will poll)"; always safe, no data |
+
 Permissions: `workspace.settings.edit` (workspace) / `team.settings.collaboration.edit` (team); instance floor and kill switch only in the instance console (`instance.settings.manage`). Saved immediately (simple setting), audited, emits `realtime_policy.updated`; connected clients re-read the config within seconds (poll-only clients via `X-Realtime-Config-Version`).
 
 ## 3. API
@@ -47,12 +50,4 @@ Permissions: `workspace.settings.edit` (workspace) / `team.settings.collaboratio
 ## 4. Decisions (Nov 16)
 Teams can be re-parented with an inheritance preview. SLA policy per team with optional override per issue type. Status: **reviewed**.
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | Team, Member, Group, Status, Workflow, IssueType, Label, Component, CustomFieldDef, FieldConfig, Setting, Branding, Terminology are synced metadata: after an admin change the delta refreshes them (config epochs), the admin page does not write them locally |
-| On demand / RTK Query | admin lists and editors are server-driven RTK Query endpoints (`api` in `defineFeature`); drafts, publish and impact previews are server calls |
-| Mutations | admin saves are online-only (not queued), with the effective value and source taken from the response |
-| Server fallback | server only |
+**Data access:** `ui/data-access.md`. This page differs: admin saves are online-only (not queued); the effective value and source come from the response.

@@ -49,7 +49,7 @@ User can rearrange and hide sidebar items within what their role allows; admins 
 ## 5. Global behaviours
 - Command menu (`Mod+K`) (decided): issue actions, navigation, search, preferences (theme, density, language, fullscreen), recents on empty input, admin settings shortcuts, AI prompt (Phase 4). Prefix search `i `, `p `, `u `, `t `, `l `, `f `, `d `. Entries are filtered by permission and plan.
 - Keymap provider (ADR-003): chords, help dialog from `shortcuts.json`.
-- Toasts with undo (`Mod+Z`), global error boundary, offline banner (launch scope, F26), realtime connection indicator.
+- Toasts with undo (`Mod+Z`), global error boundary, offline banner (first-release scope, F26), realtime connection indicator.
 - Theme tokens, density, language from `user_prefs`; branding from workspace.
 - Permissions: sidebar items from a `GET /v1/me/navigation` response computed server-side (roles, plan entitlements, team membership) so UI and API cannot disagree.
 
@@ -61,15 +61,7 @@ Loading: skeleton only on very first load, otherwise cached instantly. Empty wor
 
 ## 8. Decisions and remaining questions
 Decided: customisation depth, fullscreen covers viewport, in-app workspace switcher (shown only when user has several workspaces), command menu scope.
-Fullscreen shortcut: Linear has no in-app fullscreen shortcut that I could find (its desktop app relies on the OS: macOS Ctrl+Cmd+F, Windows/Linux F11; **unverified**), so Draqen uses `G F` (rebindable) plus the top-bar button and command menu. Remaining: whether host can lock the workspace via attribute (`workspace` attr overrides switcher).
-Status: **reviewed pending shortcut key**.
+Fullscreen shortcut: Linear has no in-app fullscreen shortcut (its desktop app relies on the OS: macOS Ctrl+Cmd+F, Windows/Linux F11; **unverified**); Draqen uses `G F` (rebindable) plus the top-bar button and command menu. Remaining: whether host can lock the workspace via attribute (`workspace` attr overrides switcher).
+Status: **reviewed**.
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | Team, Member, Status, Favorite, Branding, Terminology, Setting (effective subset), Prefs, Notification (unread badge) |
-| On demand / RTK Query | navigation, permissions, realtime config via platform endpoints (`/v1/me/navigation`, `/v1/me/permissions`, `/v1/me/realtime-config`) |
-| Mutations | sidebar layout and prefs writes (`PATCH /v1/me/prefs`, layout), favorites |
-| Server fallback | none |
+**Data access:** `ui/data-access.md`. This page differs: Synced: Team, Member, Status, Favorite, Branding, Terminology, Setting (effective subset), Prefs, Notification (unread badge). On demand: navigation, permissions, realtime config via platform endpoints (`/v1/me/navigation`, `/v1/me/permissions`, `/v1/me/realtime-config`). Mutations: sidebar layout and prefs writes (`PATCH /v1/me/prefs`, layout), favorites.

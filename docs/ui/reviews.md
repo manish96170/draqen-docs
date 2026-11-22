@@ -1,5 +1,7 @@
 # UI: Reviews (list, PR page, issue PR panel, settings) (draft v0.1, F29)
 
+Tier: P, after first release (default, owner may change); see `README-ui-set.md` section 1b.
+
 Status: draft from the Nov 18 owner decisions and Linear's `diffs` and `code-and-reviews` docs. Related: `features/F29-code-reviews.md` (contract, rules, work units), `ui/issue-detail.md` (panel), `ui/shell.md` (sidebar, command menu), `ui/admin-integrations.md` (Git), `ui/preferences.md`, `design-system.md` (5.36 text diff viewer; 5.37 code diff viewer requested by F29), `08-keyboard-shortcuts.md` (section "Code reviews - F29"), ADR-012.
 
 ## 1. Purpose, roles, modes
@@ -22,9 +24,9 @@ Layout: left sidebar item "Reviews" (icon, badge = `counters.to_review`); main p
 - **Row (`--dq-row-h`, 32 px compact / 40 px comfortable, design-system 2.8):** state icon (open, draft, merged, closed), title, `#number`, repository, up to 2 provider labels (+N), size chip (`XS..XL`; `[*]` when implementation differs from total, tooltip with total lines), review state chip (Changes requested, Review requested, Approved), checks dot (red shows failed check names on hover), risk chip (Low / Typical / High / Very high risk), preview-link icons, author avatar (and agent badge when on behalf of an agent), reviewer avatars, last activity. Unread dot until opened. Snoozed rows (only when shown) have a clock and wake text.
 - **Actions per row:** Enter open, `H` snooze menu (1 h, 4 h, tomorrow, next week, custom, until new comment, until re-review), `Shift+O` open in provider, context menu (copy link, copy branch, mark seen, unsnooze).
 - **Empty states:** `To review`: "Nothing waiting for you"; `Created`: "You have no open pull requests" with link to connect GitHub/GitLab/Bitbucket account when the handle is unknown (`AccountLinkBanner`); filtered: "No pull requests match" with Clear filters.
-- **Data:** sync store `review_pr`, `review_user_state`, `review_preferences`; server fallback `GET /v1/reviews` for `participating` / `all` tabs (managers). Local filter, group, sort in the worker; 2000 rows at 60 fps.
+- **Data:** server-first in the first release (RTK Query, `GET /v1/reviews`; no `review_*` sync adapters); `participating` / `all` tabs for managers.
 
-## 3. PR page (`/reviews/:prId`)
+## 3. PR page (`/review/:id`)
 Header (sticky): back to list, provider icon, title, `#number`, repository, `head -> base` branches (copy), state chip, **Draft** chip with "Ready for review" button (author), checks summary (click scrolls to checks), risk chip (+ "N areas" pill in narrow widths), stack bar, reviewer avatars with status, actions: Submit review (`S`), Merge (button, hidden for roles without `review.merge`), "..." menu (Open in provider `Shift+O`, Copy link, Labels, Resync, Snooze). Tabs `Overview`, `Files`, `Guide` (`1/2/3`). Banners (stacked, dismissible per session): mode is `list` ("Diffs are not enabled for this team"), code access off ("Code access is not enabled for this repository", CTA for admins), account not linked ("Connect GitHub to review code in Draqen", CTA), account needs reauth, head moved ("New commits arrived", Reload).
 
 ### 3.1 Overview tab
@@ -79,12 +81,4 @@ Keys in `features/F29-code-reviews.md` section 9.8 (`reviews.*`). Rows and tabs 
 ## 14. Open questions
 Recorded as D-F29-1..14 in F29 section 14 with the defaults used here.
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | `review_pr`, `review_user_state`, `review_preferences` (feature adapters), Issue (linked) |
-| On demand / RTK Query | files, threads and diffs on demand |
-| Mutations | review comments, resolve, merge request |
-| Server fallback | `GET /v1/reviews` for participating/all tabs |
+**Data access:** `ui/data-access.md`. This page differs: Review data is server-first in the first release (RTK Query; no `review_*` sync adapters): `GET /v1/reviews` for the tabs, files, threads and diffs on demand; Issue (linked) is read from the local set. Mutations: review comments, resolve and merge request are online.

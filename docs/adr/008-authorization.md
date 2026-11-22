@@ -1,8 +1,8 @@
 # ADR-008: Authorization model
 
-Status: **Proposed**
+Status: **Accepted** (Nov 22, owner: "take your picks"; role list decided: `ui/admin-access.md` section 2 is the list)
 
-## Requirements (from you)
+## Requirements
 Global users; per-workspace access level; configurable roles such as developer, customer support, guest, customer admin; external people invited with permissions; maximum flexibility, access control and security; internal vs external comments; per-field control.
 
 ## Decision
@@ -10,7 +10,7 @@ Global users; per-workspace access level; configurable roles such as developer, 
 
 ### Layers
 1. **Member type** (hard boundary): `internal`, `customer`, `guest`. Customer and guest types can never receive internal-only permissions (e.g. `comment.internal.read`), enforced in code, not only config.
-2. **Roles** = named sets of permission atoms. Built-in templates (Owner, Admin, Developer, Support agent, Project manager, Customer admin, Customer user, Guest) are copied per workspace; admins clone and edit. Atoms are fixed in code (`issue.create`, `issue.transition`, `issue.comment.external`, `field.<key>.edit`, `workflow.transition.<id>`, `project.manage`, `admin.roles`, ...).
+2. **Roles** = named sets of permission atoms. Built-in templates (the 12 roles of `ui/admin-access.md` section 2: Owner, Admin, Developer, Developer lead, QA, Product manager, Support agent, Support lead, Viewer, Customer admin, Customer user, Guest) are copied per workspace; admins clone and edit. Atoms are fixed in code (`issue.create`, `issue.transition`, `issue.comment.external`, `field.<key>.edit`, `workflow.transition.<id>`, `project.manage`, `admin.roles`, ...).
 3. **Scoped assignments:** a role is granted at workspace, team, project or customer scope, optionally time-boxed (guests). Effective permissions are the union; explicit `deny` wins.
 4. **Conditions** on a permission: `own_only` (creator/assignee), `same_customer`, `status_category in [...]`. Small fixed vocabulary, not arbitrary code.
 5. **Visibility rules:** issue/comment/field visibility is evaluated as part of every list/get query (as SQL predicates), not filtered after the fact, so pagination and counts do not leak.

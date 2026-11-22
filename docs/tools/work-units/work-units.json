@@ -29472,100 +29472,6 @@
    "on_critical_path": false
   },
   {
-   "id": "F21:F21-U35",
-   "feature": "F21",
-   "local_id": "F21-U35",
-   "num": 35,
-   "title": "External ids for every source and sink (D-F30-3)",
-   "side": "api",
-   "files_raw": "`internal/importer/extids/{canon,write,collide}.go`, `internal/importer/extids/adapters/{linear,jira,jirafile,jiraserver,github,csv}.go` (id extraction called by each adapter), `internal/importer/sink/{private,public}_extids.go`",
-   "paths": [
-    "internal/importer/extids/canon.go",
-    "internal/importer/extids/write.go",
-    "internal/importer/extids/collide.go",
-    "internal/importer/extids/adapters/linear.go",
-    "internal/importer/extids/adapters/jira.go",
-    "internal/importer/extids/adapters/jirafile.go",
-    "internal/importer/extids/adapters/jiraserver.go",
-    "internal/importer/extids/adapters/github.go",
-    "internal/importer/extids/adapters/csv.go",
-    "internal/importer/sink/private_extids.go",
-    "internal/importer/sink/public_extids.go"
-   ],
-   "deps_raw": "U08, U09, U10, U11, U12, U13, U31, F30-U16",
-   "acceptance": "RULE-57: each adapter fixture yields all ids (Jira key and numeric id plus moved keys, Linear identifier and uuid, GitHub ref and node id, CSV id column); private sink writes `issue_external_ids` in the chunk transaction; second-source import adds rows and keeps the first; duplicate id on another issue is a `duplicate_external_id` item error; dry run counts and writes none; rollback removes them; public sink accepts `external_ids` only with the import header; lookup `by-external-id` finds every id after the run",
-   "size": "M",
-   "parallel_with": "U36",
-   "source": "features/F21-import-sync-export.md:1537",
-   "deps": [
-    "F21:F21-U08",
-    "F21:F21-U09",
-    "F21:F21-U10",
-    "F21:F21-U11",
-    "F21:F21-U12",
-    "F21:F21-U13",
-    "F21:F21-U31",
-    "F30:F30-U16"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F21:F21-U08",
-    "F21:F21-U09",
-    "F21:F21-U10",
-    "F21:F21-U11",
-    "F21:F21-U12",
-    "F21:F21-U13",
-    "F21:F21-U31",
-    "F30:F30-U16"
-   ],
-   "level": 10,
-   "level_after_spikes": 10,
-   "duration_days": 1.0,
-   "earliest_finish_days": 15.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F21:F21-U36",
-   "feature": "F21",
-   "local_id": "F21-U36",
-   "num": 36,
-   "title": "UI: wizard step \"What stays searchable after archive\"",
-   "side": "ui",
-   "files_raw": "`src/features/admin-data/import/steps/StubSearchStep.tsx`, `src/features/admin-data/import/useStubSearchDraft.ts`, `src/features/admin-data/import/i18n/searchable.json`",
-   "paths": [
-    "src/features/admin-data/import/steps/StubSearchStep.tsx",
-    "src/features/admin-data/import/useStubSearchDraft.ts",
-    "src/features/admin-data/import/i18n/searchable.json"
-   ],
-   "deps_raw": "U24, U25, F30-U17",
-   "acceptance": "step shown only with entitlement and `archive.manage`; locked rows not removable; defaults (facets on, excerpt off, N 200) match 31.11; N validated 50..1000; draft saved with the job and applied at Start per RULE-57(g); all states; axe 0 serious; pseudo-locale; Playwright covers a Jira plus Linear import ending with the setting stored",
-   "size": "S",
-   "parallel_with": "none",
-   "source": "features/F21-import-sync-export.md:1538",
-   "deps": [
-    "F21:F21-U24",
-    "F21:F21-U25",
-    "F30:F30-U17"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F21:F21-U24",
-    "F21:F21-U25",
-    "F30:F30-U17"
-   ],
-   "level": 10,
-   "level_after_spikes": 10,
-   "duration_days": 0.5,
-   "earliest_finish_days": 15.0,
-   "on_critical_path": false
-  },
-  {
    "id": "F22:U-1",
    "feature": "F22",
    "local_id": "U-1",
@@ -35188,10 +35094,10 @@
     "scripts/check-lazy.mjs"
    ],
    "deps_raw": "F1 repo",
-   "acceptance": "`npm run build` emits entry + core + worker chunks; size-limit gates in CI using the S5 `.size-limit.json` (first load 180 KB hard / 165 KB soft; per-slice limits come from design-system 7.5 (react 66, store+router 14, sync shell 10, shell 18, kit core 35 incl. CSS, slack 27), lazy chunk limits from its lazy chunk map, per-component entries); `scripts/size.mjs` and `scripts/check-lazy.mjs` copied from `spikes-work/S5/scripts/` (static entry graph must not contain route pages, `Command`, editor, charts, diff); `react` stays a single `react@19` copy inside the shell module; kit `package.json` declares `\"sideEffects\": [\"**/*.css\"]` and icon factories are `/*#__PURE__*/` (lint rule `no-eager-heavy-import`); ESLint rules (no literal UI strings, no `document.body`, no window key listeners) active (Spike patch (Nov 19), S5 'Doc changes required' 5)",
+   "acceptance": "`npm run build` emits entry + core + worker chunks; size-limit gates in CI using the S5 `.size-limit.json` (first load 180 KB hard / 165 KB soft; per-slice limits come from design-system 7.5 (react 66, store+router 14, sync shell 10, shell 18, kit core 35 incl. CSS, slack 27), lazy chunk limits from its lazy chunk map, per-component entries); `scripts/size.mjs` and `scripts/check-lazy.mjs` copied from `spikes-work/S5/scripts/` (static entry graph must not contain route pages, `Command`, editor, charts, diff); `react` stays a single `react@19` copy inside the shell module; kit `package.json` declares `\"sideEffects\": [\"**/*.css\"]` and icon factories are `/*#__PURE__*/` (lint rule `no-eager-heavy-import`); ESLint rules (no literal UI strings, no `document.body`, no window key listeners) active (S5 'Doc changes required' 5)",
    "size": "M",
    "parallel_with": "all after merge",
-   "source": "features/F26-ui-shell-sync-engine.md:1066",
+   "source": "features/F26-ui-shell-sync-engine.md:982",
    "deps": [],
    "soft_deps": [
     "F27"
@@ -35231,7 +35137,7 @@
    "acceptance": "Attributes/properties/events per 9.2; mount/unmount leaves no listeners (leak test); fullscreen via top layer; two instances isolated; host CSS bomb page does not alter look",
    "size": "L",
    "parallel_with": "U03, U05, U06",
-   "source": "features/F26-ui-shell-sync-engine.md:1067",
+   "source": "features/F26-ui-shell-sync-engine.md:983",
    "deps": [
     "F26:F26-U01"
    ],
@@ -35264,10 +35170,10 @@
     "src/app/NoAccess.jsx"
    ],
    "deps_raw": "U02 stubs, F2 SDK",
-   "acceptance": "401 refresh-once, auth-error event, single in-flight token, `X-Request-Id`, problem+json to `DraqenError`; no iframe code in the launch bundle (the `postMessage` bridge is in 10.1)",
+   "acceptance": "401 refresh-once, auth-error event, single in-flight token, `X-Request-Id`, problem+json to `DraqenError`; no iframe code in the first-release bundle (the `postMessage` bridge is in 10.1)",
    "size": "M",
    "parallel_with": "U02, U05",
-   "source": "features/F26-ui-shell-sync-engine.md:1068",
+   "source": "features/F26-ui-shell-sync-engine.md:984",
    "deps": [
     "F00:U04",
     "F26:F26-U02"
@@ -35301,7 +35207,7 @@
    "acceptance": "RULE-2/9/43; route table matching specificity tests; chunk failure retry; host `route` echo guard; prefetch on hover",
    "size": "M",
    "parallel_with": "U05-U08",
-   "source": "features/F26-ui-shell-sync-engine.md:1069",
+   "source": "features/F26-ui-shell-sync-engine.md:985",
    "deps": [
     "F26:F26-U02"
    ],
@@ -35330,10 +35236,10 @@
     "src/platform/theme/*"
    ],
    "deps_raw": "U02",
-   "acceptance": "tokens.css complete (9.6); live switch < 1 frame; precedence tests; contrast guard enforced in CI by the `contrast-pairs.json` check (unit: every text/background pair of tokens.json in light, dark and high contrast; corrected palette values from the mock recorded in design-system 2.2, N19; the 8 chart series of design-system 2.4 are in `contrast-pairs.json` as non-text pairs >= 3:1 against `#FFFFFF` and `#141517`, final values #6D86CD, #E1760F, #2AA775, #BA2B57, #266D8B, #8525F2, #D31B0C, #8A9099; minimum 3.05 on white and 3.08 on dark; the earlier N19 values #C2890B, #0DA1BD, #F7660D are superseded; the pairs are non-text, so series colours are never used as text); mode, accent, density, font size, contrast and motion only: no user custom theme (D-ds-18, N4), workspace admins keep custom theme JSON; fonts ref-count",
+   "acceptance": "tokens.css complete (9.6); live switch < 1 frame; precedence tests; contrast guard enforced in CI by the `contrast-pairs.json` check (unit: every text/background pair of tokens.json in light, dark and high contrast; corrected palette values from the mock recorded in design-system 2.1, N19; the 8 chart series of design-system 2.4 are in `contrast-pairs.json` as non-text pairs >= 3:1 against `#FFFFFF` and `#141517`, final values #6D86CD, #E1760F, #2AA775, #BA2B57, #266D8B, #8525F2, #D31B0C, #8A9099; minimum 3.05 on white and 3.08 on dark; the earlier N19 values #C2890B, #0DA1BD, #F7660D are superseded; the pairs are non-text, so series colours are never used as text); mode, accent, density, font size, contrast and motion only: no user custom theme (D-ds-18, N4), workspace admins keep custom theme JSON; fonts ref-count",
    "size": "M",
    "parallel_with": "U02-U04",
-   "source": "features/F26-ui-shell-sync-engine.md:1070",
+   "source": "features/F26-ui-shell-sync-engine.md:986",
    "deps": [
     "F26:F26-U02"
    ],
@@ -35371,7 +35277,7 @@
    "acceptance": "ICU plural/select, fallback chain, terminology tokens, RTL attr, `en-XA` build, CI checks",
    "size": "M",
    "parallel_with": "U05, U07",
-   "source": "features/F26-ui-shell-sync-engine.md:1071",
+   "source": "features/F26-ui-shell-sync-engine.md:987",
    "deps": [
     "F26:F26-U01"
    ],
@@ -35404,10 +35310,10 @@
     "scripts/build-shortcuts-docs.mjs"
    ],
    "deps_raw": "U02",
-   "acceptance": "Chords, scopes, composedPath, rebinding with conflict detection, `shortcuts.json` merge with duplicate check; 40 unit cases; per-platform binding arrays (`mac`, `win`, `linux`) for browser-reserved keys; `Mod+K` command menu wins everywhere, `Mod+Enter` submits in comment composers, checklist toggle is `Mod+Shift+Space` then `X`, link is `Mod+Shift+Space` then `K`; `Mod+Shift+Space` leader verified with `event.code` on QWERTY, AZERTY, QWERTZ and Nordic fixtures; `08-keyboard-shortcuts.md` tables are generated and checked in CI (N6)",
+   "acceptance": "Chords, scopes, composedPath, rebinding with conflict detection, `shortcuts.json` merge with duplicate check; 40 unit cases; per-platform binding arrays (`mac`, `win`, `linux`) for browser-reserved keys; `Mod+K` command menu wins everywhere, `Mod+Enter` submits in comment composers, checklist toggle is `Mod+Shift+Space` then `X`, link is `Mod+Shift+Space` then `L`; `Mod+Shift+Space` leader verified with `event.code` on QWERTY, AZERTY, QWERTZ and Nordic fixtures; `08-keyboard-shortcuts.md` tables are generated and checked in CI (N6)",
    "size": "L",
    "parallel_with": "U08",
-   "source": "features/F26-ui-shell-sync-engine.md:1072",
+   "source": "features/F26-ui-shell-sync-engine.md:988",
    "deps": [
     "F26:F26-U02"
    ],
@@ -35439,7 +35345,7 @@
    "acceptance": "Open < 50 ms, prefix modes, fuzzy ranking, source registry, permission filtering",
    "size": "M",
    "parallel_with": "U10-U19",
-   "source": "features/F26-ui-shell-sync-engine.md:1073",
+   "source": "features/F26-ui-shell-sync-engine.md:989",
    "deps": [
     "F26:F26-U06",
     "F26:F26-U07",
@@ -35479,7 +35385,7 @@
    "acceptance": "Public API barrel exports stubs; `defineFeature`; entity batch reducer; selector stability tests (one row changes -> one re-render)",
    "size": "M",
    "parallel_with": "U02-U08",
-   "source": "features/F26-ui-shell-sync-engine.md:1074",
+   "source": "features/F26-ui-shell-sync-engine.md:990",
    "deps": [
     "F26:F26-U01"
    ],
@@ -35512,10 +35418,10 @@
     "scripts/schema-snapshot.mjs"
    ],
    "deps_raw": "U09 stubs",
-   "acceptance": "All stores of 8.2.1; upgrade tests v1->v2 with migration and with drop; VersionError path; hydrate 50k rows < 1.5 s (measured 0.46 s segments, 100k 0.83 s; Spike patch (Nov 19), S7); additive schema changes migrate in place (no wipe), only breaking changes wipe and re-bootstrap (N18 c); a second small database `draqen:<workspace>:<user>:q` holds `mutations` and `blobs` and is never touched by the eviction ladder (N5 b); stores at launch: metadata, `Notification`, windowed `Issue` set (N1 C)",
+   "acceptance": "All stores of 8.2.1; upgrade tests v1->v2 with migration and with drop; VersionError path; hydrate 50k rows < 1.5 s (measured 0.46 s segments, 100k 0.83 s; S7); additive schema changes migrate in place (no wipe), only breaking changes wipe and re-bootstrap (N18 c); a second small database `draqen:<workspace>:<user>:q` holds `mutations` and `blobs` and is never touched by the eviction ladder (N5 b); stores in the first release: metadata, `Notification`, windowed `Issue` set (N1 C)",
    "size": "M",
    "parallel_with": "U11, U16",
-   "source": "features/F26-ui-shell-sync-engine.md:1075",
+   "source": "features/F26-ui-shell-sync-engine.md:991",
    "deps": [
     "F26:F26-U09"
    ],
@@ -35549,7 +35455,7 @@
    "acceptance": "Works same-origin and cross-origin (blob wrapper); 3 crash restarts then server-only mode with a \"reduced mode\" banner; a CSP-blocked worker goes to server-only mode at once (the inline engine is dropped, N10 c; add the size-aware inline ladder only if a target host CSP blocks workers); RPC typed with transferables",
    "size": "S",
    "parallel_with": "U10, U16",
-   "source": "features/F26-ui-shell-sync-engine.md:1076",
+   "source": "features/F26-ui-shell-sync-engine.md:992",
    "deps": [
     "F26:F26-U10"
    ],
@@ -35580,10 +35486,10 @@
     "src/platform/sync/adapters/core/*.js"
    ],
    "deps_raw": "U10",
-   "acceptance": "Adapters for the metadata set and `Notification` of 8.3 with normalize/indexes/fields; the remaining adapters of 8.3 are not registered at launch (those entities load on demand through RTK Query, N1 C) and the registry accepts them later without structural change; registry closed at boot; unit test per adapter with fixture",
+   "acceptance": "Adapters for the metadata set and `Notification` of 8.3 with normalize/indexes/fields; the remaining adapters of 8.3 are not registered in the first release (those entities load on demand through RTK Query, N1 C) and the registry accepts them later without structural change; registry closed at boot; unit test per adapter with fixture",
    "size": "M",
    "parallel_with": "U13, U16",
-   "source": "features/F26-ui-shell-sync-engine.md:1077",
+   "source": "features/F26-ui-shell-sync-engine.md:993",
    "deps": [
     "F26:F26-U10"
    ],
@@ -35614,10 +35520,10 @@
     "src/app/Bootstrap.jsx"
    ],
    "deps_raw": "U11, U12, F17-U31 (manifest, scope id, tiers; sequenced first, N22 c)",
-   "acceptance": "RULE-10..12; resumable after kill; 50k issues loads usable UI in < 2 s p95 on mock; progress in `useSyncStatus`; scope is metadata + `Notification` + the windowed `Issue` set (list, board, triage, peek), scope tier T1 only at launch (T2-T5 in 10.1); client jitter 0-30 s on schema-bump re-bootstrap and honours a server concurrency gate (N18)",
+   "acceptance": "RULE-10..12; resumable after kill; 50k issues loads usable UI in < 2 s p95 on mock; progress in `useSyncStatus`; scope is metadata + `Notification` + the windowed `Issue` set (list, board, triage, peek), local set follows the 2.3 rule; default `sync.offline_enabled` follows the size rule (N23 policy c: engine on by default only above about 5,000 hot issues, where hot = open or updated within `sync.scope_days`; workspace admins can override; tests with 4,000 and 6,000 hot-issue fixtures; adds 0.5 unit-day inside this unit); client jitter 0-30 s on schema-bump re-bootstrap and honours a server concurrency gate (N18)",
    "size": "M",
    "parallel_with": "U14",
-   "source": "features/F26-ui-shell-sync-engine.md:1078",
+   "source": "features/F26-ui-shell-sync-engine.md:994",
    "deps": [
     "F17:F17-U31",
     "F26:F26-U11",
@@ -35652,10 +35558,10 @@
     "src/platform/sync/engine/tombstones.js"
    ],
    "deps_raw": "U13",
-   "acceptance": "RULE-13..18; poll only at launch: every channel is polled at the effective `poll_interval_s` (default 5 s, 60 s hidden, 8.6a) with server hint and backoff through U34; open-issue invalidation to visible < 6 s p95 on the mock (default 5 s polling); 410 -> re-bootstrap preserving mutations; access_revoked purge; push, SSE and WebSocket parsing are in 10.1",
+   "acceptance": "RULE-13..18; poll only in the first release: every channel is polled at the effective `poll_interval_s` (default 5 s, 60 s hidden, 8.6a) with server hint and backoff through U34; open-issue invalidation to visible < 6 s p95 on the mock (default 5 s polling); 410 -> re-bootstrap preserving mutations; access_revoked purge; push, SSE and WebSocket parsing are in 10.1",
    "size": "M",
    "parallel_with": "U15",
-   "source": "features/F26-ui-shell-sync-engine.md:1079",
+   "source": "features/F26-ui-shell-sync-engine.md:995",
    "deps": [
     "F26:F26-U13"
    ],
@@ -35688,7 +35594,7 @@
    "acceptance": "Row-level subscription (status change re-renders one row), window materialisation, `fetchEntity`, overflow cache",
    "size": "M",
    "parallel_with": "U14",
-   "source": "features/F26-ui-shell-sync-engine.md:1080",
+   "source": "features/F26-ui-shell-sync-engine.md:996",
    "deps": [
     "F26:F26-U12",
     "F26:F26-U16"
@@ -35723,7 +35629,7 @@
    "acceptance": "Implements `EngineStore`; F07 conformance suite and ~80 base vectors pass; unsupported -> explicit F07 fallback reason",
    "size": "M",
    "parallel_with": "U10-U12",
-   "source": "features/F26-ui-shell-sync-engine.md:1081",
+   "source": "features/F26-ui-shell-sync-engine.md:997",
    "deps": [
     "F07:F07-U18",
     "F26:F26-U01"
@@ -35764,7 +35670,7 @@
    "acceptance": "10k eval < 15 ms, 50k < 60 ms; incremental patch < 0.2 ms; coverage cases (20) incl. partial scope; partial-merge no visual reorder test; feature flag `sync.force_partial` (default off) forces `partial` coverage (server merge) so local results are never treated as authoritative until F17-U31 is deployed (N22 b)",
    "size": "L",
    "parallel_with": "U18",
-   "source": "features/F26-ui-shell-sync-engine.md:1082",
+   "source": "features/F26-ui-shell-sync-engine.md:998",
    "deps": [
     "F26:F26-U15",
     "F26:F26-U16"
@@ -35796,10 +35702,10 @@
     "src/platform/sync/engine/overlay.js"
    ],
    "deps_raw": "U14, U15",
-   "acceptance": "RULE-28..30,33; survives reload; ordering per entity; coalescing; batch endpoint; offline flush; kill-tab-mid-send then resend dedup via mock idempotency; unsynced durability (N5 b): sign-out and membership removal are blocked by an \"N unsynced changes\" prompt (discard or stay); queued blobs count toward the separate quota of the `:q` database; expired client-minted ids of entities that still accept client ids (outside +/-24 h of server time) are re-minted before the first send and show a \"recreated\" state (N17 c); issue creates use `client_id` and the id map (F26-U52)",
+   "acceptance": "RULE-28..30,33; survives reload; ordering per entity; coalescing; batch endpoint; offline flush; kill-tab-mid-send then resend dedup via mock idempotency (lost response, retry with the same `Idempotency-Key`: one row on the server; a changed body gets a new key); `tokenProvider` throwing or returning `null` twice gives `blocked_auth` with the `:q` database and queue intact (RULE-7); unsynced durability (N5 b): sign-out and membership removal are blocked by an \"N unsynced changes\" prompt (discard or stay); queued blobs count toward the separate quota of the `:q` database; expired client-minted ids of entities that still accept client ids (outside +/-24 h of server time) are re-minted before the first send and show a \"recreated\" state (N17 c); issue creates use `client_id` and the id map (F26-U52)",
    "size": "L",
    "parallel_with": "U19",
-   "source": "features/F26-ui-shell-sync-engine.md:1083",
+   "source": "features/F26-ui-shell-sync-engine.md:999",
    "deps": [
     "F26:F26-U14",
     "F26:F26-U15"
@@ -35837,7 +35743,7 @@
    "acceptance": "RULE-31,32,34,35; LWW retry, manual dialog, deleted-remotely; `gate:failed` bus; Mod+Z inverse; stale-undo message; replay age check (N16 b): a queued scalar edit whose base is older than `sync.manual_conflict_after_minutes` (default 60, setting) opens the manual conflict dialog instead of silently overwriting; scope reduced to the launch entities",
    "size": "L",
    "parallel_with": "U20",
-   "source": "features/F26-ui-shell-sync-engine.md:1084",
+   "source": "features/F26-ui-shell-sync-engine.md:1000",
    "deps": [
     "F26:F26-U18"
    ],
@@ -35871,10 +35777,10 @@
     "src/platform/chrome/OfflineBanner.jsx"
    ],
    "deps_raw": "U14, U18",
-   "acceptance": "RULE-22..27; two-tab e2e: one SSE connection, leader failover < 1 s; quota fault injection degrades; wipe on sign-out/membership removal; follower tabs forward mutations to the leader (prototyped here, N9 a: one engine per tab); `storage=\"memory\"` attribute for embedded mode keeps the engine in memory only (N12 b); eviction ladder never touches the `:q` database; scope tiers T2-T5 are not built at launch",
+   "acceptance": "RULE-22..27; two-tab e2e: one SSE connection, leader failover < 1 s; quota fault injection degrades; wipe on sign-out/membership removal; follower tabs forward mutations to the leader (prototyped here, N9 a: one engine per tab); `storage=\"memory\"` attribute for embedded mode keeps the engine in memory only (N12 b); eviction ladder never touches the `:q` database; scope tiers T2-T5 are not built in the first release",
    "size": "L",
    "parallel_with": "U19",
-   "source": "features/F26-ui-shell-sync-engine.md:1085",
+   "source": "features/F26-ui-shell-sync-engine.md:1001",
    "deps": [
     "F26:F26-U14",
     "F26:F26-U18"
@@ -35908,7 +35814,7 @@
    "acceptance": "9.8; `resolveSidebar` 30 fixtures; reorder persists via prefs; locked items; workspace switcher rules; shell renders from cached nav < 100 ms",
    "size": "L",
    "parallel_with": "U22, U23",
-   "source": "features/F26-ui-shell-sync-engine.md:1086",
+   "source": "features/F26-ui-shell-sync-engine.md:1002",
    "deps": [
     "F26:F26-U04",
     "F26:F26-U05",
@@ -35946,7 +35852,7 @@
    "acceptance": "All 8 sections; optimistic apply; locked state; reduced customer version; shortcuts rebinding UI; no user custom-theme editor (N4 a)",
    "size": "M",
    "parallel_with": "U21, U23",
-   "source": "features/F26-ui-shell-sync-engine.md:1087",
+   "source": "features/F26-ui-shell-sync-engine.md:1003",
    "deps": [
     "F26:F26-U21",
     "F26:F26-U26"
@@ -35982,7 +35888,7 @@
    "acceptance": "Container-query breakpoints; phone bottom tab bar; drawer swipe; safe-area; Playwright mobile project passes smoke",
    "size": "M",
    "parallel_with": "U22, U24",
-   "source": "features/F26-ui-shell-sync-engine.md:1088",
+   "source": "features/F26-ui-shell-sync-engine.md:1004",
    "deps": [
     "F26:F26-U21"
    ],
@@ -36016,7 +35922,7 @@
    "acceptance": "Boundaries per 9.13; scrub tests; INP/LoAF collectors; batches sent to mock; HUD in debug",
    "size": "M",
    "parallel_with": "U21",
-   "source": "features/F26-ui-shell-sync-engine.md:1089",
+   "source": "features/F26-ui-shell-sync-engine.md:1005",
    "deps": [
     "F26:F26-U09"
    ],
@@ -36051,7 +35957,7 @@
    "acceptance": "ETag/304; all item rules of 8.1; customer/guest nav; p95 < 40 ms; tenant isolation",
    "size": "M",
    "parallel_with": "U27, U28",
-   "source": "features/F26-ui-shell-sync-engine.md:1090",
+   "source": "features/F26-ui-shell-sync-engine.md:1006",
    "deps": [],
    "soft_deps": [],
    "external": [
@@ -36088,7 +35994,7 @@
    "acceptance": "Locks, inheritance sources, expected_version 409, normalise shell_layout, idempotency, outbox event",
    "size": "M",
    "parallel_with": "U26, U28",
-   "source": "features/F26-ui-shell-sync-engine.md:1091",
+   "source": "features/F26-ui-shell-sync-engine.md:1007",
    "deps": [],
    "soft_deps": [],
    "external": [
@@ -36120,7 +36026,7 @@
    "acceptance": "Allow-list scrub, sampling, 202 always, size caps",
    "size": "S",
    "parallel_with": "U26, U27",
-   "source": "features/F26-ui-shell-sync-engine.md:1092",
+   "source": "features/F26-ui-shell-sync-engine.md:1008",
    "deps": [
     "F00:U00"
    ],
@@ -36154,7 +36060,7 @@
    "acceptance": "Control API of 9.18; 50k seed deterministic; SSE/poll; idempotency + expected_version + gate_failed scenarios; OpenAPI generic mock fallthrough",
    "size": "L",
    "parallel_with": "U10-U20",
-   "source": "features/F26-ui-shell-sync-engine.md:1093",
+   "source": "features/F26-ui-shell-sync-engine.md:1009",
    "deps": [
     "F26:F26-U13"
    ],
@@ -36192,7 +36098,7 @@
    "acceptance": "Fixtures usable by feature sessions; the specs listed in section 11 green on chromium/firefox/webkit; perf suite enforces budgets",
    "size": "L",
    "parallel_with": "U31",
-   "source": "features/F26-ui-shell-sync-engine.md:1094",
+   "source": "features/F26-ui-shell-sync-engine.md:1010",
    "deps": [
     "F26:F26-U02",
     "F26:F26-U29"
@@ -36228,7 +36134,7 @@
    "acceptance": "Responses validate against `contract/shell.yaml`; vectors run in both languages",
    "size": "M",
    "parallel_with": "U30",
-   "source": "features/F26-ui-shell-sync-engine.md:1095",
+   "source": "features/F26-ui-shell-sync-engine.md:1011",
    "deps": [
     "F26:F26-U16",
     "F26:F26-U26",
@@ -36270,7 +36176,7 @@
    "acceptance": "A new feature can be scaffolded with `npm run new-feature <name>` (script) and passes lint/e2e smoke",
    "size": "M",
    "parallel_with": "after interfaces",
-   "source": "features/F26-ui-shell-sync-engine.md:1096",
+   "source": "features/F26-ui-shell-sync-engine.md:1012",
    "deps": [
     "F26:F26-U09",
     "F26:F26-U15",
@@ -36309,7 +36215,7 @@
    "acceptance": "`en_AU`/`es_MX`/`fr_CA` normalise to BCP-47; fallback table (es-AR->es, en-NZ->en-AU, es-419->es-MX, en-CA->en-GB, fr-BE->fr); variant overrides win per key, missing keys come from base; es/fr plural keys with `many` format 1, 2, 0, 1000000; `termGender_*` injected for es/fr rows; all eight languages load in the language picker",
    "size": "S",
    "parallel_with": "F26-U07",
-   "source": "features/F26-ui-shell-sync-engine.md:1097",
+   "source": "features/F26-ui-shell-sync-engine.md:1013",
    "deps": [
     "F26:F26-U06"
    ],
@@ -36345,10 +36251,10 @@
     "src/platform/sync/realtime/index.js"
    ],
    "deps_raw": "U14",
-   "acceptance": "batched single request for all poll scopes; ETag/`since` cursor; interval clamp 1..60 and `X-Poll-Interval` hint; jitter +-10%; backoff x2 to 60 s; hidden tab 60 s; offline pause + one catch-up; fake-timer tests; idle polls hit the cached head pointer `GET /v1/sync/head` (`last_sync_id` + ETag, F17-U37): a 304 costs no Lambda duration (N8 c); measure before adding long-poll; `RealtimeTransport` stays the single seam so `PushTransport` can be added without touching callers; config fetch and effective mode with `push_available=false` at launch",
+   "acceptance": "batched single request for all poll scopes; ETag/`since` cursor; interval clamp 1..60 and `X-Poll-Interval` hint; jitter +-10%; backoff x2 to 60 s; hidden tab 60 s; offline pause + one catch-up; fake-timer tests; idle polls hit the cached head pointer `GET /v1/sync/head` (`last_sync_id` + ETag, F17-U37): a 304 is expected to cost no Lambda duration (unverified, F17 head pointer; N8 c); measure before adding long-poll; `RealtimeTransport` stays the single seam so `PushTransport` can be added without touching callers; config fetch and effective mode with `push_available=false` in the first release",
    "size": "L",
    "parallel_with": "U35",
-   "source": "features/F26-ui-shell-sync-engine.md:1098",
+   "source": "features/F26-ui-shell-sync-engine.md:1014",
    "deps": [
     "F26:F26-U14"
    ],
@@ -36383,7 +36289,7 @@
    "acceptance": "chip `Live` / `Polling Ns` / `Offline` (+ fallback tone), tooltip text per state, polite live-region only for fallback/offline, follower tab shows leader status, axe clean, i18n keys",
    "size": "S",
    "parallel_with": "U36",
-   "source": "features/F26-ui-shell-sync-engine.md:1099",
+   "source": "features/F26-ui-shell-sync-engine.md:1015",
    "deps": [
     "F26:F26-U21",
     "F26:F26-U34"
@@ -36418,7 +36324,7 @@
    "acceptance": "control API: set policy per scope, slow server (`X-Poll-Interval`), overload; specs: poll propagation targets, hidden tab 60 s, offline pause and catch-up, head-pointer 304; the push parts (blocked socket, kill switch, one connection per tab group) are in 10.1",
    "size": "S",
    "parallel_with": "U37",
-   "source": "features/F26-ui-shell-sync-engine.md:1100",
+   "source": "features/F26-ui-shell-sync-engine.md:1016",
    "deps": [
     "F26:F26-U29",
     "F26:F26-U34"
@@ -36442,7 +36348,7 @@
    "feature": "F26",
    "local_id": "F26-U39",
    "num": 39,
-   "title": "Chunk-segment persistence: segment records, overlay, batched tombstones, compaction, generation swap, orphan GC, quota degrade (Spike patch (Nov 19), S7)",
+   "title": "Chunk-segment persistence: segment records, overlay, batched tombstones, compaction, generation swap, orphan GC, quota degrade (S7)",
    "side": "ui",
    "files_raw": "`src/platform/sync/engine/segments.js`, `src/platform/sync/engine/segment-overlay.js`, `src/platform/sync/engine/compaction.js`, `src/platform/sync/engine/generation.js`, `src/platform/sync/engine/gc-orphans.js`, `src/platform/sync/engine/quota-degrade.js`",
    "paths": [
@@ -36457,7 +36363,7 @@
    "acceptance": "One record per 1,000-row chunk (8.2.5); 100k bootstrap persists in <= 10 s under load and <= 3 s unloaded, IDB <= 40 MB; cold open 100k <= 1.5 s; overlay compacts at ~10%; generation swap atomic (queries never see mixed state, worker kill mid-resync leaves old data); `gcOrphans` leader-only and older generations only; `QuotaExceededError` at open or first write degrades to memory-only with a visible \"offline writes not durable\" warning; tombstone packet records purge rows and are not resurrected by older upserts; follower tabs write 0 entity records",
    "size": "L",
    "parallel_with": "U14, U16",
-   "source": "features/F26-ui-shell-sync-engine.md:1101",
+   "source": "features/F26-ui-shell-sync-engine.md:1017",
    "deps": [
     "F26:F26-U10",
     "F26:F26-U13"
@@ -36491,10 +36397,10 @@
     "src/platform/sync/realtime/__tests__/effective.test.js"
    ],
    "deps_raw": "U34, U37, F17-U41 (mock)",
-   "acceptance": "router uses `effective_mode` only; `push_available=false` at launch and no socket or stream request is made (network log test); chip and sync diagnostics show requested vs effective mode and the reason text (`push_disabled_instance`, `plan`, `scope_poll`); default fixture is `Polling 5s`; i18n keys; axe clean",
+   "acceptance": "router uses `effective_mode` only; `push_available=false` in the first release and no socket or stream request is made (network log test); chip and sync diagnostics show requested vs effective mode and the reason text (`push_disabled_instance`, `plan`, `scope_poll`); default fixture is `Polling 5s`; i18n keys; axe clean",
    "size": "S",
    "parallel_with": "U38",
-   "source": "features/F26-ui-shell-sync-engine.md:1102",
+   "source": "features/F26-ui-shell-sync-engine.md:1018",
    "deps": [
     "F17:F17-U41",
     "F26:F26-U34",
@@ -36535,7 +36441,7 @@
    "acceptance": "single export `sanitizeHtml(html, {profile})` returning a string/fragment; native `setHTML` when present, else lazy DOMPurify with the same allow-list (no scripts, event handlers, `javascript:`/`data:` URLs; links get `rel=noopener noreferrer`); XSS corpus (OWASP cheat-sheet set, mXSS, SVG, `<style>`, nested forms) passes identically on both paths in Chromium, Firefox, WebKit; lint bans `dangerouslySetInnerHTML`/`innerHTML` outside the module; Trusted Types report-only policy `draqen-sanitize`; DOMPurify chunk <= 8 KB gz lazy",
    "size": "M",
    "parallel_with": "U43, U44",
-   "source": "features/F26-ui-shell-sync-engine.md:1103",
+   "source": "features/F26-ui-shell-sync-engine.md:1019",
    "deps": [
     "F26:F26-U02"
    ],
@@ -36569,7 +36475,7 @@
    "acceptance": "`--dq-text-*` and `--dq-font-scale` in rem; no `font-size: Npx` in component CSS (lint error); Playwright at 200 % text zoom and a 24 px root font: no clipped or overlapping text on shell, list, peek, dialog, toast; density sizes unchanged at the default root; anchor rule (N3 b): `.dq-root` takes its font-size from the reset and the `--dq-text-*` tokens are `em` relative to `.dq-root` declared on `.dq-root` only (immune to a host `html { font-size: 62.5% }`, still follows user text zoom); lint rule against nested `em`; three font steps 0.875 / 1 / 1.125 for `small|medium|large` (1.25 dropped, no schema change); `--dq-row-h` and `--dq-control-h` scale with `--dq-font-scale`; shadow-DOM harness test with a 62.5% host",
    "size": "M",
    "parallel_with": "U42, U44",
-   "source": "features/F26-ui-shell-sync-engine.md:1104",
+   "source": "features/F26-ui-shell-sync-engine.md:1020",
    "deps": [
     "F26:F26-U02"
    ],
@@ -36603,7 +36509,7 @@
    "acceptance": "hook ignores Enter while `isComposing` or `keyCode === 229`; `Mod+Enter` exempt; lint flags hand-rolled Enter submit in text inputs; composition test (synthetic `compositionstart`/`end`) passes on three engines",
    "size": "S",
    "parallel_with": "U42, U43",
-   "source": "features/F26-ui-shell-sync-engine.md:1105",
+   "source": "features/F26-ui-shell-sync-engine.md:1021",
    "deps": [
     "F26:F26-U02"
    ],
@@ -36637,7 +36543,7 @@
    "acceptance": "move up/down by keys or handle buttons, polite live-region message `Moved X to position n of m` (debounced about 500 ms), focus restored on the moved item, `moveBefore()` when present else `before()`/`append()`; used by SortableList, Board, TreeView, WidgetGrid, Timeline, Sidebar reorder; axe clean; the keyboard kit is library-independent and drives the own `primitives/dnd` engine (SL1, Nov 20: no library adopted)",
    "size": "M",
    "parallel_with": "U44",
-   "source": "features/F26-ui-shell-sync-engine.md:1106",
+   "source": "features/F26-ui-shell-sync-engine.md:1022",
    "deps": [
     "F26:F26-U02"
    ],
@@ -36670,7 +36576,7 @@
    "acceptance": "native `<dialog>` + `showModal()` in the open shadow root: stacked dialogs, focus trap and restore, `closedby` with click-outside fallback, scroll lock, TipTap in dialog; Popover API top-layer vs Floating UI layer root; go/no-go note in the ADR-003 amendment; no production change until go",
    "size": "M",
    "parallel_with": "U42",
-   "source": "features/F26-ui-shell-sync-engine.md:1107",
+   "source": "features/F26-ui-shell-sync-engine.md:1023",
    "deps": [
     "F26:F26-U02"
    ],
@@ -36702,7 +36608,7 @@
    "acceptance": "`data-motion=reduce` removes transitions in Drawer, Dialog, Toast, peek and view transitions; `startViewTransition` absent path works; Toast timers pause on hover and focus",
    "size": "S",
    "parallel_with": "U46",
-   "source": "features/F26-ui-shell-sync-engine.md:1108",
+   "source": "features/F26-ui-shell-sync-engine.md:1024",
    "deps": [
     "F26:F26-U42",
     "F26:F26-U43",
@@ -36747,7 +36653,7 @@
    "acceptance": "AES-256-GCM envelope `{_enc,e,iv,ct}` with AAD of db, store, key and epoch for segments, overlay, `e_<Type>`, mutations, drafts, details, comments, query cache and the encrypted `meta` keys; plaintext fields exactly as `browser-database.md` 16.4; `meta[crypto]` marker with `key_check`; unlock `POST /v1/sync/storage-key` in parallel with shell and worker boot, key held in worker memory only and derived per generation (HKDF, non-extractable); `key-request` and key handoff to other tabs over `BroadcastChannel`; Locked state when offline or 429 (no reads, no wipe); wrong key or unknown epoch without `previous` wipes and re-bootstraps; graceful rotation re-encrypts in idle, resumable, mutations preserved; GCM failure takes the corruption path; crc32 skipped for encrypted segments; no key, token or plaintext canary in any store; telemetry `bdb_unlock_*`, `bdb_crypto_ms` (1 in 50), `bdb_rekey_total`",
    "size": "L",
    "parallel_with": "U49",
-   "source": "features/F26-ui-shell-sync-engine.md:1109",
+   "source": "features/F26-ui-shell-sync-engine.md:1025",
    "deps": [
     "F17:F17-U43",
     "F26:F26-U10",
@@ -36790,7 +36696,7 @@
    "acceptance": "reads `me.settings.strict_data_rules` and manifest `policy.version` and reacts to the `config` frame; on: new encrypted generation `N+1`, mutations and drafts carried over re-encrypted, old plaintext database deleted after the swap, `blobs` and `draqen-user-thumbs-v1` removed, `persist()` never called, comment cache off, caps applied from the server values; off: queue flushed when online then wipe and normal bootstrap, offline devices wipe at next contact and report lost unsent changes once; `security.strict_local_storage=memory` forces `storage=memory` for the session (no IndexedDB, no Cache Storage, no unlock call); idle wipe default 12 h also in embedded mode; the policy is never inferred client-side",
    "size": "M",
    "parallel_with": "U50, U51",
-   "source": "features/F26-ui-shell-sync-engine.md:1110",
+   "source": "features/F26-ui-shell-sync-engine.md:1026",
    "deps": [
     "F17:F17-U44",
     "F26:F26-U13",
@@ -36833,7 +36739,7 @@
    "acceptance": "Locked screen states (offline with retry, rate limited with countdown, revoked, wrong key, unlocking) with the plain sentence that offline cold start is not available under strict data rules and that unsent changes are kept; non-blocking banner when strict data rules switched on (one-time resync) and when the queue is flushed before a wipe; Preferences > Sessions lists this and other browsers (label, last used) with Remove device (`DELETE /v1/sync/storage-key/{device_id}`); keyboard and axe 0 serious; pseudo-locale; works inside the shadow root",
    "size": "M",
    "parallel_with": "U49",
-   "source": "features/F26-ui-shell-sync-engine.md:1111",
+   "source": "features/F26-ui-shell-sync-engine.md:1027",
    "deps": [
     "F26:F26-U21",
     "F26:F26-U22",
@@ -36871,7 +36777,7 @@
    "acceptance": "map persisted with the acked mutation in one transaction; re-key keeps list position and selection with no flicker (render count test); queued child mutations naming the temp id are rewritten; crash after send and before ack replays with the same `client_id` and rebuilds the map from the 200; generic 409 re-mints once; pair dropped when unreferenced and after 7 days; sign-out wipe clears it; fake server returns server ids different from client ids",
    "size": "M",
    "parallel_with": "U51",
-   "source": "features/F26-ui-shell-sync-engine.md:1112",
+   "source": "features/F26-ui-shell-sync-engine.md:1028",
    "deps": [
     "F04:F04-U07",
     "F26:F26-U10",
@@ -36910,7 +36816,7 @@
    "acceptance": "Vitest with `fake-indexeddb` and Node `crypto.webcrypto` plus a fake key server covering `browser-database.md` section 19 cases 1-7 (round trip and canary scan, key loss, wrong key and tamper, graceful rotation with kill and resume, crypto-shred, offline relaunch with key handoff, policy transitions); Playwright on Chromium, Firefox and WebKit for the end-to-end cases and the canary scan of the real profile; `crypto-bench` measures hydrate, bootstrap persist, 500-row delta commit and re-key at 10k and 50k issues with and without encryption and writes the budgets back (S13 supplies the first numbers); CI job runs the suite in the enabled configuration",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F26-ui-shell-sync-engine.md:1113",
+   "source": "features/F26-ui-shell-sync-engine.md:1029",
    "deps": [
     "F26:F26-U29",
     "F26:F26-U30",
@@ -41720,7 +41626,7 @@
    "level_after_spikes": 7,
    "duration_days": 1.0,
    "earliest_finish_days": 9.5,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F29:F29-U12",
@@ -41763,7 +41669,7 @@
    "level_after_spikes": 8,
    "duration_days": 2.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F29:F29-U13",
@@ -41830,7 +41736,7 @@
    "level_after_spikes": 7,
    "duration_days": 1.0,
    "earliest_finish_days": 9.5,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F29:F29-U15",
@@ -41911,7 +41817,7 @@
    "level_after_spikes": 8,
    "duration_days": 2.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F29:F29-U17",
@@ -42961,708 +42867,6 @@
    "duration_days": 0.5,
    "earliest_finish_days": 17.0,
    "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U01",
-   "feature": "F30",
-   "local_id": "F30-U01",
-   "num": 1,
-   "title": "Contract, schemas, error codes, settings and flag registry seeds",
-   "side": "api",
-   "files_raw": "`contract/archive.yaml`, `internal/archive/api/types.go`, `internal/archive/api/problems.go`, `internal/settings/registry/archive.json`",
-   "paths": [
-    "contract/archive.yaml",
-    "internal/archive/api/types.go",
-    "internal/archive/api/problems.go",
-    "internal/settings/registry/archive.json"
-   ],
-   "deps_raw": "F04-U01",
-   "acceptance": "section 4 block is the file; spectral lint clean; every `x-permission` exists in the merged catalogue; registry keys load; DTOs generated",
-   "size": "S",
-   "parallel_with": "U02, U14",
-   "source": "features/F30-archive-tiering.md:415",
-   "deps": [
-    "F04:F04-U01"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F04:F04-U01"
-   ],
-   "level": 3,
-   "level_after_spikes": 3,
-   "duration_days": 0.5,
-   "earliest_finish_days": 3.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U02",
-   "feature": "F30",
-   "local_id": "F30-U02",
-   "num": 2,
-   "title": "Migrations, store, per-table archive inventory, EXPLAIN check",
-   "side": "api",
-   "files_raw": "`db/migrations/platform/0040_archive_tiering.sql`, `db/migrations/platform/0041_archive_seed.sql`, `internal/archive/store/{manifests,runs,tombstones}.go`, `docs/spikes/reports/f30-table-inventory.md`",
-   "paths": [
-    "db/migrations/platform/0040_archive_tiering.sql",
-    "db/migrations/platform/0041_archive_seed.sql",
-    "internal/archive/store/manifests.go",
-    "internal/archive/store/runs.go",
-    "internal/archive/store/tombstones.go",
-    "docs/spikes/reports/f30-table-inventory.md"
-   ],
-   "deps_raw": "F04-U05 F27-I02",
-   "acceptance": "DDL of 06 section 31 up and down on empty and populated DB; RLS tests for 3 tables; trigger `issues_archive_guard` rejects stub writes; inventory lists every table with `issue_id` (35) with a decision; S8 list and sync plans unchanged at 1M rows",
-   "size": "L",
-   "parallel_with": "U03",
-   "source": "features/F30-archive-tiering.md:416",
-   "deps": [
-    "F04:F04-U05",
-    "F27:I02"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F04:F04-U05",
-    "F27:I02"
-   ],
-   "level": 2,
-   "level_after_spikes": 2,
-   "duration_days": 2.0,
-   "earliest_finish_days": 4.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U03",
-   "feature": "F30",
-   "local_id": "F30-U03",
-   "num": 3,
-   "title": "Archive object format: frames, index, AES-GCM envelope, writer and reader",
-   "side": "api",
-   "files_raw": "`internal/archive/object/{frame,index,crypto,writer,reader}.go`, `internal/archive/object/testdata/*`",
-   "paths": [
-    "internal/archive/object/frame.go",
-    "internal/archive/object/index.go",
-    "internal/archive/object/crypto.go",
-    "internal/archive/object/writer.go",
-    "internal/archive/object/reader.go",
-    "internal/archive/object/testdata/*"
-   ],
-   "deps_raw": "F27-I47 F27-I50",
-   "acceptance": "golden vectors encode and decode; frame tamper (flip a byte) fails GCM; wrong aad fails; 100 MB object writes with bounded memory (< 64 MB); ranged read returns exactly one frame; data key never logged",
-   "size": "L",
-   "parallel_with": "U02",
-   "source": "features/F30-archive-tiering.md:417",
-   "deps": [
-    "F27:I47",
-    "F27:I50"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F27:I47",
-    "F27:I50"
-   ],
-   "level": 3,
-   "level_after_spikes": 3,
-   "duration_days": 2.0,
-   "earliest_finish_days": 6.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U04",
-   "feature": "F30",
-   "local_id": "F30-U04",
-   "num": 4,
-   "title": "Tier job and verification state machine",
-   "side": "api",
-   "files_raw": "`internal/archive/job/{tier,verify}.go`, `internal/archive/store/stubs.go`",
-   "paths": [
-    "internal/archive/job/tier.go",
-    "internal/archive/job/verify.go",
-    "internal/archive/store/stubs.go"
-   ],
-   "deps_raw": "F30-U02 F30-U03 F27-I36 F04-U31",
-   "acceptance": "RULE-1..7 tests: crash after upload, after verify, mid-clear; second delivery resumes; concurrent edit skipped; object store down gives `skipped`; no hot row cleared before `verified`; 20,000-issue run completes in one invocation on the dev DB",
-   "size": "L",
-   "parallel_with": "U05",
-   "source": "features/F30-archive-tiering.md:418",
-   "deps": [
-    "F04:F04-U31",
-    "F27:I36",
-    "F30:F30-U02",
-    "F30:F30-U03"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F04:F04-U31",
-    "F27:I36",
-    "F30:F30-U02",
-    "F30:F30-U03"
-   ],
-   "level": 8,
-   "level_after_spikes": 8,
-   "duration_days": 2.0,
-   "earliest_finish_days": 13.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U05",
-   "feature": "F30",
-   "local_id": "F30-U05",
-   "num": 5,
-   "title": "Read path: restore-on-read, cache, merge, stub-aware handlers",
-   "side": "api",
-   "files_raw": "`internal/archive/read/*.go`, `internal/archive/http/{issue,comments,events}.go`, changes in `internal/issues/handlers` behind `issues.port`",
-   "paths": [
-    "internal/archive/read/*.go",
-    "internal/archive/http/issue.go",
-    "internal/archive/http/comments.go",
-    "internal/archive/http/events.go",
-    "internal/issues/handlers",
-    "internal/issues/issues.port"
-   ],
-   "deps_raw": "F30-U03 F04-U17 F22",
-   "acceptance": "RULE-8 and 19 tests; visibility and security-level predicate on stubs (IDOR tests); tombstoned issue 404; cold p95 and warm p95 recorded (targets in section 11); singleflight collapses 50 parallel reads into one GET; `Cache-Control` header set",
-   "size": "L",
-   "parallel_with": "U04",
-   "source": "features/F30-archive-tiering.md:419",
-   "deps": [
-    "F04:F04-U17",
-    "F30:F30-U03"
-   ],
-   "soft_deps": [
-    "F22"
-   ],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F04:F04-U17",
-    "F22:U-1",
-    "F22:U-13",
-    "F22:U-27",
-    "F22:U-9",
-    "F30:F30-U03"
-   ],
-   "level": 4,
-   "level_after_spikes": 4,
-   "duration_days": 2.0,
-   "earliest_finish_days": 8.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U06",
-   "feature": "F30",
-   "local_id": "F30-U06",
-   "num": 6,
-   "title": "Write guard, unarchive, relations and merge rules",
-   "side": "api",
-   "files_raw": "`internal/archive/unarchive.go`, `internal/archive/http/unarchive.go`, `internal/issues/guard_archived.go`",
-   "paths": [
-    "internal/archive/unarchive.go",
-    "internal/archive/http/unarchive.go",
-    "internal/issues/guard_archived.go"
-   ],
-   "deps_raw": "F30-U05 F04-U09 F04-U13",
-   "acceptance": "RULE-9 and 10: every write path returns 409 `issue_archived`; unarchive restores ids and children, sets exempt window, emits event; trigger blocks raw SQL updates; contract tests",
-   "size": "M",
-   "parallel_with": "U07, U08",
-   "source": "features/F30-archive-tiering.md:420",
-   "deps": [
-    "F04:F04-U09",
-    "F04:F04-U13",
-    "F30:F30-U05"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F04:F04-U09",
-    "F04:F04-U13",
-    "F30:F30-U05"
-   ],
-   "level": 6,
-   "level_after_spikes": 6,
-   "duration_days": 1.0,
-   "earliest_finish_days": 9.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U07",
-   "feature": "F30",
-   "local_id": "F30-U07",
-   "num": 7,
-   "title": "Sync exclusion and scope clamp",
-   "side": "api",
-   "files_raw": "`internal/sync/providers/issue_tier.go`, `internal/archive/settings_clamp.go`",
-   "paths": [
-    "internal/sync/providers/issue_tier.go",
-    "internal/archive/settings_clamp.go"
-   ],
-   "deps_raw": "F30-U02 F17-U14 F17-U31",
-   "acceptance": "bootstrap and Hydrate never return stubs; delta emits tombstone `reason=tiered` once; `sync.scope_days` clamped to `archive.after_days`; leak test (archived content never in a sync packet)",
-   "size": "M",
-   "parallel_with": "U06, U08",
-   "source": "features/F30-archive-tiering.md:421",
-   "deps": [
-    "F17:F17-U14",
-    "F17:F17-U31",
-    "F30:F30-U02"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F17:F17-U14",
-    "F17:F17-U31",
-    "F30:F30-U02"
-   ],
-   "level": 6,
-   "level_after_spikes": 6,
-   "duration_days": 1.0,
-   "earliest_finish_days": 8.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U08",
-   "feature": "F30",
-   "local_id": "F30-U08",
-   "num": 8,
-   "title": "Search, filters, views, counts and relations on stubs",
-   "side": "api",
-   "files_raw": "`internal/search/archive_scope.go`, `internal/filter/registry_tier.go`, `internal/issues/relations_stub.go`",
-   "paths": [
-    "internal/search/archive_scope.go",
-    "internal/filter/registry_tier.go",
-    "internal/issues/relations_stub.go"
-   ],
-   "deps_raw": "F30-U02 F07-U02 F07-U12",
-   "acceptance": "`include_archived` on list, search and count; stub matches key and title only; filter `tier:archived`; relation chips resolve stubs; ordering and cursors stable with mixed tiers",
-   "size": "M",
-   "parallel_with": "U06, U07",
-   "source": "features/F30-archive-tiering.md:422",
-   "deps": [
-    "F07:F07-U02",
-    "F07:F07-U12",
-    "F30:F30-U02"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F07:F07-U02",
-    "F07:F07-U12",
-    "F30:F30-U02"
-   ],
-   "level": 8,
-   "level_after_spikes": 8,
-   "duration_days": 1.0,
-   "earliest_finish_days": 10.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U09",
-   "feature": "F30",
-   "local_id": "F30-U09",
-   "num": 9,
-   "title": "Retention, erasure, legal hold, workspace purge, export",
-   "side": "api",
-   "files_raw": "`internal/archive/erase.go`, `internal/archive/job/rewrite.go`, `internal/archive/export.go`",
-   "paths": [
-    "internal/archive/erase.go",
-    "internal/archive/job/rewrite.go",
-    "internal/archive/export.go"
-   ],
-   "deps_raw": "F30-U04 F22 F21-U21",
-   "acceptance": "RULE-13 and 16: erasure request hides at once and rewrites within 30 days (fake clock); legal hold blocks tier and rewrite; workspace purge deletes all objects; export streams frames; rewrite crash is resumable",
-   "size": "L",
-   "parallel_with": "U10",
-   "source": "features/F30-archive-tiering.md:423",
-   "deps": [
-    "F21:F21-U21",
-    "F30:F30-U04"
-   ],
-   "soft_deps": [
-    "F22"
-   ],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F21:F21-U21",
-    "F22:U-1",
-    "F22:U-13",
-    "F22:U-27",
-    "F22:U-9",
-    "F30:F30-U04"
-   ],
-   "level": 9,
-   "level_after_spikes": 9,
-   "duration_days": 2.0,
-   "earliest_finish_days": 15.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U10",
-   "feature": "F30",
-   "local_id": "F30-U10",
-   "num": 10,
-   "title": "Usage metering, plan limits, billing counters",
-   "side": "api",
-   "files_raw": "`internal/archive/job/meter.go`, `internal/archive/limits.go`",
-   "paths": [
-    "internal/archive/job/meter.go",
-    "internal/archive/limits.go"
-   ],
-   "deps_raw": "F30-U04 F25-U04",
-   "acceptance": "`archive_bytes`, `archive_issues`, `archive_restores` in `usage_counters`; Free 250 cap counts archived issues; entitlement `archive_tiering` gates settings and runs",
-   "size": "S",
-   "parallel_with": "U09",
-   "source": "features/F30-archive-tiering.md:424",
-   "deps": [
-    "F25:U04",
-    "F30:F30-U04"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F25:U04",
-    "F30:F30-U04"
-   ],
-   "level": 9,
-   "level_after_spikes": 9,
-   "duration_days": 0.5,
-   "earliest_finish_days": 14.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U11",
-   "feature": "F30",
-   "local_id": "F30-U11",
-   "num": 11,
-   "title": "Admin UI: Admin > Data > Archive",
-   "side": "ui",
-   "files_raw": "`src/features/archive/{ArchiveSettingsPage,RunsTable,ManifestsTable,UnarchiveDialog}.jsx`, `src/features/archive/api.js`, `src/features/archive/i18n.en.js`",
-   "paths": [
-    "src/features/archive/ArchiveSettingsPage.jsx",
-    "src/features/archive/RunsTable.jsx",
-    "src/features/archive/ManifestsTable.jsx",
-    "src/features/archive/UnarchiveDialog.jsx",
-    "src/features/archive/api.js",
-    "src/features/archive/i18n.en.js"
-   ],
-   "deps_raw": "F30-U01 F26-U21",
-   "acceptance": "all states (loading, empty, error, forbidden, not entitled, flag off); validation 90..1825 with example date; run now disabled during a run; axe clean; keyboard only",
-   "size": "M",
-   "parallel_with": "U12",
-   "source": "features/F30-archive-tiering.md:425",
-   "deps": [
-    "F26:F26-U21",
-    "F30:F30-U01"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F26:F26-U21",
-    "F30:F30-U01"
-   ],
-   "level": 10,
-   "level_after_spikes": 10,
-   "duration_days": 1.0,
-   "earliest_finish_days": 13.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U12",
-   "feature": "F30",
-   "local_id": "F30-U12",
-   "num": 12,
-   "title": "Issue UI: badge, read-only view, include-archived toggle, command menu",
-   "side": "ui",
-   "files_raw": "`src/features/archive/{ArchivedBadge,ArchivedIssueView,IncludeArchivedToggle}.jsx`, `src/features/issues/readonly-scope.js`",
-   "paths": [
-    "src/features/archive/ArchivedBadge.jsx",
-    "src/features/archive/ArchivedIssueView.jsx",
-    "src/features/archive/IncludeArchivedToggle.jsx",
-    "src/features/issues/readonly-scope.js"
-   ],
-   "deps_raw": "F30-U05 F30-U08 F26-U15",
-   "acceptance": "badge on rows, peek, detail, relations, search; edit shortcuts inert with one toast; loading skeleton, 503 retry state, 404 erased state; no local-store write for archived issues; pseudo-locale no truncation",
-   "size": "M",
-   "parallel_with": "U11",
-   "source": "features/F30-archive-tiering.md:426",
-   "deps": [
-    "F26:F26-U15",
-    "F30:F30-U05",
-    "F30:F30-U08"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F26:F26-U15",
-    "F30:F30-U05",
-    "F30:F30-U08"
-   ],
-   "level": 11,
-   "level_after_spikes": 11,
-   "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U13",
-   "feature": "F30",
-   "local_id": "F30-U13",
-   "num": 13,
-   "title": "Janitor, verification sampling, alarms, dashboards, runbook",
-   "side": "infra",
-   "files_raw": "`internal/archive/job/janitor.go`, `deploy/cdk/alarms/archive.ts`, `docs/runbooks/archive.md`",
-   "paths": [
-    "internal/archive/job/janitor.go",
-    "deploy/cdk/alarms/archive.ts",
-    "docs/runbooks/archive.md"
-   ],
-   "deps_raw": "F30-U04 F27-I20",
-   "acceptance": "alarms `ArchiveRunFailed`, `ArchiveVerifyFailed`, `ArchiveRestoreP95High`, `ArchiveLag` in synth; abandoned `writing` objects removed after 6 h; runbook covers object loss and restore from the daily Postgres dump plus object versioning",
-   "size": "M",
-   "parallel_with": "U14",
-   "source": "features/F30-archive-tiering.md:427",
-   "deps": [
-    "F27:I20",
-    "F30:F30-U04"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F27:I20",
-    "F30:F30-U04"
-   ],
-   "level": 9,
-   "level_after_spikes": 9,
-   "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U14",
-   "feature": "F30",
-   "local_id": "F30-U14",
-   "num": 14,
-   "title": "Fixtures, fakes, contract tests",
-   "side": "api",
-   "files_raw": "`testdata/archive/*`, `internal/archive/fake/objectstore.go`, `internal/archive/contract_test.go`",
-   "paths": [
-    "testdata/archive/*",
-    "internal/archive/fake/objectstore.go",
-    "internal/archive/contract_test.go"
-   ],
-   "deps_raw": "F30-U01 F27-I47",
-   "acceptance": "fake object store with fault injection (timeouts, 5xx, partial writes, missing object); every operation of section 4 validated; seed with 10,000 closed issues across 30 months",
-   "size": "M",
-   "parallel_with": "U13",
-   "source": "features/F30-archive-tiering.md:428",
-   "deps": [
-    "F27:I47",
-    "F30:F30-U01"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F27:I47",
-    "F30:F30-U01"
-   ],
-   "level": 4,
-   "level_after_spikes": 4,
-   "duration_days": 1.0,
-   "earliest_finish_days": 4.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U15",
-   "feature": "F30",
-   "local_id": "F30-U15",
-   "num": 15,
-   "title": "Integration, security, performance and e2e suites",
-   "side": "infra",
-   "files_raw": "`tests/archive/*`, `tests/e2e/archive.spec.js`",
-   "paths": [
-    "tests/archive/*",
-    "tests/e2e/archive.spec.js"
-   ],
-   "deps_raw": "F30-U05 F30-U06 F30-U07 F30-U08 F30-U09 F30-U12",
-   "acceptance": "scenarios of section 11 green on Floci; tenant isolation across prefixes; cold restore p95 and backfill throughput within targets or S12 amended; e2e: tier, open, badge, unarchive, erase",
-   "size": "L",
-   "parallel_with": "none",
-   "source": "features/F30-archive-tiering.md:429",
-   "deps": [
-    "F30:F30-U05",
-    "F30:F30-U06",
-    "F30:F30-U07",
-    "F30:F30-U08",
-    "F30:F30-U09",
-    "F30:F30-U12"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F30:F30-U05",
-    "F30:F30-U06",
-    "F30:F30-U07",
-    "F30:F30-U08",
-    "F30:F30-U09",
-    "F30:F30-U12"
-   ],
-   "level": 12,
-   "level_after_spikes": 12,
-   "duration_days": 2.0,
-   "earliest_finish_days": 17.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U16",
-   "feature": "F30",
-   "local_id": "F30-U16",
-   "num": 16,
-   "title": "External ids table, backfill, lookup API and stub search projection",
-   "side": "api",
-   "files_raw": "`db/migrations/platform/0042_issue_external_ids_backfill.sql`, `internal/archive/extids/{store,lookup,backfill}.go`, `internal/archive/store/search_projection.go`, `internal/archive/http/by_external_id.go`",
-   "paths": [
-    "db/migrations/platform/0042_issue_external_ids_backfill.sql",
-    "internal/archive/extids/store.go",
-    "internal/archive/extids/lookup.go",
-    "internal/archive/extids/backfill.go",
-    "internal/archive/store/search_projection.go",
-    "internal/archive/http/by_external_id.go"
-   ],
-   "deps_raw": "F30-U02 F04-U05",
-   "acceptance": "tables 31.9 and 31.10 up and down; unique `(workspace_id, source, external_id)` enforced; backfill from `external_refs` is idempotent on 1M rows and batched; `GET /v1/issues/by-external-id` finds hot and archived issues, case-insensitive, `301` on merged, `409 ambiguous_external_id`; search matches key, title and any external id of a stub, never body text (leak test: a word only in a description never matches an archived issue); `ix_iei_trgm` used by EXPLAIN; tier job writes the projection and keeps ids",
-   "size": "M",
-   "parallel_with": "U17, U18",
-   "source": "features/F30-archive-tiering.md:430",
-   "deps": [
-    "F04:F04-U05",
-    "F30:F30-U02"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F04:F04-U05",
-    "F30:F30-U02"
-   ],
-   "level": 3,
-   "level_after_spikes": 3,
-   "duration_days": 1.0,
-   "earliest_finish_days": 5.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U17",
-   "feature": "F30",
-   "local_id": "F30-U17",
-   "num": 17,
-   "title": "Stub search setting, `archive.rebuild_stubs` job, cost estimate",
-   "side": "api",
-   "files_raw": "`internal/archive/job/rebuild_stubs.go`, `internal/archive/settings_stub_search.go`, `internal/settings/registry/archive_stub_search.json`",
-   "paths": [
-    "internal/archive/job/rebuild_stubs.go",
-    "internal/archive/settings_stub_search.go",
-    "internal/settings/registry/archive_stub_search.json"
-   ],
-   "deps_raw": "F30-U16 F30-U04 F30-U05",
-   "acceptance": "schema 31.11 validated; defaults applied; change bumps `version`, audits and enqueues once per version; facet-only change reads no object (counter test); excerpt on reads each frame once, truncates at N, visibility and tombstone respected; resumable after kill; failure keeps previous version; dry-run estimate matches counts within 5%; erasure deletes the excerpt in the same transaction",
-   "size": "M",
-   "parallel_with": "U18",
-   "source": "features/F30-archive-tiering.md:431",
-   "deps": [
-    "F30:F30-U04",
-    "F30:F30-U05",
-    "F30:F30-U16"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F30:F30-U04",
-    "F30:F30-U05",
-    "F30:F30-U16"
-   ],
-   "level": 9,
-   "level_after_spikes": 9,
-   "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F30:F30-U18",
-   "feature": "F30",
-   "local_id": "F30-U18",
-   "num": 18,
-   "title": "UI: archived search results, stub-search settings and rebuild progress",
-   "side": "ui",
-   "files_raw": "`src/features/archive/{ArchivedResultRow,StubSearchSettings,RebuildBanner}.jsx`, `src/features/archive/search/archived-results.js`, `src/features/archive/i18n.search.en.js` (keys `archive.search.*`, `archive.stubsearch.*`)",
-   "paths": [
-    "src/features/archive/ArchivedResultRow.jsx",
-    "src/features/archive/StubSearchSettings.jsx",
-    "src/features/archive/RebuildBanner.jsx",
-    "src/features/archive/search/archived-results.js",
-    "src/features/archive/i18n.search.en.js",
-    "src/features/archive/archive.search.*",
-    "src/features/archive/archive.stubsearch.*"
-   ],
-   "deps_raw": "F30-U16 F30-U17 F30-U11 F07-U12",
-   "acceptance": "results marked Archived with the match reason, only stub fields, opens read-only restored view; `Include archived` toggle; limited filter list follows the setting (disabled facets hidden, `422` handled); settings section with locked rows, excerpt switch and N field, cost estimate dialog before save, progress banner, all states; axe clean; pseudo-locale",
-   "size": "M",
-   "parallel_with": "none",
-   "source": "features/F30-archive-tiering.md:432",
-   "deps": [
-    "F07:F07-U12",
-    "F30:F30-U11",
-    "F30:F30-U16",
-    "F30:F30-U17"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F07:F07-U12",
-    "F30:F30-U11",
-    "F30:F30-U16",
-    "F30:F30-U17"
-   ],
-   "level": 11,
-   "level_after_spikes": 11,
-   "duration_days": 1.0,
-   "earliest_finish_days": 15.5,
-   "on_critical_path": false
   }
  ],
  "problems": [],
@@ -43675,8 +42879,8 @@
   "F20:F20-U09",
   "F20:F20-U13",
   "F29:F29-U02",
-  "F29:F29-U11",
-  "F29:F29-U12",
+  "F29:F29-U14",
+  "F29:F29-U16",
   "F29:F29-U18",
   "F29:F29-U19",
   "F29:F29-U31",
@@ -43687,10 +42891,10 @@
  ],
  "critical_path_days": 22.0,
  "simulation_days": {
-  "5": 276.5,
-  "10": 139.0,
-  "20": 70.0,
-  "40": 35.5,
+  "5": 271.5,
+  "10": 136.5,
+  "20": 69.0,
+  "40": 35.0,
   "80": 22.0
  }
 }

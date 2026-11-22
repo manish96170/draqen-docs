@@ -1,6 +1,6 @@
 # F30 Archive tiering: cold storage for old closed issues
 
-Status: draft (v2 conventions). Phase 3, priority P1, stream S2 (issues platform) with a small UI part. Written Nov 20 2026 on the owner's binding decision (batch 13).
+Status: **after first release, draft** (Nov 22: out of the first-release table; the decisions of batch 13 stand). Phase 3, priority P1, stream S2 (issues platform) with a small UI part. Written Nov 20 2026 on the owner's binding decision (batch 13). Entry criteria: section 1.5.
 Related: `data-model/06` section 31 (tables incl. `issue_external_ids` 31.9, `issue_archive_search` 31.10, setting schema 31.11), `features/F21-import-sync-export.md` (wizard step and external-id writes), `features/F07-filters-search-views.md` (search), `jobs-and-schedulers.md` 4.9a (jobs), `pricing-and-cost-model.md` 2.6 (cost), `browser-database.md` (local store effect), `adr/014-cloud-portability-ports-and-adapters.md` (ObjectStore port), `catalogs/addenda/F30-events.md`, `catalogs/addenda/F30-permissions.md`, `spikes/S12-archive-restore-latency.md`.
 Depends on: F04 (issues, children, event writer), F17 (sync providers, bootstrap, delta), F07 (search, filters, views), F22 (retention, legal hold, erasure, security levels), F25 (usage meter, plan entitlements), F27 (ObjectStore adapter I50, ports I47, jobs I36, alarms I20), F26 (shell, issue UI). Blocks: nothing.
 
@@ -33,6 +33,17 @@ Tables and columns (06 section 31), five jobs, read path, write guard, unarchive
 | cold archive, tiering | this feature: `issues.storage_tier = 'archived'` |
 | stub | the `issues` row of a tiered issue (no description, no custom fields, no children) |
 | frame | one issue's record, zstd-compressed, inside the month object |
+
+### 1.5 Entry criteria (all closed before F30 is scheduled)
+- D-F30-6 confirmed by the owner and spike S12 run.
+- `SyncTombstone.reason` gets the value `tiered` (F26 `SyncTombstone` enum, F26 RULE-16).
+- One `Problem` schema for F26 and F30 (F26 section 2.2 error object vs section 4 of this doc), and one answer for the plan gate error: 402 or 422 (section 4 and the error table).
+- Write paths of automation, email, Git and Slack to archived stubs are specified (all return `409 issue_archived`).
+- Unarchive permission for non-admins is decided.
+- Restricted-key existence rule: F26 RULE-43 (not found) against the `forbidden` state of section 9.
+- GDPR erasure through backups and object versions is specified against the 30-day claim of RULE-13.
+- The copy-link chord is removed (section 9): copy link is a command-menu entry only, no chord.
+- Chunk order: the selection (which rows) and the stream order (`sync_id`, F17-U31) are stated separately in the local set rule (F26 2.3).
 
 ## 2. Dependencies
 
@@ -406,9 +417,9 @@ Feature folder `src/features/archive/` plus small changes in `src/features/issue
 | `StubSearchSettings` (Admin > Data > Archive, section "What stays searchable") | locked rows (title, Draqen key, source ids, "always on"), switches for assignee, labels, status, project, team, created and closed dates (defaults on), excerpt switch (default off) with number field N (50 to 1000, default 200) and a plain warning that the excerpt is stored as readable text; Save opens a dialog with the rebuild estimate (issues, object reads, estimated cost); `RebuildBanner` shows progress and the previous version in use |
 | Migration wizard step "What stays searchable after archive" | owned by F21 (`StubSearchStep`, section 9.1 of F21): same controls and defaults as `StubSearchSettings`, shown only with `archive.manage` and `archive_tiering`; otherwise a read-only summary with the defaults |
 
-Sync store: archived issues are **not** in the local store; opening one uses RTK Query `getIssue(id)` (server), the local `Issue` adapter has no row, so the router resolves by key through `GET /v1/issues/by-key/{key}` (existing) which returns the stub and the full record. Keyboard: all edit shortcuts are inert on an archived issue (the keymap scope `issue.readonly` has only navigation, `Esc`, copy link `Mod+Shift+.` and the command menu); a toast "Archived issues are read-only" appears on a blocked shortcut once per session. i18n keys: `archive.search.*`, `archive.stubsearch.*`, `import.wizard.stubsearch.*`, `archive.badge`, `archive.banner.readonly`, `archive.unavailable`, `archive.include`, `archive.admin.*` (list generated at build per N21). A11y: banner is a `role="status"` region; the badge has text, not colour alone. Responsive: badge truncates last. Shadow DOM: no portals besides the dialog.
+Sync store: archived issues are **not** in the local store; opening one uses RTK Query `getIssue(id)` (server), the local `Issue` adapter has no row, so the router resolves by key through `GET /v1/issues/by-key/{key}` (existing) which returns the stub and the full record. Keyboard: all edit shortcuts are inert on an archived issue (the keymap scope `issue.readonly` has only navigation, `Esc`, copy link from the command menu only (no chord) and the command menu); a toast "Archived issues are read-only" appears on a blocked shortcut once per session. i18n keys: `archive.search.*`, `archive.stubsearch.*`, `import.wizard.stubsearch.*`, `archive.badge`, `archive.banner.readonly`, `archive.unavailable`, `archive.include`, `archive.admin.*` (list generated at build per N21). A11y: banner is a `role="status"` region; the badge has text, not colour alone. Responsive: badge truncates last. Shadow DOM: no portals besides the dialog.
 
-## 10. Work units
+## 10. Work units (after first release, draft; not counted by `tools/work-units/build.py`)
 
 | ID | Title | Side | Files to create | Depends on | Acceptance criteria | Size | Par |
 |---|---|---|---|---|---|---|---|

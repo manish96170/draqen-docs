@@ -1,5 +1,7 @@
 # UI: Customers and Support agent workspace (reviewed)
 
+Tier: P, after first release (default, owner may change); see `README-ui-set.md` section 1b.
+
 Provenance: Nov 16 answers. Related: ADR-008, `ui/issue-detail.md`, `ui/inbox.md`, `11-data-model.md` 3.9, 3.13.
 
 ## 1. Customers (staff view, `/customers`)
@@ -13,6 +15,7 @@ Provenance: Nov 16 answers. Related: ADR-008, `ui/issue-detail.md`, `ui/inbox.md
 | Health score | Configurable score from signals (open escalations, SLA breaches, CSAT, ticket volume trend); shown as badge; weights in settings |
 | Merge | Merge duplicate customers (contacts, tickets, requests move; audited, reversible 7 days) |
 | Import / CRM | CSV import with mapping; connector interface for CRM sync (Salesforce/HubSpot later), `external_refs` |
+
 Customer admins (portal) invite customer users only, on verified domains of their organisation (instance superadmin may lift via `customers.invite_any_domain`). Customer organisations are not shared by cross-company grants: a granted issue shows no customer chip to the other company.
 Permissions: `customer.read`, `customer.edit`, `customer.merge`, revenue fields behind `customer.financial.read`.
 
@@ -31,6 +34,7 @@ Route `/support/queue` (ticket workspace `/support/ticket/:id`). Layout: left qu
 | SLA reporting | Cancelled tickets are excluded from SLA compliance by default; setting `sla.cancelled_in_compliance` includes them (labelled in reports) |
 | Chat replies | Slack/Teams thread replies become internal comments; a message starting `#internal` is internal, `#customer` or `#external` posts an external comment (staff only, link must allow external replies; otherwise internal with a notice) |
 | Customer context | Customer card (tier, SLA, health), contact history, recent tickets, open requests, notes, linked projects, internal flags |
+
 Realtime: the queue is a local query over synced issues and the open conversation uses the `issue:<id>`/`thread` push channels when push is effective, else the poll (ADR-012, F17 RULE-42); presence uses lightweight heartbeat endpoint (`POST /v1/presence`, expires in 30 s).
 
 ## 3. Admin configuration pieces (belong to team settings, listed for completeness)
@@ -45,12 +49,4 @@ CSAT sent by email link and in-ticket prompt (1-5 stars + comment, after Resolve
 ## 6. Decisions (Nov 17)
 D-F16-2 sender name per team/project; D-F15-1 cancelled tickets excluded from compliance unless `sla.cancelled_in_compliance`; D-F20-2 chat reply visibility tags; D-F14-7 invite domain enforcement; D-F10-3 roadmap share by linked projects. Status: **reviewed**.
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | Issue (windowed, support teams), Member, Status, Team |
-| On demand / RTK Query | Customer (windowed, optional), customer requests, canned responses, macros, CSAT via RTK Query; presence via `POST /v1/presence` heartbeat |
-| Mutations | reply, internal note, status and assignee change, merge, macro run (queued except macro run, which needs the server) |
-| Server fallback | `serverQuery` for the queue outside local scope |
+**Data access:** `ui/data-access.md`. This page differs: Synced/windowed: Issue (windowed, support teams), Member, Status, Team. On demand: Customer (windowed, optional), customer requests, canned responses, macros, CSAT via RTK Query; presence via `POST /v1/presence` heartbeat. Mutations: reply, internal note, merge, status and assignee change and macro run are online (not queued). Server fallback: `serverQuery` for the queue outside local scope.

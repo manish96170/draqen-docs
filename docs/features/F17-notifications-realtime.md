@@ -1187,7 +1187,7 @@ List is `role="listbox"` with `aria-activedescendant`, rows `role="option"`, gro
 | F17-U41 | Realtime config API: requested, effective, reason | api | `internal/realtime/configapi/{effective,schema}.go`, `internal/realtime/configapi/effective_test.go` (fields are added to the realtime-config contract owned by U35) | U35, U40 | every scope carries `requested_mode`, `effective_mode`, `reason`, plus legacy `mode` = effective and `push_available`; `stream_url` absent when no scope is pushable; ETag changes when effective mode changes because of a deployment flag (version bump on boot config change); contract validated | S | U39 |
 
 
-### 10.1 Post-launch units (owner decisions N1 C and N2, Nov 20; not built at launch, not counted by `tools/work-units/build.py`)
+### 10.1 After first release units (owner decisions N1 C and N2, Nov 20; not built in the first release, not counted by `tools/work-units/build.py`)
 
 | ID | Title | Why deferred | Depends on | Size |
 |---|---|---|---|---|
@@ -1195,7 +1195,7 @@ List is `role="listbox"` with `aria-activedescendant`, rows `role="option"`, gro
 | F17-U36 | Stream/WebSocket enforcement and close codes: `internal/realtime/enforce/*` (`4403`, `4503` within 30 s, `4429`, SSE `bye` + 403 `realtime_poll_only`) | Depends on push | U34, U32, U12 | M |
 | F17-U39 | Admin Realtime settings section (workspace + team): `src/features/admin/realtime/*` (mode radio, effective-mode line, interval slider, channel picker, cost hint, test connection) | N2: realtime admin pages later; the poll interval stays a setting and a config key | U35 (mock), F26 shell | M |
 
-At launch the stream Lambda (U12) and the poll endpoint (U13) stay; U33-U35, U37, U38, U40, U41 stay (requested versus effective mode, `push_available=false`).
+In the first release the stream Lambda (U12) and the poll endpoint (U13) stay; U33-U35, U37, U38, U40, U41 stay (requested versus effective mode, `push_available=false`).
 
 ---
 

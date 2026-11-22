@@ -22,6 +22,7 @@ OUT_CSV = os.path.join(HERE, "work-units.csv")
 OUT_MD = os.path.join(DOCS, "19-build-order.md")
 
 DAYS = {"S": 0.5, "M": 1.0, "L": 2.0}
+DEFERRED_DOCS = {"F30"}  # after the first release: table kept in the doc, not counted
 SPIKE_DAYS = 6.0  # F12-U00 timebox (F12 section 10.1)
 OVERSIZE_PATHS = 15
 SESSIONS = [5, 10, 20, 40, 80]
@@ -161,6 +162,8 @@ def parse_docs():
         if not m or fn.endswith("-mock-coverage.md"):
             continue
         feat = m.group(1)
+        if feat in DEFERRED_DOCS:
+            continue
         with open(os.path.join(FEATURES, fn), encoding="utf-8") as fh:
             lines = fh.read().split("\n")
         header, rows = find_table(lines)

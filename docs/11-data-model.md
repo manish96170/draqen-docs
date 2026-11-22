@@ -202,7 +202,7 @@ About 26k issues/year, maybe 10 events and 3 comments per issue: ~400k rows/year
 ### 3.13 Access control (A3, A4, A5; see ADR-008)
 | Table | Key columns | Notes |
 |---|---|---|
-| `roles` | id, workspace_id (null = built-in template), key, name, description, member_type (`internal`/`customer`/`guest`), is_system, base_role_id | Built-ins: Owner, Admin, Developer, Support agent, Project manager, Customer admin, Customer user, Guest (read-only). Admins clone and edit. |
+| `roles` | id, workspace_id (null = built-in template), key, name, description, member_type (`internal`/`customer`/`guest`), is_system, base_role_id | Built-ins: Owner, Admin, Developer, Support agent, Product manager, Customer admin, Customer user, Guest (read-only). Admins clone and edit. |
 | `role_permissions` | role_id, permission (e.g. `issue.create`, `issue.comment.internal`, `field.resolution_notes.edit`, `workflow.transition.<id>`), effect (`allow`/`deny`), condition jsonb (e.g. `{"own_only":true}`) | Atoms are defined in code; names are stable. |
 | `role_assignments` | id, workspace_id, user_id or group_id, role_id, scope_type (`workspace`/`team`/`project`/`customer`), scope_id, expires_at, granted_by_id | Scoped grants; effective permissions = union across scopes, explicit deny wins. |
 | `groups`, `group_members` | id, workspace_id, name, source (`manual`/`scim`) | For SCIM/SAML groups (A5). |

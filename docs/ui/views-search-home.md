@@ -1,6 +1,6 @@
 # UI: Saved views, Search, My issues / Home, Triage (reviewed)
 
-Provenance: Nov 16 answers. Related: `12-api-conventions.md` sections 4-5, F12 query language, `07-linear-deep-dive.md`, `08-keyboard-shortcuts.md`.
+Provenance: Nov 16 answers. Related: `12-api-conventions.md` sections 4-5, F07 query language, `07-linear-deep-dive.md`, `08-keyboard-shortcuts.md`.
 
 ## 1. Saved views (decided)
 - **Views list** (`G V`): tabs Personal / Team / Workspace, favorites, recent, search; create from any filter with `Alt+V`.
@@ -45,12 +45,4 @@ API: `GET /v1/search?q=&types=&filter=&order_by=&first=`.
 ## 5. Decisions (Nov 16)
 Declined/duplicate tickets are visible to the requester with the external reason (configurable). Attachment text extraction for PDFs/docs yes, OCR no. Status: **reviewed**.
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | View, Issue (windowed), Team, Member, Status, Label, Notification |
-| On demand / RTK Query | deep search `GET /v1/search` via `serverQuery`; shares, versions, subscriptions via RTK Query |
-| Mutations | create/edit view, my-issues and triage actions (queued) |
-| Server fallback | `serverQuery` when the filter exceeds local coverage |
+**Data access:** `ui/data-access.md`. This page differs: Synced/windowed: View, Issue (windowed), Team, Member, Status, Label, Notification. On demand: deep search `GET /v1/search` via `serverQuery`; shares, versions, subscriptions via RTK Query. Mutations: create/edit view, my-issues and triage actions (queued). Server fallback: `serverQuery` when the filter exceeds local coverage.

@@ -1,5 +1,7 @@
 # UI: Planning: Projects, Cycles, Roadmap, Releases (reviewed)
 
+Tier: mixed (some pages L, some P, after first release); see `README-ui-set.md` section 1b.
+
 Provenance: Nov 16 answers. Related: `11-data-model.md` 3.5, `ui/issue-list.md`, `ui/admin-teams.md`.
 
 ## 1. Projects
@@ -17,17 +19,19 @@ Provenance: Nov 16 answers. Related: `11-data-model.md` 3.5, `ui/issue-list.md`,
 | Resources | links and files attached to project |
 | Members and roles | members list, project lead, **role field defaults** (Developer lead, Product lead...) inherited by new issues (`project_role_defaults`) |
 | Milestones | name, target date, progress, issues grouped by milestone |
+
 Keyboard: `C` create issue in project, `Shift+P` add selected issues to project, `Mod+I` toggle details sidebar.
 
-## 2. Cycles (per team; Phase-2 build wave but in launch scope)
+## 2. Cycles (per team; Phase-2 build wave but in the full launch)
 | Area | Behaviour |
 |---|---|
 | Current cycle | Header with dates, progress ring, scope change (added/removed after start), issues list/board, capacity vs estimate bar |
 | Cycle list | Upcoming, current, past with completion %, velocity; cooldown periods shown |
 | Charts | Burndown, velocity, capacity, scope creep, cumulative flow (lazy chunk, rollups from `cycle_snapshots`) |
-| Planning view | Two panes: team backlog (filterable) and next cycle; drag or `Shift+C` to assign; capacity per member (`member_capacity`), warns when over capacity |
+| Planning view | Two panes: team backlog (filterable) and next cycle; drag or `Enter` / `Shift+Enter` to assign (08 cycle planning); capacity per member (`member_capacity`), warns when over capacity |
 | Review notes | Per cycle summary doc (what shipped, carried over, learnings), template, shareable |
 | Complete flow | At end (auto or manual): choose per unfinished issue rollover to next cycle / backlog / keep; auto-rollover setting default; summary posted as review note; undo within 24 h |
+
 Settings come from team settings (start day, length, cooldown, auto-create N ahead, auto-rollover, capacity).
 
 ## 3. Roadmap
@@ -42,15 +46,7 @@ List per team/project with state (planned, in progress, released, archived), dat
 `/v1/projects` (+ `/milestones`, `/updates`, `/dependencies`, `/resources`, `/members`), `/v1/cycles`, `/v1/cycles/{id}/complete`, `/v1/cycles/{id}/snapshots`, `/v1/roadmap?filter=`, `/v1/roadmap/shares`, `/v1/releases`, `/v1/releases/{id}/notes`.
 
 ## 6. Decisions (Nov 16)
-1. Initiatives stay out of launch scope (can be added later; catalog P3). 2. Shared roadmap = token link, optionally restricted to a customer org, expiring and revocable. 3. Project templates ship a recurring project-update reminder rule, **off by default**. Status: **reviewed**.
+1. Initiatives stay out of the full launch (can be added later; catalog P3). 2. Shared roadmap = token link, optionally restricted to a customer org, expiring and revocable. 3. Project templates ship a recurring project-update reminder rule, **off by default**. Status: **reviewed**.
 4. (Nov 17) Roadmap share per customer org = projects linked via `customer_projects` only; cross-company project sharing via `organization_grants` (D-F10-3).
 
-## Data access (F26 contract)
-Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3. This page reads and writes through `@draqen/platform` hooks (`useEntity*`, `useMeta`, `useCount`, `mutate`) and never calls `fetch` or IndexedDB; the REST endpoints in this spec are the server side of the engine or RTK Query fallbacks. Entity classes follow F26 8.3 (synced, windowed, on demand). Local indexes are those of ADR-012 item 4 (team, status, assignee, project, cycle, label); extra indexes and the `feature.js` declaration are owned by the feature build unit.
-
-| Item | This page |
-|---|---|
-| Synced / windowed (local reads) | Project, Milestone, Cycle, Release, Issue (windowed), Team, Member |
-| On demand / RTK Query | project updates, resources, dependencies, roadmap shares, cycle snapshots, release notes via RTK Query |
-| Mutations | project/milestone/cycle/release edits, cycle complete, roadmap drag (queued where the entity is synced) |
-| Server fallback | `fetchEntity` and `serverQuery` for older issues |
+**Data access:** `ui/data-access.md`. This page differs: Synced/windowed: Project, Milestone, Cycle, Release, Issue (windowed), Team, Member. On demand: project updates, resources, dependencies, roadmap shares, cycle snapshots, release notes via RTK Query. Mutations: project/milestone/cycle/release edits, cycle complete, roadmap drag (queued where the entity is synced). Server fallback: `fetchEntity` and `serverQuery` for older issues.
