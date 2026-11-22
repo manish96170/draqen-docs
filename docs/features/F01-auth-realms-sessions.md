@@ -1706,3 +1706,12 @@ axe-core on every login view and the realms page (no violations, keyboard-only c
 - [ ] Events listed in section 5 emitted with correct payloads; `catalogs/addenda/F01-events.md` present.
 - [ ] Requests Q1-Q10 acknowledged by owners (01, 06) or answered in their resolved-requests sections.
 - [ ] Observability alarms and dashboards deployed; runbooks written; flags and kill switches documented.
+
+
+## Round 3 alignment (batch 20)
+
+Applied from the round 3 data-model decisions (DEC-1, Q1; `data-model/01` 3.1.2, 4.5):
+- The authorizer connects as the database role `draqen_authn` from migration 0006; there is no `draqen_app` fallback.
+- **Linking rule (Q1):** an IdP identity from a tenant realm is never linked to an existing user by email unless the domain is verified or the issuer is in `auth.trusted_issuers`; `email_verified_at` is never set from a tenant realm. `auth_realms.verified_at` records the domain verification.
+- `auth.redeem_refresh` is in the SQL function inventory (refresh-token redemption, rotation family check).
+- The snapshot key of a session is `(workspaces.roles_epoch, workspace_members.authz_epoch)` returned by `app.set_context`; the single counter `authz_version` no longer exists.

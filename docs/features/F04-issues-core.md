@@ -134,8 +134,8 @@ customers.VisibilityFilter(ctx, tx, customerID uuid.UUID) (frag string, args []a
 ```go
 // S1 security module (feature S1). F04 owns the issue write, S1 owns the level logic.
 type SecurityService interface {
-    // DefaultFor resolves 3.28.5 order: parent level, explicit level (needs security.level.assign), default rule by project>type>team,
-    // applying only if creator can see the result. Returns nil level + warning when skipped.
+    // DefaultFor resolves 3.28.5 order: parent level, explicit level (needs security.level.assign), default rule (team scope in the first release; project>type>team after first release),
+    // always applying (R3B-S3); the creator needs no membership. The warning return stays nil.
     DefaultFor(ctx context.Context, tx pgx.Tx, in LevelDefaultInput) (levelID *uuid.UUID, warn *Warning, err error)
     // Assign sets the level in the SAME tx (sets app.security_assign='on' for this statement), handles S-2 cascade (inline <=200 else job),
     // S-4 subscriber removal, S-7 rollups, writes issue.security_level_changed and audit_log.
@@ -244,7 +244,7 @@ Shapes and rules below; the full machine-readable fragment is in 4.12 (`contract
 - **Aggregates (R2-S3).** `child_count`, `child_done_count` and `comment_count` are computed through the **viewer's predicate in the same query**; a child the viewer cannot see is not counted. No aggregate is sortable or filterable at launch. `rollup_*` and `demand.*` are not part of the launch contract (fast-follow, after the S8 per-viewer cost measurement).
 - `version` bumps on scalar changes only; `content_version` bumps on saves of the three rich-text fields (R2-O1, RULE-22, RULE-40).
 - `?include=labels,components,assignees,parent,sub_issues,relations,subscribers,customer,type,status,attachments_summary` expands objects (cost: children bounded to 50 each; 12-api-conventions section 8).
-- Customers and guests receive the projection of 02 6.2 / field config (`field.<key>.view` + `customer_visible`); assignee names per `service_desk.show_assignee_to_customers`; `security_level_id` only for members who can see the level; never `custom` keys the viewer cannot see.
+- Customers and guests receive the projection of 02 6.2 / field config (`field.<key>.view` + `customer_visible`); assignee names per `service_desk.show_assignee_to_customers`; `security_level_id` only for members who can see the level, and never for customers or guests (the customer arm is not launched, R3B-S3; F19 omits the field in the same way); never `custom` keys the viewer cannot see.
 
 ### 4.2 Create: `POST /v1/issues`
 Request body `IssueCreate`:
@@ -309,7 +309,7 @@ Response `201 {success:true, issue, sub_issues:[Issue], warnings:[{code, level_i
 `gate_failed` body (same shape for create, PATCH, batch item, move, duplicate; retry re-sends the same request including the missing fields):
 ```json
 {
-  "type": "https://draqen.dev/problems/gate_failed", "code": "gate_failed", "status": 422,
+  "type": "https://docs.draqen.dev/errors/gate_failed", "code": "gate_failed", "status": 422,
   "message": "Resolution notes are required before moving to Done.",
   "request_id": "req_01...",
   "extensions": {
@@ -357,7 +357,7 @@ Shape owned by F06 section 4.3 (F06 wins): `gate` is the first failing gate by p
   "types": [{"id": "...", "key": "bug", "name": "Bug", "icon": "bug", "level": 1, "allow_top_level": true, "is_default": false, "default_template_id": "...", "allowed_as_child_of": ["<type id>"]}],
   "selected_type_id": "...", "last_used_type_id": "...",
   "fields": {"etag": "sha256...", "items": [ /* ActorConfig: visible, required_mode, label, default, group, customer flags (03 shape) */ ]},
-  "defaults": {"status_id": "...", "priority": 0, "assignee_ids": ["me"], "visibility": "internal", "customer": null, "security_level": {"id": null, "skipped_warning": false}},
+  "defaults": {"status_id": "...", "priority": 0, "assignee_ids": ["me"], "visibility": "internal", "customer": null, "security_level": {"id": null}},
   "statuses": [{"id": "...", "name": "Backlog", "category": "backlog"}],
   "templates": [{"id": "...", "name": "Bug report", "issue_type_id": "...", "is_default_for_type": true}],
   "limits": {"max_sub_issue_rows": 20, "max_title": 500, "max_upload_bytes": 10485760, "estimates_scale": "points"},
@@ -367,7 +367,7 @@ Shape owned by F06 section 4.3 (F06 wins): `gate` is the first failing gate by p
 `GET /v1/issues/similar?title=&team_id=&type_id=&limit=5&include_closed=false&exclude_id=` -> `{nodes:[{id, identifier, title, status_category, status_id, assignee_ids, updated_at, score}], provider:"text"|"vector"}`. Requires >= 3 chars after trim, `limit` <= 10, cost 5, rate-limited per user 120/min. Visibility predicate is applied inside the query (section 8.5).
 
 ### 4.9 Security level hand-off (S1)
-- Create and PATCH accept `security_level_id` (uuid or null), `security_cascade` (`none|children`, default `none` API, `children` UI), `security_reason` (required when null). Handling: F04 checks `authz.Can(security.level.assign)`; on `403` the request fails (never silently dropped). After the core write, F04 calls `SecurityService.Assign(...)` in the same transaction. On create without explicit level, F04 calls `SecurityService.DefaultFor(...)` and returns `warnings:[{code:"security_default_skipped", level_id}]` when skipped.
+- Create and PATCH accept `security_level_id` (uuid or null), `security_cascade` (`none|children`, default `none` API, `children` UI), `security_reason` (required when null). Handling: F04 checks `authz.Can(security.level.assign)`; on `403` the request fails (never silently dropped). After the core write, F04 calls `SecurityService.Assign(...)` in the same transaction. On create without explicit level, F04 calls `SecurityService.DefaultFor(...)`; a default level **always applies** (R3B-S3: the system sets it, the creator needs no membership; the response carries the created key and the level name as a confirmation, and the creator may lose read access, which is the intended fail-closed outcome). The default rule exists at team scope in the first release; project and issue-type scope are after first release. A cascade above the cap of 200 descendants writes the `pending_restriction` marker in the level-change transaction (R3B-S2, S1 3.4).
 - Field is hidden (absent) in responses and `filter-schema` for actors without `security.level.read`/membership. Create-context returns `defaults.security_level` only if the actor may see the level.
 - F04 never changes `security_level_id` through any other path (batch `set_security_level` uses the same call per item). Sub-issues created via `sub_issues[]` inherit the parent's level (S-2) through `DefaultFor`. Moves/merges follow S-5 (`409 security_level_mismatch`).
 
@@ -1566,7 +1566,7 @@ components:
           items:
             type: object
             properties:
-              code: { type: string, enum: [security_default_skipped, template_field_ignored, default_assignee_skipped] }
+              code: { type: string, enum: [template_field_ignored, default_assignee_skipped] }   # security_default_skipped removed (R3B-S3: a default level always applies)
               level_id: { type: [string, 'null'], format: uuid }
               field: { type: string }
         last_sync_id: { type: integer, format: int64 }
@@ -1950,7 +1950,7 @@ All names exist in `catalogs/events.md` 3.1/3.2/3.5 or `catalogs/addenda/02-even
 ### 5.1 Emitted (all written to `issue_events` + outbox in the request transaction; one row per logical change sharing `change_group_id`)
 | Operation | Events (in `seq` order) |
 |---|---|
-| Create | `issue.created` (payload `issue IssueSnap`, `source`, `template_id?`, `sub_issue_ids[]`, `from_checklist_item_id?`; `ctx.security_default_skipped_level_id?`); then, for each child created in the same request, its own `issue.created` (source of the parent request, `ctx` of the child) (parent set at insert is not a change, so no `issue.parent_changed`). Then `issue.assignee_added` per assignee (`source` = `manual|default_component|default_team|self_assign|template`), `issue.label_added`, `issue.component_added`, `subscriber.added` (reason `creator|assignee|rule|manual`), `issue_relation.created`, `attachment.created` (comments unit schema), `issue.triage_entered` when the status category is triage, `issue.security_level_changed` only for explicit level set via Assign |
+| Create | `issue.created` (payload `issue IssueSnap`, `source`, `template_id?`, `sub_issue_ids[]`, `from_checklist_item_id?`; `ctx.security_default_applied_level_id?` (R3B-S3: a default level always applies)); then, for each child created in the same request, its own `issue.created` (source of the parent request, `ctx` of the child) (parent set at insert is not a change, so no `issue.parent_changed`). Then `issue.assignee_added` per assignee (`source` = `manual|default_component|default_team|self_assign|template`), `issue.label_added`, `issue.component_added`, `subscriber.added` (reason `creator|assignee|rule|manual`), `issue_relation.created`, `attachment.created` (comments unit schema), `issue.triage_entered` when the status category is triage, `issue.security_level_changed` only for explicit level set via Assign |
 | Patch | one fine-grained event per changed field (names in catalogue 3.1), `issue.status_changed` then derived `issue.completed|issue.canceled|issue.reopened`, `issue.updated` rollup (outbox only, built at commit, `changed[]`, `updated_from{}`) |
 | Archive/unarchive | `issue.archived` (reason `manual|bulk`), `issue.unarchived` |
 | Delete/restore/purge | `issue.deleted` (`purge_after`, `mode=trash`), `issue.restored`; purge job emits `issue.purged` (06 tick) |
@@ -2154,7 +2154,7 @@ Create(actor, in, opt):
   commit
   return issue, warnings, last_sync_id
 ```
-Transaction boundaries: one transaction per request; two cross-request locks are held to commit, the team counter row and (taken last) the workspace `workspace_sync` row; lock order is always **team counter first, `NextSyncID` last**. The counter row is locked only from the allocation to commit, after validation and the gate dry-run, so a failed gate wastes a number instead of serialising writers. S8 R2 numbers apply to the sync row (conventions section 10). Batch chunks of 50 follow the same order per chunk. Outbox relay kicks after commit; a scheduled drain (every minute) sends rows still pending, so a frozen Lambda loses only the kick, never the row. No external calls inside the tx.
+Transaction boundaries: one transaction per request; two cross-request locks are held to commit, the team counter row and (taken last) the workspace `workspace_sync` row; lock order is always **team counter first, `NextSyncID` last** (`data-model/02` 3.1: config publish, status `FOR KEY SHARE`, `team_counters`, issue rows, other rows, epochs, `NextSyncID`; `audit.write` before it; user-private changes use the per-user cursor and take no workspace counter; the audit chain is sealed by the async sealer, never on the request path). **Counter-only updates** (`issue_stats` and `issue_support` writes such as comment counts, SLA state, demand figures, `last_*_reply_at`) allocate **no `sync_id`**; `sla_*`, `demand_*` and the counters live on the side tables `issue_support` and `issue_stats` (`data-model/02` 3.6a, 3.6b), API field names unchanged. The counter row is locked only from the allocation to commit, after validation and the gate dry-run, so a failed gate wastes a number instead of serialising writers. S8 R2 numbers apply to the sync row (conventions section 10). Batch chunks of 50 follow the same order per chunk. Outbox relay kicks after commit; a scheduled drain (every minute) sends rows still pending, so a frozen Lambda loses only the kick, never the row. No external calls inside the tx.
 
 ### 8.3 Update algorithm
 ```text

@@ -8986,7 +8986,7 @@
    "feature": "F05",
    "local_id": "F05-U01",
    "num": 1,
-   "title": "richtext schema, normalise, text derive, etag",
+   "title": "richtext schema, normalise (before the transaction), text derive, etag",
    "side": "api",
    "files_raw": "`internal/richtext/{schema_v1,normalize,derive_text,etag,extract,errors}.go`, `internal/richtext/testdata/fixtures/*.json`",
    "paths": [
@@ -9002,8 +9002,8 @@
    "acceptance": "all RULE-2 codes covered by tests; canonical output stable (fuzz: normalise twice = same); 1 MiB/depth limits",
    "size": "M",
    "parallel_with": "U02, U08",
-   "source": "features/F05-issue-detail-collaboration.md:1170",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1202",
+   "slice": "a",
    "deps": [],
    "soft_deps": [],
    "external": [],
@@ -9034,8 +9034,8 @@
    "acceptance": "40 golden doc->md cases; HTML passes sanitiser tests; no raw HTML survives",
    "size": "M",
    "parallel_with": "U01 tail, U08",
-   "source": "features/F05-issue-detail-collaboration.md:1171",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1203",
+   "slice": "a",
    "deps": [
     "F05:F05-U01"
    ],
@@ -9068,8 +9068,8 @@
    "acceptance": "RLS and composite FK tests; diff replace",
    "size": "S",
    "parallel_with": "U01",
-   "source": "features/F05-issue-detail-collaboration.md:1172",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1204",
+   "slice": "a",
    "deps": [],
    "soft_deps": [],
    "external": [
@@ -9102,11 +9102,11 @@
     "internal/issuecontent/repo.go"
    ],
    "deps_raw": "U01, U03, issues core Get/Bump",
-   "acceptance": "etag conflict, no-op, coalescing, mention diff, orphan anchors tests; event emitted once",
+   "acceptance": "etag conflict, equal etag returns 200 without event or `sync_id`, coalescing per `(actor, field)` (2 min or blur), `FOR NO KEY UPDATE`, `ApplyTx` for every caller, mention diff, orphan anchors tests (anchor half is after first release, F05-U32); event emitted once",
    "size": "L",
    "parallel_with": "U05",
-   "source": "features/F05-issue-detail-collaboration.md:1173",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1205",
+   "slice": "a",
    "deps": [
     "F05:F05-U01",
     "F05:F05-U03"
@@ -9130,18 +9130,18 @@
    "feature": "F05",
    "local_id": "F05-U05",
    "num": 5,
-   "title": "files presign/complete/download/scan/purge",
+   "title": "files presign/complete/download/scan/purge (uploader binding, scan gate for customer uploads)",
    "side": "api",
    "files_raw": "`internal/files/*`",
    "paths": [
     "internal/files/*"
    ],
    "deps_raw": "storage iface, U03",
-   "acceptance": "limits, sniff, checksum, customer scan rules, download auth matrix",
+   "acceptance": "limits, sniff, checksum, customer scan rules (`files.scan.enabled` cannot be off while `customers` is on), `uploaded_by_id` binding, `complete` by the uploader only, download auth matrix",
    "size": "L",
    "parallel_with": "U04",
-   "source": "features/F05-issue-detail-collaboration.md:1174",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1206",
+   "slice": "a",
    "deps": [
     "F05:F05-U03"
    ],
@@ -9172,11 +9172,11 @@
     "internal/attachments/handler_*.go"
    ],
    "deps_raw": "U05",
-   "acceptance": "visibility trigger interplay, counters, link attach, soft delete",
+   "acceptance": "first-reference binding (unattached and uploaded by caller), IDOR tests per endpoint, visibility trigger interplay, counters on `issue_stats`, link attach, soft delete",
    "size": "M",
    "parallel_with": "U07",
-   "source": "features/F05-issue-detail-collaboration.md:1175",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1207",
+   "slice": "a",
    "deps": [
     "F05:F05-U05"
    ],
@@ -9220,8 +9220,8 @@
    "acceptance": "RULE-10..19,22 tests; window logic; hidden-mention; exposure lock; send-and-set-status atomic",
    "size": "L",
    "parallel_with": "U06",
-   "source": "features/F05-issue-detail-collaboration.md:1176",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1208",
+   "slice": "a",
    "deps": [
     "F05:F05-U01"
    ],
@@ -9255,8 +9255,8 @@
    "acceptance": "capabilities per role matrix; epoch cache invalidation",
    "size": "M",
    "parallel_with": "U01",
-   "source": "features/F05-issue-detail-collaboration.md:1177",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1209",
+   "slice": "a",
    "deps": [],
    "soft_deps": [],
    "external": [
@@ -9287,8 +9287,8 @@
    "acceptance": "RULE-40..42; convert atomic",
    "size": "M",
    "parallel_with": "U10",
-   "source": "features/F05-issue-detail-collaboration.md:1178",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1210",
+   "slice": "b",
    "deps": [],
    "soft_deps": [],
    "external": [],
@@ -9320,8 +9320,8 @@
    "acceptance": "RULE-50..53; rollups; auto/manual remaining",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F05-issue-detail-collaboration.md:1179",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1211",
+   "slice": "b",
    "deps": [],
    "soft_deps": [],
    "external": [
@@ -9342,7 +9342,7 @@
    "feature": "F05",
    "local_id": "F05-U11",
    "num": 11,
-   "title": "relations + duplicate + subscribers",
+   "title": "relations + duplicate + subscribers (owner: F04, one owner per endpoint table; F05 implements)",
    "side": "api",
    "files_raw": "`internal/relations/*`, `internal/subscribers/*`",
    "paths": [
@@ -9353,8 +9353,8 @@
    "acceptance": "RULE-60..65; cycle; behavior matrix",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F05-issue-detail-collaboration.md:1180",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1212",
+   "slice": "a",
    "deps": [],
    "soft_deps": [],
    "external": [],
@@ -9384,8 +9384,8 @@
    "acceptance": "keyset, filters, customer projection, group completion",
    "size": "M",
    "parallel_with": "U13",
-   "source": "features/F05-issue-detail-collaboration.md:1181",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1213",
+   "slice": "a",
    "deps": [
     "F05:F05-U06",
     "F05:F05-U07",
@@ -9424,11 +9424,11 @@
     "internal/issuedetail/project/*.go"
    ],
    "deps_raw": "fieldcfg, U12",
-   "acceptance": "assignee display modes, restricted masking, section hiding; fuzz test no internal leak",
+   "acceptance": "assignee display modes (also on `Comment.author`, `resolved_by_id`, every `ActorRef`), relations to hidden issues omitted, mention and link labels resolved per viewer, `sample_user_ids` removed for customers and guests, section hiding; fuzz test no internal leak",
    "size": "M",
    "parallel_with": "U12",
-   "source": "features/F05-issue-detail-collaboration.md:1182",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1214",
+   "slice": "a",
    "deps": [
     "F05:F05-U12"
    ],
@@ -9462,8 +9462,8 @@
    "acceptance": "spec valid; every response validated; mock used by UI",
    "size": "M",
    "parallel_with": "start day 1",
-   "source": "features/F05-issue-detail-collaboration.md:1183",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1215",
+   "slice": "a",
    "deps": [
     "F05:F05-U01",
     "F05:F05-U02",
@@ -9522,8 +9522,8 @@
    "acceptance": "issues with 500 comments, 200 attachments, customer/guest users, restricted level",
    "size": "S",
    "parallel_with": "U14",
-   "source": "features/F05-issue-detail-collaboration.md:1184",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1216",
+   "slice": "a",
    "deps": [
     "F05:F05-U01"
    ],
@@ -9555,8 +9555,8 @@
    "acceptance": "schema fixtures parity with Go; paste image; mention menu; read renderer without TipTap; `injectCSS:false` + adopted `pm-base.css`, open root only, popovers in the layer root (9.9, Spike patch (Nov 19), S3); editor chunk <= 160 KB gz (143 KB measured) and tables chunk <= 16 KB",
    "size": "L",
    "parallel_with": "U17",
-   "source": "features/F05-issue-detail-collaboration.md:1185",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1217",
+   "slice": "a",
    "deps": [
     "F05:F05-U14"
    ],
@@ -9595,8 +9595,8 @@
    "acceptance": "peek < 100 ms from cache; read-only banners; routing `?peek=`",
    "size": "L",
    "parallel_with": "U16",
-   "source": "features/F05-issue-detail-collaboration.md:1186",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1218",
+   "slice": "b",
    "deps": [
     "F05:F05-U14"
    ],
@@ -9618,7 +9618,7 @@
    "feature": "F05",
    "local_id": "F05-U18",
    "num": 18,
-   "title": "UI rich sections + history drawer + inline comments",
+   "title": "UI rich sections + history drawer (inline comments UI is F05-U32)",
    "side": "ui",
    "files_raw": "`src/features/issue-detail/sections/*`, `src/features/issue-detail/history-drawer/*`",
    "paths": [
@@ -9626,11 +9626,11 @@
     "src/features/issue-detail/history-drawer/*"
    ],
    "deps_raw": "U16, U17",
-   "acceptance": "autosave states, conflict flow, anchor create/orphan display",
+   "acceptance": "autosave states (debounce 2 s, 10 s max-wait), conflict flow",
    "size": "L",
    "parallel_with": "U19",
-   "source": "features/F05-issue-detail-collaboration.md:1187",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1219",
+   "slice": "a",
    "deps": [
     "F05:F05-U16",
     "F05:F05-U17"
@@ -9654,7 +9654,7 @@
    "feature": "F05",
    "local_id": "F05-U19",
    "num": 19,
-   "title": "UI comments tab + composer + reactions + canned/translate hooks",
+   "title": "UI comments tab + composer + reactions (canned and translate hooks are F05-U31)",
    "side": "ui",
    "files_raw": "`src/features/comments/*`",
    "paths": [
@@ -9664,8 +9664,8 @@
    "acceptance": "all switches honoured; optimistic rollback; internal/external guard",
    "size": "L",
    "parallel_with": "U18",
-   "source": "features/F05-issue-detail-collaboration.md:1188",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1220",
+   "slice": "a",
    "deps": [
     "F05:F05-U16",
     "F05:F05-U17"
@@ -9689,7 +9689,7 @@
    "feature": "F05",
    "local_id": "F05-U20",
    "num": 20,
-   "title": "UI attachments + uploader",
+   "title": "UI attachments + uploader (scan states: `pending` visible to uploader and staff)",
    "side": "ui",
    "files_raw": "`src/features/attachments/*`",
    "paths": [
@@ -9699,8 +9699,8 @@
    "acceptance": "progress, cancel, paste, visibility, scan badges",
    "size": "M",
    "parallel_with": "U21",
-   "source": "features/F05-issue-detail-collaboration.md:1189",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1221",
+   "slice": "a",
    "deps": [
     "F05:F05-U17"
    ],
@@ -9734,8 +9734,8 @@
    "acceptance": "`W`, duplicate dialog, convert",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F05-issue-detail-collaboration.md:1190",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1222",
+   "slice": "b",
    "deps": [
     "F05:F05-U17"
    ],
@@ -9769,8 +9769,8 @@
    "acceptance": "grouped history; blocks hidden w/o atom",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F05-issue-detail-collaboration.md:1191",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1223",
+   "slice": "b",
    "deps": [
     "F05:F05-U17"
    ],
@@ -9807,8 +9807,8 @@
    "acceptance": "axe 0 serious; pseudo-locale no overflow; shadow DOM harness passes",
    "size": "M",
    "parallel_with": "-",
-   "source": "features/F05-issue-detail-collaboration.md:1192",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1224",
+   "slice": "a",
    "deps": [
     "F05:F05-U17",
     "F05:F05-U18",
@@ -9849,11 +9849,11 @@
     "internal/issuedetail/security_test.go"
    ],
    "deps_raw": "all",
-   "acceptance": "scenarios in section 11 green",
+   "acceptance": "scenarios in section 11 green; one contract test per `ApplyTx` caller; per-surface leak tests (S1 leak matrix rows L04 to L12)",
    "size": "L",
    "parallel_with": "-",
-   "source": "features/F05-issue-detail-collaboration.md:1193",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1225",
+   "slice": "a",
    "deps": [
     "F05:F05-U01",
     "F05:F05-U02",
@@ -9930,8 +9930,8 @@
    "acceptance": "runbook for scanner, orphan jobs",
    "size": "S",
    "parallel_with": "-",
-   "source": "features/F05-issue-detail-collaboration.md:1194",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1226",
+   "slice": "a",
    "deps": [
     "F05:F05-U01",
     "F05:F05-U02",
@@ -10012,8 +10012,8 @@
    "acceptance": "`InsertComments(ctx, tx, []CommentIn, BulkOptions) error` (source import or sync), `InsertWorklogs`, `InsertAttachments` (rows for already uploaded files); one outbox row per event with `envelope.suppress`; 10k-row batch inserts in one tx; rollback leaves no rows",
    "size": "M",
    "parallel_with": "F21-U10",
-   "source": "features/F05-issue-detail-collaboration.md:1195",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1227",
+   "slice": "a",
    "deps": [
     "F05:F05-U06",
     "F05:F05-U07",
@@ -10049,8 +10049,8 @@
    "acceptance": "`CreateTx(ctx, tx, actor, issueID, in CreateInput) (*Comment, []Warning, error)` joins the caller transaction; `CreateInput.Source` in (ui, api, email, macro, canned, slack, teams, rule), `EmailMessageID`, `OriginalBodyJSON`, `OriginTag`. Test: rollback of caller removes the comment and its mentions/refs",
    "size": "S",
    "parallel_with": "F16-U05, F18, F20",
-   "source": "features/F05-issue-detail-collaboration.md:1196",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1228",
+   "slice": "a",
    "deps": [
     "F05:F05-U07"
    ],
@@ -10065,6 +10065,49 @@
    "level_after_spikes": 3,
    "duration_days": 0.5,
    "earliest_finish_days": 4.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F05:F05-U28",
+   "feature": "F05",
+   "local_id": "F05-U28",
+   "num": 28,
+   "title": "Sync providers for comment, attachment, checklist, worklog, reaction",
+   "side": "api",
+   "files_raw": "`internal/issuedetail/syncprov/{comment,attachment,checklist_item,worklog,reaction}.go`",
+   "paths": [
+    "internal/issuedetail/syncprov/comment.go",
+    "internal/issuedetail/syncprov/attachment.go",
+    "internal/issuedetail/syncprov/checklist_item.go",
+    "internal/issuedetail/syncprov/worklog.go",
+    "internal/issuedetail/syncprov/reaction.go"
+   ],
+   "deps_raw": "F05-U07, F05-U09, F05-U10, F17-U14",
+   "acceptance": "Registers `syncapi.Provider{Type, Bootstrap(ctx, a, sc, cur, limit) (Page, error), Hydrate(ctx, a, ids) (Hydrated, error), Coarse(a, alias) (frag, args)}` for Comment, Attachment, ChecklistItem, Worklog, Reaction with `authz.SQL` / S1 / customer projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms",
+   "size": "M",
+   "parallel_with": "F05-U17",
+   "source": "features/F05-issue-detail-collaboration.md:1229",
+   "slice": "a",
+   "deps": [
+    "F05:F05-U07",
+    "F05:F05-U09",
+    "F05:F05-U10",
+    "F17:F17-U14"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F05:F05-U07",
+    "F05:F05-U09",
+    "F05:F05-U10",
+    "F17:F17-U14"
+   ],
+   "level": 4,
+   "level_after_spikes": 4,
+   "duration_days": 1.0,
+   "earliest_finish_days": 6.5,
    "on_critical_path": false
   },
   {
@@ -10084,8 +10127,8 @@
    "acceptance": "P0 cases (typing/Enter/Backspace/arrows, selection, IME, undo after composition, clipboard incl. image via `composedPath()`, marks/nodes, slash+mention popovers, bubble toolbar with transformed host, Tab/Esc, hostile host CSS) pass on Chromium, Firefox, WebKit with an open root; `injectCSS:false` check (0 `document.head` mutations); mount/unmount x10: listeners and heap flat; axe 0 violations; closed root is rejected by a lint rule; documents the manual cells (real Safari/IME)",
    "size": "M",
    "parallel_with": "U24",
-   "source": "features/F05-issue-detail-collaboration.md:1197",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1230",
+   "slice": "a",
    "deps": [
     "F05:F05-U16",
     "F26:F26-U02"
@@ -10121,8 +10164,8 @@
    "acceptance": "comments, descriptions, peek and Mermaid/markdown blocks render only through the JSON renderer or `platform/sanitize` (no raw `dangerouslySetInnerHTML`); XSS corpus (`javascript:` href, `data:` image, SVG with handlers, mermaid labels with HTML, nested depth 25) yields inert output; server email HTML golden tests also pass the same corpus",
    "size": "M",
    "parallel_with": "F05-U29",
-   "source": "features/F05-issue-detail-collaboration.md:1198",
-   "slice": "",
+   "source": "features/F05-issue-detail-collaboration.md:1231",
+   "slice": "a",
    "deps": [
     "F05:F05-U02",
     "F26:F26-U42"
@@ -10139,49 +10182,6 @@
    "level_after_spikes": 9,
    "duration_days": 1.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F05:F05-U28",
-   "feature": "F05",
-   "local_id": "F05-U28",
-   "num": 28,
-   "title": "Sync providers for comment, attachment, checklist, worklog, reaction",
-   "side": "api",
-   "files_raw": "`internal/issuedetail/syncprov/{comment,attachment,checklist_item,worklog,reaction}.go`",
-   "paths": [
-    "internal/issuedetail/syncprov/comment.go",
-    "internal/issuedetail/syncprov/attachment.go",
-    "internal/issuedetail/syncprov/checklist_item.go",
-    "internal/issuedetail/syncprov/worklog.go",
-    "internal/issuedetail/syncprov/reaction.go"
-   ],
-   "deps_raw": "F05-U07, F05-U09, F05-U10, F17-U14",
-   "acceptance": "Registers `syncapi.Provider{Type, Bootstrap(ctx, a, sc, cur, limit) (Page, error), Hydrate(ctx, a, ids) (Hydrated, error), Coarse(a, alias) (frag, args)}` for Comment, Attachment, ChecklistItem, Worklog, Reaction with `authz.SQL` / S1 / customer projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms",
-   "size": "M",
-   "parallel_with": "F05-U17",
-   "source": "features/F05-issue-detail-collaboration.md:1199",
-   "slice": "",
-   "deps": [
-    "F05:F05-U07",
-    "F05:F05-U09",
-    "F05:F05-U10",
-    "F17:F17-U14"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F05:F05-U07",
-    "F05:F05-U09",
-    "F05:F05-U10",
-    "F17:F17-U14"
-   ],
-   "level": 4,
-   "level_after_spikes": 4,
-   "duration_days": 1.0,
-   "earliest_finish_days": 6.5,
    "on_critical_path": false
   },
   {
@@ -22367,7 +22367,7 @@
     "internal/sla/engine/rollup.go"
    ],
    "deps_raw": "U03, U04, U05",
-   "acceptance": "S1, S2, S6; RULE-1..20; `issues.sla_*` written per 8.7; no-op writes skipped",
+   "acceptance": "S1, S2, S6; RULE-1..20; `issue_support.sla_*` written per 8.7; no-op writes skipped",
    "size": "L",
    "parallel_with": "U10, U14",
    "source": "features/F15-sla-calendars.md:1886",
@@ -24589,8 +24589,8 @@
    "acceptance": "migration up/down on empty and populated DB; `notification_types` seeded with 17 types, lockable flags, `min_plan_channels`",
    "size": "S",
    "parallel_with": "U02, U03",
-   "source": "features/F17-notifications-realtime.md:1169",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1213",
+   "slice": "a",
    "deps": [],
    "soft_deps": [],
    "external": [
@@ -24622,8 +24622,8 @@
    "acceptance": "table-driven tests for all 7 precedence levels, locks, team/user overlap; 100% branch",
    "size": "S",
    "parallel_with": "U01, U03",
-   "source": "features/F17-notifications-realtime.md:1170",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1214",
+   "slice": "a",
    "deps": [
     "F17:F17-U01"
    ],
@@ -24655,8 +24655,8 @@
    "acceptance": "each type's mapping from 4.2 with fixtures; RULE-4,5,6,10,11,12 tests",
    "size": "L",
    "parallel_with": "U02",
-   "source": "features/F17-notifications-realtime.md:1171",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1215",
+   "slice": "a",
    "deps": [],
    "soft_deps": [],
    "external": [
@@ -24688,11 +24688,11 @@
     "internal/notify/fanout/chunk.go"
    ],
    "deps_raw": "U02, U03",
-   "acceptance": "idempotent replay (RULE-1), collapse (RULE-2/3), counters + change_log + outbox in one tx, 2000-recipient chunking",
+   "acceptance": "idempotent replay (RULE-1), collapse (RULE-2/3), counters (incl. per-user `inbox_seq`) + outbox in one tx, no `NextSyncID` for private rows, ids-only payload (R3B-S2), `NextSyncID` is the last statement of the apply transaction (test), 2000-recipient chunking",
    "size": "L",
    "parallel_with": "U05",
-   "source": "features/F17-notifications-realtime.md:1172",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1216",
+   "slice": "a",
    "deps": [
     "F17:F17-U02",
     "F17:F17-U03"
@@ -24723,11 +24723,11 @@
     "internal/notify/fanout/retract.go"
    ],
    "deps_raw": "U04",
-   "acceptance": "RULE-8 incl. out-of-order; level change retracts non-members",
+   "acceptance": "RULE-8 incl. out-of-order (backstop for deleted issues; access is enforced by the read-time join, R3B-S2)",
    "size": "M",
    "parallel_with": "U04",
-   "source": "features/F17-notifications-realtime.md:1173",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1217",
+   "slice": "a",
    "deps": [
     "F17:F17-U04"
    ],
@@ -24760,11 +24760,11 @@
     "internal/notify/inbox/repo.go"
    ],
    "deps_raw": "U01",
-   "acceptance": "list/filter/group keyset; p95 < 80 ms with 20k rows/user; no cross-user leakage",
+   "acceptance": "list/filter/group keyset; visibility join and redacted row; `q=` searches the live visible title; p95 < 80 ms with 20k rows/user (join over 50 rows per page UNVERIFIED, measure first); no cross-user leakage",
    "size": "M",
    "parallel_with": "U07",
-   "source": "features/F17-notifications-realtime.md:1174",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1218",
+   "slice": "a",
    "deps": [
     "F17:F17-U01"
    ],
@@ -24796,11 +24796,11 @@
     "internal/notify/inbox/counters.go"
    ],
    "deps_raw": "U06",
-   "acceptance": "read/snooze/archive/importance/unsubscribe; counters exact; idempotent; events emitted",
+   "acceptance": "read/snooze/archive/importance/unsubscribe on the per-user cursor; counters computed from visible rows or corrected on read; idempotent; events emitted",
    "size": "M",
    "parallel_with": "U06",
-   "source": "features/F17-notifications-realtime.md:1175",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1219",
+   "slice": "a",
    "deps": [
     "F17:F17-U06"
    ],
@@ -24837,8 +24837,8 @@
    "acceptance": "`pref_locked` 422, `expected_version` 409, admin `set_by_type`, audit rows",
    "size": "M",
    "parallel_with": "U06",
-   "source": "features/F17-notifications-realtime.md:1176",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1220",
+   "slice": "a",
    "deps": [
     "F17:F17-U02"
    ],
@@ -24870,8 +24870,8 @@
    "acceptance": "grace/read-skip, quiet hours (SLA breach bypasses them by default, deferred when `notifications.sla_bypass_quiet_hours=false`; test both), rate limit, claim-then-send, retries; statuses recorded",
    "size": "L",
    "parallel_with": "U10",
-   "source": "features/F17-notifications-realtime.md:1177",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1221",
+   "slice": "a",
    "deps": [
     "F17:F17-U04"
    ],
@@ -24910,8 +24910,8 @@
    "acceptance": "register/revoke/test; 410 handling; payload encryption verified against RFC 8291 vectors",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F17-notifications-realtime.md:1178",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1222",
+   "slice": "a",
    "deps": [
     "F17:F17-U09"
    ],
@@ -24946,8 +24946,8 @@
    "acceptance": "RULE-20,25,30,32; sweep idempotent under concurrent workers",
    "size": "L",
    "parallel_with": "U12",
-   "source": "features/F17-notifications-realtime.md:1179",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1223",
+   "slice": "a",
    "deps": [
     "F17:F17-U04"
    ],
@@ -24981,8 +24981,8 @@
    "acceptance": "SSE resume, coalescing, 14-min reconnect, filters, connection limit; hybrid channel set (RULE-42) with `subscribed` frame; Floci streaming test",
    "size": "L",
    "parallel_with": "U11",
-   "source": "features/F17-notifications-realtime.md:1180",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1224",
+   "slice": "b",
    "deps": [
     "F17:F17-U01"
    ],
@@ -25014,8 +25014,8 @@
    "acceptance": "204 with `X-Last-Sync-Id`/`X-Poll-After-Ms`, 200 with `poll_after_ms`, `sync_expired`; non-push channels served only by poll in hybrid mode; stretch-under-load test",
    "size": "S",
    "parallel_with": "U14",
-   "source": "features/F17-notifications-realtime.md:1181",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1225",
+   "slice": "b",
    "deps": [
     "F17:F17-U12"
    ],
@@ -25048,11 +25048,11 @@
     "internal/syncapi/coarse.go"
    ],
    "deps_raw": "U12 filter",
-   "acceptance": "RULE-33..36; leak tests; provider contract suite",
+   "acceptance": "RULE-33..36; leak tests; fail-closed provider contract suite (a provider that cannot evaluate a row drops it); wake-only frames",
    "size": "L",
    "parallel_with": "U13, U15",
-   "source": "features/F17-notifications-realtime.md:1182",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1226",
+   "slice": "b",
    "deps": [
     "F17:F17-U12"
    ],
@@ -25084,11 +25084,11 @@
     "internal/syncapi/providers/notification.go"
    ],
    "deps_raw": "U14",
-   "acceptance": "signed cursor, `last_sync_id` first, resumable, section parallelism",
+   "acceptance": "signed cursor bound to (user, workspace, `roles_epoch`, `authz_epoch`), `last_sync_id` first, resumable, section parallelism; notification provider on the user cursor and hydrating under the predicate",
    "size": "M",
    "parallel_with": "U14",
-   "source": "features/F17-notifications-realtime.md:1183",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1227",
+   "slice": "b",
    "deps": [
     "F17:F17-U14"
    ],
@@ -25120,8 +25120,8 @@
    "acceptance": "`others[]` in heartbeat; customers 403",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F17-notifications-realtime.md:1184",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1228",
+   "slice": "b",
    "deps": [
     "F17:F17-U05"
    ],
@@ -25158,8 +25158,8 @@
    "acceptance": "shortcuts table 9.3, local filtering, virtualised 5k rows 60 fps, a11y",
    "size": "L",
    "parallel_with": "U18",
-   "source": "features/F17-notifications-realtime.md:1185",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1229",
+   "slice": "a",
    "deps": [
     "F17:F17-U06",
     "F17:F17-U07"
@@ -25199,8 +25199,8 @@
    "acceptance": "opens < 50 ms offline, count updates by SSE",
    "size": "S",
    "parallel_with": "U17",
-   "source": "features/F17-notifications-realtime.md:1186",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1230",
+   "slice": "a",
    "deps": [
     "F17:F17-U17"
    ],
@@ -25233,8 +25233,8 @@
    "acceptance": "matrix with locks/managed badges, digest, quiet hours",
    "size": "M",
    "parallel_with": "U17",
-   "source": "features/F17-notifications-realtime.md:1187",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1231",
+   "slice": "a",
    "deps": [
     "F17:F17-U08"
    ],
@@ -25268,8 +25268,8 @@
    "acceptance": "permission flows; embedded hides; reminder `H`",
    "size": "M",
    "parallel_with": "U19",
-   "source": "features/F17-notifications-realtime.md:1188",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1232",
+   "slice": "a",
    "deps": [
     "F17:F17-U10",
     "F17:F17-U11"
@@ -25303,8 +25303,8 @@
    "acceptance": "only `ticket_*`; no group/admin UI",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F17-notifications-realtime.md:1189",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1233",
+   "slice": "a",
    "deps": [
     "F17:F17-U06"
    ],
@@ -25337,8 +25337,8 @@
    "acceptance": "every path/response validated against the YAML",
    "size": "M",
    "parallel_with": "U23",
-   "source": "features/F17-notifications-realtime.md:1190",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1234",
+   "slice": "b",
    "deps": [
     "F17:F17-U02",
     "F17:F17-U03",
@@ -25401,8 +25401,8 @@
    "acceptance": "3 workspaces, 40 users, 20k notifications; SSE mock with replay",
    "size": "S",
    "parallel_with": "U22",
-   "source": "features/F17-notifications-realtime.md:1191",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1235",
+   "slice": "a",
    "deps": [
     "F17:F17-U01"
    ],
@@ -25435,8 +25435,8 @@
    "acceptance": "comment -> bell +1 < 1 s p95; offline mark-read replays; push mock delivery; list change by another user visible < 5 s p95 (poll), open issue comment visible < 1 s p95 (push)",
    "size": "M",
    "parallel_with": "after UI",
-   "source": "features/F17-notifications-realtime.md:1192",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1236",
+   "slice": "a",
    "deps": [
     "F17:F17-U17",
     "F17:F17-U18",
@@ -25475,8 +25475,8 @@
    "acceptance": "alarms in section 12 present in synth",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F17-notifications-realtime.md:1193",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1237",
+   "slice": "a",
    "deps": [
     "F17:F17-U12"
    ],
@@ -25511,8 +25511,8 @@
    "acceptance": "Adds `GET /v1/sync/bootstrap?sections=manifest&profile=desktop|mobile|customer&scope_days=&max_issues=` returning `{bootstrap_id, last_sync_id, chunks[{index, cursor, approx_rows}], chunk_size (1000; 500 mobile/customer) with chunk addressing by opaque keyset cursor so 4 pages fetch in parallel, order by sync_id on ix_issues_ws_sync, chunk p95 < 300 ms at 1M issues (Spike patch (Nov 19), S7/S8), scope_id (hash of sorted team ids, days, member_type, authz_version), schema_version, scope{profile, team_ids, issue_scope_days, max_issues, truncated, teams[{team_id, complete_open, complete_since, estimated_total}], tiers[{tier,name,count,included}]}}` and adds `scope_id` to `SyncPacket`; issue tiers T1-T5 as in F26 2.3 (cap 5000/500/..., cut at `max_issues`). Test: changing team membership changes `scope_id`; tiers deterministic; shipped before F26-U13 so the client never derives scope, tiers or coverage itself (owner decision N22)",
    "size": "M",
    "parallel_with": "blocks F26-U13 (sequenced first, N22 c)",
-   "source": "features/F17-notifications-realtime.md:1194",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1238",
+   "slice": "b",
    "deps": [
     "F17:F17-U15"
    ],
@@ -25546,8 +25546,8 @@
    "acceptance": "`realtime.mode` = requested `hybrid` (default) / `poll` / `push` (legacy `rt.mode=push-all`); effective mode computed by U40; channel allow-list per mode (resolved by U34); push set caps (1/5/3); container mode forces push-all; table-driven tests incl. customers/guests",
    "size": "S",
    "parallel_with": "U13",
-   "source": "features/F17-notifications-realtime.md:1195",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1239",
+   "slice": "b",
    "deps": [
     "F17:F17-U12"
    ],
@@ -25583,8 +25583,8 @@
    "acceptance": "six keys seeded in `setting_defs` (defaults, ranges, scopes); `PolicyFor` precedence kill switch > dev override > team > workspace > instance with table tests (all combinations, interval clamp 1..60, hybrid cannot contain `list`/`presence`, customers inbox-only); cached 30 s and invalidated by `realtime_policy.updated`; `Reason` filled",
    "size": "M",
    "parallel_with": "U35, U37",
-   "source": "features/F17-notifications-realtime.md:1196",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1240",
+   "slice": "b",
    "deps": [
     "F17:F17-U33"
    ],
@@ -25622,8 +25622,8 @@
    "acceptance": "returns the 4.x shape (`workspace_default`, `teams`, `push_channels`, `stream_url`, `ttl_s`, `version`); ETag/304; `stream_url` absent when every scope is poll; version bumps on any setting change; `config` invalidation frame emitted; no other user's teams leak",
    "size": "S",
    "parallel_with": "U34, U36",
-   "source": "features/F17-notifications-realtime.md:1197",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1241",
+   "slice": "b",
    "deps": [
     "F17:F17-U34"
    ],
@@ -25659,8 +25659,8 @@
    "acceptance": "`X-Poll-Interval`, `Retry-After`, `X-Realtime-Config-Version` on `GET /v1/sync` and `/v1/events/poll`; `X-Poll-After-Ms` alias kept; load steps 5/10/20/60 s at 70/85/95 % of the poll budget with hysteresis; never below the policy interval; `GET /v1/sync/head` returns `{last_sync_id}` with a strong ETag derived from `last_sync_id` and `X-Realtime-Config-Version`, `Cache-Control: private, max-age=0, must-revalidate`; an idle poll with `If-None-Match` is a 304 served from the cache layer without a Lambda duration (N8 c); long-poll `wait` stays unused until measured",
    "size": "M",
    "parallel_with": "U34, U36",
-   "source": "features/F17-notifications-realtime.md:1198",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1242",
+   "slice": "b",
    "deps": [
     "F17:F17-U13",
     "F17:F17-U34"
@@ -25698,8 +25698,8 @@
    "acceptance": "per-user and per-plan caps enforced at connect (oldest closed first for the user cap); plan table read from entitlements; metrics of 8.6a emitted; Free plan resolves to `poll` (proposal D-RT-1)",
    "size": "S",
    "parallel_with": "U36, U37",
-   "source": "features/F17-notifications-realtime.md:1199",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1243",
+   "slice": "b",
    "deps": [
     "F17:F17-U12",
     "F17:F17-U34"
@@ -25735,8 +25735,8 @@
    "acceptance": "`PolicyFor` returns `RequestedMode`, effective `Mode` and `Reason` (`push_disabled_instance`, `plan`, `scope_poll`, null); table tests: flag off, kill switch, Free plan, workspace cap, requested poll, hybrid and push with everything on; `features.push=off` => every scope `poll` and no socket row; default deployment still stores requested `hybrid`; collab flags have no effect on the result",
    "size": "S",
    "parallel_with": "U35, U41",
-   "source": "features/F17-notifications-realtime.md:1200",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1244",
+   "slice": "b",
    "deps": [
     "F17:F17-U34",
     "F17:F17-U38",
@@ -25758,187 +25758,6 @@
    "on_critical_path": false
   },
   {
-   "id": "F17:F17-U42",
-   "feature": "F17",
-   "local_id": "F17-U42",
-   "num": 42,
-   "title": "Browser store keys: table, derivation, epochs, rotation and revoke core",
-   "side": "api",
-   "files_raw": "`db/migrations/platform/0043_browser_store_keys.sql`, `db/migrations/platform/0044_strict_data_rules_seed.sql`, `internal/syncapi/storagekey/{derive,store,epoch,rotate,revoke}.go`, `internal/syncapi/storagekey/derive_test.go`",
-   "paths": [
-    "db/migrations/platform/0043_browser_store_keys.sql",
-    "db/migrations/platform/0044_strict_data_rules_seed.sql",
-    "internal/syncapi/storagekey/derive.go",
-    "internal/syncapi/storagekey/store.go",
-    "internal/syncapi/storagekey/epoch.go",
-    "internal/syncapi/storagekey/rotate.go",
-    "internal/syncapi/storagekey/revoke.go",
-    "internal/syncapi/storagekey/derive_test.go"
-   ],
-   "deps_raw": "F00-U48, F01-U10, F17-U15",
-   "acceptance": "table 32.1 up and down, CHECKs and RESTRICTIVE RLS tested (a user never reads another user's row, salts absent from every list query and view); HKDF known-answer vectors for derivation; the same inputs give the same key across restarts and the key changes with workspace, user, device, epoch or generation; revoke zeroes both salts and the key can no longer be derived; graceful rotation keeps `prev_*` 7 days and clears it by `auth.gc_sessions`; device cap eviction; add-on CHECK extended and 0044 seeds entitlement, matrix row, rate-limit dimension; log scrubber test (no key, salt or data key in any log line or event payload)",
-   "size": "M",
-   "parallel_with": "U43, U44",
-   "source": "features/F17-notifications-realtime.md:1201",
-   "slice": "",
-   "deps": [
-    "F00:U48",
-    "F01:F01-U10",
-    "F17:F17-U15"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F00:U48",
-    "F01:F01-U10",
-    "F17:F17-U15"
-   ],
-   "level": 5,
-   "level_after_spikes": 5,
-   "duration_days": 1.0,
-   "earliest_finish_days": 7.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F17:F17-U43",
-   "feature": "F17",
-   "local_id": "F17-U43",
-   "num": 43,
-   "title": "Storage-key endpoints, rate limits, revoke consumers, events",
-   "side": "api",
-   "files_raw": "`internal/syncapi/storagekey/{handler_unlock,handler_delete,handler_admin_rotate,ratelimit,hooks,events}.go`, `contract/strict-data-rules.yaml`, `internal/syncapi/storagekey/handler_test.go`",
-   "paths": [
-    "internal/syncapi/storagekey/handler_unlock.go",
-    "internal/syncapi/storagekey/handler_delete.go",
-    "internal/syncapi/storagekey/handler_admin_rotate.go",
-    "internal/syncapi/storagekey/ratelimit.go",
-    "internal/syncapi/storagekey/hooks.go",
-    "internal/syncapi/storagekey/events.go",
-    "contract/strict-data-rules.yaml",
-    "internal/syncapi/storagekey/handler_test.go"
-   ],
-   "deps_raw": "F17-U42, F17-U22, F01-U10",
-   "acceptance": "`POST /v1/sync/storage-key` and `DELETE` per 4 and 8.9a with exact status codes, `Cache-Control: no-store`, no key in logs; unknown device registers (`registered=true`), a revoked device is reactivated with epoch + 1; `have_epoch` equal to the previous epoch returns `previous`; 429 with `Retry-After` per user, device and IP; 403 `strict_data_rules_off` and `storage_key_memory_only`; consumers revoke on `auth.session_revoked`, member removal, ban and workspace delete; admin rotate shreds one user or the workspace with typed confirm; events `browser_store_key.registered|rotated|revoked|denied` with the payloads of `catalogs/addenda/F17-events.md` (denied is sampled 1 per minute per user); contract tests; tenant isolation",
-   "size": "L",
-   "parallel_with": "U44",
-   "source": "features/F17-notifications-realtime.md:1202",
-   "slice": "",
-   "deps": [
-    "F01:F01-U10",
-    "F17:F17-U22",
-    "F17:F17-U42"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F01:F01-U10",
-    "F17:F17-U22",
-    "F17:F17-U42"
-   ],
-   "level": 7,
-   "level_after_spikes": 7,
-   "duration_days": 2.0,
-   "earliest_finish_days": 11.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F17:F17-U44",
-   "feature": "F17",
-   "local_id": "F17-U44",
-   "num": 44,
-   "title": "Strict data rules policy: overlay, enable and disable, delivery, entitlement gate, hook registry",
-   "side": "api",
-   "files_raw": "`internal/strictdata/{policy,overlay,hooks,enable,disable,delivery}.go`, `internal/strictdata/policy_test.go`, `internal/settings/registry/strict_data_rules.json`, `internal/http/strict_data_rules.go`",
-   "paths": [
-    "internal/strictdata/policy.go",
-    "internal/strictdata/overlay.go",
-    "internal/strictdata/hooks.go",
-    "internal/strictdata/enable.go",
-    "internal/strictdata/disable.go",
-    "internal/strictdata/delivery.go",
-    "internal/strictdata/policy_test.go",
-    "internal/settings/registry/strict_data_rules.json",
-    "internal/http/strict_data_rules.go"
-   ],
-   "deps_raw": "F17-U42, F17-U31, F03-04, F03-05",
-   "acceptance": "registry rows (`security.strict_data_rules`, `security.strict_local_storage`, `security.strict_key_rotate_days`, `sync.at_rest_encryption` forced, `sync.evict_closed_days`, `sync.cache_comments`, `sync.pii_mode`) validate against the schema; overlay stage returns capped or forced values with `source: strict_data_rules` and `locked: true` for every key of 16.2, never loosens an admin's stricter value, applies the customer floor only to customer and guest member types; enable needs `security_policy.manage` plus entitlement (plan, add-on, licence override) else `403 entitlement_required`; disable needs typed name and revokes all keys in the same transaction before the setting commits (K5, tested with a crash between); entitlement loss keeps the policy on and only accepts disable; `me.settings`, manifest `policy` and the config epoch change; `strict_data_rules.enabled|disabled` events; `GET` returns aggregate counts only and `future_hooks: []`; a second registered dummy hook runs in the enable and disable transactions in tests (proves the extension point)",
-   "size": "L",
-   "parallel_with": "U45",
-   "source": "features/F17-notifications-realtime.md:1203",
-   "slice": "",
-   "deps": [
-    "F03:F03-04",
-    "F03:F03-05",
-    "F17:F17-U31",
-    "F17:F17-U42"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F03:F03-04",
-    "F03:F03-05",
-    "F17:F17-U31",
-    "F17:F17-U42"
-   ],
-   "level": 6,
-   "level_after_spikes": 6,
-   "duration_days": 2.0,
-   "earliest_finish_days": 9.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F17:F17-U45",
-   "feature": "F17",
-   "local_id": "F17-U45",
-   "num": 45,
-   "title": "Admin UI: Strict data rules page and Data > Local data section",
-   "side": "ui",
-   "files_raw": "`src/features/admin-workspace/StrictDataRulesPage.tsx`, `src/features/admin-workspace/strict/{EffectiveProfileTable,EnableDialog,DisableDialog,RotateKeysDialog,DeviceStats,FutureRestrictions}.tsx`, `src/features/admin-data/LocalDataSection.tsx`, `src/features/admin-workspace/strict/i18n.en.js` (keys `admin.strict.*`)",
-   "paths": [
-    "src/features/admin-workspace/StrictDataRulesPage.tsx",
-    "src/features/admin-workspace/strict/EffectiveProfileTable.tsx",
-    "src/features/admin-workspace/strict/EnableDialog.tsx",
-    "src/features/admin-workspace/strict/DisableDialog.tsx",
-    "src/features/admin-workspace/strict/RotateKeysDialog.tsx",
-    "src/features/admin-workspace/strict/DeviceStats.tsx",
-    "src/features/admin-workspace/strict/FutureRestrictions.tsx",
-    "src/features/admin-data/LocalDataSection.tsx",
-    "src/features/admin-workspace/strict/i18n.en.js",
-    "src/features/admin-workspace/strict/admin.strict.*"
-   ],
-   "deps_raw": "F17-U44, F03-23, F03-20",
-   "acceptance": "page per `ui/admin-workspace.md` 6a and `ui/admin-data.md` 3a: toggle with the plain explanation (what changes, no offline cold start, unsent changes on offline devices are lost on disable), entitlement lock state with \"Ask your instance operator\" and request button, read-only effective profile table with source badges, local storage radio (encrypted or memory), rotation days field, enable confirm and typed-name disable and rotate dialogs, aggregate device counts, disabled future-restrictions list; all states (loading, no entitlement, enabled, disabling, error); keyboard and axe 0 serious; pseudo-locale; Playwright against the mock covers enable, disable with wrong name, rotate",
-   "size": "M",
-   "parallel_with": "none",
-   "source": "features/F17-notifications-realtime.md:1204",
-   "slice": "",
-   "deps": [
-    "F03:F03-20",
-    "F03:F03-23",
-    "F17:F17-U44"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F03:F03-20",
-    "F03:F03-23",
-    "F17:F17-U44"
-   ],
-   "level": 7,
-   "level_after_spikes": 7,
-   "duration_days": 1.0,
-   "earliest_finish_days": 10.5,
-   "on_critical_path": false
-  },
-  {
    "id": "F17:F17-U41",
    "feature": "F17",
    "local_id": "F17-U41",
@@ -25955,8 +25774,8 @@
    "acceptance": "every scope carries `requested_mode`, `effective_mode`, `reason`, plus legacy `mode` = effective and `push_available`; `stream_url` absent when no scope is pushable; ETag changes when effective mode changes because of a deployment flag (version bump on boot config change); contract validated",
    "size": "S",
    "parallel_with": "U39",
-   "source": "features/F17-notifications-realtime.md:1205",
-   "slice": "",
+   "source": "features/F17-notifications-realtime.md:1249",
+   "slice": "b",
    "deps": [
     "F17:F17-U35",
     "F17:F17-U40"
@@ -27059,7 +26878,7 @@
    "acceptance": "spec lints (spectral), all ops have `x-permission`, `x-slice` and `x-write-envelope`; every operation that returns a secret has `x-mints-secret`; mock returns examples for all slices",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1230",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1231",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -27097,7 +26916,7 @@
    "acceptance": "unit: leak math, plan multipliers 1/1/2/5/10, headers incl. endpoint; fail-open rule; workspace aggregate bucket; tiers (edge, in-container lease, persisted exact bucket for key and OAuth only); `requests` and `endpoint` enforced, `complexity` shadow; 5k req/s bench < 50 us/Admit (measure first, S8 re-run)",
    "size": "M",
    "parallel_with": "03,05,07",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1231",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1232",
    "slice": "c",
    "deps": [
     "F19:F19-01"
@@ -27134,7 +26953,7 @@
    "acceptance": "every `/v1` response has headers; 429 carries `Retry-After`; hourly rows written; panel endpoint returns series; declared costs only for sync, SSE, query and count",
    "size": "M",
    "parallel_with": "04",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1232",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1233",
    "slice": "c",
    "deps": [
     "F19:F19-02"
@@ -27170,7 +26989,7 @@
    "acceptance": "key hash lookup cached 30 s; policy errors; owner-ceiling; revoke purge <= 30 s; rotate runs the escalation check on current effective atoms and the minting policy (R2-S1)",
    "size": "M",
    "parallel_with": "02,05",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1233",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1234",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -27204,7 +27023,7 @@
    "acceptance": "contract tests; last_used flush one UPDATE per 60 s; expiring/expired events",
    "size": "M",
    "parallel_with": "06",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1234",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1235",
    "slice": "a",
    "deps": [
     "F19:F19-04"
@@ -27240,7 +27059,7 @@
    "acceptance": "private IPs blocked incl. DNS rebinding and redirects; HMAC vectors; dual signature",
    "size": "M",
    "parallel_with": "04,07",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1235",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1236",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -27280,7 +27099,7 @@
    "acceptance": "RULE-1..5, 11, 12 (symmetric internal enabler re-check, `internal_enabler_lost_access`); audit rows; limit 402; `allow_webhook_create_via_api` (R2-O6); `member.removed` consumer clears opt-ins and disables with `owner_removed` (RULE-31)",
    "size": "L",
    "parallel_with": "08",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1236",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1237",
    "slice": "a",
    "deps": [
     "F19:F19-06"
@@ -27318,7 +27137,7 @@
    "acceptance": "RULE-8..10, 12, 13, 18; idempotent replay; class A/B projection tests; reference closure (`eventproj.RefLevels`) and the **22-type matrix** (each type x {no reference, one restricted, one visible, mixed} x {with, without `include_restricted`}); a type with no passing row is not selectable in `resource_types` (fail closed, R2-S2)",
    "size": "L",
    "parallel_with": "09",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1237",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1238",
    "slice": "a",
    "deps": [
     "F19:F19-07"
@@ -27355,7 +27174,7 @@
    "acceptance": "schedule 1m/1h/6h; 5 dead => disabled; redeliver rules RULE-14; test RULE-15; `ClaimDue()` returns ids only and payload and secret load inside `WorkspaceTx`; queue-only dispatch with a 5 minute reconciliation sweep; per-hook circuit breaker and per-tenant fairness (S10) (R2-O7)",
    "size": "L",
    "parallel_with": "10",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1238",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1239",
    "slice": "a",
    "deps": [
     "F19:F19-06",
@@ -27391,7 +27210,7 @@
    "acceptance": "one sample per (type, action); validated against schemas",
    "size": "S",
    "parallel_with": "09",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1239",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1240",
    "slice": "a",
    "deps": [
     "F19:F19-08"
@@ -27424,7 +27243,7 @@
    "acceptance": "RULE-20..22; 202; dedupe; receipts; IP allow-list",
    "size": "M",
    "parallel_with": "12",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1240",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1241",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -27462,7 +27281,7 @@
    "acceptance": "RULE-32..35, 41, 42; PKCE vectors RFC 7636",
    "size": "L",
    "parallel_with": "11",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1241",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1242",
    "slice": "b",
    "deps": [
     "F19:F19-04"
@@ -27501,7 +27320,7 @@
    "acceptance": "RULE-33, 36..39; reuse detection test; RFC 6749 errors",
    "size": "L",
    "parallel_with": "14",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1242",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1243",
    "slice": "b",
    "deps": [
     "F19:F19-12"
@@ -27536,7 +27355,7 @@
    "acceptance": "approve/suspend/revoke flows, `OAuthApp/revoked` webhook",
    "size": "M",
    "parallel_with": "13",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1243",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1244",
    "slice": "b",
    "deps": [
     "F19:F19-12"
@@ -27571,7 +27390,7 @@
    "acceptance": "RULE-49..51; explorer 302 without session; `f19.explorer` default off: with the flag off the route answers 404 and the spec is still served",
    "size": "S",
    "parallel_with": "16",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1244",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1245",
    "slice": "a",
    "deps": [
     "F19:F19-01"
@@ -27604,7 +27423,7 @@
    "acceptance": "all states, opt-in dialogs, delivery drawer, redeliver, test",
    "size": "L",
    "parallel_with": "17,18,19",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1245",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1246",
    "slice": "a",
    "deps": [
     "F19:F19-01"
@@ -27638,7 +27457,7 @@
    "acceptance": "reveal-once, policy-driven form, rotate/revoke optimistic",
    "size": "M",
    "parallel_with": "16",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1246",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1247",
    "slice": "a",
    "deps": [
     "F19:F19-01"
@@ -27673,7 +27492,7 @@
    "acceptance": "consent states, approvals tab, revoke",
    "size": "L",
    "parallel_with": "16",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1247",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1248",
    "slice": "b",
    "deps": [
     "F19:F19-01"
@@ -27706,7 +27525,7 @@
    "acceptance": "gate 403 page, request-access link",
    "size": "S",
    "parallel_with": "16",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1248",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1249",
    "slice": "a",
    "deps": [
     "F19:F19-01"
@@ -27741,7 +27560,7 @@
    "acceptance": "seeds 30 hooks, 100k deliveries, keys, apps; receiver verifies signature and can simulate 500/timeouts",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1249",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1250",
    "slice": "a",
    "deps": [
     "F19:F19-01"
@@ -27776,7 +27595,7 @@
    "acceptance": "every operation tagged `x-slice: a` or `c` and every error code of 4.2 validated against the spec; `x-mints-secret` operations return a `403` in the spec",
    "size": "M",
    "parallel_with": "22",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1250",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1251",
    "slice": "a",
    "deps": [
     "F19:F19-01",
@@ -27834,7 +27653,7 @@
    "acceptance": "section 11 security scenarios of webhooks, keys, incoming and rate limits pass, including the R2 test lines (rotate, 22-type matrix, stub rows, credential-kind matrix)",
    "size": "M",
    "parallel_with": "21",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1251",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1252",
    "slice": "a",
    "deps": [
     "F19:F19-01",
@@ -27895,7 +27714,7 @@
    "acceptance": "webhook create -> issue edit -> delivery visible -> redeliver; key create+use; usage panel scenarios run in the c slice",
    "size": "M",
    "parallel_with": "after all",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1252",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1253",
    "slice": "a",
    "deps": [
     "F19:F19-05",
@@ -27937,7 +27756,7 @@
    "acceptance": "signature verification samples (Node, Python, Go), minting and rotate rules, policy flags",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1253",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1254",
    "slice": "a",
    "deps": [
     "F19:F19-05",
@@ -27972,7 +27791,7 @@
    "acceptance": "`security.ip_allowlist_applies_to_tokens` true (default): off-list IP gets 403; false: allowed; setting change audited (the OAuth half is F19-37)",
    "size": "S",
    "parallel_with": "26",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1254",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1255",
    "slice": "a",
    "deps": [
     "F01:F01-U35",
@@ -28009,7 +27828,7 @@
    "acceptance": "keys of a banned scope get `account_banned` payload (OAuth tokens: F19-38); outbound webhooks paused (no deliveries, not auto-disabled) and resume on unban; incoming webhooks rejected",
    "size": "M",
    "parallel_with": "25",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1255",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1256",
    "slice": "a",
    "deps": [
     "F01:F01-U33",
@@ -28048,7 +27867,7 @@
    "acceptance": "warning dialog on turning off; paused banner on webhooks page when banned; a11y clean",
    "size": "S",
    "parallel_with": "25",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1256",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1257",
    "slice": "a",
    "deps": [
     "F19:F19-17"
@@ -28083,7 +27902,7 @@
    "acceptance": "app user role, key create, **key rotate** and role change call the F02 check (`escalation_forbidden`); rotate compares the rotator's atoms with the key's current effective atoms; `allow_key_minting_via_api` default false refuses `api_key`/`app`/`oauth` credentials on key and app create and rotate (a key cannot rotate itself); `allow_webhook_create_via_api` default false refuses webhook and incoming-secret create and rotate; explorer tokens refused on every `x-mints-secret` operation; one test per rotate operation (the OAuth half is F19-39); Free app with `app:actor` stays `pending_approval`; `audit_log` rows `escalation.refused`",
    "size": "M",
    "parallel_with": "26",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1257",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1258",
    "slice": "a",
    "deps": [
     "F02:F02-13",
@@ -28122,7 +27941,7 @@
    "acceptance": "`webhook_event_payloads` row with AES-GCM and AAD (`workspace_id`, payload id); `includes_internal`/`includes_restricted` set at projection; `getDelivery` redacts for readers without the atoms or level access, `listDeliveries` returns stub rows (`redacted: true`, ids and error null); loss of the internal enabler sets `internal_enabler_lost_access`; removal of a member clears opt-ins and disables with `owner_removed`; URL or header edit clears opt-ins; send and redeliver re-check; F22 erasure crypto-shreds the shared payload once; log scrub finds no payload",
    "size": "M",
    "parallel_with": "28",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1258",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1259",
    "slice": "a",
    "deps": [
     "F19:F19-08",
@@ -28159,7 +27978,7 @@
    "acceptance": "request hash only stored; decide from a second session refused; first-party clients show consent; grant per workspace and audience; `/mcp` token on `/v1` refused; replay of a rotated refresh token revokes the grant (no grace); remembered consent keyed on (client, workspace, audience, scope set); purge job",
    "size": "M",
    "parallel_with": "28",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1259",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1260",
    "slice": "b",
    "deps": [
     "F19:F19-12"
@@ -28194,7 +28013,7 @@
    "acceptance": "gauges, charts, guidance (`requests` and `endpoint` enforced, `complexity` shown as shadow), e2e of the usage panel",
    "size": "M",
    "parallel_with": "16",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1260",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1261",
    "slice": "c",
    "deps": [
     "F19:F19-01",
@@ -28229,7 +28048,7 @@
    "acceptance": "every operation tagged `x-slice: b` validated against the spec; token endpoint RFC 6749 error shapes",
    "size": "S",
    "parallel_with": "33",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1261",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1262",
    "slice": "b",
    "deps": [
     "F19:F19-12",
@@ -28268,7 +28087,7 @@
    "acceptance": "consent request tamper and replay, PKCE vectors, refresh reuse revokes the grant (no grace), `client_credentials`, audience mismatch",
    "size": "M",
    "parallel_with": "32",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1262",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1263",
    "slice": "b",
    "deps": [
     "F19:F19-12",
@@ -28309,7 +28128,7 @@
    "acceptance": "authorize, consent, token, refresh, revoke in the browser",
    "size": "S",
    "parallel_with": "35",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1263",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1264",
    "slice": "b",
    "deps": [
     "F19:F19-13",
@@ -28346,7 +28165,7 @@
    "acceptance": "PKCE sample, refresh persistence rule (persist the new refresh token before returning), no grace",
    "size": "S",
    "parallel_with": "34",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1264",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1265",
    "slice": "b",
    "deps": [
     "F19:F19-13",
@@ -28381,7 +28200,7 @@
    "acceptance": "headers, dimensions, shadow mode, declared costs, guidance (webhooks instead of polling)",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1265",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1266",
    "slice": "c",
    "deps": [
     "F19:F19-03"
@@ -28414,7 +28233,7 @@
    "acceptance": "OAuth tokens follow `security.ip_allowlist_applies_to_tokens`",
    "size": "S",
    "parallel_with": "38",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1266",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1267",
    "slice": "b",
    "deps": [
     "F19:F19-13",
@@ -28449,7 +28268,7 @@
    "acceptance": "tokens of a banned scope get the `account_banned` payload",
    "size": "S",
    "parallel_with": "37",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1267",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1268",
    "slice": "b",
    "deps": [
     "F19:F19-13",
@@ -28484,7 +28303,7 @@
    "acceptance": "consent with `actor=app`, app-user role change and `rotateOauthSecret` (when the consent has `actor=app`) call the F02 check; Free `app:actor` app stays `pending_approval`",
    "size": "S",
    "parallel_with": "38",
-   "source": "features/F19-webhooks-api-keys-oauth.md:1268",
+   "source": "features/F19-webhooks-api-keys-oauth.md:1269",
    "slice": "b",
    "deps": [
     "F19:F19-12",
@@ -29944,8 +29763,8 @@
    "acceptance": "spectral lint passes; migration applies/rolls back on empty and populated DB; `import_jobs.high_watermark`, `source_info`, `external_refs.field_hashes` exist; job kinds registered; no new atoms",
    "size": "S",
    "parallel_with": "U02..U31 start after U01 contract merge",
-   "source": "features/F21-import-sync-export.md:1503",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1536",
+   "slice": "a",
    "deps": [],
    "soft_deps": [],
    "external": [
@@ -29978,11 +29797,11 @@
     "internal/importer/jobs/run_chunk.go"
    ],
    "deps_raw": "U01",
-   "acceptance": "RULE-2, 9, 25, 29 tests green: crash at each of 5 points resumes without duplicates; pause latency < 10 s on 250-item chunk",
+   "acceptance": "RULE-2, 9, 25, 29 tests green: crash at each of 5 points resumes without duplicates; pause latency < 10 s on 250-item chunk; pause state `bypass_grant_ended` (RULE-59)",
    "size": "L",
    "parallel_with": "U04, U05, U12",
-   "source": "features/F21-import-sync-export.md:1504",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1537",
+   "slice": "a",
    "deps": [
     "F21:F21-U01"
    ],
@@ -30015,8 +29834,8 @@
    "acceptance": "fake-clock tests: Linear ms resets, GitHub s resets, Retry-After; 12-limit pause; read-only client rejects non-GET (RULE-4)",
    "size": "M",
    "parallel_with": "U02, U04",
-   "source": "features/F21-import-sync-export.md:1505",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1538",
+   "slice": "a",
    "deps": [
     "F21:F21-U01"
    ],
@@ -30051,8 +29870,8 @@
    "acceptance": "golden tests for every node in 8.4 table; unknown node warns; doc JSON passes ADR-007 whitelist; throughput >= 2,000 docs/s per worker",
    "size": "M",
    "parallel_with": "U02, U03, U05",
-   "source": "features/F21-import-sync-export.md:1506",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1539",
+   "slice": "a",
    "deps": [
     "F21:F21-U01"
    ],
@@ -30086,8 +29905,8 @@
    "acceptance": "cross-host redirect never carries Authorization (test with 2 fake hosts); empty/oversize/skip; 600-attachment job resumes without re-upload; storage limit computed in dry run",
    "size": "M",
    "parallel_with": "U02, U04",
-   "source": "features/F21-import-sync-export.md:1507",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1540",
+   "slice": "a",
    "deps": [
     "F21:F21-U01",
     "F21:F21-U03"
@@ -30121,8 +29940,8 @@
    "acceptance": "status/priority/type suggestions by id/name/alias/category; stale preset refs reported; preset CRUD contract tests",
    "size": "M",
    "parallel_with": "U07..U12",
-   "source": "features/F21-import-sync-export.md:1508",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1541",
+   "slice": "a",
    "deps": [
     "F21:F21-U01"
    ],
@@ -30153,11 +29972,11 @@
     "internal/importer/jobs/placeholder_claim.go"
    ],
    "deps_raw": "U01, U06, identity interfaces",
-   "acceptance": "RULE-11/12/22 tests: email, name-suggest only, bot skip, \"Former user\" shared placeholder, no seats; Jira level mapping table in 8.8 incl. `broad_member_rejected`, quarantine, skip when no entitlement",
+   "acceptance": "RULE-11/12/22 tests: email, name-suggest only, bot skip, \"Former user\" shared placeholder, no seats; reports and `mapping.csv` readable by override holders for restricted rows (RULE-48); Jira level mapping table in 8.8 incl. `broad_member_rejected`, quarantine, skip when no entitlement",
    "size": "M",
    "parallel_with": "U08..U12",
-   "source": "features/F21-import-sync-export.md:1509",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1542",
+   "slice": "a",
    "deps": [
     "F21:F21-U01",
     "F21:F21-U06"
@@ -30190,11 +30009,11 @@
     "internal/importer/rollback/*.go"
    ],
    "deps_raw": "U02, R-F21-1, F04-U32",
-   "acceptance": "250-issue chunk p95 < 1.5 s on dev DB; origin/label/events/suppress verified; rollback preview + execute + edited-block + force; `import_created_entities` complete",
+   "acceptance": "250-issue chunk p95 < 1.5 s on dev DB; origin/label/events/suppress verified; rollback preview + execute + edited-block + force; `import_created_entities` complete; grant revalidated inside the chunk transaction; runs as role `draqen_bulk_import`; `NextSyncID` last, once per chunk",
    "size": "L",
    "parallel_with": "U09..U13",
-   "source": "features/F21-import-sync-export.md:1510",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1543",
+   "slice": "a",
    "deps": [
     "F04:F04-U32",
     "F21:F21-U02"
@@ -30226,11 +30045,11 @@
     "internal/importer/sink/importheader.go"
    ],
    "deps_raw": "U02, U03",
-   "acceptance": "public-path import of 500 issues honours 429s; gate failures become `gate_conflict` rows; header accepted only with `import.create`",
+   "acceptance": "public-path import of 500 issues honours 429s; gate failures become `gate_conflict` rows; header honoured only for the credential minted for that job while `running` (RULE-59, R3B-I1); other use 403",
    "size": "M",
    "parallel_with": "U08, U10",
-   "source": "features/F21-import-sync-export.md:1511",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1544",
+   "slice": "a",
    "deps": [
     "F21:F21-U02",
     "F21:F21-U03"
@@ -30265,8 +30084,8 @@
    "acceptance": "8.5.1 table fully covered by fixture assertions; paginates users >250, comments >250; read-only lint (no `mutation`); Discover returns teams/states/labels/users",
    "size": "L",
    "parallel_with": "U11, U12, U13",
-   "source": "features/F21-import-sync-export.md:1512",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1545",
+   "slice": "a",
    "deps": [
     "F21:F21-U03",
     "F21:F21-U04",
@@ -30303,8 +30122,8 @@
    "acceptance": "8.5.2 table covered; token paging; `+hhmm` timestamps; ADF fixtures; Sprint -> cycle; restricted comment -> internal",
    "size": "L",
    "parallel_with": "U10, U12, U13",
-   "source": "features/F21-import-sync-export.md:1513",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1546",
+   "slice": "a",
    "deps": [
     "F21:F21-U03",
     "F21:F21-U04",
@@ -30330,19 +30149,22 @@
    "feature": "F21",
    "local_id": "F21-U12",
    "num": 12,
-   "title": "Jira file adapter (CSV + XML)",
+   "title": "Jira file adapter (CSV; XML is F21-U38)",
    "side": "api",
-   "files_raw": "`internal/importer/adapters/jirafile/*.go`, `testdata/jirafile/*`",
+   "files_raw": "`internal/importer/adapters/jirafile/{csv,columns,dates,wiki}.go`, `testdata/jirafile/csv/*`",
    "paths": [
-    "internal/importer/adapters/jirafile/*.go",
-    "testdata/jirafile/*"
+    "internal/importer/adapters/jirafile/csv.go",
+    "internal/importer/adapters/jirafile/columns.go",
+    "internal/importer/adapters/jirafile/dates.go",
+    "internal/importer/adapters/jirafile/wiki.go",
+    "testdata/jirafile/csv/*"
    ],
    "deps_raw": "U04, U06",
    "acceptance": "repeated columns, date formats (6 locales), wiki markup subset, Windows-1252, 100k rows streamed < 60 s, memory < 200 MB",
    "size": "M",
    "parallel_with": "U10, U11, U13",
-   "source": "features/F21-import-sync-export.md:1514",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1547",
+   "slice": "a",
    "deps": [
     "F21:F21-U04",
     "F21:F21-U06"
@@ -30366,19 +30188,18 @@
    "feature": "F21",
    "local_id": "F21-U13",
    "num": 13,
-   "title": "GitHub and CSV adapters + CSV presets",
+   "title": "CSV adapter + CSV presets (GitHub adapter is F21-U39)",
    "side": "api",
-   "files_raw": "`internal/importer/adapters/github/*.go`, `internal/importer/adapters/csv/*.go`",
+   "files_raw": "`internal/importer/adapters/csv/*.go`",
    "paths": [
-    "internal/importer/adapters/github/*.go",
     "internal/importer/adapters/csv/*.go"
    ],
    "deps_raw": "U03, U04, U06",
-   "acceptance": "PRs filtered; link-header paging; encoding/delimiter detection tests (12 files); Linear CSV preset round-trips with U29 `linear_csv` export",
+   "acceptance": "encoding/delimiter detection tests (12 files); Linear CSV preset round-trips with U29 `linear_csv` export",
    "size": "M",
    "parallel_with": "U10..U12",
-   "source": "features/F21-import-sync-export.md:1515",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1548",
+   "slice": "a",
    "deps": [
     "F21:F21-U03",
     "F21:F21-U04",
@@ -30416,8 +30237,8 @@
    "acceptance": "RULE-6 zero-write test; report zip contents; incremental run skips equal hash and appends new comments; edited items untouched under `update_unedited`",
    "size": "M",
    "parallel_with": "U15",
-   "source": "features/F21-import-sync-export.md:1516",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1549",
+   "slice": "a",
    "deps": [
     "F21:F21-U02",
     "F21:F21-U06"
@@ -30449,11 +30270,11 @@
     "cmd/draqen/import.go"
    ],
    "deps_raw": "U01, U02, U06",
-   "acceptance": "contract conformance for every `/imports*` path; CLI plan/dry-run/run/status/rollback/lookup; exit codes",
+   "acceptance": "contract conformance for every `/imports*` path; CLI plan/dry-run/run/status/rollback/lookup; exit codes; `--local DSN` applies the same grant check (RULE-59)",
    "size": "M",
    "parallel_with": "U14",
-   "source": "features/F21-import-sync-export.md:1517",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1550",
+   "slice": "a",
    "deps": [
     "F21:F21-U01",
     "F21:F21-U02",
@@ -30493,8 +30314,8 @@
    "acceptance": "echo suppression tests (4 layers); out-of-order discard; dedupe; ack p95 < 300 ms",
    "size": "L",
    "parallel_with": "U17, U18",
-   "source": "features/F21-import-sync-export.md:1518",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1551",
+   "slice": "c",
    "deps": [
     "F21:F21-U01"
    ],
@@ -30527,8 +30348,8 @@
    "acceptance": "webhook signature verification; Jira status via transition; Linear stateId; webhook registration/refresh",
    "size": "L",
    "parallel_with": "U16, U18",
-   "source": "features/F21-import-sync-export.md:1519",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1552",
+   "slice": "c",
    "deps": [
     "F21:F21-U03",
     "F21:F21-U10",
@@ -30570,8 +30391,8 @@
    "acceptance": "RULE-36/37/38/44 tests: overlap rejected, 3-way conflict per policy, manual queue freezes field, drift detects status rename, lag computed",
    "size": "L",
    "parallel_with": "U16, U17",
-   "source": "features/F21-import-sync-export.md:1520",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1553",
+   "slice": "c",
    "deps": [
     "F21:F21-U01",
     "F21:F21-U16"
@@ -30607,8 +30428,8 @@
    "acceptance": "initial import creates `link` refs; disable unlinks 10k items in chunks; `tick-sync` poll fallback proven by webhook outage test",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F21-import-sync-export.md:1521",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1554",
+   "slice": "c",
    "deps": [
     "F21:F21-U15",
     "F21:F21-U16",
@@ -30647,11 +30468,11 @@
     "internal/exporter/encode/*.go"
    ],
    "deps_raw": "U01",
-   "acceptance": "CSV/JSON/XLSX equal row counts; formula injection test (`=`, `+`, `-`, `@`, TAB); S1 exclusion test; memory < 256 MB at 1M rows; resumable after kill",
+   "acceptance": "CSV/JSON/XLSX equal row counts; formula injection test (`=`, `+`, `-`, `@`, TAB); S1 exclusion test (restricted rows excluded; excluded count to the exporter; per-entity predicate, RULE-55); memory < 256 MB at 1M rows; resumable after kill",
    "size": "L",
    "parallel_with": "U21..U23",
-   "source": "features/F21-import-sync-export.md:1522",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1555",
+   "slice": "b",
    "deps": [
     "F21:F21-U01"
    ],
@@ -30673,19 +30494,22 @@
    "feature": "F21",
    "local_id": "F21-U21",
    "num": 21,
-   "title": "Workspace export + compat formats",
+   "title": "Workspace export (compat CSVs are F21-U40)",
    "side": "api",
-   "files_raw": "`internal/exporter/formats/*.go`, `testdata/compat/*`",
+   "files_raw": "`internal/exporter/formats/{workspace,manifest,ndjson,attachments}.go`, `testdata/workspace-export/*`",
    "paths": [
-    "internal/exporter/formats/*.go",
-    "testdata/compat/*"
+    "internal/exporter/formats/workspace.go",
+    "internal/exporter/formats/manifest.go",
+    "internal/exporter/formats/ndjson.go",
+    "internal/exporter/formats/attachments.go",
+    "testdata/workspace-export/*"
    ],
    "deps_raw": "U20",
-   "acceptance": "manifest + NDJSON + attachment zip parts; secrets never present (grep test); Linear/Jira CSV columns equal fixtures",
+   "acceptance": "manifest + NDJSON + attachment zip parts; labelled partial without `security.level.override`; secrets never present (grep test)",
    "size": "M",
    "parallel_with": "U20, U22",
-   "source": "features/F21-import-sync-export.md:1523",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1556",
+   "slice": "b",
    "deps": [
     "F21:F21-U20"
    ],
@@ -30716,11 +30540,11 @@
     "internal/exporter/jobs/*.go"
    ],
    "deps_raw": "U01, U20",
-   "acceptance": "RULE-52/53/54 tests; allow-list enforced at create and run; owner permission loss pauses; presigned URL 5 min; `export_job.downloaded` with ip hash",
+   "acceptance": "RULE-52/53/54 tests; scheduled and emailed exports always exclude restricted rows (RULE-48); allow-list enforced at create and run; owner permission loss pauses; presigned URL 5 min; `export_job.downloaded` with ip hash",
    "size": "M",
    "parallel_with": "U21",
-   "source": "features/F21-import-sync-export.md:1524",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1557",
+   "slice": "b",
    "deps": [
     "F21:F21-U01",
     "F21:F21-U20"
@@ -30756,8 +30580,8 @@
    "acceptance": "lazy chunk < 40 KB gzip; typed client generated from contract; pseudo-locale renders",
    "size": "S",
    "parallel_with": "U24..U27",
-   "source": "features/F21-import-sync-export.md:1525",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1558",
+   "slice": "a",
    "deps": [
     "F21:F21-U01"
    ],
@@ -30794,8 +30618,8 @@
    "acceptance": "Playwright: create Linear job against mock, scope tree lazy loads, CSV mapper previews dates; axe 0 serious",
    "size": "L",
    "parallel_with": "U25, U26",
-   "source": "features/F21-import-sync-export.md:1526",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1559",
+   "slice": "a",
    "deps": [
     "F21:F21-U23",
     "F21:F21-U29"
@@ -30836,8 +30660,8 @@
    "acceptance": "10k-row user mapping scrolls at 60 fps; blocked Next when blockers; bypass modal; rollback typed confirmation; SSE progress batching verified",
    "size": "L",
    "parallel_with": "U24, U26",
-   "source": "features/F21-import-sync-export.md:1527",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1560",
+   "slice": "a",
    "deps": [
     "F21:F21-U23",
     "F21:F21-U24"
@@ -30871,8 +30695,8 @@
    "acceptance": "field-set overlap prevented in UI; conflict resolve updates issue banner; drift banner; health sparkline",
    "size": "L",
    "parallel_with": "U24, U25, U27",
-   "source": "features/F21-import-sync-export.md:1528",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1561",
+   "slice": "c",
    "deps": [
     "F21:F21-U23"
    ],
@@ -30904,8 +30728,8 @@
    "acceptance": "redact switch locked without `export.customer_data`; workspace export typed confirmation; download via anchor in shadow root",
    "size": "M",
    "parallel_with": "U24..U26",
-   "source": "features/F21-import-sync-export.md:1529",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1562",
+   "slice": "b",
    "deps": [
     "F21:F21-U23"
    ],
@@ -30938,8 +30762,8 @@
    "acceptance": "every path/method/status in the YAML exercised; every atom allow and deny; 402 for missing entitlements",
    "size": "M",
    "parallel_with": "U29..U31",
-   "source": "features/F21-import-sync-export.md:1530",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1563",
+   "slice": "a",
    "deps": [
     "F21:F21-U15",
     "F21:F21-U19",
@@ -30980,8 +30804,8 @@
    "acceptance": "fakes honour pagination, rate limits (429 + reset headers), redirects, webhooks with signatures; 3 sizes (100, 10k, 1M-synthetic generator)",
    "size": "M",
    "parallel_with": "all",
-   "source": "features/F21-import-sync-export.md:1531",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1564",
+   "slice": "a",
    "deps": [
     "F21:F21-U01"
    ],
@@ -31018,8 +30842,8 @@
    "acceptance": "all scenarios in section 11 pass in CI (perf nightly); dashboards render; runbook covers stuck job, rate-limit pause, webhook outage",
    "size": "L",
    "parallel_with": "-",
-   "source": "features/F21-import-sync-export.md:1532",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1565",
+   "slice": "a",
    "deps": [
     "F21:F21-U15",
     "F21:F21-U19",
@@ -31047,87 +30871,6 @@
    "on_critical_path": false
   },
   {
-   "id": "F21:F21-U31",
-   "feature": "F21",
-   "local_id": "F21-U31",
-   "num": 31,
-   "title": "Jira Server/DC REST adapter (source)",
-   "side": "api",
-   "files_raw": "`internal/importer/adapters/jiraserver/{client,search,issue,users,attachments,discover}.go`, `testdata/jiraserver/*.json`",
-   "paths": [
-    "internal/importer/adapters/jiraserver/client.go",
-    "internal/importer/adapters/jiraserver/search.go",
-    "internal/importer/adapters/jiraserver/issue.go",
-    "internal/importer/adapters/jiraserver/users.go",
-    "internal/importer/adapters/jiraserver/attachments.go",
-    "internal/importer/adapters/jiraserver/discover.go",
-    "testdata/jiraserver/*.json"
-   ],
-   "deps_raw": "U03, U04, U06, U12",
-   "acceptance": "PAT auth only; startAt paging over 5k fixture issues; changelog, comments, worklogs, attachments mapped as 8.5.3b; 429/503 backoff; private host blocked unless allowed; read-only client (GET only)",
-   "size": "L",
-   "parallel_with": "U32, U33",
-   "source": "features/F21-import-sync-export.md:1533",
-   "slice": "",
-   "deps": [
-    "F21:F21-U03",
-    "F21:F21-U04",
-    "F21:F21-U06",
-    "F21:F21-U12"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F21:F21-U03",
-    "F21:F21-U04",
-    "F21:F21-U06",
-    "F21:F21-U12"
-   ],
-   "level": 4,
-   "level_after_spikes": 4,
-   "duration_days": 2.0,
-   "earliest_finish_days": 5.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F21:F21-U32",
-   "feature": "F21",
-   "local_id": "F21-U32",
-   "num": 32,
-   "title": "Two-way sync flag and rollout gate",
-   "side": "api",
-   "files_raw": "`internal/syncer/flags/two_way.go`, `internal/syncer/flags/two_way_test.go`",
-   "paths": [
-    "internal/syncer/flags/two_way.go",
-    "internal/syncer/flags/two_way_test.go"
-   ],
-   "deps_raw": "U16, U18",
-   "acceptance": "flag `f21.sync_two_way` per workspace, on for our workspace only by default; others forced one-way (outbound writes refused with `sync_two_way_disabled`); toggle audited; loop-prevention layers unchanged",
-   "size": "S",
-   "parallel_with": "U31",
-   "source": "features/F21-import-sync-export.md:1534",
-   "slice": "",
-   "deps": [
-    "F21:F21-U16",
-    "F21:F21-U18"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F21:F21-U16",
-    "F21:F21-U18"
-   ],
-   "level": 4,
-   "level_after_spikes": 4,
-   "duration_days": 0.5,
-   "earliest_finish_days": 6.0,
-   "on_critical_path": false
-  },
-  {
    "id": "F21:F21-U33",
    "feature": "F21",
    "local_id": "F21-U33",
@@ -31145,8 +30888,8 @@
    "acceptance": "banned scope: create/run of any import, export, sync, scheduled export refused with `account_banned` payload; running jobs stopped and download URLs revoked; UI shows the notice; read-only grant does not allow export unless `allow_export`",
    "size": "M",
    "parallel_with": "U31",
-   "source": "features/F21-import-sync-export.md:1535",
-   "slice": "",
+   "source": "features/F21-import-sync-export.md:1568",
+   "slice": "a",
    "deps": [
     "F21:F21-U15",
     "F21:F21-U22",
@@ -31168,39 +30911,45 @@
    "on_critical_path": false
   },
   {
-   "id": "F21:F21-U34",
+   "id": "F21:F21-U37",
    "feature": "F21",
-   "local_id": "F21-U34",
-   "num": 34,
-   "title": "UI: Jira Server/DC connect step",
-   "side": "ui",
-   "files_raw": "`src/features/admin-data/import/jiraserver/{ConnectJiraServerStep,PatHelp}.tsx`",
+   "local_id": "F21-U37",
+   "num": 37,
+   "title": "Import bypass grants: endpoints, wizard step, revalidation, tests (R3B-I1, proposal)",
+   "side": "api",
+   "files_raw": "`internal/importer/grants/{service,revalidate,repo}.go`, `internal/importer/grants/http.go`, `src/features/admin-data/import/steps/BypassGrantStep.tsx`, `internal/importer/grants/grants_security_test.go`",
    "paths": [
-    "src/features/admin-data/import/jiraserver/ConnectJiraServerStep.tsx",
-    "src/features/admin-data/import/jiraserver/PatHelp.tsx"
+    "internal/importer/grants/service.go",
+    "internal/importer/grants/revalidate.go",
+    "internal/importer/grants/repo.go",
+    "internal/importer/grants/http.go",
+    "src/features/admin-data/import/steps/BypassGrantStep.tsx",
+    "internal/importer/grants/grants_security_test.go"
    ],
-   "deps_raw": "U24, U31",
-   "acceptance": "URL + PAT form with connection test; file path alternative offered; errors for TLS/private host; axe clean",
-   "size": "S",
-   "parallel_with": "U33",
-   "source": "features/F21-import-sync-export.md:1536",
-   "slice": "",
+   "deps_raw": "U02, U08, U15",
+   "acceptance": "`POST|GET|DELETE /v1/import-bypass-grants`; issuer cannot equal grantee; header only for the job credential; grant revalidated in the chunk transaction; `bypass_grant_ended` pause; events `import_bypass_grant.*`, `gate.bypass_recorded`; RunStep shows grant name and expiry; tests of section 17",
+   "size": "M",
+   "parallel_with": "U24, U25",
+   "source": "features/F21-import-sync-export.md:1570",
+   "slice": "a",
    "deps": [
-    "F21:F21-U24",
-    "F21:F21-U31"
+    "F21:F21-U02",
+    "F21:F21-U08",
+    "F21:F21-U15"
    ],
    "soft_deps": [],
    "external": [],
    "unresolved": [],
    "deps_resolved": [
     "F00:U00",
-    "F21:F21-U24",
-    "F21:F21-U31"
+    "F21:F21-U02",
+    "F21:F21-U08",
+    "F21:F21-U15"
    ],
-   "level": 5,
-   "level_after_spikes": 5,
-   "duration_days": 0.5,
-   "earliest_finish_days": 6.0,
+   "level": 10,
+   "level_after_spikes": 10,
+   "duration_days": 1.0,
+   "earliest_finish_days": 15.5,
    "on_critical_path": false
   },
   {
@@ -31221,7 +30970,7 @@
    "acceptance": "50 golden vectors hash identically in Go and SQL; seq strictly increments under 20 concurrent writers",
    "size": "M",
    "parallel_with": "U-9,U-13",
-   "source": "features/F22-audit-retention-security-levels.md:976",
+   "source": "features/F22-audit-retention-security-levels.md:979",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -31256,7 +31005,7 @@
    "acceptance": "secrets redacted; > 16 KB truncated; failing audit insert rolls back the caller tx (RULE-1)",
    "size": "S",
    "parallel_with": "U-3",
-   "source": "features/F22-audit-retention-security-levels.md:977",
+   "source": "features/F22-audit-retention-security-levels.md:980",
    "slice": "",
    "deps": [
     "F22:U-1"
@@ -31290,7 +31039,7 @@
    "acceptance": "UPDATE/DELETE as app role fails; `draqen_retention` can delete only anchored prefix",
    "size": "S",
    "parallel_with": "U-2",
-   "source": "features/F22-audit-retention-security-levels.md:978",
+   "source": "features/F22-audit-retention-security-levels.md:981",
    "slice": "",
    "deps": [
     "F22:U-1"
@@ -31326,7 +31075,7 @@
    "acceptance": "keyset correct; filters; restricted rows hidden; p95 < 150 ms @ 5 M rows",
    "size": "M",
    "parallel_with": "U-5,U-6",
-   "source": "features/F22-audit-retention-security-levels.md:979",
+   "source": "features/F22-audit-retention-security-levels.md:982",
    "slice": "",
    "deps": [
     "F22:U-1"
@@ -31364,7 +31113,7 @@
    "acceptance": "1 M rows streamed < 60 s; `audit.exported` written; footer note",
    "size": "M",
    "parallel_with": "U-6",
-   "source": "features/F22-audit-retention-security-levels.md:980",
+   "source": "features/F22-audit-retention-security-levels.md:983",
    "slice": "",
    "deps": [
     "F22:U-4"
@@ -31401,7 +31150,7 @@
    "acceptance": "hourly anchor only when new rows; Object Lock compliance verified in Floci; `audit_anchor.failed` after 3 retries",
    "size": "M",
    "parallel_with": "U-4",
-   "source": "features/F22-audit-retention-security-levels.md:981",
+   "source": "features/F22-audit-retention-security-levels.md:984",
    "slice": "",
    "deps": [
     "F22:U-1"
@@ -31437,7 +31186,7 @@
    "acceptance": "tampered row detected with `first_bad_seq`; anchor mismatch flagged; purge-prefix chain verifies from anchor",
    "size": "M",
    "parallel_with": "U-8",
-   "source": "features/F22-audit-retention-security-levels.md:982",
+   "source": "features/F22-audit-retention-security-levels.md:985",
    "slice": "",
    "deps": [
     "F22:U-1",
@@ -31476,7 +31225,7 @@
    "acceptance": "ordered at-least-once; cursor survives crash; 5 failures auto-disable; secrets never returned",
    "size": "L",
    "parallel_with": "U-7",
-   "source": "features/F22-audit-retention-security-levels.md:983",
+   "source": "features/F22-audit-retention-security-levels.md:986",
    "slice": "",
    "deps": [
     "F22:U-1"
@@ -31515,7 +31264,7 @@
    "acceptance": "setting-sourced targets reject PUT with `use_setting`; bounds enforced; estimate cached into `last_estimate`",
    "size": "M",
    "parallel_with": "U-1",
-   "source": "features/F22-audit-retention-security-levels.md:984",
+   "source": "features/F22-audit-retention-security-levels.md:987",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -31550,7 +31299,7 @@
    "acceptance": "batches 5 000/200 ms; resume after kill; `keep` exempt; audit prefix delete only up to anchor; `retention.purge_completed` counts",
    "size": "L",
    "parallel_with": "U-11",
-   "source": "features/F22-audit-retention-security-levels.md:985",
+   "source": "features/F22-audit-retention-security-levels.md:988",
    "slice": "",
    "deps": [
     "F22:U-3",
@@ -31589,7 +31338,7 @@
    "acceptance": "not_markable for comments/issues; bulk caps; audit count",
    "size": "M",
    "parallel_with": "U-10",
-   "source": "features/F22-audit-retention-security-levels.md:986",
+   "source": "features/F22-audit-retention-security-levels.md:989",
    "slice": "",
    "deps": [
     "F22:U-9"
@@ -31624,7 +31373,7 @@
    "acceptance": "stale estimate 409; 24 h grace; skips keep/legal hold; resumable; bytes_freed matches storage delta in test",
    "size": "L",
    "parallel_with": "U-13",
-   "source": "features/F22-audit-retention-security-levels.md:987",
+   "source": "features/F22-audit-retention-security-levels.md:990",
    "slice": "",
    "deps": [
     "F22:U-11"
@@ -31664,7 +31413,7 @@
    "acceptance": "RULES 13-16, 29, 33; owner shortcut; internal-only static subjects",
    "size": "L",
    "parallel_with": "U-1",
-   "source": "features/F22-audit-retention-security-levels.md:988",
+   "source": "features/F22-audit-retention-security-levels.md:991",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -31702,7 +31451,7 @@
    "acceptance": "preview expands groups/roles <= 250/page; test reasons exact; audit `preview_viewed` deduped",
    "size": "M",
    "parallel_with": "U-15",
-   "source": "features/F22-audit-retention-security-levels.md:989",
+   "source": "features/F22-audit-retention-security-levels.md:992",
    "slice": "",
    "deps": [
     "F22:U-13"
@@ -31737,7 +31486,7 @@
    "acceptance": "subscribers removed; rollups S-7; cascade > 200 via job; undo restores; merge mismatch 409",
    "size": "L",
    "parallel_with": "U-14",
-   "source": "features/F22-audit-retention-security-levels.md:990",
+   "source": "features/F22-audit-retention-security-levels.md:993",
    "slice": "",
    "deps": [
     "F22:U-13"
@@ -31769,10 +31518,10 @@
     "internal/security/resolve_create.go"
    ],
    "deps_raw": "U-13",
-   "acceptance": "order parent>explicit>default; skipped warning + system_notice dedupe",
+   "acceptance": "order parent>explicit>default (team scope in the first release); default level always applies, no skipped-warning path (R3B-S3)",
    "size": "S",
    "parallel_with": "U-15",
-   "source": "features/F22-audit-retention-security-levels.md:991",
+   "source": "features/F22-audit-retention-security-levels.md:994",
    "slice": "",
    "deps": [
     "F22:U-13"
@@ -31806,7 +31555,7 @@
    "acceptance": "restricted events suppressed per S-11; viewer_scope matches fragment on 10k random cases",
    "size": "M",
    "parallel_with": "U-18",
-   "source": "features/F22-audit-retention-security-levels.md:992",
+   "source": "features/F22-audit-retention-security-levels.md:995",
    "slice": "",
    "deps": [
     "F22:U-6",
@@ -31846,7 +31595,7 @@
    "acceptance": "dropped ids delivered; 410 resync after retention; no level info on wire",
    "size": "M",
    "parallel_with": "U-17",
-   "source": "features/F22-audit-retention-security-levels.md:993",
+   "source": "features/F22-audit-retention-security-levels.md:996",
    "slice": "",
    "deps": [
     "F22:U-15"
@@ -31882,7 +31631,7 @@
    "acceptance": "coverage test enumerates all routes compiled by `authz.SQL` and fails on missing fragment; RLS guard returns zero restricted rows when fragment is forgotten",
    "size": "L",
    "parallel_with": "U-17",
-   "source": "features/F22-audit-retention-security-levels.md:994",
+   "source": "features/F22-audit-retention-security-levels.md:997",
    "slice": "",
    "deps": [
     "F22:U-13"
@@ -31923,7 +31672,7 @@
    "acceptance": "virtualised, keyset, URL-synced, states, shortcuts, a11y axe clean",
    "size": "L",
    "parallel_with": "U-21,U-22",
-   "source": "features/F22-audit-retention-security-levels.md:995",
+   "source": "features/F22-audit-retention-security-levels.md:998",
    "slice": "",
    "deps": [
     "F22:U-4",
@@ -31960,7 +31709,7 @@
    "acceptance": "progress via SSE, forms per kind, secrets write-only",
    "size": "M",
    "parallel_with": "U-20",
-   "source": "features/F22-audit-retention-security-levels.md:996",
+   "source": "features/F22-audit-retention-security-levels.md:999",
    "slice": "",
    "deps": [
     "F22:U-7",
@@ -31997,7 +31746,7 @@
    "acceptance": "estimate before save/execute; ack checkbox; progress; legal hold banner",
    "size": "L",
    "parallel_with": "U-20",
-   "source": "features/F22-audit-retention-security-levels.md:997",
+   "source": "features/F22-audit-retention-security-levels.md:1000",
    "slice": "",
    "deps": [
     "F22:U-9",
@@ -32043,7 +31792,7 @@
    "acceptance": "all tabs and states; owner view limited; keyboard",
    "size": "L",
    "parallel_with": "U-24",
-   "source": "features/F22-audit-retention-security-levels.md:998",
+   "source": "features/F22-audit-retention-security-levels.md:1001",
    "slice": "",
    "deps": [
     "F22:U-13",
@@ -32081,7 +31830,7 @@
    "acceptance": "chip never shows name to non-readers; default prefilled; navigates away on self-removal",
    "size": "M",
    "parallel_with": "U-23",
-   "source": "features/F22-audit-retention-security-levels.md:999",
+   "source": "features/F22-audit-retention-security-levels.md:1002",
    "slice": "",
    "deps": [
     "F22:U-15"
@@ -32117,7 +31866,7 @@
    "acceptance": "fixtures with 20 % restricted issues for 1 M-issue perf seed",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F22-audit-retention-security-levels.md:1000",
+   "source": "features/F22-audit-retention-security-levels.md:1003",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -32150,7 +31899,7 @@
    "acceptance": "every operation validates request/response; `x-permission` enforced",
    "size": "M",
    "parallel_with": "U-27",
-   "source": "features/F22-audit-retention-security-levels.md:1001",
+   "source": "features/F22-audit-retention-security-levels.md:1004",
    "slice": "",
    "deps": [
     "F22:U-1",
@@ -32216,7 +31965,7 @@
    "acceptance": "page spec identical to 9.6; links resolve",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F22-audit-retention-security-levels.md:1002",
+   "source": "features/F22-audit-retention-security-levels.md:1005",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -32247,7 +31996,7 @@
    "acceptance": "section 11.2 scenarios green",
    "size": "L",
    "parallel_with": "U-29",
-   "source": "features/F22-audit-retention-security-levels.md:1003",
+   "source": "features/F22-audit-retention-security-levels.md:1006",
    "slice": "",
    "deps": [
     "F22:U-19"
@@ -32282,7 +32031,7 @@
    "acceptance": "scenarios in 11.6 green on desktop and 375 px",
    "size": "M",
    "parallel_with": "U-28",
-   "source": "features/F22-audit-retention-security-levels.md:1004",
+   "source": "features/F22-audit-retention-security-levels.md:1007",
    "slice": "",
    "deps": [
     "F22:U-1",
@@ -32364,7 +32113,7 @@
    "acceptance": "alarms fire in test; dashboard renders",
    "size": "S",
    "parallel_with": "-",
-   "source": "features/F22-audit-retention-security-levels.md:1005",
+   "source": "features/F22-audit-retention-security-levels.md:1008",
    "slice": "",
    "deps": [
     "F22:U-6",
@@ -32403,7 +32152,7 @@
    "acceptance": "Provides `SecurityService` exactly as in F04 2.1: `DefaultFor(ctx, tx, LevelDefaultInput) (*uuid.UUID, *Warning, error)`; `Assign(ctx, tx, AssignInput{IssueID, LevelID *uuid.UUID, Cascade, Reason, Via}) (AssignResult, error)` (sets `app.security_assign='on'` for the statement, cascade inline <= 200 else job, writes `issue.security_level_changed` + audit); `RowVisible(ctx, tx, actor, issueID) (bool, error)`. Test: default order parent > explicit > rule project>type>team; cascade 201 children runs as job",
    "size": "L",
    "parallel_with": "F04-U18",
-   "source": "features/F22-audit-retention-security-levels.md:1006",
+   "source": "features/F22-audit-retention-security-levels.md:1009",
    "slice": "",
    "deps": [
     "F22:U-13"
@@ -32442,7 +32191,7 @@
    "acceptance": "`account.banned/unbanned/readonly_granted/readonly_revoked` and `botdetect.blocked` write instance-level audit rows with actor, reason, scope, signal list; bot-detection log retained 12 months then purged; rows not visible to tenant admins; verify chain still passes",
    "size": "M",
    "parallel_with": "U-33",
-   "source": "features/F22-audit-retention-security-levels.md:1007",
+   "source": "features/F22-audit-retention-security-levels.md:1010",
    "slice": "",
    "deps": [
     "F22:U-2",
@@ -32478,7 +32227,7 @@
    "acceptance": "every ban/unban/grant/detection action yields exactly one audit row; SIEM sink payload contains event type and scope but no data content",
    "size": "S",
    "parallel_with": "U-32",
-   "source": "features/F22-audit-retention-security-levels.md:1008",
+   "source": "features/F22-audit-retention-security-levels.md:1011",
    "slice": "",
    "deps": [
     "F22:U-32"
@@ -32513,7 +32262,7 @@
    "acceptance": "behind flag `audit.siem.splunk_enabled` (off at launch); HEC batching, token never returned, RFC5424 over TLS for syslog; same cursor and ordering guarantees as U-8; contract enum extended additively",
    "size": "M",
    "parallel_with": "",
-   "source": "features/F22-audit-retention-security-levels.md:1009",
+   "source": "features/F22-audit-retention-security-levels.md:1012",
    "slice": "",
    "deps": [
     "F22:U-8"
@@ -32547,7 +32296,7 @@
    "acceptance": "`SecurityLevel.no_external_translation` returned (read-only); F24 `ContentLoader` for issues/comments returns `security_level_id`; change audited `security` with before/after; archived level keeps its flag; test: issue at flagged level is blocked by F24 gate, unflagged level unaffected, level reassignment re-evaluates immediately",
    "size": "S",
    "parallel_with": "U-23",
-   "source": "features/F22-audit-retention-security-levels.md:1010",
+   "source": "features/F22-audit-retention-security-levels.md:1013",
    "slice": "",
    "deps": [
     "F22:U-13"
@@ -32581,7 +32330,7 @@
    "acceptance": "toggle with confirm and impact count; forbidden for non-managers; hint visible on issue sidebar for permitted viewers; keyboard + aria + pseudo-locale",
    "size": "S",
    "parallel_with": "U-23",
-   "source": "features/F22-audit-retention-security-levels.md:1011",
+   "source": "features/F22-audit-retention-security-levels.md:1014",
    "slice": "",
    "deps": [
     "F22:U-35",
@@ -32617,7 +32366,7 @@
    "acceptance": "S3 sink writes ordered objects with second bucket; webhook signature verified; level switch hides translate button and API returns `translation_disabled_for_scope`",
    "size": "S",
    "parallel_with": "",
-   "source": "features/F22-audit-retention-security-levels.md:1012",
+   "source": "features/F22-audit-retention-security-levels.md:1015",
    "slice": "",
    "deps": [
     "F22:U-8",
@@ -38558,138 +38307,6 @@
    "on_critical_path": false
   },
   {
-   "id": "F26:F26-U48",
-   "feature": "F26",
-   "local_id": "F26-U48",
-   "num": 48,
-   "title": "Crypto layer in the sync worker: key client, codec, locked state, key sharing, graceful re-key",
-   "side": "ui",
-   "files_raw": "`src/platform/sync/crypto/{codec,aad,keyring,unlock,share,rekey,marker}.js`, `src/platform/sync/engine/encrypted-store.js`",
-   "paths": [
-    "src/platform/sync/crypto/codec.js",
-    "src/platform/sync/crypto/aad.js",
-    "src/platform/sync/crypto/keyring.js",
-    "src/platform/sync/crypto/unlock.js",
-    "src/platform/sync/crypto/share.js",
-    "src/platform/sync/crypto/rekey.js",
-    "src/platform/sync/crypto/marker.js",
-    "src/platform/sync/engine/encrypted-store.js"
-   ],
-   "deps_raw": "U10, U20, U39, F17-U43",
-   "acceptance": "AES-256-GCM envelope `{_enc,e,iv,ct}` with AAD of db, store, key and epoch for segments, overlay, `e_<Type>`, mutations, drafts, details, comments, query cache and the encrypted `meta` keys; plaintext fields exactly as `browser-database.md` 16.4; `meta[crypto]` marker with `key_check`; unlock `POST /v1/sync/storage-key` in parallel with shell and worker boot, key held in worker memory only and derived per generation (HKDF, non-extractable); `key-request` and key handoff to other tabs over `BroadcastChannel`; Locked state when offline or 429 (no reads, no wipe); wrong key or unknown epoch without `previous` wipes and re-bootstraps; graceful rotation re-encrypts in idle, resumable, mutations preserved; GCM failure takes the corruption path; crc32 skipped for encrypted segments; no key, token or plaintext canary in any store; telemetry `bdb_unlock_*`, `bdb_crypto_ms` (1 in 50), `bdb_rekey_total`",
-   "size": "L",
-   "parallel_with": "U49",
-   "source": "features/F26-ui-shell-sync-engine.md:1026",
-   "slice": "",
-   "deps": [
-    "F17:F17-U43",
-    "F26:F26-U10",
-    "F26:F26-U20",
-    "F26:F26-U39"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F17:F17-U43",
-    "F26:F26-U10",
-    "F26:F26-U20",
-    "F26:F26-U39"
-   ],
-   "level": 14,
-   "level_after_spikes": 14,
-   "duration_days": 2.0,
-   "earliest_finish_days": 18.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F26:F26-U49",
-   "feature": "F26",
-   "local_id": "F26-U49",
-   "num": 49,
-   "title": "Strict profile applier: policy watcher, plaintext to encrypted generation, caps, memory mode",
-   "side": "ui",
-   "files_raw": "`src/platform/sync/strict/{profile,migrate,policy-watch,memory-mode,idle}.js`, `src/platform/sync/engine/persist-gate.js`",
-   "paths": [
-    "src/platform/sync/strict/profile.js",
-    "src/platform/sync/strict/migrate.js",
-    "src/platform/sync/strict/policy-watch.js",
-    "src/platform/sync/strict/memory-mode.js",
-    "src/platform/sync/strict/idle.js",
-    "src/platform/sync/engine/persist-gate.js"
-   ],
-   "deps_raw": "U48, U13, U20, F17-U44",
-   "acceptance": "reads `me.settings.strict_data_rules` and manifest `policy.version` and reacts to the `config` frame; on: new encrypted generation `N+1`, mutations and drafts carried over re-encrypted, old plaintext database deleted after the swap, `blobs` and `draqen-user-thumbs-v1` removed, `persist()` never called, comment cache off, caps applied from the server values; off: queue flushed when online then wipe and normal bootstrap, offline devices wipe at next contact and report lost unsent changes once; `security.strict_local_storage=memory` forces `storage=memory` for the session (no IndexedDB, no Cache Storage, no unlock call); idle wipe default 12 h also in embedded mode; the policy is never inferred client-side",
-   "size": "M",
-   "parallel_with": "U50, U51",
-   "source": "features/F26-ui-shell-sync-engine.md:1027",
-   "slice": "",
-   "deps": [
-    "F17:F17-U44",
-    "F26:F26-U13",
-    "F26:F26-U20",
-    "F26:F26-U48"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F17:F17-U44",
-    "F26:F26-U13",
-    "F26:F26-U20",
-    "F26:F26-U48"
-   ],
-   "level": 15,
-   "level_after_spikes": 15,
-   "duration_days": 1.0,
-   "earliest_finish_days": 19.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F26:F26-U50",
-   "feature": "F26",
-   "local_id": "F26-U50",
-   "num": 50,
-   "title": "UI: Locked screen, strict banners, devices in Preferences",
-   "side": "ui",
-   "files_raw": "`src/platform/chrome/{LockedScreen,StrictBanner}.jsx`, `src/platform/devices-ui/DevicesSection.jsx` (mounted by the Sessions section of U22), `src/platform/sync/crypto/i18n.en.js` (keys `sync.locked.*`, `prefs.devices.*`)",
-   "paths": [
-    "src/platform/chrome/LockedScreen.jsx",
-    "src/platform/chrome/StrictBanner.jsx",
-    "src/platform/devices-ui/DevicesSection.jsx",
-    "src/platform/sync/crypto/i18n.en.js",
-    "src/platform/sync/crypto/sync.locked.*",
-    "src/platform/sync/crypto/prefs.devices.*"
-   ],
-   "deps_raw": "U48, U21, U22",
-   "acceptance": "Locked screen states (offline with retry, rate limited with countdown, revoked, wrong key, unlocking) with the plain sentence that offline cold start is not available under strict data rules and that unsent changes are kept; non-blocking banner when strict data rules switched on (one-time resync) and when the queue is flushed before a wipe; Preferences > Sessions lists this and other browsers (label, last used) with Remove device (`DELETE /v1/sync/storage-key/{device_id}`); keyboard and axe 0 serious; pseudo-locale; works inside the shadow root",
-   "size": "M",
-   "parallel_with": "U49",
-   "source": "features/F26-ui-shell-sync-engine.md:1028",
-   "slice": "",
-   "deps": [
-    "F26:F26-U21",
-    "F26:F26-U22",
-    "F26:F26-U48"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F26:F26-U21",
-    "F26:F26-U22",
-    "F26:F26-U48"
-   ],
-   "level": 15,
-   "level_after_spikes": 15,
-   "duration_days": 1.0,
-   "earliest_finish_days": 19.5,
-   "on_critical_path": false
-  },
-  {
    "id": "F26:F26-U52",
    "feature": "F26",
    "local_id": "F26-U52",
@@ -38726,50 +38343,6 @@
    "level_after_spikes": 13,
    "duration_days": 1.0,
    "earliest_finish_days": 15.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F26:F26-U51",
-   "feature": "F26",
-   "local_id": "F26-U51",
-   "num": 51,
-   "title": "Encrypted-case test suite and benchmark harness",
-   "side": "infra",
-   "files_raw": "`src/platform/sync/crypto/__tests__/*`, `e2e/strict-data-rules.spec.js`, `tools/engine-bench/crypto-bench.js`, `tools/mock-storage-key/server.js` (plugs into the U29 mock server as a route module)",
-   "paths": [
-    "src/platform/sync/crypto/__tests__/*",
-    "e2e/strict-data-rules.spec.js",
-    "tools/engine-bench/crypto-bench.js",
-    "tools/mock-storage-key/server.js"
-   ],
-   "deps_raw": "U48, U49, U50, U29, U30",
-   "acceptance": "Vitest with `fake-indexeddb` and Node `crypto.webcrypto` plus a fake key server covering `browser-database.md` section 19 cases 1-7 (round trip and canary scan, key loss, wrong key and tamper, graceful rotation with kill and resume, crypto-shred, offline relaunch with key handoff, policy transitions); Playwright on Chromium, Firefox and WebKit for the end-to-end cases and the canary scan of the real profile; `crypto-bench` measures hydrate, bootstrap persist, 500-row delta commit and re-key at 10k and 50k issues with and without encryption and writes the budgets back (S13 supplies the first numbers); CI job runs the suite in the enabled configuration",
-   "size": "M",
-   "parallel_with": "none",
-   "source": "features/F26-ui-shell-sync-engine.md:1030",
-   "slice": "",
-   "deps": [
-    "F26:F26-U29",
-    "F26:F26-U30",
-    "F26:F26-U48",
-    "F26:F26-U49",
-    "F26:F26-U50"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F26:F26-U29",
-    "F26:F26-U30",
-    "F26:F26-U48",
-    "F26:F26-U49",
-    "F26:F26-U50"
-   ],
-   "level": 16,
-   "level_after_spikes": 16,
-   "duration_days": 1.0,
-   "earliest_finish_days": 20.5,
    "on_critical_path": false
   },
   {
@@ -43998,7 +43571,7 @@
    "level_after_spikes": 8,
    "duration_days": 2.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F29:F29-U13",
@@ -44150,7 +43723,7 @@
    "level_after_spikes": 8,
    "duration_days": 2.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F29:F29-U17",
@@ -45238,7 +44811,7 @@
   "F20:F20-U13",
   "F29:F29-U02",
   "F29:F29-U11",
-  "F29:F29-U12",
+  "F29:F29-U16",
   "F29:F29-U18",
   "F29:F29-U19",
   "F29:F29-U31",
@@ -45249,10 +44822,10 @@
  ],
  "critical_path_days": 22.0,
  "simulation_days": {
-  "5": 277.5,
-  "10": 139.5,
-  "20": 70.5,
-  "40": 36.0,
+  "5": 275.0,
+  "10": 138.0,
+  "20": 69.5,
+  "40": 35.5,
   "80": 22.0
  }
 }

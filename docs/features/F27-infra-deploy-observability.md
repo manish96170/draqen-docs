@@ -1619,3 +1619,11 @@ Effort: about 25 session-days in total, 22.5 at launch scope. Lower bound; add r
 ### 20.5 DECISIONS-NEEDED (copy of `portability.md` section 12, defaults used above)
 PD-1 launch adapters (default: AWS, container, VM, compose); PD-2 OCI support level (default: supported with monthly smoke); PD-4 s3compat only at launch; PD-5 audit `witness` mode allowed; PD-6 Cloud Run queue = Postgres with min-instances 1; PD-7 default key custody on VM = localfile with warning; PD-10 run spike S9 on an A1 VM before marketing the VM profile.
 
+
+
+## Round 3 alignment (batch 20)
+
+Applied from DEC-1, DEC-2, DEC-3 (`data-model/06` 14.3, `data-model/01` 4.5):
+- The partition job `system.partitions` creates partitions **30 days ahead**; every PART-M and PART-D table has a `DEFAULT` partition, and a write-gate alarm fires on `system.partition_default_used`.
+- The audit sealer job `audit.seal` runs hourly (async sealing of the audit chain; never on the request path).
+- CDK defines no BYPASSRLS role: runtime roles are `draqen_app`, `draqen_system` (NOINHERIT, column grants), `draqen_authn` and the NOLOGIN privileged-mode roles of `data-model/01` 4.5.

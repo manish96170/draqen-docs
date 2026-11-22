@@ -17,7 +17,7 @@ Covers everything an admin configures that is not identity/roles (01), issue row
 | 7 | Custom field defs are workspace-wide; enablement/required/visibility live in `field_configs`; 12 field types; role fields are `user`/`multiuser` defs with `is_role_field` | R5.1, R5.2, issue-detail §4.1 |
 | 8 | Field config layers: workspace default -> team -> issue type -> team+type, **attribute-level** merge (NULL = inherit) | admin-fields §2 |
 | 9 | Required modes: `never`, `on_create`, `on_transition` (statuses/categories), `always` | admin-fields §2 |
-| 10 | Archive, type-change (preview + job + rollback), backfill (set value / exempt / block publish), usage report | admin-fields §3 |
+| 10 | Archive, type-change (preview + job + rollback), backfill (set value only; exempt and block publish removed, batch 20), usage report | admin-fields §3 |
 | 11 | Draft/publish + versions + restore for **workflow, fields (configs and backfills only), roles, rules** (+ `blueprint` apply plans, R23); effective-config cache invalidated by event/epoch | R9.1, R15 |
 | 12 | 14 renameable terms, singular+plural per language; no arbitrary UI-string override for admins (`ui_string_overrides` is internal) | admin-workspace §2 |
 | 13 | Blueprints: built-in Software team / Support / Blank, custom, export/import signed package (config only, no secrets), additive merge preview, apply log | admin-workspace §3 |
@@ -53,7 +53,6 @@ erDiagram
   field_configs }o--|| effective_field_configs : "folded into"
   custom_field_defs ||--o{ field_change_jobs : changed_by_id
   field_change_jobs ||--o{ field_change_backups : backs_up
-  custom_field_defs ||--o{ field_requirement_exemptions : exempts
   custom_field_defs ||--o{ team_role_defaults : defaults
   custom_field_defs ||--o{ project_role_defaults : defaults
   teams ||--o{ team_role_defaults : has
@@ -93,6 +92,8 @@ CREATE POLICY tenant_isolation ON <t>
 ## A. Workflow engine
 
 ### 3.1 `workflows`
+**Tier:** launch
+
 Purpose: named set of statuses + transitions. Teams/types are bound via `team_issue_types`. Config is edited through drafts (`config_drafts.domain='workflow'`); live rows are the published state. The workflow draft carries workflow, statuses, transitions, ACL, gates, `sla_pause_status_ids` and `deletions` only; `team_issue_types` and `status_visibility` are **not** part of it (3.6, 3.7; F06 D-F06-4).
 
 | Column | Type | Null | Default | Notes |
@@ -115,6 +116,8 @@ RLS: tenant. Retention: never hard-deleted while any status of it is referenced 
 Events: `workflow.created`, `workflow.updated` (catalogue); `workflow.archived`, `workflow.restored` (addenda; the catalogue's `workflow.deleted` applies only to a hard delete of a never-published unused workflow); publication is `config_version.published`. Permissions: `workflow.read`, `workflow.edit`, `workflow.publish`.
 
 ### 3.2 `statuses`
+**Tier:** launch
+
 Purpose: a status inside one workflow. Never hard-deleted (issue history references the id); deletion = soft delete via `status_deletion_plans`.
 
 | Column | Type | Null | Default | Notes |
@@ -145,6 +148,8 @@ Events (catalogue names): `status.created`, `status.updated` (rename/colour/cate
 Invariants (service, validated at publish): >=1 default; >=1 `completed`; >=1 `canceled`; strict-mode reachability; a category change does NOT recompute `started_at/completed_at` (applies going forward) but **does enqueue job `issues.recompute_status_category`** (owned by 02) to refresh the denormalised `issues.status_category`.
 
 ### 3.3 `workflow_transitions`
+**Tier:** launch
+
 Purpose: edges of the transition map. In **strict** teams a move is allowed only if an enabled edge `(from,to)` or `(NULL,to)` exists. In **free** teams edges are optional and exist only to hang ACL/gates on (gates attached to `(NULL,to)` apply to every entry into `to`).
 
 | Column | Type | Null | Default | Notes |
@@ -166,7 +171,9 @@ RLS: tenant. Retention: hard-deleted with draft publish (versions keep history).
 Events: none of its own (transitions are published with the workflow: `config_version.published` with the diff, plus `workflow.updated`). Permission atoms: dynamic `workflow.transition.<from_status_id>.<to_status_id>` (open by default, catalogue 3.2) and `workflow.transitions.edit` (edit matrix).
 
 ### 3.4 `workflow_transition_acl`
-Purpose: **authoritative storage (S10)** behind the dynamic atoms `workflow.transition.<from>.<to>`: per-transition allowed/denied roles, groups and member types (R7.6: all configurable, default unrestricted). There are no per-transition rows in `role_permissions` (01 rejects them); `catalogs/permissions.md` 1.6 is only a description of how the atom is evaluated against this table. The authz layer (01, evaluation step 10) reads this table for every dynamic transition atom; no rows + `access_mode='everyone'` = allow.
+**Tier:** launch
+
+Purpose: **authoritative storage (S10)** behind the dynamic atoms `workflow.transition.<from>.<to>`: per-transition allowed/denied roles, groups and member types (R7.6: all configurable, default unrestricted). There are no per-transition rows in `role_permissions` (01 rejects them); `catalogs/permissions.md` 1.6 is only a description of how the atom is evaluated against this table. Every write to this table bumps `workspaces.roles_epoch` (01 3.1.2; one counter replaces the old `authz_version`). The authz layer (01, evaluation step 10) reads this table for every dynamic transition atom; no rows + `access_mode='everyone'` = allow.
 
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -185,6 +192,8 @@ Indexes: `(transition_id)`; `(workspace_id, role_id) WHERE role_id IS NOT NULL` 
 Events: part of `config_version.published` / `workflow.updated` (AU audit row with before/after). Permissions: `workflow.transitions.edit`.
 
 ### 3.5 `workflow_gates`
+**Tier:** launch
+
 Purpose: gate definitions evaluated in the issue write transaction on a status change (and `on_create` into initial status). **Table name `workflow_gates` is final (R15); 06 references it by this exact name** and keeps only the read-only registry table `gate_types` (06 3.11). This table stores `gate_type` + validated `config`.
 
 | Column | Type | Null | Default | Notes |
@@ -230,6 +239,8 @@ Example row (Support blueprint, "Resolved" needs an external comment and a resol
 Relation to `field_configs.required_mode='on_transition'`: both are evaluated; the missing-field lists are unioned. Field-config requirements are global per field; a `required_fields` gate is specific to one edge.
 
 ### 3.6 `team_issue_types` (owner: 03, R2)
+**Tier:** launch
+
 Purpose: enable an issue type (02 `issue_types`, workspace-level) in a team and bind it to a workflow; per-(team,type) template and SLA policy overrides. **Edited immediately by its own endpoints, not through the workflow draft** (F06 D-F06-4; resolved, see section F-doc requests resolved): each write is one transaction (rows + `config.bump(workflow)` + audit + events). Changing `workflow_id` with existing issues runs the status-mapping job `workflow.rebind_run`; the write is refused (`workflow.unmapped_issues`) without a complete mapping. 02 references this table only (its former 3.4 definition is removed by R2).
 
 | Column | Type | Null | Default | Notes |
@@ -247,10 +258,12 @@ Purpose: enable an issue type (02 `issue_types`, workspace-level) in a team and 
 | version | int | no | 1 |  |
 
 Constraints: **PK `(team_id, issue_type_id)`** (pure join table); `unique (workspace_id, team_id, issue_type_id)`; all FKs composite. Changing `workflow_id` with existing issues of that type requires a status-mapping job (service) and is rejected if an open mapping is missing (publish error `workflow.unmapped_issues`). `ON DELETE` of issue types/teams: types are archived not deleted; teams soft-deleted only when empty, so no cascade needed.
-Indexes: PK serves "resolve workflow for create/move" (02 trigger `issues_status_guard` reads it); `(workspace_id, workflow_id)` serves workflow usage counts and the archive guard; `(workspace_id, team_id, position) WHERE enabled` serves the type picker (`GET /v1/teams/{id}/issue-types`); `(workspace_id, issue_type_id)` (FK index, type archive impact); `(workspace_id, sla_policy_id) WHERE sla_policy_id IS NOT NULL`; `(workspace_id, default_template_id) WHERE default_template_id IS NOT NULL` (FK indexes).
+Indexes: PK serves "resolve workflow for create/move" (02 trigger `issues_status_guard` reads it; the guard takes the `statuses` row `FOR KEY SHARE` so a concurrent status delete cannot race the issue write, and rejects a soft-deleted status, F06-41; lock order `data-model/02` 3.1); `(workspace_id, workflow_id)` serves workflow usage counts and the archive guard; `(workspace_id, team_id, position) WHERE enabled` serves the type picker (`GET /v1/teams/{id}/issue-types`); `(workspace_id, issue_type_id)` (FK index, type archive impact); `(workspace_id, sla_policy_id) WHERE sla_policy_id IS NOT NULL`; `(workspace_id, default_template_id) WHERE default_template_id IS NOT NULL` (FK indexes).
 RLS: tenant. Events (catalogue 3.5): `issue_type.team_enabled`, `issue_type.team_disabled`; rebinding of workflow/template/SLA emits `issue_type.team_updated` (addenda). Permissions: `issue_type.enable` (team/workspace scope), `team.settings.workflow.edit` (default workflow). Changes that alter the workflow binding travel inside the workflow draft (`config_drafts.domain='workflow'`, schema 5.4) and are applied at publish.
 
 ### 3.7 `status_visibility`
+**Tier:** launch
+
 Purpose: hide a status (picker, board column, filter option) from a whole team, or from roles/groups/member types within a team. A row = hidden. Issues already in the status stay visible read-only where the user can see the issue. **Edited immediately by its own endpoint, not carried in the workflow draft** (F06 D-F06-4); one transaction with `config.bump(workflow)`, audit and event.
 
 | Column | Type | Null | Default | Notes |
@@ -268,6 +281,8 @@ Indexes: `(team_id, status_id)` (picker filtering per team); `(workspace_id, rol
 Events (catalogue): `status.visibility_changed`. Permission: `workflow.status.visibility.manage` (team admin).
 
 ### 3.8 `status_deletion_plans`
+**Tier:** launch
+
 Purpose: audited batch plan for deleting/archiving a status. Created by `POST /v1/statuses/{id}/delete-plan` (impact), executed as a job.
 
 | Column | Type | Null | Default | Notes |
@@ -294,6 +309,8 @@ Events: `status.deleted` on completion (catalogue payload `status_id, replacemen
 ## B. Custom fields and field configuration
 
 ### 3.9 `custom_field_defs`
+**Tier:** launch
+
 Purpose: workspace-wide definition of a custom field (including role fields). Values live in `issues.custom` (02) as `{ "<field_id>": value }`. **Definitions and options apply immediately and are not part of any draft** (F06 D-F06-2): a new or edited def is inert until a `field_configs` row enables it (defaults `is_visible=false`), so there is nothing to stage. Each immediate write is one transaction (row + `config.bump(fields)` + audit + event); effects on resolution (archive, restore, option change, type convert) enqueue `fields.recompute`. Only `field_configs` and `backfills` go through the `fields` draft.
 
 | Column | Type | Null | Default | Notes |
@@ -338,6 +355,8 @@ Type is changeable only through `field_change_jobs` (kind `convert`).
 RLS: tenant. Events (catalogue): `field.created`, `field.updated`, `field.archived`, `field.restored`, `field.type_converted`; `field.indexed` (addenda, internal). Permissions: `field.definition.read`, `field.definition.manage`, `role_field.manage` (role fields), `field.convert`, `field.usage.read`; `field.<key>.view`/`field.<key>.edit` atoms are generated from `key` (role fields too).
 
 ### 3.10 `custom_field_options`
+**Tier:** launch
+
 Purpose: options of `select`/`multiselect` fields (ids stable, labels editable, archived not deleted so old values still render).
 
 | Column | Type | Null | Default | Notes |
@@ -355,6 +374,8 @@ Purpose: options of `select`/`multiselect` fields (ids stable, labels editable, 
 Constraints: `unique(workspace_id,id)`; `unique (field_id, key)`; check parent field type in (select, multiselect) (trigger). Indexes: `(field_id, sort_key) WHERE archived_at IS NULL` (option pickers, filter dropdown). Events: option changes are carried by `field.updated` (catalogue: "edit label, options"); no separate event. Permission: `field.definition.manage`.
 
 ### 3.11 `field_configs`
+**Tier:** launch
+
 Purpose: layered, attribute-level configuration of one field (built-in or custom) at one scope. **NULL attribute = inherit from the next lower layer.** One row per (field, team, issue type).
 
 | Column | Type | Null | Default | Notes |
@@ -404,6 +425,8 @@ Example rows (JSON representation as in the package and in `config_drafts.docume
 ```
 
 ### 3.12 `effective_field_configs` (materialised cache)
+**Tier:** launch
+
 Purpose: pre-folded resolver output per (team, issue type) so `create-config`, `field-config` and server validation never fold layers per request. Derived, rebuildable, never authoritative.
 
 | Column | Type | Null | Default | Notes |
@@ -433,6 +456,8 @@ Strategy: (1) **write path**: publish bumps `config_epochs.fields_epoch` and enq
 RLS: tenant. Retention: rows for removed `team_issue_types` combos deleted by the sweeper. Events: none (internal job log only; cache invalidation rides `config_version.published`).
 
 ### 3.13 `field_change_jobs`
+**Tier:** launch
+
 Purpose: preview + execution record for type conversion and backfill (admin-fields §3). For a def with `entity_type='project'` the convert job rewrites `projects.custom` (04) instead of `issues.custom` and backfill is not offered (F10 RULE-38, D-F10-5); while a job is `queued`/`running` for a field, F06 `fields.IsLocked` makes 02 answer `409 field_locked` on writes of that field.
 
 | Column | Type | Null | Default | Notes |
@@ -456,6 +481,8 @@ Constraints: unique partial `(field_id) WHERE status IN ('queued','running')`. I
 Events: `field.type_converted` (convert completed), `field.backfill_completed` (backfill completed) (catalogue); failure/rollback emit `field.change_failed` (addenda). Permissions: `field.convert`, `field.backfill`. Retention: 1 year.
 
 ### 3.14 `field_change_backups`
+**Tier:** launch
+
 Purpose: original values for rollback during the window. No updated_at.
 
 | Column | Type | Null | Notes |
@@ -466,23 +493,14 @@ Purpose: original values for rollback during the window. No updated_at.
 | old_value | jsonb | yes | NULL = key was absent |
 | created_at | timestamptz | no | |
 
-PK `(job_id, issue_id)`. Index: PK. RLS tenant. Retention: deleted when job is `expired`/`rolled_back` (sweeper after `rollback_until`). Size: bounded by affected issues (<= 1M rows x small).
+PK `(job_id, issue_id)`. Index: PK. RLS tenant. Retention: deleted when job is `expired`/`rolled_back` (sweeper after `rollback_until`); the window is 14 days (D-wfc-5). Size: bounded by affected issues (up to 1M rows x small).
 
-### 3.15 `field_requirement_exemptions`
-Purpose: backfill strategy `exempt`: existing issues that lack a now-required field are exempt until their next edit of that field/issue. No updated_at.
-
-| Column | Type | Null | Notes |
-|---|---|---|---|
-| workspace_id | uuid | no | |
-| field_id | uuid | no | composite FK -> custom_field_defs (built-in fields: `builtin_key text` column alternative: see below) |
-| builtin_key | text | yes | for built-in fields (then field_id null) |
-| issue_id | uuid | no | composite FK -> issues |
-| job_id | uuid | no | FK -> field_change_jobs |
-| created_at | timestamptz | no | |
-
-PK `(workspace_id, issue_id, field_id, builtin_key)` is replaced by `unique (workspace_id, issue_id, field_id, builtin_key) NULLS NOT DISTINCT` + surrogate `id uuid` PK. CHECK exactly one of field_id/builtin_key. Index: unique index (gate check: "is this issue exempt for this field?"), `(job_id)` (cleanup). Rule: the row is deleted when the issue's field gets a value or when the issue is next updated via any path that touches the field (service, in the same transaction). Retention: unlimited until deleted by the rule; job cancel/rollback deletes by `job_id`.
+### 3.15 (removed)
+The table `field_requirement_exemptions` and the backfill strategies `exempt` and `block_publish` are removed (F06b trim list, owner Nov 22, batch 20): requirements apply to new writes only and publish shows a violation count as a warning. The number 3.15 is kept so later section references stay valid.
 
 ### 3.16 `config_references`
+**Tier:** launch
+
 Purpose: generic reference index so deleting/renaming a status, field, option, workflow or type can list what depends on it (status deletion impact, field usage report, publish validation). Maintained by **each owner in its own write transaction** through a shared helper `refs.Replace(referrer_type, referrer_id, targets[])`.
 
 | Column | Type | Null | Notes |
@@ -502,6 +520,8 @@ Usage report (`GET /v1/fields/{id}/usage`) = this table + `count(*)` over `issue
 ## C. Role-field defaults
 
 ### 3.17 `team_role_defaults`
+**Tier:** launch
+
 Purpose: default people for a role field (e.g. Dev lead) at team level; copied into new issues when empty (inheritance: issue > project > team > workspace static default in `field_configs`).
 
 | Column | Type | Null | Default | Notes |
@@ -517,6 +537,8 @@ Purpose: default people for a role field (e.g. Dev lead) at team level; copied i
 Constraints: `unique (team_id, field_id, issue_type_id, user_id) NULLS NOT DISTINCT`; for `type='user'` fields at most one non-null user per (team, field, type) (trigger). Indexes: `(team_id, field_id)` (create-time lookup); `(workspace_id, user_id)` (member removal impact: removed members' defaults are deleted by 01's offboarding hook). RLS tenant. Events: `team_role_default.updated` (addenda). Permission: `role_field.defaults.manage` (team scope).
 
 ### 3.18 `project_role_defaults`
+**Tier:** launch
+
 Same shape keyed by project (04 5.1 `projects`, `unique(workspace_id,id)` confirmed): `id, workspace_id, project_id (composite FK -> projects), field_id, user_id (null = explicit none), sort_key`. Unique `(project_id, field_id, user_id) NULLS NOT DISTINCT`; index `(project_id, field_id)`; `(workspace_id, user_id)`. Resolution at issue create: first level that has **any row** for the field (project -> team+type -> team -> workspace `field_configs` static default) is used as the whole list (a NULL-user row means empty). Events `project_role_default.updated` (addenda). Permission `role_field.defaults.manage` (project scope).
 
 ---
@@ -547,6 +569,8 @@ Indexes:
 ## D. Terminology and blueprints
 
 ### 3.19 `terminology`
+**Tier:** launch
+
 Purpose: the 14 renameable terms, per language. Lookup falls back to the language catalogue default.
 
 | Column | Type | Null | Notes |
@@ -562,6 +586,8 @@ Purpose: the 14 renameable terms, per language. Lookup falls back to the languag
 PK `(workspace_id, term_key, language)` (pure join-like key table); FK `(workspace_id)`. Index: PK serves the load of all terms for a workspace+language (`GET /v1/workspace/terminology`); cached by `config_epochs.terminology_epoch`. Seeds: blueprints. Events: `terminology.updated` (catalogue payload `changes[]`). Permission: `workspace.terminology.manage`. Entitlement `terminology` (Pro+ per plans doc: "basic" on Free = 3 terms; enforced in service). Issue **type** names are separate (`issue_types.name_i18n`, 02).
 
 ### 3.20 `blueprints`
+**Tier:** GA
+
 Purpose: identity of a blueprint (built-in, custom, imported). Content lives in `blueprint_versions`.
 
 | Column | Type | Null | Default | Notes |
@@ -579,6 +605,8 @@ Purpose: identity of a blueprint (built-in, custom, imported). Content lives in 
 Constraints: `unique(workspace_id, id)` (+ `unique(id)` for NULL-workspace FK targets); `unique (workspace_id, key) NULLS NOT DISTINCT`. Index: unique index serves list. RLS: instance-row variant (section 3.0). Events: `blueprint.created`, `blueprint.exported`, `blueprint.imported` (catalogue); `blueprint.archived` (addenda). Permissions: `blueprint.read`, `blueprint.manage` (entitlement `blueprint_custom`), `blueprint.export`, `blueprint.import` (entitlement `blueprint_share`, Plus+).
 
 ### 3.21 `blueprint_versions`
+**Tier:** GA
+
 Purpose: immutable, versioned content + signature. No updated_at.
 
 | Column | Type | Null | Notes |
@@ -601,6 +629,8 @@ Purpose: immutable, versioned content + signature. No updated_at.
 Constraints: `unique (blueprint_id, version)`; `CHECK (octet_length(content::text) <= 2_000_000)`. Index: unique serves "latest version" and "newer version available". Retention: all versions kept (small); custom blueprints' versions deletable with the blueprint. Events: none of its own (`blueprint.created` covers version 1; later versions emit `blueprint.created` with the new `version`).
 
 ### 3.22 `blueprint_trusted_keys` (instance-level)
+**Tier:** GA
+
 `key_id text PK, label text, public_key text (base64 Ed25519), is_builtin bool, revoked_at timestamptz null, created_at`. Product key seeded by migration; instance admin may add keys for partner registries. No tenant access except `SELECT`. Used to mark an imported package `verified` vs `unverified` (D-wfc-3).
 
 
@@ -619,6 +649,8 @@ PK `(key_id)`.
 RLS: none (instance-level; tenants have SELECT only). Product key seeded by migration; used to mark an imported package `verified` vs `unverified` (D-wfc-3).
 
 ### 3.23 `workspace_blueprint_applications`
+**Tier:** GA
+
 Purpose: apply log; also the "remembered `blueprint_id@version`" for update hints. No updated_at.
 
 | Column | Type | Null | Default | Notes |
@@ -642,6 +674,8 @@ Indexes: `(workspace_id, applied_at desc)` (history page); `(workspace_id, bluep
 ## E. Branding, domains, regional, languages
 
 ### 3.24 `branding`
+**Tier:** GA
+
 Purpose: per-scope branding; attribute-level inheritance instance -> workspace (NULL = inherit).
 
 | Column | Type | Null | Notes |
@@ -667,6 +701,8 @@ Public projection (F13 R-6, F26 manifest): SQL function `config.branding_public(
 Resolution: effective(attr) = workspace row attr if non-NULL else instance row attr else code default; cached by `config_epochs.branding_epoch`. Index: unique constraints. RLS: instance-row variant. Events: `branding.updated`. Permission: `workspace.branding.manage` (workspace), `instance.settings.manage` (instance row). Entitlement: `custom_branding` (Pro+ logo/colours/email templates; custom domain `custom_domain`, Plus+).
 
 ### 3.25 `custom_domains`
+**Tier:** GA
+
 
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -685,6 +721,8 @@ Resolution: effective(attr) = workspace row attr if non-NULL else instance row a
 Constraints: `unique(workspace_id,id)`; **global** `unique (hostname)` (a host can belong to one workspace only). Because RLS hides other tenants' rows, request routing resolves a host with `SECURITY DEFINER` function `resolve_custom_domain(hostname) -> (workspace_id, purpose)` returning only active rows. Indexes: unique hostname; `(workspace_id, status)`; `(status, last_check_at) WHERE status IN ('pending','cert_pending')` for the verification poller (retry 5 min x 24 h, then `failed`). Events: `workspace_domain.verified` (catalogue; payload `status` covers verified/failed/pending); `workspace_domain.added`, `workspace_domain.activated`, `workspace_domain.removed` (addenda). Permission: `workspace.domain.manage`. Entitlement `custom_domain`.
 
 ### 3.26 `workspace_regional`
+**Tier:** launch
+
 
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -700,6 +738,8 @@ Constraints: `unique(workspace_id,id)`; **global** `unique (hostname)` (a host c
 **Business hours (R10):** no column. The regional editor's "Business hours" section calls 05 (`GET/PUT /v1/calendars/default`) which reads/writes the workspace default calendar (`calendars.is_default`, `calendar_hours`, 05 4.2-4.3); `workspace.regional.manage` plus `sla.calendar.manage` are both required to save that section. At workspace creation `config.Init` calls 05's seeding function (two calendars, 05 section 9) using the workspace timezone. `workspace_regional.timezone` is also the day-boundary timezone for 04 rollups (`stat_date`). RTL is derived from `languages.rtl`, not stored here. Team overrides (language/timezone) are settings keys `regional.language`, `regional.timezone` (team scope). Events: `regional.updated` (catalogue; covers languages, timezone, formats, first weekday). Permission: `workspace.regional.manage`.
 
 ### 3.27 `languages` (instance-level)
+**Tier:** launch
+
 `code text PK` (BCP 47: `en`,`es`,`pt-BR`,`ar`), `name_en text`, `name_native text`, `rtl bool default false`, `is_enabled bool default true` (instance admin can disable a language), `fallback_code text null` (e.g. `pt-BR`->`pt`->`en`), `catalog_version text`, `completeness_pct smallint`, `sort_key`. Seeded by migration from the shipped catalogues; changed only by deploys/instance admin. RLS: none (read-only grant to app role). Events: none (deploy-time).
 
 
@@ -723,6 +763,8 @@ FK:
 RLS: none (instance-level, read-only grant to the app role). Seeded by migration from the shipped catalogues; changed only by deploys / instance admin.
 
 ### 3.28 `workspace_languages`
+**Tier:** launch
+
 `workspace_id uuid`, `language_code text FK languages`, `is_enabled bool default true`, `sort_key text collate "C"`; PK `(workspace_id, language_code)`. Index: PK. Rule: the default language cannot be disabled; users whose `user_prefs.ui_language` is disabled fall back to default. Events: `regional.updated` (catalogue; `changes` lists enabled/disabled languages). Permission: `workspace.regional.manage`. Content-translation languages are the same set (06 translation).
 
 ---
@@ -745,6 +787,8 @@ Rule: the default language cannot be disabled; users whose `user_prefs.ui_langua
 ## F. Settings inheritance framework (X1)
 
 ### 3.29 `setting_defs` (instance-level registry mirror)
+**Tier:** launch
+
 Purpose: the **key registry**. Source of truth is code (`internal/settings/registry/*.json`, embedded); a boot/migration step upserts it into this table so the DB can FK-validate `settings.key`, the admin API can introspect, and BI can join. Tenants read only.
 
 | Column | Type | Null | Default | Notes |
@@ -985,6 +1029,8 @@ Notes: (1) `customers.visibility_mode` / `customers.hide_label_id` are the works
 Added with the F-doc requests: (5) `team.inherit.*` replace any column (D-wfc-6); the resolver reads the child team's own row and never inherits it. (6) `sync.bootstrap_days` (F17) is a **deprecated alias** of `sync.scope_days` (F26), same meaning and default 90; the F00 alias map (`alias.go`) resolves it. (7) F26 asked for instance scope on `ui.telemetry_sample_rate`; registry scopes stay `workspace|team|role|user`, an instance value is an `instance_setting` of the same key capping the workspace value (same pattern as `blueprints.require_signature`). (8) Instance-only flags named in F03 (`blueprints.apply_enabled`, `domains.verify_enabled`, `config.drafts_enabled`, `bootstrap.blueprint`) and F23 flags (`analytics.adapter`, `analytics.live_fallback_enabled`, `dashboards.reports_enabled`, `dashboards.links_enabled`, `bi.enabled`) are **06 `instance_config` keys**, not tenant registry rows. (9) Keys read from F10, F14, F15, F18, F22 that already existed (`projects.*`, `share.*`, `customers.*`, `rules.*`, `security.*`, `retention.*`) are unchanged. (10) F11's `notifications.cycle_system_notice` is not a key: it is a `notifications` blueprint default / `notification_prefs` row owned by 06. (11) `bounds` for newly registered keys are 03's choice where the F doc gave none; owners may tighten them in the registry file. (12) **Strict overlay (Nov 20, D-BDB-8).** The resolver gets a last stage after workspace, team, role and user values and locks: when `security.strict_data_rules` is true it applies the declarative overlay of `internal/strictdata/overlay.go` (`force`, `cap_max`, `floor` per key and member type: `sync.at_rest_encryption` force `device_key`; `sync.scope_days` cap 30; `sync.max_issues` cap 20,000; `sync.evict_closed_days` cap 14; `sync.cache_comments` force false; `sync.pii_mode` floor `minimal` for customer and guest member types; `ui.session_idle_wipe_hours` 0 becomes 12, cap 72) and reports `source: {scope:"policy", id:"strict_data_rules"}`, `locked: true` and `inherited` as the value it overrode (API shape of 4.x). Admins may set stricter values, never looser. The overlay is data in code, not registry rows, so later strict behaviours add rows to one table (`browser-database.md` 16.10).
 
 ### 3.30 `settings`
+**Tier:** launch
+
 Purpose: stored overrides. Absence of a row = inherit.
 
 | Column | Type | Null | Default | Notes |
@@ -1006,6 +1052,8 @@ RLS tenant. Events (catalogue): `setting.updated` (payload `key, scope_type, sco
 Resolution algorithm: section 4.3. Retention: forever; history through `audit_log`. Cleanup hooks: 01 deleting a team/role/member calls `settings.DeleteScope`.
 
 ### 3.31 `config_epochs`
+**Tier:** launch
+
 Purpose: monotonic counters per workspace for cache invalidation and ETags (clients and server). Updated in the same transaction as any config change via `config.bump(ws, kind)`.
 
 | Column | Type | Null | Default | Notes |
@@ -1022,6 +1070,8 @@ Notes: `roles_epoch` and `rules_epoch` are bumped by domains 01 and 06 through t
 ## G. Drafts and versions
 
 ### 3.32 `config_drafts`
+**Tier:** launch
+
 Purpose: one editable, validated working copy of a configuration subject; publish applies it atomically. Domains (R23): `workflow` (subject = workflow id; `NULL` subject = create new), `fields` (subject NULL = whole workspace field configs + backfills; **definitions and options are immediate and not in the draft**, F06 D-F06-2), `roles` (01 supplies snapshot/apply functions; subject NULL = the role catalogue), `rules` (06 supplies; **subject = `rules.id`**, one draft per rule, 06 request accepted), `blueprint` (additive blueprint re-apply plan; renamed from `blueprint_apply`). Other domains call this file's API; they never create rows directly.
 
 | Column | Type | Null | Default | Notes |
@@ -1049,12 +1099,14 @@ Validation result schema (v1):
  "errors":[{"code":"workflow.no_default_status","path":"/statuses","message_key":"validation.workflow.no_default_status","params":{}},
            {"code":"fields.required_without_default_on_create","path":"/field_configs/12","params":{"field":"custom:environment","team":"DQ"}}],
  "warnings":[{"code":"fields.hidden_but_required","path":"/field_configs/3","params":{}}],
- "resolutions":[{"code":"fields.required_backfill","options":["set_value","exempt","block_publish"],"job_id":null}]}
+ "resolutions":[{"code":"fields.required_backfill","options":["set_value"],"job_id":null}]}
 ```
 Validation codes: workflow: `workflow.no_default_status`, `workflow.no_completed_status`, `workflow.no_canceled_status`, `workflow.duplicate_target_not_canceled`, `workflow.too_many_statuses`, `workflow.status_unreachable` (strict mode), `workflow.strict_without_transitions`, `workflow.gate_unknown_type`, `workflow.gate_config_invalid`, `workflow.gate_entitlement_missing`, `workflow.unmapped_issues` (statuses removed or type workflow rebound with issues lacking mapping), `workflow.deleted_status_referenced` (rules/views, from `config_references`), `workflow.acl_empty_allow_list` (restricted with no allow rows); fields: `fields.required_without_default_on_create`, `fields.hidden_but_required`, `fields.customer_editable_not_visible`, `fields.status_unknown`, `fields.option_archived_default`, `fields.limit_exceeded`, `fields.required_backfill` (resolution needed), `fields.role_field_not_user_type`. Errors block publish; warnings do not. Validation runs on every save (debounced, async job for large drafts) and again inside the publish transaction.
 RLS tenant. Events: drafts are private config and emit nothing on create/update (catalogue 3.6); `config_draft.discarded` (catalogue). Permissions: editing a draft needs the domain edit atom (`workflow.edit` / `workflow.transitions.edit` / `gate.manage`, `field.config.edit` / `field.definition.manage`, roles and rules per 01/06) and `config.version.read` to list drafts; publish atoms `workflow.publish`, `field.config.publish`, roles/rules publish atoms per 01/06. Entitlement `draft_publish` (Plus+); below Plus the API creates and publishes in one request. Retention: published/discarded drafts purged after 30 days (versions persist).
 
 ### 3.33 `config_versions`
+**Tier:** launch
+
 Purpose: immutable published snapshots; basis for diff and restore. No updated_at.
 
 | Column | Type | Null | Default | Notes |
@@ -1080,6 +1132,8 @@ Events (catalogue): `config_version.published` (payload `version {id, kind, scop
 ## H. Preferences and internal strings
 
 ### 3.34 `user_prefs`
+**Tier:** launch
+
 Purpose: personal preferences per workspace (`NULL` column = inherit workspace default setting `prefs.default.<name>`, then code default). Hot path: loaded with `GET /v1/me`.
 
 | Column | Type | Null | Default | Notes |
@@ -1128,6 +1182,8 @@ PK `(workspace_id, user_id)`. Index: PK. RLS tenant; additionally the API only l
 `locked` is only meaningful in the workspace/role default (user value cannot change locked ids; unknown/inaccessible ids ignored at render). Events: `user_prefs.updated` (catalogue; keys only; the `keys[]` enum includes `home_layout`, `my_issues_state`, `default_home`, `default_home_ref_id`, see addenda). `version` bumps on every column including `home_layout` and `my_issues_state`. F04's `remember_last_type_per_team` request is the existing column `remember_last_type_team` (code default true); `auto_assign_on_create` already exists. Permission: self only; resetting another user's layout needs `workspace.settings.edit`.
 
 ### 3.35 `ui_string_overrides` (internal use only)
+**Tier:** later
+
 Purpose: our own support/white-label overrides of catalogue strings. **Not exposed** in admin UI, API or blueprints.
 
 | Column | Type | Null | Notes |
@@ -1229,7 +1285,7 @@ API shape per key: `{"key":"csat.enabled","value":true,"source":{"scope":"team",
 1. `SELECT … FROM config_drafts WHERE id=$1 FOR UPDATE`; status must be `open`; set `publishing`.
 2. Compare `base_version` with `max(config_versions.version)`; mismatch -> `conflicted` (UI offers rebase: three-way merge of draft document vs new live snapshot; conflicts listed per path).
 3. Re-run validation; any error aborts (status back to `open`).
-4. Create required backfill jobs if the draft chose `set_value` (they must complete before publish when strategy is `block_publish`).
+4. Create required backfill jobs if the draft chose `set_value` (optional; publish never waits for them: `block_publish` and `waiting_backfill` are removed).
 5. Diff live vs draft; apply with the domain applier in the **same** transaction (workflow applier also reconciles 05 `sla_pause_rules` for statuses whose pause toggle changed, R3): inserts/updates/deletes (statuses removed -> need an executed `status_deletion_plans`; otherwise error `workflow.unmapped_issues`), `config_references` refresh, `config.bump` epochs.
 6. Insert `config_versions`, update `workflows.published_version`, mark draft `published`, emit `config_version.published`, enqueue `fields.recompute`/cache purge, write `audit_log`.
 Failure at any step rolls back everything (single DB transaction except async jobs which are enqueued via the outbox).
@@ -1334,7 +1390,7 @@ Size guard: documents > 5 MB rejected; fields draft of 200 fields x 40 layer row
 | `workflow_gates.gate_type` must exist in `gate_types`; unknown type at runtime fails closed | DB FK (by value) + service |
 | Business hours are never stored in `workspace_regional` (R10) | Schema (no column) |
 
-Sizing notes: all tables here are small (admin config) except `settings` (<= tens of thousands rows), `field_change_backups` / `field_requirement_exemptions` (<= issues x affected fields, temporary) and `config_versions` (snapshots; bounded by retention). The only hot reads are `effective_field_configs` (PK-like lookup), `statuses` by workflow, `workflow_transitions` by workflow, `settings` per workspace (one query, cached), `terminology` and `user_prefs` (PK) — all index lookups, none scale with issue count.
+Sizing notes: all tables here are small (admin config) except `settings` (<= tens of thousands rows), `field_change_backups` (<= issues x affected fields, 14 days, up to 1M rows, temporary) and `config_versions` (snapshots; bounded by retention). The only hot reads are `effective_field_configs` (PK-like lookup), `statuses` by workflow, `workflow_transitions` by workflow, `settings` per workspace (one query, cached), `terminology` and `user_prefs` (PK) — all index lookups, none scale with issue count.
 
 ---
 ## 7. Example rows / seed data: built-in blueprints
@@ -1706,7 +1762,7 @@ Plan entitlement keys (catalogue 1.7): `workflow_custom`, `gates`, `custom_field
 3. `0003_transitions_acl_gates`: `workflow_transitions`, `workflow_transition_acl`, `workflow_gates` (FK to 06 `gate_types(key)`; ordered after 06 `gate_types`), trigger `check_transition_workflow`.
 4. `0004_team_issue_types_visibility`: `team_issue_types` (after 01 `teams`, 02 `issue_types`, `issue_templates`; the 05 `sla_policies` FK is added in a later contract migration if 05 ships later), `status_visibility`, `status_deletion_plans`.
 5. `0005_custom_fields`: `custom_field_defs`, `custom_field_options`, `field_configs`, `effective_field_configs`.
-6. `0006_field_lifecycle`: `field_change_jobs`, `field_change_backups`, `field_requirement_exemptions`, `config_references`.
+6. `0006_field_lifecycle`: `field_change_jobs`, `field_change_backups`, `config_references`.
 7. `0007_role_defaults`: `team_role_defaults`, `project_role_defaults` (after 04 `projects`).
 8. `0008_terminology_regional`: `terminology`, `workspace_regional` (no business hours), `workspace_languages`, `custom_domains`, `branding` (+ instance row seed).
 9. `0009_settings`: `settings` + scope-validation triggers + first registry sync; data migration moving any registry keys left in 01's `teams.settings`/`workspaces.settings` into rows (expand); 01's later contract migration drops those columns (R4).
@@ -1961,9 +2017,6 @@ ON DELETE actions: promoted FKs keep the action stated in the owning table text 
 | field_configs | custom_field_id | plain-fk | fk | plain FK upgraded to composite tenant FK (00-conventions section 2) |
 | field_configs | issue_type_id | plain-fk | fk | plain FK upgraded to composite tenant FK (00-conventions section 2) |
 | field_configs | team_id | plain-fk | fk | plain FK upgraded to composite tenant FK (00-conventions section 2) |
-| field_requirement_exemptions | field_id | plain-fk | fk | plain FK upgraded to composite tenant FK (00-conventions section 2) |
-| field_requirement_exemptions | issue_id | plain-fk | fk | plain FK upgraded to composite tenant FK (00-conventions section 2) |
-| field_requirement_exemptions | job_id | plain-fk | fk | plain FK upgraded to composite tenant FK (00-conventions section 2) |
 | project_role_defaults | retention | retention | default | no retention of its own: rows live and die with the parent row (custom_field_defs, projects); removed by cascade or by the parent purge job |
 | settings | scope_type, scope_id | polymorphic | unconstrained | polymorphic scope (workspace/team/project/role/...): validated by service or trigger against the scope table; one column cannot reference several tables |
 | settings | updated_by_id | naming | keep | renamed from `updated_by` (D-DB-3 b, Nov 20 batch 14); one scheme, see ACTOR-COLUMN-RENAME.md |

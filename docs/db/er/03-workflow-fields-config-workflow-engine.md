@@ -190,7 +190,7 @@ erDiagram
 | [`statuses`](../tables/03-workflow-fields-config.md#statuses) | 18 | `id` | 1 | 9 | - |
 | [`workflow_transitions`](../tables/03-workflow-fields-config.md#workflow_transitions) | 12 | `id` | 3 | 2 | - |
 | [`workflow_transition_acl`](../tables/03-workflow-fields-config.md#workflow_transition_acl) | 9 | `id` | 3 | 0 | - |
-| [`workflow_gates`](../tables/03-workflow-fields-config.md#workflow_gates) | 14 | `id` | 3 | 0 | instance-level |
+| [`workflow_gates`](../tables/03-workflow-fields-config.md#workflow_gates) | 14 | `id` | 3 | 0 | - |
 | [`status_visibility`](../tables/03-workflow-fields-config.md#status_visibility) | 9 | `id` | 4 | 0 | - |
 | [`status_deletion_plans`](../tables/03-workflow-fields-config.md#status_deletion_plans) | 16 | `id` | 4 | 0 | - |
 

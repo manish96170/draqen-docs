@@ -8,12 +8,12 @@ Generated from `schema.json`. Counts include only FKs written in the data-model 
 |---|---|---|---|---|---|---|---|
 | 01 identity-access | 94 | 2 | 1 | . | 6 | . | 103 |
 | 02 issues-core | 34 | 38 | 1 | 4 | 4 | 6 | 87 |
-| 03 workflow-fields-config | 12 | 10 | 33 | 1 | 1 | 3 | 60 |
+| 03 workflow-fields-config | 12 | 9 | 31 | 1 | 1 | 3 | 57 |
 | 04 planning-views-content | 52 | 6 | 1 | 65 | 2 | 4 | 130 |
 | 05 service-desk | 20 | 17 | 7 | 1 | 40 | 6 | 91 |
 | 06 automation-integrations-platform | 44 | 9 | 2 | 4 | 1 | 65 | 125 |
 
-Cross-domain FKs only (a != b): 261; same-domain FKs: 335.
+Cross-domain FKs only (a != b): 260; same-domain FKs: 333.
 
 ## Top 20 most referenced tables
 
@@ -22,7 +22,7 @@ Cross-domain FKs only (a != b): 261; same-domain FKs: 335.
 | 1 | `users` | identity-access | 140 | 112 |
 | 2 | `workspace_members` | identity-access | 69 | 54 |
 | 3 | `teams` | identity-access | 52 | 51 |
-| 4 | `issues` | issues-core | 48 | 44 |
+| 4 | `issues` | issues-core | 47 | 43 |
 | 5 | `customers` | service-desk | 21 | 20 |
 | 6 | `projects` | planning-views-content | 17 | 16 |
 | 7 | `import_jobs` | automation-integrations-platform | 16 | 16 |
@@ -50,7 +50,7 @@ FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id)
 -- plus RLS: USING (workspace_id = current_setting('app.workspace_id')::uuid)
 ```
 
-This extraction found **459** composite tenant FKs out of 708 FK edges in total; the rest are plain FKs to global or instance-level tables (`users`, `plans`, `languages`), inferred FKs, or logical references on partitioned log tables.
+This extraction found **456** composite tenant FKs out of 705 FK edges in total; the rest are plain FKs to global or instance-level tables (`users`, `plans`, `languages`), inferred FKs, or logical references on partitioned log tables.
 
 Parents that receive the most tenant composite FKs:
 
@@ -58,7 +58,7 @@ Parents that receive the most tenant composite FKs:
 |---|---|
 | `workspace_members` | 69 |
 | `teams` | 49 |
-| `issues` | 44 |
+| `issues` | 43 |
 | `customers` | 21 |
 | `projects` | 17 |
 | `import_jobs` | 16 |
@@ -253,9 +253,9 @@ Parents that receive the most tenant composite FKs:
 
 </details>
 
-<details><summary>workflow-fields-config -> issues-core (10)</summary>
+<details><summary>workflow-fields-config -> issues-core (9)</summary>
 
-`team_issue_types.issue_type_id` -> `issue_types`, `team_issue_types.default_template_id` -> `issue_templates`, `field_configs.issue_type_id` -> `issue_types`, `effective_field_configs.issue_type_id` -> `issue_types`, `field_change_backups.issue_id` -> `issues`, `field_requirement_exemptions.issue_id` -> `issues`, `team_role_defaults.issue_type_id` -> `issue_types`, `branding.favicon_file_id` -> `files`, `branding.logo_dark_file_id` -> `files`, `branding.logo_file_id` -> `files`
+`team_issue_types.issue_type_id` -> `issue_types`, `team_issue_types.default_template_id` -> `issue_templates`, `field_configs.issue_type_id` -> `issue_types`, `effective_field_configs.issue_type_id` -> `issue_types`, `field_change_backups.issue_id` -> `issues`, `team_role_defaults.issue_type_id` -> `issue_types`, `branding.favicon_file_id` -> `files`, `branding.logo_dark_file_id` -> `files`, `branding.logo_file_id` -> `files`
 
 </details>
 

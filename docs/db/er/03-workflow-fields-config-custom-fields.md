@@ -1,6 +1,6 @@
 # Workflow, fields, config: Custom fields and field configuration
 
-Domain `workflow-fields-config` (data-model file `03-workflow-fields-config.md`). 10 tables, 22 relationships drawn, 7 stub entities for tables of other subsystems.
+Domain `workflow-fields-config` (data-model file `03-workflow-fields-config.md`). 9 tables, 19 relationships drawn, 7 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -106,14 +106,6 @@ erDiagram
     jsonb old_value "null"
     timestamptz created_at
   }
-  field_requirement_exemptions {
-    uuid workspace_id PK
-    uuid field_id PK,FK "-> custom_field_defs"
-    text builtin_key PK
-    uuid issue_id PK,FK "-> issues"
-    uuid job_id FK "-> field_change_jobs"
-    timestamptz created_at
-  }
   config_references {
     uuid id PK
     uuid workspace_id
@@ -174,9 +166,6 @@ erDiagram
   users ||..o{ field_change_jobs : "requested_by_id"
   issues ||--o{ field_change_backups : "issue_id (tenant)"
   field_change_jobs ||--o{ field_change_backups : "job_id (tenant)"
-  custom_field_defs ||--o{ field_requirement_exemptions : "field_id (tenant)"
-  issues ||--o{ field_requirement_exemptions : "issue_id (tenant)"
-  field_change_jobs ||--o{ field_requirement_exemptions : "job_id (tenant)"
   custom_field_defs ||--o{ team_role_defaults : "field_id (tenant)"
   issue_types |o--o{ team_role_defaults : "issue_type_id (tenant)"
   teams ||--o{ team_role_defaults : "team_id (tenant)"
@@ -191,13 +180,12 @@ erDiagram
 
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
-| [`custom_field_defs`](../tables/03-workflow-fields-config.md#custom_field_defs) | 22 | `id` | 0 | 6 | - |
+| [`custom_field_defs`](../tables/03-workflow-fields-config.md#custom_field_defs) | 22 | `id` | 0 | 5 | - |
 | [`custom_field_options`](../tables/03-workflow-fields-config.md#custom_field_options) | 10 | `id` | 1 | 0 | - |
 | [`field_configs`](../tables/03-workflow-fields-config.md#field_configs) | 26 | `id` | 4 | 0 | - |
 | [`effective_field_configs`](../tables/03-workflow-fields-config.md#effective_field_configs) | 9 | `id` | 2 | 1 | - |
-| [`field_change_jobs`](../tables/03-workflow-fields-config.md#field_change_jobs) | 16 | `id` | 3 | 2 | - |
+| [`field_change_jobs`](../tables/03-workflow-fields-config.md#field_change_jobs) | 16 | `id` | 3 | 1 | - |
 | [`field_change_backups`](../tables/03-workflow-fields-config.md#field_change_backups) | 5 | `job_id`, `issue_id` | 2 | 0 | - |
-| [`field_requirement_exemptions`](../tables/03-workflow-fields-config.md#field_requirement_exemptions) | 6 | `workspace_id`, `issue_id`, `field_id`, `builtin_key` | 3 | 0 | - |
 | [`config_references`](../tables/03-workflow-fields-config.md#config_references) | 7 | `id` | 0 | 0 | - |
 | [`team_role_defaults`](../tables/03-workflow-fields-config.md#team_role_defaults) | 8 | `id` | 4 | 0 | - |
 | [`project_role_defaults`](../tables/03-workflow-fields-config.md#project_role_defaults) | 7 | `id` | 3 | 0 | - |

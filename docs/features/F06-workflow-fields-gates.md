@@ -1691,7 +1691,7 @@ Each rule is testable; `RULE-n` is referenced by tests (`F06-RULE-n`).
 **Gates and requirements**
 15. RULE-15: gates evaluate inside the issue write transaction (R11) against `After` (the PATCH applied in memory); all applicable gates are evaluated, none short-circuits; failures returned together.
 16. RULE-16: gate selection for a change into status T from F: enabled gates of the exact edge `(F,T)` plus gates of the wildcard edge `(NULL,T)`, ordered by `position` then id; a gate with `when_filter` applies only if `filter.Match(when_filter, After)`; edges that are disabled contribute none.
-17. RULE-17: `required_fields` missing = value null/empty (empty string, empty array, `false` is a value for checkbox). Exempt: if `allow_exempt` and a `field_requirement_exemptions` row exists for (issue, field) the field is not missing; the row is deleted in the same transaction once the field gets a value or the issue is next updated touching that field.
+17. RULE-17: `required_fields` missing = value null/empty (empty string, empty array, `false` is a value for checkbox). Exemptions are removed (trim list, batch 20): requirements apply to new writes only; `allow_exempt` in a gate config is ignored.
 18. RULE-18: `role_in` passes if the actor holds a listed role (any scope covering the issue's team), is in a listed group, or has a listed member type; `via` rule/git/macro actors are evaluated as the `run_as` user; system actors (status deletion plan) bypass gates with audit.
 19. RULE-19: `pr_merged` requires entitlement `integrations_git` at publish; evaluates `git_links` of the issue: count of links with `kind in link_kinds`, `provider in providers`, `state='merged'` >= `min_merged_links`; when `all_must_be_merged`, no open link of those kinds may remain. Else `no_merged_pr`.
 20. RULE-20: `comment_required`: needs a comment in the same request (`NewComment`) with the configured `visibility` (`external`|`internal`|`any`) and `len(plain text) >= min_length`; with `must_be_new_in_this_change=false` a pre-existing comment of that visibility by the actor within the last 10 minutes also passes. Reasons `comment_missing`, `comment_too_short`, `comment_not_new`.
@@ -1924,14 +1924,14 @@ Validation (all codes from 03 3.32): `fields.required_without_default_on_create`
 SELECT count(*) FROM issues i
 WHERE i.workspace_id=$1 AND i.deleted_at IS NULL AND (i.custom->>$field IS NULL OR i.custom->>$field = '')
   AND (i.team_id = $team OR $team IS NULL) AND (i.issue_type_id = $type OR $type IS NULL)
-  AND NOT EXISTS (SELECT 1 FROM field_requirement_exemptions x WHERE x.workspace_id=i.workspace_id AND x.issue_id=i.id AND x.field_id=$fieldid);
+  ;
 -- bounded: LIMIT 100001 subselect; exact below 100k, estimated above
 ```
 
 ### 8.8 Fields lifecycle jobs
 
 - `fields.convert` (phases): *preview* scans `issues.custom ? $field` in id keyset chunks of 5,000, applies `Converter.Convert(old) (new, ok, reason)`, aggregates `total/convertible/failing` + 20 samples; synchronous when estimated values <= 20k else job. *Run*: per batch of 500 in one tx: select ids with value `FOR UPDATE SKIP LOCKED`, insert backups `(job_id, issue_id, old_value)`, call `issues.port.SystemPatchCustom` (emits `issue.updated` actor system, `via='field_convert'`), increment counters; final tx swaps `type`, `type_config`, `schema_version+1`, emits `field.type_converted`. Rollback job restores from `field_change_backups` in batches and the old type; sweeper `fields.rollback_expire` deletes backups after `rollback_until` and marks `expired`.
-- `fields.backfill`: `set_value`: batch `SystemPatchCustom` with a constant; `exempt`: `INSERT INTO field_requirement_exemptions (...) SELECT ... FROM issues WHERE <violating> ON CONFLICT DO NOTHING` in chunks of 10k by id keyset; `block_publish` creates no job. Emits `field.backfill_completed`.
+- `fields.backfill`: `set_value`: batch `SystemPatchCustom` with a constant; no `exempt` or `block_publish` strategy exists (removed, batch 20). Emits `field.backfill_completed`.
 - `fields.index_build`: `CREATE INDEX CONCURRENTLY IF NOT EXISTS ix_icf_<ws8>_<field12> ON issues ((custom->>'<field uuid>')) WHERE workspace_id='<ws>'`; drop on `is_indexed=false`; emits `field.indexed`.
 - `fields.suggest_index` nightly from query telemetry; `fields.rollback_expire` hourly.
 - All jobs: idempotent per `(job_id, batch cursor)`, resumable, heartbeat, cancel flag checked each batch, `job.started/progress/completed/failed` events (kind mapping in addenda).

@@ -1188,7 +1188,7 @@ components:
         last_activity_at: { type: [string, 'null'], format: date-time }
         health_band: { type: [string, 'null'] }
         csat_avg_90d: { type: [number, 'null'] }
-        hidden_count: { type: integer, description: "restricted (security level) issues not visible to the viewer; setting security.show_hidden_counts" }
+        hidden_count: { type: integer, description: "reserved; returned only when security.show_hidden_counts is true; not launched (R2-S11), the field is absent from the first-release contract and is not in required" }
     ActivityPage:
       type: object
       required: [nodes, page_info]
@@ -1528,7 +1528,7 @@ SSE invalidations (`GET /v1/events`) for entity types `customer`, `customer_cont
 `log`: create/edit customer, contacts, notes, requests, tiers, health config, FX rates, import. `security`: delete, merge/undo, domains, visibility settings (customer, workspace or team display), contact move, customer-admin invite/remove/role change, approval decisions. A list request that included financial fields writes one `customer.financial_read` audit row (not one per row).
 
 ### 6.5 Restricted (security-level) issues
-All issue lists, counts and links run through the central visibility function (S1). `summary` and top-requested return `hidden_count` when `security.show_hidden_counts` is true. Linking a request to an issue the actor cannot see is refused with 404. Health and counters are stored over all issues (no titles leak).
+All issue lists, counts and links run through the central visibility function (S1). `summary` and top-requested return `hidden_count` only when `security.show_hidden_counts` is true; not launched (R2-S11), the field is absent from the first-release contract. Linking a request to an issue the actor cannot see is refused with 404. Health and counters are stored over all issues (no titles leak).
 
 ## 7. Business rules and edge cases
 

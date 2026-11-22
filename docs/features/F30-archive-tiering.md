@@ -1,6 +1,6 @@
 # F30 Archive tiering: cold storage for old closed issues
 
-Status: **after first release, draft** (Nov 22: out of the first-release table; the decisions of batch 13 stand). Phase 3, priority P1, stream S2 (issues platform) with a small UI part. Written Nov 20 2026 on the owner's binding decision (batch 13). Entry criteria: section 1.5.
+Status: **after first release, draft** (out of the first-release table; the decisions of batch 13 stand; round 3 decisions R3B-R1, A1, A2 applied Nov 22, batch 20). Phase 3, priority P1, stream S2 (issues platform) with a small UI part. Written Nov 20 2026 on the owner's binding decision (batch 13). Entry criteria: section 1.5.
 Related: `data-model/06` section 31 (tables incl. `issue_external_ids` 31.9, `issue_archive_search` 31.10, setting schema 31.11), `features/F21-import-sync-export.md` (wizard step and external-id writes), `features/F07-filters-search-views.md` (search), `jobs-and-schedulers.md` 4.9a (jobs), `pricing-and-cost-model.md` 2.6 (cost), `browser-database.md` (local store effect), `adr/014-cloud-portability-ports-and-adapters.md` (ObjectStore port), `catalogs/addenda/F30-events.md`, `catalogs/addenda/F30-permissions.md`, `spikes/S12-archive-restore-latency.md`.
 Depends on: F04 (issues, children, event writer), F17 (sync providers, bootstrap, delta), F07 (search, filters, views), F22 (retention, legal hold, erasure, security levels), F25 (usage meter, plan entitlements), F27 (ObjectStore adapter I50, ports I47, jobs I36, alarms I20), F26 (shell, issue UI). Blocks: nothing.
 
@@ -34,18 +34,50 @@ Tables and columns (06 section 31), five jobs, read path, write guard, unarchive
 | stub | the `issues` row of a tiered issue (no description, no custom fields, no children) |
 | frame | one issue's record, zstd-compressed, inside the month object |
 
+One term per concept (AB-11): **archive** means the user archive (`archived_at`); **cold** or **tiered** means the storage tier. "Archived" in the UI badge is the cold state and is labelled "Archived to cold storage".
+
 ### 1.5 Entry criteria (all closed before F30 is scheduled)
+- **Measurement gate (R3B-A1).** Spike S12 is extended to measure **bytes per table on a 100k-issue seed**, with a priced "trigger to build" metric (the cost model update in section 15 becomes the gate). **Phase 1** tiers only the heavy history tables (`issue_events`, `issue_text_versions`, `issue_versions`, `field_change_backups`, `issue_undo_entries`, comments) when they hold **at least 80% of the bytes** (**proposal**, UNVERIFIED); the issue stays editable and searchable: no stub, no `409`, no external-id table, no sync tombstone. **Phase 2** (stub, `409 issue_archived`, external ids, excerpt: F30-U16 to U18) only if phase 1 does not meet the target. **Issues with a `security_level_id` are never tiered** in either phase (R3B-A1, S1 L28). Phase-1 units get new numeric ids (F30-U19 and following) when scheduled; F30 is not counted, so no change to the build plan.
+- **Archive-bucket copies are bounded (R3B-R1):** non-current object versions expire after at most 30 days and backups of the archive bucket are retained at most 35 days (**proposals**; counsel sign-off on the 30 and 35 day numbers is an owner task); tombstone replay after any restore is a runbook step with a drill.
+- Non-admin unarchive is answered by RULE-10 (a human with `issue.edit` triggers the audited system unarchive).
 - D-F30-6 confirmed by the owner and spike S12 run.
 - `SyncTombstone.reason` gets the value `tiered` (F26 `SyncTombstone` enum, F26 RULE-16).
 - One `Problem` schema for F26 and F30 (F26 section 2.2 error object vs section 4 of this doc), and one answer for the plan gate error: 402 or 422 (section 4 and the error table).
-- Write paths of automation, email, Git and Slack to archived stubs are specified (all return `409 issue_archived`).
+- Write paths of automation, email, Git and Slack to archived stubs are specified: inbound customer and system writes auto-unarchive (RULE-9, R3B-A2); human writes need unarchive first or trigger it (RULE-10).
 - Unarchive permission for non-admins is decided.
-- Restricted-key existence rule: F26 RULE-43 (not found) against the `forbidden` state of section 9.
-- GDPR erasure through backups and object versions is specified against the 30-day claim of RULE-13.
+- Restricted-key existence rule: moot while levelled issues are not tiered (R3B-A1); if that is ever reversed, the S1 conformance list applies (restricted-key rule 404 everywhere, `forbidden` state removed from section 9, predicate before fetch, cache headers).
+- GDPR erasure through backups and object versions is specified against the 30-day claim of RULE-13 (per-issue key, bounded copies, replay: R3B-R1). The legal claim "GDPR allows one month" is UNVERIFIED and needs counsel review.
 - The copy-link chord is removed (section 9): copy link is a command-menu entry only, no chord.
 - Chunk order: the selection (which rows) and the stream order (`sync_id`, F17-U31) are stated separately in the local set rule (F26 2.3).
 
-## 2. Dependencies
+### 1.6 Problem statement, goals, non-goals, alternatives, risks (AB-12)
+
+**Problem.** Closed issues of large workspaces keep their history in hot Postgres. The reviewers' arithmetic is about 3 GB for 100k issues (UNVERIFIED); there is no cost case yet.
+
+**Goals.** Move cold history to object storage with exact restore, erasure by key delete, and no change to what users can do with open work. The entry gate is a measurement (section 1.5), not a belief.
+
+**Non-goals.** Tiering levelled issues; tiering issues with an open subtree; analytics over archived content; full-text search of archived bodies.
+
+**Alternatives considered** (cost, complexity, latency all UNVERIFIED):
+
+| Alternative | Outcome |
+|---|---|
+| Postgres partition and compress | not evaluated, candidate for phase 1 comparison |
+| Separate cold database | not evaluated |
+| One S3 object per issue | not evaluated (many small objects) |
+| Detach old monthly `issue_events` partitions | not evaluated, cheapest for the largest table |
+| Do nothing | valid until S12 shows the trigger metric |
+
+**Risks and mitigations.**
+
+| Risk | Impact | Mitigation | Decision | Test |
+|---|---|---|---|---|
+| Erased frame survives in versions or backups | privacy | per-issue key, 30 and 35 day bounds, replay drill | R3B-R1 | F30-U03, U09 |
+| Levelled issue leaks through a stub | leak | not tiered | R3B-A1 | S1-T28 |
+| Child added between snapshot and clear is lost | data loss | manifest compare, skip on mismatch | AB-15 | F30-U04 |
+| Inbound customer message lost on 409 | support failure | auto-unarchive | R3B-A2 | F30-U06 |
+
+## 2. Dependencies## 2. Dependencies
 
 Consumes:
 | Interface | Source | Assumption |
@@ -93,8 +125,9 @@ Owned by `data-model/06` section 31: `archive_manifests`, `archive_runs`, `archi
 bucket: <archive bucket>/ws/<workspace_id>/issues/<yyyy>/<mm>/<seq>.frames      # frames concatenated, no outer compression
         <archive bucket>/ws/<workspace_id>/issues/<yyyy>/<mm>/<seq>.index.json  # {v:1, frames:[{issue_id, key, offset, length, sha256, closed_at}]}
 frame  = zstd( JSONL: line 1 {"v":1,"kind":"issue",...row payload}, then one line per child record {"kind":"comment"|"event"|"worklog"|...} )
-         then AES-256-GCM with the per-object data key (nonce = frame index || manifest id), aad = workspace_id || manifest_id || issue_id
-object sha256 = hash of the ciphertext bytes; the wrapped data key sits in archive_manifests.data_key_enc
+         then AES-256-GCM with the **per-issue data key** (R3B-R1; wrapped by the workspace key; nonce = frame index || manifest id), aad = workspace_id || manifest_id || issue_id
+object sha256 = hash of the ciphertext bytes; each issue's wrapped data key sits beside its frame entry in the manifest (`archive_manifests` per-frame `data_key_enc`); erasing one issue is a key delete (crypto-shred) and the object rewrite becomes a space-reclaim chore; the in-process key cache evicts on tombstone
+frames are versioned (`{"v":1}`) with a registered upcaster list (dropped columns, renamed enums, deleted statuses, labels, custom fields, deleted users) and a per-frame size cap that spills to an overflow object; objects are capped at 64 MB (proposal) so verification reads every frame back
 ```
 Frames are independent so one issue is read with a single ranged GET (`archive_offset`, `archive_length` on the stub). The month is the month of `closed_at` (UTC); an object is capped at 256 MB, then `seq` increments. A month object is **append-only while `writing`** and immutable once `live`; late tiering of an issue into an old month creates a new `seq`.
 
@@ -103,8 +136,11 @@ Frames are independent so one issue is read with a single ranged GET (`archive_o
 |---|---|---|
 | Archive and clear | `comments`, `reactions`, `mentions`, `checklist_items`, `worklogs`, `issue_events`, `issue_text_versions`, `issue_versions`, `field_change_backups`, `issue_undo_entries`, `issue_sla`, `issue_sla_pauses`, `sla_overrides`, `email_messages`, `issue_email_participants`, `csat_surveys`, `csat_responses`, `git_links`, `chat_thread_links`, `channel_route_posts`, `rich_text_file_refs` | content copied into the frame, rows deleted in the same transaction as the stub update |
 | Keep hot (pointers, small) | `issue_assignees`, `issue_labels`, `issue_components`, `issue_relations`, `issue_subscribers`, `cycle_completion_items`, `customer_request_issues`, `kb_deflections`, `attachments` (metadata rows only, files untouched), **`issue_external_ids`** (never cleared, searchable on stubs) | unchanged; the read path merges them with the frame |
-| Drop | `presence`, `reminders` for the issue, `field_requirement_exemptions` | deleted, not archived (ephemeral or meaningless on a closed issue) |
-| Not touched | `notifications` (own retention), `audit_log`, `outbox`, `change_log` (kept for its own retention; the sync feed emits a tombstone for archived issues, see 5) | |
+| Drop | `presence`, `reminders` for the issue | deleted, not archived (ephemeral or meaningless on a closed issue) |
+| Hot logs scrubbed with the tombstone (R3B-R1) | `change_log` rows for the issue (scope arrays and ids), `notifications` rows for the issue (ids only after R3B-S2), pending `outbox` rows | scrubbed in the same transaction as the erasure tombstone |
+| Not touched | `audit_log` (immutable by design, opaque ids only; name and email snapshots live in a deletable side table, `data-model/06` 14.5 `audit_payloads`) | |
+
+Archive tables fall under retention **class L** and the hold-aware drop (`data-model/06` 14.1, 14.3); `archive_tombstones` and `issue_archive_search` are **erasure targets** (`data-model/06` 14.5); erasure tombstones use the registry.
 
 ## 4. API contract
 
@@ -330,18 +366,18 @@ Events: see `catalogs/addenda/F30-events.md` (`archive.batch_completed`, `archiv
 
 ## 7. Business rules and edge cases
 - **RULE-1** Candidates: `storage_tier='hot'`, `status_category IN ('completed','canceled')`, `COALESCE(completed_at, canceled_at) < now() - archive.after_days`, `deleted_at IS NULL` (trashed issues follow the trash purge, not the archive), `archive_exempt_until IS NULL OR < now()`, not user-archived-then-reopened (a reopened issue is not closed so it never qualifies; reopen of a closed-not-yet-tiered issue just clears the clock).
-- **RULE-2** An issue with an **open child** or whose children are not all candidates is archived anyway (children are separate issues); the parent stub keeps `child_count` counters, and the hierarchy panel shows archived children as stubs (key, title, status, "Archived").
+- **RULE-2** Tiering eligibility is the issue **and its whole subtree** closed and past the cutoff and no open issue `blocks` it (invariant, R3B-A2); an issue with a `security_level_id` is **never tiered** (R3B-A1). An issue with an **open child** or whose children are not all candidates is archived anyway (children are separate issues); the parent stub keeps `child_count` counters, and the hierarchy panel shows archived children as stubs (key, title, status, "Archived").
 - **RULE-3** Idempotent per `(workspace_id, day)`; a second delivery resumes at `archive_runs.cursor`. Two workers on one workspace are excluded by a per-workspace advisory lock; the loser ends `skipped(lock_busy)`.
-- **RULE-4** State machine per object: `writing` -> upload -> read back the object (full for objects <= 64 MB, sampled frames plus whole-object checksum from `Head` ETag/ checksum header otherwise) -> `verified` -> one transaction clears the hot payload, deletes archived child rows and sets stub pointers -> `live`. **Hot rows are never cleared before `verified`.** A crash between steps leaves a `verified` manifest with uncleared rows; the next run re-checks and finishes (rows still carry `storage_tier='hot'`).
-- **RULE-5** Batch size 500 issues or 64 MB of plaintext per transaction; the job yields before 810 s and re-enqueues with the cursor. Lock timeout 2 s on the issue rows; an issue edited concurrently (version changed since read) is skipped and retried next day.
+- **RULE-4** State machine per object: `writing` -> upload -> read back the object (full for objects <= 64 MB, sampled frames plus whole-object checksum from `Head` ETag/ checksum header otherwise) -> `verified` -> one transaction clears the hot payload, deletes archived child rows and sets stub pointers -> `live`. **Hot rows are never cleared before `verified`.** **Clear transaction (AB-15):** (1) take the issue row `FOR UPDATE`; (2) delete **only** the child ids listed in the frame manifest; (3) compare per-table child counts and `max(updated_at)` against the manifest and **skip the issue on any mismatch** (a child added between snapshot and clear is never deleted); (4) do not rely on `issues.version` (child inserts do not bump it; `version` and `content_version` are separate since R2-O1). Verification reads back every frame for objects up to 64 MB; objects are capped at 64 MB (proposal). Frames skipped by the clear step stay in a live object and the orphaned frame is reclaimed by the janitor. A crash between steps leaves a `verified` manifest with uncleared rows; the next run re-checks and finishes (rows still carry `storage_tier='hot'`).
+- **RULE-5** Batch size 500 issues or 64 MB of plaintext per transaction; the job yields before 810 s (target, UNVERIFIED, S12) and re-enqueues with the cursor. Lock timeout 2 s on the issue rows; an issue edited concurrently (version changed since read) is skipped and retried next day.
 - **RULE-6** Object store down: run ends `skipped(object_store_down)` after three backoff attempts; reads of **hot** data are unaffected; reads of archived issues return 503 `archive_unavailable` with `Retry-After: 30`, the UI shows a retry state.
 - **RULE-7** Partial archive (some batches done, then failure): finished batches stay `live`; the run ends `partial`; no half-cleared issue exists because clearing is per-batch transactional.
-- **RULE-8** Restore-on-read: ranged GET of `archive_length` bytes at `archive_offset`, verify the frame sha256 from the index cached in the manifest row cache, decrypt, decode, apply the tombstone check, merge kept-hot children, return. Cache: per-process LRU (64 MB, keyed by issue id + `tiered_at`) and `Cache-Control: private` for the browser; the unwrapped data key is cached for 5 minutes per manifest. Concurrent reads of one frame coalesce (singleflight).
-- **RULE-9** Writes to a stub (`PATCH`, comment, transition, delete, move, label change, attachment add, relation change toward it) return `409 issue_archived`. Relations **to** a stub from a hot issue are allowed to be viewed but not created (409). Merge into or duplicate-of an archived issue is rejected.
-- **RULE-10** Unarchive: admin only; fetches the frame, re-inserts the child rows and payload with their original ids inside one transaction (flag `app.archive_restore='on'`), sets `storage_tier='hot'`, `archive_exempt_until = now() + exempt_days`, emits `issue.cold_unarchived`. If the frame is missing or tombstoned: 409/404, nothing changes. The frame stays in the object (the object is not rewritten for this); the next tiering writes a new frame and the old one becomes orphan bytes reclaimed by `archive.rewrite_object` when it sees a live issue pointing elsewhere.
+- **RULE-8** Restore-on-read: ranged GET of `archive_length` bytes at `archive_offset`, verify the frame sha256 from the index cached in the manifest row cache, decrypt, decode, apply the tombstone check, merge kept-hot children, return. Cache: per-process LRU (64 MB, keyed by issue id + `tiered_at`) and `Cache-Control: private` for the browser; the unwrapped per-issue data key is cached for 5 minutes and evicted on tombstone. Concurrent reads of one frame coalesce (singleflight).
+- **RULE-9** (phase 2 only; phase 1 has no stub) Inbound customer or system writes (email, Git, Slack, automation, sync) **auto-unarchive**: system actor, exempt window `archive.exempt_days`, audited `issue.cold_unarchived` (R3B-A2). System writers (status mapping, label merge, team move, user reassign, custom-field and issue-type deletion, purge, trash restore) pass `issues_archive_guard` through a **maintenance allowlist**: a named list of columns and the flag `app.archive_maintenance`, listed in section 3; `issues.apply_security_level` is exempt (levelled issues are not tiered anyway). Other writes to a stub (`PATCH`, comment, transition, delete, move, label change, attachment add, relation change toward it) return `409 issue_archived` (same code and shape as F05 RULE-82). Relations **to** a stub from a hot issue are allowed to be viewed but not created (409). Merge into or duplicate-of an archived issue is rejected.
+- **RULE-10** Unarchive: admin, or a human with `issue.edit` writing to a stub (the same path: audited system unarchive, then the write; non-admin unarchive answered); fetches the frame, re-inserts the child rows and payload with their original ids inside one transaction (flag `app.archive_restore='on'`), sets `storage_tier='hot'`, `archive_exempt_until = now() + exempt_days`, emits `issue.cold_unarchived`. If the frame is missing or tombstoned: 409/404, nothing changes. The frame stays in the object (the object is not rewritten for this); the next tiering writes a new frame and the old one becomes orphan bytes reclaimed by `archive.rewrite_object` when it sees a live issue pointing elsewhere.
 - **RULE-11** Search (D-F30-3 resolved, owner decision Nov 20): live search and filters exclude `storage_tier='archived'` unless `include_archived`. With it, a stub is matched by **title** (word prefix on the title-only `search` vector), **Draqen key**, and **any external or source id** (`issue_external_ids`: Jira key, Linear identifier and uuid, GitHub or GitLab ref, any importer source id; exact, then prefix; an issue with several ids matches on each). Archived issues are **not** full-text searchable: no description, comment or history text is matched. Optional facets (assignee, labels, status, project, team, created and closed dates) work as filters on archived results only when enabled in `archive.stub_search_fields`; the optional **excerpt** (first N characters of the description, default off, N default 200) is matched only when enabled. Body and full-text search of an archived issue works only after it is opened and restored (restore-on-read). The filter `tier:archived` lists stubs. Saved views keep their filter; a view that would include archived issues shows them only when the view or the toggle says so.
 - **RULE-12** Counters: tiering does not change `team_issue_counts` (closed issues are not LIVE-open); counts of archived issues come from `issues WHERE storage_tier='archived'` (indexed) for the admin page only.
-- **RULE-13** Retention and legal hold: a workspace with `legal_hold` is never tiered or rewritten; a pending erasure stays `blocked_legal_hold`. Retention jobs that purge old issues (trash, workspace deletion, `deleted_items`) call the Eraser for stubs and then delete the stub; when a whole workspace is purged, `archive.rewrite_object` deletes all its objects and manifests after the 30-day workspace grace.
+- **RULE-13** Retention and legal hold: a workspace with `legal_hold` is never tiered or rewritten; a pending erasure stays `blocked_legal_hold`, defined as "erasure request recorded, applied when the hold is lifted" (the legal hold is workspace-wide for now, D-F22-3; an issue-level hold is a later feature; the partition drop copies out held rows, `data-model/06` 14.3). Retention jobs that purge old issues (trash, workspace deletion, `deleted_items`) call the Eraser for stubs and then delete the stub; when a whole workspace is purged, `archive.rewrite_object` deletes all its objects and manifests after the 30-day workspace grace.
 - **RULE-14** Limits: archived issues keep counting toward the plan's issue limit (Free 250); the usage meter reports them separately.
 - **RULE-15** Ban: a banned workspace is not tiered (job deferred), and archived reads follow the ban's data-egress rules (no export of archive content).
 - **RULE-16** Export (F21): workspace export includes archived issues by default, streaming frames (flag `export.include_archived`, default true); import into a workspace creates hot issues.
@@ -469,11 +505,11 @@ Flag `features.archive` default off; entitlement `archive_tiering`; kill switch:
 | D-F30-3 | Searchability of archived content | (a) key and title stubs only; (b) also body via an archive search job; (c) keep a slim text index hot | **RESOLVED Nov 20 (owner, binding): (a) extended.** Not full-text searchable at launch. Stubs searchable by title, Draqen key and every external or source id; admin chooses optional facets and an optional short excerpt in the migration wizard (setting `archive.stub_search_fields`); body search only after open and restore | the owner can still revisit (b) or (c) after S12 and usage data; the excerpt (c, limited to N characters) already exists as an opt-in |
 | D-F30-4 | Object format | JSONL zstd frames vs Parquet | JSONL frames (point reads) | analytics later needs a converter |
 | D-F30-5 | Storage class | S3 Standard vs Standard-IA / Glacier Instant Retrieval after 2 years | Standard; revisit after S12 | small cost only |
-| D-F30-6 | Plan gate | all plans vs Plus and above | Plus and above (Free workspaces are capped at 250 issues so nothing to tier); **plan gate still stands after the Nov 20 D-F30-3 decision (not contradicted)**, owner has not yet confirmed it explicitly | entitlement row change |
+| D-F30-6 | Plan gate | all plans vs Plus and above | Plus and above (Free workspaces are capped at 250 issues so nothing to tier); plan gate Plus and above, owner confirmation pending | entitlement row change |
 | D-F30-7 | Restore cache location | in-process LRU plus browser cache vs shared cache (Redis) | in-process plus browser | higher cold-hit rate on Lambda; measured by S12 |
-| D-F30-8 | Erasure SLA | immediate hide, physical rewrite within 30 days vs synchronous rewrite | 30 days (GDPR allows one month) | legal review |
-| D-F30-10 | Defaults of `archive.stub_search_fields` | all facets on and excerpt off vs all off | facets on (they cost nothing: stub columns already exist), excerpt **off**, N = 200 (owner: default off, N 200) | wizard copy and one seed row |
+| D-F30-8 | Erasure SLA | immediate hide, physical rewrite within 30 days vs synchronous rewrite | per-issue key delete is immediate (crypto-shred); physical reclaim within 30 days; non-current versions at most 30 days and backups at most 35 days (proposals; the legal claim that GDPR allows one month is UNVERIFIED) | legal review |
 | D-F30-9 | Dedicated archive bucket per workspace for silo tier | shared bucket with prefix vs bucket per silo | shared with prefix; silo customers may get their own bucket | ADR-013 detail |
+| D-F30-10 | Defaults of `archive.stub_search_fields` | all facets on and excerpt off vs all off | facets on (they cost nothing: stub columns already exist), excerpt **off**, N = 200 (owner: default off, N 200) | wizard copy and one seed row |
 
 ## 15. Definition of done
 - [ ] All 18 units merged; contract, security, performance and e2e suites green; `19-build-order.md` regenerated.
@@ -482,3 +518,13 @@ Flag `features.archive` default off; entitlement `archive_tiering`; kill switch:
 - [ ] Erasure, legal hold and workspace purge tested against real object versioning.
 - [ ] Cost model section 2.6 updated with measured per-issue sizes.
 - [ ] Runbook reviewed; restore drill from backup includes archive objects.
+
+## 16. Amendments to other docs and API shape (AB-14, open until F30 is scheduled)
+
+**Amendments to `data-model/02` and `06`** (listed, not edited here; `06` 31.5 owns the DDL): columns `storage_tier`, `archive_manifest_id`, `archive_offset`, `archive_length`, `tiered_at`, `archive_exempt_until`; table `issues_archive_ptr`; the hot-only candidate index; trigger `issues_archive_guard` and flag `app.archive_restore`; and the LIVE partial indexes of `02` that must gain `storage_tier = 'hot'` (owned by `02`; an open amendment, not an edit).
+
+**API shape.** `include_archived` (section 4) is kept and conflicts in name with `12-api-conventions.md` line 19 (user archive); the conflict is documented, not renamed. `listArchiveRuns`, `listArchiveManifests` and `/by-external-id` paginate with `first/after/nodes/page_info`. `Problem` is the conventions schema by `$ref` (title, `message` instead of `retry_after_s`, `request_id`, `extensions`). Every operation carries `x-rate-limit-cost` and error responses. The OpenAPI fragment of section 4 starts mid-`paths:`; it is read as a fragment under a `paths:` header (comment at its head). **402 vs 422** for the plan gate stays open until conventions X5 (402 `entitlement_required`) is answered.
+
+**F26 enum.** `SyncTombstone.reason=tiered` is an F26 enum change (entry criterion, 1.5; pending amendment). `12-api-conventions.md` line 106 (packet) has no `reason` field (`removes[]` only); the F30 tombstone is a `removes[]` entry with `reason` as an F26 extension.
+
+**Retention classes.** Archive tables are class L with the hold-aware drop (`data-model/06` 14.1, 14.3); `archive_tombstones` and `issue_archive_search` are erasure targets (14.5).

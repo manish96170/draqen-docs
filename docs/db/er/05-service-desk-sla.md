@@ -247,7 +247,7 @@ erDiagram
 | [`sla_policy_versions`](../tables/05-service-desk.md#sla_policy_versions) | 12 | `id` | 2 | 5 | append-only |
 | [`sla_targets`](../tables/05-service-desk.md#sla_targets) | 13 | `id` | 2 | 0 | - |
 | [`sla_applicability_rules`](../tables/05-service-desk.md#sla_applicability_rules) | 10 | `id` | 2 | 0 | - |
-| [`sla_pause_rules`](../tables/05-service-desk.md#sla_pause_rules) | 15 | `id` | 2 | 0 | append-only |
+| [`sla_pause_rules`](../tables/05-service-desk.md#sla_pause_rules) | 15 | `id` | 2 | 0 | - |
 | [`sla_escalation_steps`](../tables/05-service-desk.md#sla_escalation_steps) | 12 | `id` | 1 | 0 | - |
 | [`issue_sla`](../tables/05-service-desk.md#issue_sla) | 28 | `id` | 4 | 2 | - |
 | [`issue_sla_pauses`](../tables/05-service-desk.md#issue_sla_pauses) | 13 | `id` | 3 | 0 | - |

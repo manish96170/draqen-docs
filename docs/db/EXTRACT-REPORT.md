@@ -1,21 +1,21 @@
 # Extract report
 
-Generated 2026-11-22T09:43:51Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
+Generated 2026-11-22T10:18:19Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
 
 ## Counts
 
 | Metric | Count |
 |---|---|
-| Tables parsed | 372 |
-| Columns | 5262 |
-| Edges total (FK + polymorphic + ERD-only + inferred) | 858 |
-| Explicit FKs from table text/columns | 596 |
-| of which composite tenant FKs `(workspace_id, x_id) -> x(workspace_id, id)` | 459 |
+| Tables parsed | 371 |
+| Columns | 5256 |
+| Edges total (FK + polymorphic + ERD-only + inferred) | 855 |
+| Explicit FKs from table text/columns | 593 |
+| of which composite tenant FKs `(workspace_id, x_id) -> x(workspace_id, id)` | 456 |
 | Inferred FKs (from `*_id` naming) | 58 |
 | Polymorphic reference edges | 150 |
 | Relationships only found in the ERD blocks | 54 |
-| Indexes | 812 |
-| Unique constraints | 379 |
+| Indexes | 810 |
+| Unique constraints | 377 |
 | CHECK constraints | 291 |
 | JSONB columns | 265 |
 | Tables with events | 234 |
@@ -28,12 +28,12 @@ Generated 2026-11-22T09:43:51Z by `db/extract.py` from `docs/data-model/0[1-6]-*
 |---|---|---|---|---|---|---|
 | 01 identity-access | 45 | 47 | 602 | 107 | 95 | 45 (line 14) |
 | 02 issues-core | 34 | 38 | 460 | 89 | 139 | 34 (line 25) |
-| 03 workflow-fields-config | 35 | 39 | 444 | 70 | 67 | 35 (line 3) |
+| 03 workflow-fields-config | 34 | 38 | 438 | 67 | 65 | 35 (line 3) |
 | 04 planning-views-content | 75 | 77 | 1053 | 130 | 183 | 72 (line 7) |
 | 05 service-desk | 43 | 46 | 621 | 99 | 117 | none |
 | 06 automation-integrations-platform | 140 | 143 | 2082 | 159 | 211 | none |
 
-Total numbered headings that name a table: 390 (some headings define two tables, some are JSONB/sub-sections, some are reference-only).
+Total numbered headings that name a table: 389 (some headings define two tables, some are JSONB/sub-sections, some are reference-only).
 
 ## Doc claims about table counts (first 140 lines of each file)
 
@@ -44,8 +44,8 @@ Total numbered headings that name a table: 390 (some headings define two tables,
 
 ### Claims outside the data-model folder
 
-- `docs/README-docs-index.md:5` says **372** tables (parsed total: 372): Data: `data-model/00-conventions`, `01..06` domain files (372 tables (see docs/db/EXTRACT-REPORT.md); `06` is split into `06`, `06b-account-lifecycle`, `06c-cod
-- `docs/README-docs-index.md:12` says **5** tables (parsed total: 372): Nov 20 additions: `features/F30-archive-tiering.md` (cold archive of old closed issues, 18 units; archived stubs searchable by title, key and every source id, D
+- `docs/README-docs-index.md:5` says **372** tables (parsed total: 371): Data: `data-model/00-conventions`, `01..06` domain files (372 tables (see docs/db/EXTRACT-REPORT.md); `06` is split into `06`, `06b-account-lifecycle`, `06c-cod
+- `docs/README-docs-index.md:12` says **5** tables (parsed total: 371): Nov 20 additions: `features/F30-archive-tiering.md` (cold archive of old closed issues, 18 units; archived stubs searchable by title, key and every source id, D
 
 ### Claim vs parsed (per domain)
 
@@ -53,9 +53,9 @@ Total numbered headings that name a table: 390 (some headings define two tables,
 - issues-core claims 34, parsed 34 (difference +0).
   - parsed but not named on the claim line: `rich_text_file_refs`, `team_issue_counts`
   - named on the claim line but not parsed in this domain: none
-- workflow-fields-config claims 35, parsed 35 (difference +0).
+- workflow-fields-config claims 35, parsed 34 (difference -1).
   - parsed but not named on the claim line: none
-  - named on the claim line but not parsed in this domain: none
+  - named on the claim line but not parsed in this domain: `field_requirement_exemptions`
 - planning-views-content claims 72, parsed 75 (difference +3).
   - parsed but not named on the claim line: `analytics_cache`, `analytics_watermarks`, `collab_connections`, `cycle_completion_items`, `cycle_completions`, `cycle_snapshots`, `cycles`, `daily_issue_stats`, `daily_issue_stats_by_customer`, `daily_issue_stats_by_label`, `daily_issue_stats_team`, `daily_time_stats`, `dashboard_role_templates`, `dashboard_schedule_runs`, `dashboard_schedules`, `dashboard_shares`, `dashboard_widgets`, `dashboards`, `doc_draft_deltas`, `doc_drafts`, `doc_edit_requests`, `doc_rooms`, `doc_snapshots`, `doc_updates`, `document_comments`, `document_links`, `document_templates`, `document_versions`, `documents`, `favorites`, `issue_versions`, `kb_article_stats_daily`, `kb_article_versions`, `kb_articles`, `kb_audience_scopes`, `kb_categories`, `kb_daily_stats`, `kb_deflections`, `kb_feedback`, `kb_search_log`, `kb_sites`, `kb_translation_groups`, `member_capacity`, `milestones`, `project_dependencies`, `project_label_assignments`, `project_labels`, `project_members`, `project_resources`, `project_snapshots`, `project_subscribers`, `project_teams`, `project_templates`, `project_updates`, `projects`, `recent_items`, `recent_searches`, `releases`, `saved_view_pins`, `saved_view_shares`, `saved_view_subscription_seen`, `saved_view_subscriptions`, `saved_view_versions`, `saved_views`, `share_links`, `versions`
   - named on the claim line but not parsed in this domain: `customer_tiers`, `customers`, `files`, `groups`, `import_jobs`, `issue_sla`, `issues`, `labels`, `roles`, `security_level`, `sla_policies`, `statuses`, `teams`, `users`, `worklogs`, `workspace_members`, `workspaces`
@@ -68,17 +68,17 @@ Total numbered headings that name a table: 390 (some headings define two tables,
   - `oauth_auth_requests(instance_client_id)` -> `oauth_instance_clients`
 - Tables with no columns parsed: **0** table(s) emitted with 0 columns, plus 6 heading candidates that are not tables (functions, roles, blueprint names) and were skipped
   - `reassign_user` heading at `01-identity-access.md:2019` (11. `reassign_user` contract and User reference columns (R21)): no column definition found; not emitted as a table
-  - `support` heading at `03-workflow-fields-config.md:1469` (7.2 Blueprint `support` (Support / service desk)): no column definition found; not emitted as a table
-  - `blank` heading at `03-workflow-fields-config.md:1581` (7.3 Blueprint `blank`): no column definition found; not emitted as a table
-  - `draqen_auth` heading at `04-planning-views-content.md:2199` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
-  - `draqen_public` heading at `04-planning-views-content.md:2199` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
-  - `default_support_policy` heading at `05-service-desk.md:1330` (9.2 Mapping of the 03 blueprint preset `default_support_policy`): no column definition found; not emitted as a table
+  - `support` heading at `03-workflow-fields-config.md:1525` (7.2 Blueprint `support` (Support / service desk)): no column definition found; not emitted as a table
+  - `blank` heading at `03-workflow-fields-config.md:1637` (7.3 Blueprint `blank`): no column definition found; not emitted as a table
+  - `draqen_auth` heading at `04-planning-views-content.md:2315` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
+  - `draqen_public` heading at `04-planning-views-content.md:2315` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
+  - `default_support_policy` heading at `05-service-desk.md:1412` (9.2 Mapping of the 03 blueprint preset `default_support_policy`): no column definition found; not emitted as a table
 - Duplicate definitions (more than one non-reference-only definition): **0**
 - Reference-only copies (marked `reference only` / `not defined here` in the heading, one canonical definition): **4**
-  - definition of `issue_shares` in 01:1293, 02:593 [ref-only], 05:367 [ref-only] (kept 01:1293)
-  - definition of `team_issue_types` in 02:219 [ref-only], 03:232 (kept 03:232)
+  - definition of `issue_shares` in 01:1293, 02:593 [ref-only], 05:385 [ref-only] (kept 01:1293)
+  - definition of `team_issue_types` in 02:219 [ref-only], 03:241 (kept 03:241)
   - definition of `issues` in 02:246, 06:100 (kept 02:246)
-  - definition of `customer_projects` in 05:371, 05:1558 [ref-only] (kept 05:371)
+  - definition of `customer_projects` in 05:389, 05:1640 [ref-only] (kept 05:389)
 - FK edges whose target exists but only as an ERD hint: 54 (see `source: erd` in schema.json)
 - Tables with FK columns but PK inferred as `id`: 0
 - Tables without any PK: 1 (`instance_alerts`)
@@ -92,19 +92,19 @@ Total numbered headings that name a table: 390 (some headings define two tables,
 
 | Metric | Before | After |
 |---|---|---|
-| Tables | 360 | 372 |
-| Columns | 4966 | 5262 |
-| Edges (all kinds) | 796 | 858 |
-| Explicit FKs | 314 | 596 |
-| Composite tenant FKs | 125 | 459 |
-| Indexes | 620 | 812 |
+| Tables | 360 | 371 |
+| Columns | 4966 | 5256 |
+| Edges (all kinds) | 796 | 855 |
+| Explicit FKs | 314 | 593 |
+| Composite tenant FKs | 125 | 456 |
+| Indexes | 620 | 810 |
 | Dangling FK targets | 4 | 1 |
 | Duplicate definitions (non ref-only) | 3 | 0 |
 | Tables without PK | 17 | 1 |
 | Tables parsed from prose only | 87 | 2 |
 | Inferred FKs (unverified) | 271 | 58 |
 | Columns with guessed type | 194 | 16 |
-| Unique constraints | 287 | 379 |
+| Unique constraints | 287 | 377 |
 
 ### Tables parsed from prose only (check these against the source when precision matters)
 
@@ -127,45 +127,45 @@ Total numbered headings that name a table: 390 (some headings define two tables,
 - reactions.created_at (02:1718, ALTER TABLE ADD COLUMN)
 - resolutions.created_at (02:1719, ALTER TABLE ADD COLUMN)
 - worklogs.created_at (02:1720, ALTER TABLE ADD COLUMN)
-- blueprint_versions.updated_at (03:2011, ALTER TABLE ADD COLUMN)
-- blueprints.created_at (03:2012, ALTER TABLE ADD COLUMN)
-- branding.created_at (03:2013, ALTER TABLE ADD COLUMN)
-- branding.updated_at (03:2014, ALTER TABLE ADD COLUMN)
-- config_drafts.created_at (03:2015, ALTER TABLE ADD COLUMN)
-- config_drafts.updated_at (03:2016, ALTER TABLE ADD COLUMN)
-- config_versions.created_at (03:2017, ALTER TABLE ADD COLUMN)
-- config_versions.updated_at (03:2018, ALTER TABLE ADD COLUMN)
-- custom_domains.created_at (03:2019, ALTER TABLE ADD COLUMN)
-- custom_field_defs.created_at (03:2020, ALTER TABLE ADD COLUMN)
-- custom_field_defs.updated_at (03:2021, ALTER TABLE ADD COLUMN)
-- custom_field_options.created_at (03:2022, ALTER TABLE ADD COLUMN)
-- field_change_jobs.created_at (03:2023, ALTER TABLE ADD COLUMN)
-- field_configs.created_at (03:2024, ALTER TABLE ADD COLUMN)
-- field_configs.updated_at (03:2025, ALTER TABLE ADD COLUMN)
-- settings.created_at (03:2026, ALTER TABLE ADD COLUMN)
-- settings.updated_at (03:2027, ALTER TABLE ADD COLUMN)
-- status_deletion_plans.created_at (03:2028, ALTER TABLE ADD COLUMN)
-- status_visibility.created_at (03:2029, ALTER TABLE ADD COLUMN)
-- statuses.created_at (03:2030, ALTER TABLE ADD COLUMN)
-- statuses.updated_at (03:2031, ALTER TABLE ADD COLUMN)
-- team_role_defaults.created_at (03:2032, ALTER TABLE ADD COLUMN)
-- terminology.created_at (03:2033, ALTER TABLE ADD COLUMN)
-- ui_string_overrides.created_at (03:2034, ALTER TABLE ADD COLUMN)
-- user_prefs.created_at (03:2035, ALTER TABLE ADD COLUMN)
-- user_prefs.updated_at (03:2036, ALTER TABLE ADD COLUMN)
-- workflow_gates.created_at (03:2037, ALTER TABLE ADD COLUMN)
-- workflow_gates.updated_at (03:2038, ALTER TABLE ADD COLUMN)
-- workflow_transition_acl.created_at (03:2039, ALTER TABLE ADD COLUMN)
-- workflow_transitions.created_at (03:2040, ALTER TABLE ADD COLUMN)
-- workflow_transitions.updated_at (03:2041, ALTER TABLE ADD COLUMN)
-- workflows.created_at (03:2042, ALTER TABLE ADD COLUMN)
-- workflows.updated_at (03:2043, ALTER TABLE ADD COLUMN)
-- workspace_blueprint_applications.created_at (03:2044, ALTER TABLE ADD COLUMN)
-- workspace_regional.created_at (03:2045, ALTER TABLE ADD COLUMN)
-- workspace_regional.updated_at (03:2046, ALTER TABLE ADD COLUMN)
-- issue_sla.is_cancelled (05:1566, gains)
-- email_messages.from_display_name (05:1575, gains)
-- customers.no_external_translation (05:1612, prose)
+- blueprint_versions.updated_at (03:2064, ALTER TABLE ADD COLUMN)
+- blueprints.created_at (03:2065, ALTER TABLE ADD COLUMN)
+- branding.created_at (03:2066, ALTER TABLE ADD COLUMN)
+- branding.updated_at (03:2067, ALTER TABLE ADD COLUMN)
+- config_drafts.created_at (03:2068, ALTER TABLE ADD COLUMN)
+- config_drafts.updated_at (03:2069, ALTER TABLE ADD COLUMN)
+- config_versions.created_at (03:2070, ALTER TABLE ADD COLUMN)
+- config_versions.updated_at (03:2071, ALTER TABLE ADD COLUMN)
+- custom_domains.created_at (03:2072, ALTER TABLE ADD COLUMN)
+- custom_field_defs.created_at (03:2073, ALTER TABLE ADD COLUMN)
+- custom_field_defs.updated_at (03:2074, ALTER TABLE ADD COLUMN)
+- custom_field_options.created_at (03:2075, ALTER TABLE ADD COLUMN)
+- field_change_jobs.created_at (03:2076, ALTER TABLE ADD COLUMN)
+- field_configs.created_at (03:2077, ALTER TABLE ADD COLUMN)
+- field_configs.updated_at (03:2078, ALTER TABLE ADD COLUMN)
+- settings.created_at (03:2079, ALTER TABLE ADD COLUMN)
+- settings.updated_at (03:2080, ALTER TABLE ADD COLUMN)
+- status_deletion_plans.created_at (03:2081, ALTER TABLE ADD COLUMN)
+- status_visibility.created_at (03:2082, ALTER TABLE ADD COLUMN)
+- statuses.created_at (03:2083, ALTER TABLE ADD COLUMN)
+- statuses.updated_at (03:2084, ALTER TABLE ADD COLUMN)
+- team_role_defaults.created_at (03:2085, ALTER TABLE ADD COLUMN)
+- terminology.created_at (03:2086, ALTER TABLE ADD COLUMN)
+- ui_string_overrides.created_at (03:2087, ALTER TABLE ADD COLUMN)
+- user_prefs.created_at (03:2088, ALTER TABLE ADD COLUMN)
+- user_prefs.updated_at (03:2089, ALTER TABLE ADD COLUMN)
+- workflow_gates.created_at (03:2090, ALTER TABLE ADD COLUMN)
+- workflow_gates.updated_at (03:2091, ALTER TABLE ADD COLUMN)
+- workflow_transition_acl.created_at (03:2092, ALTER TABLE ADD COLUMN)
+- workflow_transitions.created_at (03:2093, ALTER TABLE ADD COLUMN)
+- workflow_transitions.updated_at (03:2094, ALTER TABLE ADD COLUMN)
+- workflows.created_at (03:2095, ALTER TABLE ADD COLUMN)
+- workflows.updated_at (03:2096, ALTER TABLE ADD COLUMN)
+- workspace_blueprint_applications.created_at (03:2097, ALTER TABLE ADD COLUMN)
+- workspace_regional.created_at (03:2098, ALTER TABLE ADD COLUMN)
+- workspace_regional.updated_at (03:2099, ALTER TABLE ADD COLUMN)
+- issue_sla.is_cancelled (05:1648, gains)
+- email_messages.from_display_name (05:1657, gains)
+- customers.no_external_translation (05:1694, prose)
 - job_schedules.created_at (06:3867, ALTER TABLE ADD COLUMN)
 - workspace_addons.created_at (06:3868, ALTER TABLE ADD COLUMN)
 - workspace_addons.updated_at (06:3869, ALTER TABLE ADD COLUMN)
@@ -185,10 +185,10 @@ Total numbered headings that name a table: 390 (some headings define two tables,
 
 ### Reference-only tables (defined elsewhere)
 
-- `issue_shares` kept from `01:1293`; other mentions: 02:593 ref-only, 05:367 ref-only
-- `team_issue_types` kept from `03:232`; other mentions: 02:219 ref-only
+- `issue_shares` kept from `01:1293`; other mentions: 02:593 ref-only, 05:385 ref-only
+- `team_issue_types` kept from `03:241`; other mentions: 02:219 ref-only
 - `issues` kept from `02:246`; other mentions: 06:100
-- `customer_projects` kept from `05:371`; other mentions: 05:1558 ref-only
+- `customer_projects` kept from `05:389`; other mentions: 05:1640 ref-only
 
 ### Parse ambiguities and what was not parsed
 

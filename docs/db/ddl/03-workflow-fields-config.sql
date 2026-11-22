@@ -53,9 +53,6 @@ ALTER TABLE field_change_jobs ADD CONSTRAINT fk_field_change_jobs_job_id FOREIGN
 ALTER TABLE field_configs ADD CONSTRAINT fk_field_configs_custom_field_id FOREIGN KEY (workspace_id, custom_field_id) REFERENCES custom_field_defs (workspace_id, id); -- composite tenant FK
 ALTER TABLE field_configs ADD CONSTRAINT fk_field_configs_issue_type_id FOREIGN KEY (workspace_id, issue_type_id) REFERENCES issue_types (workspace_id, id); -- composite tenant FK
 ALTER TABLE field_configs ADD CONSTRAINT fk_field_configs_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
-ALTER TABLE field_requirement_exemptions ADD CONSTRAINT fk_field_requirement_exemptions_field_id FOREIGN KEY (workspace_id, field_id) REFERENCES custom_field_defs (workspace_id, id); -- composite tenant FK
-ALTER TABLE field_requirement_exemptions ADD CONSTRAINT fk_field_requirement_exemptions_issue_id FOREIGN KEY (workspace_id, issue_id) REFERENCES issues (workspace_id, id); -- composite tenant FK
-ALTER TABLE field_requirement_exemptions ADD CONSTRAINT fk_field_requirement_exemptions_job_id FOREIGN KEY (workspace_id, job_id) REFERENCES field_change_jobs (workspace_id, id); -- composite tenant FK
 ALTER TABLE status_deletion_plans ADD CONSTRAINT fk_status_deletion_plans_job_id FOREIGN KEY (workspace_id, job_id) REFERENCES jobs (workspace_id, id); -- composite tenant FK
 ALTER TABLE status_deletion_plans ADD CONSTRAINT fk_status_deletion_plans_status_id FOREIGN KEY (workspace_id, status_id) REFERENCES statuses (workspace_id, id); -- composite tenant FK
 ALTER TABLE status_deletion_plans ADD CONSTRAINT fk_status_deletion_plans_workflow_id FOREIGN KEY (workspace_id, workflow_id) REFERENCES workflows (workspace_id, id); -- composite tenant FK
@@ -86,7 +83,6 @@ CREATE INDEX ix_effective_field_configs_issue_type_id ON effective_field_configs
 CREATE INDEX ix_field_change_backups_issue_id ON field_change_backups (workspace_id, issue_id); -- FK support: parent delete check and the children list of the parent (issues)
 CREATE INDEX ix_field_change_jobs_job_id ON field_change_jobs (workspace_id, job_id) WHERE job_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (jobs)
 CREATE INDEX ix_field_configs_custom_field_id ON field_configs (workspace_id, custom_field_id) WHERE custom_field_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (custom_field_defs)
-CREATE INDEX ix_field_requirement_exemptions_field_id ON field_requirement_exemptions (workspace_id, field_id); -- FK support: parent delete check and the children list of the parent (custom_field_defs)
 CREATE INDEX ix_project_role_defaults_field_id ON project_role_defaults (workspace_id, field_id); -- FK support: parent delete check and the children list of the parent (custom_field_defs)
 CREATE INDEX ix_status_deletion_plans_job_id ON status_deletion_plans (workspace_id, job_id) WHERE job_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (jobs)
 CREATE INDEX ix_status_deletion_plans_workflow_id ON status_deletion_plans (workspace_id, workflow_id); -- FK support: parent delete check and the children list of the parent (workflows)

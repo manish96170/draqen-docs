@@ -2249,3 +2249,11 @@ The doc is written with the recommended default of each.
 - [ ] Permission atoms: none new; traceability table in addendum matches routes metadata; entitlement keys enforced server-side.
 - [ ] Observability: metrics, alarms, dashboards created; runbook for lockout recovery reviewed.
 - [ ] Docs updated (13) and feature status set to `reviewed`.
+
+
+## Round 3 alignment (batch 20)
+
+Applied from the round 3 decisions (Q2, Q3, DEC-2; `data-model/01` 3.1.2, 4.5):
+- **Q2:** removing or suspending a member revokes their API keys, grants and sessions; unsuspend does not revive them.
+- **Q3:** a granter must hold every atom they grant at that scope; the `owner` role is never eligible for assignment through the role-assignment path.
+- Role assignment bumps the per-subject epoch `workspace_members.authz_epoch`; role definition changes bump `workspaces.roles_epoch`.

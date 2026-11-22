@@ -13057,6 +13057,40 @@ events:
     retention: "audit_log, plan retention"
     enum_extensions: []
     sources: ["addenda/F30-events.md"]
+  - type: "system.partition_default_used"
+    section: "3.23 Plan, usage, workspace, system, jobs"
+    emitter_inferred: false
+    trigger: "the daily job `system.partitions` finds rows in the `DEFAULT` partition of a PART-M or PART-D table (a partition was missing)"
+    emitter: "system"
+    payload: "`table text, row_count bigint, oldest_created_at ts, action enum(moved,alarm_only)`; `workspace_id` null (instance scope)"
+    updated_from: null
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "AU"
+    idempotency: "T"
+    ordering: "N"
+    store: "OB (IK `system.partition_default_used:{table}:{day}`)"
+    retention: "outbox 7 days after relay plus change_log 30 days, no durable history"
+    enum_extensions: []
+    sources: ["addenda/F31-events.md"]
+  - type: "erasure.completed"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "the redaction job finishes an erasure request across every registered target (`erasure_targets`, 06 14.5), including a key delete for archive frames"
+    emitter: "erasure"
+    payload: "`request_id uuid, subject_type enum(user,issue,workspace), targets_done int, targets_skipped_legal_hold int, completed_at ts`; ids only, no names or emails"
+    updated_from: null
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "AU"
+    idempotency: "T"
+    ordering: "N"
+    store: "OB (IK `erasure.completed:{request_id}`)"
+    retention: "outbox 7 days after relay plus change_log 30 days, no durable history"
+    enum_extensions: []
+    sources: ["addenda/F31-events.md"]
   - type: "account.trial_started"
     section: "Added by addenda (no base section for the entity)"
     emitter_inferred: false

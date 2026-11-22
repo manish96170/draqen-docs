@@ -233,7 +233,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (lin
 - **PK** (documented): `id`
 - **Unique** (workspace_id, id)
 - **Unique** (team_id, number)
-- **Unique** (workspace_id, created_by_type, created_by_id, client_id) WHERE client_id IS NOT NULL
+- **Unique** (workspace_id, created_by_type, created_by_id, client_id)
 - **tenant composite FK**: (workspace_id, team_id) -> `teams`(workspace_id, id) ON DELETE RESTRICT
 - **tenant composite FK**: (workspace_id, status_id) -> `statuses`(workspace_id, id) ON DELETE RESTRICT
 - **tenant composite FK**: (workspace_id, assignee_id) -> `workspace_members`(workspace_id, user_id) ON DELETE RESTRICT
@@ -322,7 +322,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#36-issues) (lin
 - RLS: **tenant-custom** - RLS: standard. **Customer predicate** is not RLS; it is the compiled predicate in section 6.2 (ADR-008)
 - Permission atoms: `issue.read`, `issue.create`, `issue.update`, `issue.delete`, `issue.restore`, `issue.archive`, `issue.purge`, `issue.move_team`, `issue.type.change`, `issue.transition`, `workflow.transition.<from>.<to>`, `issue.reopen`, `issue.assign.self`, `issue.triage` ...
 - JSONB columns: `description_json`, `acceptance_criteria_json`, `resolution_notes_json`, `custom`
-- Referenced by (44): `archive_tombstones`, `attachments`, `channel_route_posts`, `chat_thread_links`, `checklist_items`, `comments`, `csat_responses`, `csat_surveys`, `customer_request_issues`, `cycle_completion_items`, `email_messages`, `external_refs`, `field_change_backups`, `field_requirement_exemptions`, `git_links`, `git_pull_requests`, `invitation_shares`, `issue_archive_search` ...
+- Referenced by (43): `archive_tombstones`, `attachments`, `channel_route_posts`, `chat_thread_links`, `checklist_items`, `comments`, `csat_responses`, `csat_surveys`, `customer_request_issues`, `cycle_completion_items`, `email_messages`, `external_refs`, `field_change_backups`, `git_links`, `git_pull_requests`, `invitation_shares`, `issue_archive_search`, `issue_assignees` ...
 - Diagram: [Issues, types, counters, assignees, labels, relations](../er/02-issues-core-issue-core.md)
 
 ### `issue_support`

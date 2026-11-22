@@ -96,28 +96,24 @@ sequenceDiagram
 
 ---
 
-## 4. Make a field required with backfill
+## 4. Make a field required (new writes only)
 
 ```mermaid
 flowchart TD
     A["Publish field config: required on_create, on_transition or always"] --> B{"Issues in scope missing the value"}
     B -- zero --> P["Publish"]
-    B -- some --> C{"Backfill choice"}
-    C -- "block_publish default" --> X["422 fields.required_backfill_needed"]
-    C -- set_value --> D["Return 202 waiting_backfill, draft stays open and locked"]
-    C -- exempt --> E["field_requirement_exemptions rows for those issues"]
-    D --> F["Backfill jobs batch set value"]
-    F --> G["field.backfill_completed"]
-    G --> H["config.publish_continue revalidates and publishes atomically"]
-    E --> P
+    B -- some --> W["Publish shows a violation count as a warning"]
+    W --> P
+    W -. optional .-> D["set_value backfill job, batch set value"]
+    D --> G["field.backfill_completed"]
     P --> I["config_version.published and field_config.updated"]
 ```
 
-**What the user sees:** a dialog asking how to handle N existing issues; a progress indicator while backfill runs.
+**What the user sees:** a warning with the number of existing issues that lack the value; publish is never blocked; an optional set-value backfill with a progress indicator.
 
-**What the system does:** a lock on the draft instead of a stuck transaction; revalidation before the atomic publish; `always` required fields cannot be cleared afterwards; type conversion jobs can fail with `field.change_failed`.
+**What the system does:** requirements apply to new writes only (the trim list of batch 20 removed exemptions, `block_publish` and `waiting_backfill`); `always` required fields cannot be cleared afterwards; type conversion jobs can fail with `field.change_failed`.
 
-**Touches:** tables `field_config`, `field_requirement_exemptions`, `custom_field_defs`, `issues.custom_fields`; events `field.backfill_completed`, `field.type_converted`, `field.change_failed`, `field_config.updated`; jobs `config.publish_continue`; permissions `field.backfill`, `field.config.edit`, `field.convert`; RULE-17, 21, 47, 48 (F06).
+**Touches:** tables `field_config`, `custom_field_defs`, `issues.custom_fields`; events `field.backfill_completed`, `field.type_converted`, `field.change_failed`, `field_config.updated`; permissions `field.backfill`, `field.config.edit`, `field.convert`; RULE-17, 21, 47, 48 (F06).
 
 ---
 

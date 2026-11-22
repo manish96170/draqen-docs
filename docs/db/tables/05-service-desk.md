@@ -52,7 +52,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#31-customer_t
 ### `customers`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#32-customers) (line 121, section 3.2)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#32-customers) (line 123, section 3.2)
 
 **Purpose.** customer organisation.
 
@@ -143,7 +143,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#32-customers)
 ### `customer_health_configs`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#33-customer_health_configs) (line 218, section 3.3)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#33-customer_health_configs) (line 222, section 3.3)
 
 **Purpose.** one row per workspace; weights, windows, band thresholds.
 
@@ -174,7 +174,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#33-customer_h
 ### `customer_domains`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#34-customer_domains) (line 236, section 3.4)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#34-customer_domains) (line 242, section 3.4)
 
 **Purpose.** email domains owned by a customer, used **only** to resolve an inbound sender to a customer (email channel, step 6 of the pipeline in 6.4) and to pre-fill contacts. **Auto-join of users is not stored here** (R14): self-signup and domain auto-join are administered exclusively in 01 `domain_join_rules` (`member_type='customer'`, `customer_id`, `role_id`, `requires_approval`).
 
@@ -209,7 +209,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#34-customer_d
 ### `customer_contacts`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#35-customer_contacts) (line 252, section 3.5)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#35-customer_contacts) (line 260, section 3.5)
 
 **Purpose.** people of a customer. **A contact belongs to exactly one organisation** (interview answer D-sd-1; unique `(workspace_id, user_id)` on contacts).
 
@@ -261,7 +261,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#35-customer_c
 ### `customer_requests`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#36-customer_requests) (line 278, section 3.6)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#36-customer_requests) (line 288, section 3.6)
 
 **Purpose.** captured feedback/needs ("Requests" tab).
 
@@ -315,7 +315,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#36-customer_r
 ### `customer_request_issues`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#37-customer_request_issues) (line 305, section 3.7)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#37-customer_request_issues) (line 317, section 3.7)
 
 **Purpose.** many-to-many request to issue; source of the demand rollup.
 
@@ -351,7 +351,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#37-customer_r
 ### `customer_notes`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#38-customer_notes) (line 320, section 3.8)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#38-customer_notes) (line 334, section 3.8)
 
 **Purpose.** internal notes on an account.
 
@@ -387,7 +387,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#38-customer_n
 ### `customer_merges`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#39-customer_merges-and-310-customer_merge_items) (line 337, section 3.9)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#39-customer_merges-and-310-customer_merge_items) (line 355, section 3.9)
 
 **Purpose.** Indexes: `(workspace_id, state, undo_until)` (finalise job); `(target_customer_id)`; `(source_customer_id)`.
 
@@ -432,7 +432,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#39-customer_m
 ### `customer_merge_items`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#39-customer_merges-and-310-customer_merge_items) (line 356, section 3.9)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#39-customer_merges-and-310-customer_merge_items) (line 374, section 3.9)
 
 **Purpose.** `; `workspace_id` + composite FK to `customer_merges`):
 
@@ -454,7 +454,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#39-customer_m
 ### `customer_projects`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#312-customer_projects) (line 371, section 3.12)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#312-customer_projects) (line 389, section 3.12)
 
 **Purpose.** links a customer organisation to a project ("Projects linked" tab of the customer page; optional per-organisation roadmap shares).
 
@@ -488,9 +488,9 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#312-customer_
 ### `calendars`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#42-calendars) (line 388, section 4.2)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#42-calendars) (line 408, section 4.2)
 
-**Purpose.** Constraints: partial unique `(workspace_id) where is_default and archived_at is null`; `unique (workspace_id, lower(name)) where archived_at is null`; a non-24x7 calendar needs at least one hours row (service check; deferred constraint trigger `calendar_has_hours`).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -520,7 +520,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#42-calendars)
 ### `calendar_hours`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#43-calendar_hours) (line 402, section 4.3)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#43-calendar_hours) (line 424, section 4.3)
 
 **Purpose.** Weekly pattern; several intervals per day allowed (lunch break).
 
@@ -550,7 +550,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#43-calendar_h
 ### `holidays`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#44-holidays) (line 414, section 4.4)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#44-holidays) (line 438, section 4.4)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -579,7 +579,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#44-holidays) 
 ### `sla_calendar_assignments`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#45-sla_calendar_assignments) (line 426, section 4.5)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#45-sla_calendar_assignments) (line 452, section 4.5)
 
 **Purpose.** which calendar a team (or workspace) uses.
 
@@ -609,9 +609,9 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#45-sla_calend
 ### `sla_policies`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#46-sla_policies) (line 436, section 4.6)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#46-sla_policies) (line 464, section 4.6)
 
-**Purpose.** Header; content is in versions.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -649,9 +649,9 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#46-sla_polici
 ### `sla_policy_versions`
 
 domain `service-desk` · scope **tenant** · tags: `append-only`  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#47-sla_policy_versions) (line 453, section 4.7)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#47-sla_policy_versions) (line 483, section 4.7)
 
-**Purpose.** Immutable once created (service enforces; DB trigger `forbid_update` rejects updates except `is_current`-style pointer on the header).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -686,9 +686,9 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#47-sla_policy
 ### `sla_targets`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#48-sla_targets) (line 470, section 4.8)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#48-sla_targets) (line 502, section 4.8)
 
-**Purpose.** Constraints: `unique (policy_version_id, priority, issue_type_id) nulls not distinct`; checks on modes and positive seconds; at least one of the three durations not null; `first_response_s &lt;= resolution_s` when both set (warning only in UI, check in service).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -723,7 +723,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#48-sla_target
 ### `sla_applicability_rules`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#49-sla_applicability_rules) (line 488, section 4.9)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#49-sla_applicability_rules) (line 522, section 4.9)
 
 **Purpose.** ordered rules choosing a policy for an issue (admin-sla "Applicability").
 
@@ -757,10 +757,10 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#49-sla_applic
 
 ### `sla_pause_rules`
 
-domain `service-desk` · scope **tenant** · tags: `append-only`  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#410-sla_pause_rules) (line 512, section 4.10)
+domain `service-desk` · scope **tenant**  
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#410-sla_pause_rules) (line 548, section 4.10)
 
-**Purpose.** Authoritative pause definition (R3). **03 drops `statuses.pauses_sla`**; the workflow editor's "pauses SLA" toggle, the blueprint seeds and the SLA policy editor all read and write this table.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -802,9 +802,9 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#410-sla_pause
 ### `sla_escalation_steps`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#411-sla_escalation_steps) (line 539, section 4.11)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#411-sla_escalation_steps) (line 577, section 4.11)
 
-**Purpose.** Constraints: `check ((trigger_kind='percent') = (percent is not null) and (trigger_kind='after_breach') = (offset_s is not null))`; `unique (policy_version_id, metric, trigger_kind, percent, offset_s) nulls not distinct`.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -838,7 +838,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#411-sla_escal
 ### `issue_sla`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#412-issue_sla) (line 565, section 4.12)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#412-issue_sla) (line 605, section 4.12)
 
 **Purpose.** the per-issue timer; the only high-volume table of the SLA engine (up to 3 rows per issue, normally 2: 2M-3M rows at 1M issues).
 
@@ -906,7 +906,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#412-issue_sla
 ### `issue_sla_pauses`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#413-issue_sla_pauses) (line 671, section 4.13)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#413-issue_sla_pauses) (line 713, section 4.13)
 
 **Purpose.** "pause reasons logged"; reports on time waiting on customer.
 
@@ -946,7 +946,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#413-issue_sla
 ### `sla_overrides`
 
 domain `service-desk` · scope **tenant** · tags: `append-only`  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#414-sla_overrides) (line 688, section 4.14)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#414-sla_overrides) (line 732, section 4.14)
 
 **Purpose.** Append-only log of manual interventions (audited, `sla.override`).
 
@@ -983,7 +983,9 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#414-sla_overr
 ### `canned_response_categories`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#51-canned_response_categories) (line 708, section 5.1)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#51-canned_response_categories) (line 754, section 5.1)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1014,7 +1016,9 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#51-canned_res
 ### `canned_responses`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#52-canned_responses) (line 718, section 5.2)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#52-canned_responses) (line 766, section 5.2)
+
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1062,7 +1066,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#52-canned_res
 ### `canned_response_translations`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#53-canned_response_translations) (line 741, section 5.3)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#53-canned_response_translations) (line 791, section 5.3)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1085,9 +1089,9 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#53-canned_res
 ### `macros`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#54-macros) (line 754, section 5.4)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#54-macros) (line 806, section 5.4)
 
-**Purpose.** Constraints: same scope checks as canned responses; `unique (workspace_id, scope, team_id, owner_id, lower(name)) nulls not distinct where archived_at is null`.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1129,7 +1133,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#54-macros) (l
 ### `template_usage_daily`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#55-template_usage_daily) (line 798, section 5.5)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#55-template_usage_daily) (line 852, section 5.5)
 
 **Purpose.** Usage stats without a row per use (no-std, rollup upsert `ON CONFLICT .. DO UPDATE SET uses = uses + EXCLUDED.uses`; incremented by a batched consumer of `macro.executed` and `canned_response.used`).
 
@@ -1161,7 +1165,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#55-template_u
 ### `csat_survey_templates`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#56-csat_survey_templates) (line 815, section 5.6)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#56-csat_survey_templates) (line 871, section 5.6)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1202,7 +1206,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#56-csat_surve
 ### `csat_surveys`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#57-csat_surveys) (line 837, section 5.7)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#57-csat_surveys) (line 895, section 5.7)
 
 **Purpose.** One row per survey sent for a resolution.
 
@@ -1262,7 +1266,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#57-csat_surve
 ### `csat_responses`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#58-csat_responses) (line 864, section 5.8)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#58-csat_responses) (line 924, section 5.8)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1305,9 +1309,9 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#58-csat_respo
 ### `email_domains`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#61-email_domains) (line 882, section 6.1)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#61-email_domains) (line 944, section 6.1)
 
-**Purpose.** Custom sender domain verification (SPF/DKIM/DMARC).
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1347,7 +1351,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#61-email_doma
 ### `intake_sources`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#62-intake_sources) (line 898, section 6.2)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#62-intake_sources) (line 962, section 6.2)
 
 **Purpose.** where tickets come from and what a new ticket looks like; email kind is complemented by `email_addresses`.
 
@@ -1400,9 +1404,9 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#62-intake_sou
 ### `email_addresses`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#63-email_addresses) (line 933, section 6.3)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#63-email_addresses) (line 999, section 6.3)
 
-**Purpose.** Support addresses and inbound transport.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1458,9 +1462,9 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#63-email_addr
 ### `email_messages`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#64-email_messages) (line 962, section 6.4)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#64-email_messages) (line 1030, section 6.4)
 
-**Purpose.** One row per inbound or outbound message.
+**Purpose.** **Tier:** launch
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1553,7 +1557,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#64-email_mess
 ### `email_message_attachments`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#65-email_message_attachments) (line 1039, section 6.5)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#65-email_message_attachments) (line 1109, section 6.5)
 
 **Purpose.** Join between a message and `files`/`attachments` (02).
 
@@ -1591,7 +1595,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#65-email_mess
 ### `issue_email_participants`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#66-issue_email_participants) (line 1054, section 6.6)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#66-issue_email_participants) (line 1126, section 6.6)
 
 **Purpose.** Who receives outbound replies for a ticket (requester + CC list), independent of subscribers.
 
@@ -1634,7 +1638,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#66-issue_emai
 ### `email_suppressions`
 
 domain `service-desk` · scope **instance** · tags: `instance-level`  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#67-email_suppressions-and-email_loop_state) (line 1072, section 6.7)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#67-email_suppressions-and-email_loop_state) (line 1148, section 6.7)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1671,7 +1675,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#67-email_supp
 ### `email_loop_state`
 
 domain `service-desk` · scope **tenant** · tags: `ephemeral`  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#67-email_suppressions-and-email_loop_state) (line 1086, section 6.7)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#67-email_suppressions-and-email_loop_state) (line 1162, section 6.7)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1696,7 +1700,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#67-email_supp
 ### `presence`
 
 domain `service-desk` · scope **tenant** · tags: `ephemeral`  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#68-presence) (line 1101, section 6.8)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#68-presence) (line 1177, section 6.8)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -1728,7 +1732,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#68-presence) 
 ### `email_templates`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#69-email_templates) (line 1119, section 6.9)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#69-email_templates) (line 1197, section 6.9)
 
 **Purpose.** per event, language and optional team override of the customer-facing emails (replaces 03's `branding.email_templates.templates` blob; D-F16-1).
 
@@ -1766,7 +1770,7 @@ Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#69-email_temp
 ### `queue_rr_state`
 
 domain `service-desk` · scope **tenant**  
-Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#610-queue_rr_state) (line 1137, section 6.10)
+Source: [`05-service-desk.md`](../../data-model/05-service-desk.md#610-queue_rr_state) (line 1217, section 6.10)
 
 **Purpose.** round-robin cursor for optional queue auto-assign (`service_desk.queue.auto_assign = round_robin`; D-F16-3).
 

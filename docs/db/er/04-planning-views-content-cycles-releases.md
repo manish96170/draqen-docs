@@ -261,7 +261,7 @@ erDiagram
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
 | [`cycles`](../tables/04-planning-views-content.md#cycles) | 34 | `id` | 3 | 8 | - |
-| [`cycle_snapshots`](../tables/04-planning-views-content.md#cycle_snapshots) | 19 | `cycle_id`, `snapshot_date`, `security_level_id` | 1 | 0 | append-only |
+| [`cycle_snapshots`](../tables/04-planning-views-content.md#cycle_snapshots) | 19 | `cycle_id`, `snapshot_date`, `security_level_id` | 1 | 0 | - |
 | [`member_capacity`](../tables/04-planning-views-content.md#member_capacity) | 13 | `id` | 4 | 0 | - |
 | [`cycle_completions`](../tables/04-planning-views-content.md#cycle_completions) | 12 | `id` | 4 | 1 | - |
 | [`cycle_completion_items`](../tables/04-planning-views-content.md#cycle_completion_items) | 8 | `completion_id`, `issue_id` | 5 | 0 | - |

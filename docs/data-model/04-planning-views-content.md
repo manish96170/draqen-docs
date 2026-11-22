@@ -112,6 +112,8 @@ Settings owned by 03 and **read** here (P03.3): `security.show_hidden_counts` (w
 ## 5. Tables: projects
 
 ### 5.1 `projects`
+**Tier:** launch
+
 Purpose: a project (cross-team deliverable) with status, health, dates, lead.
 
 | Column | Type | Null / default | Notes |
@@ -170,6 +172,8 @@ Permissions (`catalogs/permissions.md` 2.8): `project.read`, `project.create`, `
 JSONB `custom`: `{ "<custom_field_defs.id>": <value> }` (keyed by field id so a field rename never rewrites rows; schema version in `custom_field_defs`); example `{"3f0a9c1e-...": 12000, "b2d4...": "7c1e..."}` where the keys are the ids of the fields `budget` and `sponsor`. Deleting a field removes its key by 03's `field_change_jobs`.
 
 ### 5.2 `project_teams`
+**Tier:** launch
+
 Purpose: projects can span teams. PK(project_id, team_id). Columns: `workspace_id uuid not null`, `project_id`, `team_id`, `is_primary bool not null default false`, `added_at timestamptz not null default now()`. FK project, team. Unique partial index `(project_id) where is_primary` (one primary). Indexes: `(workspace_id, team_id, project_id)` : team page Projects tab. RLS standard. Events: none of its own; a change emits `project.updated` with `team_ids` in `changed[]`. Permission `project.edit`. Retention: with project.
 
 
@@ -192,6 +196,8 @@ Indexes:
 - `(workspace_id, team_id, project_id)` : team page Projects tab
 
 ### 5.3 `project_members`
+**Tier:** launch
+
 Purpose: participants for notifications and the Members list. NOT a permission source (grants are `role_assignments` scope `project`, domain 01). PK(project_id, user_id). Columns: `workspace_id`, `project_id`, `user_id`, `added_by_id uuid null`, `added_at timestamptz not null default now()`. FK project, user. Index `(workspace_id, user_id, project_id)` : "projects I am in", group by member. Events: `project.member_added`, `project.member_removed`. Permission `project.member.manage`. Role-field defaults live in `project_role_defaults` (03).
 
 
@@ -214,6 +220,8 @@ Indexes:
 - `(workspace_id, user_id, project_id)` : "projects I am in", group by member
 
 ### 5.4 `project_labels` and `project_label_assignments`
+**Tier:** GA
+
 `project_labels` [std]: `name text not null`, `color text not null default '#888888'`, `description text null`, `sort_key text collate "C" not null`, `archived_at timestamptz null`. Unique `(workspace_id, lower(name)) where archived_at is null`. Index `(workspace_id, sort_key)`.
 `project_label_assignments`: PK(project_id, label_id); `workspace_id`, `project_id`, `label_id` (FKs), `added_at`. Indexes `(workspace_id, label_id, project_id)` : filter `labels` in project list/roadmap.
 RLS standard. Events: `project_label.created|updated|deleted` (addenda 04-events); assignment changes ride `project.updated` (`label_ids` in `changed[]`). Permissions: `project.label.manage` (addenda 04-permissions; labels admin), `project.edit` (assign).
@@ -260,6 +268,8 @@ Indexes:
 - `(workspace_id, label_id, project_id)` : filter `labels` in project list/roadmap
 
 ### 5.5 `project_updates`
+**Tier:** launch
+
 Purpose: status posts. [std] [actor] columns: `project_id` FK; `author_id uuid not null` FK users; `health text not null` check (`on_track`,`at_risk`,`off_track`); `body_json jsonb not null`, `body_text text not null`; `scope_snapshot jsonb not null default '{}'`; `is_system bool not null default false` (reminder/auto-health); `edited_at timestamptz null`; `deleted_at timestamptz null`; `search tsvector generated (simple, body_text)`.
 Indexes: `(workspace_id, project_id, created_at desc, id desc) where deleted_at is null` : Updates feed keyset; `(workspace_id, author_id, created_at desc)`; GIN search; `(workspace_id, project_id, is_system, created_at desc) where deleted_at is null` : reminder rule probe "last human update" (F10 R-F10-3). Trigger/service: after insert set `projects.health`, `latest_update_id`, `latest_update_at` in same tx.
 JSONB `scope_snapshot` v1: `{"v":1,"scope_count":84,"completed_count":31,"progress_pct":36.9,"target_date":"2026-12-15","suggested_health":"at_risk"}`.
@@ -299,6 +309,8 @@ Indexes:
 - `(workspace_id, project_id, is_system, created_at desc) WHERE deleted_at is null`
 
 ### 5.6 `project_dependencies`
+**Tier:** GA
+
 Purpose: blocker -> blocked edges shown on roadmap. [std] [actor]. Columns: `blocker_project_id`, `blocked_project_id` (FKs projects), `anchor_blocker text not null default 'end'` and `anchor_blocked text not null default 'start'` (check in (`start`,`end`)). Check `blocker_project_id <> blocked_project_id`; unique(blocker_project_id, blocked_project_id). Deferred constraint trigger `project_dependency_acyclic` rejects cycles (recursive CTE, depth limit 50). Indexes: `(workspace_id, blocked_project_id)`, `(workspace_id, blocker_project_id)` : both directions for detail Dependencies tab and roadmap arrows. Date-conflict warning computed at read time (blocker.target_date > blocked.start_date). Events: `project.dependency_added`, `project.dependency_removed` (payload `project_id`, `other_project_id`, `type`; one event per direction viewed from the blocker). Permission `project.dependency.manage` (entitlement `projects_adv`).
 
 
@@ -329,6 +341,8 @@ Indexes:
 - `(workspace_id, blocker_project_id)`
 
 ### 5.7 `project_resources`
+**Tier:** GA
+
 [std] [actor]; `project_id` FK; `kind text not null check (kind in ('link','file'))`; `title text not null`; `url text null` (https only, <= 2048); `file_id uuid null` FK files; check `(kind='link' and url is not null and file_id is null) or (kind='file' and file_id is not null)`; `sort_key text collate "C" not null`. Index `(workspace_id, project_id, sort_key, id)`. `file_id` FK `files` (02; purpose `project_resource`, R20). Events: `project.resource_added`, `project.resource_removed`. Permission `project.resource.manage`.
 
 
@@ -359,6 +373,8 @@ Indexes:
 - `(workspace_id, project_id, sort_key, id)`
 
 ### 5.8 `project_templates`
+**Tier:** GA
+
 [std] [actor] [soft] [ver]: `name text not null`, `description text null`, `team_id uuid null` (FK teams; null = workspace-wide), `definition jsonb not null`, `definition_schema_version smallint not null default 1`, `is_default bool not null default false`, `sort_key`. Unique `(workspace_id, lower(name)) where deleted_at is null`; partial unique `(workspace_id, coalesce(team_id, NIL)) where is_default`. Index `(workspace_id, team_id, sort_key)`.
 JSONB `definition` v1 (JSON Schema in `contract/schemas/project-template.v1.json`):
 ```json
@@ -404,6 +420,8 @@ Indexes:
 - `(workspace_id, team_id, sort_key)`
 
 ### 5.9 `project_subscribers`
+**Tier:** GA
+
 PK(project_id, user_id); `workspace_id`, `project_id`, `user_id`, `source text not null default 'manual' check (source in ('manual','member','lead','mention','auto'))`, `created_at`. Index `(workspace_id, user_id)`. Used for update notifications. Events: none (private preference; same treatment as `issue_subscribers` without events at project level).
 
 
@@ -425,6 +443,8 @@ Indexes:
 - `(workspace_id, user_id)` : Used for update notifications
 
 ### 5.10 `project_snapshots`
+**Tier:** GA
+
 Purpose: daily rows for burn-up (scope line + completed) and target-date marker. PK(project_id, snapshot_date, security_level_id) (S1: one row per level present that day, `security_level_id uuid not null default NIL`, no FK; burn-up for a viewer sums NIL plus the levels they may see, 12.10). Columns: `workspace_id`, `project_id`, `snapshot_date date`, `security_level_id`, `scope_count int`, `started_count int`, `completed_count int`, `canceled_count int not null default 0` (scope removed, F10 R-F10-4), `scope_estimate numeric(12,2)`, `completed_estimate numeric(12,2)`, `target_date date null`, `created_at`. Written by the nightly rollup job per workspace timezone (also on-demand row for today, not stored). Index = PK. Retention: keep while project not archived + 2 years; no partitioning (<= 365 rows per active project/yr). Events: none (internal; the catalogue's `project.progress_recomputed` is emitted by the counters consumer, not by this job). Read through `/v1/projects/{id}/graph`.
 
 
@@ -451,6 +471,8 @@ FK:
 No FK (by design): `security_level_id` is `NIL` (all-zero uuid) for unrestricted rows, so it is not a real FK (S1); dimension ids of a rollup row survive deletion of the project/level.
 
 ### 5.11 `milestones`
+**Tier:** launch
+
 [std] [soft] [actor]: `project_id` FK; `name text not null` (unique per project, case-insensitive, where not deleted); `description_text text null`; `target_date date null`; `sort_key text collate "C" not null`; counters `scope_count`, `completed_count int not null default 0`, `scope_estimate`, `completed_estimate numeric(12,2) not null default 0`, `progress_pct numeric(5,2) not null default 0`, `restricted_count int not null default 0` (12.10); `completed_at timestamptz null` (set when counters complete, cleared if reopened). Indexes: `(workspace_id, project_id, sort_key, id) where deleted_at is null`; `(workspace_id, target_date) where deleted_at is null and completed_at is null` : roadmap milestone markers and "due soon". `issues.milestone_id` FK to this table (owned by 02; composite FK `(workspace_id, milestone_id)`); service ensures issue.project_id = milestone.project_id.
 Events: `milestone.created`, `milestone.updated`, `milestone.deleted`, `milestone.reached` (addenda 04-events). Permission `milestone.manage`.
 
@@ -492,6 +514,8 @@ Indexes:
 ## 6. Tables: cycles
 
 ### 6.1 `cycles`
+**Tier:** launch
+
 Purpose: time-boxed iteration per team. [std] [soft] [ver] [origin] [actor].
 
 | Column | Type | Null / default | Notes |
@@ -524,6 +548,8 @@ Permissions: `cycle.read`, `cycle.manage` (create, edit, delete), `cycle.complet
 Auto-create algorithm (scheduler job, daily + on settings change): for each team with `cycles.enabled`, ensure `cycles.auto_create_ahead` non-completed future cycles exist, each starting at previous `cooldown_ends_at`, length `cycles.length_days`, cooldown `cycles.cooldown_days`; idempotent through the exclusion constraint + `unique(team_id, number)` (insert `ON CONFLICT DO NOTHING`). Auto-complete runs at `ends_at` with `auto_rollover` applied.
 
 ### 6.2 `cycle_snapshots`
+**Tier:** GA
+
 Purpose: daily burndown/velocity/CFD/scope-creep rollup. PK(cycle_id, snapshot_date, security_level_id) (S1: `security_level_id uuid not null default NIL`, one row per level present that day; additive columns, so a viewer's burndown = sum over NIL and visible levels; `capacity_total` is stored only on the NIL row). Columns: `workspace_id`, `cycle_id` FK, `snapshot_date date`, `security_level_id`, `scope_count int`, `unstarted_count int`, `started_count int`, `completed_count int`, `canceled_count int`, `scope_estimate numeric(12,2)`, `started_estimate numeric(12,2)`, `completed_estimate numeric(12,2)`, `scope_added_count int` and `scope_removed_count int` (cumulative since start), `capacity_total numeric(10,2)`, `by_status jsonb not null default '{}'`, `is_final bool not null default false`, `computed_at timestamptz not null default now()`.
 JSONB `by_status` v1: `{"<status_id>": {"n": 12, "est": 21.0}}` (CFD). Missing keys = 0.
 Refresh: rows for finished days are immutable (`is_final`); today's row recomputed on demand (cached 60 s); nightly job per workspace timezone writes yesterday; backfill from `issue_events` for cycles imported mid-flight. Indexes = PK; `(workspace_id, snapshot_date)` for cleanup. Retention: forever (tiny: ~15 rows/cycle). RLS standard. Events: `cycle.snapshot_taken` (catalogue; nightly timer, internal). Permission `cycle.read`. API `/v1/cycles/{id}/snapshots`.
@@ -559,6 +585,8 @@ FK:
 No FK (by design): `security_level_id` is `NIL` for unrestricted rows (S1); rollup rows keep dimension ids after deletion.
 
 ### 6.3 `member_capacity`
+**Tier:** GA
+
 [std]: `cycle_id` FK, `user_id` FK, `capacity numeric(8,2) not null check (capacity >= 0)`, `unit text not null` (equals cycle unit), `availability_pct smallint not null default 100 check 0..100`, `time_off_days numeric(4,1) not null default 0`, `note text null`, `set_by_id uuid null`, `auto_copied bool not null default false`. Unique(cycle_id, user_id). Indexes `(workspace_id, user_id, cycle_id)`. Auto-create copies the previous cycle's rows forward (`set_by_id` null, `auto_copied = true`). Over-capacity warning = sum(estimate of assigned open issues for user) vs `capacity * availability_pct/100` computed in service. Events: `capacity.updated` (catalogue name). Permission `cycle.capacity.edit` (with condition `own_only` = self). Retention: with cycle.
 
 
@@ -591,6 +619,8 @@ Indexes:
 - `(workspace_id, user_id, cycle_id)`
 
 ### 6.4 `cycle_completions` and `cycle_completion_items`
+**Tier:** GA
+
 Supports the Complete flow and 24 h undo. `cycle_completions` [std]: `cycle_id` FK; `mode text not null check (mode in ('manual','auto'))`; `completed_by_id uuid null`; `summary jsonb not null` (v1 `{"v":1,"completed":int,"rolled_over":int,"moved_to_backlog":int,"kept":int,"scope_added":int,"scope_removed":int,"velocity":num}`, same keys as the `cycle.completed` event); `target_cycle_id uuid null` FK cycles; `undo_until timestamptz not null` (`created_at + 24h`); `undone_at timestamptz null`; `undone_by_id uuid null`. Index `(workspace_id, cycle_id, created_at desc)`, `(workspace_id, undo_until) where undone_at is null` (cleanup).
 `cycle_completion_items`: PK(completion_id, issue_id); `workspace_id`, `completion_id` FK, `issue_id` FK issues, `action text not null check (action in ('rollover','backlog','keep','done'))`, `from_cycle_id`, `to_cycle_id uuid null`, `prev_status_id uuid null`. Index `(workspace_id, issue_id)`. Undo reverts only items whose `issues.cycle_id` still equals `to_cycle_id` (others reported as skipped). Items older than 30 d purged by job (summary is kept). Events: `cycle.completed`, `cycle.completion_undone`; rollover itself produces `issue.cycle_changed` (02, `reason='rollover'`). Permission `cycle.complete`. `completed_by_id`/`undone_by_id` are user references (17c).
 
@@ -654,6 +684,8 @@ Indexes:
 ## 7. Tables: releases and versions
 
 ### 7.1 `versions`
+**Tier:** GA
+
 Purpose: Jira-style version used by `affects`/`fix` fields; per team, per project or workspace-wide. [std] [soft] [ver] [origin] [actor]: `scope_type text not null check in ('workspace','team','project')`, `team_id uuid null`, `project_id uuid null` (checks: scope `team` => team_id not null and project_id null; `project` => project_id not null; `workspace` => both null), `name text not null`, `description_text text null`, `state text not null default 'planned' check in ('planned','in_progress','released','archived')`, `start_date date null`, `release_date date null` (planned), `released_at timestamptz null`, `sort_key text collate "C" not null`, counters `issue_count`, `fixed_count`, `done_count`, `unresolved_count int not null default 0` (consumer), `restricted_count int not null default 0` (12.10). Unique `(workspace_id, scope_type, coalesce(team_id, project_id, NIL), lower(name)) where deleted_at is null` (expression index). Indexes: `(workspace_id, team_id, state, sort_key, id) where deleted_at is null and archived_at is null` : team Releases list; `(workspace_id, project_id, state, sort_key, id)` same for project; `(workspace_id, release_date) where state in ('planned','in_progress')` : upcoming dashboard tile.
 Events: the catalogue names this entity `release` (`catalogs/events.md` 3.10; table `versions` = catalogue "release"): `release.created`, `release.updated`, `release.state_changed` (planned, in progress, released, archived), `release.released`, `release.issues_moved`, `release.deleted`. Webhook model `Release`. History in `planning_events` (`entity_kind='release'`, catalogue store `release_events`). Permissions: `release.read`, `release.manage` (create/edit/state), `version.read` (pickers, issue fields), `version.manage` (maintain the version list), scope workspace/team/project; entitlement `versions`.
 
@@ -703,6 +735,8 @@ Indexes:
 - `(workspace_id, release_date) WHERE state in ('planned','in_progress')` : upcoming dashboard tile
 
 ### 7.2 `issue_versions`
+**Tier:** GA
+
 PK(issue_id, version_id, kind). Columns: `workspace_id`, `issue_id` FK issues, `version_id` FK versions, `kind text not null check in ('affects','fix')`, `added_at`, `added_by_id uuid null`. Indexes: `(workspace_id, version_id, kind, issue_id)` : release page scope listing, joined to issues for keyset by issue sort; `(workspace_id, issue_id)` implied by PK prefix. Service rule: issue can only receive versions whose scope contains its team/project. Event on change: `issue.field_changed` (02, `catalogs/events.md` 8.4; this table is written by the same handler; there is no `issue.version_changed`). "Move unresolved to next release" = one batch statement + `release.issues_moved` (one event per job, plus `issue.field_changed` per issue). Retention: with issue. Permission `issue.update` + dynamic field atom `field.<key>.edit` (03) for the keys `fix_versions` / `affects_versions`.
 
 
@@ -727,6 +761,8 @@ Indexes:
 - `(workspace_id, issue_id)`
 
 ### 7.3 `releases`
+**Tier:** GA
+
 Purpose: publication artefact with notes (0..1 per version). [std] [ver] [actor]: `version_id uuid not null unique` FK versions; `status text not null default 'draft' check in ('draft','published','unpublished')`; `title text not null`; `notes_json jsonb null`, `notes_text text null` (ADR-007); `generator_config jsonb not null default '{}'`; `audience text not null default 'internal' check in ('internal','customers','link')` (`link` = reachable only through a `share_links` row with target_type `release_notes`); `slug text not null` (unique per workspace); `published_at timestamptz null`, `published_by_id uuid null`, `publish_seq int not null default 0` (incremented on every publish; idempotency key of the announce job, F11 R-F11-5); `announce jsonb not null default '{}'`; `announced_at timestamptz null`; `search tsvector generated (simple, title||notes_text)`.
 JSONB `generator_config` v1: `{"v":1,"group_by":"issue_type","include_types":["bug","feature"],"exclude_label_ids":[],"include_statuses":"completed","show_assignee":false}`. JSONB `announce` v1: `{"v":1,"channel_route_ids":["..."],"email":{"customer_ids":[],"template":"release_notes"},"sent":[{"channel":"slack","at":"..."}]}`; delivery handled by domain 06 (`channel_routes`, `notifications`). Customer-facing page excludes issues hidden from customers and internal fields (visibility predicate).
 Indexes: unique `(workspace_id, slug)`; `(workspace_id, audience, published_at desc, id desc) where status='published'` : customer/public release list keyset; GIN search. Events: `release.notes_updated` (edit), `release.notes_published` (publish; payload `audience`, `posted_to`), `release.notes_unpublished` and `release.notes_announced` (addenda 04-events). Permissions: `release.notes.publish`, `release.read`. `published_by_id` is a user reference (17c).
@@ -772,6 +808,8 @@ Indexes:
 ## 8. Table: share links (views, dashboards, TV, roadmap, releases, documents)
 
 ### 8.1 `share_links`
+**Tier:** GA
+
 [std] [actor]:
 
 | Column | Type | Null / default | Notes |
@@ -805,6 +843,8 @@ Permissions: `roadmap.share.manage`, `view.share_link.manage`, `dashboard.share_
 ## 9. Tables: saved views
 
 ### 9.1 `saved_views`
+**Tier:** launch
+
 Purpose: stored filter + display for issues, projects, customers. [std] [soft] [ver] [actor].
 
 | Column | Type | Null / default | Notes |
@@ -838,6 +878,8 @@ Events (`catalogs/events.md` 3.12, entity `view`): `view.created`, `view.updated
 `/v1/views/{id}/items` executes `filter` against the entity's own list endpoint with the viewer's visibility predicates (never the owner's).
 
 ### 9.2 `saved_view_versions`
+**Tier:** GA
+
 PK(saved_view_id, version_no). Columns: `workspace_id`, `saved_view_id` FK, `version_no int`, `name text`, `filter jsonb`, `filter_schema_version`, `display jsonb`, `display_schema_version`, `query_text text null`, `changed_by_id uuid null`, `change_note text null`, `created_at`. Insert in the same tx as every update that changes filter/display/name (not on reorder). Index = PK; `(workspace_id, changed_by_id, created_at desc)`. Retention: keep last 50 per view and all from the last 30 days (job `views.thin_versions`). Restore creates a new version. Events: `view.version_restored`. Permission `view.version.restore`. `changed_by_id` is a user reference (17c).
 
 
@@ -864,6 +906,8 @@ FK:
 - `(workspace_id, changed_by_id) -> workspace_members(workspace_id, user_id)`
 
 ### 9.3 `saved_view_shares`
+**Tier:** GA
+
 [std] [actor]: `saved_view_id` FK; `target_type text not null check in ('user','group','role','team','customer','workspace')`; `target_id uuid null` (null only for `workspace`; FK by service to users/groups/roles/teams/customers); `permission text not null default 'view' check in ('view','edit')`; `expires_at timestamptz null`. Unique `(saved_view_id, target_type, coalesce(target_id, NIL))`. Check `target_type='customer' => permission='view'` and the view must be `customer_visible` (trigger). Indexes: `(workspace_id, target_type, target_id, saved_view_id)` : "views shared with me/my groups/my roles"; `(workspace_id, saved_view_id)`. Events: `view.shared`. Permissions `view.share`, `view.share.customer`. Shares of `target_type` `user`, `group`, `role`, `team`, `customer` validate against `workspace_members`, `groups`, `roles`, `teams`, `customers` (composite FK by service; `unique(workspace_id,id)` confirmed in 01 and 05).
 
 
@@ -894,6 +938,8 @@ Indexes:
 - `(workspace_id, saved_view_id)`
 
 ### 9.4 `saved_view_subscriptions`
+**Tier:** GA
+
 [std]: `saved_view_id` FK, `user_id` FK; `channels jsonb not null default '{"inbox":true}'` (v1: `{"inbox":bool,"email":bool,"slack":bool,"teams":bool,"push":bool}`; actual delivery obeys `notification_prefs`, domain 06); `delivery text not null default 'instant' check in ('instant','daily','weekly')`; `last_checked_at timestamptz not null default now()`; `next_check_at timestamptz not null default now()`; `is_paused bool not null default false`; `last_match_sync_id bigint not null default 0` (event-matcher watermark), `error_count int not null default 0`, `last_error text null` (matcher auto-pauses after 5 consecutive compile errors by setting `is_paused`; F07 Q2). Unique(saved_view_id, user_id). Indexes: `(next_check_at) where not is_paused` (global scan by the notifier job through the `draqen_system` claim function `planning.claim_due_view_subscriptions(limit)` (`FOR UPDATE SKIP LOCKED`); the worker then sets `app.workspace_id` per batch); `(workspace_id, user_id)`.
 Detection (decision D-plan-3): poll job runs the view query as the subscriber with extra predicate `updated_at > last_checked_at` and `id not in seen`, limited to 200; new matches inserted into `saved_view_subscription_seen`, one notification per batch (digest per `delivery`). Interval: 60 s for `instant`, scheduled for digests.
 Events: `view.subscribed`, `view.unsubscribed`, and `view.new_match` (batched, one per subscriber per window; notification type `view_match`). Permission `view.subscribe`.
@@ -929,6 +975,8 @@ Indexes:
 - `(workspace_id, user_id)`
 
 ### 9.5 `saved_view_subscription_seen`
+**Tier:** GA
+
 PK(subscription_id, entity_id). Columns `workspace_id`, `subscription_id` FK, `entity_id uuid not null` (issue/project/customer id by view type), `first_matched_at timestamptz not null default now()`. `notified_at timestamptz null` (set when the digest batch is delivered; F07 Q1). Indexes `(workspace_id, first_matched_at)` for purge; `(workspace_id, subscription_id, first_matched_at) where notified_at is null` : digest delivery batches. Retention: 90 days (items older can re-notify only if they leave and re-enter, acceptable). RLS standard.
 
 
@@ -951,6 +999,8 @@ Indexes:
 - `(workspace_id, subscription_id, first_matched_at) WHERE notified_at is null` : digest delivery batches
 
 ### 9.6 `saved_view_pins`
+**Tier:** GA
+
 [std]: `saved_view_id` FK, `pin_type text not null check in ('team_tab','sidebar')`, `team_id uuid null` (required for `team_tab`), `user_id uuid null` (required for personal sidebar pin; null = admin-set workspace/team default), `sort_key text collate "C" not null`. Unique `(saved_view_id, pin_type, coalesce(team_id,NIL), coalesce(user_id,NIL))`. Indexes: `(workspace_id, team_id, pin_type, sort_key) where pin_type='team_tab'` : team tab strip; `(workspace_id, user_id, sort_key) where pin_type='sidebar'` : sidebar. Sidebar customisation (hide/reorder) is in `user_prefs.shell_layout` (03), which references pins as `{"type":"saved_view_pin","id":<saved_view_pins.id>}` entries in `sidebar.pinned` (03 3.34 schema; ids, not a foreign key; dangling ids are ignored at render). Events: `view.pinned`, `view.unpinned`. Permission `view.pin` (team tabs and pins for others; own sidebar pins need only `me.layout.edit`).
 Share links for views are rows in `share_links` (`target_type='view'`).
 
@@ -1043,6 +1093,8 @@ Server-appended and non-removable: permission predicate, security-level predicat
 Rules: board and timeline need `group_by[0]` compatible; manual order only when `order_by[0].field='manual'` and grouping compatible (documented in `ui/issue-list.md` 3); unknown keys rejected, unknown column keys kept but ignored for forward-compat. **v1.1 (F08 R-F08-2, additive, `display_schema_version` stays 1)**: `sub_issue_depth` (0..5, default 1), `board.card_fields` (default as shown), `board.wip_limits` is `{"<status_id>": int >= 1}`, `board.collapsed_columns`, `table.frozen_columns` (0..3, default 2); all optional, old rows stay valid; `columns[].pinned` is not added; no `timeline.group_by_swimlane`.
 
 ### 9.9 `saved_view_user_state` (F08 R-F08-1)
+**Tier:** launch
+
 Purpose: per-user override of display options so a user can change grouping, columns or density on a shared or system view without editing it. [std without `id`] [ver]: PK `(workspace_id, saved_view_id, user_id)`; `saved_view_id` composite FK `(workspace_id, saved_view_id) -> saved_views(workspace_id, id)` ON DELETE CASCADE; `user_id` FK users (`workspace_members`, user reference, 17c); `display jsonb not null` (partial display options v1.1, only overridden keys; `check (jsonb_typeof(display)='object' and octet_length(display::text) <= 16384)`); `display_schema_version smallint not null default 1`; `collapsed_groups jsonb not null default '[]'` (kept apart so frequent collapse toggles do not change `display`); `version int not null default 1` (optimistic concurrency); `created_at`, `updated_at`. Index `(workspace_id, user_id)`. RLS standard; the API reads and writes only the caller's own row. Retention: removed with the view (cascade, also on purge of a soft-deleted view) and with the membership (`reassign_user`: target's row kept, source's dropped). Realtime: sync entity `view_user_state`, audience self (addenda F08-events). Events: none; no `planning_events` row (personal preference). Permission: baseline `view.read` on the parent view.
 
 
@@ -1070,6 +1122,8 @@ Indexes:
 ## 10. Tables: favorites and recents
 
 ### 10.1 `favorites`
+**Tier:** launch
+
 [std]: `user_id` FK users; `target_type text not null check in ('issue','project','view','dashboard','document','cycle','team','kb_article','customer','roadmap')` (`view` = `saved_views`, as in the catalogue; the catalogue's `favorite.added` enum lists only issue/view/project/dashboard/team/document, the extension is registered in addenda 04-events); `target_id uuid not null` (no FK: polymorphic; cleaned by `<entity>.deleted` consumer, dangling rows skipped on read); `sort_key text collate "C" not null`; `folder text null` (reserved, v1 unused, always null). Unique `(user_id, target_type, target_id)`. Index `(workspace_id, user_id, sort_key, id)` : sidebar Favorites; `(workspace_id, target_type, target_id)` : cleanup. Max 200 per user (service). Retention: user deletion; cleanup consumer. Events: `favorite.added`, `favorite.removed`, `favorite.reordered` (catalogue 3.12, outbox + user-channel realtime only). Permission: baseline `me.favorites.manage` (every member type); target read permission re-checked on render.
 
 
@@ -1098,6 +1152,8 @@ Indexes:
 - `(workspace_id, target_type, target_id)` : cleanup. Max 200 per user (service)
 
 ### 10.2 `recent_items`
+**Tier:** launch
+
 PK(user_id, target_type, target_id). Columns: `workspace_id`, `user_id`, `target_type text` (same list as favorites), `target_id uuid`, `visited_at timestamptz not null default now()`, `visit_count int not null default 1`. Index `(workspace_id, user_id, visited_at desc, target_type, target_id)` : `O I` recents, command menu empty input, clock icon. Write path: client batches; server upserts at most once per 60 s per (user,target) (`ON CONFLICT DO UPDATE ... WHERE visited_at < now()-interval '60 s'`) to bound write volume at 10k users. Retention: keep 100 newest per user, pruned by daily job (and 90 days max age). Offline-first copy lives in IndexedDB. Events none. Permission baseline `me.favorites.manage`. RLS standard.
 
 
@@ -1120,6 +1176,8 @@ Indexes:
 - `(workspace_id, user_id, visited_at desc, target_type, target_id)`
 
 ### 10.3 `recent_searches`
+**Tier:** launch
+
 [std without updated_at semantic]: `user_id`, `query text not null` (<= 500), `filters jsonb null` (chips, v1 `{"v":1,"types":["issue"],"filter":{...}}`), `result_count int null`. Unique `(user_id, md5(query))` upsert bumping `created_at`. Index `(workspace_id, user_id, created_at desc)`. Retention: newest 20 per user. Privacy: never shared; excluded from exports of other users. Events none. Permission baseline `me.favorites.manage`.
 
 
@@ -1146,6 +1204,8 @@ Indexes:
 ## 11. Tables: dashboards
 
 ### 11.1 `dashboards`
+**Tier:** launch
+
 [std] [soft] [ver] [actor]:
 
 | Column | Type | Null / default | Notes |
@@ -1172,6 +1232,8 @@ RLS standard. Retention: soft delete 30 d.
 Events (catalogue 3.12): `dashboard.created`, `dashboard.updated`, `dashboard.deleted`, `dashboard.shared` (grants added/removed in one event), `dashboard.cloned` (addenda 04-events; role-template provisioning and "Duplicate"). History in `planning_events` (`entity_kind='dashboard'`, catalogue store `dashboard_events`). Webhooks: none. Permissions: `dashboard.read`, `dashboard.create`, `dashboard.edit`, `dashboard.delete`, `dashboard.share`, `dashboard.share_link.manage` (TV tokens), `dashboard.schedule.manage`, `dashboard.template.manage` (addenda 04-permissions). Entitlement `dashboards` (Free) with advanced widget types gated by `dashboards_adv` (proposed in 17b). Data inside widgets is always limited by the viewer's own issue/customer permissions (query spec carries the viewer visibility predicate).
 
 ### 11.2 `dashboard_widgets`
+**Tier:** launch
+
 [std] [ver]: `dashboard_id` FK (on delete cascade via service/soft); `type text not null` (registry key, check list in 11.5); `title text null`; `x smallint not null`, `y int not null`, `w smallint not null`, `h smallint not null` (12-col grid, checks `0<=x<12`, `w between 1 and 12`, `h between 1 and 24`, `x+w<=12`); `config jsonb not null` (schema per type, 11.5); `config_schema_version smallint not null default 1`; `cache_ttl_s int not null default 60` (check 0..3600); `timeout_ms int not null default 4000` (check 500..10000). Index `(workspace_id, dashboard_id, y, x)` : load dashboard; `(workspace_id, type)` : plan/entitlement audit. Trigger maintains `dashboards.widget_count`, rejects the 31st. Events: `dashboard_widget.created`, `dashboard_widget.updated`, `dashboard_widget.deleted` (catalogue names; no webhooks). Permission `dashboard.edit`; types `flow`, `sla`, `customer`, `time` need entitlement `dashboards_adv` (17b) and `customer` additionally `analytics.query` at customer scope.
 
 
@@ -1205,6 +1267,8 @@ Indexes:
 - `(workspace_id, type)`
 
 ### 11.3 `dashboard_shares`
+**Tier:** GA
+
 [std] [actor]: `dashboard_id` FK; `target_type text not null check in ('user','group','role','team','workspace','customer')`; `target_id uuid null`; `permission text not null default 'view' check in ('view','edit')`. Unique `(dashboard_id, target_type, coalesce(target_id,NIL))`. Index `(workspace_id, target_type, target_id, dashboard_id)`. Same rules/trigger pattern as `saved_view_shares` (customer share => view only and only for dashboards flagged customer-safe by a service check that every widget source is `customer`/`filter_list` with customer visibility). Events `dashboard.shared`. Permission `dashboard.share`.
 
 
@@ -1233,6 +1297,8 @@ Indexes:
 - `(workspace_id, target_type, target_id, dashboard_id)`
 
 ### 11.4 `dashboard_schedules` and `dashboard_schedule_runs`
+**Tier:** GA
+
 `dashboard_schedules` [std] [actor] [soft]: `dashboard_id` FK; `name text`; `cron text not null` (5-field, validated; min interval 1 h) with `timezone text not null` (IANA); `format text not null check in ('png','pdf','csv')`; `recipients jsonb not null` v1 `{"v":1,"users":["<id>"],"groups":["<id>"],"emails":["x@y.z"],"slack_channel_route_ids":[],"teams_channel_route_ids":[]}` (external emails only if workspace policy allows, max 50 recipients); `widget_ids uuid[] null` (csv: per widget); `global_filters jsonb not null default '{}'`; `run_as_user_id uuid not null` FK users (data is rendered with THIS user's permissions; recipients without access are not given extra data because content is rendered once as run_as user: warning in UI, and recipients must be internal unless `run_as` is a customer-safe role); `is_enabled bool not null default true`; `next_run_at timestamptz not null`; `last_run_at timestamptz null`; `lang text null` (render language, null = run-as user's), `consecutive_failures int not null default 0`, `last_status text null` (auto-disable after 3 consecutive failures; F23 R-F23-2). Indexes `(next_run_at) where is_enabled and deleted_at is null` (scheduler scans, cross-workspace by job role); `(workspace_id, dashboard_id)`. EventBridge Scheduler tick every minute calls the `draqen_system` claim function `planning.claim_due_schedules(limit)` (`FOR UPDATE SKIP LOCKED`, cross-tenant), which enqueues a `jobs` row per due schedule (domain 06).
 `dashboard_schedule_runs` (partitioned monthly by `created_at`; PK `(created_at, id)`): `id uuid`, `workspace_id`, `schedule_id` FK, `status text check in ('queued','rendering','sent','failed','skipped')`, `file_id uuid null`, `error text null`, `duration_ms int`, `scheduled_for timestamptz not null`, `bytes int null`, `widgets_total int not null default 0`, `hidden_state text null` (F23 R-F23-3; run idempotency is carried by `jobs.idempotency_key`, a unique index cannot hold the partition key), `created_at timestamptz not null default now()`. Index `(workspace_id, schedule_id, created_at desc)`. Retention: 90 days (drop partitions), rendered files expire in 30 days. Events: `dashboard_schedule.created`, `dashboard_schedule.updated`, `dashboard_schedule.deleted`, `report_run.completed`, `report_run.failed` (catalogue; `dashboard_schedule_runs` is the catalogue store `report_runs`). Permission `dashboard.schedule.manage`; plan entitlement `scheduled_reports` (Plus). Delivery uses 06 `jobs` kind `dashboard.report`, 06 `channel_routes` for Slack/Teams, files with purpose `dashboard_report` (02, R20). 06's `export_schedules` keep only `kind='view'` (06 resolved request 04); dashboard report schedules live only in `dashboard_schedules`.
 
@@ -1337,6 +1403,8 @@ Drill-down: clicking a point calls `POST /v1/views/temp` creating a short-lived 
 `dashboards.layout` v1: `{"v":1,"cols":12,"row_height":40,"compact":"vertical"}`. `dashboards.global_filters` v1: `{"v":1,"team":["<id>"],"project":[],"assignee":["me"],"customer":[],"label":[],"date_range":{"preset":"last_30d"}}`; each dimension is optional, viewer may change them in the filter bar without saving (query-string state), owner may save as default. Widgets receive only the dimensions listed in their `bind_global` and supported by their source (otherwise the bar shows the widget as "not filtered" with an icon).
 
 ### 11.7 `dashboard_role_templates`
+**Tier:** GA
+
 Purpose: auto-provision dashboards to people by role. [std]: `role_id uuid not null` FK roles (domain 01), `dashboard_id uuid not null` FK dashboards (kind `template`), `auto_provision bool not null default true`, `set_as_home bool not null default false` (feeds the default home per role: service writes `user_prefs.default_home='dashboard'` and `user_prefs.default_home_ref_id = dashboard id`, 03 3.34, polymorphic, no FK; this domain nulls it when the dashboard is deleted), `sort_key`. Unique(role_id, dashboard_id). Index `(workspace_id, role_id)`; `(workspace_id, dashboard_id)` : cascade on dashboard delete (F23 R-F23-4). Provisioning: on first sign-in or `role_assignment.created`, for each template with `auto_provision`, `INSERT ... ON CONFLICT (owner_id, cloned_from_id) DO NOTHING` a clone (kind `custom`, personal). Blueprint application (domain 03, `blueprints.dashboards[{preset}]`) calls `dashboards.ApplyPreset(key)` which creates the templates/builtins and these rows; accepted preset keys are the `system_key` values of section 16 plus `support_overview` (alias of the Support blueprint set `support` + `sla` + `customer`, see 17a). Events: `dashboard.cloned`. Permission `dashboard.template.manage`.
 (Built-in dashboards, share links and TV tokens: built-ins = `kind='builtin'`, share/TV = `share_links` with target_type `dashboard`, section 8.)
 
@@ -1366,6 +1434,8 @@ Indexes:
 - `(workspace_id, dashboard_id)`
 
 ### 11.8 `bi_credentials` (F23 R-F23-1)
+**Tier:** later
+
 Purpose: registry of read-only BI login roles of the `reporting` schema (6/S2); the password is never stored (shown once at creation or rotation). [std] [actor]: `label text not null` (1-80); `role_name text not null` (unique, `'rpt_' || 16 hex of id`); `created_by_id uuid not null` FK users (17c); `expires_at timestamptz not null` (`<= created_at + 366 days`); `allowed_cidrs cidr[] not null default '{}'` (empty = any; enforced by the allow-list sync job); `include_restricted bool not null default false` (S1: restricted rollup rows only when true and the role is member of `draqen_reporting_restricted`); `revoked_at timestamptz null`, `revoked_by_id uuid null` FK users; `last_used_at timestamptz null`. Constraints: unique `(workspace_id, id)`, unique `(role_name)`. Indexes `(workspace_id, created_at desc)`; `(expires_at) where revoked_at is null`. RLS standard. Retention key `planning.bi_credentials`: revoked rows 180 d. Limit setting `bi.max_credentials`. Events (addenda F23-events): `bi_credential.created`, `.rotated`, `.revoked` (audited). Permission/entitlement: `bi_access` (F23). The DDL of F23 8.8 is the build reference; the `reporting` views and `role_workspace` stay in F23 (`planning/097`).
 
 
@@ -1405,6 +1475,8 @@ Principles: (1) rollups hold only additive measures, so any dimension can be sum
 Status category values used by rollups = `statuses.category` (domain 03): `triage`, `backlog`, `unstarted`, `started`, `completed`, `canceled`.
 
 ### 12.1 `daily_issue_stats` (L0, full grain)
+**Tier:** launch
+
 Monthly range-partitioned by `stat_date` (partition key in PK). PK `(workspace_id, stat_date, team_id, project_id, assignee_id, issue_type_id, priority, status_id, security_level_id)` (S1).
 | Column | Type | Notes |
 |---|---|---|
@@ -1428,6 +1500,8 @@ Indexes: PK; `(workspace_id, team_id, stat_date)` : team trend (most widgets); `
 Size: <= ~3k rows/day active workspace worst case => ~1.1M rows/yr, ~900 days kept (D-plan-4) ~3M rows; a 90-day team trend reads <= 270k rows worst case, typically <20k.
 
 ### 12.2 `daily_issue_stats_team` (L1, coarse)
+**Tier:** GA
+
 PK `(workspace_id, stat_date, team_id, issue_type_id, priority, status_category, security_level_id)`; same measure columns as 12.1 (no `status_id`/`project_id`/`assignee_id`). Written by the same job as a re-aggregation of the touched day. Index PK only. ~100 rows/team/day. Serves KPI, trend, distribution-by-category, CFD by category, burn rates: the planner picks L1 whenever the spec's dimensions are covered (target 8-widget dashboard < 1.5 s, each widget <= 100 ms on L1).
 
 
@@ -1461,6 +1535,8 @@ No FK (by design): rollup table: dimension ids are kept after the dimension row 
 RLS: standard tenant policy (`workspace_id = current_setting('app.workspace_id')::uuid`), FORCE ROW LEVEL SECURITY (00-conventions section 2).
 
 ### 12.3 `daily_issue_stats_by_label`
+**Tier:** GA
+
 PK `(workspace_id, stat_date, team_id, label_id, status_category, priority, security_level_id)`; measures: `stock_count`, `created_count`, `completed_count`, `canceled_count` (an issue with k labels counts in k rows; never summed across labels). Index PK + `(workspace_id, label_id, stat_date)`.
 
 
@@ -1488,6 +1564,8 @@ Indexes:
 RLS: standard tenant policy (`workspace_id = current_setting('app.workspace_id')::uuid`), FORCE ROW LEVEL SECURITY (00-conventions section 2).
 
 ### 12.4 `daily_issue_stats_by_customer`
+**Tier:** GA
+
 PK `(workspace_id, stat_date, customer_id, team_id, status_category, priority, security_level_id)`; measures: `stock_count`, `created_count`, `completed_count`, `canceled_count`, `reopened_count`, `lead_time_sum_s bigint`, `lead_time_hist int[16]`. Index PK + `(workspace_id, customer_id, stat_date)`. Customer visibility not applicable (staff dashboards only; customer-dimension widgets need `analytics.query` at scope `customer`).
 
 
@@ -1518,6 +1596,8 @@ Indexes:
 RLS: standard tenant policy (`workspace_id = current_setting('app.workspace_id')::uuid`), FORCE ROW LEVEL SECURITY (00-conventions section 2).
 
 ### 12.5 `sla_stats_daily` (SLA rollup, owned here, S1)
+**Tier:** GA
+
 Owned by this domain (rollup family, single writer `draqen_rollup`). 05 owns no SLA rollup table: it supplies only the source rows and events listed under "Sources". Monthly range-partitioned by `stat_date`; the partition key is in the PK. Grain: one row per day and dimension combination; the unit counted is the **timer** (one `issue_sla` row = one metric of one issue).
 
 | Column | Type | Notes |
@@ -1567,6 +1647,8 @@ Read path (Postgres `Analytics` adapter, `source='sla'`; planner rule 1 chooses 
 Security: RLS standard (`tenant_isolation` for `draqen_app` read; writes only by `draqen_rollup`; `REVOKE INSERT, UPDATE, DELETE ... FROM draqen_app`). Retention: key `analytics.rollups` (800 days; 06's `sla_stats` retention entry is the same policy under this key), monthly partition drop by `planning.manage_partitions`. No soft delete. Events: `rollup.recomputed`, `rollup.failed`. Permissions: `analytics.query`, `sla.report.read`, `analytics.rebuild`, `bi.access.manage`.
 
 ### 12.6 `daily_time_stats` (time rollups)
+**Tier:** GA
+
 Monthly range-partitioned by `stat_date`. PK `(workspace_id, stat_date, user_id, team_id, project_id, issue_type_id, customer_id, is_billable, security_level_id)` (S1: the level of the issue the worklog belongs to; worklogs inherit the level, so `issue.security_level_changed` marks the affected `(stat_date, user_id)` keys dirty). Columns: `is_billable bool`, `logged_s bigint not null`, `entry_count int not null`, `estimate_s bigint null` (remaining/original deltas not rolled up). Source: `worklogs` (02 3.21: `user_id`, `issue_id`, `seconds`, `is_billable`, and `started_on date`, the calendar day of `started_at` in the logging user's timezone, set by 02's service; R19 as modified by 02, D-issues-11). `stat_date = worklogs.started_on` (no timezone conversion here: a worklog belongs to the day its author logged it on); `logged_s = sum(seconds)`; `team_id`, `project_id`, `issue_type_id`, `customer_id` come from the issue at recompute time. Recompute strategy: on `worklog.created`, `worklog.updated`, `worklog.deleted` (catalogue 3.4) mark `(workspace_id, stat_date, user_id)` dirty in `analytics_watermarks.dirty` and recompute those keys from `worklogs` (idempotent, handles edits/deletes). Indexes: PK; `(workspace_id, team_id, stat_date)`; `(workspace_id, project_id, stat_date) where project_id <> NIL`.
 
 
@@ -1595,6 +1677,8 @@ Indexes:
 - `(workspace_id, user_id, stat_date)` : timesheet
 
 ### 12.7 `analytics_watermarks`
+**Tier:** GA
+
 PK(workspace_id, rollup). Columns: `rollup text not null` (`daily_issue_stats`, `daily_issue_stats_team`, `..._by_label`, `..._by_customer`, `daily_issue_level_counts`, `daily_time_stats`, `sla_stats_daily`, `cycle_snapshots`, `project_snapshots`, `counters`), `last_sync_id bigint not null default 0` (highest `workspace_sync.last_sync_id` (06, R7: allocated inside the writing transaction, so commit order equals sync order) whose outbox rows this rollup has consumed; no global sequence exists), `last_event_at timestamptz null`, `dirty jsonb not null default '[]'` (list of `{date, dims}` keys awaiting recompute; capped 5000 then collapsed to `{date}` full recompute), `last_run_at`, `last_ok_at`, `status text not null default 'idle' check in ('idle','running','error')`, `error text null`. Lag is computed in view `analytics_health`. Index PK; `(status, last_run_at)` partial where status<>'idle' (ops). Exposed to admins as "Data freshness" and returned in analytics responses (`as_of`).
 
 
@@ -1636,6 +1720,8 @@ Freshness SLO: flow metrics p95 <= 60 s, today stock <= 5 min (`as_of` shown as 
 > **Spike patch (Nov 19), S8 H6 (rollup counters only):** the team and sidebar issue counts (team + status category) are **not** an analytics rollup and must not be read from `daily_issue_stats*` or `daily_issue_level_counts` (outbox-fed, seconds to minutes stale). They come from the exact transactional counters `team_issue_counts` owned by 02 (3.1b: unrestricted LIVE rows only, maintained in the same transaction as the issue write by a statement-level trigger, reconciled nightly by `issues.reconcile_team_counts`) plus a live count of the restricted rows. The outbox-fed counters on `projects/milestones/cycles/versions` above keep their debounce and hourly reconcile unchanged. Hidden counts stay with the `{visible, hidden_count}` contract.
 
 ### 12.9 `analytics_cache` and the `Analytics` interface contract
+**Tier:** later
+
 `analytics_cache` is `UNLOGGED`: PK `(workspace_id, key_hash)`; columns `key_hash bytea not null` (sha256 of canonical JSON of `{spec, global_filters, visibility_hash}`), `visibility_hash bytea not null` (hash of the viewer's compiled predicate set: two viewers share a cache entry only when they see the same rows; S1: it covers `Override`, the sorted `FullLevels`, the sorted `MixedLevels` and the value of `security.show_hidden_counts`; a viewer with non-empty `MixedLevels` is cached per user for 15 s only), `result jsonb not null`, `as_of timestamptz not null`, `computed_at timestamptz not null default now()`, `expires_at timestamptz not null`, `hit_count int not null default 0`. Index `(expires_at)` for purge (every 5 min). Entry TTL = widget `cache_ttl_s` (default 60 s; TV mode 30 s). It may be truncated at any time (cache only). S1: events `issue.security_level_changed` and `security_level.member_added|member_removed|archived` delete all `analytics_cache` rows of the workspace (cache consumer, UNLOGGED table, cheap) so a level change is visible in aggregates within the rollup freshness SLO and not after the TTL.
 
 Interface (Go, `internal/analytics`; S1 additions: `Viewer.Security SecurityScope{Override bool; FullLevels, MixedLevels []LevelID}` resolved by 02/01's `security.viewer_scope(workspace, user)` once per request, and `Result{Series, Groups, VisibleCount int64, HiddenCount *int64, Hidden HiddenInfo, Meta}`):
@@ -1689,6 +1775,8 @@ Indexes:
 - `(expires_at)` : purge every 5 min
 
 ### 12.10 Security levels in analytics: `daily_issue_level_counts`, SQL strategy and result envelope (S1, P04.1)
+**Tier:** later
+
 
 **Goal.** A viewer never learns anything about a restricted issue they cannot see except one scalar: how many such issues fall inside the widget's scope. No title, no breakdown by status, project, assignee, label, customer or custom field of hidden rows.
 
@@ -1778,6 +1866,8 @@ Check: `security_level_id <> '00000000-0000-0000-0000-000000000000'`.
 ## 13. Tables: documents and collaborative editing
 
 ### 13.1 `documents`
+**Tier:** GA
+
 Purpose: team/project/workspace docs, tree of pages. [std] [soft] [ver] [origin] [actor].
 
 | Column | Type | Null / default | Notes |
@@ -1819,6 +1909,8 @@ RLS standard. Retention: soft delete 30 d purge (cascades to versions, updates, 
 Events (catalogue 3.11): `document.created`, `document.updated` (title, metadata and tree moves; there is no `document.moved`, the payload `changed` lists `parent_document_id`/`sort_key`), `document.content_saved` (after compaction; webhook `Document` uses this, debounced 60 s, not each keystroke), `document.version_restored`, `document.deleted`, `document.restored`, plus `document.locked` and `document.unlocked` (addenda 04-events). History in `planning_events` (`entity_kind='document'`, catalogue store `doc_events`). Permissions (catalogue 2.9): `doc.read`, `doc.create`, `doc.edit` (also move), `doc.delete`, `doc.comment`, `doc.history.restore`, `doc.template.manage`; addenda 04-permissions: `doc.lock`, `doc.share_link.manage`. Cycle review notes additionally require `cycle.review.edit`. Scopes: workspace, team, project. Entitlement `documents` (Pro); collaborative rooms capped by setting `docs.collab.max_editors`. Mentions in content go to 02's `mentions` (`entity_type='document'`, R20).
 
 ### 13.2 `document_versions`
+**Tier:** GA
+
 History with diff/restore. [std] without update: `document_id` FK; `version_no int not null` (unique per doc); `title text`; `content_json jsonb not null`; `content_text text not null`; `ydoc_seq bigint not null` (state point: snapshot reconstructable from `doc_snapshots` + `doc_updates` while retained, else from `content_json`); `reason text not null check in ('auto','manual','restore','publish','template_apply')`; `label text null` (named version); `authors uuid[] not null default '{}'` (editors since previous version); `size_bytes int`. Policy: auto version when idle room closes or 30 min of continuous editing and content changed; manual via "Save version". Indexes: unique `(document_id, version_no)`; `(workspace_id, document_id, created_at desc, id desc)` : history list keyset. Retention: thin out: keep all for 7 d, daily for 90 d, then monthly; named versions never thinned; purge with document. Events: `document.version_created`. Permission `doc.read` (view), `doc.history.restore` (restore). `authors uuid[]` holds user ids (user reference, 17c).
 
 
@@ -1850,6 +1942,8 @@ Indexes:
 - `(workspace_id, document_id, created_at desc, id desc)` : history list keyset
 
 ### 13.3 `document_comments`
+**Tier:** GA
+
 Comments and inline (anchored) comments. [std] [soft] [actor]: `document_id` FK; `parent_id uuid null` (thread reply, one level); `author_id uuid not null`; `body_json jsonb not null`, `body_text text not null`; `anchor jsonb null` (inline; Yjs relative positions so they survive edits); `quoted_text text null` (<= 300, for orphan display); `resolved_at timestamptz null`, `resolved_by_id uuid null`; `edited_at timestamptz null`; `is_orphaned bool not null default false` (anchor lost). JSONB `anchor` v1: `{"v":1,"from":"<base64 Y.RelativePosition>","to":"<base64>","ctx":{"quote":"<=300","prefix":"<=40","suffix":"<=40"}}` (`ctx` optional additive key: text context for orphan re-anchoring and for the lock-mode fallback that has no Yjs relative positions; F12 R-F12-5). Indexes: `(workspace_id, document_id, created_at, id) where deleted_at is null` : comment panel; `(workspace_id, document_id) where resolved_at is null and deleted_at is null and anchor is not null` : open inline threads; `(workspace_id, author_id, created_at desc)`. Mentions go to the generic `mentions` table (02) with `entity_type='document_comment'` (R20). This table stays in this domain because 02's `comments` is issue-bound (`issue_id` not null, visibility internal/external); the catalogue nevertheless models document comments as `comment.*` events with `CommentSnap.target_type='document'`, so events are `comment.created`, `comment.updated`, `comment.deleted`, `comment.resolved`, `comment.unresolved` with `target_type='document'`, `target_id=document_id`, history store = this table (no `issue_events` row). Reactions on document comments need 02's `reactions.target_type` extended (17). Permission `doc.comment` (create, edit/delete own); `doc.comment.moderate` (addenda 04-permissions: delete/resolve others').
 
 
@@ -1890,6 +1984,8 @@ Indexes:
 - `(workspace_id, author_id, created_at desc)`
 
 ### 13.4 `document_templates`
+**Tier:** GA
+
 [std] [soft] [ver] [actor]: `key text null` (builtin: `meeting_notes`, `spec`, `runbook`, `cycle_review`), `name text not null`, `description text null`, `scope_type text not null default 'workspace' check in ('workspace','team','project')` and `team_id uuid null`, `content_json jsonb not null`, `suggested_title text null`, `is_system bool not null default false`, `sort_key`. Unique `(workspace_id, key) where key is not null`. Index `(workspace_id, scope_type, team_id, sort_key)`. Template placeholders v1: `{{date}}`, `{{author}}`, `{{cycle.name}}`, `{{project.name}}` replaced on apply (server side). Events: `doc_template.created`, `doc_template.updated`, `doc_template.deleted` (catalogue names). Permission `doc.template.manage`.
 
 
@@ -1925,6 +2021,8 @@ Indexes:
 - `(workspace_id, scope_type, team_id, sort_key)` : Template placeholders v1: `{{date}}`, `{{author}}`, `{{cycle.name}}`, `{{project.name}}` replaced on apply (server side)
 
 ### 13.5 `document_links`
+**Tier:** GA
+
 Derived on every content save by the compactor/service (not authoritative). Natural key `(document_id, target_type, target_id, link_kind)` (not the PK: `target_id` is NULL for `url`; see the Columns block, surrogate `id`). Columns `workspace_id`, `document_id` FK, `target_type text check in ('issue','project','document','view','dashboard','customer','user','kb_article','url')`, `target_id uuid null` (null for `url`), `url text null`, `link_kind text check in ('mention','issue_ref','embed','link')`, `created_at`. Check `(target_type='url') = (url is not null)`; for `url` the natural key uses `md5(url)` via unique index instead (`unique (document_id, md5(url)) where target_type='url'`). Indexes: `(workspace_id, target_type, target_id)` : backlinks ("Documents" section on issue/project), issue live status chips; `(workspace_id, document_id)`. Events none (derived). `target_type='view'` means `saved_views` (catalogue spelling). Embeds of views/dashboards are read-only and re-authorised for the viewer at render.
 
 
@@ -1954,6 +2052,8 @@ Indexes:
 - `(workspace_id, document_id)`
 
 ### 13.6 `doc_updates` (Yjs update log)
+**Tier:** GA
+
 Monthly range-partitioned by `created_at` from day one (convention). PK `(created_at, id)`; `id uuid` UUIDv7.
 | Column | Type | Null / default | Notes |
 |---|---|---|---|
@@ -1971,6 +2071,8 @@ Constraints: unique `(document_id, seq, created_at)` (partition key must be in u
 Retention: rows with `seq <= snapshot_seq` are deleted by the compactor 24 h after the snapshot (grace for late joiners/restore); empty monthly partitions are detached and dropped by the partition job; hard cap 100k updates per doc between snapshots triggers forced compaction (`collab_state='compacting'`). RLS standard. Events: none per row (high volume); realtime fan-out goes through the `collab` channel, not the outbox.
 
 ### 13.7 `doc_snapshots` (compaction)
+**Tier:** GA
+
 PK `(document_id, seq)`. Columns: `workspace_id`, `document_id` FK, `seq bigint` (state covers all updates `<= seq`), `state bytea not null` (Yjs update produced by `encodeStateAsUpdate`), `state_vector bytea not null`, `size_bytes int`, `created_at`, `created_by_type text not null default 'system'` and `created_by_id uuid null` (polymorphic actor; the compactor is a `system` actor, so the id stays null). Keep newest 2 per doc (older deleted by compactor). Index PK; `(workspace_id, created_at)`. Compaction is triggered when: room closes (idle >= `docs.collab.idle_timeout_s`), every 200 updates or 1 MB of updates while active, or on demand; a lease in `doc_rooms` prevents double runs. Output: new snapshot row, updated `documents.content_json/content_text/content_seq/snapshot_seq`, `document_links`, optional `document_versions` row, then `document.content_saved` event. Runtime: D-plan-1.
 
 
@@ -1993,6 +2095,8 @@ FK:
 - `(workspace_id, document_id) -> documents(workspace_id, id)`
 
 ### 13.8 `doc_rooms`
+**Tier:** GA
+
 One row per doc with an open or recently open room (room = logical; no process). PK `document_id`. Columns: `workspace_id`, `document_id`, `connection_count int not null default 0`, `editor_count int not null default 0`, `max_editors int not null default 25`, `opened_at timestamptz not null default now()`, `last_activity_at timestamptz not null default now()`, `state text not null default 'open' check in ('open','idle','compacting')`, `lease_owner text null`, `lease_until timestamptz null`, `last_seq_seen bigint not null default 0` (sweeper heuristic, F12 R-F12-6). Indexes: `(state, last_activity_at) where connection_count = 0` : idle sweeper (replaces the unfiltered form) (`FOR UPDATE SKIP LOCKED`); `(workspace_id)`. UNLOGGED not used (leases must survive restart); rows deleted after compaction when no connections. RLS standard (the sweeper uses a job role with `app.workspace_id` set per batch).
 
 
@@ -2022,6 +2126,8 @@ Indexes:
 Not UNLOGGED (leases must survive a restart); rows are deleted after compaction when no connections remain.
 
 ### 13.9 `collab_connections` (UNLOGGED) and presence
+**Tier:** GA
+
 Fan-out table for API Gateway WebSocket (and container mode). `UNLOGGED`, PK `connection_id text`. Columns: `connection_id text not null` (API GW id or `node:<uuid>`), `workspace_id`, `document_id` FK, `user_id uuid not null`, `member_type text not null`, `can_edit bool not null`, `display_name text not null` and `color text not null` (presence identity, copied at connect), `endpoint text not null` (management API URL or node id for container mode), `connected_at`, `last_seen_at timestamptz not null default now()`, `perm_checked_at timestamptz not null default now()`, `expires_at timestamptz not null` (<= connected_at + 2 h, API Gateway hard limit). Indexes: `(workspace_id, document_id)` : fan-out `SELECT connection_id, endpoint ...`; `(expires_at)` : stale sweeper; `(workspace_id, user_id)` : revoke all on user disable. **Presence**: awareness (cursor, selection, typing) is ephemeral and NEVER stored; clients exchange Yjs awareness frames relayed by the server. The table holds only who is connected, which is what the "N people editing" header and room limits need. A connection with `last_seen_at < now()-90s` is swept (API GW `$disconnect` is best effort). RLS standard. D-plan-2 covers DynamoDB as an alternative store.
 
 
@@ -2067,6 +2173,8 @@ Indexes:
 | Security | updates are not trusted: only ProseMirror/TipTap Yjs fragment name `default` is read by the compactor; other shared types ignored |
 
 ### 13.10 `collab_tickets_used` (UNLOGGED, F12 R-F12-3)
+**Tier:** later
+
 Replay protection for the 30 s collab ticket (survives removal of the connection row). PK `jti text`; `expires_at timestamptz not null`. No `workspace_id` and no RLS (the JWT id is a random 128-bit value; table is reachable only by the `collab` function role). `INSERT ... ON CONFLICT DO NOTHING RETURNING` enforces single use. Swept every minute (`doc.sweep_rooms`). Index `(expires_at)`. Never exported or synced.
 
 
@@ -2083,6 +2191,8 @@ Indexes:
 RLS: none (no `workspace_id`; reachable only by the `collab` function role). `INSERT ... ON CONFLICT DO NOTHING RETURNING` enforces single use. Never exported or synced.
 
 ### 13.11 `collab_chunks` (UNLOGGED, F12 R-F12-4)
+**Tier:** later
+
 Reassembly buffer for client updates larger than 18 KB raw across Lambda invocations. PK `(document_id, msg_id, idx)`; `workspace_id uuid not null`, `document_id` composite FK documents ON DELETE CASCADE, `msg_id text not null`, `idx smallint not null`, `total smallint not null`, `user_id uuid not null` (17c: H, ephemeral), `data bytea not null`, `expires_at timestamptz not null` (now + 60 s; swept by `doc.sweep_rooms`). RLS standard (the request omitted `workspace_id`; added so the standard policy applies). Index `(expires_at)`.
 
 
@@ -2107,6 +2217,8 @@ Indexes:
 - `(expires_at)`
 
 ### 13.12 Lock mode: sweeper index and takeover requests `doc_edit_requests` (F12 R-F12-13, R-F12-14, R-F12-19; spike S2b)
+**Tier:** later
+
 Index on `documents`: `ix_documents_lock_sweep (workspace_id, edit_lock_until) WHERE edit_lock_holder IS NOT NULL` (partial, tiny: only held locks). The sweeper `doc.sweep_locks` (every 60 s, `SKIP LOCKED`) only tidies expired holders (`edit_lock_until < now() - interval '5 min'`); correctness never depends on it because every acquire, renew and save statement tests `edit_lock_until < now()` itself.
 Table `doc_edit_requests` [std without `updated_at`]: `document_id` FK `(workspace_id, document_id) -> documents`; `requester_id uuid not null` (user reference, 17c); `message text null check (char_length(message) <= 140)`; `state text not null default 'pending' check in ('pending','granted','denied','expired','cancelled')`; `created_at timestamptz not null default now()`; `expires_at timestamptz not null` (= `created_at + docs.lock.request_timeout_s`, default 60 s); `notified_at timestamptz null` (when the holder's client first received the request, measures the 5 s / 30 s notice bound); `resolved_at timestamptz null`; `resolved_by_id uuid null`. Constraints: partial unique `(document_id, requester_id) WHERE state = 'pending'` (one pending request per requester); at most 5 pending per document (service check under the document row lock, FIFO by `created_at`); a pending request blocks acquisition by anyone but the requester (S2b rule). Indexes: `(document_id, created_at) WHERE state = 'pending'` (holder bar, FIFO), `(expires_at) WHERE state = 'pending'` (job `doc.expire_requests`, resolves due requests with `takeover_on_timeout`). Retention: resolved rows 7 days (purged by the daily `doc.purge_drafts` run). RLS standard. Events: none new (lock state travels in the `document` sync delta); takeover is audited (`AU` row `document.edit_lock.takeover`: actor, previous holder, reason `timeout|expired|idle|admin`), see `catalogs/addenda/Z5-events.md`.
 
@@ -2140,6 +2252,8 @@ Indexes:
 - `(expires_at) WHERE state = 'pending'` : expiry sweeper (assumed)
 
 ### 13.13 `doc_drafts` (server drafts, F12 R-F12-15; S2b D-1)
+**Tier:** later
+
 One row per `(document_id, user_id)`; private to its author (never shown to other users, survives takeover, device loss and mode switch). Columns: `workspace_id uuid not null`, `document_id uuid not null` (composite FK, ON DELETE CASCADE), `user_id uuid not null` (17c), `base_content_version bigint not null`, `lock_epoch int null`, `seq bigint not null default 0` (monotonic per client session; a lower `seq` never overwrites a newer row, S2b L-4), `encoding text not null default 'json' check in ('json','gzip','zstd')`, `content_json jsonb null` (set when `encoding='json'`), `content_z bytea null` (set otherwise, the compressed full draft), `content_hash bytea not null` (sha256 of the uncompressed canonical JSON; equal hash = skip write), `content_bytes int not null` (uncompressed size, cap 5 MB), `compressed_bytes int not null` (stored size; per-request cap `docs.lock.draft_max_kb`, default 256 KB, applies to the request body, not the stored base), `device text null`, `updated_at timestamptz not null default now()`, `expires_at timestamptz not null` (30 days from last write). PK `(document_id, user_id)`; `check ((encoding = 'json') = (content_json is not null))`; indexes `(expires_at)` (purge), `(workspace_id, user_id, updated_at desc)` (recovery bar after crash, "my drafts"). `fillfactor 70` (frequent updates, HOT where the indexed columns do not change; `updated_at` is not indexed alone). RLS standard. Retention 30 days or until `Discard`; purged daily by `doc.purge_drafts` (this registry row exists in F12-U34).
 **WAL budget (S2b D-1, measured on Postgres 16, local):** 100 editors x 20 KB documents: 372 MB/h (5.3 KB per draft), p95 27 ms; 25 x 5 KB: 53 MB/h; **100 x 100 KB: 1.6 GB/h (22.8 KB per draft after TOAST compression), p95 185 ms, fails the 1 GB/h threshold**. Hence the base-plus-delta model of 13.14; target for 100 x 100 KB is < 400 MB/h (to be measured by F12-U40).
 
@@ -2175,6 +2289,8 @@ Indexes:
 - `(workspace_id, user_id, updated_at desc)`
 
 ### 13.14 `doc_draft_deltas` (F12 R-F12-19; S2b condition 1)
+**Tier:** later
+
 Append-only deltas of a server draft since its base row, so a 5 s autosave writes about 1 KB instead of the full draft. Columns: `workspace_id uuid not null`, `document_id uuid not null`, `user_id uuid not null`, `seq bigint not null` (continues `doc_drafts.seq`), `delta bytea not null` (block-level patch, optionally gzip, <= `docs.lock.draft_max_kb`), `bytes int not null`, `created_at timestamptz not null default now()`. PK `(document_id, user_id, seq)`; composite FK to `doc_drafts (document_id, user_id)` ON DELETE CASCADE; RLS standard. Fold: when a draft is read, or every 60 s / 20 deltas, the service applies deltas to the base, writes the new base (`seq` = last folded) and deletes folded rows in one transaction (one full write per fold). Retention: rows disappear at fold or with the draft. Expected size: at most 20 rows (about 20 KB) per active editor; `UNLOGGED` was rejected because a database crash would lose the only server copy of a draft (the local IndexedDB copy remains the second source). Index: PK only.
 
 
@@ -2206,6 +2322,8 @@ Two token-less read paths exist: KB public site and `share_links`. **Rule: a cli
 Audit: both resolvers log nothing per request in DB (counts only); WAF logs at the edge. Abuse controls: token entropy 256 bit, 404 for unknown/expired/revoked (same response, same timing), per-IP rate limit at API Gateway.
 
 ### 14.2 `kb_sites`
+**Tier:** GA
+
 One per workspace. [std] [ver]: `workspace_id` unique; `is_public_enabled bool not null default false`; `public_slug text not null` (global unique, `[a-z0-9-]{3,40}`); `custom_domain text null` (unique when set, lowercase) with `domain_verified_at timestamptz null` (DNS TXT check; independent of 03's `custom_domains`/`branding` domain, D-plan-6); F13 R-5: `domain_txt_token text null` (random token the admin puts in the `_draqen-kb.<domain>` TXT record), `domain_check_at timestamptz null`, `domain_status text not null default 'none' check in ('none','pending','verified','failed')` (check `(domain_status='verified') = (domain_verified_at is not null)`), `renderer_state jsonb not null default '{}'` (v1 `{"v":1,"last_full_render_at":null,"last_error":null}`); `default_language text not null default 'en'`; `enabled_languages text[] not null default '{en}'`; `seo jsonb not null default '{}'` (v1 `{"v":1,"title":"Help Center","description":"","og_image_file_id":null,"robots":"index","canonical_base":null}`); `content_version bigint not null default 0` (bumped on publish/unpublish; pre-render and CDN invalidation key); `layout jsonb not null default '{}'` (v1 `{"v":1,"home_sections":["popular","categories","recent"],"show_search":true}`; colours/logo from `branding`). Indexes: unique `(public_slug)`, unique `(lower(custom_domain)) where custom_domain is not null`. Events: `kb_site.updated`, `kb_site.published` (addenda 04-events; consumed by the `public-site` renderer). Permission `kb.public_site.manage`. Entitlement `kb_public` (Plus).
 
 
@@ -2240,6 +2358,8 @@ Partial unique `(lower(custom_domain)) WHERE custom_domain is not null`.
 Check: `domain_status IN ('none','pending','verified','failed')`; `(domain_status='verified') = (domain_verified_at is not null)`.
 
 ### 14.3 `kb_categories`
+**Tier:** GA
+
 [std] [soft] [ver]: `parent_id uuid null` FK self (depth <= 3); `slug text not null` (unique per `(workspace_id, language, coalesce(parent_id,NIL))`); `language text not null`; `translation_group_id uuid null` FK kb_translation_groups; `name text not null`; `description text null`; `icon text null`; `audience text not null default 'public' check in ('public','customers','internal')`; `sort_key text collate "C" not null`; `article_count int not null default 0` (published, public-visible per audience; consumer); `path text not null` (materialised slug path, e.g. `billing/invoices`, unique per `(workspace_id, language) where deleted_at is null`) and `depth smallint not null default 1 check (depth between 1 and 3)`, both maintained by the service in the same tx as slug/parent changes (descendant paths rewritten; F13 R-2). Indexes: `(workspace_id, language, audience, parent_id, sort_key, id) where deleted_at is null` : category tree for site and customer shell; unique slug. Events: `kb_category.created`, `kb_category.updated`, `kb_category.deleted`. Permission `kb.category.manage`.
 
 
@@ -2276,6 +2396,8 @@ Indexes:
 - `(workspace_id, language, audience, parent_id, sort_key, id) WHERE deleted_at is null`
 
 ### 14.4 `kb_translation_groups`
+**Tier:** GA
+
 [std]: `default_language text not null`, `kind text not null check in ('article','category')`. Rows exist only to tie translations. Unique constraints live on the members: `unique (translation_group_id, language)` on `kb_articles` and `kb_categories` (where group not null). Index `(workspace_id, kind)`. Events none.
 
 
@@ -2298,6 +2420,8 @@ Indexes:
 - `(workspace_id, kind)`
 
 ### 14.5 `kb_articles`
+**Tier:** GA
+
 [std] [soft] [ver] [actor]: live (published) head plus pointer to the working draft.
 
 | Column | Type | Null / default | Notes |
@@ -2333,6 +2457,8 @@ RLS: standard + `public_read` policy for `draqen_public` (14.1). Audience predic
 Retention: soft delete 90 d; versions kept per `kb_article_versions` policy. Events (catalogue 3.11): `kb_article.created`, `kb_article.updated` (also audience/category changes), `kb_article.status_changed` (draft, in_review, published, unpublished, archived; review requested/approved/changes requested are transitions of this event with `reviewer_id`), `kb_article.published`, `kb_article.unpublished`, `kb_article.publish_scheduled`, `kb_article.version_created`, `kb_article.version_restored`, `kb_article.translation_linked`, `kb_article.review_due`, `kb_article.deleted`; plus `kb_article.inserted_in_reply` (addenda 04-events). `kb_article.published` triggers public pre-render (S3, consumer `public-site`) and embedding refresh (06 `embeddings`). History in `planning_events` (`entity_kind='kb_article'`, catalogue store `kb_events`). Permissions: `kb.read`, `kb.read.internal`, `kb.author`, `kb.review`, `kb.publish`, `kb.delete`; translating an article needs `kb.author` plus entitlement `translation`; scopes workspace/customer. Entitlement `kb`.
 
 ### 14.6 `kb_article_versions`
+**Tier:** GA
+
 [std without updated_at]: `article_id` FK; `version_no int` (unique per article); `state text not null check in ('draft','in_review','published','superseded')`; `title`, `summary`, `body_json jsonb not null`, `body_text text not null`; `category_id`, `audience` as proposed; `author_id uuid null`; `reviewer_id uuid null`; `review_state text null check in ('requested','approved','changes_requested')`; `review_comment text null`; `change_note text null`; `machine_translated bool not null default false`; F13 R-1: `source_version_id uuid null` (FK `kb_article_versions(workspace_id,id)`: the source article's published version a translation derives from, stale-translation detection), `review_hash text null` (md5 of title+summary+body at approval), `reviewed_human bool not null default false` (true when a `kb.review` holder approved a machine-translated version; publish gate). Unique `(article_id, version_no)`; index `(workspace_id, article_id, version_no desc)` : history/restore; `(workspace_id, review_state, created_at) where review_state='requested'` : review inbox. Retention: keep all published versions + last 20 drafts. Events: `kb_article.version_created`, `kb_article.version_restored`, `kb_article.status_changed` (review transitions). Permission `kb.review`. `author_id`, `reviewer_id` are user references (17c).
 
 
@@ -2377,6 +2503,8 @@ Indexes:
 - `(workspace_id, article_id, version_no desc)` : history / restore
 
 ### 14.7 `kb_audience_scopes`
+**Tier:** GA
+
 Restricts `customers` audience to specific orgs/tiers. [std]: `target_type text check in ('article','category')`, `target_id uuid not null`, `scope_type text check in ('customer','tier')`, `scope_id uuid not null`, unique(target_type, target_id, scope_type, scope_id). No scopes = all customers. (P04.2, confirmed Nov 17: KB audiences per organisation and per tier are the only customer-facing content sharing in v1.) `scope_id` for `scope_type='customer'` is a composite FK to `customers(workspace_id,id)` and for `'tier'` to `customer_tiers(workspace_id,id)` (05 3.1), both enforced by trigger (polymorphic column). Index `(workspace_id, target_type, target_id)`, `(workspace_id, scope_type, scope_id)`. Events: `kb_article.updated` / `kb_category.updated` (`changed` contains `audience_scopes`). Permission `kb.publish` (articles), `kb.category.manage` (categories).
 
 
@@ -2402,6 +2530,8 @@ Indexes:
 - `(workspace_id, scope_type, scope_id)`
 
 ### 14.8 `kb_feedback`
+**Tier:** GA
+
 [std without updated_at]: `article_id` FK; `helpful bool not null`; `comment text null` (<= 1000, plain text only); `user_id uuid null`; `session_hash bytea null` (daily-rotating HMAC of ip+ua, no raw IP); `channel text not null check in ('public','customer','agent')`; `language text`; `article_version_id uuid null`; `handled_at timestamptz null`. Unique `(article_id, coalesce(user_id::text, encode(session_hash,'hex')), (created_at::date))` limits spam (one vote/day/viewer). Indexes: `(workspace_id, article_id, created_at desc)`; `(workspace_id, helpful, handled_at) where helpful=false and comment is not null` : feedback triage list. Retention: 2 years; comment text purged with user on erasure (service). Written by `kb_public_record_feedback` (public) or API. Events: `kb_feedback.submitted` (catalogue). Permission `kb.feedback.create` (submit); `kb.feedback.read` (read comments and counts). `user_id` is a user reference (17c).
 
 
@@ -2435,6 +2565,8 @@ Indexes:
 - `(workspace_id, helpful, handled_at) WHERE helpful = false AND comment IS NOT NULL` : feedback triage list
 
 ### 14.9 `kb_search_log`
+**Tier:** later
+
 Monthly partitioned by `created_at`; PK `(created_at, id)`. Columns: `id uuid`, `workspace_id`, `created_at`, `query text not null` (<= 200, lowercased), `normalized_query text not null` (stemmed key for grouping), `language text`, `channel text check in ('public','customer','agent','deflection')`, `result_count int not null`, `clicked_article_id uuid null`, `user_id uuid null`, `session_hash bytea null`. Indexes: `(workspace_id, created_at desc)`; `(workspace_id, normalized_query, created_at) where result_count = 0` : "no result" gap analysis. Aggregation job writes `kb_daily_stats`. Retention: 180 days (drop partitions). No IP stored. Events: `kb_search.logged` (catalogue; analytics only, batched, not via outbox). Permission `kb.feedback.read`.
 
 
@@ -2461,6 +2593,8 @@ Indexes:
 - `(workspace_id, normalized_query, created_at) WHERE result_count = 0` : "no result" gap analysis
 
 ### 14.10 `kb_deflections`
+**Tier:** GA
+
 [std without updated_at]: `session_hash bytea null`, `user_id uuid null` (customers), `suggested_article_ids uuid[] not null`, `shown_at`, `outcome text not null default 'shown' check in ('shown','solved','ticket_created','abandoned')`, `article_id uuid null` (the one that solved), `issue_id uuid null` (ticket created after suggestions), `query_text text null` (title the user typed, <= 200, kept only when workspace setting `kb.log_ticket_titles`). Index `(workspace_id, created_at desc)`, `(workspace_id, outcome, created_at)`. Metric: `deflection_rate = solved / (solved + ticket_created)` per day. Retention 365 days. Events: `kb_deflection.recorded` (catalogue; `resolved` true when solved). Permission `kb.feedback.create` (write own), `kb.feedback.read`.
 
 
@@ -2492,6 +2626,8 @@ Indexes:
 - `(workspace_id, outcome, created_at)`
 
 ### 14.11 `kb_article_stats_daily` and `kb_daily_stats`
+**Tier:** GA
+
 `kb_article_stats_daily`: PK `(article_id, stat_date, channel)`; `workspace_id`, `article_id` FK, `stat_date date`, `channel text check in ('public','customer','agent')`, `views int`, `unique_viewers int` (approx via daily session count), `helpful_yes int`, `helpful_no int`, `search_clicks int`, `deflected int`, `inserted_in_replies int`. Written via batched upsert (`ON CONFLICT DO UPDATE SET views = t.views + EXCLUDED.views`) every 60 s by the drain job from `kb_event_buffer` (14.13). `kb_daily_stats`: PK `(workspace_id, stat_date, language, channel)`; `searches int`, `searches_no_result int`, `suggestions_shown int`, `deflected int`, `tickets_after_suggestion int`. Indexes: `(workspace_id, stat_date)`; `(workspace_id, article_id, stat_date)`. Retention: forever (small). Events none. RLS standard (writes via definer function for the public path).
 
 
@@ -2543,6 +2679,8 @@ Indexes:
 - `(workspace_id, stat_date)`
 
 ### 14.12 `kb_slug_redirects` (F13 R-3)
+**Tier:** later
+
 [std without `id`]: PK `(workspace_id, language, old_path)`; `language text not null`, `old_path text not null`, `target_type text not null check in ('article','category')`, `target_id uuid not null` (no FK, polymorphic; dangling rows answer 404), `created_at`. Written when slug, parent or category path changes (SEO: old URLs answer 301). RLS standard; `draqen_public` reads only through view `kb_public_redirects` (14.1). Retention: kept while the target exists. Events none.
 
 
@@ -2562,6 +2700,8 @@ No FK (by design): `target_id` is polymorphic (`target_type`); dangling rows ans
 RLS: tenant policy; `draqen_public` reads only through the view `kb_public_redirects` (14.1).
 
 ### 14.13 `kb_event_buffer` (UNLOGGED, F13 R-4)
+**Tier:** later
+
 Buffer for batched stats upserts without in-process memory (Lambda). `id bigserial` PK; `workspace_id uuid not null`, `article_id uuid not null`, `kind text not null check in ('view','helpful_yes','helpful_no','search_click','deflected','inserted','helpful_yes_undo','helpful_no_undo')`, `channel text not null check in ('public','customer','agent')`, `language text`, `session_hash bytea null`, `created_at timestamptz not null default now()`. Index `(created_at)`. No tenant read policy: written only by the definer helpers and `kb_public_record_event`, drained by job `kb.aggregate_stats` (`draqen_system`) into `kb_article_stats_daily` / `kb_daily_stats`, retention 2 days. Not exported, not synced.
 
 
@@ -2585,6 +2725,8 @@ Indexes:
 RLS: no tenant read policy: written only by the definer helpers and `kb_public_record_event`, drained by `draqen_system`. Not exported, not synced.
 
 ## 14a. Domain history: `planning_events`
+**Tier:** GA
+
 
 Purpose: the append-only history behind the Activity/History tabs of projects, cycles, releases, documents, KB articles, saved views and dashboards (catalogue "stores" `project_events`, `cycle_events`, `release_events`, `doc_events`, `kb_events`, `view_events`, `dashboard_events`, `report_runs` are filters of this table by `entity_kind`, except `report_runs` = `dashboard_schedule_runs` and `share_links`/`cycle_snapshots` which are their own tables). Monthly range-partitioned by `created_at` from day one (convention; partition job `planning.manage_partitions`, 3 months ahead). PK `(created_at, id)`.
 

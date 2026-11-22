@@ -284,7 +284,7 @@ erDiagram
 | [`issue_types`](../tables/02-issues-core.md#issue_types) | 17 | `id` | 0 | 11 | - |
 | [`issue_type_rules`](../tables/02-issues-core.md#issue_type_rules) | 4 | `parent_type_id`, `child_type_id` | 2 | 0 | - |
 | [`resolutions`](../tables/02-issues-core.md#resolutions) | 9 | `id` | 0 | 1 | - |
-| [`issues`](../tables/02-issues-core.md#issues) | 68 | `id` | 20 | 48 | - |
+| [`issues`](../tables/02-issues-core.md#issues) | 68 | `id` | 20 | 47 | - |
 | [`issue_support`](../tables/02-issues-core.md#issue_support) | 12 | `issue_id` | 2 | 0 | - |
 | [`issue_stats`](../tables/02-issues-core.md#issue_stats) | 14 | `issue_id` | 1 | 0 | - |
 | [`issue_assignees`](../tables/02-issues-core.md#issue_assignees) | 7 | `issue_id`, `user_id` | 2 | 0 | - |

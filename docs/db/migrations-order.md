@@ -8,16 +8,21 @@ Rule: a foreign key whose target table is created in a later migration is added 
 |---|---|---|---|---|---|
 | `0001_roles_grants_helpers` | launch | platform | 0 | 0 | 0 |
 | `0002_launch_identity_access` | launch | 01 | 27 | 54 | 59 |
-| `0003_launch_workflow_fields_config` | launch | 03 | 35 | 42 | 67 |
-| `0004_launch_issues_core` | launch | 02 | 31 | 77 | 131 |
-| `0005_launch_service_desk` | launch | 05 | 43 | 92 | 117 |
-| `0006_launch_planning_views_content` | launch | 04 | 75 | 122 | 183 |
+| `0003_launch_workflow_fields_config` | launch | 03 | 27 | 35 | 55 |
+| `0004_launch_issues_core` | launch | 02 | 31 | 73 | 131 |
+| `0005_launch_service_desk` | launch | 05 | 23 | 58 | 82 |
+| `0006_launch_planning_views_content` | launch | 04 | 14 | 25 | 45 |
 | `0007_launch_automation_integrations_platform` | launch | 06 | 60 | 34 | 89 |
 | `0008_GA_identity_access` | GA | 01 | 10 | 25 | 24 |
-| `0009_GA_issues_core` | GA | 02 | 3 | 9 | 8 |
-| `0010_GA_automation_integrations_platform` | GA | 06 | 57 | 78 | 113 |
-| `0011_later_identity_access` | later | 01 | 8 | 18 | 12 |
-| `0012_later_automation_integrations_platform` | later | 06 | 23 | 28 | 9 |
+| `0009_GA_workflow_fields_config` | GA | 03 | 6 | 8 | 10 |
+| `0010_GA_issues_core` | GA | 02 | 3 | 9 | 8 |
+| `0011_GA_service_desk` | GA | 05 | 20 | 35 | 35 |
+| `0012_GA_planning_views_content` | GA | 04 | 50 | 86 | 122 |
+| `0013_GA_automation_integrations_platform` | GA | 06 | 57 | 78 | 113 |
+| `0014_later_identity_access` | later | 01 | 8 | 18 | 12 |
+| `0015_later_workflow_fields_config` | later | 03 | 1 | 0 | 0 |
+| `0016_later_planning_views_content` | later | 04 | 11 | 10 | 16 |
+| `0017_later_automation_integrations_platform` | later | 06 | 23 | 28 | 9 |
 
 `0001_roles_grants_helpers` = `data-model/01` 4.5 (roles, grants, `draqen_authn`, privileged-mode roles, definer owner), `00-conventions` helper functions, `set_updated_at()`, `app.set_context`, extensions. It is also the migration the F00 unit U58 delivers.
 
@@ -27,7 +32,7 @@ Rule: a foreign key whose target table is created in a later migration is added 
 
 ## 0003_launch_workflow_fields_config
 
-`blueprint_trusted_keys`, `blueprint_versions`, `blueprints`, `branding`, `config_drafts`, `config_epochs`, `config_references`, `config_versions`, `custom_domains`, `custom_field_defs`, `custom_field_options`, `effective_field_configs`, `field_change_backups`, `field_change_jobs`, `field_configs`, `field_requirement_exemptions`, `languages`, `project_role_defaults`, `setting_defs`, `settings`, `status_deletion_plans`, `status_visibility`, `statuses`, `team_issue_types`, `team_role_defaults`, `terminology`, `ui_string_overrides`, `user_prefs`, `workflow_gates`, `workflow_transition_acl`, `workflow_transitions`, `workflows`, `workspace_blueprint_applications`, `workspace_languages`, `workspace_regional`
+`config_drafts`, `config_epochs`, `config_references`, `config_versions`, `custom_field_defs`, `custom_field_options`, `effective_field_configs`, `field_change_backups`, `field_change_jobs`, `field_configs`, `languages`, `project_role_defaults`, `setting_defs`, `settings`, `status_deletion_plans`, `status_visibility`, `statuses`, `team_issue_types`, `team_role_defaults`, `terminology`, `user_prefs`, `workflow_gates`, `workflow_transition_acl`, `workflow_transitions`, `workflows`, `workspace_languages`, `workspace_regional`
 
 ## 0004_launch_issues_core
 
@@ -35,11 +40,11 @@ Rule: a foreign key whose target table is created in a later migration is added 
 
 ## 0005_launch_service_desk
 
-`calendar_hours`, `calendars`, `canned_response_categories`, `canned_response_translations`, `canned_responses`, `csat_responses`, `csat_survey_templates`, `csat_surveys`, `customer_contacts`, `customer_domains`, `customer_health_configs`, `customer_merge_items`, `customer_merges`, `customer_notes`, `customer_projects`, `customer_request_issues`, `customer_requests`, `customer_tiers`, `customers`, `email_addresses`, `email_domains`, `email_loop_state`, `email_message_attachments`, `email_messages`, `email_suppressions`, `email_templates`, `holidays`, `intake_sources`, `issue_email_participants`, `issue_sla`, `issue_sla_pauses`, `macros`, `presence`, `queue_rr_state`, `sla_applicability_rules`, `sla_calendar_assignments`, `sla_escalation_steps`, `sla_overrides`, `sla_pause_rules`, `sla_policies`, `sla_policy_versions`, `sla_targets`, `template_usage_daily`
+`calendars`, `canned_response_categories`, `canned_responses`, `customer_contacts`, `customer_domains`, `customer_request_issues`, `customer_requests`, `customer_tiers`, `customers`, `email_addresses`, `email_domains`, `email_messages`, `intake_sources`, `issue_sla`, `issue_sla_pauses`, `macros`, `sla_applicability_rules`, `sla_calendar_assignments`, `sla_escalation_steps`, `sla_pause_rules`, `sla_policies`, `sla_policy_versions`, `sla_targets`
 
 ## 0006_launch_planning_views_content
 
-`analytics_cache`, `analytics_watermarks`, `bi_credentials`, `collab_chunks`, `collab_connections`, `collab_tickets_used`, `cycle_completion_items`, `cycle_completions`, `cycle_snapshots`, `cycles`, `daily_issue_level_counts`, `daily_issue_stats`, `daily_issue_stats_by_customer`, `daily_issue_stats_by_label`, `daily_issue_stats_team`, `daily_time_stats`, `dashboard_role_templates`, `dashboard_schedule_runs`, `dashboard_schedules`, `dashboard_shares`, `dashboard_widgets`, `dashboards`, `doc_draft_deltas`, `doc_drafts`, `doc_edit_requests`, `doc_rooms`, `doc_snapshots`, `doc_updates`, `document_comments`, `document_links`, `document_templates`, `document_versions`, `documents`, `favorites`, `issue_versions`, `kb_article_stats_daily`, `kb_article_versions`, `kb_articles`, `kb_audience_scopes`, `kb_categories`, `kb_daily_stats`, `kb_deflections`, `kb_event_buffer`, `kb_feedback`, `kb_search_log`, `kb_sites`, `kb_slug_redirects`, `kb_translation_groups`, `member_capacity`, `milestones`, `planning_events`, `project_dependencies`, `project_label_assignments`, `project_labels`, `project_members`, `project_resources`, `project_snapshots`, `project_subscribers`, `project_teams`, `project_templates`, `project_updates`, `projects`, `recent_items`, `recent_searches`, `releases`, `saved_view_pins`, `saved_view_shares`, `saved_view_subscription_seen`, `saved_view_subscriptions`, `saved_view_user_state`, `saved_view_versions`, `saved_views`, `share_links`, `sla_stats_daily`, `versions`
+`cycles`, `daily_issue_stats`, `dashboard_widgets`, `dashboards`, `favorites`, `milestones`, `project_members`, `project_teams`, `project_updates`, `projects`, `recent_items`, `recent_searches`, `saved_view_user_state`, `saved_views`
 
 ## 0007_launch_automation_integrations_platform
 
@@ -49,19 +54,39 @@ Rule: a foreign key whose target table is created in a later migration is added 
 
 `access_requests`, `elevations`, `oauth_apps`, `oauth_auth_codes`, `oauth_auth_requests`, `oauth_grants`, `oauth_tokens`, `saml_certificates`, `saml_realm_config`, `view_as_sessions`
 
-## 0009_GA_issues_core
+## 0009_GA_workflow_fields_config
+
+`blueprint_trusted_keys`, `blueprint_versions`, `blueprints`, `branding`, `custom_domains`, `workspace_blueprint_applications`
+
+## 0010_GA_issues_core
 
 `issue_drafts`, `issue_merges`, `issue_templates`
 
-## 0010_GA_automation_integrations_platform
+## 0011_GA_service_desk
+
+`calendar_hours`, `canned_response_translations`, `csat_responses`, `csat_survey_templates`, `csat_surveys`, `customer_health_configs`, `customer_merge_items`, `customer_merges`, `customer_notes`, `customer_projects`, `email_loop_state`, `email_message_attachments`, `email_suppressions`, `email_templates`, `holidays`, `issue_email_participants`, `presence`, `queue_rr_state`, `sla_overrides`, `template_usage_daily`
+
+## 0012_GA_planning_views_content
+
+`analytics_watermarks`, `collab_connections`, `cycle_completion_items`, `cycle_completions`, `cycle_snapshots`, `daily_issue_stats_by_customer`, `daily_issue_stats_by_label`, `daily_issue_stats_team`, `daily_time_stats`, `dashboard_role_templates`, `dashboard_schedule_runs`, `dashboard_schedules`, `dashboard_shares`, `doc_rooms`, `doc_snapshots`, `doc_updates`, `document_comments`, `document_links`, `document_templates`, `document_versions`, `documents`, `issue_versions`, `kb_article_stats_daily`, `kb_article_versions`, `kb_articles`, `kb_audience_scopes`, `kb_categories`, `kb_daily_stats`, `kb_deflections`, `kb_feedback`, `kb_sites`, `kb_translation_groups`, `member_capacity`, `planning_events`, `project_dependencies`, `project_label_assignments`, `project_labels`, `project_resources`, `project_snapshots`, `project_subscribers`, `project_templates`, `releases`, `saved_view_pins`, `saved_view_shares`, `saved_view_subscription_seen`, `saved_view_subscriptions`, `saved_view_versions`, `share_links`, `sla_stats_daily`, `versions`
+
+## 0013_GA_automation_integrations_platform
 
 `ai_providers`, `archive_manifests`, `archive_runs`, `archive_tombstones`, `ban_events`, `billing_events`, `channel_route_posts`, `channel_route_targets`, `channel_routes`, `chat_conversation_refs`, `chat_thread_links`, `chat_thread_messages`, `deployment_licences`, `embeddings`, `export_allowed_recipients`, `export_jobs`, `export_schedules`, `git_links`, `git_repo_links`, `git_status_mappings`, `glossaries`, `glossary_entries`, `import_bypass_grant_teams`, `import_bypass_grants`, `import_created_entities`, `import_errors`, `import_jobs`, `import_mapping_presets`, `import_placeholder_users`, `instance_alerts`, `integration_event_receipts`, `integrations`, `invoices`, `issue_archive_search`, `issue_external_ids`, `licenses`, `managed_secret_versions`, `managed_secrets`, `mcp_settings`, `mcp_usage_log`, `subscriptions`, `sync_conflicts`, `sync_connectors`, `sync_errors`, `sync_field_sets`, `sync_log`, `translation_cache`, `translation_providers`, `translation_settings`, `translation_usage`, `usage_events`, `user_integration_accounts`, `voucher_redemptions`, `vouchers`, `workspace_account_state`, `workspace_addons`, `workspace_discounts`
 
-## 0011_later_identity_access
+## 0014_later_identity_access
 
 `access_review_items`, `access_reviews`, `instance_admins`, `instance_auth_realms`, `instance_sessions`, `organization_grants`, `organizations`, `workspace_organizations`
 
-## 0012_later_automation_integrations_platform
+## 0015_later_workflow_fields_config
+
+`ui_string_overrides`
+
+## 0016_later_planning_views_content
+
+`analytics_cache`, `bi_credentials`, `collab_chunks`, `collab_tickets_used`, `daily_issue_level_counts`, `doc_draft_deltas`, `doc_drafts`, `doc_edit_requests`, `kb_event_buffer`, `kb_search_log`, `kb_slug_redirects`
+
+## 0017_later_automation_integrations_platform
 
 `app.tenant_fence`, `browser_store_keys`, `control.fleet_migration_items`, `control.fleet_migration_runs`, `control.tenant_databases`, `control.tenant_limits`, `control.tenant_member_index`, `control.tenant_moves`, `control.tenant_placements`, `control.tenant_realm_index`, `control.tenant_summary`, `control.tenant_usage_rollup`, `git_pr_reviewers`, `git_pull_requests`, `instance_operator_scopes`, `repo_review_settings`, `review_cache_entries`, `review_guides`, `review_preferences`, `review_threads_sync`, `review_user_state`, `support_access_grants`, `tenant_data_keys`
 

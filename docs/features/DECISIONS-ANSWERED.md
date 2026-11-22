@@ -374,3 +374,29 @@ Open and resolved conflicts of the conventions page:
 | X10 | ADR-010 text (`pageInfo`, `lastSyncId`, SDK list, cost formula) stale against the conventions page | open, ADR not edited |
 
 Review findings of November 20 (Goldfish, `review/api-conventions/`): 1 gate undefined (defined, F06 4.3 normative); 2 `openapi.yaml` missing (source-of-truth note, D-14); 3 drift from F19 (aligned, F00, F04, F19 own the values); 4 timestamp versus retries (F19 D-F19-5, X4); 5 cost cap (X7); 6 `last_sync_id` (F17 8.7); 7 sections 14 and 15 (moved to F21 section 16 and F25 section 17); 8 alternatives, risks, limits (sections 16, 17). Owner decisions applied on the page: batch 11 (D-F21-15, X4, X7) and batch 15 (D-01..D-19: idempotency scope, error codes, X2, X3, contract source).
+
+## Batch 20 (Nov 22 2026): round 3 triage B, S1, F05, F17, F21, F30 ("take your picks")
+Owner decision, binding: every item of `review/round3/triage-b/DECISIONS-NEEDED.md` takes its **recommended** option; all 15 mechanical groups AB-01 to AB-15 applied, then the verify step AB-16. Writer A's decisions (DEC-1 roles and RLS, DEC-2 lock order, DEC-3 retention classes, DEC-4 tags) are binding for the text. The batch 19 "template" row of the apply plan is this batch 20.
+
+| ID | Answer | Applied in |
+|---|---|---|
+| R3B-S1 | (a) one leak rule and a 30-row leak matrix owned by S1; relations omit hidden far ends; mentions resolved per viewer, no probe | S1, F05, F14, F22, F23, 02 |
+| R3B-S2 | (a) atomic narrowing; notifications store ids, never titles | S1, F17, F04, F05 |
+| R3B-S3 | (a) core slice; single `security.level.assign`; default level always applies; fast-follow list after first release | S1, F22, F04, 02 |
+| R3B-S4 | (a) wake-only frames; every channel authorised; no head for customers and guests | F17, F26 |
+| R3B-S5 | (a) deny by default for machine egress; scheduled exports exclude restricted rows; excluded count to the exporter only | F21, S1, F23 (F18 flag: UNVERIFIED, F18 not read) |
+| R3B-L1 | (a) per-user inbox cursor plus load gates; `NextSyncID` last | F17, F26 |
+| R3B-L2 | (a) coalesced autosave events, `FOR NO KEY UPDATE`, `ApplyTx` | F05 |
+| R3B-C1 | (a) slices a, b, c; F17c (U42 to U45, F26-U48 to U51) confirmed after first release | F17, F26, build.py |
+| R3B-C2 | (a) F05 slices; U11 owned by F04; U31, U32 after first release | F05 |
+| R3B-C3 | (a) F21 sequencing; U38 to U40 after first release; U31, U32, U34 tagged after | F21 |
+| R3B-R1 | (a) per-issue key, 30 and 35 day proposals, hot-log scrub, one F17 retention table | F30, F17, F21, F22 |
+| R3B-A1 | (a) measure first, 80% threshold proposal, levelled issues never tiered | F30 |
+| R3B-A2 | (a) auto-unarchive for inbound writes, maintenance allowlist | F30 |
+| R3B-I1 | (a) header only for the job credential, separation of duties, revalidation in the chunk; new unit F21-U37 | F21 |
+| R3B-O1 | (a) file binding to the uploader | F05 |
+| R3B-O2 | (a) inline anchored comments after first release (F05-U32) | F05 |
+| R3B-O3 | (a) customer uploads scanned; `files.scan.enabled` cannot be off while customers is on | F05 |
+| AN-12 | `NULLS NOT DISTINCT` on `ux_issues_client_id` (PostgreSQL 15 or later) | 02 |
+
+Mechanism: unit tables of F05, F17, F21, F26 gained a `Slice` column; `tools/work-units/build.py` does not count units tagged `after` (and F17 and F26 slice `c`), and checks the slice order (F05 a=b, F17 a=b<c, F21 a=b=c). Removed: table `field_requirement_exemptions` and the backfill strategies `exempt` and `block_publish` (F06b trim list). Numbers: `build.py` 1,142 units, 1,369.5 session-days, critical path 22.0 d (16 units), 0 problems (221 S, 587 M, 334 L); 16 units not counted ("after first release", 17.0 days); `db/build.sh` 371 tables, 5,256 columns, 810 indexes, 593 explicit FKs, DDL check 0 errors, Mermaid 34/34, explorer 29/29.

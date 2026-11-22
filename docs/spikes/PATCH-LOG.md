@@ -424,3 +424,14 @@ Docs and tooling only. Owner "take your picks" on every item of `review/round3/t
 | `tools/work-units/build.py` | `F06b-*.md` adds its units to feature F06 |
 | `features/DECISIONS-ANSWERED.md`, `review/round3/triage-a/*`, `HANDOFF.md`, `PLAN-FOR-REVIEW.md`, `README-docs-index.md`, `glossary.md` | batch 19, statuses resolved, `HANDOFF-TO-B.md`, numbers, glossary |
 | Numbers | `build.py` 1,152 units, 1,382.5 session-days, critical path 22.0 d (16 units), 0 problems; `merge.py` 438 atoms, 823 events, 0 conflicts; `db/build.sh` 372 tables, 5,262 columns, 812 indexes, 596 explicit FKs (459 composite tenant), 858 edges, explorer 29/29, Mermaid 34/34, DDL 0 errors |
+
+## Round 3 triage B apply (Nov 22, batch 20)
+| File | Change |
+|---|---|
+| `features/S1-issue-security-levels.md` | rewritten: one leak rule, 30-row leak matrix, launch slice, roles instead of flags, non-goals, alternatives, risks |
+| `features/F05`, `F17`, `F21`, `F30` | R3B decisions, AB-01 to AB-15, standard sections, slice columns (F05, F17, F21, F26), new units F05-U31, U32, F21-U37 to U40 |
+| `features/F04`, `F14`, `F15`, `F19`, `F22`, `F23`, `F26`, `F27`, `F29`, `F01`, `F02`, `F06`, `data-model/02`, `03`, `04`, `05` | handoff items (side tables, issue URL base, default level, retention matrix, webhook entity id, trim list, tier tags 03 to 05) |
+| `catalogs/addenda/F31-*` | events `system.partition_default_used`, `erasure.completed`; permission mapping note |
+| `diagrams/flows/FL13-admin-config.md`, `db/ddl/03-*.sql` | field requirement exemptions removed |
+| `tools/work-units/build.py` | `after` slice and F17c, F26c excluded from the count; slice ranks for F05, F17, F21 |
+| Numbers | 1,142 units, 1,369.5 session-days, critical path 22.0 d (16 units), 0 problems; `db/build.sh` 371 tables, 5,256 columns, DDL 0 errors; `merge.py` 438 atoms, 825 events, 0 conflicts |

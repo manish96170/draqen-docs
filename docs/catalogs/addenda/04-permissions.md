@@ -87,7 +87,7 @@ Checked against `catalogs/permissions.md` and all `catalogs/addenda/*-permission
 | Atom (owner 02) | Use in domain 04 |
 |---|---|
 | `security.level.override` | Analytics `Viewer.Security.Override=true`: no level predicate in rollup queries, `hidden.state='not_applicable'` (`data-model/04` 12.10) |
-| `security.level.read` | none for counts: membership in a level is not needed to see the scalar `hidden_count`; only the setting `security.show_hidden_counts` (03) gates it. The count is available to every internal viewer of a dashboard and is never offered to customers, guests, share-link or TV principals |
+| `security.level.read` | none for counts: membership in a level is not needed to see the scalar `hidden_count`; only the setting `security.show_hidden_counts` (03; default false, not launched, R2-S11) gates it. The count is available to every internal viewer of a dashboard and is never offered to customers, guests, share-link or TV principals |
 | `analytics.query`, `dashboard.read`, `sla.report.read` (existing) | unchanged; the hidden count is computed inside the same permitted teams as the visible data (planner rule 4) |
 | `export.view` (existing; 01 P01.4 default for Developer lead, Product manager, Support lead, Admin) | widget and scheduled CSV exports include the totals file (`<widget>.totals.csv`) for holders; exports are filtered by the exporter's access |
 | `dashboard.template.manage`, `doc.share_link.manage` (this addendum) | unchanged; `doc.share_link.manage` can no longer produce a customer-org restricted link for documents (P04.2, check constraint in 8.1) |

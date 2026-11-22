@@ -28,7 +28,15 @@ SLICE_RANK = {
     "F04": {"core": 1, "ff": 2},
     "F19": {"a": 1, "c": 1, "b": 2},
     "F28": {"a": 1, "b": 2, "c": 3},
+    "F05": {"a": 1, "b": 1},
+    "F17": {"a": 1, "b": 1, "c": 2},
+    "F21": {"a": 1, "b": 1, "c": 1},
 }
+# Units tagged "after" (any feature) and the listed (feature, slice) pairs are sequenced after the first release:
+# they stay in the doc table (so their edges are checked) but are not counted in the build plan.
+AFTER_SLICE = "after"
+AFTER_FEATURE_SLICES = {("F17", "c"), ("F26", "c")}
+AFTER_UNITS = []
 # One-line allow-list of slice exceptions: (unit id, dependency id) -> reason.
 SLICE_ALLOW = {}
 DEFERRED_DOCS = {"F30"}  # after the first release: table kept in the doc, not counted
@@ -198,6 +206,9 @@ def parse_docs():
                 c.append("")
             uid, title, side, files, deps, acc, size, par = c[:8]
             uid = uid.strip("` ")
+            if slice_tag == AFTER_SLICE or (feat, slice_tag) in AFTER_FEATURE_SLICES:
+                AFTER_UNITS.append({"id": "%s:%s" % (feat, uid), "size": size.strip().upper(), "slice": slice_tag})
+                continue
             units.append({
                 "id": "%s:%s" % (feat, uid), "feature": feat, "local_id": uid, "num": unit_number(uid),
                 "title": title, "side": side.strip().lower(), "files_raw": files, "paths": extract_paths(files, feat),
@@ -672,6 +683,8 @@ def main():
     for p in problems:
         kinds[p["kind"]] += 1
     print("units=%d problems=%d %s" % (len(units), len(problems), dict(kinds)))
+    print("session_days=%.1f" % sum(dur(u) for u in units))
+    print("after_first_release_units=%d (%.1f session-days, not counted)" % (len(AFTER_UNITS), sum(DAYS.get(a["size"], 0) for a in AFTER_UNITS)))
     print("critical_path=%.1f days (%d units)" % (cp_days, len(path)))
     for n in SESSIONS:
         print("N=%d -> %.1f days (util %.0f%%)" % (n, sims[n][0], sims[n][1] * 100))

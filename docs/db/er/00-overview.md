@@ -8,7 +8,7 @@ Domain-level view and the most central tables. Numbers on the arrows are FK coun
 flowchart LR
   identity_access["01 Identity and access<br/>45 tables"]
   issues_core["02 Issues core<br/>34 tables"]
-  workflow_fields_config["03 Workflow fields config<br/>35 tables"]
+  workflow_fields_config["03 Workflow fields config<br/>34 tables"]
   planning_views_content["04 Planning views content<br/>75 tables"]
   service_desk["05 Service desk<br/>43 tables"]
   automation_integrations_platform["06 Automation integrations platform<br/>140 tables"]
@@ -37,7 +37,7 @@ flowchart LR
   service_desk -->|"7"| workflow_fields_config
   workflow_fields_config -->|"3"| automation_integrations_platform
   workflow_fields_config -->|"12"| identity_access
-  workflow_fields_config -->|"10"| issues_core
+  workflow_fields_config -->|"9"| issues_core
   workflow_fields_config -->|"1"| planning_views_content
   workflow_fields_config -->|"1"| service_desk
   style identity_access fill:#2563eb,color:#fff,stroke:#fff
@@ -242,8 +242,9 @@ erDiagram
     uuid approved_by_id FK "-> users"
     uuid created_by_id FK "-> users"
   }
-  custom_field_defs {
+  sla_policy_versions {
     uuid id PK
+    uuid policy_id FK "-> sla_policies"
   }
   users |o--o{ workspaces : "created_by_id"
   users |o--o{ users : "merged_into_user_id"
@@ -312,7 +313,10 @@ erDiagram
   customers |o--o{ customers : "merged_into_customer_id (tenant)"
   sla_policies |o--o{ customers : "sla_policy_id (tenant)"
   users |o--o{ customers : "owner_id"
+  sla_policy_versions |o--o{ sla_policies : "current_version_id (tenant)"
   teams |o--o| sla_policies : "team_id (tenant)"
+  sla_policies ||--o{ sla_policy_versions : "policy_id (tenant)"
+  users ||..o{ sla_policy_versions : "created_by_id"
   comments |o--o{ email_messages : "comment_id (tenant)"
   issues |o--o{ email_messages : "issue_id (tenant)"
   users |o..o{ email_messages : "marked_by_id"
@@ -333,7 +337,7 @@ erDiagram
 |---|---|---|---|---|
 | 1 | `users` | identity-access | 140 | 1 |
 | 2 | `workspace_members` | identity-access | 69 | 9 |
-| 3 | `issues` | issues-core | 48 | 20 |
+| 3 | `issues` | issues-core | 47 | 20 |
 | 4 | `teams` | identity-access | 52 | 5 |
 | 5 | `customers` | service-desk | 21 | 8 |
 | 6 | `projects` | planning-views-content | 17 | 5 |
@@ -360,6 +364,6 @@ erDiagram
 | 27 | `workflows` | workflow-fields-config | 6 | 1 |
 | 28 | `control.tenant_placements` | automation-integrations-platform | 6 | 1 |
 | 29 | `oauth_apps` | identity-access | 5 | 2 |
-| 30 | `custom_field_defs` | workflow-fields-config | 6 | 0 |
+| 30 | `sla_policy_versions` | service-desk | 5 | 2 |
 
 Back to [index](../README.md)

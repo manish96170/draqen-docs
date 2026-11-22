@@ -99,6 +99,8 @@ erDiagram
 ## 3. Tables: customers
 
 ### 3.1 `customer_tiers`
+**Tier:** launch
+
 Purpose: configurable tier names (Standard, Premium, Enterprise) and the defaults a tier brings (SLA policy, calendar). Tier names are data, not an enum.
 
 | Column | Type | Null | Default | Notes |
@@ -119,6 +121,8 @@ Retention: archive only; delete refused if customers reference it (service moves
 Events: `customer_tier.created`, `customer_tier.updated`, `customer_tier.archived` (all three in `catalogs/addenda/05-events.md`; a customer's tier change is `customer.tier_changed`). Permissions: `customer.tier.manage`, read through `customer.read`. Plan: entitlement `customers`. Referenced by 04 `kb_audience_scopes` (scope type tier, target `customer_tiers(workspace_id,id)`).
 
 ### 3.2 `customers`
+**Tier:** launch
+
 Purpose: customer organisation. Staff list/detail (`/customers`), visibility settings, contract data, health, merge target.
 
 | Column | Type | Null | Default | Notes |
@@ -216,6 +220,8 @@ Any monetary value used by a signal (for example revenue-weighted volume) is the
 ```
 
 ### 3.3 `customer_health_configs`
+**Tier:** GA
+
 Purpose: one row per workspace; weights, windows, band thresholds. `unique (workspace_id)`.
 
 | Column | Type | Null | Default | Notes |
@@ -234,6 +240,8 @@ JSONB `weights` v1: `{"schema_version":1,"open_escalations":0.30,"sla_breaches":
 Index: none beyond unique. Events: `customer_health_config.updated` (addenda). Permission: `customer.health.manage`. Retention: none. A band crossing emits `customer.health_changed`; bands `healthy_min` / `watch_min` map to `good` / `watch` / `at_risk`.
 
 ### 3.4 `customer_domains`
+**Tier:** launch
+
 Purpose: email domains owned by a customer, used **only** to resolve an inbound sender to a customer (email channel, step 6 of the pipeline in 6.4) and to pre-fill contacts. **Auto-join of users is not stored here** (R14): self-signup and domain auto-join are administered exclusively in 01 `domain_join_rules` (`member_type='customer'`, `customer_id`, `role_id`, `requires_approval`). Service rule: a `domain_join_rules` row for a customer must use a domain listed (and verified) here; removing the domain here is refused while such a rule exists (D-sd-16).
 
 | Column | Type | Null | Default | Notes |
@@ -250,6 +258,8 @@ Indexes: unique above serves inbound lookup `WHERE domain = $1`; `(customer_id)`
 Events: `customer_domain.added`, `customer_domain.removed`, `customer_domain.verified` (addenda). Permission: `customer.domain.manage` (audit `security`). Retention: hard delete on remove (audited). Plan: `customers`.
 
 ### 3.5 `customer_contacts`
+**Tier:** launch
+
 Purpose: people of a customer. **A contact belongs to exactly one organisation** (interview answer D-sd-1; unique `(workspace_id, user_id)` on contacts). A contact normally has a `users` row (member_type customer); it can exist without login before the first invite (CRM import).
 
 | Column | Type | Null | Default | Notes |
@@ -276,6 +286,8 @@ Indexes: `(workspace_id, lower(email))` (inbound sender resolution: contact by e
 Events: `customer.contact_added`, `customer.contact_updated` (also when `user_id` gets linked or a stub is claimed), `customer.contact_removed`. Permissions: `customer.contact.manage` (staff), customer admins use `customer.org.member.manage` scoped to own customer, `customer.read`. Retention: archive on removal; email retained for ticket history; hard purge only with workspace purge (user erasure not requested).
 
 ### 3.6 `customer_requests`
+**Tier:** launch
+
 Purpose: captured feedback/needs ("Requests" tab). Linked to issues through `customer_request_issues` for demand counting.
 
 | Column | Type | Null | Default | Notes |
@@ -303,6 +315,8 @@ Indexes: `(customer_id, created_at desc, id desc) where deleted_at is null` (Req
 Events: `customer_request.created`, `customer_request.updated`, `customer_request.deleted`, `customer_request.linked`, `customer_request.unlinked`. Webhook model `CustomerRequest`. Permissions: `customer_request.read`, `customer_request.create`, `customer_request.edit` (condition `own_only`), `customer_request.delete`, `customer_request.link`. Retention: soft delete, purge 30 days. Plan: `customers`. `external_refs` (02, R20) kind `customer_request` holds the CRM id.
 
 ### 3.7 `customer_request_issues`
+**Tier:** launch
+
 Purpose: many-to-many request to issue; source of the demand rollup.
 
 | Column | Type | Null | Default | Notes |
@@ -318,6 +332,8 @@ Rollup (maintained in the same transaction as link/unlink/merge and by a batch j
 Events: `customer_request.linked`, `customer_request.unlinked`. Permissions: `customer_request.link` and `issue.update` on the issue's team. Retention: cascade on request hard purge.
 
 ### 3.8 `customer_notes`
+**Tier:** GA
+
 Purpose: internal notes on an account. Always internal; never returned to customer members.
 
 | Column | Type | Null | Default | Notes |
@@ -332,6 +348,8 @@ Purpose: internal notes on an account. Always internal; never returned to custom
 Indexes: `(customer_id, is_pinned desc, created_at desc, id desc) where deleted_at is null`. Events: `customer.note_added`, `customer.note_updated`, `customer.note_deleted` (visibility internal; mentions notify through `mention`). Permissions: read through `customer.read` (internal member types only), write through `customer.note.manage` (condition `own_only` means own notes). Retention: soft delete, purge 30 days.
 
 ### 3.9 `customer_merges` and 3.10 `customer_merge_items`
+**Tier:** GA
+
 Purpose: merge history; undo for 7 days (`customers-support` section 1).
 
 `customer_merges`:
@@ -369,6 +387,8 @@ Events: `customer.merged`, `customer.merge_reverted`, `customer.merge_finalized`
 Consequences for this file: (1) 01's `issue_shares` carries both `user_id` and `customer_id` (organisation grantee), so sharing one ticket with a whole customer org is one share row with `customer_id` set (D-sd-13), and it also works on `visibility='internal'` tickets (S7). (2) `customer_merge_items` has an `issue_share` entity (`issue_shares.customer_id`, repointed through 01's API). (3) Events and atoms are 01's (`issue_share.created`, `issue_share.revoked`, atom `issue.share.guest`, catalog 2.1); this domain emits nothing about shares. (4) The predicate checks `revoked_at IS NULL` and `expires_at` at query time (never trusts the expiry job), see 7.2.
 
 ### 3.12 `customer_projects`
+**Tier:** GA
+
 Purpose: links a customer organisation to a project ("Projects linked" tab of the customer page; optional per-organisation roadmap shares). Requested by F14 (R-F14-6) and F10 (R-F10-7). **D-F10-3 ANSWERED Nov 17: option (b)**: a roadmap share restricted to one customer organisation (`share_links.restrict_customer_id`, 04) lists **only projects linked here** (empty links give an empty roadmap, no fallback); see Owner-answer patches P1.
 
 | Column | Type | Null | Default | Notes |
@@ -386,6 +406,8 @@ Events: `customer.project_linked`, `customer.project_unlinked` (catalogue 3.13, 
 A **policy version** holds targets per `(priority, issue type override)`. When an issue is created or a relevant field changes, the engine resolves its policy (4.9), calendar (4.2) and target, and writes one `issue_sla` row per **metric** (`first_response`, `resolution`, `triage`). Each row carries `started_at`, `target_s`, accumulated pause time in SLA-seconds, and a materialised `due_at`; the scheduler wakes only at `next_check_at`. Everything is recomputed from events, never by polling every issue.
 
 ### 4.2 `calendars`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `name` | text | no | | |
@@ -400,6 +422,8 @@ Constraints: partial unique `(workspace_id) where is_default and archived_at is 
 Indexes: unique ones. Events: `sla_calendar.created`, `sla_calendar.updated` (payload lists `affected_open_sla_count`), `sla_calendar.deleted` (archive and delete both emit it; delete is refused while referenced by a tier, customer, assignment or open `issue_sla`). Permissions: `sla.calendar.manage`; the regional editor in 03 also needs `workspace.regional.manage` and calls this API. Plan: entitlement `sla` (limit key `sla.calendars.max`, Pro 1). Workspace creation (`config.Init`, 03) calls `sla.SeedCalendars(workspace_id, timezone)` which inserts the two calendars of section 9 (default = business hours in the workspace time zone from `workspace_regional.timezone`); nothing is read from `workspace_regional` after that.
 
 ### 4.3 `calendar_hours`
+**Tier:** GA
+
 Weekly pattern; several intervals per day allowed (lunch break). Intervals never cross midnight: an overnight shift is two rows (`22:00-24:00` on day d and `00:00-06:00` on day d+1).
 
 | Column | Type | Null | Default | Notes |
@@ -412,6 +436,8 @@ Weekly pattern; several intervals per day allowed (lunch break). Intervals never
 Constraints: checks above; overlap prevention with `EXCLUDE USING gist (calendar_id WITH =, weekday WITH =, int4range(start_minute, end_minute) WITH &&)` (needs `btree_gist`). Index: `(calendar_id, weekday, start_minute)` (calendar load). Events: part of `sla_calendar.updated`. Retention: cascade.
 
 ### 4.4 `holidays`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `calendar_id` | uuid | no | | FK `calendars` ON DELETE CASCADE |
@@ -424,6 +450,8 @@ Constraints: checks above; overlap prevention with `EXCLUDE USING gist (calendar
 Constraints: `unique (calendar_id, holiday_date)`; `check ((kind='reduced') = (hours is not null))`. Index: the unique one serves "holidays between d1 and d2". Import: ICS parser expands `VEVENT` all-day entries into rows (recurring rules expanded for 3 years ahead; a yearly refresh job for `source='ics'` entries when an `ics_url` is stored in calendar settings, D-sd-7 default: no refresh, manual re-import). Events: `sla_holiday.added`, `sla_holiday.removed` (ICS import emits one `added` with all dates). Retention: past holidays older than 5 years pruned.
 
 ### 4.5 `sla_calendar_assignments`
+**Tier:** launch
+
 Purpose: which calendar a team (or workspace) uses. Customer and tier calendars are columns on `customers`/`customer_tiers`.
 
 | Column | Type | Null | Notes |
@@ -434,6 +462,8 @@ Purpose: which calendar a team (or workspace) uses. Customer and tier calendars 
 Constraints: `unique (workspace_id, team_id) nulls not distinct`. Index: unique. Events: `sla_calendar.assigned` (addenda). Permissions: `sla.calendar.manage`, `team.settings.servicedesk.edit`.
 
 ### 4.6 `sla_policies`
+**Tier:** launch
+
 Header; content is in versions.
 
 | Column | Type | Null | Default | Notes |
@@ -451,6 +481,8 @@ Constraints: partial unique `(workspace_id, team_id) nulls not distinct where is
 Indexes: `(workspace_id, team_id) where archived_at is null and is_enabled`. Events: `sla_policy.created`, `sla_policy.updated` (publishing a new version is an update; payload `recalculate_open`, `open_count`), `sla_policy.archived`, `sla_policy.recalculation_requested`. Permissions: `sla.policy.manage` (policy, targets, applicability), `sla.escalation.manage` (escalation steps), `sla.recalculate`. Plan: entitlement `sla`; limit `sla.policies.max` (proposal: Pro 3, Plus 20, Enterprise unlimited).
 
 ### 4.7 `sla_policy_versions`
+**Tier:** launch
+
 Immutable once created (service enforces; DB trigger `forbid_update` rejects updates except `is_current`-style pointer on the header).
 
 | Column | Type | Null | Default | Notes |
@@ -468,6 +500,8 @@ Events: `sla_policy.updated` (payload: version, `recalculate_open: bool`, `open_
 "Recalculate open tickets" (optional per change, default offered yes with preview count): job `sla.rebase_policy` repoints running `issue_sla` rows of that policy to the new version and recomputes with the algorithm in 4.12 (started_at stays, target changes). Without it, only issues whose policy is resolved after publication use the new version.
 
 ### 4.8 `sla_targets`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `policy_version_id` | uuid | no | | FK `sla_policy_versions` |
@@ -486,6 +520,8 @@ No row for the priority/type = no timer for that metric (not "infinite"). Busine
 Events: part of `sla_policy.updated`. Permission: `sla.policy.manage`.
 
 ### 4.9 `sla_applicability_rules`
+**Tier:** launch
+
 Purpose: ordered rules choosing a policy for an issue (admin-sla "Applicability").
 
 | Column | Type | Null | Default | Notes |
@@ -510,6 +546,8 @@ Calendar resolution: `customers.sla_calendar_id` > `customer_tiers.sla_calendar_
 Explicit pinned customer/tier policy beats applicability rules by design: it is the only way to express "this customer always gets Gold" without editing filters.
 
 ### 4.10 `sla_pause_rules`
+**Tier:** launch
+
 Authoritative pause definition (R3). **03 drops `statuses.pauses_sla`**; the workflow editor's "pauses SLA" toggle, the blueprint seeds and the SLA policy editor all read and write this table. No other table or column decides whether a clock is paused.
 
 Two scopes, because policy versions are immutable but the status toggle is not tied to a policy:
@@ -537,6 +575,8 @@ Semantics: an issue is paused for a metric when **any enabled** matching rule (w
 Events: `sla_pause_rule.updated` (addenda; workspace-scope changes only, audit); the pause itself is `issue_sla.paused`. Permissions: the workflow-editor toggle needs `sla.policy.manage` in addition to the workflow edit atom of 03 (03's addendum writes `sla.manage`, which is not a catalog atom and is read as `sla.policy.manage`); the write happens in the publish transaction under the publisher; edits in the policy editor use `sla.policy.manage`. The toggle also emits 03's `status.updated` (`changed` includes the SLA pause flag). Plan: `sla`. On workspaces without entitlement `sla` the toggle is hidden and rows are ignored.
 
 ### 4.11 `sla_escalation_steps`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `policy_version_id` | uuid | no | | FK |
@@ -563,6 +603,8 @@ JSONB `actions` (schema version 1, same action vocabulary as the rule engine reg
 (`actions` is stored as that object, not a bare array, so it can be versioned.) Events: part of `sla_policy.updated`; firing emits `issue_sla.at_risk` or `issue_sla.escalation_triggered` (with the implicit 100% step `issue_sla.breached`). Permission: `sla.escalation.manage`.
 
 ### 4.12 `issue_sla`
+**Tier:** launch
+
 Purpose: the per-issue timer; the only high-volume table of the SLA engine (up to 3 rows per issue, normally 2: 2M-3M rows at 1M issues).
 
 | Column | Type | Null | Default | Notes |
@@ -669,6 +711,8 @@ DST handling (all conversions with IANA tzdata, `time_zone` on the calendar, not
 Rebase when policy/calendar/target changes (not a restart): `consumed = W(old_cal, started_at, now) - paused_total_s` (or up to `paused_since` if paused); then `started_at = now`, `paused_total_s = 0`, `extension_s = 0`, `target_s = max(1, new_target - consumed)` converted to the new mode if it changed (consumed is taken as the same number of seconds), `epoch` unchanged, `fired_step_ids` reset only for steps whose percent threshold is now in the future (steps already past stay fired). Audit entry `sla.rebased` with old/new values. Priority/type changes with the same policy do **not** rebase: they only swap `target_s` (due moves because `started_at` stays).
 
 ### 4.13 `issue_sla_pauses`
+**Tier:** launch
+
 Purpose: "pause reasons logged"; reports on time waiting on customer.
 
 | Column | Type | Null | Notes |
@@ -686,6 +730,8 @@ Purpose: "pause reasons logged"; reports on time waiting on customer.
 Indexes: `(issue_sla_id, paused_at)`; `(workspace_id, reason_key, paused_at)` (reports); partial `(issue_sla_id) where resumed_at is null` (one open pause: enforced by partial unique). Retention: with the issue; no separate expiry.
 
 ### 4.14 `sla_overrides`
+**Tier:** GA
+
 Append-only log of manual interventions (audited, `sla.override`).
 
 | Column | Type | Null | Default | Notes |
@@ -706,6 +752,8 @@ Effects: `extend`: `extension_s += delta`; `reduce`: `extension_s -= delta` (min
 ## 5. Tables: agent tooling and CSAT
 
 ### 5.1 `canned_response_categories`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `name` | jsonb | no | | per-language names `{"en":"Billing","de":"Abrechnung"}`; at least the workspace default language |
@@ -716,6 +764,8 @@ Effects: `extend`: `extension_s += delta`; `reduce`: `extension_s -= delta` (min
 Index: `(workspace_id, team_id, sort_key) where archived_at is null`. Events: `canned_category.created`, `canned_category.updated`, `canned_category.deleted` (addenda; archive emits `deleted`). Permission: `canned.manage` (unconditioned grant = shared library). Plan: `canned`.
 
 ### 5.2 `canned_responses`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `scope` | text | no | | `workspace`, `team`, `personal` |
@@ -739,6 +789,8 @@ Indexes: `(workspace_id, scope, team_id, sort_key) where archived_at is null and
 Events: `canned_response.created`, `canned_response.updated`, `canned_response.deleted` (archive emits `deleted`), `canned_response.used` (catalog: analytics-only, no durable store; a batched consumer folds it into `template_usage_daily`; the per-use trace is the comment). Permissions: `canned.read` (insert), `canned.manage` (condition `own_only` = personal responses; shared and team responses need the unconditioned grant). Settings key `comments.allow_canned` (registry contribution, see `Registry contributions`) gates insertion. Plan: entitlement `canned`. Customers never see this table.
 
 ### 5.3 `canned_response_translations`
+**Tier:** GA
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `canned_response_id` | uuid | no | FK ON DELETE CASCADE |
@@ -752,6 +804,8 @@ PK `(canned_response_id, language_code)` (no-std id; has `workspace_id`, timesta
 Merge fields (allow-listed, rendered server-side at insert so the agent sees the result): `customer.name`, `customer.tier`, `contact.name`, `contact.first_name`, `issue.key`, `issue.title`, `issue.status`, `issue.url` (portal link), `agent.name`, `agent.first_name`, `team.name`, `sla.due_at` (only when agent chooses), `workspace.name`. Unknown or missing values use `fallback` or empty string; unknown keys are rejected on save. Index: PK. Events: part of `canned_response.updated`.
 
 ### 5.4 `macros`
+**Tier:** launch
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `scope` | text | no | | `workspace`, `team`, `personal` |
@@ -796,6 +850,8 @@ Events: `macro.created`, `macro.updated`, `macro.deleted` (archive emits `delete
 `assign.to`: `me`, `unassigned`, `{"user_id": ...}`, `{"group_id": ..., "strategy":"round_robin"}`. `language`: `ticket` (auto) or a code. Order is execution order; max 20 items. Reply actions are placed first by the editor convention (not enforced).
 
 ### 5.5 `template_usage_daily`
+**Tier:** GA
+
 Usage stats without a row per use (no-std, rollup upsert `ON CONFLICT .. DO UPDATE SET uses = uses + EXCLUDED.uses`; incremented by a batched consumer of `macro.executed` and `canned_response.used`).
 
 | Column | Type | Null | Notes |
@@ -813,6 +869,8 @@ Usage stats without a row per use (no-std, rollup upsert `ON CONFLICT .. DO UPDA
 PK `(workspace_id, entity_type, entity_id, day, team_key, user_id)`. Index: `(workspace_id, entity_type, day)`. Retention: 400 days. Permission: `canned.manage` / `macro.manage` (unconditioned grant) to read usage of shared items, anyone sees own personal stats.
 
 ### 5.6 `csat_survey_templates`
+**Tier:** GA
+
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `name` | text | no | | |
@@ -835,6 +893,8 @@ Constraints: partial unique default per `(workspace_id, team_id) nulls not disti
 Enablement: **not here.** Settings keys in `settings` (03 registry; `csat.enabled` already exists there, the rest are registry contributions, see `Registry contributions`; inheritance X1, **default off**): `csat.enabled` (bool, workspace default false, team override), `csat.template_id`, `csat.send_delay_s` (default 3600, `Resolved` + delay), `csat.min_interval_days_per_contact` (default 7, do not survey the same contact more than once per interval), `csat.exclude_labels`.
 
 ### 5.7 `csat_surveys`
+**Tier:** GA
+
 One row per survey sent for a resolution.
 
 | Column | Type | Null | Default | Notes |
@@ -862,6 +922,8 @@ Lifecycle: created by a rule-like consumer on `issue.status_changed` into a comp
 Events: `csat_survey.scheduled`, `csat_survey.sent`, `csat_survey.expired`, `csat_survey.skipped` (cancellation on reopen is `skipped` with reason `reopened`). Idempotency: catalog `T` keys. Customer visibility profile `P-CSAT` for `sent`. Permission: `csat.read`. Retention: 2 years. Timer: tick `tick-expiry` handles `send_at` / `expires_at` (events.md 6).
 
 ### 5.8 `csat_responses`
+**Tier:** GA
+
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | `survey_id` | uuid | no | FK, `unique` (one response per survey) |
@@ -880,6 +942,8 @@ Visibility: internal only; customers see their own answer on the survey they jus
 ## 6. Tables: email channel and intake
 
 ### 6.1 `email_domains`
+**Tier:** launch
+
 Custom sender domain verification (SPF/DKIM/DMARC).
 
 | Column | Type | Null | Default | Notes |
@@ -896,6 +960,8 @@ Custom sender domain verification (SPF/DKIM/DMARC).
 Constraints: `unique (domain)` globally (instance wide, two workspaces cannot claim one domain); statuses checks. Indexes: `(workspace_id)`; unique; `(next_check_at) where status in ('pending','verified')` (scheduler, F16-R1; the one cross-tenant index, read by the scheduler role only). Verification job `email.domain.verify` re-checks every 15 min while pending (max 72 h) then daily while verified (drops to `failed` and notifies on regression). Events: `email_domain.created`, `email_domain.removed` (addenda), `email_domain.verification_changed` (catalog; covers verified, failed and regression; tick `tick-integrations` drives the DNS checks). Permission: `email.domain.verify`. Plan: entitlement `email_channel`; limit `email.custom_domains.max` (0 on Pro, proposal: Plus 5).
 
 ### 6.2 `intake_sources`
+**Tier:** launch
+
 Purpose: where tickets come from and what a new ticket looks like; email kind is complemented by `email_addresses`.
 
 | Column | Type | Null | Default | Notes |
@@ -931,6 +997,8 @@ Constraints: `kind` check (`email`, `form`, `slack`, `api`: the values of `issue
 `api` source: callers pass `intake_source_id` + `customer`/`requester` fields; `allow_customer_assertion` lets trusted keys set `customer_id` (requires `issue.create.on_behalf`, addenda).
 
 ### 6.3 `email_addresses`
+**Tier:** launch
+
 Support addresses and inbound transport.
 
 | Column | Type | Null | Default | Notes |
@@ -960,6 +1028,8 @@ Indexes: unique address (inbound lookup, section 7.6 function); `(workspace_id, 
 Events: `email_address.created`, `email_address.updated` (also state changes verified/errored/disabled, in `changed[]`), `email_address.deleted`. Permissions: `email.address.manage`; connecting the provider credentials is `integration.email.manage` (06). Plan: entitlement `email_channel`; limit `email.addresses.max` (Pro 1, Plus 10, Enterprise unlimited, proposal).
 
 ### 6.4 `email_messages`
+**Tier:** launch
+
 One row per inbound or outbound message. High-volume (≈ 3 per ticket); **not** partitioned in v1 (headers only, bodies stripped, raw in S3). If a workspace exceeds ~20M rows add partitioning by `created_at` (DECISIONS: none needed under the sizing assumptions: 1M issues x 3 = 3M rows).
 
 | Column | Type | Null | Default | Notes |
@@ -1037,6 +1107,8 @@ Events (catalog 3.15): `email_message.received`, `email_message.matched` (`match
 Permissions: `email.message.read` (staff on the issue's team; raw download needs `email.raw.read`), `email.quarantine.manage`, `email.message.mark` (all four in the addenda), `retention.cleanup` (06, runs the purge), sending a reply is `comment.create.external`. Plan: entitlement `email_channel`.
 
 ### 6.5 `email_message_attachments`
+**Tier:** GA
+
 Join between a message and `files`/`attachments` (02).
 
 | Column | Type | Null | Notes |
@@ -1052,6 +1124,8 @@ Join between a message and `files`/`attachments` (02).
 PK `(email_message_id, file_id)` with nullable `file_id`? Use `id uuid` PK instead (rows with `skipped_reason` have no file): `file_id` nullable, check `(file_id is null) = (skipped_reason is not null)`. Indexes: `(email_message_id)`, `(file_id)`. Limits: size per `email_addresses.max_attachment_bytes`, max 20 files per message, blocked extensions list (`.exe .scr .bat ...`) instance config. Events: part of `email.matched`. Retention: with message.
 
 ### 6.6 `issue_email_participants`
+**Tier:** GA
+
 Who receives outbound replies for a ticket (requester + CC list), independent of subscribers.
 
 | Column | Type | Null | Default | Notes |
@@ -1069,6 +1143,8 @@ Who receives outbound replies for a ticket (requester + CC list), independent of
 Constraints: `unique (issue_id, email) where removed_at is null`. Indexes: `(issue_id) where removed_at is null`; `(workspace_id, lower(email))`. Events: `issue_participant.added`, `issue_participant.removed` (addenda). Permissions: `issue.update`, `comment.create.external`. Visibility: customers see only their own entry. Retention: with issue.
 
 ### 6.7 `email_suppressions` and `email_loop_state`
+**Tier:** GA
+
 `email_suppressions` (**owned here, R16**; 06 provider hooks and the unsubscribe endpoint reference it; the bounce/complaint webhook handler of 06 calls `email.AddSuppression`):
 
 | Column | Type | Null | Default | Notes |
@@ -1099,6 +1175,8 @@ Constraints: `unique (workspace_id, address) where released_at is null`. Indexes
 PK `(workspace_id, sender_address)`. Index: `(updated_at)` (cleanup job deletes rows idle > 24 h). Upsert per inbound message. Rules recap: (1) never send auto-mail (ack, CSAT, notifications) to an address that sent `Auto-Submitted`/bulk or whose `auto_reply_count_24h >= 3`; (2) all our automatic mail carries `Auto-Submitted: auto-generated`, `X-Auto-Response-Suppress: All`, `Precedence: bulk`; (3) a message whose `References` contains only our auto messages and `is_auto_submitted` is dropped; (4) dedupe by Message-ID (unique). RLS: standard.
 
 ### 6.8 `presence`
+**Tier:** GA
+
 Decision: a **Postgres `UNLOGGED` table** behind the `Presence` interface (adapters: `pg_unlogged` default, `memory` single-process dev, `redis` optional). Reason: Lambda has no shared memory, a heartbeat of 10 s from 500 concurrent agents is ~50 writes/s, unlogged tables skip WAL and replication (data loss on crash is irrelevant, TTL is 30 s) (D-sd-6).
 
 | Column | Type | Null | Default | Notes |
@@ -1117,6 +1195,8 @@ Indexes: PK (reads by issue); `(expires_at)` for the cleanup job `presence.sweep
 Events: none (high frequency, ephemeral; events.md 1.8 ephemeral channels); no outbox; SSE `presence` invalidation is optional and coalesced to 2 s. Permission: `servicedesk.presence` plus `issue.read` and internal member type. Retention: 30 s TTL plus sweep; crash recovery truncates the table on start (UNLOGGED tables are empty after a crash anyway). Plan: entitlement `service_desk`.
 
 ### 6.9 `email_templates`
+**Tier:** GA
+
 Purpose: per event, language and optional team override of the customer-facing emails (replaces 03's `branding.email_templates.templates` blob; D-F16-1). Instance defaults live in code (never rows): event keys `ticket_received`, `ticket_reply`, `ticket_status`, `ticket_resolved`, `ticket_merged`, `csat_request`, `sla_warning_customer`, `ticket_quarantine_reject`. Adopted from F16 section 3.2.
 
 | Column | Type | Null | Default | Notes |
@@ -1135,6 +1215,8 @@ Constraints: `unique nulls not distinct (workspace_id, team_id, event_key, langu
 Events: `email_template.created` (first override), `email_template.updated`, `email_template.reset` (override deleted) (addendum F16). Permission: `email.template.manage`. Retention: none. Plan: entitlement `email_channel`.
 
 ### 6.10 `queue_rr_state`
+**Tier:** GA
+
 Purpose: round-robin cursor for optional queue auto-assign (`service_desk.queue.auto_assign = round_robin`; D-F16-3). `no-std` (no `id`, no `created_at`): PK `(workspace_id, team_id)`.
 
 | Column | Type | Null | Default | Notes |

@@ -13,7 +13,7 @@ F15 delivers the SLA subsystem end to end: admin configuration (policies, target
 | Calendars: weekly intervals, time zone, holidays (manual, ICS, bundled presets), 24x7, per-team assignment, customer/tier override | Holiday auto-refresh from ICS URL (D-sd-7: manual re-import) |
 | Pause rules (workspace-scope status toggle, policy-version status/filter rules), pause log | Pausing by arbitrary SQL/automation (only rules) |
 | Escalation steps (percent, after breach), implicit breach step, actions `notify`, `set_field priority`, `reassign`, `run_rule` | Escalation actions on fields other than `priority` (use `run_rule`) |
-| Clock engine, `tick-sla`, `issue_sla`, `issues.sla_state`/`sla_next_due_at`, catch-up after outages | Backfilling SLA for imported open issues (D-F15-9: none) |
+| Clock engine, `tick-sla`, `issue_sla`, `issue_support.sla_state`/`sla_next_due_at`, catch-up after outages | Backfilling SLA for imported open issues (D-F15-9: none) |
 | Overrides (`extend`, `reduce`, `stop`, `reset`, `resume_stopped`) with reason; reopen `resume`/`restart` | Customer-visible breach state, SLA notifications to customers |
 | Reports on `sla_stats_daily` (+ live at-risk panel), CSV export, dashboard widget feed | The dashboard widget UI itself (F-dashboards owns it; F15 supplies the data) |
 | Webhook `IssueSLA` (`set`, `high_risk`, `breached`) | Slack/Teams card formatting (06) |
@@ -94,7 +94,7 @@ All tables are owned elsewhere; F15 never redefines them.
 | `calendars`, `calendar_hours`, `holidays`, `sla_calendar_assignments` | 05 4.2-4.5 | CRUD, clock input |
 | `sla_policies`, `sla_policy_versions`, `sla_targets`, `sla_pause_rules`, `sla_escalation_steps`, `sla_applicability_rules` | 05 4.6-4.11 | CRUD, resolution |
 | `issue_sla`, `issue_sla_pauses`, `sla_overrides` | 05 4.12-4.14 | engine, overrides, display |
-| `issues.sla_state`, `issues.sla_next_due_at` (generated `has_sla`) | 02 (R5); F15 writes the first two only | list column/filter |
+| `issue_support.sla_state`, `issue_support.sla_next_due_at` (generated `has_sla`) | 02 (R5); F15 writes the first two only | list column/filter |
 | `customers.sla_policy_id/sla_calendar_id`, `customer_tiers.*`, `team_issue_types.sla_policy_id` | 05 / 03 | resolution (read) |
 | `sla_stats_daily`, `analytics_watermarks` | 04 12.5 / 12.7 | reports (read), feed (events/sources, section 8.9) |
 | `issue_events` | 02 | `issue_sla.*` stored with store `IE` |
@@ -587,7 +587,7 @@ paths:
   /v1/sla/reports/at-risk:
     get:
       operationId: getSlaReportAtRisk
-      summary: Live open tickets at risk or breached (reads issues.sla_state, never the rollup)
+      summary: Live open tickets at risk or breached (reads issue_support.sla_state, never the rollup)
       x-permission: sla.report.read
       x-entitlement: sla
       x-rate-cost: 1 per object
@@ -1108,7 +1108,7 @@ components:
         page_info: {$ref: '#/components/schemas/PageInfo'}
 ```
 
-Issue object additions (owned by 02's contract, specified here for the implementer): internal members get `sla_state` (`none|ok|at_risk|breached|paused`) and `sla_due_at` (= `issues.sla_next_due_at`, null when paused or none); `include=sla` adds `IssueSlaDetail`; customers/guests receive `customer_sla {first_response_due_at, resolution_due_at}` only when `customers.show_sla_due` is true (P-SLA). Filter fields: `sla_state` (`eq neq in nin`), `sla_due` (`lt lte gt gte null`, ISO-8601 relative durations resolved from now: `{"sla_due":{"lte":"PT2H"}}`), `has_sla` (`eq`). Sort: `order_by=sla_due` (asc = soonest first, nulls last, `id` tie-break). Group by: `sla_state`.
+Issue object additions (owned by 02's contract, specified here for the implementer): internal members get `sla_state` (`none|ok|at_risk|breached|paused`) and `sla_due_at` (= `issue_support.sla_next_due_at`, null when paused or none); `include=sla` adds `IssueSlaDetail`; customers/guests receive `customer_sla {first_response_due_at, resolution_due_at}` only when `customers.show_sla_due` is true (P-SLA). Filter fields: `sla_state` (`eq neq in nin`), `sla_due` (`lt lte gt gte null`, ISO-8601 relative durations resolved from now: `{"sla_due":{"lte":"PT2H"}}`), `has_sla` (`eq`). Sort: `order_by=sla_due` (asc = soonest first, nulls last, `id` tie-break). Group by: `sla_state`.
 
 ## 5. Events, notifications, webhooks, realtime
 
@@ -1154,7 +1154,7 @@ Queue `events-sla` (worker `sla.Apply`, concurrency per `scope.issue_id`): `issu
 Notification types consumed from the catalogue: `sla_warning` (`issue_sla.at_risk`, `issue_sla.escalation_triggered`), `sla_breach` (`issue_sla.breached`, admin-lockable), `system_notice` (`issue_sla.overridden`). Rule triggers `sla_warning` and `sla_breached` (catalogue section 6) fire from the same events. A step's `notify` action adds recipients beyond the catalogue defaults; recipient resolution dedupes per `(user, issue, type, chain_id)`. Notifications for a step whose instant is more than 15 minutes in the past (catch-up) are suppressed except `sla_breach`.
 
 ### 5.4 Realtime
-Writers touch `issues.sla_state`/`sla_next_due_at`, so 02's rollup `issue.updated` (with `changed[]` including `sla_state`, `sla_due_at`) reaches list clients; `issue_sla.*` reaches open issue detail via `issue:<id>`; admin config changes via `sys` (`Config`: `sla_policy.*`, `sla_calendar.*` already in the catalogue invalidation table).
+Writers touch `issue_support.sla_state`/`sla_next_due_at` (DEC-4: `sla.Recompute` writes `issue_support`, not `issues`; counter-only writes allocate no `sync_id`), so 02's rollup `issue.updated` (with `changed[]` including `sla_state`, `sla_due_at`) reaches list clients; `issue_sla.*` reaches open issue detail via `issue:<id>`; admin config changes via `sys` (`Config`: `sla_policy.*`, `sla_calendar.*` already in the catalogue invalidation table).
 
 ## 6. Permissions and visibility
 
@@ -1193,7 +1193,7 @@ Rule IDs are test IDs (`RULE-n` appears in test names).
 - RULE-7 Priority/type change with the same policy and the same time mode: swap `target_s` only; `started_at`, `paused_total_s`, `extension_s`, `breached_at` and `fired_step_ids` stay; `due_at` and `next_check_at` are recomputed; already fired steps stay fired.
 - RULE-8 Policy or calendar identity change (team move, customer/tier change, label, applicability edit) triggers **rebase** (section 8.6): consumed time carries over, `started_at=now`. If no policy matches any more, live timers stop with reason `policy_detached`; when a policy matches again the timer resumes with the detached gap logged as a `detached` pause row (`issue_sla.set` cause `reattached`).
 - RULE-9 A mode change (business to calendar) inside the same policy is a rebase, never a plain retarget.
-- RULE-10 `issues.sla_state` and `issues.sla_next_due_at` are written in the same transaction as every `issue_sla` write (values in 8.7). `issues.has_sla` is never written.
+- RULE-10 `issue_support.sla_state` and `issue_support.sla_next_due_at` are written in the same transaction as every `issue_sla` write (values in 8.7). `issue_support.has_sla` is never written.
 
 **Lifecycle**
 - RULE-11 `resolution` becomes `met` when the issue enters category `completed`; `canceled` stops it with reason `canceled` (D-F15-1). `first_response` and `triage` still running at completion or cancel become `stopped` (`completed`/`canceled`), never breached after the fact.
@@ -1465,7 +1465,7 @@ func (e *Engine) Recompute(ctx context.Context, tx pgx.Tx, in RecomputeInput) er
         e.schedule(ctx, tx, t)                  // due_at, next_check_at
         e.store.Save(ctx, tx, t)                // version++ , recomputed_at
     }
-    return e.rollup(ctx, tx, in.IssueID)        // issues.sla_state, issues.sla_next_due_at (8.7)
+    return e.rollup(ctx, tx, in.IssueID)        // issue_support.sla_state, issue_support.sla_next_due_at (8.7)
 }
 ```
 
@@ -1671,7 +1671,7 @@ func (e *Engine) rederive(ctx, tx, t *Timer, now time.Time) {
 
 Policy-version recalculation (`sla.rebase_policy`): for each open timer of the policy with `policy_version_id <> target`, if the new target has the same mode: set `policy_version_id`, `target_s` (retarget); if the mode differs: rebase; if the new version has no target for this `(priority, type, metric)`: stop (`policy_detached`). Batches of 500 ordered by `id`, resumable through a cursor in the job row, one transaction per timer batch with `issue` rows locked in id order.
 
-### 8.7 Issue rollup (`issues.sla_state`, `issues.sla_next_due_at`)
+### 8.7 Issue rollup (`issue_support.sla_state`, `issue_support.sla_next_due_at`)
 
 ```go
 func RollupState(timers []Timer, riskThreshold map[uuid.UUID]bool) (state string, nextDue *time.Time) {
@@ -1694,7 +1694,7 @@ func RollupState(timers []Timer, riskThreshold map[uuid.UUID]bool) (state string
 }
 ```
 
-`RiskFired` = timer's `fired_step_ids` contains a `high_risk` step or the implicit RISK75 id. Written with `UPDATE issues SET sla_state=$2, sla_next_due_at=$3 WHERE id=$1 AND (sla_state, sla_next_due_at) IS DISTINCT FROM ($2,$3)` (no-op writes avoid noisy `issue.updated`).
+`RiskFired` = timer's `fired_step_ids` contains a `high_risk` step or the implicit RISK75 id. Written with `UPDATE issue_support SET sla_state=$2, sla_next_due_at=$3 WHERE issue_id=$1 AND (sla_state, sla_next_due_at) IS DISTINCT FROM ($2,$3)` (no-op writes avoid noisy `issue.updated`).
 
 ### 8.8 Policy resolution and caching
 
@@ -1760,14 +1760,14 @@ Test vector: `hist[5]=100`, others 0 -> bucket 5 is `[60*2^2, 60*2^2.5) = [240 s
 `group_by=tier`: query by `customer_id`, then map `customers.tier_id` at read time and re-aggregate in Go (documented as "current tier"). Previous period: same query over the preceding equal-length window (`previous_period` totals). Comparison across `as_of`: freshness from `analytics_watermarks` (SLO <= 90 s). At-risk live panel:
 
 ```sql
-SELECT i.id, i.identifier, i.title, i.team_id, i.priority, i.assignee_id, i.customer_id, i.sla_state, i.sla_next_due_at
-FROM issues i
-WHERE i.workspace_id = $1 AND i.deleted_at IS NULL AND i.sla_state = ANY($2) AND i.team_id = ANY($3)
-  AND ($4::timestamptz IS NULL OR (i.sla_next_due_at, i.id) > ($4, $5))     -- keyset on (sla_next_due_at, id)
+SELECT i.id, i.identifier, i.title, i.team_id, i.priority, i.assignee_id, i.customer_id, s.sla_state, s.sla_next_due_at
+FROM issues i JOIN issue_support s ON s.issue_id = i.id          -- DEC-4: SLA columns live on issue_support (data-model/02 3.6a)
+WHERE i.workspace_id = $1 AND i.deleted_at IS NULL AND s.sla_state = ANY($2) AND i.team_id = ANY($3)
+  AND ($4::timestamptz IS NULL OR (s.sla_next_due_at, i.id) > ($4, $5))     -- keyset on (sla_next_due_at, id)
   AND <visibility predicate from 01 section 4.4, incl. security levels>
-ORDER BY i.sla_next_due_at NULLS LAST, i.id
+ORDER BY s.sla_next_due_at NULLS LAST, i.id
 LIMIT $6;
--- index: (workspace_id, team_id, sla_next_due_at, id) WHERE deleted_at IS NULL AND sla_state IN ('ok','at_risk','breached')
+-- index on issue_support: (workspace_id, team_id, sla_next_due_at, id) WHERE sla_state IN ('ok','at_risk','breached')  (moved with the columns: 02 indexes 14, 16, 20, 41)
 ```
 
 CSV export: `export_jobs` kind `sla_report` (06), columns = ReportRow keys + labels (user locale), UTF-8 BOM, streamed to S3, max 1M rows, delivered through `GET /v1/exports/{id}`.
@@ -1840,7 +1840,7 @@ Countdown is plain `due_at - now` (no business-hours math in the client: `due_at
 
 ### 9.4 Issue SLA block and override
 
-Mutation `overrideIssueSla`: **not optimistic** (money-adjacent audit action): button shows pending, on success the response timer replaces the cached timer, `issues.sla_*` arrive via sync; failure toasts the problem `message`, 409 reloads. Realtime `issue:<id>` updates the block without remount. Keyboard: block header focusable, `Enter` expands pause/override history, "Adjust SLA" is also in the issue context menu.
+Mutation `overrideIssueSla`: **not optimistic** (money-adjacent audit action): button shows pending, on success the response timer replaces the cached timer, `issue_support.sla_*` arrive via sync; failure toasts the problem `message`, 409 reloads. Realtime `issue:<id>` updates the block without remount. Keyboard: block header focusable, `Enter` expands pause/override history, "Adjust SLA" is also in the issue context menu.
 
 ### 9.5 Admin pages
 
@@ -1883,7 +1883,7 @@ Sizes: S <= 0.5 day, M ~1-2 days, L ~3-4 days. "Parallel" lists unit IDs that to
 | U03 | Clock: Advance/Work + vectors + property tests | api | `internal/sla/clock/{adv,work,mode}.go`, `internal/sla/clock/testdata/vectors.json`, `internal/sla/clock/prop_test.go` | U02 | V1-V24 and P1-P6 pass; Advance p99 < 50 us typical (benchmark) | M | U04 |
 | U04 | Model and store (timers, pauses, overrides, policies, calendars) | api | `internal/sla/model/*.go`, `internal/sla/store/*.go` | U01 | CRUD with RLS tests; composite FK errors mapped; keyset lists | M | U03, U05 |
 | U05 | Resolver (policy, calendar, target, trace) | api | `internal/sla/resolve/*.go` | U04 | precedence table tests incl. disabled/team mismatch; trace complete; cache probe | M | U03 |
-| U06 | Engine core: start, retarget, lifecycle, pause, rollup | api | `internal/sla/engine/{engine,snapshot,recompute,start,retarget,lifecycle,pause,schedule,rollup}.go` | U03, U04, U05 | S1, S2, S6; RULE-1..20; `issues.sla_*` written per 8.7; no-op writes skipped | L | U10, U14 |
+| U06 | Engine core: start, retarget, lifecycle, pause, rollup | api | `internal/sla/engine/{engine,snapshot,recompute,start,retarget,lifecycle,pause,schedule,rollup}.go` | U03, U04, U05 | S1, S2, S6; RULE-1..20; `issue_support.sla_*` written per 8.7; no-op writes skipped | L | U10, U14 |
 | U07 | Engine: rebase, rederive, resume, reattach, steps | api | `internal/sla/engine/{rebase,rederive,resume,steps}.go`, `model/steps.go` | U06 | S3, S4, S5, S7, S11, S12; RULE-8, 15, 16, 31 | M | U09 |
 | U08 | Hook wiring and `events-sla` consumer, event emission | api | `internal/sla/engine/hook.go`, `internal/sla/events/*.go`, `cmd/worker/sla_apply.go` | U06 | in-tx hook invoked by issues/comments; async consumer idempotent (double delivery test); payloads match addendum | M | U09, U10 |
 | U09 | Tick: claim, fanout, check, fire, Lambda entry | api | `internal/sla/tick/*.go`, `cmd/scheduler/sla_tick.go` | U07, U08 | S8, S9, S10; duplicate messages fire once; catch-up; imminent delayed messages | M | U10 |
@@ -1978,7 +1978,7 @@ Sizes: S <= 0.5 day, M ~1-2 days, L ~3-4 days. "Parallel" lists unit IDs that to
 |---|---|---|---|---|
 | D-F15-1 (ANSWERED Nov 17: (a) default; setting `sla.cancelled_in_compliance` can include them) | Is a canceled issue's resolution timer `met` or `stopped`? | (a) completed = `met`, canceled = `stopped` (excluded from compliance) with reporting switch | (a), `sla.cancelled_in_compliance=false` | switch true inflates compliance with cancelled tickets; reports shift by the cancelled share |
 | D-F15-2 | Do pauses after breach move `due_at` and the after-breach anchor? | (a) no, anchored at `breached_at`, pauses logged `counted=false`; (b) yes, pauses extend everything | (a) | (b) makes `breached_at` unstable and lets "waiting" hide overdue time |
-| D-F15-3 | Policy without a `high_risk` step | (a) implicit 75 % at-risk (no actions); (b) never at risk | (a) | (b) leaves `issues.sla_state='at_risk'` and `IssueSLA/high_risk` unused unless admins configure it |
+| D-F15-3 | Policy without a `high_risk` step | (a) implicit 75 % at-risk (no actions); (b) never at risk | (a) | (b) leaves `issue_support.sla_state='at_risk'` and `IssueSLA/high_risk` unused unless admins configure it |
 | D-F15-4 | Tick implementation | (a) id-only claim (no locks) + SQS fan-out + per-timer lock; (b) claim `FOR UPDATE SKIP LOCKED` and process inline | (a) | (b) holds locks across the whole batch and scales worse in Lambda; (a) may enqueue duplicates (handled) |
 | D-F15-5 | Holiday presets | (a) bundled static lists for 12 countries (US, GB, DE, FR, ES, IT, NL, IN, AU, CA, BR, JP) refreshed each release plus ICS import; (b) live holiday API | (a) | (b) adds an external dependency and offline-install gaps; (a) can go stale between releases |
 | D-F15-6 | What "basic" SLA on Pro excludes | (a) Pro: 3 policies, 1 business calendar, escalations yes, reports summary only (no trend by customer, no CSV export); (b) Pro: no escalations | (a) | (b) weakens the Pro offer; confirm with `16-editions-and-plans.md` |
@@ -1993,7 +1993,7 @@ Sizes: S <= 0.5 day, M ~1-2 days, L ~3-4 days. "Parallel" lists unit IDs that to
 
 - [ ] `contract/sla.yaml` merged; contract tests green for all endpoints and error codes.
 - [ ] Clock vectors V1-V24 and properties P1-P6 pass in CI (all four zones); engine scenarios S1-S12 pass.
-- [ ] `issue_sla` writes always update `issues.sla_state` / `sla_next_due_at` in the same transaction; no other issue column is written.
+- [ ] `issue_sla` writes always update `issue_support.sla_state` / `sla_next_due_at` in the same transaction; no other issue column is written.
 - [ ] `tick-sla` deployed (Lambda and worker modes), tick lag < 60 s p95 in load test, no duplicate step emissions under concurrent ticks, catch-up verified.
 - [ ] Webhooks `IssueSLA/set|high_risk|breached` delivered with the documented `data`; restricted issues suppressed.
 - [ ] Overrides audited at `security` level with required reason; recalculation preview equals job outcome on fixtures.
