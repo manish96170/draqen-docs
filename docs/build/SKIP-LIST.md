@@ -1,0 +1,354 @@
+# Skip list: what is skipped, deferred or held back from the plan
+
+Status: living tracker, started Nov 23 2026 (owner request, `features/DECISIONS-ANSWERED.md` batch 23). Planning docs only.
+Companion: [SEQUENCE.md](SEQUENCE.md) (waves, batches, critical path, what each skipped item unblocks). Batch plans: [WAVE1-BATCH1.md](WAVE1-BATCH1.md), [WAVE1-BATCH2.md](WAVE1-BATCH2.md).
+
+## How this file stays true
+
+- Sections marked **GENERATED** are rewritten by `python3 tools/work-units/skiplist.py` (run from `docs/`). The script reads the unit tables of `features/F*.md`, `tools/work-units/work-units.json` and the file list of `spikes/reports/`. It stops with an error if a skipped unit has no group, if the unit set disagrees with `build.py` (`after_first_release_units`), or if a unit is both counted and skipped. `python3 tools/work-units/skiplist.py --check` exits 1 when the files are stale.
+- Sections marked **maintained by hand** are decisions, reviews and plans. Each row names the file it comes from so it can be checked. When a row is resolved, change its status and move it to section 7; do not silently delete it.
+- Re-run order after any feature-doc change: `python3 tools/work-units/build.py`, then `python3 tools/work-units/skiplist.py`.
+- Nothing here is a new decision. Proposals are labelled as proposals. Numbers about Postgres, Neon, AWS prices and legal claims stay **UNVERIFIED** unless a spike report measured them.
+
+Counts on Nov 23 (unit counts from the script, rows counted by hand): **36 units not counted** (41.5 session-days; section 1); **15** held-back items (section 2); **9** spike gates covering 56 gated units plus the 18 F30 units (section 3); **20** spikes or reviews skipped or not run (section 4); **44** deferred, rejected or open findings (section 5: 14 + 11 + 8 + 11); **22** open owner decisions (section 6).
+
+## 1. Units not in the counted first release (GENERATED)
+
+<!-- BEGIN GENERATED: skipped-units (python3 tools/work-units/skiplist.py) -->
+Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (16 `after` units, 17.0 days) and the counted table (`work-units.json`, 1144 units).
+
+**36 units, 41.5 session-days not counted** (S/M/L = 9/17/10). Counted units that name any of them in their dependency text: **none**.
+
+| Group | Units | Days | Why skipped | Entry criteria | Gated by |
+|---|---|---|---|---|---|
+| F05 later units (canned and translate hooks, inline anchored comments) | 2 | 1.5 | R3B-C2 and R3B-O2 (batch 20): first release keeps F05 slices a and b; these two are fast-follow. | F05-U19, U04, U18 merged; flags `comments.allow_translate`, `canned`, `issue_detail.inline_comments` stay default off. | owner schedule only; no spike |
+| F17 slice c and F26 slice c (strict data rules, browser store keys, encrypted store) | 8 | 11.0 | R3B-C1 (batch 20), D-BDB-8 (no encryption by default; `security.strict_data_rules` is an Enterprise add-on). | F17-U15 and F26-U10, U20, U39 merged; spike S13 run; strict numbers D-BDB-17 (approved Nov 21) used as the test targets. | spike S13 (brief only, not run); D-BDB-8, D-BDB-17 |
+| F21 later adapters, two-way sync flag and compat exports | 6 | 4.5 | R3B-C3 (batch 20): Jira Server/DC, Jira XML, GitHub adapters, Linear and Jira compat CSV and the two-way sync rollout flag are after the first release. | F21 slices a to c merged (U12, U13, U16, U18, U21, U24); egress rules RULE-58 reused; two-way flag on for our workspace only. | owner schedule only; no spike |
+| F21 units that follow F30 (external ids, stub-search wizard step) | 2 | 1.5 | Batch 17 D1: F30 is after the first release; these two units only make sense with F30-U16 and U17. | F30 entry criteria closed (F30 section 1.5) and F30-U16, U17 merged. | same gate as F30 (spike S12, counsel review) |
+| F30 archive tiering (18 units, table kept in the doc, not counted) | 18 | 23.0 | Batch 17 D1 (after the first release); R3B-A1 measure first; R3B-R1 bounded copies; R3B-A2 auto-unarchive. | F30 section 1.5: spike S12 run with bytes per table on a 100k-issue seed, at least 80 percent of bytes in the heavy history tables (proposal), counsel sign-off on the 30 and 35 day numbers, D-F30-6 confirmed, plan gate error 402 or 422 answered (X5), `tiered` tombstone reason, single `Problem` schema. | spike S12 (brief only, not run); counsel review; X5 |
+
+**F05 later units (canned and translate hooks, inline anchored comments)**
+
+| ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
+|---|---|---|---|---|---|---|
+| F05:F05-U31 | UI: canned-response and translate hooks in the composer (half of U19) | S | after | F05-U19 | none | features/F05-issue-detail-collaboration.md:1232 |
+| F05:F05-U32 | UI: inline anchored comments and anchor protocol (half of U04 and U18) | M | after | F05-U04, F05-U18 | none | features/F05-issue-detail-collaboration.md:1233 |
+
+**F17 slice c and F26 slice c (strict data rules, browser store keys, encrypted store)**
+
+| ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
+|---|---|---|---|---|---|---|
+| F17:F17-U42 | Browser store keys: table, derivation, epochs, rotation and revoke core | M | c | F00-U48, F01-U10, F17-U15 | none | features/F17-notifications-realtime.md:1245 |
+| F17:F17-U43 | Storage-key endpoints, rate limits, revoke consumers, events | L | c | F17-U42, F17-U22, F01-U10 | none | features/F17-notifications-realtime.md:1246 |
+| F17:F17-U44 | Strict data rules policy: overlay, enable and disable, delivery, entitlement gate, hook registry | L | c | F17-U42, F17-U31, F03-04, F03-05 | none | features/F17-notifications-realtime.md:1247 |
+| F17:F17-U45 | Admin UI: Strict data rules page and Data > Local data section | M | c | F17-U44, F03-23, F03-20 | none | features/F17-notifications-realtime.md:1248 |
+| F26:F26-U48 | Crypto layer in the sync worker: key client, codec, locked state, key sharing, graceful re-key | L | c | U10, U20, U39, F17-U43 | none | features/F26-ui-shell-sync-engine.md:1026 |
+| F26:F26-U49 | Strict profile applier: policy watcher, plaintext to encrypted generation, caps, memory mode | M | c | U48, U13, U20, F17-U44 | none | features/F26-ui-shell-sync-engine.md:1027 |
+| F26:F26-U50 | UI: Locked screen, strict banners, devices in Preferences | M | c | U48, U21, U22 | none | features/F26-ui-shell-sync-engine.md:1028 |
+| F26:F26-U51 | Encrypted-case test suite and benchmark harness | M | c | U48, U49, U50, U29, U30 | none | features/F26-ui-shell-sync-engine.md:1030 |
+
+**F21 later adapters, two-way sync flag and compat exports**
+
+| ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
+|---|---|---|---|---|---|---|
+| F21:F21-U31 | Jira Server/DC REST adapter (source) | L | after | U03, U04, U06, U12 | none | features/F21-import-sync-export.md:1566 |
+| F21:F21-U32 | Two-way sync flag and rollout gate | S | after | U16, U18 | none | features/F21-import-sync-export.md:1567 |
+| F21:F21-U34 | UI: Jira Server/DC connect step | S | after | U24, U31 | none | features/F21-import-sync-export.md:1569 |
+| F21:F21-U38 | Jira XML adapter (half of U12) | S | after | U12 | none | features/F21-import-sync-export.md:1571 |
+| F21:F21-U39 | GitHub adapter (half of U13) | S | after | U03, U04, U06 | none | features/F21-import-sync-export.md:1572 |
+| F21:F21-U40 | Linear and Jira compat CSV exports (half of U21) | S | after | U21 | none | features/F21-import-sync-export.md:1573 |
+
+**F21 units that follow F30 (external ids, stub-search wizard step)**
+
+| ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
+|---|---|---|---|---|---|---|
+| F21:F21-U35 | External ids for every source and sink (D-F30-3) | M | after | U08, U09, U10, U11, U12, U13, U31, F30-U16 | none | features/F21-import-sync-export.md:1585 |
+| F21:F21-U36 | UI: wizard step "What stays searchable after archive" | S | after | U24, U25, F30-U17 | none | features/F21-import-sync-export.md:1586 |
+
+**F30 archive tiering (18 units, table kept in the doc, not counted)**
+
+| ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
+|---|---|---|---|---|---|---|
+| F30:F30-U01 | Contract, schemas, error codes, settings and flag registry seeds | S | - | F04-U01 | none | features/F30-archive-tiering.md:462 |
+| F30:F30-U02 | Migrations, store, per-table archive inventory, EXPLAIN check | L | - | F04-U05 F27-I02 | none | features/F30-archive-tiering.md:463 |
+| F30:F30-U03 | Archive object format: frames, index, AES-GCM envelope, writer and reader | L | - | F27-I47 F27-I50 | none | features/F30-archive-tiering.md:464 |
+| F30:F30-U04 | Tier job and verification state machine | L | - | F30-U02 F30-U03 F27-I36 F04-U31 | none | features/F30-archive-tiering.md:465 |
+| F30:F30-U05 | Read path: restore-on-read, cache, merge, stub-aware handlers | L | - | F30-U03 F04-U17 F22 | none | features/F30-archive-tiering.md:466 |
+| F30:F30-U06 | Write guard, unarchive, relations and merge rules | M | - | F30-U05 F04-U09 F04-U13 | none | features/F30-archive-tiering.md:467 |
+| F30:F30-U07 | Sync exclusion and scope clamp | M | - | F30-U02 F17-U14 F17-U31 | none | features/F30-archive-tiering.md:468 |
+| F30:F30-U08 | Search, filters, views, counts and relations on stubs | M | - | F30-U02 F07-U02 F07-U12 | none | features/F30-archive-tiering.md:469 |
+| F30:F30-U09 | Retention, erasure, legal hold, workspace purge, export | L | - | F30-U04 F22 F21-U21 | none | features/F30-archive-tiering.md:470 |
+| F30:F30-U10 | Usage metering, plan limits, billing counters | S | - | F30-U04 F25-U04 | none | features/F30-archive-tiering.md:471 |
+| F30:F30-U11 | Admin UI: Admin > Data > Archive | M | - | F30-U01 F26-U21 | none | features/F30-archive-tiering.md:472 |
+| F30:F30-U12 | Issue UI: badge, read-only view, include-archived toggle, command menu | M | - | F30-U05 F30-U08 F26-U15 | none | features/F30-archive-tiering.md:473 |
+| F30:F30-U13 | Janitor, verification sampling, alarms, dashboards, runbook | M | - | F30-U04 F27-I20 | none | features/F30-archive-tiering.md:474 |
+| F30:F30-U14 | Fixtures, fakes, contract tests | M | - | F30-U01 F27-I47 | none | features/F30-archive-tiering.md:475 |
+| F30:F30-U15 | Integration, security, performance and e2e suites | L | - | F30-U05 F30-U06 F30-U07 F30-U08 F30-U09 F30-U12 | none | features/F30-archive-tiering.md:476 |
+| F30:F30-U16 | External ids table, backfill, lookup API and stub search projection | M | - | F30-U02 F04-U05 | none | features/F30-archive-tiering.md:477 |
+| F30:F30-U17 | Stub search setting, `archive.rebuild_stubs` job, cost estimate | M | - | F30-U16 F30-U04 F30-U05 | none | features/F30-archive-tiering.md:478 |
+| F30:F30-U18 | UI: archived search results, stub-search settings and rebuild progress | M | - | F30-U16 F30-U17 F30-U11 F07-U12 | none | features/F30-archive-tiering.md:479 |
+<!-- END GENERATED: skipped-units -->
+
+Order in which the groups come back into the plan (**proposal**, see SEQUENCE.md): F05 and F21 later units first (no spike), then F17c with F26c once S13 has run, then F30 with its two F21 units after S12 and counsel review. Nothing here is on the critical path.
+
+## 2. Held back from the Wave 1 batches (maintained by hand)
+
+Source: `build/WAVE1-BATCH1.md` (merged: U01, U02, U03, U04, U42 into `draqen-api` main `91544a1`), `build/WAVE1-BATCH2.md` (proposal, awaiting owner approval).
+
+| # | Unit | Held back from | Reason | Moves to |
+|---|---|---|---|---|
+| H1 | F28-U24 MCP reference resolver | batch 1 (weakest pick, dropped, not merged) | Needs services 01, 02, 03 and a local Postgres for its EXPLAIN test (`testdb` is U07) | batch 3 or later |
+| H2 | F00-U05 DB layer | batch 1 | Needs U01 and U02 merged | batch 2 (proposed) |
+| H3 | F00-U25 Lints | batch 1 | Needs U01; merges last in batch 2 so it can lint the other seven | batch 2 (proposed); drop order if capacity is short: I47, U41, then U25 to batch 3 |
+| H4 | F00-U41 Registry aggregation codegen | batch 1 | Needs U03 | batch 2 (proposed) |
+| H5 | F00-U56 Foundation contract components | batch 1 | Needs U04 | batch 2 (proposed) |
+| H6 | F28-U01 Contract merge tool | batches 1 and 2 | Needs the `_base.yaml` of U56; running in parallel would need a stub that couples two PRs | batch 3 |
+| H7 | F00-U40 | batch 1 | Needs U12 events | batch 3 or later |
+| H8 | F27-I47 Ports package | batch 2 (optional 8th) | Interfaces and fakes only; signatures freeze, so it needs the same owner sign-off as U42 | first to drop from batch 2; a later batch |
+| H9 | F00-U06 migrations runner, U07 testdb | batch 2 | Need U05 merged | batch 3 |
+| H10 | F00-U09 tenancy resolver, U10 authz, U11 visibility, U12 events | batch 2 | Need U05, U06 or U08; U10 also needs the `authz.Plan` terms accessor agreed by U10 and U11 (D1 below) | batch 3 |
+| H11 | F00-U43 resolver, U44 router | batch 2 | Need U05 | batch 3 candidates |
+| H12 | F00-U43..U55 runtime, F27-I01..I03 and anything needing Neon, AWS or CDK | batches 1 and 2 | External services; U55 (Neon specifics) and the U44 runtime wait for S4 and the Neon key | after the AWS and Neon spikes (section 3) |
+| H13 | F12-U00 collab spike | batches 1 and 2 (excluded by instruction) | Collab is off by default; lock mode is the default path (S2b); S2 report exists, real-AWS confirmation pending | only if collab is scheduled, after the AWS sandbox run |
+| H14 | F08-U03, F04, F05, F06, F09 to F26 units | batches 1 and 2 | Their real dependencies (tables, services, contracts of other features) are not merged; units whose dependency text is free ("F3 kit", "01 tables") are not counted as unblocked | later batches, by dependency level (SEQUENCE.md) |
+| H15 | F00-U74 fragment extension normalisation | proposal only | Not in U56's card; must exist before F28-U01 and before any fragment is merged with the U04 generator | needs owner approval (O11) |
+
+The units of section 1 are also held out of every batch. F28-U24 was dropped from batch 1 by choice, not by dependency.
+
+## 3. Units that need external services, and the spikes that gate them
+
+Source: `spikes/README.md` (Dependencies and go/no-go tables, AWS sandbox plan), `HANDOFF.md` sections 5 to 7, `build/WAVE1-BATCH2.md` section 1.
+
+### 3.1 State, units and days per spike (GENERATED)
+
+<!-- BEGIN GENERATED: external-units (python3 tools/work-units/skiplist.py) -->
+Spike gates come from `spikes/README.md` (Dependencies table). A spike counts as **run** only when its report file exists in `spikes/reports/`; state below is read from the file system. Unit ids are checked against the work-unit data.
+
+| Spike | Report | State | Units gated | Days | Needs |
+|---|---|---|---|---|---|
+| S4 Lambda cold start + DB modes | `S4-report.md` | **not run** (blocked: AWS sandbox approval; Neon key now due) | 9 | 12.5 | AWS sandbox (us-east-2) and the Neon key; Neon is the default database, so the Neon arm decides the defaults |
+| S6 Hybrid push | `S6-report.md` | **not run** (blocked: AWS sandbox) | 4 (+1 id not in the table: F17:F17-U32) | 3.5 | AWS sandbox; push is off by default, so only the push half waits |
+| S9 Tier move by logical replication | `S9-report.md` | **not run** (blocked: AWS sandbox) | 23 | 33.5 | Docker Postgres locally, RDS pair in the AWS sandbox; Neon optional |
+| S10 Fair queueing | `S10-report.md` | **not run** (blocked: AWS sandbox) | 4 (+1 id not in the table: F17:F17-U32) | 5.0 | Docker or Floci locally, SQS and Lambda in the AWS sandbox |
+| S8 re-run (restrictive RLS cost, H14 Neon parity) | `S8-report.md` | report present (GO-WITH-CHANGES); re-run and Neon parity not run | 5 | 8.0 | Neon key for H14; report exists (GO-WITH-CHANGES), the re-run list is the open part |
+| S2 / S2b real-AWS confirmation | `S2-report.md`, `S2b-report.md` | report present (GO); real-AWS confirmation not run | 3 | 9.0 | AWS sandbox; collab is off by default, lock mode is the default path |
+| S13 AES-GCM segment overhead | `S13-report.md` | **not run** (brief only) | 8 | 11.0 | browsers only (Chromium, Firefox, WebKit); no AWS |
+| S12 Archive restore latency | `S12-report.md` | **not run** (brief only) | all 18 F30 units (not counted) | 23.0 | S3 or object store measurement; counsel review is a separate gate |
+| S11 Fleet + PoolSet, schemas per database | `S11-report.md` | **brief missing** | 0 | 0.0 | brief not written; gates selling the schema tier or any silo (D-MC-12, D-MC-16), no work-unit id |
+
+Units per spike:
+
+| Spike | Unit | Name | Size | Slice |
+|---|---|---|---|---|
+| S4 | F00:U05 | DB layer | L | - |
+| S4 | F00:U55 | Neon DB mode specifics (`dbAccess=neon` default) | M | - |
+| S4 | F27:I02 | DB roles migration + `migrate` action list | S | - |
+| S4 | F27:I05 | Data stack: RDS (`dbAccess=rds`, selectable mode) | M | - |
+| S4 | F27:I06 | RDS Proxy mode (Neon moved to I70-I72) | M | - |
+| S4 | F27:I13 | Compute stack: api, authorizer, HTTP API | L | - |
+| S4 | F27:I70 | Neon data stack: SSM DSN parameters, `neon.*` config, synth checks (region list, plan vs PrivateLink, concurrency x PoolMax < 10,000, no VPC) | M | - |
+| S4 | F27:I71 | `dq neon bootstrap\|rotate\|branch\|doctor` and Neon API client | L | - |
+| S4 | F27:I72 | Neon DR: nightly dump job, standby project and logical replication, `dq db restore-dr`, `dq failover` Neon path, restore drill | L | - |
+| S6 | F17:F17-U33 | Hybrid channel policy (`realtime.mode`; legacy name `rt.mode`) | S | b |
+| S6 | F26:F26-U14 | Delta, poll loop, apply, tombstones, rescope (issues, metadata, `Notification`) | M | - |
+| S6 | F27:I15 | Realtime: stream Function URL and collab WebSocket API (both gated) | M | - |
+| S6 | F27:I35 | Hybrid realtime infra: separate push WebSocket API, fan-out, poll sizing, kill switch | M | - |
+| S9 | F00:U43 | TenantResolver, placement cache, control store | M | - |
+| S9 | F00:U44 | db.Router and PoolSet | L | - |
+| S9 | F00:U45 | Placement fence and set_context extension | M | - |
+| S9 | F00:U46 | Fleet migration runner | L | - |
+| S9 | F00:U47 | Admission gate, per-company limits and queue fairness | L | - |
+| S9 | F00:U48 | Tenant KMS (envelope) and tenant cache keys | M | - |
+| S9 | F00:U49 | Per-placement fan-out for relay, scheduler and workers | L | - |
+| S9 | F00:U50 | Tenant-table registry generator and move/restore tooling | L | - |
+| S9 | F00:U51 | Isolation negative suite N1 to N14 | L | - |
+| S9 | F00:U52 | Tenancy lints | S | - |
+| S9 | F00:U53 | Tenant observability fields and metrics | S | - |
+| S9 | F00:U54 | Runbooks for fleet and pools | S | - |
+| S9 | F25:U45 | Control-plane migrations and seeds | M | - |
+| S9 | F25:U46 | Provisioning orchestrator | L | - |
+| S9 | F25:U47 | Move orchestrator (tier and database moves) | L | - |
+| S9 | F25:U48 | Lifecycle: suspend, read-only, export, delete, crypto-shred, restore-one-company | L | - |
+| S9 | F25:U49 | Support access: grants, consent, session, expiry | M | - |
+| S9 | F25:U50 | Operator tier and scopes | M | - |
+| S9 | F25:U51 | Tenant summary, usage rollup and cost report | M | - |
+| S9 | F25:U52 | Console API: companies, placements, limits, moves, fleet | L | - |
+| S9 | F25:U53 | Console UI: companies list, detail, placement card, create dialog, move wizard, limits | L | - |
+| S9 | F25:U54 | Console UI: fleet and databases, support access pages; company Admin support access page | L | - |
+| S9 | F25:U55 | Lifecycle e2e and runbooks | M | - |
+| S10 | F27:I08 | Messaging stack: queues, DLQs, scheduler | M | - |
+| S10 | F27:I14 | Workers, scheduler targets, ESMs | M | - |
+| S10 | F27:I37 | Instance Jobs API (queues, ticks, kinds, runs) | L | - |
+| S10 | F27:I38 | `dq job`, `dq tick`, `dq queue` commands | M | - |
+| S8 | F00:U10 | authz engine | L | - |
+| S8 | F00:U11 | Visibility composer and layers | L | - |
+| S8 | F00:U12 | events.Unit, outbox, change_log, sync id | L | - |
+| S8 | F04:F04-U05 | Event writer (issue_events, outbox, change_log, sync_id) | M | core |
+| S8 | F26:F26-U13 | Bootstrap protocol (manifest, chunks, resume, progress) | M | - |
+| S2 | F12:F12-U00 | Wave 0 collab spike | L | - |
+| S2 | F12:F12-U17 | Shared editor package + parity profiles | L | - |
+| S2 | F27:I15 | Realtime: stream Function URL and collab WebSocket API (both gated) | M | - |
+| S13 | F17:F17-U42 | Browser store keys: table, derivation, epochs, rotation and revoke core | M | c |
+| S13 | F17:F17-U43 | Storage-key endpoints, rate limits, revoke consumers, events | L | c |
+| S13 | F17:F17-U44 | Strict data rules policy: overlay, enable and disable, delivery, entitlement gate, hook registry | L | c |
+| S13 | F17:F17-U45 | Admin UI: Strict data rules page and Data > Local data section | M | c |
+| S13 | F26:F26-U48 | Crypto layer in the sync worker: key client, codec, locked state, key sharing, graceful re-key | L | c |
+| S13 | F26:F26-U49 | Strict profile applier: policy watcher, plaintext to encrypted generation, caps, memory mode | M | c |
+| S13 | F26:F26-U50 | UI: Locked screen, strict banners, devices in Preferences | M | c |
+| S13 | F26:F26-U51 | Encrypted-case test suite and benchmark harness | M | c |
+
+**Units whose title, files or acceptance mention Neon:** 10 (F00 4, F27 6). They need a real Neon project for their database-backed acceptance, or a documented skip:
+
+F00:U05, F00:U44, F00:U55, F00:U60, F27:I04, F27:I06, F27:I26, F27:I70, F27:I71, F27:I72
+<!-- END GENERATED: external-units -->
+
+### 3.2 What blocks them, in order (maintained by hand)
+
+| Step | What | State on Nov 23 | Blocks |
+|---|---|---|---|
+| E1 | Neon project and key (`NEON_API_KEY`, `NEON_DATABASE_URL`, same region as the spike Lambda, `aws-us-east-2`) | **Not recorded as received.** The owner said on Nov 21 it arrives Nov 22, so it is now due. Environment variables only, never in chat, files or commits | every Neon arm: S4 Neon arm (primary mode), S8 H14 parity, S9 optional arm, F00-U55, F27-I70..I72 acceptance |
+| E2 | CDK app and load harness in `spikes-work/aws/` (no cost), then `cdk diff`, resource list and cost estimate shown to the owner | Not written | owner approval of the USD 98 ceiling (S4 40, S6 25, S2 confirm 8, S2b confirm 7, S9 10, S10 8; prices UNVERIFIED) |
+| E3 | AWS sandbox run: profile `default`, us-east-2 only, resources `dqspike-*` | **Not run**; account check and read-only permission check come first | S4, S6, S2 and S2b confirmations, S9 RDS part, S10 |
+| E4 | S4 (RDS and Lambda arms first, Neon arm after E1) | **Not run**; report not written | F00-U05 defaults, F27-I02, I05, I06, I13, I70..I72, the `dbAccess` default |
+| E5 | S6 push profiles A to D and soak | **Not run**; push is off by default, so only F17-U33, F27-I35, the stream half of F27-I15 and F26-U14 wait | `pushTransport` default |
+| E6 | S2 and S2b real-AWS confirmations (S-1, S-2, S-5, S-6; polling p95; lock burst) | **Not run** | F12 `Y` units and the lock-mode cost line |
+| E7 | S9 tier move (local part can run any time on Docker; RDS part in E3) | **Not run**, brief only | silo tier, F00-U43..U54 acceptance, F25 move wizard, DDL rule for tenant tables (replica identity) |
+| E8 | S10 fair queueing | **Not run**, brief only | F27 queue and worker constructs, `queue_weight`, `jobs_max_running`, F17-U32 |
+| E9 | S8 re-run: restrictive RLS cost, `workspace_sync` at 200 tx/s, per-`Admit` upsert, claim latency, 250-item batch; admin `list_my_assigned`; cold-cache RDS numbers | **Not run** | F00-U10, U11, U12 numbers, F04-U05, F26-U13 chunk size, the UNVERIFIED limiter numbers of R2-X6 |
+| E10 | Teardown proof: tag query returns zero `dqspike-*` resources; bootstrap stack removed if we created it | Not applicable until E3 | closing the sandbox |
+
+What Wave 1 can do meanwhile: batches 1 and 2 contain no unit that needs Neon, AWS or CDK. Any DB-backed test sits behind a `dbtest` tag and is reported as skipped, never as passing.
+
+## 4. Spikes and reviews skipped or not run (maintained by hand)
+
+Cross-check from the file system:
+
+<!-- BEGIN GENERATED: spike-reports (python3 tools/work-units/skiplist.py) -->
+Reports present in `spikes/reports/` (11): `S1`, `S2`, `S2b`, `S3`, `S5`, `S7`, `S8`, `SL1`, `SL2`, `SL3`, `SL3b`.
+
+Briefs without a report (not run): `S10`, `S12`, `S13`, `S4`, `S6`, `S9`. Spike ids with no brief: S11 (listed in `multi-company-deployment.md` D-MC-12 and D-MC-16).
+<!-- END GENERATED: spike-reports -->
+
+| # | Item | State | Why | Entry or trigger | Source |
+|---|---|---|---|---|---|
+| R1 | S4 Lambda cold start + DB modes | not run | needs AWS sandbox and the Neon key (3.2) | E1 to E3 | `spikes/README.md` row 4 |
+| R2 | S6 hybrid push | not run | needs AWS sandbox; push off by default | E3 | row 6 |
+| R3 | S9 tier move | not run, brief only | AWS RDS part; local part is free | before any silo is sold | row 9 |
+| R4 | S10 fair queueing | not run, brief only | AWS part | before any silo is sold | row 10 |
+| R5 | S11 fleet + PoolSet, max schemas per database | **brief missing** | never written (D-MC-12, D-MC-16) | write the brief before the schema tier or any silo is sold | `multi-company-deployment.md` sections 14 and 15 |
+| R6 | S12 archive restore latency and bytes per table | not run, brief only (1.75 d) | F30 is after the first release | F30 entry criteria (F30 1.5) | `spikes/S12-archive-restore-latency.md` |
+| R7 | S13 AES-GCM segment overhead | not run, brief only (1 d) | F17c and F26c are after the first release; the 50k-issue cost in `browser-database.md` 16.9 stays an estimate | before F17-U42 or F26-U48 | `spikes/S13-aes-gcm-segment-overhead.md` |
+| R8 | F12 collab spike: real-AWS confirmation of S2 | deferred | collab is off by default, highest plan only; lock mode is the default path | collab scheduled for a workspace | S2 and S2b reports, F12 section 10 |
+| R9 | S2b real-AWS polling confirmation, Chrome background-tab heartbeat check | not run | AWS sandbox | E3 | `spikes/README.md` row 2b |
+| R10 | S8 Neon parity H14, admin `list_my_assigned`, cold-cache RDS numbers, restrictive-RLS re-run | not run | Neon key; re-run list in R2-X6 | E1, E9 | `spikes/reports/S8-report.md` |
+| R11 | S7 acceptance gates: Firefox and WebKit, real device, Chrome trace | not run | the local run was Chromium only | build and test phase | `spikes/README.md` row 7 |
+| R12 | S1 adoption-rule override "owner to confirm"; Floci gaps (authorizer cache, streaming abort, SES inbound, RDS Proxy, CodeDeploy canary) | open | covered by a nightly real-AWS smoke that does not exist yet | CI build | row 1 |
+| R13 | SL1 real touch and pen on iPhone, iPad, Android; DnD keyboard announcements | moved to the build and test phase (owner, Nov 21) | needs hardware | written test cases, not launch blockers | `spikes/MANUAL-CHECKS.md` section 1 |
+| R14 | SL2 chart: real-pointer p95, VoiceOver and NVDA reading, colour-filter check | moved to the build and test phase (owner, Nov 21) | needs hardware and a person | same | `spikes/MANUAL-CHECKS.md` sections 2 and 3 |
+| R15 | SL3 diff viewer screen-reader reading | moved to the build and test phase | same | same | `spikes/MANUAL-CHECKS.md` section 2c |
+| R16 | SL3b follow-ups: Firefox cold TS 343 ms and Go 163 ms stay behind plain text; precompiled grammars rejected | SL3b **was run** (GO, conditional); the HANDOFF line "not run" is stale | F29 follow-up | F29 viewer unit | `spikes/reports/SL3b-report.md` |
+| R17 | SL2 "newer chart options" research | UNVERIFIED (web search HTTP 402) | tool failure | redo once search works | `spikes/reports/SL2-report.md` section 8 |
+| R18 | Keyboard layout checks on real layouts (leader chord `Mod+Shift+Space`, eight replaced browser-reserved bindings) | moved to the build and test phase (owner, Nov 21); the synthetic test passes | needs real keyboards | written test cases | `review/keyboard-manual-check.md`, `tools/keymap-layouts/layout-test.mjs` |
+| R19 | Counsel review of the retention numbers (30 day non-current versions, 35 day backups) and every legal claim in F30, F22, F17: GDPR, trial-abuse hashing, ban text, OCI terms | not done | owner task | before F30 is scheduled; before launch for ban and retention text | `review/round3/FINAL-STATUS.md` T4; HANDOFF section 5 |
+| R20 | Goldfish round 4; Goldfish review of `PLAN-FOR-REVIEW.md`; Goldfish re-review of `draqen-api` and `draqen-ui` (owner item 5, Nov 21) | **not run**. Done so far: API docs rounds 1 and 2, UI rounds 1 and 2, data model and dependency round 3. No record of a repo re-review before Wave 1 batch 1 | the owner starts Goldfish in a separate session | owner decision | `HANDOFF.md` sections 3 and 8; DECISIONS-ANSWERED, owner decisions Nov 21 |
+
+## 5. Deferred, rejected or still open review findings (maintained by hand)
+
+Status words: **deferred** = accepted, work later; **rejected** = not a defect or wrong, reason given; **open** = needs the owner or a spike.
+
+### 5.1 F00-U00 and Wave 1 batch 1 (`review/pr1-f00-u00/`, `review/wave1-batch1/`, DECISIONS-ANSWERED batches 21 and 22)
+
+| # | Finding | Status | Reason | Closes when |
+|---|---|---|---|---|
+| D1 | PR1-D1 `authz.Plan` exposes no L3 terms for `visibility.LayerProvider` (`Terms()` accessor) | deferred | adding it later breaks every `Plan` implementation | U10 and U11 agree it before U10 starts |
+| D2 | PR1-D2 module path `github.com/manish96170/draqen-api`, Go 1.26 pin, `db.Config.Profile` zero value fails closed | deferred (owner) | docs follow the code; the owner has not confirmed | owner confirms |
+| D3 | PR1-D3 `files.Presigner` and `App.Files` | deferred to F05-U05 | no file service in F00 | F05-U05 |
+| D4 | PR1 R2-M06 the SQS port needs `Subscribe` | **rejected** | Lambda consumes through the event source mapping; unsupported by design | never |
+| D5 | W1B1 M04 gate schema: F00 `GateInfo{RuleID, Message, Missing}` vs F06 4.3 and conventions `gates[]` | open (owner) | two specs disagree | owner picks (O1) |
+| D6 | W1B1 U03 per-event `Topics` vs the events.md 5.1 pattern table | open (owner) | derived per event from its codes | owner picks (O2) |
+| D7 | W1B1 U42 `Placement.Epoch` through a `Resolver.Epoch` method | **rejected** | the spec has no such method; the epoch comes through `Resolve` | never |
+| D8 | W1B1 U04 M07 reviewer wanted `1/object` accepted | partly rejected | the rejection is deliberate fail-closed behaviour | never |
+| D9 | W1B1 U42 M01 `fanout` and `tenantcache` missing from the card | deferred into units F00-U72 and F00-U73 | not in the U42 file list | batch 2 |
+| D10 | Scheduler origin mapping for `reqctx.ForJob` (no `scheduler` actor type, S9) | deferred | needs S9 and the tenancy actor model | S9 patch |
+| D11 | Committing generated Go; CI needs a docs checkout and `python3` for the U03 generators | deferred | decision not taken; the CI PR belongs to the owner | O9 |
+| D12 | Owner and billing exceptions for suspended and pending_deletion statuses | deferred | belongs to U47 | U47 |
+| D13 | Normalising fragments that use `x-rate-limit-cost`, prose `x-rate-cost`, `x-internal`, `x-draqen-*`, `x-atom` | deferred | not in U56; proposed unit F00-U74 | O11 |
+| D14 | Flaky baseline `testkit/TestQueueKeepsOtherQueuesAndDeliversLivePublishes`; 122 spectral warnings | deferred | recorded, not fixed inside a unit PR | a CI hygiene unit |
+
+### 5.2 API conventions and API docs reviews (`docs/review/api-docs/`, `api-docs-round2/`, conventions page section 18)
+
+| # | Finding | Status | Reason | Closes when |
+|---|---|---|---|---|
+| A1 | X5 `entitlement_required` 402 (F19) vs 403 (F00) | open | code defaults to 403; 402 through instance config `api.entitlement_status` | O3 |
+| A2 | X6 write cost 5 + 0.1 per field (F19) vs 2 (F21) | open | no decision recorded | O4 |
+| A3 | X8 tie rule for equal gate `position` | open (owner F06) | no decision recorded | O5 |
+| A4 | X10 ADR-010 text stale against the conventions page | open | ADR not edited | O6 |
+| A5 | H5 duplicate F29 id: rename `F29-mock-coverage.md` | **not applied** | `draqen-mock-ui/scripts/hub-sync.mjs` names the path | when the hub script is updated |
+| A6 | Embedded OpenAPI YAML of F04 4.12 and F19 4.2 only patched; the 35 `draqen-api/contract` fragments are placeholders | deferred | full re-derivation is the paste unit F28-U39 (with F00-U56, F04-U01, F19-01, F28-U01) | paste check run (`contract/PASTE-LOG.md`) |
+| A7 | G1 to G3 missing capabilities (round 1) | **rejected** as defects, accepted as non-goals | not in decided scope; claims about Linear and Jira were from memory (UNVERIFIED) | never |
+| A8 | F5 and E6 missing Alternatives and Risks sections | **rejected** (partly) | repo standard v2 did not require them; added later in round 3 AB-12 for S1, F05, F17, F21, F30 | done for those docs |
+| A9 | D5 `api_usage_hourly` has no writer | **rejected** (partly) | F19-03 and F28 R-F28-3 define the batched writer | never |
+| A10 | Round 2 numbers marked UNVERIFIED or proposal: mint limit 10 per session per hour, MCP workspace cap, derived `save_*` key, limiter capacities | open | need the S8 re-run and a limiter measurement | E9 |
+| A11 | MCP, OpenAPI 3.1 generator, Postgres subtransaction and Neon throughput claims | UNVERIFIED | reviewer recall | measured in a spike |
+
+### 5.3 UI design reviews (`docs/review/ui-design/`, `ui-design-round2/`)
+
+| # | Finding | Status | Reason | Closes when |
+|---|---|---|---|---|
+| U1 | C6.o old counts and `Mod+;` inside decision records | **rejected** | records keep the original item text on purpose | never |
+| U2 | C7.a1 "review paths dead" and C7.h out-of-set links | **rejected** | the targets exist (19 citations checked) | never |
+| U3 | C10.b canvas fallbacks, print, RTL, pseudo-locale CI | deferred (batch 17 D7) | not needed for launch | after launch |
+| U4 | C12.c ship only `poll_interval_s`, defer the resolver and plan floors | partly rejected | the ADR-012 amendments are owner decisions and stay | never |
+| U5 | C15.b `SyncTombstone.reason` vs F30 `tiered` | deferred | moot while F30 is not counted | F30 entry criteria |
+| U6 | N.11 GDPR erasure through backups vs the 30-day claim | not checked, UNVERIFIED | needs counsel and a read of backup retention | R19 |
+| U7 | C15.e ADR statuses (ADR-008, ADR-013, ADR-014 Proposed) | open (owner D8) | a status change is the owner's | O19 |
+| U8 | Mock palette change (MOCK-TODO 15), F27-I35 deferral, admin spec slimming | deferred | mock code not edited during review | mock work |
+
+### 5.4 Round 3 data model and dependency review (`docs/review/round3/FINAL-STATUS.md`)
+
+| # | Theme | Status | Remaining item |
+|---|---|---|---|
+| T1 | Tenant isolation foundation | partly | `SET LOCAL ROLE` through the Neon pooler unverified (S4 step 12); the two-pool fallback is written in ADR-011 |
+| T2 | Security-level and customer visibility leaks | partly | matrix tests S1-T01..T30 specified, not written; F18 rule flag and F16 inbound attachment gate not read; the p95 load criterion needs the S8 re-run |
+| T3 | Write serialisation and hot rows | partly | load gates (32 concurrent creators, 200 tx/s with notification writers) not run; sequence-plus-horizon rejected, not measured |
+| T4 | Retention, erasure, partitioning, legal hold | partly | counsel review of the 30 and 35 day numbers; F30 unscheduled until S12 |
+| T5 | Scope and launch slices | fixed | F22 security units are tagged by a slice paragraph, not split into numeric units until scheduled |
+| T6 | Contract drift between docs | partly | CI contract diff job (F19 RULE-5a) not built; X5, X6, X8, X10 open; F28 SDK verifier alignment unchecked |
+| T7 | Untrusted input and egress | partly | all caps are proposals; fuzz and bomb tests not written; ClamAV cost on Lambda UNVERIFIED |
+| T8 | Cost on scale-to-zero and serverless | **open** | F17 cost figures UNVERIFIED (reviewer arithmetic about 10 times); S13 and a stream cost run; the ADR-011 one-minute tick text (06 28.13.4) not updated |
+| T10 | DDL, migration, structure | fixed | one dangling reference and 6 tables without parsed columns remain (pre-existing) |
+| T11 | Self-containment and patch layering | partly | AB-11 leftovers in F05, F17, F21; AN-11 `//` comments in json fences; AN-10 section pointers in `02` |
+| T12 | Tables cut until legal sign-off: `account_identifiers`, `trial_abuse_signals`, `automation_detections` | deferred | legal review (R19) |
+
+## 6. Open owner decisions with the proposed pick (maintained by hand)
+
+All picks are proposals until the owner answers; none is binding. The owner's usual answer is "take your picks" (the recommended option).
+
+| # | Decision | Proposed pick | Source |
+|---|---|---|---|
+| O1 | M04 gate schema | F06 4.3 and the conventions win: additive `GateFailure` builder, `GateInfo` kept as legacy | batch 22 W1B1-O1 |
+| O2 | U03 `Topics` | keep derived per event | batch 22 W1B1-O2 |
+| O3 | X5 entitlement status | keep default 403, 402 through instance config `api.entitlement_status`; update the F19 text | batch 21, conventions section 7 |
+| O4 | X6 write cost 5 + 0.1 per field vs 2 | no proposal recorded; suggestion: F19 value is the default, F21 a documented override | conventions section 18 |
+| O5 | X8 tie rule for equal gate `position` | no proposal recorded (owner F06); suggestion: lowest id | conventions section 18 |
+| O6 | X10 ADR-010 refresh | edit ADR-010 to point at the conventions page (suggestion) | conventions section 18 |
+| O7 | Module path, Go 1.26 pin, `db.Config.Profile` zero value | keep as merged | PR1-D2 |
+| O8 | `authz.Plan` terms accessor shape | agreed by U10 and U11 before U10 starts | PR1-D1 |
+| O9 | Commit generated Go; CI gets a docs checkout and `python3` | do not commit; the owner adds a small CI PR | batch 2 question 6 |
+| O10 | Batch 2 size | 8 units; drop I47, then U41, then U25 if capacity is short | batch 2 question 1 |
+| O11 | New unit F00-U74 to normalise fragment extensions before F28-U01 | approve, size S to M | batch 2 question 3 |
+| O12 | Renames of `f21-data.yaml` and `f22-*.yaml` (U56 acceptance) | confirm | batch 2 question 4 |
+| O13 | Add the pre-review self-check to the implementer prompt | yes | batch 2 question 5 |
+| O14 | Branch protection on `draqen-api` main still holds the required checks | confirm | batch 2 question 7 |
+| O15 | Scheduler origin mapping for `ForJob` | decide with S9 | batch 22 |
+| O16 | S1 adoption-rule override ("proposed, owner to confirm") | confirm | spikes README row 1 |
+| O17 | D-MC-1..16 multi-company defaults (schema tier timing, who may choose silo, move pause 30 s target vs S9's 5 s goal, max schemas per database 200 UNVERIFIED) | accept the defaults except D-MC-12 and D-MC-16, which need S11 and S9 | `multi-company-deployment.md` section 14 |
+| O18 | D-PRC-2..12 pricing defaults (Pro 8, Plus 16, Enterprise from 24, poll floors, idle-aware tick, Neon Scale for pooled prod) | accept; re-verify prices at S4 | `pricing-and-cost-model.md` |
+| O19 | ADR-008, ADR-013, ADR-014 status Proposed to Accepted | accept; ADR-013 after the S9 and S10 results | UI round 2 D8 |
+| O20 | F04-U31 split recommendation | accept the split when F04 is scheduled | HANDOFF section 5 |
+| O21 | Legal and counsel reviews (R19) | owner schedules | HANDOFF section 5 |
+| O22 | AWS sandbox: approve the USD 98 ceiling after `cdk diff` and the estimate; deliver the Neon key | owner action (E1, E2) | HANDOFF section 6 |
+
+## 7. Closed items (moved here when resolved)
+
+None yet. Examples of what moves here: O1 once the owner answers, S4 once its report exists, a skipped unit once it is counted again.

@@ -460,3 +460,12 @@ Docs and tooling only. Owner "take your picks" on every item of `review/round3/t
 | `features/DECISIONS-ANSWERED.md`, `HANDOFF.md`, `PLAN-FOR-REVIEW.md` | batch 22, event count 825, Wave 1 status, open owner items |
 | `build/WAVE1-BATCH2.md` | new: batch 2 proposal |
 | Numbers | `build.py` 1,144 units, 1,370.5 session-days, critical path 22.0 d (16 units), 0 problems, 0 file conflicts; `merge.py` 438 atoms, 825 events, 0 conflicts; `hub:sync` 48 cards |
+
+## Nov 23 2026: skip list and sequence tracker (batch 23)
+
+| File | Change |
+|---|---|
+| `build/SKIP-LIST.md`, `build/SEQUENCE.md` | new: skipped, deferred and held-back items, spike gates and state, open owner decisions with proposed picks, waves and batches in order |
+| `tools/work-units/skiplist.py` | new: regenerates the unit-based parts (skipped units, spike-gated units, report presence, critical path and levels); `--check` mode |
+| `HANDOFF.md`, `README-docs-index.md`, `features/DECISIONS-ANSWERED.md` | links and batch 23 |
+| Numbers | not changed: `build.py` 1,144 units, 1,370.5 session-days, critical path 22.0 d (16 units); skip list: 36 units, 41.5 days not counted; no spike verdict changed; spike reports present 11 of 17 briefs plus S11 missing |

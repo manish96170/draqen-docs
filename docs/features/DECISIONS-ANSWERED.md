@@ -428,3 +428,15 @@ No owner decision was made or changed. Merge order U01 (#3), U02 (#2), U03 (#5),
 | W1B1-D | **Deferred:** scheduler origin mapping for `ForJob` (no `scheduler` actor_type, S9); committing generated Go; owner and billing exceptions for suspended and pending_deletion statuses (U47); normalising fragments that use `x-rate-limit-cost`, prose `x-rate-cost`, `x-internal`, `x-draqen-*`, `x-atom` (U56/F28); flaky baseline `testkit/TestQueueKeepsOtherQueuesAndDeliversLivePublishes`; 122 spectral warnings (servers, contact, description) | F00, work units |
 
 Counts: units 1,142 to **1,144** (+F00-U72, U73), session-days 1,369.5 to **1,370.5**, critical path unchanged at **22.0 days (16 units)**, 0 problems, 0 file conflicts; atoms 438, events 825, 95 entitlement keys, 0 conflicts.
+
+## Batch 23 (Nov 23 2026): skip list and sequence tracker (owner request)
+Owner request, no decision changed: keep a separate list so that at any time we know what has been skipped, deferred or held back from the plan, and in what sequence. Nothing in the plan, the unit counts or any default changed.
+
+| ID | Result | Applied in |
+|---|---|---|
+| SK-1 | New `build/SKIP-LIST.md`: (1) units not in the counted first release, generated (36 units, 41.5 days: 16 `after` units of `build.py`, the 18 F30 units, F21-U35 and U36); (2) units held back from Wave 1 batches 1 and 2 (15 rows); (3) units needing Neon, AWS or CDK with their spike gates and state (9 gates, 56 gated units plus F30); (4) spikes and reviews not run or skipped (20 rows, incl. S11 brief missing, S12, S13, F12 collab confirmation, manual checks moved to the build and test phase, counsel review, Goldfish round 4); (5) deferred, rejected or open findings (44 rows); (6) open owner decisions with the proposed pick (22 rows) | `build/SKIP-LIST.md` |
+| SK-2 | New `build/SEQUENCE.md`: waves and batches with status, critical path (22.0 days, 16 units), dependency levels, and what each skipped item unblocks | `build/SEQUENCE.md` |
+| SK-3 | New `tools/work-units/skiplist.py` regenerates the unit-based parts from the feature tables, `work-units.json` and `spikes/reports/`; fails if a skipped unit has no group, if it disagrees with `build.py`, or if a unit is both counted and skipped; `--check` for CI. Hand-written parts sit outside the GENERATED markers | `tools/work-units/skiplist.py` |
+| SK-4 | Review-hub card "Skip list and sequence" in the delivery step | `draqen-mock-ui/scripts/hub/cards-b.mjs`, `npm run hub:sync` |
+
+Facts recorded while building the list (no decision): the Neon key promised for Nov 22 is not recorded as received; SL3b was run (report present), the HANDOFF line "SL3b written, not run" is stale; F28-U24 was dropped from batch 1 and is not merged; the Goldfish re-review of the repos (Nov 21 item 5) has no record of having run.
