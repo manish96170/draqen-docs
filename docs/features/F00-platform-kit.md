@@ -67,12 +67,14 @@ type Clock interface { Now() time.Time } // UTC
 func System() Clock
 func Fake(start time.Time) *FakeClock    // Advance(d), Set(t)
 func From(ctx context.Context) Clock     // from reqctx meta; falls back to System()
+func WithContext(ctx context.Context, c Clock) context.Context // merged batch 1 (U01); reqctx.WithMeta calls it when Meta.Clock != nil (nil keeps the default, nested meta replaces)
 
 package ids
 func New() uuid.UUID                     // UUIDv7, monotonic within a process
 func NewAt(t time.Time) uuid.UUID        // tests, timer events (IK T)
 func Seeded(seed int64, clk clock.Clock) func() uuid.UUID // deterministic (testkit)
 ```
+Batch 1 notes: `platform/ids` has no `iface.go` (the implementation file `ids.go` is the contract); `ForJob` chain ids use `ids.New()` (UUIDv7). `fracindex` keys are at most 64 characters (F08 8.2): `Between` and `BetweenN` **panic** on invalid input or when the result would exceed `MaxLen`; callers near exhaustion or with untrusted bounds use `TryBetween` / `TryBetweenN`, which return `fracindex.ErrTooLong` (the caller rebalances and retries).
 
 #### `platform/reqctx`
 ```go
@@ -99,7 +101,7 @@ type Actor struct {
 // There is NO epoch field on Actor. The authorization epoch pair is transaction state (see db.TxInfo below).
 type Epochs struct{ Roles, Subject int64 } // app.set_context result: workspaces.roles_epoch, workspace_members.authz_epoch (01 3.1.2); zero = not loaded
 func (a Actor) System(ws uuid.UUID) Actor   // ActorType system, MemberType internal, UserID Nil
-func (a Actor) IsSystem() bool
+func (a Actor) IsSystem() bool // batch 1 (U02): true only when ActorType is system AND UserID is nil; a scheduled or worker job running as a user (ForJob runAs) has UserID = OnBehalfOf = runAs and is not system. There is no `scheduler` actor_type (S9, the type stays system); OPEN (owner): whether scheduled jobs get their own origin mapping
 
 type Origin struct{ Type string; RefID uuid.UUID; Client string } // events.md envelope enum: ui,api,mcp,cli,rule,loop,import,sync,git,chat,email,portal,scheduler,system,undo,macro,publish
 type Meta struct {
@@ -136,10 +138,13 @@ const ( Unauthenticated Code = "unauthenticated"; Forbidden = "forbidden"; NotFo
   ServiceUnavailable = "service_unavailable"
   EscalationForbidden = "escalation_forbidden"   // 403, reused from F02 RULE-14 by F19 (D-02, batch 15)
   KeyAudienceMismatch = "key_audience_mismatch"   // 403, F28 RULE-28 (D-04)
-  RegistrationDisabled = "registration_disabled"  // 404, DCR off (F28, D-16) )
+  RegistrationDisabled = "registration_disabled"  // 404, DCR off (F28, D-16)
+  KeyMintingDisabled = "key_minting_disabled"     // 403, create or rotate of keys, apps, secrets or webhooks through the API while the workspace policy is off (F19 RULE-25, conventions section 6)
+  AccountBanned = "account_banned"                // 403, banned account (conventions section 15; ban payload flags stay with F25)
+  // the code set stays open (Problem.code is an open string); AllCodes() lists every known code in stable order )
 
 type FieldError struct{ Path, Message, Code, MessageKey string }
-type GateInfo struct{ RuleID uuid.UUID; Message string; Missing []Missing }   // Missing{Field, Reason string}
+type GateInfo struct{ RuleID uuid.UUID; Message string; Missing []Missing }   // Missing{Field, Reason string}. OPEN (owner, M04): this shape conflicts with F06 4.3 and 12-api-conventions section 7 (`gates[]` with `transition`, `gate_id`, `gate_type`). Proposed, awaiting owner: F06 and the conventions win; an additive `GateFailure` builder emits the `gates[]` payload and `GateInfo`/`Gate` stay as the legacy single-gate form. Not decided; do not build F06 gate enforcement on `GateInfo`.
 type Error struct {
     Code Code; Status int            // default status per code table below, overridable
     MessageKey string               // i18n key, e.g. "issue.error.not_found"
@@ -154,7 +159,8 @@ func (e *Error) Error() string; func (e *Error) Unwrap() error
 func New(code Code, msgKey string, params ...any) *Error
 func Validation(fields ...FieldError) *Error
 func NotFound(entity string) *Error                  // also used for "not visible" (404 not 403)
-func Forbidden(d authz.Decision) *Error              // includes extensions.why when actor may see it
+func Forbidden(d authz.Decision) *Error              // generic 403, never carries extensions.why (batch 1 review M02)
+func ForbiddenExplained(d authz.Decision) *Error     // adds extensions.why; only the authz boundary (Authz.Require, U10) calls it after the actor passed authz.explain.self
 func Conflict(current any) *Error                    // 409 with current object (expected_version mismatch)
 func Gate(g GateInfo) *Error                         // 422 code gate_failed, extensions.gate = {rule_id, message, missing[]}
 func EntitlementRequired(feature string) *Error      // code entitlement_required, Status = EntitlementStatusDefault (403); never reads config
@@ -371,11 +377,11 @@ type Route struct {
     Permissions      []string        // x-permissions (atoms checked by the handler or generic prelude; documentation + lint + explorer)
     Entitlement      string          // x-entitlement ("" none)
     Cost             CostSpec        // x-cost
-    Idempotent       bool            // x-idempotent (POST/PATCH default true, DELETE/PUT natural)
+    Idempotent       bool            // x-idempotent: bool or `claim-only` (reveal-once operations: the key still claims, the response is never stored; Meta.IdempotentClaimOnly). Absent: true for POST/PATCH, false otherwise; explicit false wins
     BodyLimit        int64           // x-body-limit bytes, default 1 MiB (uploads excluded: files use presign)
     TimeoutMS        int             // x-timeout-ms, default 25000
     Pin              string          // x-pin: pin to its own function ("" = api)
-    RequestSchema, ResponseSchemas   string // generated refs for validation
+    RequestSchema, ResponseSchemas   string // generated refs for validation. ResponseSchemas format (frozen as a string): `status:Schema[|Schema]` entries joined by `,`, `inline` for inline schemas, external refs verbatim, local response `$ref`s resolved; an unresolvable `$ref` is an error. A structured encoding is for U08/U27 if needed
 }
 type CostSpec struct{ Base float64; PerItem float64; ItemParam string; Includes map[string]int } // 12 section 8 cost model
 var Routes []Route                    // internal/gen/routes_gen.go (generated, never edited)
@@ -728,7 +734,7 @@ CREATE TABLE platform.app_releases (                    -- one row per deployed 
 
 F00 owns no business endpoints. It owns the **shared OpenAPI components** every module `$ref`s (`contract/platform.yaml`), the `x-*` vendor extensions and two public operational endpoints. Other modules' fragments (`contract/<module>.yaml`) `$ref: 'platform.yaml#/components/...'`; the merge tool concatenates `paths`, `components` and checks duplicates.
 
-Vendor extensions (spectral rules enforce them): `x-permissions: [atoms]` (non-empty on every authenticated op), `x-entitlement: key|null`, `x-cost: {base, per_item, item_param, includes}`, `x-idempotent: bool`, `x-module: name`, `x-auth: bearer|public|signed|instance`, `x-body-limit`, `x-timeout-ms`, `x-pin`, `x-visibility: {entity, atom}` (read ops), `x-audit: log|security`. (`x-permission` singular used by some drafts is accepted by the generator as an alias and flagged by spectral as a warning.)
+Vendor extensions (spectral rules enforce them): `x-permissions: [atoms]` (non-empty on every authenticated op), `x-entitlement: key|null`, `x-cost: {base, per_item, item_param, includes}`, `x-idempotent: bool|claim-only` (default true on POST and PATCH, false otherwise), `x-module: name`, `x-auth: bearer|public|signed|instance`, `x-body-limit`, `x-timeout-ms`, `x-pin`, `x-visibility: {entity, atom}` (read ops), `x-audit: log|security`. (`x-permission` singular used by some drafts is accepted by the generator as an alias and flagged by spectral as a warning.) **Batch 1 (U04):** an unknown `x-*` extension is an **error** for launch (typos exit non-zero); `x-permissions` entries must be non-empty after trimming; `x-rate-cost` alias values must be finite and nonnegative and legacy prose forms (`1 + 0.1/row`, `per-object`, `1/object`) are errors; the F28 merged artifacts `openapi.yaml` and `openapi.public.yaml` are skipped when expanding fragments. Fragments still using `x-rate-limit-cost` (F24, F11), prose `x-rate-cost` (F09, F10, F17, F23), `x-internal`, `x-draqen-*`, `x-atom`, or omitting `x-entitlement` (F19 and others) must be normalised by U56/F28 before their paths are merged. U08/U17 need an operation-id keyed accessor for `Meta` (no `internal/gen` to `router` coupling by index).
 
 Per-operation rules implemented by the router, not by modules: Bearer auth; `X-Request-Id`; rate-limit headers; `Idempotency-Key` on POST/PATCH (24 h); `expected_version` body field on PATCH of versioned aggregates (409 `conflict` with current object); `gate_failed` is a 422 problem with `extensions.gate`; pagination parameters and `page_info`; filter JSON is parsed by the views unit but the router rejects `filter` > 8 KB on GET (`validation_failed`, use `POST /v1/<res>/query`).
 
@@ -882,7 +888,7 @@ components:
       content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
     EntitlementRequired: { description: Plan does not include the feature (extensions.feature), content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
     Gone: { description: sync_expired, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
-    Internal: { description: Unexpected error (generic message, request_id only), content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+    Internal: { description: 'Unexpected error (generic message, request_id only)', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
 security:
   - bearerAuth: []
 ```
@@ -1123,7 +1129,7 @@ Secrets come from SSM Parameter Store (free) and are read once per cold start (b
 | `dq seed --profile tiny|small|large --seed N` | deterministic seed (`testkit/seed`, testing-strategy 4) |
 | `dq lint` | smallfiles, authzlint, visibilitylint, rawsqllint, clocklint, flaglint, migrationlint, spectral (if installed) |
 | `dq explain-authz --user --atom --scope` | prints `Explain` (dev only) |
-Generators: `routes` reads `contract/openapi.yaml` and emits `internal/gen/routes_gen.go` (sorted, stable) and `internal/gen/handlers_stub.go` listing unimplemented operation ids; `eventcat` parses `catalogs/events.md` + `addenda/*-events.md` tables (columns Event, Vis, WH, NT/RL, Other, Keys) into `eventcat.Types[...]{Visibility, IKCode, OrderingCode, Store, AU, Topics}` and topic route table (events.md 5.1); `permcat` parses `catalogs/permissions.md` + addenda into `permcat.Atoms`, member-type ceiling and entitlement keys. Catalog merge (T5) later swaps the parser input for the machine-readable source without API change.
+Generators: `routes` reads `contract/openapi.yaml` and emits `internal/gen/routes_gen.go` (sorted, stable) and `internal/gen/handlers_stub.go` listing unimplemented operation ids; `eventcat` parses `catalogs/events.md` + `addenda/*-events.md` tables (columns Event, Vis, WH, NT/RL, Other, Keys) into `eventcat.Types[...]{Visibility, IKCode, OrderingCode, Store, AU, Topics}` and topic route table (events.md 5.1); `permcat` parses `catalogs/permissions.md` + addenda into `permcat.Atoms`, member-type ceiling and entitlement keys. **Merged (U03):** the input is the merged YAML produced by `catalogs/tools/merge.py` (it replaces the Markdown parser); `tools/gen/catverify` re-runs the merge on a copy and fails when the committed merged YAML is stale (`-no-verify` opts out). The generated `Event` carries `NotifyRule`, `Consumers`, `Audit`, `AuditNote`, `Topics`, runtime visibility decoded to internal/customer plus `Profile` and `VisNote`; `Topics` is **derived per event** from its codes (events.md 5.1: WH, NT, RL, AN, SY, IX, RU, VM, SLA, PS, CI, SIEM), not looked up in a pattern table (OPEN, proposed keep per-event, awaiting owner). Required sections must be present, unique and non-empty; unknown sections, visibility, consumers, grant vocabulary and duplicate keys fail with file:line. Generated Go is not committed; CI needs a docs checkout and `python3`. Real run: 825 events, 438 atoms, 95 entitlement keys.
 
 ### 8.14 Small-files lint spec (`tools/lint/smallfiles`)
 Counts non-blank, non-comment-only lines per `.go` file outside `internal/gen/**`, `*.pb.go`, sqlc output, `testdata/**`. Fails: `handler_*.go` > 80; other files > 150; `*_test.go` > 150; more than one exported `func(ctx, *router.Request)` in a handler file; file named `util*.go`/`helpers*.go` with > 3 funcs; functions > 100 lines (warn > 60); `internal/<module>` files not matching `handler_|service_|repo_|[a-z0-9_]+_test|module|ports|types|errors|doc` prefixes (platform packages exempt from the name pattern, not from the line limits). Allow-list `tools/lint/smallfiles.allow` rows `path | reason: ... | owner: ...` need CODEOWNERS approval and the list must not grow release over release (CI prints the delta). Output format `file:line: rule: message` and exit 1.
@@ -1143,7 +1149,7 @@ Counts non-blank, non-comment-only lines per `.go` file outside `internal/gen/**
 Job kinds are registered in `job_kinds` through the registry seed of 06 section 24.2 (F00 contributes the kinds above under owner `platform`).
 
 ### 8.16 Observability contract (details in section 12) and error mapping
-Every log line: JSON with `ts, level, msg, request_id, trace_id, workspace_id, user_id, actor_type, member_type, route, op, status, duration_ms, chain_id, queue, job_id, release`. Error mapping `apperr.Wrap`: `pgconn.PgError` SQLSTATE `23505` -> `conflict` (`extensions.constraint` sanitised to a stable name list), `23503`/`23514` -> `validation_failed`, `40001`/`40P01` -> retried, `55P03` (lock_timeout) -> 503 `service_unavailable` + `Retry-After: 1`, `57014` -> 503, `42501` (insufficient privilege, RLS WITH CHECK failure) -> 500 + alarm `rls_violation` (never shows detail).
+Every log line: JSON with `ts, level, msg, request_id, trace_id, workspace_id, user_id, actor_type, member_type, route, op, status, duration_ms, chain_id, queue, job_id, release`. Error mapping `apperr.Wrap`: `pgconn.PgError` SQLSTATE `23505` -> `conflict` (`extensions.constraint` sanitised to an allowlist: modules call `apperr.RegisterConstraint(db, public)` for each constraint they expose, unregistered names are omitted), `23503`/`23514` -> `validation_failed`, `40001`/`40P01` -> retried, `55P03` (lock_timeout) -> 503 `service_unavailable` + `Retry-After: 1`, `57014` -> 503, `42501` (insufficient privilege, RLS WITH CHECK failure) -> 500 + alarm `rls_violation` (never shows detail).
 
 ## 9. UI design
 
@@ -1190,14 +1196,14 @@ Interfaces (sections 2.2 and 4) are frozen by unit **U00** first; every other un
 | U32 | Docs and runbooks | docs | `docs/runbooks/platform-migrations.md`, `platform-outbox-lag.md`, `platform-db-modes.md`, `platform-new-module.md` | U06,U13,U24 | runbooks list commands and alarms; "new module" checklist produces a compiling empty module | S | all |
 | U40 | Detached event emission | api | `internal/platform/events/detached.go` | U12 | `events.EmitDetached(ctx context.Context, db db.DB, ev Event) error` opens its own short transaction (`db.WithTx`), writes outbox (and change_log if `ev.Change` set) with the same validation as `Unit.Emit`, never blocks the caller (timeout 500 ms), failure is logged and counted (`events_detached_failed_total`); optional `ev.DedupeKey` + TTL 10 s suppresses repeats (used by F06 `gate.failed`). Test: caller tx rolled back, event still stored once | S | any |
 | U41 | Per-feature registry aggregation codegen | infra | `tools/gen/registries/{main,parse,emit_permissions,emit_settings,emit_events,emit_i18n}.go`; `internal/gen/registries_gen.go` (generated); `tools/gen/registries/registries_test.go` | U03 | Each feature owns its own files `internal/<module>/registry/{permissions,settings,events}.yaml` (no shared registry or barrel file is edited by feature units); the generator merges them into `internal/gen/registries_gen.go`; duplicate key across modules fails; output sorted and deterministic; `dq gen --check` fails on drift; UI side aggregation is F26-U09 | M | U04 |
-| U42 | Freeze tenancy interfaces (stubs + fakes) | api | `internal/platform/tenancy/{placement,api}.go`; `internal/platform/db/router_iface.go`; `internal/platform/tenantkms/api.go`; `internal/platform/admission/api.go`; `internal/platform/fleet/api.go`; `internal/platform/testkit/tenancyfakes.go` | U00 | `go build ./...` passes; every signature of section 16.2 compiles; fakes satisfy every interface; doc comments quote `multi-company-deployment.md` sections; no signature may change later without a PR to F00 owners | S | U05 |
+| U42 | Freeze tenancy interfaces (stubs + fakes) | api | `internal/platform/tenancy/{placement,api}.go`; `internal/platform/db/router_iface.go`; `internal/platform/tenantkms/api.go`; `internal/platform/admission/api.go`; `internal/platform/fleet/api.go`; `internal/platform/testkit/tenancyfakes.go` | U00 | `go build ./...` passes; every signature of section 16.2 for tenancy, the db router (`TxOptions.Placement`, `TxOptions.ReadOnlyHint`, `Config.Router`), tenantkms, admission and fleet compiles (`fanout` and `tenantcache` are frozen by U72 and U73); fakes satisfy every interface; doc comments quote `multi-company-deployment.md` sections; no signature may change later without a PR to F00 owners | S | U05 |
 | U43 | TenantResolver, placement cache, control store | api | `internal/platform/tenancy/{resolver,cache,control_store,stale,negative}.go` | U05, U42 | `Resolve` by id and slug; TTL cache with jitter and singleflight; negative cache 5 s; fail-static `staleIfError`, unknown tenant fails closed; epoch compare triggers refetch; limits cached 15 s; fake clock tests for all 9 status behaviours of section 4.5 of the guide; no DB access outside `control_store.go` | M | U44, U48 |
 | U44 | db.Router and PoolSet | api | `internal/platform/db/{router,poolset,evict,dsn_resolve,modes_multi}.go` | U05, U42 | LRU of pools keyed by `database_ref`, `MaxPools` and `MaxConnsTotal` honoured (property test with 50 fake databases), idle eviction closes connections, per-pool `PoolMax`, mode per database (`rds`, `rds-proxy`, `neon`), DSN resolved from the secret reference once per cold start, no DSN in logs (grep test), `Open` and `For` never dial until first query, `schema` tier sets `search_path` and `SET LOCAL ROLE` inside the transaction only | L | U43, U45, U48 |
 | U45 | Placement fence and set_context extension | api | `db/migrations/tenancy/0004_fence_keys.sql`; `internal/platform/db/{fence,ctxepoch}.go`; `internal/platform/db/fence_test.go` | U05, U44 | `app.assert_fence` raises `DQ001` for missing, wrong-epoch, `moved`, `deleted` fences and for writes on `read_only`; Go maps `DQ001` to cache evict plus one retry then 503 `placement_changing`; `fence_optional` refused by `dq doctor` in prod profile; the extended `app.set_context` stays one statement and one round trip; test with two databases simulating a move | M | U46, U47 |
 | U46 | Fleet migration runner | infra | `internal/platform/fleet/{plan,runner,ring,skew,state,report}.go`; `internal/platform/migrate/fleet_cli.go`; `tools/lint/migrationlint/rules_fleet.go` | U06, U43, U44 | plan orders by ring then database; parallelism cap; one DDL stream per database; item failure halts only the ring and marks the placement `failed` while others finish; resume at the failed item; version-skew gate computed from `schema_head` versus `min_schema`; per-workspace `requires.schema.N` flag; new placement replays chain from empty; contract gate reads the fleet table; dry-run output lists items | L | U47, U49 |
 | U47 | Admission gate, per-company limits and queue fairness | api | `internal/platform/admission/{gate,counter_store,share,breaker,limits_cache}.go`; `internal/platform/router/mw_admission.go`; `internal/platform/queue/fair.go` | U19, U43 | per-company token bucket and in-flight cap, strict mode with shared counter and lease TTL, share cap of reserved concurrency, `429` or `503 tenant_busy` with `Retry-After`; kill switches enforced by middleware and consumers; weighted dispatch with per-company batch share cap 0.5; noisy-neighbour test: company A saturates, company B p95 within 1.5x baseline | L | U46, U49 |
-| U48 | Tenant KMS (envelope) and tenant cache keys | api | `internal/platform/tenantkms/{provider,envelope,context,rotate,shred}.go`; `internal/platform/tenantcache/key.go` | U42, U05 | data key per company with encryption context `{workspace_id,purpose,v}`; decrypt with another company's context fails (KMS fake and real in nightly); rotation re-wraps without re-encrypting content; shred zeroes wrapped keys and refuses later decrypts; `tenantcache.Key` is the only constructor, includes workspace id, rejects empty id | M | U43, U44 |
-| U49 | Per-placement fan-out for relay, scheduler and workers | api | `internal/platform/fanout/{plan,run,limits}.go`; `internal/platform/events/relay_multi.go`; `internal/platform/scheduler/fanout_ticks.go`; `internal/platform/queue/attrs.go` | U13, U16, U43, U44 | relay and every W-class tick iterate placements with bounded parallelism and per-placement timeout and breaker; idle placements skipped by activity hint; queue attributes `workspace_id`, `placement_epoch`, `tier`, `ring` set and validated by consumers (mismatch to DLQ plus security alert); 200 fake placements finish a tick within the budget of section 16.4 | L | U47, U50 |
+| U48 | Tenant KMS (envelope) and tenant cache keys | api | `internal/platform/tenantkms/{provider,envelope,context,rotate,shred}.go`; `internal/platform/tenantcache/key.go` | U42, U05, U73 | data key per company with encryption context `{workspace_id,purpose,v}`; decrypt with another company's context fails (KMS fake and real in nightly); rotation re-wraps without re-encrypting content; shred zeroes wrapped keys and refuses later decrypts; `tenantcache.Key` is the only constructor, includes workspace id, rejects empty id | M | U43, U44 |
+| U49 | Per-placement fan-out for relay, scheduler and workers | api | `internal/platform/fanout/{plan,run,limits}.go`; `internal/platform/events/relay_multi.go`; `internal/platform/scheduler/fanout_ticks.go`; `internal/platform/queue/attrs.go` | U13, U16, U43, U44, U72 | relay and every W-class tick iterate placements with bounded parallelism and per-placement timeout and breaker; idle placements skipped by activity hint; queue attributes `workspace_id`, `placement_epoch`, `tier`, `ring` set and validated by consumers (mismatch to DLQ plus security alert); 200 fake placements finish a tick within the budget of section 16.4 | L | U47, U50 |
 | U50 | Tenant-table registry generator and move/restore tooling | infra | `tools/gen/tenanttables/{main,parse,emit}.go`; `internal/gen/tenanttables_gen.go`; `internal/platform/tenantops/{extract,verify,rows_restore,replicate,checksum}.go` | U06, U44 | registry lists every table with `workspace_id` in FK order from migrations; build fails when a tenant table is missing from the registry; `extract` copies one company into a staging schema; `verify` compares row counts and keyset checksums; `rows_restore` refuses foreign `workspace_id` and runs under FORCE RLS; replication helpers create publication with row filters on a PG16 container | L | U49, U51 |
 | U51 | Isolation negative suite N1 to N14 | api | `internal/platform/testkit/security/{n01_idor_matrix,n02_placement,n03_workers,n04_cache,n05_sqli_blast,n06_noisy,n07_restore,n08_kms,n09_s3,n10_pii,n11_support,n12_memory,n13_lifecycle,n14_fleet}_test.go` | U29, U43, U44, U45, U47, U48, U49 | all fourteen tests of guide section 7.1 run against three fake placements (pooled, schema, silo containers); suite is a release blocker and fails when a new route is not covered by the IDOR matrix | L | U50, U52 |
 | U52 | Tenancy lints | infra | `tools/lint/tenantctxlint/main.go`; `tools/lint/cachekeylint/main.go`; `tools/lint/tenantctxlint/testdata/*.go`; `tools/lint/cachekeylint/testdata/*.go` | U25, U48 | tenantctxlint flags mutable package-level variables and `init()` writes holding request or tenant data; cachekeylint rejects cache keys not built by `tenantcache.Key`; positive and negative fixtures; zero violations on the repo | S | U51, U53 |
@@ -1220,6 +1226,8 @@ Interfaces (sections 2.2 and 4) are frozen by unit **U00** first; every other un
 | U69 | `audit_payloads` writer and retention matrix test | api | `internal/platform/audit/{payload,matrix_test}.go`, `docs/runbooks/retention-classes.md` | U64 | personal fields are written to `audit_payloads` only; the class table of `data-model/06` 14.1 equals the seeded `retention_targets`; per-workspace knobs exist only for `notifications_read` and `audit_log` | M | U68 |
 | U70 | `erasure_targets` registry and `erasure.redact` job | api | `internal/platform/erasure/{registry,redact,job}.go`, `db/migrations/platform/0012_erasure_targets.sql` | U69 | every plaintext store of 06 14.5 is registered; the job redacts by subject and by entity id (F19 RULE-13), skips held workspaces until release, writes one audit row; a test fails when a new column named in a payload catalogue is not registered | L | U69 |
 | U71 | PG16 apply CI step and manifest lint (DEC-5) | infra | `.github/workflows/ddl-check.yml`, `tools/lint/migrationmanifest/main.go` | U58 | CI applies `docs/db/ddl/*.sql` after the tables of `schema.json` to an empty PostgreSQL 16 with 0 errors; every table appears exactly once in `docs/db/migrations-order.md` and every FK target is created in the same or an earlier migration | S | none |
+| U72 | Freeze fan-out interfaces (stubs + fakes) | api | `internal/platform/fanout/api.go`; `internal/platform/testkit/fanoutfakes.go` | U42 | `go build ./...` passes; every `fanout` signature of section 16.2 (`ForEach`, `Options`, `Result`) compiles and is documented with section 16.3; the fake runs `fn` per placement with bounded parallelism and collects per-placement errors; `Result` fields frozen (placement, error, duration, skipped reason); no signature may change later without a PR to F00 owners (follow-up of the U42 review, resolves M01) | S | U49 |
+| U73 | Freeze tenant cache key interface | api | `internal/platform/tenantcache/api.go` | U42 | `Key(ws, kind, parts...)` signature frozen; decision recorded in the doc comment: nil workspace or empty kind panics in tests and returns a recognisable error key in production (never a shared key); key format `t:<ws>:<kind>:<p1>:<p2>`; `go build ./...` passes; compile-time assertion test; no signature may change without a PR to F00 owners (follow-up of the U42 review, resolves M01) | S | U48, U52 |
 
 ## 11. Test plan
 
@@ -1388,13 +1396,15 @@ type PoolSetConfig struct {
     ConnectTimeout  time.Duration // 3s
 }
 
-// TxOptions gains (additive):
+// TxOptions gains (additive, merged in U42 as an intentional change of db/iface.go):
 //   Placement *tenancy.Placement // required for System txs outside single_db mode
 //   ReadOnlyHint bool            // read tx on a read_only placement is allowed
 
-// Config (additive): Router replaces the single-DSN fields when tenancy.mode = multi_db;
+// Config (additive, merged in U42): Config.Router Router replaces the single-DSN fields when tenancy.mode = multi_db;
 // the old fields stay for single_db and tests.
 ```
+Frozen by U42 beyond the signatures above (batch 1 review): `Placement.Epoch` is read from `Resolve` (there is **no** `Resolver.Epoch` method; the queue attribute epoch is compared with the resolved epoch, 4.2 of the guide); `db.DBRouter` is keyed by `(database_ref, role)` and returns `ErrNoRoute` for an unknown key (fail closed); the types the spec left without a signature (`db.PoolStat`, `tenantkms.Key`, `tenantkms.Sealed`, `fleet.RunPlan`, `RunStatus`, `Item`, `SkewReport`, `CodeVersion`) now exist in `draqen-api` and are **frozen** as defined there; owners U44 (`WaitMSP95` precision and window), U48 (envelope encoding) and U46 (`code_version`, item errors in the report) may extend them additively only. `fanout` and `tenantcache` are **not** in U42; their signatures are frozen by U72 and U73 (U42 card wording "every signature of 16.2" is amended to the packages tenancy, db router, tenantkms, admission, fleet). `tenantcache.Key` must resolve its comment (panic versus error key) in U73.
+
 ```go
 package fanout
 

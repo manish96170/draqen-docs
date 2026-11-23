@@ -334,7 +334,7 @@ AN-01..AN-20 applied (timestamp unit in milliseconds, one timestamp and replay r
 
 Not applied here (outside `docs/`): the 35 `draqen-api/contract` fragments stay placeholders until R2-X4 runs (F00-U56, F04-U01, F19-01, F28-U01, F28-U39); `draqen-api/contract/README.md` and `PASTE-LOG.md` are stubs. No code changed.
 
-Counts (rerun Nov 22): units **1,137** (was 1,114: +6 F04, +9 F19, +7 F28, +F00-U57), session-days **1,368.0** (was 1,353.5), critical path **22.0 days (16 units)**, S/M/L 220/580/337, 0 problems, 0 file conflicts, 0 slice violations; atoms 438, events 823, 0 conflicts; tables **369** (+`webhook_event_payloads`), columns **5,275**, indexes **822**, FKs 595, 0 old-name hits.
+Counts (rerun Nov 22): units **1,137** (was 1,114: +6 F04, +9 F19, +7 F28, +F00-U57), session-days **1,368.0** (was 1,353.5), critical path **22.0 days (16 units)**, S/M/L 220/580/337, 0 problems, 0 file conflicts, 0 slice violations; atoms 438, events **825** (this line said 823; 825 is the `merge.py` count verified Nov 23), 0 conflicts; tables **369** (+`webhook_event_payloads`), columns **5,275**, indexes **822**, FKs 595, 0 old-name hits.
 
 ### Batch 19 (Nov 22): Goldfish round 3, triage A (data model 01, 02, 06 and F06), "take your picks"
 Owner decision, binding: every item of `review/round3/triage-a/DECISIONS-NEEDED.md` takes its **recommended** option (DEC-1 A, DEC-2 A, DEC-3 A, DEC-4 as listed, DEC-5 "apply now" first, then A; Q1 to Q10 recommended answers). Applied in the order of `review/round3/triage-a/APPLY-PLAN.md`. Cross-doc consequences for the next writer: `review/round3/triage-a/HANDOFF-TO-B.md`.
@@ -411,3 +411,20 @@ No owner decision was made or changed. The code under `internal/platform/*/iface
 | PR1-D1 | **Deferred:** `authz.Plan` exposes no L3 terms for `visibility.LayerProvider`; the `Terms()` accessor must be agreed by U10 and U11 before U10 starts (adding it later breaks every `Plan` implementation) | F00 2.2 authz |
 | PR1-D2 | **Deferred (owner):** module path `github.com/manish96170/draqen-api` (was `github.com/draqen/draqen-api` in `repo-layout.md`; docs now follow the code), Go 1.26 toolchain pin, `db.Config.Profile` zero-value fail-closed behaviour | repo-layout, ci-cd, F00 2.2 |
 | PR1-D3 | **Deferred:** `files.Presigner` and `App.Files` to F05-U05; X5 stays open (default 403, 402 by instance config) | F00 2.2, conventions 7 |
+
+## Batch 22 (Nov 23 2026): Wave 1 batch 1 merged into `draqen-api` main `91544a1`
+No owner decision was made or changed. Merge order U01 (#3), U02 (#2), U03 (#5), U04 (#4), U42 (#6), merge commits, no conflicts. Each PR had one independent GPT-6.1 Terra review, then one evidence-first fix round (failing test first, fix only what reproduced). Reviewers found real issues in 5 of 5 PRs. Cross-PR wiring was done by the merger: U02 `reqctx.WithMeta` calls `clock.WithContext`, `MetaFrom` and `ForJob` use `clock.System()` and `ids.New()` (UUIDv7).
+
+| ID | Result | Applied in |
+|---|---|---|
+| W1B1-U01 | `fracindex` max length 64 (F08 8.2): `Between` panics, `TryBetween`/`TryBetweenN` return `ErrTooLong`. `clock.WithContext` added; `ids` has no `iface.go` | F00 2.2, F08 8.2 |
+| W1B1-U02 | `Forbidden` generic, additive `ForbiddenExplained` (Authz.Require must call it); `IsSystem` needs system actor type and nil user, worker `UserID` is the run-as user; constraint allowlist `RegisterConstraint`; `key_minting_disabled`, `account_banned` added (403) | F00 2.2, F19:151, F19 RULE-25 text |
+| W1B1-U03 | Generators read merged YAML, `catverify` re-runs `merge.py`; `Event` gains NotifyRule, Consumers, Audit, Topics, visibility decode; 825 events, 438 atoms, 95 entitlement keys; CI needs docs checkout and `python3`; generated Go not committed | F00 8.13, events count |
+| W1B1-U04 | Unknown `x-*` is an error; `ResponseSchemas` string `status:Schema[\|Schema]` with `inline`; `x-idempotent: claim-only`, POST/PATCH default true; negative `x-rate-cost` rejected; `platform.yaml` Internal description quoted (YAML doc bug, F00:885) | F00 7, 8.13, 12 |
+| W1B1-U42 | Intentional additive change of frozen `db/iface.go`: `TxOptions.Placement`, `TxOptions.ReadOnlyHint`, `Config.Router`; `Placement.Epoch` via `Resolve`, **rejected** as a `Resolver.Epoch` method; router keyed by (ref, role) with `ErrNoRoute`; minimal types `PoolStat`, `Key`, `Sealed`, `RunPlan` and others now frozen | F00 16.2, U42 card |
+| W1B1-F1 | New follow-up units **F00-U72** (freeze `fanout`, S, dep U42, dep of U49) and **F00-U73** (freeze `tenantcache.Key`, S, dep U42, dep of U48): not in the U42 card file list (review M01). Numbering note: U48 and U49 already existed (tenant KMS and cache keys, fan-out runtime) | F00 table |
+| W1B1-O1 | **OPEN, proposed, awaiting owner:** M04 gate schema. F00 `GateInfo{RuleID, Message, Missing}` versus F06 4.3 and 12-api-conventions `gates[]` (`transition`, `gate_id`, `gate_type`). Proposal: F06 and the conventions win, additive `GateFailure` builder, `GateInfo` kept as legacy | F00 2.2 note |
+| W1B1-O2 | **OPEN, proposed, awaiting owner:** U03 `Topics` derived per event from its codes instead of a pattern table. Proposal: keep per event | F00 8.13 |
+| W1B1-D | **Deferred:** scheduler origin mapping for `ForJob` (no `scheduler` actor_type, S9); committing generated Go; owner and billing exceptions for suspended and pending_deletion statuses (U47); normalising fragments that use `x-rate-limit-cost`, prose `x-rate-cost`, `x-internal`, `x-draqen-*`, `x-atom` (U56/F28); flaky baseline `testkit/TestQueueKeepsOtherQueuesAndDeliversLivePublishes`; 122 spectral warnings (servers, contact, description) | F00, work units |
+
+Counts: units 1,142 to **1,144** (+F00-U72, U73), session-days 1,369.5 to **1,370.5**, critical path unchanged at **22.0 days (16 units)**, 0 problems, 0 file conflicts; atoms 438, events 825, 95 entitlement keys, 0 conflicts.

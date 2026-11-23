@@ -767,6 +767,8 @@ BetweenN(lo, hi, n):
 ```
 Test vectors (`vectors.json`, shared by Go and TS): `mid("","")="V"`, `mid("V","")="k"`, `mid("","V")="F"`, `mid("V","W")="VV"`, `mid("V","VV")="VF"`, `mid("","0V")="0F"`, `BetweenN("","",3)=["F","V","k"]`, plus a 10k random fuzz asserting `lo < mid < hi`, no trailing `'0'`, and that 1,000 repeated "insert right above the same neighbour" operations stay <= 64 chars after rebalance rule RULE-7 is applied (growth is ~1 char per ~5 repeats worst case).
 
+**Batch 1 (F00-U01) limits:** keys are at most 64 characters. `Between` and `BetweenN` panic on invalid input or when the result would exceed 64; `TryBetween` and `TryBetweenN` return `fracindex.ErrTooLong` instead. F08 callers (`reorder_plan.go`, `issues.rebalance_sort_keys`) must use the `Try*` forms and rebalance on `ErrTooLong`.
+
 ### 8.3 Reorder algorithm (`reorder_plan.go`, `reorder_apply.go`)
 ```
 Reorder(in):                                   # one tx, SERIALIZABLE not required

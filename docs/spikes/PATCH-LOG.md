@@ -450,3 +450,13 @@ Docs and tooling only. Owner "take your picks" on every item of `review/round3/t
 | `features/DECISIONS-ANSWERED.md` | batch 21: review rounds, M06 rejection, deferrals (Plan terms, module path and Go version, `App.Files`), X5 row |
 | Numbers | units 1,142 (unchanged), 1,369.5 session-days, critical path 22.0 days (16 units), 0 problems; `db/build.sh` 371 tables, 5,258 columns (+2: `claimed_until`, `generation`), 810 indexes, DDL 0 errors, explorer 29/29; `merge.py` 438 atoms, 825 events, 0 conflicts; `hub:sync` 48 cards |
 
+## Nov 23 2026: sync after Wave 1 batch 1 (batch 22)
+
+| File | Change |
+|---|---|
+| `features/F00-platform-kit.md` | 2.2: `clock.WithContext`, ids without `iface.go`, `fracindex` 64-char limit; apperr codes +`key_minting_disabled`, +`account_banned`; `Forbidden` vs `ForbiddenExplained`; `GateInfo` OPEN note (M04, proposed, awaiting owner); `IsSystem` rule; constraint allowlist; `Idempotent` bool or `claim-only`; `ResponseSchemas` format; unknown `x-*` error; Internal response description quoted; 8.13 merged-YAML input, `catverify`, derived `Topics` (OPEN, proposed, awaiting owner); 16.2 additions (`TxOptions.Placement`, `ReadOnlyHint`, `Config.Router`, `Placement.Epoch` via `Resolve`, frozen minimal types); U42 card; new rows U72 (fanout freeze) and U73 (tenantcache freeze), deps added to U48 and U49 |
+| `features/F08-list-board-layouts.md` | 8.2: `Try*` and `ErrTooLong` for callers |
+| `features/F19-webhooks-api-keys-oauth.md` | `key_minting_disabled` is its own 403 code (line 151, RULE-25 text) |
+| `features/DECISIONS-ANSWERED.md`, `HANDOFF.md`, `PLAN-FOR-REVIEW.md` | batch 22, event count 825, Wave 1 status, open owner items |
+| `build/WAVE1-BATCH2.md` | new: batch 2 proposal |
+| Numbers | `build.py` 1,144 units, 1,370.5 session-days, critical path 22.0 d (16 units), 0 problems, 0 file conflicts; `merge.py` 438 atoms, 825 events, 0 conflicts; `hub:sync` 48 cards |

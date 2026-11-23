@@ -17,7 +17,7 @@
    "acceptance": "`go build ./...` passes; every signature of 2.2 compiles; fakes satisfy every interface; `go vet` clean; doc comments quote the section rule",
    "size": "M",
    "parallel_with": "none (first)",
-   "source": "features/F00-platform-kit.md:1158",
+   "source": "features/F00-platform-kit.md:1164",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -50,7 +50,7 @@
    "acceptance": "UUIDv7 monotonic within process, ordered by time; `sqlb.Bind` renumbers `$n` correctly with nested fragments (property test); `fracindex.Between` total order, no collisions in 1M random inserts",
    "size": "S",
    "parallel_with": "U02,U03,U04,U05",
-   "source": "features/F00-platform-kit.md:1159",
+   "source": "features/F00-platform-kit.md:1165",
    "slice": "",
    "deps": [
     "F00:U00"
@@ -89,7 +89,7 @@
    "acceptance": "problem+json golden files for every code; `Wrap` maps SQLSTATEs per 8.16; `gate_failed` body matches `GateFailed` schema; `ForJob` sets member_type internal",
    "size": "M",
    "parallel_with": "U01,U03,U04,U05",
-   "source": "features/F00-platform-kit.md:1160",
+   "source": "features/F00-platform-kit.md:1166",
    "slice": "",
    "deps": [
     "F00:U00"
@@ -128,7 +128,7 @@
    "acceptance": "parses `catalogs/events.md` + all `addenda/*-events.md` (incl. F00) and `permissions.md` + addenda; emits sorted Go tables; unknown column format fails with file:line; `dq gen --check` stable; counts printed (events, atoms)",
    "size": "M",
    "parallel_with": "U01,U02,U04",
-   "source": "features/F00-platform-kit.md:1161",
+   "source": "features/F00-platform-kit.md:1167",
    "slice": "",
    "deps": [
     "F00:U00"
@@ -164,7 +164,7 @@
    "acceptance": "contract section 4 validates with spectral; every `x-*` extension parsed; duplicate operationId or path fails; `x-permission` alias accepted with warning; generated table sorted and deterministic",
    "size": "M",
    "parallel_with": "U01,U02,U03",
-   "source": "features/F00-platform-kit.md:1162",
+   "source": "features/F00-platform-kit.md:1168",
    "slice": "",
    "deps": [
     "F00:U00"
@@ -204,7 +204,7 @@
    "acceptance": "four modes build correct pgx config (exec modes, pool sizes, timeouts, wake retry and whole-tx retry per the 2.2 table, `AssertRoles`, role-level plus per-tx timeouts; unit-tested without DB; `neon` is the default); `WithTx` sets four GUCs first, retries 40001/40P01 twice, runs `OnCommit` after commit only; panic rolls back; `Open` never dials; `Read` is read-only (write attempt errors); profile restrictions enforced (`api` has no system pool)",
    "size": "L",
    "parallel_with": "U06,U07,U08",
-   "source": "features/F00-platform-kit.md:1163",
+   "source": "features/F00-platform-kit.md:1169",
    "slice": "",
    "deps": [
     "F00:U01",
@@ -250,7 +250,7 @@
    "acceptance": "applies expand files in module topological order on empty DB; checksum mismatch aborts; `-- +notx` file marks dirty then clears; `repair` works; contract file refused when gate not satisfied; migrationlint rejects DROP in expand, edited merged files, tenant table without RLS/FORCE/composite FK",
    "size": "L",
    "parallel_with": "U07,U08",
-   "source": "features/F00-platform-kit.md:1164",
+   "source": "features/F00-platform-kit.md:1170",
    "slice": "",
    "deps": [
     "F00:U05"
@@ -288,7 +288,7 @@
    "acceptance": "`testdb.New(t)` clones template DB as `draqen_app` (NOBYPASSRLS), fails when any tenant table lacks FORCE RLS; `Server` serves router with fakes; actor builders for each member type; runs in < 2 s per test with template DB",
    "size": "M",
    "parallel_with": "U08,U10",
-   "source": "features/F00-platform-kit.md:1165",
+   "source": "features/F00-platform-kit.md:1171",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -334,7 +334,7 @@
    "acceptance": "radix lookup 404/405 problems; boot fails on missing/duplicate handler; body cap 413; CORS per workspace rules; cursor round trip + mismatch rejection; every response carries `X-Request-Id`; p99 routing overhead < 100 us (benchmark)",
    "size": "L",
    "parallel_with": "U09,U17,U19",
-   "source": "features/F00-platform-kit.md:1166",
+   "source": "features/F00-platform-kit.md:1172",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -371,7 +371,7 @@
    "acceptance": "workspace from header/token with mismatch 403; suspended workspace blocked except allow-listed routes; instance routes carry no workspace; view-as write blocked; unit tests with fakes cover 12 cases",
    "size": "M",
    "parallel_with": "U10,U17",
-   "source": "features/F00-platform-kit.md:1167",
+   "source": "features/F00-platform-kit.md:1173",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -420,7 +420,7 @@
    "acceptance": "passes the 300-case decision table (RULE-5); `Plan` and `Can` agree (property test); snapshot cache keyed by version, TTL cap 60 s; explain payload shape; audit of denied `security` atoms via `AuditOnly`",
    "size": "L",
    "parallel_with": "U11,U12",
-   "source": "features/F00-platform-kit.md:1168",
+   "source": "features/F00-platform-kit.md:1174",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -465,7 +465,7 @@
    "acceptance": "composed SQL equals golden for 12 actor archetypes x 4 entities (including, Spike patch (Nov 19), S8, the effective-team-set/pinned-team forms, constant `workspace_id` in every subquery and the customer/guest two-branch UNION of 01 4.4); compile cost <= 0.003 ms per request and no per-row SQL function in the fragment; `security.actor_context` memoised per `(ws, uid, roles_epoch, authz_epoch)` (uncached 1-2 ms); layer order fixed; temp-table degrade above 24 clauses / 500 ids; `DenyAll` path; `EXPLAIN` test on `large` seed shows index use; L1b/customer providers pluggable via fakes",
    "size": "L",
    "parallel_with": "U12,U13",
-   "source": "features/F00-platform-kit.md:1169",
+   "source": "features/F00-platform-kit.md:1175",
    "slice": "",
    "deps": [
     "F00:U01",
@@ -509,7 +509,7 @@
    "acceptance": "one tx emits N events with one sync_id and ordered seq; rollback leaves no rows; change_log coalescing (RULE-12); unknown type / missing IK / foreign workspace rejected; > 200 KB payload spills via fake S3; aliases compile for F04/F10/F13/F15 spellings; `sync_id` allocated last in the tx, one per bulk chunk, no advisory lock, no I/O between allocation and commit (lint on `Unit`), p99 of the counter row measured at 200 tx/s in CI perf (informational, S8 R2) and the commit-order property test (50 concurrent writers, a reader polling `last_sync_id` never misses a row committed with an id at or below the one it has seen); metric `SyncAllocMs` emitted (Spike patch (Nov 19))",
    "size": "L",
    "parallel_with": "U10,U11,U13",
-   "source": "features/F00-platform-kit.md:1170",
+   "source": "features/F00-platform-kit.md:1176",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -550,7 +550,7 @@
    "acceptance": "relay publishes in order per workspace, marks relayed, back-off on failure; crash-after-publish republishes (RULE-11); lag metric and alert event; consumer inbox claim idempotent; 10k-event replay test",
    "size": "M",
    "parallel_with": "U15,U16",
-   "source": "features/F00-platform-kit.md:1171",
+   "source": "features/F00-platform-kit.md:1177",
    "slice": "",
    "deps": [
     "F00:U12",
@@ -595,7 +595,7 @@
    "acceptance": "claim exactly-once under 16 concurrent workers (RULE-22); group_key serialisation; backoff/dead transition; `job.*` events when `event_kind`; `Enqueue` rolled back with tx; priority order",
    "size": "L",
    "parallel_with": "U13,U15,U16",
-   "source": "features/F00-platform-kit.md:1172",
+   "source": "features/F00-platform-kit.md:1178",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -636,7 +636,7 @@
    "acceptance": "APIGW v2 and Function URL conversion golden tests (base64, query, headers, ip); SQS partial-batch failure response; EventBridge tick payload; Floci smoke: message published -> Lambda handler consumes",
    "size": "M",
    "parallel_with": "U16,U17",
-   "source": "features/F00-platform-kit.md:1173",
+   "source": "features/F00-platform-kit.md:1179",
    "slice": "",
    "deps": [
     "F00:U08",
@@ -677,7 +677,7 @@
    "acceptance": "advisory-lock leader election per tick name (two instances, one runs); tick idempotency via due time; Lambda `Handle` maps names; `tick-outbox`, `tick-jobs` implemented",
    "size": "S",
    "parallel_with": "U13,U15",
-   "source": "features/F00-platform-kit.md:1174",
+   "source": "features/F00-platform-kit.md:1180",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -716,7 +716,7 @@
    "acceptance": "RULE-13 matrix (replay, reuse, in-progress, 5xx release, > 64 KB replay unavailable, cross-workspace, cross-credential isolation, reveal-once never written: a grep of `idempotency_keys` after create-key finds no secret); header `Idempotent-Replay`; issue-family replay stores ids only and re-reads under the caller's predicate (an issue deleted or narrowed in between answers 404); canonical request hash (JCS body, route template, path parameters; header excluded); batch chunk results recorded in the claim row; **crash and takeover matrix** (owner dies after 0..N chunks: the retry takes over after the lease, every chunk effect runs exactly once; stale owner fenced with `ErrClaimLost` on Checkpoint, Complete and Release; `Extend` keeps a live owner; withheld and > 64 KB answer `replay_unavailable` from `Begin`; checkpoint before Seal enforced; checkpoint rolls back with its chunk; real-crash test on PostgreSQL); `expected_version` helper 409 with current",
    "size": "M",
    "parallel_with": "U09,U18,U19",
-   "source": "features/F00-platform-kit.md:1175",
+   "source": "features/F00-platform-kit.md:1181",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -761,7 +761,7 @@
    "acceptance": "resolution order override > license > plan > default; fail closed; alias lookup; usage buffer flush on size/time/shutdown, threshold events idempotent; flag rollout stable (golden hashes)",
    "size": "M",
    "parallel_with": "U17,U19",
-   "source": "features/F00-platform-kit.md:1176",
+   "source": "features/F00-platform-kit.md:1182",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -805,7 +805,7 @@
    "acceptance": "numbers and headers equal 12 section 8; estimate > 10,000 rejected; leaky math property test; two-instance accuracy bound test; fail-open rule; api_usage_hourly rows; plan multipliers",
    "size": "L",
    "parallel_with": "U17,U20",
-   "source": "features/F00-platform-kit.md:1177",
+   "source": "features/F00-platform-kit.md:1183",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -851,7 +851,7 @@
    "acceptance": "RULE-18/19 tests on the 03 registry examples; one-query cache; lock behaviour; `setting.updated` with `old/new`; registry upsert idempotent; `DeleteScope` hook",
    "size": "L",
    "parallel_with": "U21",
-   "source": "features/F00-platform-kit.md:1178",
+   "source": "features/F00-platform-kit.md:1184",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -896,7 +896,7 @@
    "acceptance": "03 4.4 steps pass with a fake `Domain`; base-version conflict -> `conflicted`; three-way rebase conflicts by pointer; `DirectPublish` for Free/Pro; atomic rollback; epoch bump and events; prune keeps 50 / 12 months",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F00-platform-kit.md:1179",
+   "source": "features/F00-platform-kit.md:1185",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -940,7 +940,7 @@
    "acceptance": "JSON log fields (8.16) present; EMF output valid; level reload within 60 s (fake clock); redaction tests; no-op tracing below Full allocates nothing (benchmark)",
    "size": "M",
    "parallel_with": "U18,U19",
-   "source": "features/F00-platform-kit.md:1180",
+   "source": "features/F00-platform-kit.md:1186",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -980,7 +980,7 @@
    "acceptance": "`Build(Profile{API})` assembles App with only permitted pools; env table 8.12 parsed with errors listing every missing var; module `Register` failures list module name; SSM resolution cached per cold start",
    "size": "M",
    "parallel_with": "U24",
-   "source": "features/F00-platform-kit.md:1181",
+   "source": "features/F00-platform-kit.md:1187",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -1044,7 +1044,7 @@
    "acceptance": "each starts with a fake config; `cmd/lambda` zip <= 25 MB, `worker` <= 20 MB (CI check); SIGTERM graceful flush; cold start (no DB dial) < 100 ms measured on arm64 Floci",
    "size": "M",
    "parallel_with": "U25",
-   "source": "features/F00-platform-kit.md:1182",
+   "source": "features/F00-platform-kit.md:1188",
    "slice": "",
    "deps": [
     "F00:U15",
@@ -1087,7 +1087,7 @@
    "acceptance": "each lint has positive and negative fixtures under `testdata/`; smallfiles rules of 8.14; visibilitylint uses `entities.yaml`; CI wiring documented; running on this repo yields zero violations",
    "size": "M",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1183",
+   "source": "features/F00-platform-kit.md:1189",
    "slice": "",
    "deps": [
     "F00:U01"
@@ -1127,7 +1127,7 @@
    "acceptance": "`dq dev` brings up stack and serves `GET /v1/health` in < 60 s on a clean machine (docker); `dq up` deploys `dev-local` to Floci and passes smoke; `dq gen --check` fails on drift",
    "size": "M",
    "parallel_with": "U27",
-   "source": "features/F00-platform-kit.md:1184",
+   "source": "features/F00-platform-kit.md:1190",
    "slice": "",
    "deps": [
     "F00:U06",
@@ -1166,7 +1166,7 @@
    "acceptance": "for every route of the merged contract the harness runs the example request and validates the response with kin-openapi; error bodies validated against `Problem`; header assertions (X-Request-Id, X-RateLimit-*)",
    "size": "M",
    "parallel_with": "U28",
-   "source": "features/F00-platform-kit.md:1185",
+   "source": "features/F00-platform-kit.md:1191",
    "slice": "",
    "deps": [
     "F00:U04",
@@ -1205,7 +1205,7 @@
    "acceptance": "seed hooks let modules register generators; deterministic output (same seed => same sha256 of dump); mock server serves examples from `contract/*.yaml`",
    "size": "S",
    "parallel_with": "U27",
-   "source": "features/F00-platform-kit.md:1186",
+   "source": "features/F00-platform-kit.md:1192",
    "slice": "",
    "deps": [
     "F00:U07"
@@ -1241,7 +1241,7 @@
    "acceptance": "every RLS table: no-context errors, cross-tenant read/write denied, `WITH CHECK` blocks foreign inserts; IDOR matrix on a sample module; SQL-injection corpus on filter/cursor/sort; fails build if a new tenant table is not covered",
    "size": "M",
    "parallel_with": "U30",
-   "source": "features/F00-platform-kit.md:1187",
+   "source": "features/F00-platform-kit.md:1193",
    "slice": "",
    "deps": [
     "F00:U07",
@@ -1284,7 +1284,7 @@
    "acceptance": "on `dq up`: API Gateway -> `api` Lambda returns health; outbox event travels to SQS and `worker-events` consumes it once; EventBridge tick runs; migrations run via custom resource; records any Floci gap with fallback; gaps recorded as documented skips (Spike patch (Nov 19), S1 gaps matrix): Lambda authorizer result cache not implemented, 6 MB payload limit not enforced, Function URL client abort not propagated and Go `lambdaurl` helper unusable locally, SES inbound inert (feed raw MIME to the `email-in` handler through the local SMTP/inbound test harness), CodeDeploy canary and hooks not emulated, Scheduler flexible window/DST not emulated, `MaximumConcurrency` ignored, RDS Proxy control-plane only",
    "size": "M",
    "parallel_with": "U29",
-   "source": "features/F00-platform-kit.md:1188",
+   "source": "features/F00-platform-kit.md:1194",
    "slice": "",
    "deps": [
     "F00:U15",
@@ -1325,7 +1325,7 @@
    "acceptance": "benchmarks and thresholds of section 11; CI nightly publishes numbers; regression > 20 % fails",
    "size": "S",
    "parallel_with": "U30",
-   "source": "features/F00-platform-kit.md:1189",
+   "source": "features/F00-platform-kit.md:1195",
    "slice": "",
    "deps": [
     "F00:U10",
@@ -1365,7 +1365,7 @@
    "acceptance": "runbooks list commands and alarms; \"new module\" checklist produces a compiling empty module",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1190",
+   "source": "features/F00-platform-kit.md:1196",
    "slice": "",
    "deps": [
     "F00:U06",
@@ -1402,7 +1402,7 @@
    "acceptance": "`events.EmitDetached(ctx context.Context, db db.DB, ev Event) error` opens its own short transaction (`db.WithTx`), writes outbox (and change_log if `ev.Change` set) with the same validation as `Unit.Emit`, never blocks the caller (timeout 500 ms), failure is logged and counted (`events_detached_failed_total`); optional `ev.DedupeKey` + TTL 10 s suppresses repeats (used by F06 `gate.failed`). Test: caller tx rolled back, event still stored once",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F00-platform-kit.md:1191",
+   "source": "features/F00-platform-kit.md:1197",
    "slice": "",
    "deps": [
     "F00:U12"
@@ -1442,7 +1442,7 @@
    "acceptance": "Each feature owns its own files `internal/<module>/registry/{permissions,settings,events}.yaml` (no shared registry or barrel file is edited by feature units); the generator merges them into `internal/gen/registries_gen.go`; duplicate key across modules fails; output sorted and deterministic; `dq gen --check` fails on drift; UI side aggregation is F26-U09",
    "size": "M",
    "parallel_with": "U04",
-   "source": "features/F00-platform-kit.md:1192",
+   "source": "features/F00-platform-kit.md:1198",
    "slice": "",
    "deps": [
     "F00:U03"
@@ -1478,10 +1478,10 @@
     "internal/platform/testkit/tenancyfakes.go"
    ],
    "deps_raw": "U00",
-   "acceptance": "`go build ./...` passes; every signature of section 16.2 compiles; fakes satisfy every interface; doc comments quote `multi-company-deployment.md` sections; no signature may change later without a PR to F00 owners",
+   "acceptance": "`go build ./...` passes; every signature of section 16.2 for tenancy, the db router (`TxOptions.Placement`, `TxOptions.ReadOnlyHint`, `Config.Router`), tenantkms, admission and fleet compiles (`fanout` and `tenantcache` are frozen by U72 and U73); fakes satisfy every interface; doc comments quote `multi-company-deployment.md` sections; no signature may change later without a PR to F00 owners",
    "size": "S",
    "parallel_with": "U05",
-   "source": "features/F00-platform-kit.md:1193",
+   "source": "features/F00-platform-kit.md:1199",
    "slice": "",
    "deps": [
     "F00:U00"
@@ -1517,7 +1517,7 @@
    "acceptance": "`Resolve` by id and slug; TTL cache with jitter and singleflight; negative cache 5 s; fail-static `staleIfError`, unknown tenant fails closed; epoch compare triggers refetch; limits cached 15 s; fake clock tests for all 9 status behaviours of section 4.5 of the guide; no DB access outside `control_store.go`",
    "size": "M",
    "parallel_with": "U44, U48",
-   "source": "features/F00-platform-kit.md:1194",
+   "source": "features/F00-platform-kit.md:1200",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -1556,7 +1556,7 @@
    "acceptance": "LRU of pools keyed by `database_ref`, `MaxPools` and `MaxConnsTotal` honoured (property test with 50 fake databases), idle eviction closes connections, per-pool `PoolMax`, mode per database (`rds`, `rds-proxy`, `neon`), DSN resolved from the secret reference once per cold start, no DSN in logs (grep test), `Open` and `For` never dial until first query, `schema` tier sets `search_path` and `SET LOCAL ROLE` inside the transaction only",
    "size": "L",
    "parallel_with": "U43, U45, U48",
-   "source": "features/F00-platform-kit.md:1195",
+   "source": "features/F00-platform-kit.md:1201",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -1594,7 +1594,7 @@
    "acceptance": "`app.assert_fence` raises `DQ001` for missing, wrong-epoch, `moved`, `deleted` fences and for writes on `read_only`; Go maps `DQ001` to cache evict plus one retry then 503 `placement_changing`; `fence_optional` refused by `dq doctor` in prod profile; the extended `app.set_context` stays one statement and one round trip; test with two databases simulating a move",
    "size": "M",
    "parallel_with": "U46, U47",
-   "source": "features/F00-platform-kit.md:1196",
+   "source": "features/F00-platform-kit.md:1202",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -1636,7 +1636,7 @@
    "acceptance": "plan orders by ring then database; parallelism cap; one DDL stream per database; item failure halts only the ring and marks the placement `failed` while others finish; resume at the failed item; version-skew gate computed from `schema_head` versus `min_schema`; per-workspace `requires.schema.N` flag; new placement replays chain from empty; contract gate reads the fleet table; dry-run output lists items",
    "size": "L",
    "parallel_with": "U47, U49",
-   "source": "features/F00-platform-kit.md:1197",
+   "source": "features/F00-platform-kit.md:1203",
    "slice": "",
    "deps": [
     "F00:U06",
@@ -1679,7 +1679,7 @@
    "acceptance": "per-company token bucket and in-flight cap, strict mode with shared counter and lease TTL, share cap of reserved concurrency, `429` or `503 tenant_busy` with `Retry-After`; kill switches enforced by middleware and consumers; weighted dispatch with per-company batch share cap 0.5; noisy-neighbour test: company A saturates, company B p95 within 1.5x baseline",
    "size": "L",
    "parallel_with": "U46, U49",
-   "source": "features/F00-platform-kit.md:1198",
+   "source": "features/F00-platform-kit.md:1204",
    "slice": "",
    "deps": [
     "F00:U19",
@@ -1715,15 +1715,16 @@
     "internal/platform/tenantkms/shred.go",
     "internal/platform/tenantcache/key.go"
    ],
-   "deps_raw": "U42, U05",
+   "deps_raw": "U42, U05, U73",
    "acceptance": "data key per company with encryption context `{workspace_id,purpose,v}`; decrypt with another company's context fails (KMS fake and real in nightly); rotation re-wraps without re-encrypting content; shred zeroes wrapped keys and refuses later decrypts; `tenantcache.Key` is the only constructor, includes workspace id, rejects empty id",
    "size": "M",
    "parallel_with": "U43, U44",
-   "source": "features/F00-platform-kit.md:1199",
+   "source": "features/F00-platform-kit.md:1205",
    "slice": "",
    "deps": [
     "F00:U05",
-    "F00:U42"
+    "F00:U42",
+    "F00:U73"
    ],
    "soft_deps": [],
    "external": [],
@@ -1731,7 +1732,8 @@
    "deps_resolved": [
     "F00:U00",
     "F00:U05",
-    "F00:U42"
+    "F00:U42",
+    "F00:U73"
    ],
    "level": 3,
    "level_after_spikes": 3,
@@ -1755,17 +1757,18 @@
     "internal/platform/scheduler/fanout_ticks.go",
     "internal/platform/queue/attrs.go"
    ],
-   "deps_raw": "U13, U16, U43, U44",
+   "deps_raw": "U13, U16, U43, U44, U72",
    "acceptance": "relay and every W-class tick iterate placements with bounded parallelism and per-placement timeout and breaker; idle placements skipped by activity hint; queue attributes `workspace_id`, `placement_epoch`, `tier`, `ring` set and validated by consumers (mismatch to DLQ plus security alert); 200 fake placements finish a tick within the budget of section 16.4",
    "size": "L",
    "parallel_with": "U47, U50",
-   "source": "features/F00-platform-kit.md:1200",
+   "source": "features/F00-platform-kit.md:1206",
    "slice": "",
    "deps": [
     "F00:U13",
     "F00:U16",
     "F00:U43",
-    "F00:U44"
+    "F00:U44",
+    "F00:U72"
    ],
    "soft_deps": [],
    "external": [],
@@ -1775,7 +1778,8 @@
     "F00:U13",
     "F00:U16",
     "F00:U43",
-    "F00:U44"
+    "F00:U44",
+    "F00:U72"
    ],
    "level": 6,
    "level_after_spikes": 6,
@@ -1806,7 +1810,7 @@
    "acceptance": "registry lists every table with `workspace_id` in FK order from migrations; build fails when a tenant table is missing from the registry; `extract` copies one company into a staging schema; `verify` compares row counts and keyset checksums; `rows_restore` refuses foreign `workspace_id` and runs under FORCE RLS; replication helpers create publication with row filters on a PG16 container",
    "size": "L",
    "parallel_with": "U49, U51",
-   "source": "features/F00-platform-kit.md:1201",
+   "source": "features/F00-platform-kit.md:1207",
    "slice": "",
    "deps": [
     "F00:U06",
@@ -1854,7 +1858,7 @@
    "acceptance": "all fourteen tests of guide section 7.1 run against three fake placements (pooled, schema, silo containers); suite is a release blocker and fails when a new route is not covered by the IDOR matrix",
    "size": "L",
    "parallel_with": "U50, U52",
-   "source": "features/F00-platform-kit.md:1202",
+   "source": "features/F00-platform-kit.md:1208",
    "slice": "",
    "deps": [
     "F00:U29",
@@ -1902,7 +1906,7 @@
    "acceptance": "tenantctxlint flags mutable package-level variables and `init()` writes holding request or tenant data; cachekeylint rejects cache keys not built by `tenantcache.Key`; positive and negative fixtures; zero violations on the repo",
    "size": "S",
    "parallel_with": "U51, U53",
-   "source": "features/F00-platform-kit.md:1203",
+   "source": "features/F00-platform-kit.md:1209",
    "slice": "",
    "deps": [
     "F00:U25",
@@ -1939,7 +1943,7 @@
    "acceptance": "every log line carries `workspace_id`, `tier`, `placement_hash`, `ring`; EMF uses `workspace_id` as property, dimensions only tier, ring and database; PII guard test with seeded strings; pool and fence metrics (`db_pool_evictions`, `placement_stale_total`, `tenant_busy_total`)",
    "size": "S",
    "parallel_with": "U52, U54",
-   "source": "features/F00-platform-kit.md:1204",
+   "source": "features/F00-platform-kit.md:1210",
    "slice": "",
    "deps": [
     "F00:U22",
@@ -1975,7 +1979,7 @@
    "acceptance": "commands, alarms, rollback of a failed ring, how to add a database, how to read PoolSet metrics",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1205",
+   "source": "features/F00-platform-kit.md:1211",
    "slice": "",
    "deps": [
     "F00:U44",
@@ -2012,7 +2016,7 @@
    "acceptance": "`_base.yaml` holds `info`, `servers`, `bearerAuth`; `common.yaml` holds `Problem` (open string `code`), `PageInfo`, parameters `First`, `After`, `Last`, `Before`, `OrderBy`, `Filter`, `Include`, `Fields`, `IdempotencyKey` (header, 1..255), `WorkspaceHeader`, responses `Unauthorized`, `Forbidden`, `NotFound`, `Conflict`, `RateLimited`, `GateFailed`, `ValidationFailed`, `EntitlementRequired`, schema `Id`; every fragment `$ref`s these instead of redefining; `README.md` states the role of `_base`, `common` and the module files and one naming rule (`<module>.yaml`, kebab-case, one owner per file; legacy names `f21-data.yaml`, `f22-*.yaml` are renamed); lint passes on the merged file",
    "size": "S",
    "parallel_with": "F28-U01, F28-U39",
-   "source": "features/F00-platform-kit.md:1206",
+   "source": "features/F00-platform-kit.md:1212",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -2048,7 +2052,7 @@
    "acceptance": "one shared harness that, for every registered endpoint, issues a request for a hidden id and for a nonexistent id and asserts byte-identical status and body and the same size class (latency is the same class, not a hard gate); F04, F07, F19 and F28 register their endpoints (F04-U36 wires the first set); a fixture adds a hidden issue and checks that counts, group counts, sort order, cursors and `moved_to` do not change; fails closed when an endpoint is registered without a hidden fixture",
    "size": "M",
    "parallel_with": "F04-U36",
-   "source": "features/F00-platform-kit.md:1207",
+   "source": "features/F00-platform-kit.md:1213",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -2087,7 +2091,7 @@
    "acceptance": "wake retry only before the first statement, jittered, counted; whole-tx retry list; `AssertRoles` rejects `rolbypassrls`/`neon_superuser` for `draqen_app`; `neonlint` rejects session `SET`, `LISTEN`, non-xact `pg_advisory_lock` in request-path code and Neon-only SQL in migrations; the role script `deploy/sql/neon_roles.sql` (owned by F27-I71) is exercised by the test; pgbouncer 1.22 testcontainer suite green",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F00-platform-kit.md:1208",
+   "source": "features/F00-platform-kit.md:1214",
    "slice": "",
    "deps": [
     "F00:U05"
@@ -2121,7 +2125,7 @@
    "acceptance": "roles of `data-model/01` 4.5 exist (`draqen_app`, `draqen_worker`, `draqen_system` NOINHERIT, `draqen_authn`, `draqen_public`, `draqen_definer`, NOLOGIN privileged-mode roles); no `BYPASSRLS` role (`pg_roles` query empty); column grants of the matrix; `draqen_authn` holds `EXECUTE` on its three functions only; bare-session policy form `nullif(current_setting(.., true), '')` on every tenant table",
    "size": "M",
    "parallel_with": "U59",
-   "source": "features/F00-platform-kit.md:1209",
+   "source": "features/F00-platform-kit.md:1215",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -2157,7 +2161,7 @@
    "acceptance": "CI fails a `SECURITY DEFINER` function that is not in `data-model/01` 3.0.3, lacks `SET search_path`, is executable by PUBLIC, or takes the workspace as an argument outside the PRE list",
    "size": "S",
    "parallel_with": "U58",
-   "source": "features/F00-platform-kit.md:1210",
+   "source": "features/F00-platform-kit.md:1216",
    "slice": "",
    "deps": [
     "F00:U58"
@@ -2192,7 +2196,7 @@
    "acceptance": "a claimed job runs its handler as `draqen_app` with `app.set_context`; lint rejects a tenant table access in a function that runs as `draqen_system`; works through the Neon pooler (S4 step 12 measurement recorded, fallback two pools)",
    "size": "M",
    "parallel_with": "U59",
-   "source": "features/F00-platform-kit.md:1211",
+   "source": "features/F00-platform-kit.md:1217",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -2228,7 +2232,7 @@
    "acceptance": "a bare session as `draqen_app` sees 0 rows and writes 0 rows in every table of `schema.json` with `scope=tenant`; `draqen_system` cannot `SELECT *` from a tenant table; every definer function has `proconfig search_path`",
    "size": "S",
    "parallel_with": "U59, U60",
-   "source": "features/F00-platform-kit.md:1212",
+   "source": "features/F00-platform-kit.md:1218",
    "slice": "",
    "deps": [
     "F00:U57",
@@ -2265,7 +2269,7 @@
    "acceptance": "`ops.next_sync_id` reads `ws` from the GUC; one id per chunk; lint rejects `NextSyncID` before `audit.write`, a `team_counters` or issue-row statement, or an epoch bump in the same function (`data-model/02` 3.1 table)",
    "size": "M",
    "parallel_with": "U63, U64",
-   "source": "features/F00-platform-kit.md:1213",
+   "source": "features/F00-platform-kit.md:1219",
    "slice": "",
    "deps": [
     "F00:U05"
@@ -2299,7 +2303,7 @@
    "acceptance": "pairs of create, move, bulk status change, comment, access change and publish run concurrently under `lock_timeout = 2s` for 60 s with no deadlock and no timeout",
    "size": "M",
    "parallel_with": "U62",
-   "source": "features/F00-platform-kit.md:1214",
+   "source": "features/F00-platform-kit.md:1220",
    "slice": "",
    "deps": [
     "F00:U62"
@@ -2335,7 +2339,7 @@
    "acceptance": "`audit.write` inserts an unsealed row and a payload row; the hourly sealer assigns `workspace_seq`, `prev_hash`, `row_hash`, `sealed_at` in batches of 5,000; the anchor covers sealed rows only; verification passes after a payload is erased; only the NULL to value update is allowed",
    "size": "L",
    "parallel_with": "U62",
-   "source": "features/F00-platform-kit.md:1215",
+   "source": "features/F00-platform-kit.md:1221",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -2372,7 +2376,7 @@
    "acceptance": "read, unread and snooze changes write a per-user cursor row and never allocate a `sync_id`; a sync client sees them through its own cursor",
    "size": "M",
    "parallel_with": "U62",
-   "source": "features/F00-platform-kit.md:1216",
+   "source": "features/F00-platform-kit.md:1222",
    "slice": "",
    "deps": [
     "F00:U05"
@@ -2407,7 +2411,7 @@
    "acceptance": "`app.set_context` returns both epochs in the same round trip; a group change bumps member epochs in one ascending batch; a role change bumps only `roles_epoch`; snapshot key is the pair; **the pair lives in `db.TxInfo`, read from each transaction's own `app.set_context` (not on `reqctx.Actor`): a revocation committed between two transactions of one request is effective in the second; `authz` outside a transaction returns `ErrNoTxContext`**",
    "size": "M",
    "parallel_with": "U62",
-   "source": "features/F00-platform-kit.md:1217",
+   "source": "features/F00-platform-kit.md:1223",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -2445,7 +2449,7 @@
    "acceptance": "`partition_registry.class` set for every managed table; every PART table has a `DEFAULT` partition; a row in a default partition raises the alert and flips the write gate, clearing when moved; PART-D pre-created 30 days",
    "size": "M",
    "parallel_with": "U68",
-   "source": "features/F00-platform-kit.md:1218",
+   "source": "features/F00-platform-kit.md:1224",
    "slice": "",
    "deps": [
     "F00:U05"
@@ -2480,7 +2484,7 @@
    "acceptance": "a partition with rows of a held workspace is copied to `<table>_held` and then dropped in one transaction; other tenants' rows are not pinned; `keep` notifications land in `notification_keeps`; release removes the copy",
    "size": "L",
    "parallel_with": "U67",
-   "source": "features/F00-platform-kit.md:1219",
+   "source": "features/F00-platform-kit.md:1225",
    "slice": "",
    "deps": [
     "F00:U67"
@@ -2515,7 +2519,7 @@
    "acceptance": "personal fields are written to `audit_payloads` only; the class table of `data-model/06` 14.1 equals the seeded `retention_targets`; per-workspace knobs exist only for `notifications_read` and `audit_log`",
    "size": "M",
    "parallel_with": "U68",
-   "source": "features/F00-platform-kit.md:1220",
+   "source": "features/F00-platform-kit.md:1226",
    "slice": "",
    "deps": [
     "F00:U64"
@@ -2551,7 +2555,7 @@
    "acceptance": "every plaintext store of 06 14.5 is registered; the job redacts by subject and by entity id (F19 RULE-13), skips held workspaces until release, writes one audit row; a test fails when a new column named in a payload catalogue is not registered",
    "size": "L",
    "parallel_with": "U69",
-   "source": "features/F00-platform-kit.md:1221",
+   "source": "features/F00-platform-kit.md:1227",
    "slice": "",
    "deps": [
     "F00:U69"
@@ -2585,7 +2589,7 @@
    "acceptance": "CI applies `docs/db/ddl/*.sql` after the tables of `schema.json` to an empty PostgreSQL 16 with 0 errors; every table appears exactly once in `docs/db/migrations-order.md` and every FK target is created in the same or an earlier migration",
    "size": "S",
    "parallel_with": "none",
-   "source": "features/F00-platform-kit.md:1222",
+   "source": "features/F00-platform-kit.md:1228",
    "slice": "",
    "deps": [
     "F00:U58"
@@ -2601,6 +2605,73 @@
    "level_after_spikes": 5,
    "duration_days": 0.5,
    "earliest_finish_days": 6.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U72",
+   "feature": "F00",
+   "local_id": "U72",
+   "num": 72,
+   "title": "Freeze fan-out interfaces (stubs + fakes)",
+   "side": "api",
+   "files_raw": "`internal/platform/fanout/api.go`; `internal/platform/testkit/fanoutfakes.go`",
+   "paths": [
+    "internal/platform/fanout/api.go",
+    "internal/platform/testkit/fanoutfakes.go"
+   ],
+   "deps_raw": "U42",
+   "acceptance": "`go build ./...` passes; every `fanout` signature of section 16.2 (`ForEach`, `Options`, `Result`) compiles and is documented with section 16.3; the fake runs `fn` per placement with bounded parallelism and collects per-placement errors; `Result` fields frozen (placement, error, duration, skipped reason); no signature may change later without a PR to F00 owners (follow-up of the U42 review, resolves M01)",
+   "size": "S",
+   "parallel_with": "U49",
+   "source": "features/F00-platform-kit.md:1229",
+   "slice": "",
+   "deps": [
+    "F00:U42"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U42"
+   ],
+   "level": 2,
+   "level_after_spikes": 2,
+   "duration_days": 0.5,
+   "earliest_finish_days": 2.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U73",
+   "feature": "F00",
+   "local_id": "U73",
+   "num": 73,
+   "title": "Freeze tenant cache key interface",
+   "side": "api",
+   "files_raw": "`internal/platform/tenantcache/api.go`",
+   "paths": [
+    "internal/platform/tenantcache/api.go"
+   ],
+   "deps_raw": "U42",
+   "acceptance": "`Key(ws, kind, parts...)` signature frozen; decision recorded in the doc comment: nil workspace or empty kind panics in tests and returns a recognisable error key in production (never a shared key); key format `t:<ws>:<kind>:<p1>:<p2>`; `go build ./...` passes; compile-time assertion test; no signature may change without a PR to F00 owners (follow-up of the U42 review, resolves M01)",
+   "size": "S",
+   "parallel_with": "U48, U52",
+   "source": "features/F00-platform-kit.md:1230",
+   "slice": "",
+   "deps": [
+    "F00:U42"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U42"
+   ],
+   "level": 2,
+   "level_after_spikes": 2,
+   "duration_days": 0.5,
+   "earliest_finish_days": 2.0,
    "on_critical_path": false
   },
   {
@@ -12716,7 +12787,7 @@
    "acceptance": "Spectral lint passes; generated Go stubs and TS client compile; mock returns fixtures for all 8 operations incl. 422 gate",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F08-list-board-layouts.md:1120",
+   "source": "features/F08-list-board-layouts.md:1122",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -12753,7 +12824,7 @@
    "acceptance": "Deterministic generator (seeded RNG) for 100/1k/10k/50k issues with parents, labels, multi-assignee, nulls, long titles, restricted subset; SQL seed loads 1M rows for perf",
    "size": "M",
    "parallel_with": "all",
-   "source": "features/F08-list-board-layouts.md:1121",
+   "source": "features/F08-list-board-layouts.md:1123",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -12790,7 +12861,7 @@
    "acceptance": "All vectors of 8.2 pass in both languages; fuzz 10k cases keep invariants; Go and TS produce identical output for 100k random pairs",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F08-list-board-layouts.md:1122",
+   "source": "features/F08-list-board-layouts.md:1124",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -12824,7 +12895,7 @@
    "acceptance": "Precedence of 3.4 verified with shared JSON fixture (also used by Go in U17); URL round trip lossless; 2 KB filter rule",
    "size": "M",
    "parallel_with": "U05,U06",
-   "source": "features/F08-list-board-layouts.md:1123",
+   "source": "features/F08-list-board-layouts.md:1125",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -12860,7 +12931,7 @@
    "acceptance": "Upsert/remove 50k issues < 150 ms; memory < 400 B/issue; secondary indexes consistent after random delta fuzz",
    "size": "L",
    "parallel_with": "U04,U06",
-   "source": "features/F08-list-board-layouts.md:1124",
+   "source": "features/F08-list-board-layouts.md:1126",
    "slice": "",
    "deps": [
     "F08:F08-U02"
@@ -12903,7 +12974,7 @@
    "acceptance": "Golden tests for filter AST comparators (04 9.7), RULE-9/10/11/12/13, manual vs priority sort; 10k recompute <= 16 ms, flatten <= 4 ms; local-complete predicate table-tested",
    "size": "L",
    "parallel_with": "U07",
-   "source": "features/F08-list-board-layouts.md:1125",
+   "source": "features/F08-list-board-layouts.md:1127",
    "slice": "",
    "deps": [
     "F08:F08-U05"
@@ -12941,7 +13012,7 @@
    "acceptance": "100k-row viewport test mounts <= 120 rows; anchor keeps first visible row stable across 1,000 random model changes; no rAF flood (range updates only on index change)",
    "size": "M",
    "parallel_with": "U05,U06",
-   "source": "features/F08-list-board-layouts.md:1126",
+   "source": "features/F08-list-board-layouts.md:1128",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -12973,7 +13044,7 @@
    "acceptance": "Local mode and server mode produce identical `FlatModel` for the same fixtures (parity test); partial merge flow of 9.3.5 works with mock",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F08-list-board-layouts.md:1127",
+   "source": "features/F08-list-board-layouts.md:1129",
    "slice": "",
    "deps": [
     "F08:F08-U01",
@@ -13017,7 +13088,7 @@
    "acceptance": "RULE-1 tab visibility; override saved debounced; dirty chip; roving tabs; keyboard `G` chords; container-query overflow",
    "size": "L",
    "parallel_with": "U10",
-   "source": "features/F08-list-board-layouts.md:1128",
+   "source": "features/F08-list-board-layouts.md:1130",
    "slice": "",
    "deps": [
     "F08:F08-U04"
@@ -13056,7 +13127,7 @@
    "acceptance": "Renders 10k at 60 fps (perf spec); one-row re-render on delta; nesting per RULE-9; sticky overlay header; a11y treegrid roles",
    "size": "L",
    "parallel_with": "U09",
-   "source": "features/F08-list-board-layouts.md:1129",
+   "source": "features/F08-list-board-layouts.md:1131",
    "slice": "",
    "deps": [
     "F08:F08-U07",
@@ -13096,7 +13167,7 @@
    "acceptance": "Every picker applies optimistically and rolls back per RULE-18; actions disabled with reasons by atoms; menu acts on selection vs row per 9.8.3",
    "size": "L",
    "parallel_with": "U12",
-   "source": "features/F08-list-board-layouts.md:1130",
+   "source": "features/F08-list-board-layouts.md:1132",
    "slice": "",
    "deps": [
     "F08:F08-U10"
@@ -13132,7 +13203,7 @@
    "acceptance": "RULE-14/16/17; chunking at 250 with shared change group; progress and cancel; summary toast; range select matches visual order",
    "size": "L",
    "parallel_with": "U11",
-   "source": "features/F08-list-board-layouts.md:1131",
+   "source": "features/F08-list-board-layouts.md:1133",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -13170,7 +13241,7 @@
    "acceptance": "9.9 table covered by Playwright key tests; RULE-15, RULE-33; no key fires from inputs; shortcut overrides honoured",
    "size": "M",
    "parallel_with": "U11,U12",
-   "source": "features/F08-list-board-layouts.md:1132",
+   "source": "features/F08-list-board-layouts.md:1134",
    "slice": "",
    "deps": [
     "F08:F08-U10"
@@ -13208,7 +13279,7 @@
    "acceptance": "`resolveDrop` truth table 9.4 (both sort modes, sub-groups, lanes); autoscroll speed formula; works inside shadow root; Esc cancel; touch long-press",
    "size": "L",
    "parallel_with": "U15",
-   "source": "features/F08-list-board-layouts.md:1133",
+   "source": "features/F08-list-board-layouts.md:1135",
    "slice": "",
    "deps": [
     "F08:F08-U03",
@@ -13244,7 +13315,7 @@
    "acceptance": "All `reason` codes; comment gate; grouped bulk sets; no modal stacking; returns focus; exported from shared index",
    "size": "M",
    "parallel_with": "U14",
-   "source": "features/F08-list-board-layouts.md:1134",
+   "source": "features/F08-list-board-layouts.md:1136",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -13282,7 +13353,7 @@
    "acceptance": "grid keyboard model; resize/reorder persisted in override; auto-fit; frozen columns",
    "size": "L",
    "parallel_with": "U17..",
-   "source": "features/F08-list-board-layouts.md:1135",
+   "source": "features/F08-list-board-layouts.md:1137",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -13324,7 +13395,7 @@
    "acceptance": "Per-column virtualization (5k cards in a column smooth); lanes collapse `T`; WIP per RULE-27 with soft/hard; Shift+wheel; column `+` quick add; `[` / `]`",
    "size": "L",
    "parallel_with": "U16",
-   "source": "features/F08-list-board-layouts.md:1136",
+   "source": "features/F08-list-board-layouts.md:1138",
    "slice": "",
    "deps": [
     "F08:F08-U07",
@@ -13363,7 +13434,7 @@
    "acceptance": "RULE-22 history semantics (Back closes peek once); J/K replace; moved key rewrite; <100 ms from cache; overlay on tablet; View Transition fallback",
    "size": "M",
    "parallel_with": "U16,U17",
-   "source": "features/F08-list-board-layouts.md:1137",
+   "source": "features/F08-list-board-layouts.md:1139",
    "slice": "",
    "deps": [
     "F08:F08-U10"
@@ -13406,7 +13477,7 @@
    "acceptance": "Contract tests pass; EXPLAIN shapes per 8.4; p95 query < 150 ms at 1M; visibility never leaks (tenant/security/customer suites)",
    "size": "L",
    "parallel_with": "U20,U21",
-   "source": "features/F08-list-board-layouts.md:1138",
+   "source": "features/F08-list-board-layouts.md:1140",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -13445,7 +13516,7 @@
    "acceptance": "RULE-5..8 tests; concurrent reorders keep total order (property test); gate failure rolls back whole request; no version bump; p95 < 100 ms",
    "size": "L",
    "parallel_with": "U19,U21",
-   "source": "features/F08-list-board-layouts.md:1139",
+   "source": "features/F08-list-board-layouts.md:1141",
    "slice": "",
    "deps": [
     "F08:F08-U03"
@@ -13484,7 +13555,7 @@
    "acceptance": "Per-item results for every error code; atomic mode; idempotent replay; undo window and `409` on changed version; `issue.batch_applied` emitted once",
    "size": "L",
    "parallel_with": "U19,U20",
-   "source": "features/F08-list-board-layouts.md:1140",
+   "source": "features/F08-list-board-layouts.md:1142",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -13523,7 +13594,7 @@
    "acceptance": "Optimistic concurrency; only own row; unknown keys rejected; Go resolve equals TS on shared fixture",
    "size": "M",
    "parallel_with": "U19..",
-   "source": "features/F08-list-board-layouts.md:1141",
+   "source": "features/F08-list-board-layouts.md:1143",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -13558,7 +13629,7 @@
    "acceptance": "Horizontal windowing; drag/resize patches dates (RULE-29); 2k bars smooth; lazy chunk <= 40 KB",
    "size": "L",
    "parallel_with": "U24",
-   "source": "features/F08-list-board-layouts.md:1142",
+   "source": "features/F08-list-board-layouts.md:1144",
    "slice": "",
    "deps": [
     "F08:F08-U07",
@@ -13595,7 +13666,7 @@
    "acceptance": "Layout of 500 nodes < 300 ms in worker; keyboard traversal; RULE-30 banner; lazy chunk budget",
    "size": "L",
    "parallel_with": "U23",
-   "source": "features/F08-list-board-layouts.md:1143",
+   "source": "features/F08-list-board-layouts.md:1145",
    "slice": "",
    "deps": [
     "F08:F08-U08"
@@ -13630,7 +13701,7 @@
    "acceptance": "All states of 9.10 per layout; phone card list; swipe thresholds; reduced motion",
    "size": "M",
    "parallel_with": "U26",
-   "source": "features/F08-list-board-layouts.md:1144",
+   "source": "features/F08-list-board-layouts.md:1146",
    "slice": "",
    "deps": [
     "F08:F08-U10"
@@ -13665,7 +13736,7 @@
    "acceptance": "Extraction check finds no hard-coded strings; axe has zero serious violations on all layouts; pseudo-locale visual test",
    "size": "M",
    "parallel_with": "U25",
-   "source": "features/F08-list-board-layouts.md:1145",
+   "source": "features/F08-list-board-layouts.md:1147",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -13715,7 +13786,7 @@
    "acceptance": "All 9.13 rows asserted on seeded 10k data; fails CI on regression > 10%",
    "size": "M",
    "parallel_with": "-",
-   "source": "features/F08-list-board-layouts.md:1146",
+   "source": "features/F08-list-board-layouts.md:1148",
    "slice": "",
    "deps": [
     "F08:F08-U02",
@@ -13753,7 +13824,7 @@
    "acceptance": "OpenAPI conformance for 8 operations (request/response validation); Floci/docker integration scenarios of section 11",
    "size": "M",
    "parallel_with": "U27",
-   "source": "features/F08-list-board-layouts.md:1147",
+   "source": "features/F08-list-board-layouts.md:1149",
    "slice": "",
    "deps": [
     "F08:F08-U19",
@@ -13800,7 +13871,7 @@
    "acceptance": "Scenarios of section 11 green on Chromium/WebKit/Firefox (desktop) and Chromium mobile emulation",
    "size": "L",
    "parallel_with": "-",
-   "source": "features/F08-list-board-layouts.md:1148",
+   "source": "features/F08-list-board-layouts.md:1150",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -13850,7 +13921,7 @@
    "acceptance": "Keyboard help sheet generated from `shortcuts.json`; documented URL params",
    "size": "S",
    "parallel_with": "-",
-   "source": "features/F08-list-board-layouts.md:1149",
+   "source": "features/F08-list-board-layouts.md:1151",
    "slice": "",
    "deps": [
     "F08:F08-U01",
@@ -43527,7 +43598,7 @@
    "level_after_spikes": 7,
    "duration_days": 1.0,
    "earliest_finish_days": 9.5,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F29:F29-U12",
@@ -43640,7 +43711,7 @@
    "level_after_spikes": 7,
    "duration_days": 1.0,
    "earliest_finish_days": 9.5,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F29:F29-U15",
@@ -44810,7 +44881,7 @@
   "F20:F20-U09",
   "F20:F20-U13",
   "F29:F29-U02",
-  "F29:F29-U11",
+  "F29:F29-U14",
   "F29:F29-U16",
   "F29:F29-U18",
   "F29:F29-U19",
