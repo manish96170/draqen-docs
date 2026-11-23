@@ -38,6 +38,13 @@ List/create/edit/disable, URL, resource types, team scope, secret reveal-once/ro
 - **MCP server:** enable/disable, endpoint URL, token management, tool allow-list per scope, usage log. Auth via OAuth or API key.
 - Rate-limit usage panel (Linear-style headers: requests/cost used vs plan).
 
+### 6a. Linear-parity additions (Added Nov 23 (batch 26, `review/linear-settings-parity.md`); proposals awaiting owner, not owner decisions.)
+- **Naming.** The nav label of "OAuth apps" is **Applications** (installed and approved third-party apps); the page is unchanged.
+- **Asks = intake.** Linear's Asks (Slack, email and web-form intake) are delivered by existing features: email-to-ticket (F16), Slack and Teams create-from-message and channel routing (F20, `intake_sources kind='slack'`), customer portal `/portal/new` (F14, F16). Anonymous web forms stay deferred (`04-phases.md`). There is no separate Asks page; the settings shell entry "Asks (intake)" links to this mapping.
+- **MCP connectors (outbound, after first release).** Second tab of the MCP page: allow-listed outbound MCP servers that Loops and agents may call (name, https URL, auth kind, secret reference in the vault, per-connector tool allow-list, enable switch, test connection). Off by default; `F28-U48` to `U50`. Distinct from the MCP **server** above (inbound).
+- **Google Sheets (after first release).** One-way scheduled sync of a saved view to a sheet (OAuth, token in the vault); off by default; F21-U41 to U43. Until then use view export (CSV, JSON, XLSX) or the read-only BI credentials (F23).
+- **Contact, community, status links** are not integrations; see `ui/shell.md` 2.3.
+
 ## 7. API
 `GET /v1/integrations`, `POST /v1/integrations/{type}/connect`, `POST /v1/integrations/{id}/test`, `DELETE /v1/integrations/{id}`, `GET/POST /v1/channel-routes`, `GET/POST /v1/email/addresses`, `POST /v1/email/domains/verify`, `GET/POST /v1/webhooks`, `GET /v1/webhooks/{id}/deliveries`, `POST /v1/webhooks/{id}/redeliver`, `GET/POST /v1/api-keys`, `GET/POST /v1/oauth-apps`, `GET/PATCH /v1/mcp`.
 

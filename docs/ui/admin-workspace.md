@@ -8,7 +8,12 @@ Provenance: Nov 16 answers. Related: ADR-009, `11-data-model.md` 3.16-3.17, `16-
 ## 1. Pages
 General, Terminology, Blueprints, Branding, Regional, Realtime, Security policy, **Strict data rules** (Security group; section 6a), Plan and usage and Danger zone (export/delete, owner transfer; no separate sections yet).
 
-## 2. Terminology (decided)
+### 1a. Linear-parity additions (Added Nov 23 (batch 26, `review/linear-settings-parity.md`); proposals awaiting owner, not owner decisions.)
+- **Help links** (Settings > Administration > Workspace, section "Help menu"): five optional URL fields `help.docs_url`, `help.contact_url`, `help.community_url`, `help.status_url`, `help.changelog_url`; empty by default so no help link shows; https only; a host `features.help` object overrides them; shown with `SourceBadge`. The Help menu itself is in `ui/shell.md` 2.3 (F26-U53).
+- **Project labels** (tab next to Labels, components, versions): workspace-level project labels, separate from issue labels (table `project_labels`, atom `project.label.manage`, F10-U12 API). First release is not blocked; planned page, tier P.
+- **Project updates default**: workspace default for `projects.update_reminder_cadence_days` (null = off) and the reminder rule switch; the per-project override stays on the project Settings tab (`ui/planning.md`).
+- **Custom emojis** (after first release, F05-U33 to U35): admin list with upload, rename, delete; flag `issue_detail.custom_emojis`, default off.
+
 Renameable terms (singular + plural, per language): **Issue, Sub-issue, Team, Project, Milestone, Cycle, Customer, Label, Component, Version, Workspace, Status, Priority, Resolution.** Arbitrary UI-string overrides are **not** offered (decision: offer only what Linear offers; Linear's behaviour **unverified**). The `ui_string_overrides` table stays for our own support/white-label use only, not exposed in admin.
 - Terms are looked up from `terminology` (workspace) with fallback to the language catalogue; shortcuts/help text and emails use the same lookup.
 - Issue **types** are separate and have their own names (ui/admin-workflow.md).

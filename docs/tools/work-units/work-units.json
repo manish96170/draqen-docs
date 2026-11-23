@@ -26237,7 +26237,7 @@
    "acceptance": "adds `running` status, 2 indexes; migration test up/down; RLS lint passes",
    "size": "S",
    "parallel_with": "02,03",
-   "source": "features/F18-rules-engine.md:1266",
+   "source": "features/F18-rules-engine.md:1277",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -26270,7 +26270,7 @@
    "acceptance": "decode/encode round-trip for 8 seed JSONs; canonical hash stable; depth/size limits enforced",
    "size": "S",
    "parallel_with": "01,03",
-   "source": "features/F18-rules-engine.md:1267",
+   "source": "features/F18-rules-engine.md:1278",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -26300,7 +26300,7 @@
    "acceptance": "grammar table tests (>=60 cases), escaping per sink, `\\{{`, typed passthrough, 50 ms budget, no re-evaluation; fuzz test no panic",
    "size": "M",
    "parallel_with": "02,04",
-   "source": "features/F18-rules-engine.md:1268",
+   "source": "features/F18-rules-engine.md:1279",
    "slice": "",
    "deps": [
     "F18:F18-02"
@@ -26334,7 +26334,7 @@
    "acceptance": "ten trigger ids exactly; registry JSON matches schema; stable ordering",
    "size": "S",
    "parallel_with": "03",
-   "source": "features/F18-rules-engine.md:1269",
+   "source": "features/F18-rules-engine.md:1280",
    "slice": "",
    "deps": [
     "F18:F18-02",
@@ -26370,7 +26370,7 @@
    "acceptance": "unit tests incl. NFKC, whole word, ANY/ALL matrices; AST->SQL for `age`/relative",
    "size": "M",
    "parallel_with": "03",
-   "source": "features/F18-rules-engine.md:1270",
+   "source": "features/F18-rules-engine.md:1281",
    "slice": "",
    "deps": [],
    "soft_deps": [
@@ -26404,7 +26404,7 @@
    "acceptance": "one test per validation code; `rule_references` rows match",
    "size": "M",
    "parallel_with": "07",
-   "source": "features/F18-rules-engine.md:1271",
+   "source": "features/F18-rules-engine.md:1282",
    "slice": "",
    "deps": [
     "F18:F18-02",
@@ -26447,7 +26447,7 @@
    "acceptance": "queries use listed indexes (EXPLAIN tests); RLS tests",
    "size": "M",
    "parallel_with": "06",
-   "source": "features/F18-rules-engine.md:1272",
+   "source": "features/F18-rules-engine.md:1283",
    "slice": "",
    "deps": [
     "F18:F18-01"
@@ -26485,7 +26485,7 @@
    "acceptance": "publish atomic, no-op on same hash, delays canceled on step change, events emitted, 409s",
    "size": "L",
    "parallel_with": "09",
-   "source": "features/F18-rules-engine.md:1273",
+   "source": "features/F18-rules-engine.md:1284",
    "slice": "",
    "deps": [
     "F18:F18-06",
@@ -26528,7 +26528,7 @@
    "acceptance": "RULE-1..11,24,29 scenarios; replay idempotent; loop chains blocked",
    "size": "L",
    "parallel_with": "08",
-   "source": "features/F18-rules-engine.md:1274",
+   "source": "features/F18-rules-engine.md:1285",
    "slice": "",
    "deps": [
     "F18:F18-04",
@@ -26567,7 +26567,7 @@
    "acceptance": "exact counts under concurrent consumers; 80/95/100 events once; pause/clear; free paths not counted",
    "size": "M",
    "parallel_with": "11",
-   "source": "features/F18-rules-engine.md:1275",
+   "source": "features/F18-rules-engine.md:1286",
    "slice": "",
    "deps": [
     "F18:F18-07",
@@ -26605,7 +26605,7 @@
    "acceptance": "per-action simulate/execute tests; gate failures surfaced; ceiling denies; idempotent replay",
    "size": "L",
    "parallel_with": "12,13",
-   "source": "features/F18-rules-engine.md:1276",
+   "source": "features/F18-rules-engine.md:1287",
    "slice": "",
    "deps": [
     "F18:F18-04"
@@ -26641,7 +26641,7 @@
    "acceptance": "SSRF blocked, level filtering on recipients/targets, 20-per-run cap, create idempotent",
    "size": "L",
    "parallel_with": "11",
-   "source": "features/F18-rules-engine.md:1277",
+   "source": "features/F18-rules-engine.md:1288",
    "slice": "",
    "deps": [
     "F18:F18-04"
@@ -26676,7 +26676,7 @@
    "acceptance": "RULE-19/20 scenarios incl. recheck false, expire, rule changed, issue deleted",
    "size": "M",
    "parallel_with": "11,12,14",
-   "source": "features/F18-rules-engine.md:1278",
+   "source": "features/F18-rules-engine.md:1289",
    "slice": "",
    "deps": [
     "F18:F18-09"
@@ -26710,7 +26710,7 @@
    "acceptance": "DST cases, window catch-up 24 h, cap 500 + cursor, subject-less run",
    "size": "M",
    "parallel_with": "13",
-   "source": "features/F18-rules-engine.md:1279",
+   "source": "features/F18-rules-engine.md:1290",
    "slice": "",
    "deps": [
     "F18:F18-09"
@@ -26745,7 +26745,7 @@
    "acceptance": "auth, allow-list, `Webhook-Id` dedupe, 413/429, mapping JSONPath, secret rotation grace",
    "size": "M",
    "parallel_with": "14",
-   "source": "features/F18-rules-engine.md:1280",
+   "source": "features/F18-rules-engine.md:1291",
    "slice": "",
    "deps": [
     "F18:F18-07",
@@ -26782,7 +26782,7 @@
    "acceptance": "zero side-effect proof (DB diff + no outbox), not counted, live counted once, 30-day purge",
    "size": "M",
    "parallel_with": "17",
-   "source": "features/F18-rules-engine.md:1281",
+   "source": "features/F18-rules-engine.md:1292",
    "slice": "",
    "deps": [
     "F18:F18-09",
@@ -26821,7 +26821,7 @@
    "acceptance": "every check code reachable in tests; redaction for unreadable issues; date-window enforcement",
    "size": "M",
    "parallel_with": "16",
-   "source": "features/F18-rules-engine.md:1282",
+   "source": "features/F18-rules-engine.md:1293",
    "slice": "",
    "deps": [
     "F18:F18-09"
@@ -26858,7 +26858,7 @@
    "acceptance": "8 templates validate and run in e2e; import maps refs; compile matches 06 7.1 example",
    "size": "M",
    "parallel_with": "16,17",
-   "source": "features/F18-rules-engine.md:1283",
+   "source": "features/F18-rules-engine.md:1294",
    "slice": "",
    "deps": [
     "F18:F18-08"
@@ -26903,7 +26903,7 @@
    "acceptance": "every operation conforms; atoms per op verified; entitlement 402",
    "size": "M",
    "parallel_with": "20",
-   "source": "features/F18-rules-engine.md:1284",
+   "source": "features/F18-rules-engine.md:1295",
    "slice": "",
    "deps": [
     "F18:F18-08",
@@ -26946,7 +26946,7 @@
    "acceptance": "dashboards load; alarms defined; reaper test",
    "size": "S",
    "parallel_with": "19",
-   "source": "features/F18-rules-engine.md:1285",
+   "source": "features/F18-rules-engine.md:1296",
    "slice": "",
    "deps": [
     "F18:F18-09",
@@ -26985,7 +26985,7 @@
    "acceptance": "list/empty/error/forbidden/offline states; reorder optimistic + rollback; a11y audit",
    "size": "M",
    "parallel_with": "22",
-   "source": "features/F18-rules-engine.md:1286",
+   "source": "features/F18-rules-engine.md:1297",
    "slice": "",
    "deps": [
     "F18:F18-19"
@@ -27019,7 +27019,7 @@
    "acceptance": "all 9 actions editable; autosave + 409 rebase; keyboard reorder; validation chips",
    "size": "L",
    "parallel_with": "21,23",
-   "source": "features/F18-rules-engine.md:1287",
+   "source": "features/F18-rules-engine.md:1298",
    "slice": "",
    "deps": [
     "F18:F18-19"
@@ -27055,7 +27055,7 @@
    "acceptance": "autocomplete < 100 ms, taint errors, dry-run result rendering, live-run confirm",
    "size": "L",
    "parallel_with": "22",
-   "source": "features/F18-rules-engine.md:1288",
+   "source": "features/F18-rules-engine.md:1299",
    "slice": "",
    "deps": [
     "F18:F18-22"
@@ -27089,7 +27089,7 @@
    "acceptance": "keyset infinite scroll, redaction display, explain checklist",
    "size": "M",
    "parallel_with": "21",
-   "source": "features/F18-rules-engine.md:1289",
+   "source": "features/F18-rules-engine.md:1300",
    "slice": "",
    "deps": [
     "F18:F18-19"
@@ -27127,7 +27127,7 @@
    "acceptance": "meter states, secret reveal-once, template params, unresolved-ref mapping",
    "size": "M",
    "parallel_with": "24",
-   "source": "features/F18-rules-engine.md:1290",
+   "source": "features/F18-rules-engine.md:1301",
    "slice": "",
    "deps": [
     "F18:F18-19"
@@ -27162,7 +27162,7 @@
    "acceptance": "mocks cover all error codes and states; 30+ fixture rules (every trigger/action)",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F18-rules-engine.md:1291",
+   "source": "features/F18-rules-engine.md:1302",
    "slice": "",
    "deps": [
     "F18:F18-02"
@@ -27195,7 +27195,7 @@
    "acceptance": "all paths/status codes validated against `contract/rules.yaml`; problem+json shapes",
    "size": "S",
    "parallel_with": "28",
-   "source": "features/F18-rules-engine.md:1292",
+   "source": "features/F18-rules-engine.md:1303",
    "slice": "",
    "deps": [
     "F18:F18-19"
@@ -27228,7 +27228,7 @@
    "acceptance": "scenarios in section 11.3 pass on Floci/docker",
    "size": "M",
    "parallel_with": "27",
-   "source": "features/F18-rules-engine.md:1293",
+   "source": "features/F18-rules-engine.md:1304",
    "slice": "",
    "deps": [
     "F18:F18-19",
@@ -27264,7 +27264,7 @@
    "acceptance": "no missing keys; pseudo-locale visual test; help page",
    "size": "S",
    "parallel_with": "28",
-   "source": "features/F18-rules-engine.md:1294",
+   "source": "features/F18-rules-engine.md:1305",
    "slice": "",
    "deps": [
     "F18:F18-21",
@@ -37891,7 +37891,7 @@
     "src/platform/shell/*"
    ],
    "deps_raw": "U04, U05, U06, U09",
-   "acceptance": "9.8; `resolveSidebar` 30 fixtures; reorder persists via prefs; locked items; workspace switcher rules; shell renders from cached nav < 100 ms",
+   "acceptance": "9.8; `resolveSidebar` 30 fixtures; reorder persists via prefs; locked items; workspace switcher rules; shell renders from cached nav < 100 ms; one settings shell with a side nav grouped Personal, Issues, Projects, Features, Integrations, Administration and Your teams (`ui/shell.md` 2.4) that links every built settings page, shows planned pages as placeholders and wraps the five Preferences pages; entries filtered by permission and plan",
    "size": "L",
    "parallel_with": "U22, U23",
    "source": "features/F26-ui-shell-sync-engine.md:1003",
@@ -38771,6 +38771,86 @@
    "level_after_spikes": 13,
    "duration_days": 1.0,
    "earliest_finish_days": 15.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F26:F26-U53",
+   "feature": "F26",
+   "local_id": "F26-U53",
+   "num": 53,
+   "title": "UI: Help menu and help-link settings (host-configurable, hidden by default)",
+   "side": "ui",
+   "files_raw": "`src/platform/menus/HelpMenu.jsx`, `src/platform/menus/help-links.js`, `src/platform/menus/__tests__/help-menu.test.js`, settings rows `help.docs_url`, `help.contact_url`, `help.community_url`, `help.status_url`, `help.changelog_url` (registry in `data-model/03`, embed `features.help` override)",
+   "paths": [
+    "src/platform/menus/HelpMenu.jsx",
+    "src/platform/menus/help-links.js",
+    "src/platform/menus/__tests__/help-menu.test.js",
+    "{F26}/data-model/03",
+    "{F26}/data-model/features.help"
+   ],
+   "deps_raw": "U21, U07",
+   "acceptance": "2.3 of `ui/shell.md`: the top-bar help button opens the shortcut dialog when no link is set and a menu (Keyboard shortcuts, Docs, Contact us, Community, Status, What's new) when at least one is; each entry exists only when its URL is set (https only, opened with `rel=noopener noreferrer`, new tab); no link by default; a host `features.help` object overrides the workspace value; entries are not shown to customers unless the host sets `features.help.customers`; keyboard: menu roving, `Esc` returns focus; axe 0 serious; no vendor URL appears in any default",
+   "size": "S",
+   "parallel_with": "U54",
+   "source": "features/F26-ui-shell-sync-engine.md:1031",
+   "slice": "",
+   "deps": [
+    "F26:F26-U07",
+    "F26:F26-U21"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F26:F26-U07",
+    "F26:F26-U21"
+   ],
+   "level": 10,
+   "level_after_spikes": 10,
+   "duration_days": 0.5,
+   "earliest_finish_days": 13.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F26:F26-U54",
+   "feature": "F26",
+   "local_id": "F26-U54",
+   "num": 54,
+   "title": "UI: Workspace menu, user menu, `G S` and `O W`",
+   "side": "ui",
+   "files_raw": "`src/platform/menus/{WorkspaceMenu,UserMenu,WorkspaceSwitcher}.jsx`, `src/platform/menus/__tests__/menus.test.js` (data rows `nav.settings` `G S` and `workspace.switch` `O W` go into `shortcuts.json`, owned by U07; command-menu entries Settings, Switch workspace, Log out)",
+   "paths": [
+    "src/platform/menus/WorkspaceMenu.jsx",
+    "src/platform/menus/UserMenu.jsx",
+    "src/platform/menus/WorkspaceSwitcher.jsx",
+    "src/platform/menus/__tests__/menus.test.js",
+    "src/platform/menus/__tests__/nav.settings",
+    "src/platform/menus/__tests__/workspace.switch",
+    "src/platform/menus/__tests__/shortcuts.json"
+   ],
+   "deps_raw": "U21, U07",
+   "acceptance": "2.3 of `ui/shell.md`: workspace menu (Settings `G S`, Invite and manage members shown with `admin.access`, Download desktop app only when the host sets `features.downloadApp`, Switch workspace `O W` only with 2 or more workspaces, Log out); user menu (Profile, Preferences, theme, language, Log out); Log out raises the host `draqen:sign-out` event and shows D-F26-5 (pending mutations) first; **no key binding for Log out** (Alt+Shift+letter is forbidden, 08 conflict check), command menu entry only; `G S` and `O W` pass the keymap conflict test and the layout fixtures; customer layout has no workspace menu; axe 0 serious",
+   "size": "S",
+   "parallel_with": "U53",
+   "source": "features/F26-ui-shell-sync-engine.md:1032",
+   "slice": "",
+   "deps": [
+    "F26:F26-U07",
+    "F26:F26-U21"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F26:F26-U07",
+    "F26:F26-U21"
+   ],
+   "level": 10,
+   "level_after_spikes": 10,
+   "duration_days": 0.5,
+   "earliest_finish_days": 13.0,
    "on_critical_path": false
   },
   {
@@ -41703,7 +41783,7 @@
    "acceptance": "RULE-1..5: deterministic output (run twice, `cmp`), conflict and dangling `$ref` fixtures fail with the stated error codes; public file drops `x-internal` ops and orphan components; operations.json lists every operationId; output files are generated, never committed (RULE-1); CI lints the merged file",
    "size": "M",
    "parallel_with": "U02, U05",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1058",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1061",
    "slice": "a",
    "deps": [
     "F00:U04"
@@ -41739,7 +41819,7 @@
    "acceptance": "each rule in 8.2 has a failing and passing fixture; new rule (R2-S1): every operation with `x-reveal-once` has `x-mints-secret`, every `x-mints-secret` operation that confers authority has `x-escalation-check`, and both have a `403` response (one failing and one passing fixture); every write operation has `x-write-envelope: issue-family|bare` and `x-slice`; running on merged spec of stub modules passes; atom names validated against `catalogs/permissions.md` seed YAML",
    "size": "M",
    "parallel_with": "U01, U03",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1059",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1062",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -41776,7 +41856,7 @@
    "acceptance": "removing a field -> exit 1 with report; adding an optional field passes; allow-list entry (beta op) downgrades; changelog Markdown snapshot test",
    "size": "M",
    "parallel_with": "U02",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1060",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1063",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -41811,7 +41891,7 @@
    "acceptance": "lint RULE-7 passes for developer-platform; seed validates against schemas; includes error examples `gate_failed`, `conflict`, `ratelimited`, `validation_failed`",
    "size": "M",
    "parallel_with": "U05",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1061",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1064",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -41850,7 +41930,7 @@
    "acceptance": "RULE-45 scenarios: pagination over 120 seeded issues in pages of 50, `Prefer: code=422` returns `gate_failed`, stateful create->get->patch->get, body validation 400; cold start < 300 ms",
    "size": "M",
    "parallel_with": "U04",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1062",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1065",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -41891,7 +41971,7 @@
    "acceptance": "RULE-8,9,10,11,13,15,18,20,21 pass conformance (U16) against stub server; Node 20, Deno, Bun, Workers smoke tests",
    "size": "L",
    "parallel_with": "U10, U13",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1063",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1066",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -41932,7 +42012,7 @@
    "acceptance": "RULE-12,14,16,17,19 via conformance; `for await` iterates 3 pages and stops on `limit`; filter builder type tests (`tsd`) reject `title: {lt: 1}`; webhook vectors (valid, stale, tampered, rotated secret)",
    "size": "L",
    "parallel_with": "U11, U14",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1064",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1067",
    "slice": "a",
    "deps": [
     "F28:U06"
@@ -41968,7 +42048,7 @@
    "acceptance": "`npm pack` installs in clean project, ESM and CJS import both work, size < 40 KB min+gzip",
    "size": "S",
    "parallel_with": "U12, U15",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1065",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1068",
    "slice": "a",
    "deps": [
     "F28:U07"
@@ -42008,7 +42088,7 @@
    "acceptance": "`GET /v1/version` public with cache header; every response has `X-Draqen-Api-Version`; deprecated fixture op returns `Deprecation`, `Sunset`, `Link`; usage query matches golden numbers on seeded `api_usage_hourly`; `POST /v1/explorer/token` (D-06, R2-O5): first-party session only (explorer tokens refused), expires <= 15 min, `write` scope only with `allow_writes`, token dies with the session, rate-limit bucket by credential type, 10 mints per session per hour (proposal), expired explorer rows purged by the session job; `GET /v1/capabilities` returns entitlement keys",
    "size": "M",
    "parallel_with": "U06, U10, U13",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1066",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1069",
    "slice": "a",
    "deps": [
     "F00:U00",
@@ -42049,7 +42129,7 @@
    "acceptance": "same conformance subset as U06 (sync and async); mypy strict clean",
    "size": "L",
    "parallel_with": "U06, U13",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1067",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1070",
    "slice": "b",
    "deps": [
     "F28:U01"
@@ -42086,7 +42166,7 @@
    "acceptance": "RULE-12,14,16,17,19 conformance; `UNSET` vs `None` semantic test; async iterator test",
    "size": "L",
    "parallel_with": "U07, U14",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1068",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1071",
    "slice": "b",
    "deps": [
     "F28:U10"
@@ -42121,7 +42201,7 @@
    "acceptance": "wheel and sdist install on 3.10-3.13; examples run against mock in CI",
    "size": "S",
    "parallel_with": "U08, U15",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1069",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1072",
    "slice": "b",
    "deps": [
     "F28:U11"
@@ -42160,7 +42240,7 @@
    "acceptance": "conformance subset; `go vet`, `staticcheck` clean; race detector clean",
    "size": "L",
    "parallel_with": "U06, U10",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1070",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1073",
    "slice": "b",
    "deps": [
     "F28:U01"
@@ -42198,7 +42278,7 @@
    "acceptance": "iter.Seq2 pagination (stops on break, context cancel); `Optional` set/null/unset JSON test; webhook vectors",
    "size": "L",
    "parallel_with": "U07, U11",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1071",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1074",
    "slice": "b",
    "deps": [
     "F28:U13"
@@ -42233,7 +42313,7 @@
    "acceptance": "`go get` from mirror works in clean module; tag naming verified",
    "size": "S",
    "parallel_with": "U08, U12",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1072",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1075",
    "slice": "b",
    "deps": [
     "F28:U14"
@@ -42278,7 +42358,7 @@
    "acceptance": "each RULE-8..21 has >= 1 case, including webhook vectors with a millisecond timestamp near now and a stale one (a seconds-versus-milliseconds mistake fails CI); scripted server returns 429+Retry-After, 503 then 200, `request_in_progress`, `gate_failed`; the JS SDK passes the cases (Python and Go runners are U42, same cases)",
    "size": "L",
    "parallel_with": "after U06/U10/U13 (starts with stub runners)",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1073",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1076",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -42323,7 +42403,7 @@
    "acceptance": "RULE-22,23,24; `dq auth login --web` completes against test OAuth server using loopback; keychain mock; `dq api GET /v1/version`; credentials bound to host, http only on loopback, `Authorization` stripped on cross-host redirect (RULE-24, test); `auth login --web` shows the consent screen and requests scope `read` by default (D-04); `dq auth login --mcp` runs the `dqc_mcp` flow and stores an `mcp`-audience credential; `DRAQEN_API_KEY` is sent only to listed hosts (`--allow-host` otherwise, AN-17)",
    "size": "L",
    "parallel_with": "U18",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1074",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1077",
    "slice": "b",
    "deps": [
     "F28:U13"
@@ -42358,7 +42438,7 @@
    "acceptance": "every public operation reachable as `dq <tag> <verb>`; `x-write-envelope` read by the generator; `key_minting_disabled` and `escalation_forbidden` shown with the admin hint; `--where 'priority<=2 state.type=started'` compiles to AST; `--all` paginates; golden help output",
    "size": "M",
    "parallel_with": "U19",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1075",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1078",
    "slice": "b",
    "deps": [
     "F28:U01",
@@ -42401,7 +42481,7 @@
    "acceptance": "`dq dev` starts API + DB + mock fallback; `dq doctor` reports missing docker; `dq contract merge|lint|diff` wrap U01-U03; `draqen-ops` is a separate binary with its own release archive (D-10); `dq` has no database import (lint `go list -deps` test)",
    "size": "M",
    "parallel_with": "U18, U20",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1076",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1079",
    "slice": "b",
    "deps": [
     "F00:U06",
@@ -42448,7 +42528,7 @@
    "acceptance": "RULE-26; `import start --dry-run --wait` prints counts; `--private` rejected without atom (403 -> exit 4); `draqen-ops import local` (file `cmd/draqen-ops/import_local.go`) runs the engine on a test DB; `dq` has no `import local`; export downloads file; `import local` exists only in `draqen-ops`, writes `import_jobs.submitted_via='ops'`, needs an import grant, audits the operator id; `dq import` never bypasses gates through a database path",
    "size": "M",
    "parallel_with": "U21",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1077",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1080",
    "slice": "b",
    "deps": [
     "F28:U17"
@@ -42484,7 +42564,7 @@
    "acceptance": "RULE-25; export then import to a second workspace is a no-op diff; `--preview` prints merge preview; secret scan aborts on planted `dq_` string",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1078",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1081",
    "slice": "b",
    "deps": [
     "F28:U17"
@@ -42519,7 +42599,7 @@
    "acceptance": "RULE-27; `admin plan assign` audited; `webhook verify` agrees with SDK vectors; `webhook listen` forwards a delivery; `admin ...` commands exist only in `draqen-ops` (RULE-27)",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1079",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1082",
    "slice": "b",
    "deps": [
     "F28:U17"
@@ -42564,7 +42644,7 @@
    "acceptance": "RULE-28,29,30,37,38; credential-kind by endpoint table-driven test (session, `explorer`, `audience='api'` key and customer token on `/mcp` all `403 key_audience_mismatch`); `internal/mcp/facade` with the visibility ceiling (R2-S4); JSON-RPC conformance with the official MCP inspector (`tools/list`, `tools/call`, errors); 401 header contains resource metadata; every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`) published in `tools/list` (D-05); `Tool.Atoms` is derived from `operations.json`, not hand-written",
    "size": "L",
    "parallel_with": "U24",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1080",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1083",
    "slice": "b",
    "deps": [
     "F00:U00",
@@ -42598,7 +42678,7 @@
    "acceptance": "RULE-31: table-driven tests (ambiguity, invisible object -> not found, candidates and suggestions only through the facade, `me`, `current` cycle, renamed team key); each resolver is one indexed query (EXPLAIN in test)",
    "size": "M",
    "parallel_with": "U23",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1081",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1084",
    "slice": "b",
    "deps": [
     "F00:U00"
@@ -42641,7 +42721,7 @@
    "acceptance": "each read tool has a golden request/response; RULE-34 limits; golden tests \"restricted issue and internal comment never returned with `include_restricted` and `include_internal` false, even for an admin\"; hidden issue never listed; `moved_to`, resolver suggestions, candidates and `search_documentation` use the facade (RULE-31)",
    "size": "L",
    "parallel_with": "U26",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1082",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1085",
    "slice": "b",
    "deps": [
     "F28:U23",
@@ -42682,7 +42762,7 @@
    "acceptance": "RULE-35,36; `include_restricted` and `include_internal` default false, turning either on needs `mcp.manage` plus acknowledgement and is audited (`mcp.settings_changed` diff); presets (`read_only` default, `triage`, `support`, `full`) fill the allow-list; allow-list change effective < 30 s; per-workspace MCP cap and reserved concurrency (proposal); usage row for every outcome; 90-day partition job registered; **default (D-05): MCP off; when enabled, read tools only; every write tool off until opted in per tool; a tool new in a release enters off**; settings page shows annotations; `mcp.settings_changed` carries the diff; usage log stores `target_count` only, no `args_hash`, and a contract test shows no field can hold an identifier",
    "size": "M",
    "parallel_with": "U25",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1083",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1086",
    "slice": "b",
    "deps": [
     "F28:U23",
@@ -42719,7 +42799,7 @@
    "acceptance": "`/.well-known/oauth-protected-resource` correct; a client completes authorize+token using `dqc_mcp`; DCR off by default returns 404/`registration_disabled`; with flag on creates `pending_approval` public app; DCR is the instance flag `oauth.dcr` only (no workspace flag); `dqc_mcp` shows consent, grant bound to workspace and audience `mcp` (D-04, D-16); the DCR default test lives here: `POST /v1/oauth/register` answers `registration_disabled` with the flag off",
    "size": "M",
    "parallel_with": "U28",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1084",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1087",
    "slice": "c",
    "deps": [
     "F28:U23"
@@ -42753,7 +42833,7 @@
    "acceptance": "stdio proxy passes the MCP inspector; `dq mcp config claude|cursor|vscode` prints valid JSON",
    "size": "S",
    "parallel_with": "U27",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1085",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1088",
    "slice": "c",
    "deps": [
     "F28:U17",
@@ -42796,7 +42876,7 @@
    "acceptance": "section 9.1 states; non-GET blocked until switch; token never sent to another origin (test); axe clean; sandboxed opaque-origin iframe, token by `postMessage`, no API-key input (test: the iframe cannot read the host DOM or storage); modal focus test inside the iframe; chunk not in main bundle (budget check); uses the scoped explorer token, never the session token (test: the session token string never appears in any Scalar request); Scalar self-hosted, version-pinned, CSP asserted (D-06, R2-O5); `explorer.enabled` default off",
    "size": "M",
    "parallel_with": "U30",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1086",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1089",
    "slice": "a",
    "deps": [
     "F28:U05",
@@ -42850,7 +42930,7 @@
    "acceptance": "every file of `index.mdx`, getting-started, concepts, policies, changelog and the JS SDK pages exists with real content (webhooks, OAuth, guides and reference are U47; Python, Go, CLI and MCP pages are U43); samples execute against mock in CI; static reference rendered from public spec; link check passes",
    "size": "L",
    "parallel_with": "U29",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1087",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1090",
    "slice": "a",
    "deps": [
     "F28:U01",
@@ -42889,7 +42969,7 @@
    "acceptance": "dry-run pipeline produces the npm tarball and the docs build; SDK drift check blocks release; version rule RULE-41 enforced; drift check of U37 blocks release; no dependency on U19",
    "size": "M",
    "parallel_with": "U30",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1088",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1091",
    "slice": "a",
    "deps": [
     "F28:U03",
@@ -42927,7 +43007,7 @@
    "acceptance": "OpenAPI conformance for the slice a platform endpoints (Schemathesis profile); e2e on Floci: explorer loads in the sandboxed iframe and executes GET (SDK, CLI and MCP e2e are U45)",
    "size": "M",
    "parallel_with": "after the others",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1089",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1092",
    "slice": "a",
    "deps": [
     "F28:U09",
@@ -42963,7 +43043,7 @@
    "acceptance": "on 403 `account_banned` the JS SDK raises `AccountBannedError` with `account_banned`, `data_extraction_prohibited`, `instruction`; never retried; conformance case passes (Python and Go: U46)",
    "size": "S",
    "parallel_with": "U34",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1090",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1093",
    "slice": "a",
    "deps": [
     "F28:U06",
@@ -43000,7 +43080,7 @@
    "acceptance": "MCP tool result sets `isError` and returns the flags and instruction verbatim, no data; CLI prints instruction and exits with code 4; unit tests",
    "size": "S",
    "parallel_with": "U33",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1091",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1094",
    "slice": "b",
    "deps": [
     "F28:U17",
@@ -43036,7 +43116,7 @@
    "acceptance": "API reference and guides load without login; explorer route redirects to login",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1092",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1095",
    "slice": "a",
    "deps": [
     "F28:U29",
@@ -43071,7 +43151,7 @@
    "acceptance": "the lint step runs on the **merged** `openapi.yaml` produced in CI (artefact, not committed); the `dq gen --check` placeholder is replaced by the real SDK drift check; the oasdiff `echo \"TODO\"` is replaced by `dq contract diff --fail-on breaking`; a PR that adds an invalid fragment fails the merged lint",
    "size": "S",
    "parallel_with": "U37",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1093",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1096",
    "slice": "a",
    "deps": [
     "F27:I25",
@@ -43112,7 +43192,7 @@
    "acceptance": "generates the error-code list from `common.yaml` and fails when it differs from the table in `12-api-conventions.md` section 7 (parsed from the Markdown); adding a code to one side only fails with the code name; passes on the current docs",
    "size": "S",
    "parallel_with": "U36",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1094",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1097",
    "slice": "a",
    "deps": [
     "F00:U56",
@@ -43151,7 +43231,7 @@
    "acceptance": "cases for every comparator including the null-safe negatives (`neq` = IS DISTINCT FROM, `nin`, `in []`, `every` over empty), nested relations, relative durations; server SQL, the Go evaluator and the JS local engine each run the same cases; owner of the cases F07",
    "size": "M",
    "parallel_with": "U39",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1095",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1098",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -43190,7 +43270,7 @@
    "acceptance": "the fragments `contract/developer-platform.yaml` (U01), `webhooks-apikeys-oauth.yaml` (F19-01) and `issues.yaml` (F04-U01) are pasted from section 4 of F28, F19 and F04 **after** the cross-doc fixes and in the order foundation, `developer-platform`, `webhooks-apikeys-oauth`, `issues` (the check verifies the order in `PASTE-LOG.md`); every embedded YAML block in the feature docs gets the banner \"non-normative after paste\"; merged lint passes; no placeholder fragment of 5 lines remains for these three modules",
    "size": "M",
    "parallel_with": "U38",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1096",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1099",
    "slice": "a",
    "deps": [
     "F00:U56",
@@ -43230,7 +43310,7 @@
    "acceptance": "states the role of `_base.yaml`, `common.yaml`, module fragments, `operations.json`, `examples/`, `conformance/`; one naming rule `<module>.yaml` kebab-case; owner per file; the legacy names (`f21-data.yaml`, `f22-*.yaml`) are listed for rename; link check passes",
    "size": "S",
    "parallel_with": "U39",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1097",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1100",
    "slice": "a",
    "deps": [
     "F00:U56"
@@ -43266,7 +43346,7 @@
    "acceptance": "RULE-32,33; `save_issue` gate failure then retry in one call succeeds; every write tool off until opted in; `save_comment` internal only; `save_comment_public` and `save_customer` separate opt-in; remote images stripped on write; derived idempotency key for every `save_*` (credential, tool, canonical arguments, 60 s bucket; proposal); presets verified",
    "size": "L",
    "parallel_with": "U27",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1098",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1101",
    "slice": "c",
    "deps": [
     "F28:U25",
@@ -43302,7 +43382,7 @@
    "acceptance": "the Python (sync and async) and Go SDKs pass the same cases as the JS SDK",
    "size": "S",
    "parallel_with": "U43",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1099",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1102",
    "slice": "b",
    "deps": [
     "F28:U10",
@@ -43345,7 +43425,7 @@
    "acceptance": "every file exists with real content; samples execute against mock in CI; MCP pages describe presets, `include_restricted` and `include_internal`, and the credential-kind rules",
    "size": "M",
    "parallel_with": "U42",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1100",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1103",
    "slice": "b",
    "deps": [
     "F28:U12",
@@ -43388,7 +43468,7 @@
    "acceptance": "dry-run pipeline produces the wheel, the Go tag mirror and CLI archives with checksums; `draqen-ops` archive separate from `dq`; SDK drift check blocks release",
    "size": "M",
    "parallel_with": "U43",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1101",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1104",
    "slice": "b",
    "deps": [
     "F28:U03",
@@ -43429,7 +43509,7 @@
    "acceptance": "e2e on Floci: SDK create/update with gate, CLI import dry-run, MCP read tools through an `audience='mcp'` key, restricted issue never returned with both settings off",
    "size": "M",
    "parallel_with": "after the others",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1102",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1105",
    "slice": "b",
    "deps": [
     "F28:U10",
@@ -43471,7 +43551,7 @@
    "acceptance": "on 403 `account_banned` each SDK raises `AccountBannedError`; never retried; the conformance case passes in both",
    "size": "S",
    "parallel_with": "U34",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1103",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1106",
    "slice": "b",
    "deps": [
     "F28:U10",
@@ -43513,7 +43593,7 @@
    "acceptance": "every file of the section 9.4 tree under these folders exists with real content; `guides/incremental-sync.md` documents `GET /v1/sync` and `/v1/sync/bootstrap` (`order_by=updated_at` is a listing order only); webhook verification samples use millisecond timestamps",
    "size": "M",
    "parallel_with": "U31",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1104",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1107",
    "slice": "a",
    "deps": [
     "F28:U01",
@@ -43550,7 +43630,7 @@
    "acceptance": "spectral lint passes; section 4.3 block is the file; DTOs generated; every `x-permission` atom exists in the merged catalogue; examples validate; problem codes enumerated",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F29-code-reviews.md:1698",
+   "source": "features/F29-code-reviews.md:1700",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -43585,7 +43665,7 @@
    "acceptance": "DDL of 06 section 29 applied up and down on an empty and a populated DB; dev seed has 3 teams and 40 PRs in all states; RLS tests for every table; composite FKs; Q1-Q3 columns additive; store methods used by later units compile; registry keys load and `setting_defs` upserts; schema rejects unknown fields in `riskScore`; plan matrix rows seeded",
    "size": "L",
    "parallel_with": "U03",
-   "source": "features/F29-code-reviews.md:1699",
+   "source": "features/F29-code-reviews.md:1701",
    "slice": "",
    "deps": [
     "F20:F20-U12",
@@ -43626,7 +43706,7 @@
    "acceptance": "interface of 2.2 compiles; `Token` redacts in `fmt`, JSON and `slog`; error taxonomy maps to problem codes by table test; registry lookup by integration type",
    "size": "M",
    "parallel_with": "U02",
-   "source": "features/F29-code-reviews.md:1700",
+   "source": "features/F29-code-reviews.md:1702",
    "slice": "",
    "deps": [
     "F29:F29-U01"
@@ -43666,7 +43746,7 @@
    "acceptance": "suite runs every `ReviewProvider` method against fixtures (>= 12 cases per provider: small PR, 3000-file PR, rename, binary, large patch, resolved/outdated thread, approve, request changes, merge conflict, queue, 403, 429); fake provider usable by all API units; fixtures cover every state",
    "size": "L",
    "parallel_with": "U05 U07 U09 U10",
-   "source": "features/F29-code-reviews.md:1701",
+   "source": "features/F29-code-reviews.md:1703",
    "slice": "",
    "deps": [
     "F29:F29-U03"
@@ -43705,7 +43785,7 @@
    "acceptance": "passes the read part of the contract suite on fixtures; Enterprise Server base URL; files pagination to 3000 and `patch` missing fallback; thread listing with resolved/outdated; `Stack()` returns nil until verified; rows of 8.2 marked verified or flagged in a `VERIFY.md` generated list",
    "size": "L",
    "parallel_with": "U07 U09 U10",
-   "source": "features/F29-code-reviews.md:1702",
+   "source": "features/F29-code-reviews.md:1704",
    "slice": "",
    "deps": [
     "F20:F20-U05",
@@ -43744,7 +43824,7 @@
    "acceptance": "submit with inline comments atomic; merge methods, `sha` guard, queue and auto-merge via GraphQL; `MergePreflight` blockers mapped; label add/remove; mark ready; contract suite write cases green",
    "size": "L",
    "parallel_with": "U08 U09 U10",
-   "source": "features/F29-code-reviews.md:1703",
+   "source": "features/F29-code-reviews.md:1705",
    "slice": "",
    "deps": [
     "F29:F29-U05"
@@ -43781,7 +43861,7 @@
    "acceptance": "`/diffs` pagination, `too_large`/`collapsed` handling, positions for inline threads (old and new line), resolve; self-managed with custom CA through `safehttp`; contract suite read cases green",
    "size": "L",
    "parallel_with": "U05 U09 U10",
-   "source": "features/F29-code-reviews.md:1704",
+   "source": "features/F29-code-reviews.md:1706",
    "slice": "",
    "deps": [
     "F20:F20-U05",
@@ -43820,7 +43900,7 @@
    "acceptance": "approve/unapprove with sha, `RequestChanges` capability false unless verified, merge with squash/auto-merge/train, labels add/remove; preflight from `detailed_merge_status`; write cases green",
    "size": "M",
    "parallel_with": "U06 U09 U10",
-   "source": "features/F29-code-reviews.md:1705",
+   "source": "features/F29-code-reviews.md:1707",
    "slice": "",
    "deps": [
     "F29:F29-U07"
@@ -43853,7 +43933,7 @@
    "acceptance": "diffstat + whole diff split per file; inline comments `inline{path,to,from}`; approve/request-changes; merge strategies; labels and reactions capability false; contract suite green",
    "size": "L",
    "parallel_with": "U05 U07 U10",
-   "source": "features/F29-code-reviews.md:1706",
+   "source": "features/F29-code-reviews.md:1708",
    "slice": "",
    "deps": [
     "F20:F20-U05",
@@ -43890,7 +43970,7 @@
    "acceptance": "changes + per-path diff segments mapped to rows; anchors; participants status approve/needs work; merge with version and vetoes; PAT only; contract suite green",
    "size": "L",
    "parallel_with": "U05 U07 U09",
-   "source": "features/F29-code-reviews.md:1707",
+   "source": "features/F29-code-reviews.md:1709",
    "slice": "",
    "deps": [
     "F20:F20-U05",
@@ -43930,7 +44010,7 @@
    "acceptance": "RULE-1, RULE-2 table tests (project > team > workspace > default, locks, caps); cache invalidated on config epoch; job updates `effective_mode` in 5k-row batches and emits `review_mode.changed`",
    "size": "M",
    "parallel_with": "U12 U13",
-   "source": "features/F29-code-reviews.md:1708",
+   "source": "features/F29-code-reviews.md:1710",
    "slice": "",
    "deps": [
     "F29:F29-U02"
@@ -43955,7 +44035,7 @@
    "level_after_spikes": 7,
    "duration_days": 1.0,
    "earliest_finish_days": 9.5,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F29:F29-U12",
@@ -43975,7 +44055,7 @@
    "acceptance": "OAuth + PKCE and PAT link flows; tokens enveloped with aad; refresh single-flight; guard implements RULE-3 order exactly (table test with 12 combinations); `RepoAccess` cache 5 min; `404` for invisible PRs; no token in logs (runtime canary)",
    "size": "L",
    "parallel_with": "U13 U14 U15",
-   "source": "features/F29-code-reviews.md:1709",
+   "source": "features/F29-code-reviews.md:1711",
    "slice": "",
    "deps": [
     "F20:F20-U04",
@@ -43999,7 +44079,7 @@
    "level_after_spikes": 8,
    "duration_days": 2.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F29:F29-U13",
@@ -44016,7 +44096,7 @@
    "acceptance": "RULE-28 caps; hunk-count-driven parsing (content line `@@`/`+++` cannot forge headers); fuzz corpus >= 200 files (CRLF, NUL, invalid UTF-8, no-newline marker, rename, mode change, LFS, submodule, minified); bidi scan; parse of 5k-line file <= 15 ms",
    "size": "L",
    "parallel_with": "U11 U12 U14",
-   "source": "features/F29-code-reviews.md:1710",
+   "source": "features/F29-code-reviews.md:1712",
    "slice": "",
    "deps": [
     "F29:F29-U01"
@@ -44050,7 +44130,7 @@
    "acceptance": "RULE-22..26 vectors (>= 80: later-line-wins, `-attr`, `attr=false`, `linguist-*`, nested files, overrides precedence, base-sha reading); `[*]` differs logic; size buckets boundaries; rules compile < 5 ms",
    "size": "M",
    "parallel_with": "U12 U13",
-   "source": "features/F29-code-reviews.md:1711",
+   "source": "features/F29-code-reviews.md:1713",
    "slice": "",
    "deps": [
     "F29:F29-U02",
@@ -44068,7 +44148,7 @@
    "level_after_spikes": 7,
    "duration_days": 1.0,
    "earliest_finish_days": 9.5,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F29:F29-U15",
@@ -44085,7 +44165,7 @@
    "acceptance": "RULE-37..42 vectors (>= 60 incl. every Linear risk rule: bad area drops whole score, override, sha mismatch stale, 8-area cap, unknown field); trust filter; `linear:extension` compat switch; fuzz target",
    "size": "M",
    "parallel_with": "U12 U13 U14",
-   "source": "features/F29-code-reviews.md:1712",
+   "source": "features/F29-code-reviews.md:1714",
    "slice": "",
    "deps": [
     "F29:F29-U01"
@@ -44123,7 +44203,7 @@
    "acceptance": "RULE-8..10, 21, 61, 62: out-of-order and replay dropped, per-PR serialisation, derived team reviewers only for teams <= 10, restricted levels denormalised, outbox events emitted once; backfill resumable; recount updates counts after head change; webhook bodies not persisted (canary test)",
    "size": "L",
    "parallel_with": "U17 U18",
-   "source": "features/F29-code-reviews.md:1713",
+   "source": "features/F29-code-reviews.md:1715",
    "slice": "",
    "deps": [
     "F20:F20-U08",
@@ -44151,7 +44231,7 @@
    "level_after_spikes": 8,
    "duration_days": 2.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F29:F29-U17",
@@ -44169,7 +44249,7 @@
    "acceptance": "RULE-11..16; hot queries use the section 29 indexes (EXPLAIN test: no seq scan at 1M PR rows); visibility predicate; keyset pagination; counters; `p95 <= 60 ms` on 200k PRs per workspace",
    "size": "L",
    "parallel_with": "U18 U20",
-   "source": "features/F29-code-reviews.md:1714",
+   "source": "features/F29-code-reviews.md:1716",
    "slice": "",
    "deps": [
     "F29:F29-U02",
@@ -44213,7 +44293,7 @@
    "acceptance": "capabilities computed per caller; files list with categories, flags, thread counts, viewed validity (RULE-27); commit filter contiguity (RULE-33); `404` indistinguishable; resync rate limit",
    "size": "M",
    "parallel_with": "U17 U20",
-   "source": "features/F29-code-reviews.md:1715",
+   "source": "features/F29-code-reviews.md:1717",
    "slice": "",
    "deps": [
     "F29:F29-U05",
@@ -44253,7 +44333,7 @@
    "acceptance": "NDJSON stream meta/hunks/end; caps and `force_large`; single-flight; no-store headers; secret detectors on added lines only (>= 30 vectors, no logging of matches); first byte <= 150 ms after provider first byte; audit hook called",
    "size": "M",
    "parallel_with": "U20 U21",
-   "source": "features/F29-code-reviews.md:1716",
+   "source": "features/F29-code-reviews.md:1718",
    "slice": "",
    "deps": [
     "F29:F29-U12",
@@ -44294,7 +44374,7 @@
    "acceptance": "provider mapping per adapter; on-behalf-of attached; extension-only comments hidden; own-comment edit rules; line validation; `review_comment.*` events; idempotency",
    "size": "L",
    "parallel_with": "U19 U21",
-   "source": "features/F29-code-reviews.md:1717",
+   "source": "features/F29-code-reviews.md:1719",
    "slice": "",
    "deps": [
     "F29:F29-U12",
@@ -44335,7 +44415,7 @@
    "acceptance": "RULE-29..34, 63: self-review refused, `head_moved`, merge needs atom AND provider preflight, methods intersection, `merge_blocked` blockers, `auto_close_issue` gate_failed before merge, queue/auto, partial-failure reporting, auto-convert only own PRs",
    "size": "L",
    "parallel_with": "U19 U22",
-   "source": "features/F29-code-reviews.md:1718",
+   "source": "features/F29-code-reviews.md:1720",
    "slice": "",
    "deps": [
     "F29:F29-U06",
@@ -44379,7 +44459,7 @@
    "acceptance": "RULE-17..20 incl. wake conditions and notifications still delivered; preferences validated with `expected_version`; `list_display` schema <= 4 KB; sync providers for `review_pr`, `review_user_state`, `review_preferences` with visibility and restricted filtering",
    "size": "M",
    "parallel_with": "U19 U21",
-   "source": "features/F29-code-reviews.md:1719",
+   "source": "features/F29-code-reviews.md:1721",
    "slice": "",
    "deps": [
     "F29:F29-U02",
@@ -44421,7 +44501,7 @@
    "acceptance": "RULE-45, 46, 55: preference matrix table tests (>= 60 cases), bots excluded, team requests <= 10, dedupe 10 min, excerpts plain <= 140 chars, restricted PR excerpts omitted; `review_diff.viewed` sampling modes off/sampled/all",
    "size": "M",
    "parallel_with": "U24 U25",
-   "source": "features/F29-code-reviews.md:1720",
+   "source": "features/F29-code-reviews.md:1722",
    "slice": "",
    "deps": [
     "F17:F17-U14",
@@ -44457,7 +44537,7 @@
    "acceptance": "4.2 grammar for 3 providers + self-hosted host rule; neutral 404 for unknown and invisible; no open redirect (fuzz); `include=pull_requests` section registered; panel shows `open_in_draqen` correctly per mode",
    "size": "M",
    "parallel_with": "U23 U25",
-   "source": "features/F29-code-reviews.md:1721",
+   "source": "features/F29-code-reviews.md:1723",
    "slice": "",
    "deps": [
     "F29:F29-U16",
@@ -44502,7 +44582,7 @@
    "acceptance": "RULE-35, 36 vectors (chain, ambiguity, retarget after merge, cycle guard, length 20); native path behind capability flag; merge watch progress",
    "size": "M",
    "parallel_with": "U23 U24",
-   "source": "features/F29-code-reviews.md:1722",
+   "source": "features/F29-code-reviews.md:1724",
    "slice": "",
    "deps": [
     "F29:F29-U05",
@@ -44542,7 +44622,7 @@
    "acceptance": "enabling needs `acknowledge`; disabling purges guides and cache and blocks immediately (RULE-50); audit `security`; `attr_rules` refresh on demand; effective mode endpoint shows source and cap",
    "size": "M",
    "parallel_with": "U27 U28",
-   "source": "features/F29-code-reviews.md:1723",
+   "source": "features/F29-code-reviews.md:1725",
    "slice": "",
    "deps": [
     "F29:F29-U11",
@@ -44578,7 +44658,7 @@
    "acceptance": "RULE-58: three switches needed; S3 SSE-KMS and in-memory modes; TTL enforced on read; never caches drafts or restricted PRs; purge and sweep; disabled state proven by test that no object is written",
    "size": "M",
    "parallel_with": "U28",
-   "source": "features/F29-code-reviews.md:1724",
+   "source": "features/F29-code-reviews.md:1726",
    "slice": "",
    "deps": [
     "F29:F29-U12",
@@ -44617,7 +44697,7 @@
    "acceptance": "section 8.8: plan/section/assemble with budget enforcement (hard test: never exceeds max input tokens), schema validation, ranges validated against the diff, quota stop, cache per head sha, prompt-injection fixtures, no prompt logging, metering rows; guides purged on disable",
    "size": "L",
    "parallel_with": "U27",
-   "source": "features/F29-code-reviews.md:1725",
+   "source": "features/F29-code-reviews.md:1727",
    "slice": "",
    "deps": [
     "F29:F29-U12",
@@ -44667,7 +44747,7 @@
    "acceptance": "typed client from contract; sync entities registered; mock server with 200 PRs and a 5k-line diff; keymap registered with scopes; `G Shift+R` and `O R` work; pseudo-locale renders; no-store guard for code endpoints in the fetch layer",
    "size": "L",
    "parallel_with": "U30 U31 U32",
-   "source": "features/F29-code-reviews.md:1726",
+   "source": "features/F29-code-reviews.md:1728",
    "slice": "",
    "deps": [
     "F29:F29-U01"
@@ -44706,7 +44786,7 @@
    "acceptance": "tabs reorder, grouping and sub-grouping, filters incl. labels, sorting, show draft/closed, pin group, extra fields, snooze menu, badge; 2000 rows scroll at 60 fps; empty/error/forbidden/offline states; axe clean",
    "size": "L",
    "parallel_with": "U31 U32",
-   "source": "features/F29-code-reviews.md:1727",
+   "source": "features/F29-code-reviews.md:1729",
    "slice": "",
    "deps": [
     "F29:F29-U17",
@@ -44743,7 +44823,7 @@
    "acceptance": "section 9.4 spec; 5k-line fixture meets budgets in Playwright trace; bidi markers; split alignment tests; text-node-only rendering (lint rule bans `dangerouslySetInnerHTML` in the folder); keyboard map; engine is jsdiff (`diff` 9.x) in the diff worker, every call passes `maxEditLength` (default 2000) or `timeout` (200 ms) and falls back to replace-whole-block when it returns `undefined`; test: a 5,000-line total rewrite returns in < 300 ms (SL3: unguarded 90 % rewrite took 2.1 to 4.9 s); change groups are `role=\"rowgroup\"` inside `role=\"table\"` with an axe test (0 violations; `role=\"group\"` fails `aria-required-children`); test: 0 `window`/`document` listeners and no `document.body` access; tests for SL3b (a unit test that fails if the Shiki engine is created without `target: 'ES2018'`; a WebKit cold-start test, TS 100-line viewport <= 150 ms p95; 90-line warm-up dummies per language; plain-text-first; ES2018 versus default output equivalence; about 0.25 d for the idle warm-up scheduling, UNVERIFIED), fixtures F1 to F20 of SL3 as a test (including the `keyOrder` `'ignore'` default and `'respect'` for JSON fixture J7); default highlighter Lezer or highlight.js-core (see U32), not Shiki",
    "size": "L",
    "parallel_with": "U30 U32",
-   "source": "features/F29-code-reviews.md:1728",
+   "source": "features/F29-code-reviews.md:1730",
    "slice": "",
    "deps": [
     "F29:F29-U19",
@@ -44779,7 +44859,7 @@
    "acceptance": "lazy chunks within size budget; default highlighter Lezer or highlight.js-core (SL3: cold 12 to 21 ms vs Shiki 113 to 1,522 ms; Shiki only after follow-up spike SL3b, `spikes/SL3b-shiki-cold-start.md`); viewport-only tokenisation; fallback word diff; 8 themes incl. colourblind; theme options gated by support flags",
    "size": "M",
    "parallel_with": "U30 U31",
-   "source": "features/F29-code-reviews.md:1729",
+   "source": "features/F29-code-reviews.md:1731",
    "slice": "",
    "deps": [
     "F29:F29-U29"
@@ -44812,7 +44892,7 @@
    "acceptance": "tabs and deep links `?file&line`; File type and directory grouping; hide test/generated/reviewed; `[*]` tooltip; commit filter; banners for mode/code-access/account states; realtime invalidation",
    "size": "L",
    "parallel_with": "U35 U36",
-   "source": "features/F29-code-reviews.md:1730",
+   "source": "features/F29-code-reviews.md:1732",
    "slice": "",
    "deps": [
     "F29:F29-U18",
@@ -44854,7 +44934,7 @@
    "acceptance": "inline composer on gutter/range, reactions, resolve, edit/delete own; pending comments batch into submit; merge dialog preference, queue, stack warning, blockers; `head_moved` flow; optimistic rules of 9.3",
    "size": "L",
    "parallel_with": "U35 U36",
-   "source": "features/F29-code-reviews.md:1731",
+   "source": "features/F29-code-reviews.md:1733",
    "slice": "",
    "deps": [
     "F29:F29-U20",
@@ -44892,7 +44972,7 @@
    "acceptance": "sections link into Files; stale banner; regenerate; quota/consent states; risk chip with areas tree and \"N areas\" popover; agent badge",
    "size": "M",
    "parallel_with": "U34 U36",
-   "source": "features/F29-code-reviews.md:1732",
+   "source": "features/F29-code-reviews.md:1734",
    "slice": "",
    "deps": [
     "F29:F29-U28",
@@ -44927,7 +45007,7 @@
    "acceptance": "replaces PR rows of `GitLinksPanel` when mode >= list; chips, `[*]`, labels, reviewers, preview buttons, risk; no spinner; provider link when `open_in_draqen=false`",
    "size": "M",
    "parallel_with": "U34 U35",
-   "source": "features/F29-code-reviews.md:1733",
+   "source": "features/F29-code-reviews.md:1735",
    "slice": "",
    "deps": [
     "F29:F29-U24",
@@ -44962,7 +45042,7 @@
    "acceptance": "preferences page with live theme preview; accounts connect/reconnect; segmented mode control with inheritance, lock and plan cap; repos table with confirm dialogs and legal text; shared-cache panel hidden unless instance allows",
    "size": "L",
    "parallel_with": "U34 U35",
-   "source": "features/F29-code-reviews.md:1734",
+   "source": "features/F29-code-reviews.md:1736",
    "slice": "",
    "deps": [
     "F29:F29-U12",
@@ -45002,7 +45082,7 @@
    "acceptance": "every operation validated against `contract/reviews.yaml`; scenarios of section 11 security list green: IDOR, tenant isolation, customers, restricted PRs, token never in logs/DB, canary diff never at rest, XSS corpus, open redirect, rate limits",
    "size": "L",
    "parallel_with": "U39",
-   "source": "features/F29-code-reviews.md:1735",
+   "source": "features/F29-code-reviews.md:1737",
    "slice": "",
    "deps": [
     "F29:F29-U01",
@@ -45058,7 +45138,7 @@
    "acceptance": "Playwright flows of section 11 on mocks (list, snooze, open PR, comment, approve, merge, guide); perf budgets of 9.4 enforced in CI; axe; pseudo-locale; keyboard-only run",
    "size": "L",
    "parallel_with": "U38",
-   "source": "features/F29-code-reviews.md:1736",
+   "source": "features/F29-code-reviews.md:1738",
    "slice": "",
    "deps": [
     "F29:F29-U30",
@@ -45099,7 +45179,7 @@
    "acceptance": "setup per provider (scopes, per-user OAuth, IP allow-lists and egress IPs), data-handling and legal note, `.gitattributes` guide, extension-block guide with examples, admin runbook (disable, purge)",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F29-code-reviews.md:1737",
+   "source": "features/F29-code-reviews.md:1739",
    "slice": "",
    "deps": [
     "F29:F29-U01",
@@ -45209,7 +45289,7 @@
    "acceptance": "diff lines, file names, hunk headers and `body_markdown` render as text nodes or via `platform/sanitize`; hostile corpus (HTML in filenames, `</script>`, ANSI, bidi override characters) yields inert output",
    "size": "S",
    "parallel_with": "U39",
-   "source": "features/F29-code-reviews.md:1738",
+   "source": "features/F29-code-reviews.md:1740",
    "slice": "",
    "deps": [
     "F29:F29-U30"
@@ -45238,8 +45318,8 @@
   "F20:F20-U09",
   "F20:F20-U13",
   "F29:F29-U02",
-  "F29:F29-U14",
-  "F29:F29-U16",
+  "F29:F29-U11",
+  "F29:F29-U12",
   "F29:F29-U18",
   "F29:F29-U19",
   "F29:F29-U31",

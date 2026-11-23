@@ -21,6 +21,10 @@ Teams list (create, archive, reorder, private/sub-teams), then per team:
 
 Everything shows effective value + source (X1 inheritance: workspace default, team override).
 
+### 1a. Issue templates manager (Added Nov 23 (batch 26, `review/linear-settings-parity.md`); proposals awaiting owner, not owner decisions.)
+The Defaults tab lists the team's issue templates (`issue_templates`, F04-U24 picker, `Alt+C`); a workspace-level list sits in Settings > Issues > Issue templates with the same table, scope column (workspace or team) and permission `issue.template.manage`. Planned page, tier GA (after first release); about 2 units (M UI, S API glue) not yet in a feature table.
+Per-team settings are reachable from the settings shell group **Your teams** (`/admin/team/:team`, `ui/shell.md` 2.4); the Teams list has a **New team** dialog (key, blueprint, private, parent).
+
 ## 2. Behaviour
 - Private teams: invisible to non-members in lists/search/pickers; admins see them in admin only.
 - Archiving a team requires choosing what happens to issues (move to another team / keep readonly).

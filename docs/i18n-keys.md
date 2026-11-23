@@ -364,7 +364,7 @@ Compatibility: catalogue `catalog_version` is part of the cache URL, and the cli
 
 ## 20. Starter key inventory (English source)
 
-Seed inventory derived from `ui/*.md`. **929 keys in 16 namespaces** (Nov 20: `archive` added 24, strict data rules added 57 to `admin`, 7 to `prefs` and the new `sync` namespace with 13). Term tokens already carry `|lower` where mid-sentence. `{x}` are arguments. This is the seed for `locales/en/*.json`; afterwards the JSON is the source of truth (19.1).
+Seed inventory derived from `ui/*.md`. **968 keys in 16 namespaces** (Nov 23, batch 26: `shell` +31 for the workspace, help and user menus and the settings shell, `admin` +6 help-link settings, `prefs` +2 agent section; mock key names are `wsmenu.*`, `help.*`, `usermenu.*`, `settings.group.*`, `settings.planned.*` in `src/i18n/catalogs/settings-menus.js`) (Nov 20: `archive` added 24, strict data rules added 57 to `admin`, 7 to `prefs` and the new `sync` namespace with 13). Term tokens already carry `|lower` where mid-sentence. `{x}` are arguments. This is the seed for `locales/en/*.json`; afterwards the JSON is the source of truth (19.1).
 
 ### `common` namespace (53 keys)
 Owner doc: (this doc; always loaded). File: `locales/<lang>/common.json`.
@@ -425,7 +425,7 @@ Owner doc: (this doc; always loaded). File: `locales/<lang>/common.json`.
 | `common.toast.failed.label` | Could not save changes |
 | `common.unit.chars.label` | {count, plural, one {# character} other {# characters}} |
 
-### `shell` namespace (80 keys)
+### `shell` namespace (111 keys)
 Owner doc: ui/shell.md. File: `locales/<lang>/shell.json`.
 
 | Key | English text |
@@ -510,6 +510,37 @@ Owner doc: ui/shell.md. File: `locales/<lang>/shell.json`.
 | `shell.customer.nav.new_ticket.label` | New ticket |
 | `shell.customer.nav.knowledge_base.label` | Knowledge base |
 | `shell.customer.nav.profile.label` | Profile |
+| `shell.workspace_menu.label` | Workspace menu: {name} |
+| `shell.workspace_menu.settings` | Settings |
+| `shell.workspace_menu.members` | Invite and manage members |
+| `shell.workspace_menu.download_app` | Download desktop app |
+| `shell.workspace_menu.switch` | Switch workspace |
+| `shell.workspace_menu.logout` | Log out |
+| `shell.workspace_menu.switcher.title` | Switch workspace |
+| `shell.help_menu.label` | Help |
+| `shell.help_menu.shortcuts` | Keyboard shortcuts |
+| `shell.help_menu.docs` | Docs |
+| `shell.help_menu.contact` | Contact us |
+| `shell.help_menu.community` | Community |
+| `shell.help_menu.status` | Status |
+| `shell.help_menu.whats_new` | What's new |
+| `shell.user_menu.label` | User menu: {name} |
+| `shell.user_menu.profile` | Profile |
+| `shell.user_menu.preferences` | Preferences |
+| `shell.user_menu.language` | Language |
+| `shell.sign_out.done` | Signed out: the host ends the session |
+| `shell.settings.group.personal` | Personal |
+| `shell.settings.group.issues` | {term.issue.other} |
+| `shell.settings.group.projects` | {term.project.other} |
+| `shell.settings.group.features` | Features |
+| `shell.settings.group.integrations` | Integrations |
+| `shell.settings.group.administration` | Administration |
+| `shell.settings.group.teams` | Your {term.team.other\|lower} |
+| `shell.settings.planned.badge` | planned |
+| `shell.settings.planned.later` | after launch |
+| `shell.settings.planned.title` | Planned, not in mock |
+| `shell.settings.planned.body` | This settings page is specified in {doc} but has no mock page yet. |
+| `shell.settings.planned.unknown` | Unknown settings page |
 
 ### `list` namespace (89 keys)
 Owner doc: ui/issue-list.md. File: `locales/<lang>/list.json`.
@@ -816,7 +847,7 @@ Owner doc: ui/inbox.md. File: `locales/<lang>/inbox.json`.
 | `inbox.mode.customer.empty` | No updates on your tickets yet |
 | `inbox.retention.hint` | Read notifications are removed after {days, plural, one {# day} other {# days}} |
 
-### `prefs` namespace (93 keys)
+### `prefs` namespace (95 keys)
 Owner doc: ui/preferences.md. File: `locales/<lang>/prefs.json`.
 
 | Key | English text |
@@ -914,8 +945,10 @@ Owner doc: ui/preferences.md. File: `locales/<lang>/prefs.json`.
 | `prefs.devices.remove` | Remove |
 | `prefs.devices.remove_confirm` | Remove this browser? Its offline copy becomes unreadable and unsent changes on it are lost. |
 | `prefs.devices.empty` | No browsers hold offline data for you. |
+| `prefs.agent.title` | AI (after first release) |
+| `prefs.agent.instructions` | Personal instructions for the agent |
 
-### `admin` namespace (213 keys)
+### `admin` namespace (219 keys)
 Owner doc: ui/admin-*.md (workspace, workflow, fields, teams, access, sla, automation, integrations, data). File: `locales/<lang>/admin.json`.
 
 | Key | English text |
@@ -1133,6 +1166,12 @@ Owner doc: ui/admin-*.md (workspace, workflow, fields, teams, access, sla, autom
 | `admin.localdata.encryption.on` | On: {count, plural, one {# browser} other {# browsers}}, oldest key {days, number} days |
 | `admin.localdata.wipe` | Always wiped on sign-out, on losing access and on workspace removal. Idle wipe: {hours, number} hours. |
 | `admin.localdata.open_strict` | Open strict data rules |
+| `admin.help.title` | Help menu links |
+| `admin.help.docs_url` | Docs URL |
+| `admin.help.contact_url` | Contact URL |
+| `admin.help.community_url` | Community URL |
+| `admin.help.status_url` | Status URL |
+| `admin.help.changelog_url` | What's new (changelog) URL |
 
 ### `errors` namespace (29 keys)
 Owner doc: 12-api-conventions.md §7 (code -> key `errors.<code>.message`). File: `locales/<lang>/errors.json`.

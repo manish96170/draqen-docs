@@ -49,6 +49,10 @@ GROUPS = {
                    "Batch 17 D1: F30 is after the first release; these two units only make sense with F30-U16 and U17.",
                    "F30 entry criteria closed (F30 section 1.5) and F30-U16, U17 merged.",
                    "same gate as F30 (spike S12, counsel review)"),
+    "parity-later": ("Settings parity units (custom emojis, Google Sheets, AI and agents, Loops, MCP connectors, agent personalization)",
+                     "Proposals awaiting owner (batch 26, `review/linear-settings-parity.md` autopilot picks 2 and 3): none of these is in the first release.",
+                     "Phase 4 entry for AI and Loops (`04-phases.md`); entitlements `ai`, `ai_byo_key`, `loops` and every flag default off; F18-19 and F28-U26 merged; owner confirms the picks.",
+                     "owner confirmation of batch 26 picks; no spike"),
     "F30": ("F30 archive tiering (18 units, table kept in the doc, not counted)",
             "Batch 17 D1 (after the first release); R3B-A1 measure first; R3B-R1 bounded copies; R3B-A2 auto-unarchive.",
             "F30 section 1.5: spike S12 run with bytes per table on a 100k-issue seed, at least 80 percent of bytes in the heavy history tables (proposal), counsel sign-off on the 30 and 35 day numbers, D-F30-6 confirmed, plan gate error 402 or 422 answered (X5), `tiered` tombstone reason, single `Problem` schema.",
@@ -133,7 +137,13 @@ def parse_skipped():
     return out
 
 
+PARITY_LATER = {"F05:F05-U33", "F05:F05-U34", "F05:F05-U35", "F21:F21-U41", "F21:F21-U42", "F21:F21-U43", "F26:F26-U55",
+                "F28:F28-U48", "F28:F28-U49", "F28:F28-U50"} | {"F18:F18-%d" % n for n in range(30, 37)}
+
+
 def group_of(u):
+    if u["id"] in PARITY_LATER:
+        return "parity-later"
     if u["feature"] == "F30":
         return "F30"
     if u["local"] in ("F21-U35", "F21-U36"):

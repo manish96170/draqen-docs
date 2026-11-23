@@ -234,18 +234,18 @@ Decided names (from the `Cited name` tables of `00-merge-fixes-*`):
 
 | Name | Decision | Target or reason | Hits in scanned docs |
 |---|---|---|---|
-| `blueprint.version_created` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1712 |
+| `blueprint.version_created` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1717 |
 | `comment.read` | ignore | comment.read.external | data-model/01-identity-access.md:1503 |
-| `config.draft.edit` | ignore | 03 section 9: removed, domain edit atoms apply to drafts. | data-model/03-workflow-fields-config.md:1717 |
-| `config_draft.created` | ignore | 03: drafts emit nothing. | data-model/03-workflow-fields-config.md:1712 |
-| `config_draft.updated` | ignore | 03: drafts emit nothing. | data-model/03-workflow-fields-config.md:1712 |
+| `config.draft.edit` | ignore | 03 section 9: removed, domain edit atoms apply to drafts. | data-model/03-workflow-fields-config.md:1722 |
+| `config_draft.created` | ignore | 03: drafts emit nothing. | data-model/03-workflow-fields-config.md:1717 |
+| `config_draft.updated` | ignore | 03: drafts emit nothing. | data-model/03-workflow-fields-config.md:1717 |
 | `customer.members.manage` | alias | customer.org.member.manage | data-model/01-identity-access.md:1928 |
 | `cycle.ended` | alias | cycle.cooldown_started | data-model/04-planning-views-content.md:546 |
 | `document.moved` | ignore | document.moved | data-model/04-planning-views-content.md:1909 |
 | `field.edit` | alias | field.<key>.edit | data-model/01-identity-access.md:1816, data-model/06-automation-integrations-platform.md:3000 |
 | `field.read` | alias | field.<key>.view | data-model/01-identity-access.md:1816, data-model/06-automation-integrations-platform.md:3000 |
-| `field_config.recomputed` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1712 |
-| `field_config.reset` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1712 |
+| `field_config.recomputed` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1717 |
+| `field_config.reset` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1717 |
 | `instance.config.manage` | alias | instance.settings.manage | data-model/01-identity-access.md:1351, data-model/01-identity-access.md:1816 |
 | `issue.comment.internal.read` | alias | comment.read.internal | data-model/00-conventions.md:42, data-model/06-automation-integrations-platform.md:1764 |
 | `issue.removed` | ignore | issue.share_added | data-model/01-identity-access.md:1830 |
@@ -255,15 +255,15 @@ Decided names (from the `Cited name` tables of `00-merge-fixes-*`):
 | `member.type_changed` | ignore | member_type | data-model/06-automation-integrations-platform.md:2335, data-model/06-automation-integrations-platform.md:2915 |
 | `release.published` | ignore | release_notes | data-model/06-automation-integrations-platform.md:3022 |
 | `rule.archived` | ignore | rules | data-model/06-automation-integrations-platform.md:163, data-model/06-automation-integrations-platform.md:3532 |
-| `setting.changed` | alias | setting.updated | data-model/03-workflow-fields-config.md:1712 |
-| `setting.reset` | alias | setting.updated | data-model/03-workflow-fields-config.md:1712 |
+| `setting.changed` | alias | setting.updated | data-model/03-workflow-fields-config.md:1717 |
+| `setting.reset` | alias | setting.updated | data-model/03-workflow-fields-config.md:1717 |
 | `sla.manage` | ignore | sla.manage | data-model/05-service-desk.md:575, data-model/99-reconciliation.md:50 |
-| `status_deletion.completed` | alias | status.deleted | data-model/03-workflow-fields-config.md:1712 |
-| `status_deletion.started` | alias | status.deleted | data-model/03-workflow-fields-config.md:1712 |
+| `status_deletion.completed` | alias | status.deleted | data-model/03-workflow-fields-config.md:1717 |
+| `status_deletion.started` | alias | status.deleted | data-model/03-workflow-fields-config.md:1717 |
 | `team.inherit.access` | ignore | Team setting key (03 registry), not an atom. | data-model/01-identity-access.md:747, data-model/01-identity-access.md:747 |
 | `user.created` | ignore | user.created | data-model/01-identity-access.md:277 |
 | `user.updated` | ignore | user.created | data-model/01-identity-access.md:277 |
-| `workflow.published` | alias | config_version.published | data-model/03-workflow-fields-config.md:304, data-model/03-workflow-fields-config.md:1712 |
+| `workflow.published` | alias | config_version.published | data-model/03-workflow-fields-config.md:304, data-model/03-workflow-fields-config.md:1717 |
 | `workflow.transition.use` | alias | workflow.transition.<from>.<to> | data-model/01-identity-access.md:1816, data-model/06-automation-integrations-platform.md:3000 |
 
 ## 7. Addendum atoms and default grants for the 12 roles

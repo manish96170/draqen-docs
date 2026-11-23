@@ -3,7 +3,7 @@
 Source: https://linear.app/llms.txt and linked `.md` pages, read Nov 2026.
 
 ## Concept model (we mirror this)
-Workspace > Teams (private teams, sub-teams that inherit workflow/cycles/labels) > Issues (parent/sub-issues, relations, templates) ; Projects (milestones, priority, status, labels, dependencies, updates, templates) ; Initiatives (parent/sub-initiatives) ; Cycles (repeating, automatic) ; Views (custom views, board/list/timeline layout, filters, display options) ; Releases ; Documents ; Inbox ; Pulse ; Dashboards and Insights (project graph, cycle graph).
+Workspace > Teams (private teams, sub-teams that inherit workflow/cycles/labels) > Issues (parent/sub-issues, relations, templates) ; Projects (milestones, priority, status, labels, dependencies, updates, templates) ; Initiatives (parent/sub-initiatives; Jira equivalent: the Initiative level of Jira Plans above Epic, not the Epic, see `glossary.md`) ; Cycles (repeating, automatic) ; Views (custom views, board/list/timeline layout, filters, display options) ; Releases ; Documents ; Inbox ; Pulse ; Dashboards and Insights (project graph, cycle graph).
 
 ## Intake
 Triage (accept/decline/duplicate/snooze), **Asks** (intake from Slack, email, web forms), Customer Requests (Zendesk, Intercom, Salesforce, Gong, Front integrations).

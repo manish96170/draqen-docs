@@ -19,6 +19,7 @@ Legend: **V** = verified in Linear's official docs (Nov 2026). **M** = from memo
 | Mod+\ | Collapse / expand sidebar (D-ds-9) | Draqen |
 | O then I | Open/quick-search recent issues | V |
 | O then L / U / T / F | Open label / user / team / favorites | V |
+| O then W | Switch workspace (opens the switcher; only when the user has two or more workspaces, host flag `workspaceSwitcher`) | V, F26-U54 |
 | Esc | Close / clear | V |
 | Mod+Z | Undo (delete, move) | V |
 | Mod+/ | Show shortcut help | M |
@@ -124,6 +125,7 @@ Every letter is also a command-menu (`Mod+K`) command and has a visible button t
 | G M | My tickets (customer shell only) | F14 | same keys as My issues; the customer shell has no staff scope |
 | ? | Shortcut help (alias of Mod+/) | F08 | not a chord; ignored in text fields |
 | G F | Toggle fullscreen | F26 | |
+| G S | Settings (opens the settings shell, `ui/shell.md` 2.4) | F26-U54 | `G S` was free; scope `global`, so it is also answered inside lists where plain `S` sets the status (the chord prefix `G` wins; plain `S` is a different key sequence) |
 
 ### Issue list and board (scope `list`, `board`) - F08
 | Keys | Action | Src |
@@ -288,6 +290,9 @@ Duplicate bindings found while merging and how they were resolved:
 | Mod+B | issue list layout toggle vs F29 unified/split | disjoint scopes (list vs review-diff) |
 | C | global Create issue vs F29 comment on diff row | scoped override while a diff row has focus |
 | J / K, N | list selection, comments panel next thread vs F29 file / thread navigation | scope `review-diff` only |
+| G S | Linear Settings (`G` then `S`) vs plain `S` (issue scope: set status) | no conflict: `G S` is a two-key chord in scope `global`, plain `S` is a one-key binding in scope `issue`; the single-key switch turns both off together. Checked against every `G` row above: `G S` is unused |
+| O W | Linear Switch workspace (`O` then `W`) vs plain `W` (log time, issue scope) and the other `O` chords (`I`, `L`, `U`, `T`, `F`, `R`) | no conflict: second key `W` is unused among `O` chords |
+| Opt+Shift+Q | Linear Log out | **rejected**: Alt+Shift+letter is forbidden by the binding rules above (Windows and Linux toolbar focus, macOS dead keys; `keymap.test.js`). Log out has **no key binding** by default: command menu entry "Log out" plus the workspace and user menus. Alternative if the owner wants a key: leader chord `G Shift+Q` (free); proposal awaiting owner, not applied |
 
 ## Source of truth, generated tables and per-platform bindings (owner decision N6, Nov 20)
 - `shortcuts/shortcuts.json` (in `draqen-ui`, built by F26-U07) is the single source of truth. `scripts/build-shortcuts-docs.mjs` generates the binding tables of this file (Global, scoped tables, the legend, the browser-conflict audit rows with `reserved_by`) from it and CI fails when the checked-in tables differ from the generated ones. Until U07 lands these tables are hand-kept and are the input to the first `shortcuts.json`. The mock's `src/keymap/shortcuts.js` is evidence, not the source.

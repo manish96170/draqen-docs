@@ -10,14 +10,14 @@ Companion: [SEQUENCE.md](SEQUENCE.md) (waves, batches, critical path, what each 
 - Re-run order after any feature-doc change: `python3 tools/work-units/build.py`, then `python3 tools/work-units/skiplist.py`.
 - Nothing here is a new decision. Proposals are labelled as proposals. Numbers about Postgres, Neon, AWS prices and legal claims stay **UNVERIFIED** unless a spike report measured them.
 
-Counts on Nov 23 (unit counts from the script, rows counted by hand): **36 units not counted** (41.5 session-days; section 1); **15** held-back items (section 2); **9** spike gates covering 56 gated units plus the 18 F30 units (section 3); **20** spikes or reviews skipped or not run (section 4); **44** deferred, rejected or open findings (section 5: 14 + 11 + 8 + 11); **22** open owner decisions (section 6).
+Counts on Nov 23 (unit counts from the script, rows counted by hand): **53 units not counted** (60.0 session-days; section 1; batch 26 added 17 units, 18.5 days, proposals awaiting owner); **15** held-back items (section 2); **9** spike gates covering 56 gated units plus the 18 F30 units (section 3); **20** spikes or reviews skipped or not run (section 4); **44** deferred, rejected or open findings (section 5: 14 + 11 + 8 + 11); **23** open owner decisions (section 6).
 
 ## 1. Units not in the counted first release (GENERATED)
 
 <!-- BEGIN GENERATED: skipped-units (python3 tools/work-units/skiplist.py) -->
-Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (16 `after` units, 17.0 days) and the counted table (`work-units.json`, 1154 units).
+Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (33 `after` units, 35.5 days) and the counted table (`work-units.json`, 1156 units).
 
-**36 units, 41.5 session-days not counted** (S/M/L = 9/17/10). Counted units that name any of them in their dependency text: **none**.
+**53 units, 60.0 session-days not counted** (S/M/L = 12/28/13). Counted units that name any of them in their dependency text: **none**.
 
 | Group | Units | Days | Why skipped | Entry criteria | Gated by |
 |---|---|---|---|---|---|
@@ -25,6 +25,7 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | F17 slice c and F26 slice c (strict data rules, browser store keys, encrypted store) | 8 | 11.0 | R3B-C1 (batch 20), D-BDB-8 (no encryption by default; `security.strict_data_rules` is an Enterprise add-on). | F17-U15 and F26-U10, U20, U39 merged; spike S13 run; strict numbers D-BDB-17 (approved Nov 21) used as the test targets. | spike S13 (brief only, not run); D-BDB-8, D-BDB-17 |
 | F21 later adapters, two-way sync flag and compat exports | 6 | 4.5 | R3B-C3 (batch 20): Jira Server/DC, Jira XML, GitHub adapters, Linear and Jira compat CSV and the two-way sync rollout flag are after the first release. | F21 slices a to c merged (U12, U13, U16, U18, U21, U24); egress rules RULE-58 reused; two-way flag on for our workspace only. | owner schedule only; no spike |
 | F21 units that follow F30 (external ids, stub-search wizard step) | 2 | 1.5 | Batch 17 D1: F30 is after the first release; these two units only make sense with F30-U16 and U17. | F30 entry criteria closed (F30 section 1.5) and F30-U16, U17 merged. | same gate as F30 (spike S12, counsel review) |
+| Settings parity units (custom emojis, Google Sheets, AI and agents, Loops, MCP connectors, agent personalization) | 17 | 18.5 | Proposals awaiting owner (batch 26, `review/linear-settings-parity.md` autopilot picks 2 and 3): none of these is in the first release. | Phase 4 entry for AI and Loops (`04-phases.md`); entitlements `ai`, `ai_byo_key`, `loops` and every flag default off; F18-19 and F28-U26 merged; owner confirms the picks. | owner confirmation of batch 26 picks; no spike |
 | F30 archive tiering (18 units, table kept in the doc, not counted) | 18 | 23.0 | Batch 17 D1 (after the first release); R3B-A1 measure first; R3B-R1 bounded copies; R3B-A2 auto-unarchive. | F30 section 1.5: spike S12 run with bytes per table on a 100k-issue seed, at least 80 percent of bytes in the heavy history tables (proposal), counsel sign-off on the 30 and 35 day numbers, D-F30-6 confirmed, plan gate error 402 or 422 answered (X5), `tiered` tombstone reason, single `Problem` schema. | spike S12 (brief only, not run); counsel review; X5 |
 
 **F05 later units (canned and translate hooks, inline anchored comments)**
@@ -62,8 +63,30 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 
 | ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
 |---|---|---|---|---|---|---|
-| F21:F21-U35 | External ids for every source and sink (D-F30-3) | M | after | U08, U09, U10, U11, U12, U13, U31, F30-U16 | none | features/F21-import-sync-export.md:1585 |
-| F21:F21-U36 | UI: wizard step "What stays searchable after archive" | S | after | U24, U25, F30-U17 | none | features/F21-import-sync-export.md:1586 |
+| F21:F21-U35 | External ids for every source and sink (D-F30-3) | M | after | U08, U09, U10, U11, U12, U13, U31, F30-U16 | none | features/F21-import-sync-export.md:1588 |
+| F21:F21-U36 | UI: wizard step "What stays searchable after archive" | S | after | U24, U25, F30-U17 | none | features/F21-import-sync-export.md:1589 |
+
+**Settings parity units (custom emojis, Google Sheets, AI and agents, Loops, MCP connectors, agent personalization)**
+
+| ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
+|---|---|---|---|---|---|---|
+| F05:F05-U33 | Custom emojis: table, upload, shortcode resolver (after first release, proposal) | M | after | F05-U10, F05-U13 | none | features/F05-issue-detail-collaboration.md:1234 |
+| F05:F05-U34 | UI: Custom emoji picker tab and Settings > Custom emojis (after first release, proposal) | M | after | F05-U33, F26-U21 | none | features/F05-issue-detail-collaboration.md:1235 |
+| F05:F05-U35 | Emoji import mapping (Linear and Jira reactions) (after first release, proposal) | S | after | F05-U33, F21-U13 | none | features/F05-issue-detail-collaboration.md:1236 |
+| F18:F18-30 | AI and agents: settings registry, entitlement wiring, usage read API (after first release, proposal) | M | after | F18-19 | none | features/F18-rules-engine.md:1306 |
+| F18:F18-31 | AI providers, token budget and per-repo consent (after first release, proposal) | M | after | F18-30 | none | features/F18-rules-engine.md:1307 |
+| F18:F18-32 | UI: Settings > Features > AI and agents (`/admin/ai`) (after first release, proposal) | M | after | F18-30, F18-31, F26-U21 | none | features/F18-rules-engine.md:1308 |
+| F18:F18-33 | Loops: definition model, store, versions, templates (after first release, proposal) | M | after | F18-02, F18-07 | none | features/F18-rules-engine.md:1309 |
+| F18:F18-34 | Loops: runner, schedule and event triggers, credit meter, run history (after first release, proposal) | L | after | F18-33, F18-09, F18-14 | none | features/F18-rules-engine.md:1310 |
+| F18:F18-35 | Loops: approvals and safety checks (after first release, proposal) | M | after | F18-34 | none | features/F18-rules-engine.md:1311 |
+| F18:F18-36 | UI: Settings > Features > Loops (list, editor, run history, versions, templates) (after first release, proposal) | L | after | F18-33, F18-34, F18-35, F18-21 | none | features/F18-rules-engine.md:1312 |
+| F21:F21-U41 | Google Sheets connector: OAuth, token vault, sheet picker (after first release, proposal) | M | after | F20, F21-U21 | none | features/F21-import-sync-export.md:1574 |
+| F21:F21-U42 | Google Sheets scheduled sync from a saved view (after first release, proposal) | M | after | F21-U41, F07 | none | features/F21-import-sync-export.md:1575 |
+| F21:F21-U43 | UI: Settings > Integrations > Google Sheets (after first release, proposal) | S | after | F21-U41, F21-U42 | none | features/F21-import-sync-export.md:1576 |
+| F26:F26-U55 | UI: Agent personalization section in Preferences (after first release, proposal) | S | after | F26-U22, F18-31 | none | features/F26-ui-shell-sync-engine.md:1033 |
+| F28:F28-U48 | MCP connectors (outbound): allow-list, store, secret reference (after first release, proposal) | M | after | F28-U26, F18-33 | none | features/F28-sdks-cli-mcp-explorer.md:1108 |
+| F28:F28-U49 | MCP connector client: tool discovery, per-loop tool scope, egress guard (after first release, proposal) | L | after | F28-U48, F28-U23, F18-34 | none | features/F28-sdks-cli-mcp-explorer.md:1109 |
+| F28:F28-U50 | UI: Settings > Integrations > MCP connectors (after first release, proposal) | M | after | F28-U48, F26-U21 | none | features/F28-sdks-cli-mcp-explorer.md:1110 |
 
 **F30 archive tiering (18 units, table kept in the doc, not counted)**
 
@@ -350,6 +373,7 @@ All picks are proposals until the owner answers; none is binding. The owner's us
 | O22 | Platform runtime tables (U81: one unit versus per-unit migrations) and migration file names (`0006_` to `0012_` versus the runner's timestamp form) | proposals in `WAVE1-BATCH4.md` section 9 | batch 25 |
 | O23 | Credential `expires_at` in `reqctx` (U83), share-level clamp (U10 B04) | approve the additive field | batch 25 |
 | O24 | Batch 3 open proposals (awaiting owner): U10 B04, M04, M05, M08 to M12; U12 B03, M01, M03, M05, M04 and M07 follow-ups (U84); U48 M04 GCM nonce budget (recommend per-message subkeys); U22 M03, M06, email hash HMAC; U06 lock key and role name, `CLI.Open`; U09 `workspace_inactive`, `/v1/*`-only kinds, `is_admin`, auth entry point; `Router.Probe` | listed in F00 16.2 and `WAVE1-BATCH4.md` section 9 | DECISIONS-ANSWERED batch 25 |
+| O25 | Batch 26 settings parity picks (help links off by default, `G S` and `O W`, no Log out key, Initiative mapping, 17 after-first-release units for agent personalization, custom emojis, Google Sheets, AI and agents, Loops, MCP connectors) | confirm or change; all are proposals | batch 26 (`features/DECISIONS-ANSWERED.md` PAR-1 to PAR-9) |
 | O15 | Scheduler origin mapping for `ForJob` | decide with S9 | batch 22 |
 | O16 | S1 adoption-rule override ("proposed, owner to confirm") | confirm | spikes README row 1 |
 | O17 | D-MC-1..16 multi-company defaults (schema tier timing, who may choose silo, move pause 30 s target vs S9's 5 s goal, max schemas per database 200 UNVERIFIED) | accept the defaults except D-MC-12 and D-MC-16, which need S11 and S9 | `multi-company-deployment.md` section 14 |

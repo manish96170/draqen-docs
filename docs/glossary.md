@@ -20,3 +20,17 @@ One page for the short codes used across the docs (round 3, T11). Codes are ids 
 | AN-nn | "Apply now" item of an apply plan | `review/*/APPLY-PLAN.md` |
 | INST, STD, PART-M, PART-D, RLS-STD, SYS-ONLY | Table shorthands of `data-model/06` section 0 | `data-model/06` |
 | Tier | `launch`, `GA`, `later`: when a table or unit ships; every new behaviour is off by default | data-model files |
+
+## Linear and Jira naming (added Nov 23, batch 26)
+
+Mapping notes for people who know one tool. Jira equivalents come from product knowledge and are UNVERIFIED against Atlassian docs unless a Draqen doc says otherwise.
+
+| Linear term | Closest Jira term | Draqen |
+|---|---|---|
+| Initiative | **Initiative level of Jira Plans (Advanced Roadmaps)**, the hierarchy level above Epic. **Not the Epic.** | Not built; after the first release (catalog E5, `04-phases.md` P3); `ui/planning.md` 4a |
+| Project | Closest to an Epic (cross-team deliverable with lead, dates, health, milestones, updates) | F10 Projects; Epic also exists as an issue type (level 2) |
+| Release | Version (fix version) and release notes | F11 keeps both |
+| Asks | JSM request channels (portal, email, widget, Slack) | F16 + F20 + F14 intake (`ui/admin-integrations.md` 6a) |
+| Loops | Jira Automation plus Rovo agents | F18 Layer 1 rules and Layer 2 Loops (after first release) |
+| Pulse | no equivalent found | after first release, F17 |
+| Applications | Manage apps, OAuth credentials | F19b OAuth apps |

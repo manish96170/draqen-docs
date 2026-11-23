@@ -63,6 +63,8 @@ Per team and per project means for example: Platform team `full_ai`, Support too
 ### 1.4 Out of scope
 Creating PRs from Draqen (F20 deferred), editing files or committing, AI-written code, check-run annotations (Linear does not show them either), draft (pending) provider reviews (not synced, same as Linear), customer or guest access of any kind, rich blame / code browsing outside a PR, on-prem air-gapped model hosting beyond what `ai_providers` already supports.
 
+**Boundary (batch 26, proposal awaiting owner).** Code review, repository code access and AI guided review (`reviews_ai`) are in; a cloud coding agent (Linear Code's agent) is not planned. The AI and agents settings page is specified in `features/F18-rules-engine.md` 9.6.
+
 ### 1.5 Launch scope
 Level A and B for GitHub and GitLab at launch (U06-U09); Bitbucket Cloud and Server in the same release train but behind capability flags (U10, U11); level C after F-AI features exist (units U28, U29), shipped dark behind `reviews_ai`. Option 2 (shared token cache) is built (U26) and **off**.
 

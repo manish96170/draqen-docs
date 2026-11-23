@@ -42,6 +42,13 @@ Timeline of projects (and optionally initiatives later) grouped by team/lead/sta
 ## 4. Releases (versions)
 List per team/project with state (planned, in progress, released, archived), date, progress by issues, issues fixed in / affecting version; **release notes** generator: group issues by type/label, edit rich text, publish to a shareable page, optionally post to Slack/Teams and email customers; fields `affects_versions`/`fix_versions` link issues; release page shows scope and unresolved issues with "move to next release" action.
 
+### 4a. Settings pages for projects (Added Nov 23 (batch 26, `review/linear-settings-parity.md`); proposals awaiting owner, not owner decisions.)
+- **Project templates** manager (Settings > Projects): list, create from a project, edit, delete; blueprint presets "Feature project" and "Bug bash" stay read-only; the recurring update-reminder rule inside a template is created disabled (RULE-24). Planned page, table `project_templates`, atom `project.template.manage`, tier P.
+- **Project labels**: see `ui/admin-workspace.md` 1a.
+- **Project statuses**: the set is **fixed** (`backlog planned started paused completed canceled`, `data-model/04` decision 1); admins rename the names through terminology (F10 RULE-60) and cannot add or remove statuses. The Settings entry shows the six names and the rename link only. Revisit only if the owner asks for custom project statuses.
+- **Project updates**: workspace default cadence (`ui/admin-workspace.md` 1a).
+- **Initiatives and naming.** Linear's Initiative groups projects (parent and sub-initiatives). In Jira terms it corresponds to the **Initiative level of Jira Plans (Advanced Roadmaps), the hierarchy level above Epic**, not to the Epic; a Linear Project is closer to a Jira Epic. UNVERIFIED against Atlassian docs (product knowledge). Draqen already has the Epic (issue type, level 2) and Projects (F10); the Initiative level is the one missing level and stays after the first release (E5 is P2 in the catalog and P3 in `04-phases.md`; the sequencing that counts is P3). Modelling choice (a separate `initiatives` table grouping projects, per `11-data-model.md`, versus a hierarchy level above Epic) is open: proposal, separate table.
+
 ## 5. API
 `/v1/projects` (+ `/milestones`, `/updates`, `/dependencies`, `/resources`, `/members`), `/v1/cycles`, `/v1/cycles/{id}/complete`, `/v1/cycles/{id}/snapshots`, `/v1/roadmap?filter=`, `/v1/roadmap/shares`, `/v1/releases`, `/v1/releases/{id}/notes`.
 

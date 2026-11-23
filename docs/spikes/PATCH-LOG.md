@@ -493,3 +493,24 @@ Docs and tooling only. Owner "take your picks" on every item of `review/round3/t
 | `build/WAVE1-BATCH4.md`, `build/SEQUENCE.md`, `build/SKIP-LIST.md` | Batch 4 plan, batch 3 done, H16 to H18, O21 to O24 |
 | `tools/work-units/*`, `19-build-order.md` | Regenerated: 1,154 units, 1,377.5 session-days, critical path 22.0 days (16 units), 0 problems |
 | Numbers | 438 atoms, 825 events, 0 conflicts; skip list 36 units, 41.5 days |
+
+## Nov 23 2026 (night): Linear settings parity, menus and settings shell (batch 26; proposals awaiting owner)
+
+| File | Change |
+|---|---|
+| `08-keyboard-shortcuts.md` | `O W` (Switch workspace) and `G S` (Settings) rows; conflict check rows for `G S`, `O W` and the rejected `Opt+Shift+Q` (Log out has no key binding) |
+| `ui/shell.md` | 2.1 sidebar blocks; new 2.3 Menus (workspace, help, user; host-configurable help links) and 2.4 Settings shell (groups, planned placeholders, Your teams) |
+| `ui/preferences.md`, `ui/admin.md`, `ui/admin-workspace.md` (1a), `ui/planning.md` (4a, Initiative mapping, fixed project statuses), `ui/admin-teams.md` (1a), `ui/admin-integrations.md` (6a: Applications, Asks, MCP connectors, Google Sheets), `ui/knowledge-docs.md` | Parity additions |
+| `data-model/03-workflow-fields-config.md` | Settings rows `help.docs_url`, `help.contact_url`, `help.community_url`, `help.status_url`, `help.changelog_url` |
+| `features/F26-ui-shell-sync-engine.md` | F26-U53, U54 (counted, S each), U55 (after, S); U21 acceptance |
+| `features/F18-rules-engine.md` | Slice column added to the unit table; 9.6 AI and agents settings and Loops; F18-30 to F18-36 (after) |
+| `features/F28-sdks-cli-mcp-explorer.md`, `F29-code-reviews.md`, `F17-notifications-realtime.md`, `F10-projects-roadmap.md`, `F05-issue-detail-collaboration.md`, `F21-import-sync-export.md` | 9.5 MCP connectors and F28-U48 to U50; F29 boundary; Pulse definition; Initiative note; F05-U33 to U35; F21-U41 to U43 (all after) |
+| `glossary.md`, `07-linear-deep-dive.md`, `02-feature-catalog.md` | Linear and Jira naming table; Initiative is the Plans initiative level, not Epic; E5 note |
+| `i18n-keys.md` | 39 keys (968 total): `shell` +31, `admin` +6, `prefs` +2 |
+| `13-ui-pages-inventory.md`, `tools/pages-inventory/build.py` | Regenerated (100 mock rows); stale "no mock" rows removed; settings placeholders added |
+| `review/linear-settings-parity.md` | Resolution column on all 58 rows, section 7 |
+| `tools/work-units/*`, `19-build-order.md`, `build/SKIP-LIST.md`, `build/SEQUENCE.md`, `tools/work-units/skiplist.py` | Regenerated: 1,156 units, 1,378.5 session-days, critical path 22.0 days (16 units), 0 problems; skip list 53 units, 60.0 days; group `parity-later`; O25 |
+| `features/DECISIONS-ANSWERED.md`, `HANDOFF.md` | Batch 26; handoff numbers |
+| `draqen-mock-ui` (own repo) | Menus, side nav, `/settings`, `/settings/planned/:item`, keymap `G S` and `O W`, 152 tests, `smoke:settings`, hub card |
+| Numbers | 438 atoms, 825 events, 0 conflicts; mock first load 159.5 KB gzip |
+

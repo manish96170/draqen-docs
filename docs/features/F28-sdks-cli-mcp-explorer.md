@@ -1049,6 +1049,9 @@ changelog/YYYY-MM-DD-<version>.md  (+ RSS)
 ```
 Code samples are real files in `draqen-docs/samples/{js,python,go,curl,cli}/` executed against the mock in CI so docs never rot. Docs are public; the interactive explorer is not (D-F28-3).
 
+### 9.5 MCP connectors (outbound; after first release; proposal awaiting owner, batch 26)
+The MCP **server** of this feature is inbound (external agents call Draqen). **Connectors** are the opposite direction: Draqen's own agents and Loops (`09-automation-rules-and-loops.md`, F18 9.6) call external MCP servers. Rules: an admin adds a connector (name, https URL, auth kind, secret reference in the vault, tool allow-list); a host allow-list per instance limits the reachable hosts; private and link-local addresses are blocked (RULE-58); a loop may call only the tools it lists and the connector allows; calls use the loop's run-as ceiling; 30 s timeout; payloads redacted in run history; audit events for add, change, remove and test; off by default; entitlement `loops`. UI: tab "MCP connectors" on `/admin/mcp`. Units F28-U48 to U50 (M, L, M).
+
 ## 10. Work units
 
 Conventions: contract path `contract/developer-platform.yaml` is merged first (U01 includes it). Sizes S/M/L. "Parallel" lists unit IDs that can run at the same time.
@@ -1102,6 +1105,9 @@ Conventions: contract path `contract/developer-platform.yaml` is merged first (U
 | U45 | E2E: SDK, CLI and MCP | api | b | `tests/e2e/sdk_cli_mcp_test.go` | U32, U10, U17, U25, U26 | e2e on Floci: SDK create/update with gate, CLI import dry-run, MCP read tools through an `audience='mcp'` key, restricted issue never returned with both settings off | M | after the others |
 | U46 | SDK typed banned error, Python and Go | api | b | `draqen-sdks/python/draqen/errors_banned.py`, `draqen-sdks/go/errors_banned.go` | U10, U13, U33, U42 | on 403 `account_banned` each SDK raises `AccountBannedError`; never retried; the conformance case passes in both | S | U34 |
 | U47 | Docs: webhooks, OAuth, guides and reference | docs | a | `draqen-docs/src/content/docs/{webhooks,oauth,guides,reference}/*` | U30, U01 | every file of the section 9.4 tree under these folders exists with real content; `guides/incremental-sync.md` documents `GET /v1/sync` and `/v1/sync/bootstrap` (`order_by=updated_at` is a listing order only); webhook verification samples use millisecond timestamps | M | U31 |
+| F28-U48 | MCP connectors (outbound): allow-list, store, secret reference (after first release, proposal) | api | after | `internal/mcp/connectors/{store,allowlist,secrets}.go`, `db/migrations/mcp/*_connectors.sql` | F28-U26, F18-33 | table `mcp_connectors (id, workspace_id, name, url, auth_kind, secret_ref, tool_allow jsonb, enabled)`; admin-only create; https only; allow-list of hosts per instance; secret stored in the vault, only a reference in the row; off by default; audit events | M | F28-U49 |
+| F28-U49 | MCP connector client: tool discovery, per-loop tool scope, egress guard (after first release, proposal) | api | after | `internal/mcp/connectors/{client,scope,egress}.go` | F28-U48, F28-U23, F18-34 | tool list cached 5 minutes; a loop may call only the tools it lists (`tool_allow` intersection); calls run with the loop run-as ceiling; SSRF and private-address block (RULE-58); 30 s timeout; payload redaction in run history | L | F28-U50 |
+| F28-U50 | UI: Settings > Integrations > MCP connectors (after first release, proposal) | ui | after | `src/features/admin-integrations/mcp-connectors/*` | F28-U48, F26-U21 | list, add, test connection, tool allow-list editor; secret input write-only; states and axe 0 serious; shown under `/admin/mcp` (server) as a second tab | M | F28-U49 |
 
 47 units (U36-U40 are the contract tooling added in batch 15, U41-U47 the slice splits of batch 18; the sixth tooling piece is F00-U56); U01-U05 land first (tooling), then the slice a units, then slice b and c.
 

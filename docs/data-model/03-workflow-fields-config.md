@@ -922,6 +922,11 @@ All keys below are rows of `setting_defs` and valued only in `settings`. `teams.
 | `git.status_map` | j `{pr_open,pr_merged}` status keys | `{}` | T | no | F20 | F03 |
 | `issues.create.max_sub_issue_rows` | i 1..50 | 20 | W,T | no | 02/F04 | F04 3.1 |
 | `ai.duplicate_detection` | b (feature `ai`, Phase 4) | false | W | no | 02/F04 | F04 (selects `vector_provider`) |
+| `help.docs_url` | s, https URL, max 2048, null = hidden | null | W (host `features.help` override) | no | F26 (help menu, F26-U53) | F03 (Settings > Workspace > Help menu); proposal batch 26 |
+| `help.contact_url` | s, https URL, max 2048, null = hidden | null | W (host override) | no | F26 | F03; proposal batch 26 |
+| `help.community_url` | s, https URL, max 2048, null = hidden | null | W (host override) | no | F26 | F03; proposal batch 26 |
+| `help.status_url` | s, https URL, max 2048, null = hidden | null | W (host override) | no | F26 | F03; proposal batch 26 |
+| `help.changelog_url` | s, https URL, max 2048, null = hidden | null | W (host override) | no | F26 | F03; proposal batch 26 |
 | `comments.allow_delete` | b | true | W,T | no | 02 | F05 (`allow_translate` also read by F24) |
 | `comments.allow_resolve` | b | true | W,T | no | 02 | F05 (`allow_translate` also read by F24) |
 | `comments.allow_translate` | b | true | W,T | no | 02 | F05 (`allow_translate` also read by F24) |
