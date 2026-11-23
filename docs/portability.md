@@ -178,14 +178,14 @@ Inbound = `email.InboundSource`: `ses` (AWS only), `imap` (exists, F16-U13), `sm
 package keybox
 type Box interface {
     ports.Adapter
-    GenerateDEK(ctx context.Context, kekID string) (plain, wrapped []byte, err error)
+    GenerateDEK(ctx context.Context, kekID string, aad []byte) (plain, wrapped []byte, err error) // aad binds the DEK to its context; nil equals empty (no context)
     Unwrap(ctx context.Context, kekID string, wrapped []byte, aad []byte) ([]byte, error)
     Rewrap(ctx context.Context, from, to string, wrapped []byte, aad []byte) ([]byte, error)
 }
 package secretstore
 type Store interface { ports.Adapter; Get(ctx context.Context, ref string) ([]byte, error) } // ref schemes: env://, file://, ssm://, gcpsm://, ocivault://, vault://
 ```
-`secrets.Seal/Open` of F00 stay as the public API and call `keybox`. Adapters: `aws-kms`, `gcp-kms`, `oci-vault` (software-protected master keys are free, 20 HSM key versions and 150 secrets free, **VERIFIED**), `vault-transit`, `localfile` (32-byte master key from a root-only file or `DRAQEN_MASTER_KEY`, AES-256-GCM, rotation by rewrap). Capabilities: `hsm`, `audit_trail`, `rotation`, `multi_region`. Degradation: `localfile` marks `keys.custody=local` in instance health; the runbook demands the key file be backed up **separately** from the database backup (otherwise backups are unreadable); no `multi_region` means DR restore needs the same key file in the DR site.
+`secrets.Seal/Open` of F00 stay as the public API and call `keybox`. The `aad` is the canonical encoding of the F00-U48 context `{workspace_id, purpose, v}` (written by `tenantkms`); adapters map it to the KMS `EncryptionContext` or the Vault Transit `context`, so another company's context fails to unwrap (multi-company-deployment.md section 2 layer 6). The port has no method to wrap caller-supplied bytes (F17 and F30 use `tenantkms` `Seal`/`Open`; a `Box.Wrap` method would be a later owner decision). Adapters: `aws-kms`, `gcp-kms`, `oci-vault` (software-protected master keys are free, 20 HSM key versions and 150 secrets free, **VERIFIED**), `vault-transit`, `localfile` (32-byte master key from a root-only file or `DRAQEN_MASTER_KEY`, AES-256-GCM, rotation by rewrap). Capabilities: `hsm`, `audit_trail`, `rotation`, `multi_region`. Degradation: `localfile` marks `keys.custody=local` in instance health; the runbook demands the key file be backed up **separately** from the database backup (otherwise backups are unreadable); no `multi_region` means DR restore needs the same key file in the DR site.
 
 ### 3.8 Realtime push and collab transport
 Existing: F17 `realtime.Transport`/`Tailer`, F12 `Transport`/`ConnStore`. Port name `pushfan.Hub`: `Publish(ctx, channel string, ev Event)`, `Subscribe` (in-process only), caps `push`, `max_conns`, `bidirectional` (collab).

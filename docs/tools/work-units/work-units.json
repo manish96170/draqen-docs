@@ -201,7 +201,7 @@
     "internal/platform/db/env.go"
    ],
    "deps_raw": "U01,U02",
-   "acceptance": "four modes build correct pgx config (exec modes, pool sizes, timeouts, wake retry and whole-tx retry per the 2.2 table, `AssertRoles`, role-level plus per-tx timeouts; unit-tested without DB; `neon` is the default); `WithTx` sets four GUCs first, retries 40001/40P01 twice, runs `OnCommit` after commit only; panic rolls back; `Open` never dials; `Read` is read-only (write attempt errors); profile restrictions enforced (`api` has no system pool)",
+   "acceptance": "four modes build correct pgx config (exec modes, pool sizes, timeouts, wake retry and whole-tx retry per the 2.2 table, `AssertRoles`, role-level plus per-tx timeouts; unit-tested without DB; `neon` is the default); `WithTx` sets four GUCs first, retries 40001/40P01 twice, runs `OnCommit` after commit only; panic rolls back; `Open` never dials; `Read` is read-only (write attempt errors); profile restrictions enforced (`api` has no system pool) **Merged batch 2** (`draqen-api` #14, `bdf8ce6`; review fixes). Added by review: every app, system and auth connection runs `checkSession` on connect (allowed login names only, `session_user = current_user`, no superuser, no `BYPASSRLS`, no membership in such a role, no table ownership), so a privileged DSN is refused; `AssertRoles` rejects any non-owner `draqen_*` superuser and a missing `draqen_app`; the system pool exists for the worker, scheduler and test profiles only (`api`: `ErrNoSystemPool` before `Router.For`, and a routed handle keeps its profile); an exhausted pool waits `AcquireTimeout` only; the role check honours each waiter's own context; a panicking hook logs the panic type, never its payload; role and GUC are reset on pool return (tested on PostgreSQL 16); `set_context` forwards `view_as_session_id` (6-argument form) and returns `TABLE(roles_epoch, authz_epoch)`; `is_admin` stays false until identity supplies an authorised value. **PROPOSALS awaiting owner:** `Router.Probe(ctx)` on the frozen `Router` (U05 M04), a narrow auth entry point in U23/identity for `AuthDSN` (M06), `is_admin` supplied by identity (M05), scheduler timeouts 60 s statement and 5 min wall (spec silent), `draqen_owner`/`draqen_migrate` exemption by name (cannot reach a request pool)",
    "size": "L",
    "parallel_with": "U06,U07,U08",
    "source": "features/F00-platform-kit.md:1169",
@@ -331,7 +331,7 @@
     "internal/platform/router/mw_mw_problem.go"
    ],
    "deps_raw": "U02,U04",
-   "acceptance": "radix lookup 404/405 problems; boot fails on missing/duplicate handler; body cap 413; CORS per workspace rules; cursor round trip + mismatch rejection; every response carries `X-Request-Id`; p99 routing overhead < 100 us (benchmark)",
+   "acceptance": "radix lookup 404/405 problems; boot fails on missing/duplicate handler; body cap 413; CORS per workspace rules; cursor round trip + mismatch rejection; every response carries `X-Request-Id`; p99 routing overhead < 100 us (benchmark) **Merged batch 2** (`draqen-api` #13, `23c2d58`). Added by review: a well-formed feature code with an explicit 4xx or 5xx status (not 500) is rendered as is, other codes stay generic; the error log carries the code and Go type only; all handler `Access-Control-*` headers are stripped and the CORS policy is applied once at the end (also on 413, filter, panic, 404 and 405); `not_found` is canonical (no message override, status, retry or fields); a static path resolves first, then the method (405 with `Allow`); unknown-length bodies are buffered up to the limit (<= 4 MiB) so 413 precedes the handler; `Access-Control-Expose-Headers` lists the 12-api-conventions section 8 names; tables and routes are deep-cloned; `Bind` requires `application/json` and valid UTF-8 (415 `validation_failed`); streaming only when `Route.Pin == \"stream\"`; the problem writer encodes before outer middleware sees the response; cursors are bounded symmetrically (512 on decode and encode). **PROPOSALS awaiting owner:** additive `Deps.Middleware` slice inserted before the problem writer so U09, U17 and U19 wire without editing `Chain` (M13); owner for request validation on non-`Bind` paths, custom-domain preflight, `TimeoutMS`, `Keyset`, `Deprecation`/`Sunset`; p99 needs its own methodology (benchmark reports mean ns/op)",
    "size": "L",
    "parallel_with": "U09,U17,U19",
    "source": "features/F00-platform-kit.md:1172",
@@ -1084,7 +1084,7 @@
     "tools/lint/smallfiles.allow"
    ],
    "deps_raw": "U01",
-   "acceptance": "each lint has positive and negative fixtures under `testdata/`; smallfiles rules of 8.14; visibilitylint uses `entities.yaml`; CI wiring documented; running on this repo yields zero violations",
+   "acceptance": "each lint has positive and negative fixtures under `testdata/`; smallfiles rules of 8.14; visibilitylint uses `entities.yaml`; CI wiring documented; running on this repo yields zero violations **Merged batch 2** (`draqen-api` #12, `1da004a`). Rules as built (README of `tools/lint`): `handler-no-authz` (a `handler_*.go` needs a non-dropped `Require` or `Can` call, or `//authz:public <reason>`), `decision-forge`, `atom-const` (literal or const atoms only), `result-dropped`; visibilitylint also reads sqlc `db/queries/**/*.sql` (needs a `visible_*` predicate or `-- visibility:exempt <reason>`); `entities.yaml` is `version: 1` plus `entities: [{entity, atom, tables}]` (unknown field, duplicate table, non-dotted atom: exit 2; empty registry is an error; `-require-registry` joins CI when U11 lands); rawsqllint sink rule applies to platform code too (exempt `platform/{db,migrate,sqlb}`); flaglint exempts the four F00 section 13 keys only and fails closed on unparseable seeds, runtime keys and `flag-gates-security`; allow-list rows need reason, owner, existing path, known lint, `findings: N`. **PROPOSALS awaiting owner (outside the card):** the shared `tools/lint/lintkit` package, `allow.baseline` and the baseline raise 1 to 4 (rows for `testkit/cacheboundary.go`, `testkit/fanoutfakes.go` and `db/open.go` jitter; to be burned down by U79), more operational flag keys",
    "size": "M",
    "parallel_with": "all",
    "source": "features/F00-platform-kit.md:1189",
@@ -1439,7 +1439,7 @@
     "tools/gen/registries/registries_test.go"
    ],
    "deps_raw": "U03",
-   "acceptance": "Each feature owns its own files `internal/<module>/registry/{permissions,settings,events}.yaml` (no shared registry or barrel file is edited by feature units); the generator merges them into `internal/gen/registries_gen.go`; duplicate key across modules fails; output sorted and deterministic; `dq gen --check` fails on drift; UI side aggregation is F26-U09",
+   "acceptance": "Each feature owns its own files `internal/<module>/registry/{permissions,settings,events}.yaml` (no shared registry or barrel file is edited by feature units); the generator merges them into `internal/gen/registries_gen.go`; duplicate key across modules fails; output sorted and deterministic; `dq gen --check` fails on drift; UI side aggregation is F26-U09 **Merged batch 2** (`draqen-api` #9, `5b44e9d`). Added by review: only `.yaml`/`.yml` files are registry files (Go sources in `registry/` are ignored, F18 owns them); an extra YAML document, a missing root and unreadable directories are errors; setting schemas are compiled and defaults validated with `santhosh-tekuri/jsonschema/v6` (external `$ref` unresolved); **`emit_i18n.go` is dropped** (F00 gives no output or key pattern; key parity belongs to the apperr/i18n-keys test and F26-U09); with `DRAQEN_CATALOGS` set the tests also run `eventcat` and `permcat` on the same catalogue. CI must generate, then `-check`, and run `eventcat`/`permcat` first against a pinned docs revision (generated Go is not committed). **PROPOSAL awaiting owner:** extract a shared decoder from U03 (follow-up U76)",
    "size": "M",
    "parallel_with": "U04",
    "source": "features/F00-platform-kit.md:1198",
@@ -2013,7 +2013,7 @@
     "{F00}/draqen-api/contract/README.md"
    ],
    "deps_raw": "U04",
-   "acceptance": "`_base.yaml` holds `info`, `servers`, `bearerAuth`; `common.yaml` holds `Problem` (open string `code`), `PageInfo`, parameters `First`, `After`, `Last`, `Before`, `OrderBy`, `Filter`, `Include`, `Fields`, `IdempotencyKey` (header, 1..255), `WorkspaceHeader`, responses `Unauthorized`, `Forbidden`, `NotFound`, `Conflict`, `RateLimited`, `GateFailed`, `ValidationFailed`, `EntitlementRequired`, schema `Id`; every fragment `$ref`s these instead of redefining; `README.md` states the role of `_base`, `common` and the module files and one naming rule (`<module>.yaml`, kebab-case, one owner per file; legacy names `f21-data.yaml`, `f22-*.yaml` are renamed); lint passes on the merged file",
+   "acceptance": "`_base.yaml` holds `info`, `servers`, `bearerAuth`; `common.yaml` holds `Problem` (open string `code`), `PageInfo`, parameters `First`, `After`, `Last`, `Before`, `OrderBy`, `Filter`, `Include`, `Fields`, `IdempotencyKey` (header, 1..255), `WorkspaceHeader`, responses `Unauthorized`, `Forbidden`, `NotFound`, `Conflict`, `RateLimited`, `GateFailed`, `ValidationFailed`, `EntitlementRequired`, schema `Id`; every fragment `$ref`s these instead of redefining; `README.md` states the role of `_base`, `common` and the module files and one naming rule (`<module>.yaml`, kebab-case, one owner per file; legacy names `f21-data.yaml`, `f22-*.yaml` are renamed); lint passes on the merged file **Merged batch 2** (`draqen-api` #10, `f91215d`). As built: components `FieldError`, `Problem` (open string `code`, `extensions` required in the second `allOf`), `GateFailed`, `PageInfo`, `MutationResult`; ten responses (`Unauthorized`, `Forbidden`, `NotFound`, `ValidationFailed`, `Conflict` with `Retry-After`, `GateFailed`, `EntitlementRequired`, `Gone`, `Internal`, `RateLimited` with the endpoint headers), every one carrying the nine convention headers (tests in `contract/errors_headers_test.go`); `setting_disabled` (403) is in `common.yaml` and in 12-api-conventions section 7. Open: renames of `f21-data.yaml` and `f22-*.yaml` not applied (owner confirm); the 31 duplicate components in `platform.yaml` are removed by follow-up U75; spectral on `contract/*.yaml`: 0 errors, 141 warnings (baseline follow-up U78)",
    "size": "S",
    "parallel_with": "F28-U01, F28-U39",
    "source": "features/F00-platform-kit.md:1212",
@@ -2620,7 +2620,7 @@
     "internal/platform/testkit/fanoutfakes.go"
    ],
    "deps_raw": "U42",
-   "acceptance": "`go build ./...` passes; every `fanout` signature of section 16.2 (`ForEach`, `Options`, `Result`) compiles and is documented with section 16.3; the fake runs `fn` per placement with bounded parallelism and collects per-placement errors; `Result` fields frozen (placement, error, duration, skipped reason); no signature may change later without a PR to F00 owners (follow-up of the U42 review, resolves M01)",
+   "acceptance": "`go build ./...` passes; every `fanout` signature of section 16.2 (`ForEach`, `Options`, `Result`) compiles and is documented with section 16.3; the fake runs `fn` per placement with bounded parallelism and collects per-placement errors; `Result` fields frozen (placement, error, duration, skipped reason); no signature may change later without a PR to F00 owners (follow-up of the U42 review, resolves M01) **Merged batch 2** (`draqen-api` #8, `2eaf306`; fix `4d6c981`). As built: `DefaultParallel = 8`, `DefaultPlacementTimeout = 30 s` (never unbounded; the shorter of the parent deadline and the timeout wins; `PlacementContext`), `Result{Placement, Err, Duration, Skipped}` with `Failed()` (an unknown `SkipReason` is a failure), `SkipReason` closed set `\"\"`, `idle`, `breaker_open`, `canceled` (`canceled` only for placements that never started; a started `fn` reports its own ctx error in `Err`; `SkipNone` means not skipped, read `Err`); an empty list is an empty success, so startup must not use `ForEach` as an availability probe. **PROPOSALS awaiting owner:** the 30 s value, the `Result`/`SkipReason` shapes and `SkipCanceled`. U49 tests `Options{}` with a blocked placement",
    "size": "S",
    "parallel_with": "U49",
    "source": "features/F00-platform-kit.md:1229",
@@ -2653,7 +2653,7 @@
     "internal/platform/tenantcache/api.go"
    ],
    "deps_raw": "U42",
-   "acceptance": "`Key(ws, kind, parts...)` signature frozen; decision recorded in the doc comment: nil workspace or empty kind panics in tests and returns a recognisable error key in production (never a shared key); key format `t:<ws>:<kind>:<p1>:<p2>`; `go build ./...` passes; compile-time assertion test; no signature may change without a PR to F00 owners (follow-up of the U42 review, resolves M01)",
+   "acceptance": "`Key(ws, kind, parts...)` signature frozen; decision recorded in the doc comment: nil workspace or empty kind panics in tests and returns a recognisable error key in production (never a shared key); key format `t:<ws>:<kind>:<p1>:<p2>`; `go build ./...` passes; compile-time assertion test; no signature may change without a PR to F00 owners (follow-up of the U42 review, resolves M01) **Merged batch 2** (`draqen-api` #7, `7604a38`; fix `0b1c7b7`). As built: two functions, `MustKey` (panics on nil workspace or empty kind; tests and start-up) and `Key` (production, never panics; an invalid input returns an error key `t:!:empty_kind:<ws>:<rand>` that keeps a valid workspace); a string key can never guarantee a miss, so the cache boundary (U48, U52) **must** reject error keys on reads and writes (`testkit.AssertRejectsErrorKeys`); `IsErrorKey`, `Prefix` and `ErrorMarker` are unapproved extras. **PROPOSALS awaiting owner:** bless `MustKey` in the spec (16.2, U52, U48) and the boundary rule; keep or remove the extras",
    "size": "S",
    "parallel_with": "U48, U52",
    "source": "features/F00-platform-kit.md:1230",
@@ -2672,6 +2672,186 @@
    "level_after_spikes": 2,
    "duration_days": 0.5,
    "earliest_finish_days": 2.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U75",
+   "feature": "F00",
+   "local_id": "U75",
+   "num": 75,
+   "title": "Contract dedupe (follow-up of U56 M01/M02)",
+   "side": "infra",
+   "files_raw": "`tools/gen/routes/{refs,merge}.go`; `tools/gen/routes/testdata/refs/*`",
+   "paths": [
+    "tools/gen/routes/refs.go",
+    "tools/gen/routes/merge.go",
+    "tools/gen/routes/testdata/refs/*"
+   ],
+   "deps_raw": "U04, U56",
+   "acceptance": "the routes generator resolves external response `$ref` (`common.yaml#/components/responses/...`) when merging fragments, with a merge fixture; the U04-owned platform contract file (edited here with U04's owner's consent) drops its 31 duplicate components and refs `common.yaml` (its local `RateLimited` becomes the shared ref); `routes -check` stays at 2 operations and 0 warnings; F28 RULE-3/8.2 (shared only in common) holds; PROPOSAL awaiting owner (batch 2 review U56)",
+   "size": "M",
+   "parallel_with": "F28-U01",
+   "source": "features/F00-platform-kit.md:1231",
+   "slice": "",
+   "deps": [
+    "F00:U04",
+    "F00:U56"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U04",
+    "F00:U56"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 1.0,
+   "earliest_finish_days": 3.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U76",
+   "feature": "F00",
+   "local_id": "U76",
+   "num": 76,
+   "title": "Shared registry decoder (follow-up of U41 M05)",
+   "side": "infra",
+   "files_raw": "`tools/gen/internal/vocab/*.go`",
+   "paths": [
+    "tools/gen/internal/vocab/*.go"
+   ],
+   "deps_raw": "U03, U41",
+   "acceptance": "the U03 vocabulary and catalogue decoding lives in one importable package used by `eventcat`, `permcat` and `registries` (their main files change to import it only); a catalogue with an unknown section fails the same way in all three (the divergence test of U41 passes); PROPOSAL awaiting owner",
+   "size": "S",
+   "parallel_with": "all",
+   "source": "features/F00-platform-kit.md:1232",
+   "slice": "",
+   "deps": [
+    "F00:U03",
+    "F00:U41"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U03",
+    "F00:U41"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 0.5,
+   "earliest_finish_days": 3.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U77",
+   "feature": "F00",
+   "local_id": "U77",
+   "num": 77,
+   "title": "CI wiring for generators and lints",
+   "side": "infra",
+   "files_raw": "`draqen-api/Makefile`",
+   "paths": [
+    "{F00}/draqen-api/Makefile"
+   ],
+   "deps_raw": "U25, U41",
+   "acceptance": "CI checks out the docs at a pinned revision, runs `eventcat`/`permcat`, then `registries`, `routes` and the other generators to generate and only then `-check` (generated Go is not committed, so `-check` on a bare checkout reports drift); the six `tools/lint` commands run in stage 1 (`-require-registry` after U11); the Makefile uses `smallfiles` instead of `tools/lint-lines`; `-catalog` points at the docs checkout; PROPOSAL awaiting owner",
+   "size": "S",
+   "parallel_with": "all",
+   "source": "features/F00-platform-kit.md:1233",
+   "slice": "",
+   "deps": [
+    "F00:U25",
+    "F00:U41"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U25",
+    "F00:U41"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 0.5,
+   "earliest_finish_days": 3.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U78",
+   "feature": "F00",
+   "local_id": "U78",
+   "num": 78,
+   "title": "Spectral baseline (follow-up of U56 N02)",
+   "side": "infra",
+   "files_raw": "`draqen-api/.spectral.yaml`",
+   "paths": [
+    "{F00}/draqen-api/.spectral.yaml"
+   ],
+   "deps_raw": "F28-U01",
+   "acceptance": "measured on the merged file (batch 2: 141 warnings: `oas3-unused-component` 49, `info-contact` 31, `oas3-api-servers` 30, `info-description` 30, 1 `unrecognized-format`); `oas3-unused-component` overridden for `common.yaml` only; any new warning code fails with `--fail-severity=warn`; PROPOSAL awaiting owner",
+   "size": "S",
+   "parallel_with": "F28-U39",
+   "source": "features/F00-platform-kit.md:1234",
+   "slice": "",
+   "deps": [
+    "F28:U01"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F28:U01"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 0.5,
+   "earliest_finish_days": 3.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U79",
+   "feature": "F00",
+   "local_id": "U79",
+   "num": 79,
+   "title": "Allow-list burn-down",
+   "side": "api",
+   "files_raw": "`tools/lint/allow.baseline`; `internal/platform/testkit/cacheboundary.go`",
+   "paths": [
+    "tools/lint/allow.baseline",
+    "internal/platform/testkit/cacheboundary.go"
+   ],
+   "deps_raw": "U25, U05, U72, U73",
+   "acceptance": "the three `clocklint` rows (`uuid.New` in `cacheboundary.go`, `time.Now` in `fanoutfakes.go`, `math/rand/v2` jitter in `db/open.go`) are removed (a one-line edit in the db open file and the fan-out fakes, with the consent of the U05 and U72 owners) by using `ids.New` and `clock` (the jitter behind a clock-package helper); `allow.baseline` for `lint.allow` drops from 4 toward 1; PROPOSAL awaiting owner",
+   "size": "S",
+   "parallel_with": "all",
+   "source": "features/F00-platform-kit.md:1235",
+   "slice": "",
+   "deps": [
+    "F00:U05",
+    "F00:U25",
+    "F00:U72",
+    "F00:U73"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U05",
+    "F00:U25",
+    "F00:U72",
+    "F00:U73"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 0.5,
+   "earliest_finish_days": 4.5,
    "on_critical_path": false
   },
   {
@@ -40290,7 +40470,7 @@
     "internal/platform/ports/aiprov/fake.go"
    ],
    "deps_raw": "F00-U00",
-   "acceptance": "`go build ./...` passes; every interface of portability.md 3.3-3.10 compiles; fakes satisfy them; `Caps` helpers unit-tested; no provider import (lint I59 clean)",
+   "acceptance": "`go build ./...` passes; every interface of portability.md 3.3-3.10 compiles; fakes satisfy them; `Caps` helpers unit-tested; no provider import (lint I59 clean) **Merged batch 2** (`draqen-api` #11, `26a861a`). As built: `keybox.Box.GenerateDEK(ctx, kekID, aad)` (aad = `{workspace_id, purpose, v}` canonical bytes, nil equals empty); `Caps.Validate(flags, limits)` with per-port closed lists; `ports.Sanitize` on every fake error; proxy upload fake sets `VerifyAfter`; no goroutine retained after a slow subscriber drops. **Owner sign-off pending:** Subscribe/replay, AI caps, numeric limits, undeclared types, lock-overwrite fake, testkit inventory extension, `Box.Wrap` versus `tenantkms` for F17 and F30",
    "size": "M",
    "parallel_with": "I48, I59",
    "source": "features/F27-infra-deploy-observability.md:1499",
@@ -44893,9 +45073,9 @@
  ],
  "critical_path_days": 22.0,
  "simulation_days": {
-  "5": 275.0,
-  "10": 138.0,
-  "20": 69.5,
+  "5": 275.5,
+  "10": 138.5,
+  "20": 70.0,
   "40": 35.5,
   "80": 22.0
  }

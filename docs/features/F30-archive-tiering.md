@@ -83,7 +83,7 @@ Consumes:
 | Interface | Source | Assumption |
 |---|---|---|
 | `ports.ObjectStore` (`Put`, `GetRange`, `Head`, `Delete`, `List`, multipart) | F27-I47, I50 | S3-compatible; per-tenant key prefix is passed by the caller; server-side encryption on |
-| `ports.Keybox` (`WrapDataKey`, `UnwrapDataKey` with workspace key and `key_epoch`) | F27-I47, `tenant_data_keys` | the plain data key never leaves memory |
+| `tenantkms` (`DataKey`, `Seal`, `Open` with workspace key and `key_epoch`) over `ports.Keybox` (`GenerateDEK`, `Unwrap`, `Rewrap` with an aad; `Box` cannot wrap caller-supplied bytes, so per-issue data keys are sealed with `tenantkms.Seal`; proposal awaiting owner, alternative a later `Box.Wrap`) | F27-I47, `tenant_data_keys` | the plain data key never leaves memory |
 | `issues.port` (`GetIssueTx`, `ListIssueChildren`) | F04-U31 | used by the archive writer to read the full record in one snapshot |
 | `syncapi.Provider` (Bootstrap, Hydrate, Coarse) | F04-U33, F17-U14 | provider adds `WHERE storage_tier = 'hot'` |
 | `visibility.Predicate` (security level L1b, customer visibility) | F22/S1 | applied to the stub columns on every read |

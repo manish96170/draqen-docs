@@ -469,3 +469,15 @@ Docs and tooling only. Owner "take your picks" on every item of `review/round3/t
 | `tools/work-units/skiplist.py` | new: regenerates the unit-based parts (skipped units, spike-gated units, report presence, critical path and levels); `--check` mode |
 | `HANDOFF.md`, `README-docs-index.md`, `features/DECISIONS-ANSWERED.md` | links and batch 23 |
 | Numbers | not changed: `build.py` 1,144 units, 1,370.5 session-days, critical path 22.0 d (16 units); skip list: 36 units, 41.5 days not counted; no spike verdict changed; spike reports present 11 of 17 briefs plus S11 missing |
+
+## Nov 23 2026 (later): F00 batch 2 sync and batch 3 plan (batch 24)
+
+| File | Change |
+|---|---|
+| `features/F00-platform-kit.md` | U05, U08, U25, U41, U56, U72, U73 rows: merged state, review additions, proposals awaiting owner; 2.2 `entities.yaml` format and `handler-no-authz` rule; settings registry path; 16.2 `fanout` default and `Result`, `tenantcache.MustKey`, batch 2 frozen additions (keybox `aad`, `Caps.Validate`, `router.Deps` fields); new rows U75 to U79 |
+| `features/F27-infra-deploy-observability.md` | I47 row: merged state and open sign-offs |
+| `portability.md`, `features/F17-notifications-realtime.md`, `features/F30-archive-tiering.md` | Keybox signature (`aad`) and the real method names |
+| `12-api-conventions.md` | section 7: `setting_disabled` (403) row |
+| `build/WAVE1-BATCH3.md`, `build/SEQUENCE.md`, `build/SKIP-LIST.md` | batch 3 plan, batch 2 done, O18 to O20 |
+| `features/DECISIONS-ANSWERED.md`, `HANDOFF.md`, `PLAN-FOR-REVIEW.md`, `README-docs-index.md` | batch 24 |
+| Numbers | `build.py` 1,149 units, 1,373.5 session-days, critical path 22.0 d (16 units), 0 problems; `merge.py` 438 atoms, 825 events, 0 conflicts; skip list 36 units, 41.5 days not counted |

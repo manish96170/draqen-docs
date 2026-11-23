@@ -76,7 +76,7 @@ Inputs read: `ui/inbox.md`, `ui/shell.md`, `ui/preferences.md`, `ui/responsive-p
 | F20 chat | `chat.Sender.Send(ctx, r SendRequest) (SendResult, error)` with `SendRequest{WorkspaceID, UserID, Provider (slack|teams), Card, DedupeKey}`; errors `chat.ErrNoLinkedAccount`, `chat.ErrIntegrationDown` (F20 section 2.2; F20 wins; there is no `chat.DM`, `ErrNotLinked`, `ErrRateLimited` or `chat.Linked`: linked-state is read from the `Send` error, rate limiting is handled inside F20's sender queue) | Slack/Teams channel |
 | 05 presence | table `presence`; `presence.Upsert(ctx, ws, issueID, userID, clientID, state, composingVis)`; `presence.List(ctx, ws, issueID, excludeUser) []PresenceRow` | presence |
 | Entity owners | register `syncapi.Provider` (2.2) | sync |
-| F00 tenant KMS | `ports.Keybox` / `tenantkms` (`UnwrapDataKey(ctx, ws, generation)` returns the plain workspace data key in memory only; F00-U48, F27-I47) | HKDF root of device keys (8.9a) |
+| F00 tenant KMS | `ports.Keybox` / `tenantkms` (`tenantkms.Provider.DataKey(ctx, placement, generation)` returns the plain workspace data key in memory only; the port itself offers `GenerateDEK`, `Unwrap`, `Rewrap` with an aad; F00-U48, F27-I47) | HKDF root of device keys (8.9a) |
 | F01 sessions | table `user_sessions`, event `auth.session_revoked`, job `auth.gc_sessions`, `auth.revoke_sessions_for_member` | revoke device keys on sign-out, session revoke, member removal |
 | F03 settings | resolver and write path (F03-04, F03-05), registry loader (F03-03) | strict overlay stage, `security.strict_*` keys |
 | F25 entitlements | `entitlements.Has(ws, 'strict_data_rules')`, `workspace_addons` (13.5a) | plan gate (Enterprise or add-on) |

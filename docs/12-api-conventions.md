@@ -77,6 +77,7 @@ Owner of the default status table: F00 (section 2, errors); feature-specific cod
 | `not_found` | 404 | no |
 | `validation_failed` | 400 (shape) or 422 (semantic) | no |
 | `conflict` | 409 (version or etag mismatch, body carries current object) | after re-read |
+| `setting_disabled` (a feature setting is off for the workspace; in `common.yaml` and `apperr`, F00-U56 M03; owner-approved row) | 403 | no |
 | `request_in_progress`, `idempotency_key_reuse`, `replay_unavailable`, `setting_locked` | 409 | in_progress: yes after `Retry-After`; others no |
 | generic `conflict` without body (client token collision, graph or cascade refusal, F04 D-07, R2-S3) | 409, no `extensions`, no `fields`, no object | after re-minting the client token once; otherwise no |
 | `escalation_forbidden` (reused from F02 RULE-14) | 403 | no |
