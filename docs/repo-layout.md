@@ -4,7 +4,7 @@ Binding sources: `ci-cd.md` section 1, `features/F00-platform-kit.md` 8.1, `feat
 
 Deviations from the original brief, all following the binding docs: UI platform code is under `src/platform/*` (store, sync, router, keymap, i18n are subfolders, not top-level in `src/`), i18n catalogs are `src/platform/i18n/catalogs/en/`, e2e is `e2e/` (not `tests/e2e`), the small-files tool is `tools/lint-lines` (docs call the spec `tools/lint/smallfiles`).
 
-## draqen-api (Go, module `github.com/draqen/draqen-api`)
+## draqen-api (Go 1.26, module `github.com/manish96170/draqen-api`)
 
 | Path | Contents | Owner |
 |---|---|---|
@@ -120,7 +120,7 @@ Other contracts: `_base`, `platform`, `common` (F00), `ops` (F27), `kb-public` (
 | `platform/settings` | settings framework |
 | `platform/config` | drafts/versions engine |
 | `platform/partition` | partition management |
-| `platform/bootstrap` | env and instance config, wiring |
+| `platform/bootstrap` | env and instance config, wiring (Go package `github.com/manish96170/draqen-api/internal/platform/bootstrap`; `App` is built with keyed fields; `Files` is added by F05-U05) |
 | `platform/adapters` | apigw, sqs, eventbridge, http |
 | `platform/testkit` | test server, db, fakes, seed hook |
 
@@ -219,3 +219,4 @@ Rules: a feature imports only `@/platform` and `@/ui-kit` barrels; other feature
 ## Portability additions (Nov 20 2026, ADR-014)
 New in `draqen-api`: `internal/platform/ports/` (capability interfaces, conformance suites), `internal/platform/adapters/<provider>/` (`aws`, `gcp`, `oci`, `s3compat`, `localfs`, `localkey`, `vault`, `otel`, `tick`; **the only place provider SDKs may be imported**), `internal/platform/runtimecfg/` (`draqen.yaml` loader), `tools/lint/providerimports/`, `deploy/oci/`, `deploy/vm/`, `deploy/examples/`, `deploy/ci/portability/`. Details: `portability.md` sections 6-7; units F27 I47-I69.
 
+**`.gitignore` note (draqen-api).** The Lambda binary rule must be anchored (`/bootstrap`, not `bootstrap`): the unanchored rule ignored the Go package `internal/platform/bootstrap`, and a fresh checkout failed `go build`. Every `.gitignore` rule that names a build artefact is anchored to the repo root.

@@ -1,13 +1,13 @@
 # Extract report
 
-Generated 2026-11-22T10:18:19Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
+Generated 2026-11-23T07:10:33Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
 
 ## Counts
 
 | Metric | Count |
 |---|---|
 | Tables parsed | 371 |
-| Columns | 5256 |
+| Columns | 5258 |
 | Edges total (FK + polymorphic + ERD-only + inferred) | 855 |
 | Explicit FKs from table text/columns | 593 |
 | of which composite tenant FKs `(workspace_id, x_id) -> x(workspace_id, id)` | 456 |
@@ -31,7 +31,7 @@ Generated 2026-11-22T10:18:19Z by `db/extract.py` from `docs/data-model/0[1-6]-*
 | 03 workflow-fields-config | 34 | 38 | 438 | 67 | 65 | 35 (line 3) |
 | 04 planning-views-content | 75 | 77 | 1053 | 130 | 183 | 72 (line 7) |
 | 05 service-desk | 43 | 46 | 621 | 99 | 117 | none |
-| 06 automation-integrations-platform | 140 | 143 | 2082 | 159 | 211 | none |
+| 06 automation-integrations-platform | 140 | 143 | 2084 | 159 | 211 | none |
 
 Total numbered headings that name a table: 389 (some headings define two tables, some are JSONB/sub-sections, some are reference-only).
 
@@ -93,7 +93,7 @@ Total numbered headings that name a table: 389 (some headings define two tables,
 | Metric | Before | After |
 |---|---|---|
 | Tables | 360 | 371 |
-| Columns | 4966 | 5256 |
+| Columns | 4966 | 5258 |
 | Edges (all kinds) | 796 | 855 |
 | Explicit FKs | 314 | 593 |
 | Composite tenant FKs | 125 | 456 |
@@ -166,10 +166,10 @@ Total numbered headings that name a table: 389 (some headings define two tables,
 - issue_sla.is_cancelled (05:1648, gains)
 - email_messages.from_display_name (05:1657, gains)
 - customers.no_external_translation (05:1694, prose)
-- job_schedules.created_at (06:3867, ALTER TABLE ADD COLUMN)
-- workspace_addons.created_at (06:3868, ALTER TABLE ADD COLUMN)
-- workspace_addons.updated_at (06:3869, ALTER TABLE ADD COLUMN)
-- workspace_plans.created_at (06:3870, ALTER TABLE ADD COLUMN)
+- job_schedules.created_at (06:3869, ALTER TABLE ADD COLUMN)
+- workspace_addons.created_at (06:3870, ALTER TABLE ADD COLUMN)
+- workspace_addons.updated_at (06:3871, ALTER TABLE ADD COLUMN)
+- workspace_plans.created_at (06:3872, ALTER TABLE ADD COLUMN)
 - git_repo_links.code_access_enabled (06:274, ALTER TABLE ADD COLUMN)
 - git_repo_links.code_access_enabled_at (06:274, ALTER TABLE ADD COLUMN)
 - git_repo_links.review_enabled (06:274, ALTER TABLE ADD COLUMN)

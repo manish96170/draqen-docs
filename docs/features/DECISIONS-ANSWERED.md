@@ -366,7 +366,7 @@ Open and resolved conflicts of the conventions page:
 | X2 | `updated_at` and `archived_at` on every resource | resolved Nov 20 (batch 15): editable or archivable resources carry both; credential-like resources carry lifecycle timestamps |
 | X3 | Idempotency on POST only versus POST and PATCH | resolved Nov 20 (batch 15): POST and PATCH, scope includes the credential, reveal-once never stored |
 | X4 | Webhook replay protection | resolved Nov 20 (owner): signed `Draqen-Delivery-Attempt`; signature over `delivery.attempt.timestamp.body` |
-| X5 | `entitlement_required` 402 (F19) versus 402 or 403 (F00) | open |
+| X5 | `entitlement_required` 402 (F19) versus 402 or 403 (F00) | **open, owner to confirm.** Implementation default (PR 1, batch 21): 403, 402 only via instance config `api.entitlement_status`; not a decision |
 | X6 | Write cost 5 + 0.1 per field (F19) versus 2 (F21) | open |
 | X7 | Cost cap | resolved Nov 20 (owner): multiplier per parent object, rejected before execution with `cost_exceeded` |
 | X8 | Tie rule for equal gate `position` | open, owner F06 |
@@ -400,3 +400,14 @@ Owner decision, binding: every item of `review/round3/triage-b/DECISIONS-NEEDED.
 | AN-12 | `NULLS NOT DISTINCT` on `ux_issues_client_id` (PostgreSQL 15 or later) | 02 |
 
 Mechanism: unit tables of F05, F17, F21, F26 gained a `Slice` column; `tools/work-units/build.py` does not count units tagged `after` (and F17 and F26 slice `c`), and checks the slice order (F05 a=b, F17 a=b<c, F21 a=b=c). Removed: table `field_requirement_exemptions` and the backfill strategies `exempt` and `block_publish` (F06b trim list). Numbers: `build.py` 1,142 units, 1,369.5 session-days, critical path 22.0 d (16 units), 0 problems (221 S, 587 M, 334 L); 16 units not counted ("after first release", 17.0 days); `db/build.sh` 371 tables, 5,256 columns, 810 indexes, 593 explicit FKs, DDL check 0 errors, Mermaid 34/34, explorer 29/29.
+
+## Batch 21 (Nov 23 2026): F00-U00 frozen interfaces, PR 1 (`draqen-api` main `76833b7`) after two independent reviews
+No owner decision was made or changed. The code under `internal/platform/*/iface.go` is now the frozen contract and the docs were aligned to it (`review/pr1-f00-u00/`).
+
+| ID | Result | Applied in |
+|---|---|---|
+| PR1-R1 | Review 1 (REVIEW.md): 14 findings, 14 confirmed (B01 staged `Unit` with `Seal`, B02 epoch pair, B03 checkpoints, M01 `App.Files` removed, M02 `identity.*` types in tenancy, M03 queue batch types and error-returning `Delivery`, M04 `Cost.Total/Count`, M05 to M09 fakes, N01 forward-only `Pagination`, N02 `NextSyncID(ctx, tx, n)`) | F00 2.2, 06 9.5 |
+| PR1-R2 | Review 2 (REVIEW-2.md, evidence-first, failing-before tests): 11 confirmed incl. 1 new, **1 rejected (M06: the SQS port needs no Subscribe, Lambda uses the event source mapping)**. R2-B01 lease and fencing (`Key`, `Claim`, `Extend`, `Options{Lease}`), R2-B02 epochs per transaction (`db.TxInfo`, `ErrNoTxContext`, no `Actor.Epochs`), R2-M01 `Items(n)` = n units, R2-M03/M08 checkpoint atomic and before `Seal`, R2-M04 `replay_unavailable` from `Begin`, R2-M07 `apperr.Policy`, bootstrap package was gitignored | F00 2.2, U17, U66; 06 9.4; F04 4.7, U14; conventions 7 and 8; repo-layout |
+| PR1-D1 | **Deferred:** `authz.Plan` exposes no L3 terms for `visibility.LayerProvider`; the `Terms()` accessor must be agreed by U10 and U11 before U10 starts (adding it later breaks every `Plan` implementation) | F00 2.2 authz |
+| PR1-D2 | **Deferred (owner):** module path `github.com/manish96170/draqen-api` (was `github.com/draqen/draqen-api` in `repo-layout.md`; docs now follow the code), Go 1.26 toolchain pin, `db.Config.Profile` zero-value fail-closed behaviour | repo-layout, ci-cd, F00 2.2 |
+| PR1-D3 | **Deferred:** `files.Presigner` and `App.Files` to F05-U05; X5 stays open (default 403, 402 by instance config) | F00 2.2, conventions 7 |

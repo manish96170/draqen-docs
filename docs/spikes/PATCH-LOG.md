@@ -435,3 +435,18 @@ Docs and tooling only. Owner "take your picks" on every item of `review/round3/t
 | `diagrams/flows/FL13-admin-config.md`, `db/ddl/03-*.sql` | field requirement exemptions removed |
 | `tools/work-units/build.py` | `after` slice and F17c, F26c excluded from the count; slice ranks for F05, F17, F21 |
 | Numbers | 1,142 units, 1,369.5 session-days, critical path 22.0 d (16 units), 0 problems; `db/build.sh` 371 tables, 5,256 columns, DDL 0 errors; `merge.py` 438 atoms, 825 events, 0 conflicts |
+
+## F00 interfaces synced after PR 1 reviews (Nov 23)
+`draqen-api` PR 1 (F00-U00, frozen interfaces) merged to main at `76833b7` after two independent reviews (`review/pr1-f00-u00/RESOLUTION.md`, `REVIEW.md`, `REVIEW-2.md`). The code is the contract; docs aligned. No owner decision changed.
+
+| File | Change |
+|---|---|
+| `features/F00-platform-kit.md` | 2.2 aligned: `idempotency` (Key, Claim, Handle{Claim,Replay,Checkpoints}, Extend, claim-taking Withhold/Complete/Release/Checkpoint, Options{Lease}, NewPostgres, errors, crash and resume protocol); `reqctx` without `Actor.Epochs`, new `db.TxInfo`, line 383 versus 390 clarification; `authz` epoch validation, `ErrNoTxContext`, `InvalidateActor`, `SnapshotLoader.Epochs`, deferred `Plan` terms; `events` staged `Emitter` (Emit stages, `Seal`, `SyncID() (id, sealed)`, no `UnitOpts.Bulk`, `ErrSealed`); `syncid.NextSyncID(ctx, tx, n)`; `queue` batch types, error-returning `Delivery` callbacks, SQS `Subscribe` unsupported; `tenancy` with `identity.*`; forward-only `Pagination`; `Cost.Total/Count`, `Items(n)` = n units; `apperr.Policy/Render`, `router.Deps.Problem`, `Code` prefix; `App.Files` removed (F05-U05); `authz_version` replaced by the epoch pair in the text; U17 crash and takeover matrix, U62 `NextSyncID`, U66 pair per transaction |
+| `data-model/06` 9.4, 9.5 | `idempotency_keys.claimed_until` (lease), `generation` (fencing), checkpoint note on `chunk_results` (written before `next_sync_id`, no `sync_id`), takeover and release semantics, `last_sync_id` from `change_log`; 9.5 bulk-path wording |
+| `features/F04-issues-core.md` | 4.7 resume protocol, F04-U14 acceptance |
+| `features/F02-members-roles-access.md` | 2.2 note: `identity.Principal/Workspace/Membership` declared by F00-U00, `SnapshotLoader.Epochs` |
+| `12-api-conventions.md` | section 7 `entitlement_required` default 403 (402 by instance config, X5 still open), section 8 `Items(n)` |
+| `repo-layout.md`, `ci-cd.md` | module path `github.com/manish96170/draqen-api`, Go 1.26, bootstrap package path, anchored `/bootstrap` gitignore rule |
+| `features/DECISIONS-ANSWERED.md` | batch 21: review rounds, M06 rejection, deferrals (Plan terms, module path and Go version, `App.Files`), X5 row |
+| Numbers | units 1,142 (unchanged), 1,369.5 session-days, critical path 22.0 days (16 units), 0 problems; `db/build.sh` 371 tables, 5,258 columns (+2: `claimed_until`, `generation`), 810 indexes, DDL 0 errors, explorer 29/29; `merge.py` 438 atoms, 825 events, 0 conflicts; `hub:sync` 48 cards |
+

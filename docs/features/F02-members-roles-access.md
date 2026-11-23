@@ -60,6 +60,8 @@ UI: `ui/admin-access.md` (binding), `ui/customers-support.md` (customer detail >
 | F26 | sync store API: `store.registerEntity(name, schema, indexes)`, `store.applyTombstone(entity,id)` | |
 
 ### 2.2 Interfaces provided (Go; package `internal/identity`)
+
+**Frozen by F00-U00 (PR 1, Nov 23):** `identity.Principal`, `identity.Workspace` and `identity.Membership` are declared in `internal/identity/ports.go` (the types `tenancy.Resolution` and `tenancy.Middleware` use); F02 extends them by fields only and does not rename them. `tenancy.Middleware` is implemented in a separate adapter package, not inside `identity` (import cycle). `authz.SnapshotLoader` gains `Epochs(ctx, q, ws, user) (reqctx.Epochs, error)` instead of `Version`; `WorkspaceSnapshot` carries `RolesEpoch`, `ActorSnapshot` carries `Epochs`.
 ```go
 // authzcache: data source for F3's evaluator and for explain
 package authzcache

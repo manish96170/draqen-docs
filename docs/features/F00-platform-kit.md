@@ -9,7 +9,7 @@ Naming note: other feature docs wrote their assumptions as `db.WithTx`, `sync.Al
 **In scope (all of it ships at launch; nothing here is optional)**
 1. Table-driven HTTP router generated from `contract/openapi.yaml` (+ `x-*` extensions), middleware chain, request/response helpers, pagination cursors, `problem+json` error model including `gate_failed`.
 2. Request context: `reqctx.Actor`, request meta (request id, chain, origin, clock), and the four GUCs `app.workspace_id`, `app.user_id`, `app.member_type`, `app.actor_type` (R22, S9, S16).
-3. Authorization engine `authz` (`Can`, `Plan`, `Explain`, snapshot cache, `authz_version`) and the **visibility predicate composer** (01 section 4.4: L1 team, L1b security level, L1c organisation, L2 member type, L3 permission plan) with plug-in layers owned by S1 (security level) and 05 (customer filter).
+3. Authorization engine `authz` (`Can`, `Plan`, `Explain`, snapshot cache, epoch pair `roles_epoch`/`authz_epoch`) and the **visibility predicate composer** (01 section 4.4: L1 team, L1b security level, L1c organisation, L2 member type, L3 permission plan) with plug-in layers owned by S1 (security level) and 05 (customer filter).
 4. Tenancy middleware and RLS discipline: workspace resolution, membership gate, DB roles/pools, `set_context`, fail-closed tests, lint.
 5. DB layer: `neon` (default, owner decision Nov 20) / `rds` / `rds-proxy` / `pg` modes, pool rules per runtime, `WithTx` (retry, timeouts, GUCs), `Prober`, sqlc integration, `testdb`.
 6. Migration runner: module-tagged folders, expand/contract phases, ordering, checksum, lint, `dq migrate`.
@@ -40,11 +40,11 @@ Naming note: other feature docs wrote their assumptions as `db.WithTx`, `sync.Al
 
 | From | Interface | Assumption |
 |---|---|---|
-| 01 | `identity.SnapshotLoader` (below) | returns roles, cells, assignments, group/team memberships, team closure, privacy, closed-field set, for `(workspace, authz_version)` and per-user lazily |
+| 01 | `identity.SnapshotLoader` (below) | returns roles, cells, assignments, group/team memberships, team closure, privacy, closed-field set, for `(workspace, roles_epoch)` and per-user `(roles_epoch, authz_epoch)` lazily |
 | 01 | `identity.Authenticator` (below) | verifies Firebase ID token / `dq_` API key / OAuth token / share link, returns `Principal`; caches by token hash <= 60 s |
 | 01 | `identity.WorkspaceResolver` | `Resolve(ctx, ref string) (Workspace, error)` slug or uuid; cached 60 s |
 | 01 | DB function `app.set_context(ws uuid, user uuid, member_type text, actor_type text)` | transaction-local `set_config` (01 3.0.1) |
-| 01 | `identity.bump_authz_version(ws)` | after role/assignment/group/team/membership writes, same tx; F00 reads `workspaces.authz_version` (request to 01, section 3) |
+| 01 | `identity` epoch bumps (`roles_epoch`, per-member `authz_epoch`, 01 3.1.2) | after role/assignment/group/team/membership writes, same tx; F00 reads the pair from `app.set_context` (U66) |
 | 02 | DB function/fragment `security.sql_fragment(alias)` and `security.level_visible(...)` | S1 predicate contract (01 4.4 L1b); provided as a `visibility.LayerProvider` by module `security` |
 | 02 | `issue_events` table shape (02 3.24) | written by `events.Unit` through `IssueEventSink` registered by module `issues` |
 | 03 | tables `setting_defs`, `settings`, `config_epochs`, `config_drafts`, `config_versions` (03 3.29-3.33) | framework code in F00 reads/writes them |
@@ -55,6 +55,8 @@ Naming note: other feature docs wrote their assumptions as `db.WithTx`, `sync.Al
 | generated | `internal/gen/eventcat` from `catalogs/events.md` + addenda; `internal/gen/permcat` from `catalogs/permissions.md` + addenda; `internal/gen/routes_gen.go` from the contract | produced by `dq gen` (unit U03, U04) |
 
 ### 2.2 Interfaces provided (exact Go, package paths under `draqen-api/internal/platform/`)
+
+**Frozen by F00-U00 (merged to `draqen-api` main at `76833b7` after two independent reviews, `review/pr1-f00-u00/`).** The code under `internal/platform/*/iface.go` is the contract; where this section and the code differ, the code wins and this section has been aligned to it (Nov 23). Module path `github.com/manish96170/draqen-api`, Go 1.26 (`go 1.26.0`). The Go snippets below show the frozen shape; unchanged signatures are abbreviated.
 
 All packages are leaf-first so modules import only what they use. Context keys are private; use accessors. Time is **never** `time.Now()` (semgrep fails CI): use `clock.Clock`. IDs are `uuid.UUID` (`github.com/google/uuid`, v7 via `ids.New()`).
 
@@ -94,6 +96,8 @@ type Actor struct {
     IsInstanceAdmin bool     // instance realm session; never carries WorkspaceID
     Language     string      // BCP-47, from user prefs/Accept-Language
 }
+// There is NO epoch field on Actor. The authorization epoch pair is transaction state (see db.TxInfo below).
+type Epochs struct{ Roles, Subject int64 } // app.set_context result: workspaces.roles_epoch, workspace_members.authz_epoch (01 3.1.2); zero = not loaded
 func (a Actor) System(ws uuid.UUID) Actor   // ActorType system, MemberType internal, UserID Nil
 func (a Actor) IsSystem() bool
 
@@ -108,7 +112,7 @@ type Meta struct {
     IdempotencyKey string      // client header, "" if none
     IP, UserAgent  string
     Clock          clock.Clock
-    Cost           *Cost       // request cost accumulator (2.2 ratelimit)
+    Cost           *Cost       // request cost accumulator; `reqctx.Cost` is the type, `ratelimit.Cost` an alias (import cycle); mutex-guarded, zero value ready
 }
 func WithActor(ctx context.Context, a Actor) context.Context
 func ActorFrom(ctx context.Context) (Actor, bool)
@@ -125,6 +129,7 @@ type Code string
 const ( Unauthenticated Code = "unauthenticated"; Forbidden = "forbidden"; NotFound = "not_found"; ValidationFailed = "validation_failed"
   Conflict = "conflict"; GateFailed = "gate_failed"; RateLimited = "ratelimited"; CostExceeded = "cost_exceeded"
   EntitlementRequired = "entitlement_required"; Internal = "internal"
+  // In code the constants carry the prefix Code (CodeForbidden, CodeNotFound, CodeConflict, CodeEntitlementRequired ...) because the bare names clash with the constructors below.
   // extra codes defined by data model files (all map to the 12 section 7 families):
   SettingLocked = "setting_locked"; SyncExpired = "sync_expired"; RequestInProgress = "request_in_progress"
   IdempotencyKeyReuse = "idempotency_key_reuse"; ReplayUnavailable = "replay_unavailable"; SettingDisabled = "setting_disabled"
@@ -152,11 +157,14 @@ func NotFound(entity string) *Error                  // also used for "not visib
 func Forbidden(d authz.Decision) *Error              // includes extensions.why when actor may see it
 func Conflict(current any) *Error                    // 409 with current object (expected_version mismatch)
 func Gate(g GateInfo) *Error                         // 422 code gate_failed, extensions.gate = {rule_id, message, missing[]}
-func EntitlementRequired(feature string) *Error      // 402 if billing prompt applies else 403 (instance config api.entitlement_status, default 403)
+func EntitlementRequired(feature string) *Error      // code entitlement_required, Status = EntitlementStatusDefault (403); never reads config
 func Wrap(err error) *Error                          // pgx/sqlstate/context errors -> codes (23505 -> conflict, 23503 -> validation_failed, 40001/40P01 retried before reaching here, 57014 -> 503 timeout, 42501 -> internal + alarm)
-func Problem(e *Error, requestID string, lang string) (status int, body []byte) // application/problem+json
+type Policy struct{ EntitlementStatus int }         // injected from instance config api.entitlement_status; zero value = default (403); no global state
+func (p Policy) Render(e *Error, requestID string, lang string) (status int, body []byte) // application/problem+json; only Render may rewrite entitlement_required to 402
+func Problem(e *Error, requestID string, lang string) (status int, body []byte) // = Policy{}.Render
+// router.Deps{Problem apperr.Policy}: the problem writer (middleware 14) renders with this policy.
 ```
-Default status table: `unauthenticated` 401, `forbidden` 403, `not_found` 404, `validation_failed` 400 (shape) or 422 (semantic, caller chooses), `conflict` 409, `request_in_progress` 409, `idempotency_key_reuse` 409, `setting_locked` 409, `gate_failed` 422, `ratelimited` 429, `cost_exceeded` 429, `entitlement_required` 402/403, `sync_expired` 410, `replay_unavailable` 409, `escalation_forbidden` 403, `key_audience_mismatch` 403, `registration_disabled` 404, `service_unavailable` 503, `internal` 500. A collision of a client-supplied issue id with a row the caller cannot read answers a **generic `409 conflict` with no `extensions.current` and no object** (D-07). The `code` field is an open string in the contract: clients tolerate unknown codes. Problem body: `{type: "https://draqen.dev/errors/<code>", code, message, status, request_id, fields[], extensions{}}`; `X-Request-Id` on every response; stack traces and SQL never leave the process; 500 messages are generic and carry only `request_id`.
+Default status table: `unauthenticated` 401, `forbidden` 403, `not_found` 404, `validation_failed` 400 (shape) or 422 (semantic, caller chooses), `conflict` 409, `request_in_progress` 409, `idempotency_key_reuse` 409, `setting_locked` 409, `gate_failed` 422, `ratelimited` 429, `cost_exceeded` 429, `entitlement_required` 403 by default (402 only through instance config `api.entitlement_status`; conventions X5 still open for owner confirmation), `sync_expired` 410, `replay_unavailable` 409, `escalation_forbidden` 403, `key_audience_mismatch` 403, `registration_disabled` 404, `service_unavailable` 503, `internal` 500. A collision of a client-supplied issue id with a row the caller cannot read answers a **generic `409 conflict` with no `extensions.current` and no object** (D-07). The `code` field is an open string in the contract: clients tolerate unknown codes. Problem body: `{type: "https://draqen.dev/errors/<code>", code, message, status, request_id, fields[], extensions{}}`; `X-Request-Id` on every response; stack traces and SQL never leave the process; 500 messages are generic and carry only `request_id`.
 
 #### `platform/db`
 ```go
@@ -240,10 +248,19 @@ Verify list for the Phase 0 spike (S4 Neon arm, PENDING the owner's Neon project
 
 Role/pool matrix (never crossed): `api` Lambda = AppDSN only (+AuthDSN for `auth.resolve_realm`); `worker-*`, `scheduler` = AppDSN + SystemDSN; instance console = `draqen_instance` DSN via a separate `db.Open` in module `instance` (01/F25); `dq migrate` = MigrateDSN. A handler that needs a pool outside this matrix fails to compile (the constructor `db.Open` returns only the pools the runtime profile permits: `Profile{API, Worker, Scheduler, Migrate, Test}`).
 
+```go
+// db.TxInfo: put into the ctx handed to every WithTx/Read callback, from THAT transaction's own app.set_context result.
+type TxInfo struct{ Workspace, User uuid.UUID; Epochs reqctx.Epochs /* zero for System txs and actors without membership */; Q Querier }
+func WithTxInfo(ctx context.Context, ti TxInfo) context.Context   // called by the DB implementation after set_context, once per attempt (retries start afresh)
+func TxInfoFrom(ctx context.Context) (TxInfo, bool)               // false outside a callback
+// db.Config also carries Profile (api|worker|scheduler|migrate|test): Open builds only the pools the profile permits (api has no system pool). Zero-value fail-closed behaviour is an open owner question (not decided).
+```
+**Tenancy middleware (step 7) versus `set_context` (8.3):** the tenancy middleware resolves workspace and membership with its own tiny read transaction; the epoch pair it may see there is **not** propagated. Every `WithTx`/`Read` runs `app.set_context` as its first statement and reads its own pair into `db.TxInfo`, so a revocation committed between two transactions of one request is seen by the second (F00-U66 acceptance).
+
 #### `platform/pgtx` (sync id, helpers every module uses)
 ```go
-package syncid   // alias import name "sync" is forbidden (collides with stdlib); sibling docs' `sync.Allocate` = syncid.Allocate
-func Allocate(ctx context.Context, tx db.Tx, ws uuid.UUID, n int) (last int64, err error) // calls next_sync_id(ws, n); returns LAST id of the range; n=1 -> the sync_id; bulk chunk -> one call per chunk
+package syncid   // alias import name "sync" is forbidden (collides with stdlib); sibling docs' `sync.Allocate` = syncid.NextSyncID
+func NextSyncID(ctx context.Context, tx db.Tx, n int) (last int64, err error) // calls ops.next_sync_id(n); ws is read from the GUC app.workspace_id, never passed (06 9.5, 01 4.5); returns LAST id of the range; n=1 -> the sync_id; bulk chunk -> one call per chunk; only events.Unit.Seal may call it (lock-order lint, U62)
 ```
 
 #### `platform/authz` (ADR-008, 01 4.2)
@@ -268,10 +285,16 @@ type Authorizer interface {
     Can(ctx context.Context, actor reqctx.Actor, atom string, res Scope) (Decision, error)
     // Require = Can + convert deny to *apperr.Error (404 when hide==true, else 403 with extensions.why if actor holds authz.explain.self)
     Require(ctx context.Context, actor reqctx.Actor, atom string, res Scope, hide bool) error
-    Plan(ctx context.Context, actor reqctx.Actor, atom string) (Plan, error)    // memoised per (ws,user,authz_version,atom)
+    Plan(ctx context.Context, actor reqctx.Actor, atom string) (Plan, error)    // memoised per (ws,user,roles_epoch,authz_epoch,atom)
     Explain(ctx context.Context, target reqctx.Actor, atom string, res Scope) (Explanation, error)
-    Invalidate(ws uuid.UUID)             // drops snapshots (called on authz_version bump events)
+    Invalidate(ws uuid.UUID)             // drops every entry of ws (roles_epoch bump events)
+    InvalidateActor(ws, user uuid.UUID)  // drops the entries of one member (authz_epoch bump events)
 }
+// Every Authorizer method validates against the epoch pair of the transaction in ctx (db.TxInfoFrom): a cache entry is served only when its pair equals it.
+// Outside a tenant transaction (no TxInfo) a non-system actor gets authz.ErrNoTxContext (fail closed). An actor other than the one set_context ran for
+// (Explain target, on_behalf_of) has its pair read with SnapshotLoader.Epochs through TxInfo.Q, in the same transaction.
+// Plan is an interface {Trivial() (allowAll, denyAll bool); Clauses() int}. OPEN (deferred): it exposes no L3 terms for visibility.LayerProvider; the accessor
+// (Terms()) must be agreed by U10 and U11 (01 4.4 table is the source) BEFORE U10 starts, because adding it later breaks every Plan implementation.
 type Plan interface { // compiled L3 plus context needed by layers
     Trivial() (allowAll bool, denyAll bool)
     Clauses() int
@@ -280,12 +303,12 @@ func New(deps Deps) Authorizer   // Deps: SnapshotLoader, Entitlements, Settings
 
 // identity (01) implements:
 type SnapshotLoader interface {
-    Workspace(ctx context.Context, q db.Querier, ws uuid.UUID) (*WorkspaceSnapshot, error)             // roles+cells+teams+closure+closed-field sets; key (ws, authz_version)
+    Workspace(ctx context.Context, q db.Querier, ws uuid.UUID) (*WorkspaceSnapshot, error)             // roles+cells+teams+closure+closed-field sets; key (ws, roles_epoch); WorkspaceSnapshot{WorkspaceID, RolesEpoch}
     Actor(ctx context.Context, q db.Querier, ws, user uuid.UUID) (*ActorSnapshot, error)               // assignments, groups, team memberships, role ids, status, expires_at
-    Version(ctx context.Context, q db.Querier, ws uuid.UUID) (int64, error)                            // workspaces.authz_version, one indexed row, read at request start
+    Epochs(ctx context.Context, q db.Querier, ws, user uuid.UUID) (reqctx.Epochs, error)              // workspace row + member row in one query; used for other members and System txs (a request's own pair comes from db.TxInfo); ActorSnapshot carries Epochs
 }
 ```
-Resolution implements 01 4.2 steps 1-12 exactly (gate, entitlement, setting gate, member-type ceiling, baseline `me.*`, credential layer incl. view-as intersection, assignments, scope match, deny wins, allow, open-by-default families incl. `workflow_transition_acl`, otherwise deny, protected atoms). Cache: process-local, keyed `(ws, authz_version)`, TTL 60 s hard cap, version read per request (1 indexed row, cached for the request). Every denied check of an atom with audit level `security` writes `audit_log` (`outcome='denied'`) through `events.Unit.AuditOnly` in a separate short transaction.
+Resolution implements 01 4.2 steps 1-12 exactly (gate, entitlement, setting gate, member-type ceiling, baseline `me.*`, credential layer incl. view-as intersection, assignments, scope match, deny wins, allow, open-by-default families incl. `workflow_transition_acl`, otherwise deny, protected atoms). Cache: process-local, workspace snapshot keyed `(ws, roles_epoch)`, actor snapshot keyed `(ws, user, roles_epoch, authz_epoch)`, TTL 60 s hard cap, pair read per transaction from `app.set_context` (no extra round trip). Every denied check of an atom with audit level `security` writes `audit_log` (`outcome='denied'`) through `events.Unit.AuditOnly` in a separate short transaction.
 
 #### `platform/visibility` (01 4.4 composition)
 ```go
@@ -367,7 +390,7 @@ type Request struct {
     Meta   *reqctx.Meta
 }
 func (r *Request) Bind(v any) error                // JSON body -> v, strict (DisallowUnknownFields), size-capped, returns *apperr.Error validation_failed
-func (r *Request) Page() (Pagination, error)      // first/after/last/before/order_by/count; first default 50, max 250
+func (r *Request) Page() (Pagination, error)      // first/after/order_by/count; first default 50, max 250; FORWARD ONLY at launch (12 section 4): `last` and `before` are rejected with validation_failed; Pagination{First *int; After, OrderBy string; Count bool}
 func (r *Request) ExpectedVersion() (*int, error)  // body field expected_version
 type Response struct{ Status int; Body any; Headers http.Header; Raw []byte; ContentType string; Stream func(io.Writer) error }
 func JSON(status int, v any) *Response
@@ -385,6 +408,7 @@ Middleware chain (fixed, one file each in `internal/platform/router/mw_*.go`): (
 #### `platform/tenancy`
 ```go
 package tenancy
+// identity.Principal, identity.Workspace, identity.Membership are declared by F00-U00 in internal/identity/ports.go (F02 extends them by fields only); do not implement Middleware inside package identity (import cycle): use a separate adapter package.
 type Resolution struct{ Workspace identity.Workspace; Member identity.Membership }
 type Middleware interface { Resolve(ctx context.Context, p identity.Principal, hdr string) (Resolution, error) }
 ```
@@ -412,13 +436,19 @@ type Event struct {
     Change *ChangeSpec              // change_log row: {EntityType ("Issue","Comment","Config","Authz",...), Action create|update|remove, Channels []string}
 }
 type Unit struct{ /* opaque */ }
-// Begin starts the emission unit of this transaction. sync_id is allocated lazily on the first Emit (one per tx) unless opts.Bulk.
-func Begin(ctx context.Context, tx db.Tx, opts UnitOpts) *Unit     // UnitOpts{Workspace uuid.UUID (default actor's); Bulk bool (one sync_id per chunk); ChangeGroupID uuid.UUID (default new)}
-func (u *Unit) Emit(ctx context.Context, ev Event) error           // outbox row + optional history rows + change_log (coalesced per entity); seq increments
-func (u *Unit) SyncID() (int64, error)                              // allocates if needed; returned to clients as last_sync_id
-func (u *Unit) ChangeGroupID() uuid.UUID
-func (u *Unit) Flush(ctx context.Context) error                     // writes coalesced change_log rows; db.WithTx wrapper calls it automatically if a Unit was begun
-func (u *Unit) AuditOnly(ctx context.Context, a AuditRow) error    // no sync_id (denied checks, reads)
+// Begin starts the emission unit of this transaction. STAGED protocol (DEC-2, 02 3.1 lock order steps 6 and 8): Emit and AuditOnly stage and write
+// audit.write at once (step 6), they never allocate a sync_id; Seal (step 8) allocates the one sync_id via syncid.NextSyncID as the last locking statement,
+// then inserts the buffered history, outbox and change_log rows (only inserts may follow). One Unit per transaction; a bulk path (one chunk per tx) begins one Unit per chunk.
+func Begin(ctx context.Context, tx db.Tx, opts UnitOpts) *Unit     // UnitOpts{Workspace uuid.UUID (default actor's); ChangeGroupID uuid.UUID (default new)}; keyed fields only; NO Bulk
+type Emitter interface {                                            // *Unit implements it; testkit has an ordered fake
+    Emit(ctx context.Context, ev Event) error                       // stage: validate, audit.write now, buffer history/outbox/change_log rows; ErrSealed after Seal
+    AuditOnly(ctx context.Context, a AuditRow) error               // no sync_id (denied checks, reads); ErrSealed after Seal
+    Seal(ctx context.Context) (syncID int64, err error)             // idempotent: later calls return the same id
+    SyncID() (syncID int64, sealed bool)                            // returned to clients as last_sync_id once sealed
+    ChangeGroupID() uuid.UUID
+    Flush(ctx context.Context) error                                // called by the db.WithTx wrapper: Seal when something was staged and not yet sealed, else no-op
+}
+var ErrSealed error
 // constructors for the IK codes of events.md section 1.5: IKVersion(entityID, version), IKSync(syncID, seq), IKExternal(source, id), IKTimer(due time.Time, name), IKAudit(...)
 
 // Relay and consumers
@@ -429,9 +459,9 @@ func Inbox(ctx context.Context, tx db.Tx, consumer string, eventID uuid.UUID) (f
 ```
 Aliases: `outbox.Emit`, `outbox.Append`, `outbox.Write` all delegate to a package-level helper that requires an active `Unit` in `tx` (`events.Unit` is stored on `db.Tx` via `events.From(tx)`; created lazily so single-event callers need no ceremony); this is the compat path, new code uses `Unit`.
 
-**Spike patch (Nov 19), S8 R2/H10/H11 (sync id and gate contract):** the `workspace_sync` counter row measured p95 18 ms but **p99 263 ms at 200 tx/s** (lock/commit stalls > 100 ms); with `next_sync_id` allocated as the last statement before the history/outbox/change_log inserts, as in the order below, the whole write transaction measured p50/p95 2.5/3.7 ms (cached gate config) to 4.8/8.1 ms (naive gate), 199 tx/s without errors. Rules: (1) keep the allocation at the position below, never earlier (no allocation before authz and gates, so denied requests never lock the counter); (2) bulk paths allocate **one id per chunk** (`Bulk`), never per row; (3) a database sequence is NOT adopted (not commit-ordered: a slow tx can commit after a reader advanced past its id, so a delta read would miss a change; it would need a visibility horizon, e.g. ids below the oldest in-flight xmin); per-team counters are the next lever; **decided (Nov 19, events.md 1.4 and D-evt-2 resolved): keep the counter row** with the mitigations above plus: no advisory lock around allocation, no network call between allocation and commit, `fillfactor 50` on `workspace_sync`, metric `SyncAllocMs` with an alarm (p99 > 100 ms for 15 min, or > 100 allocations/s on one workspace), and the documented escape hatch (sequence + visibility horizon, setting `sync.alloc_mode`, not built now). (4) Gate contract (F04/F06): prefetch the gate config in ONE batch or CTE (0.6 ms) or cache it per Lambda with a TTL (0.37 ms); a per-gate round trip adds 0.3-1 ms on RDS; gate cost is not a concern at this scale (p95 <= 1.2 ms for 6 naive queries on loopback).
+**Spike patch (Nov 19), S8 R2/H10/H11 (sync id and gate contract):** the `workspace_sync` counter row measured p95 18 ms but **p99 263 ms at 200 tx/s** (lock/commit stalls > 100 ms); with `next_sync_id` allocated as the last statement before the history/outbox/change_log inserts, as in the order below, the whole write transaction measured p50/p95 2.5/3.7 ms (cached gate config) to 4.8/8.1 ms (naive gate), 199 tx/s without errors. Rules: (1) keep the allocation at the position below, never earlier (no allocation before authz and gates, so denied requests never lock the counter); (2) bulk paths allocate **one id per chunk** (one `Unit` per chunk transaction), never per row; (3) a database sequence is NOT adopted (not commit-ordered: a slow tx can commit after a reader advanced past its id, so a delta read would miss a change; it would need a visibility horizon, e.g. ids below the oldest in-flight xmin); per-team counters are the next lever; **decided (Nov 19, events.md 1.4 and D-evt-2 resolved): keep the counter row** with the mitigations above plus: no advisory lock around allocation, no network call between allocation and commit, `fillfactor 50` on `workspace_sync`, metric `SyncAllocMs` with an alarm (p99 > 100 ms for 15 min, or > 100 allocations/s on one workspace), and the documented escape hatch (sequence + visibility horizon, setting `sync.alloc_mode`, not built now). (4) Gate contract (F04/F06): prefetch the gate config in ONE batch or CTE (0.6 ms) or cache it per Lambda with a TTL (0.37 ms); a per-gate round trip adds 0.3-1 ms on RDS; gate cost is not a concern at this scale (p95 <= 1.2 ms for 6 naive queries on loopback).
 
-Emission order inside the transaction (events.md 1.1): GUCs, authz, gates, business change, `Unit.SyncID()`, history row (`Issue`/`Audit`/own log table), `outbox`, `change_log` (flush). `Emit` enforces: workspace of the event equals GUC workspace (checked in SQL via `current_setting`), `sync_id`/`seq` non-decreasing, `type` known, IK present when the catalogue demands, `visibility`/`audience` present for entities with a customer projection, `chain_depth <= instance cap`, payload `v` key present. Relay behaviour is the one in events.md 1.2; adapter selection from `QUEUE_MODE`.
+Emission order inside the transaction (events.md 1.1): GUCs, authz, gates, business change, `Unit.Emit` (stages; `audit.write` immediately), `idempotency.Checkpoint` (batch chunks, before Seal), `Unit.Seal()` (one `NextSyncID`), history row (`Issue`/`Audit`/own log table), `outbox`, `change_log` (flush). `Emit` enforces: workspace of the event equals GUC workspace (checked in SQL via `current_setting`), `sync_id`/`seq` non-decreasing, `type` known, IK present when the catalogue demands, `visibility`/`audience` present for entities with a customer projection, `chain_depth <= instance cap`, payload `v` key present. Relay behaviour is the one in events.md 1.2; adapter selection from `QUEUE_MODE`.
 
 #### `platform/queue`, `platform/jobs`, `platform/scheduler`
 ```go
@@ -446,7 +476,7 @@ type Message struct {
     Delay       time.Duration // <= 15 min on SQS; longer delays are `run_at` in jobs and the tick promotes them
     Meta        Trace         // request_id, chain_id, chain_depth, traceparent, requested_by
 }
-type Delivery struct{ Message; ID string; Attempt int; ReceivedAt time.Time; Ack func(); Nack func(delay time.Duration); Extend func(d time.Duration) }
+type Delivery struct{ Message; ID string; Attempt int; ReceivedAt time.Time; Ack func() error; Nack func(delay time.Duration) error; Extend func(d time.Duration) error /* adapter failures (expired receipt, network) are returned, never swallowed */ }
 type Queue interface {
     Publish(ctx context.Context, msgs ...Message) error
     Subscribe(ctx context.Context, queue string, h Handler, opts SubOpts) error   // blocks; container/worker mode
@@ -454,7 +484,13 @@ type Queue interface {
 type Handler func(ctx context.Context, d Delivery) error                           // nil = ack; error = nack with backoff; apperr non-retryable (Permanent) = ack + DLQ record
 func Permanent(err error) error
 func NewPostgres(db db.DB, clk clock.Clock, opts PGOpts) Queue                      // jobs table, SELECT ... FOR UPDATE SKIP LOCKED, 200 ms idle back-off, reaper, group serialisation by pg_advisory_xact_lock(hash(group_key)) taken inside the claim tx
-func NewSQS(client SQSAPI, urls map[string]string, clk clock.Clock) Queue           // Publish = SendMessageBatch (10), Subscribe unused in Lambda (event source mapping drives adapters.SQSHandler)
+func NewSQS(client SQSAPI, urls map[string]string, clk clock.Clock) Queue           // Publish = SendBatch (<= 10 entries); Subscribe is unsupported on the SQS queue in Lambda (event source mapping drives adapters.SQSHandler): U15 returns an explicit unsupported error
+// Provider-neutral batch port (ADR-014: no AWS types in core; an adapter under platform/adapters maps it to the SDK):
+type BatchEntry struct{ ID, Body, GroupID /* FIFO MessageGroupId = Message.GroupKey */, DedupeID string; Delay time.Duration }
+type BatchFailure struct{ ID, Code, Message string; Retryable bool }   // Retryable false = permanent rejection (oversize, invalid id)
+type BatchResult struct{ Failed []BatchFailure }                       // entries not listed were accepted
+type SQSAPI interface{ SendBatch(ctx context.Context, queueURL string, entries []BatchEntry) (BatchResult, error) } // non-nil error = no entry result known
+// SubOpts{Concurrency int} and PGOpts{IdleBackoff time.Duration} are additive option structs. testkit fakes expose Acks(), DeadLettered() getters (private counters, deep-copied payloads, per-queue pending, redelivery to 3 attempts, Permanent dead-letters).
 
 package jobs
 type Job struct { Kind string; Workspace uuid.UUID; Payload any; RunAt time.Time; Queue string /* default from job_kinds */; GroupKey, DedupeKey string; Priority int; RequestedBy uuid.UUID }
@@ -474,18 +510,33 @@ Handlers must be idempotent (at-least-once, events.md 1.5). Tenant fan-out ticks
 #### `platform/idempotency`
 ```go
 package idempotency
-type Handle struct{ Replay *Stored; /* nil when this call owns the key */ }
+type CredentialRef struct{ Kind, ID string }            // "apikey:<id>", "oauth:<grant>", "session:<id>"; internal scopes Kind "system"
+type Key struct{ Workspace uuid.UUID; Credential CredentialRef; Scope, Value string } // PK of idempotency_keys; Value 1..255 chars
+type Claim struct{ Key Key; Gen int64 }                  // ownership token of one Begin; Gen = fencing generation, raised by every takeover
+type Handle struct{ Claim Claim; Replay *Stored /* nil when this call owns the key */; Checkpoints [][]byte /* slim results, in chunk order, of chunks committed by an earlier owner */ }
 type Stored struct{ Status int; Headers map[string]string; ResourceRef uuid.UUID; LastSyncID int64; ChangeGroupID uuid.UUID; ETag string; Body []byte /* non-issue resources only (R2-X3) */; ChunkResults []byte /* batch only: slim result of each committed chunk */ }
-type Store interface {
-    Begin(ctx context.Context, ws uuid.UUID, cred CredentialRef, scope, key string, requestHash []byte) (Handle, error) // INSERT ... ON CONFLICT DO NOTHING; same key + different hash -> apperr IdempotencyKeyReuse (409); in_progress -> RequestInProgress (409, Retry-After 1)
-    Withhold(ctx context.Context, ws uuid.UUID, cred CredentialRef, scope, key string, status int) error // reveal-once: record status only, never the body
-    Complete(ctx context.Context, ws uuid.UUID, cred CredentialRef, scope, key string, st Stored) error // response <= 64 KB stored; else hash only -> later replay answers ReplayUnavailable
-    Release(ctx context.Context, ws uuid.UUID, cred CredentialRef, scope, key string) error             // on 5xx/panic: delete the claim so the client may retry
+type Options struct{ Lease time.Duration }                // owner holds a claim this long without Begin/Extend/Checkpoint renewing it; default 30 s
+func NewPostgres(db db.DB, clk clock.Clock, opts Options) Store
+var ErrClaimLost, ErrCheckpointAfterSeal, ErrCheckpointGap, ErrCheckpointConflict error
+type Store interface { // crash safe by lease and fencing: a dead owner stops renewing, Begin re-owns the claim atomically once the lease expired (Gen+1, Checkpoints returned); no Release is needed to recover
+    // INSERT ... ON CONFLICT DO NOTHING. Same key + other hash -> IdempotencyKeyReuse (409). Lease running -> RequestInProgress (409, Retry-After 1). Lease expired -> takeover.
+    // Complete -> Replay set. Withheld (reveal-once) or oversized (> 64 KB) -> *apperr.Error ReplayUnavailable (409), never a Replay (an empty successful replay stays distinguishable).
+    Begin(ctx context.Context, k Key, requestHash []byte) (Handle, error)
+    Extend(ctx context.Context, c Claim) error                    // heartbeat for long requests; ErrClaimLost when fenced out
+    // Checkpoint: slim result of chunk `index` (0-based, consecutive, at most once per tx), written INSIDE the chunk transaction as an UPDATE guarded by Gen, so it commits or rolls back with the chunk
+    // and a stale owner's chunk rolls back (ErrClaimLost). Runs BEFORE events.Unit.Seal (ErrCheckpointAfterSeal otherwise): the result never contains the chunk's sync_id; the request's
+    // LastSyncID is read at Complete from the max sync_id of the change_log rows of the request's ChangeGroupID. Same index + same bytes = no-op; other bytes ErrCheckpointConflict; gap ErrCheckpointGap.
+    Checkpoint(ctx context.Context, tx db.Tx, c Claim, index int, result []byte) error
+    Withhold(ctx context.Context, c Claim, status int) error      // reveal-once: record status only, never the body
+    Complete(ctx context.Context, c Claim, st Stored) error       // response <= 64 KB stored; else hash only -> replay answers ReplayUnavailable
+    // Release on 5xx/panic: without checkpoints the claim is deleted (client may retry at once); with committed checkpoints only the lease is ended (takeover allowed) and the checkpoints are kept.
+    Release(ctx context.Context, c Claim) error
 }
 func Scope(method, routeTemplate string) string        // "http:POST /v1/issues" (the credential is a separate key part, not in the string)
 func ExternalScope(kind, id string) string              // "inwh:<endpoint>", "ext:<source>", "import:<job>" (claimed BEFORE the producer tx; 24 h)
 ```
-Middleware behaviour: `Idempotency-Key` honoured 24 h on POST/PATCH (key 1..255 chars); **one key per logical mutation (batch 17 D2)**: a network retry resends the same key and a changed body is a new mutation with a new key; replay returns `Idempotent-Replay: true` and, for issue-family resources, **only** `{status, resource id, last_sync_id, change_group_id, etag}`, which the handler **re-reads** through the current read path under the caller's predicate (R2-X3; a deleted or narrowed resource answers `404`, never the old body); non-issue resources may store a body up to 64 KB; the request hash is sha256 over method, route template, path parameters and the RFC 8785 JCS form of the JSON body (headers excluded; absent and `null` differ; raw-bytes fallback if JCS does not fit rich text, UNVERIFIED); batch requests record the slim result of each committed chunk of 50 in the claim row (`ChunkResults`) so a retry replays committed chunks and runs the rest; **key scope = workspace + credential (`CredentialRef`: `apikey:<id>`, `oauth:<grant>`, `session:<id>`) + method + route template (D-01, batch 15)**, so the same key from two credentials never collides and one credential never reads another's response; GET/DELETE ignore it. **Reveal-once exclusion:** operations tagged `x-reveal-once: true` in the contract (secret-bearing create and rotate) call `Withhold` instead of `Complete`: the claim stays, `response_withheld = true`, the body is never written, and a replay answers `409 replay_unavailable`. Internal scopes (`inwh:`, `intg:`, `import:`, `ext:`) use `CredentialRef = system`. `expected_version` helper `versioning.Check(cur, expected *int, current any) error` returns `apperr.Conflict(current)`.
+**Crash and resume protocol (batch).** A batch request owns one claim. For each chunk of 50: `WithTx { business writes; Emit (stages); Checkpoint(c, tx, i, slimResult); Seal }`, so the chunk result commits with the chunk and before the sync id allocation (DEC-2: after `NextSyncID` only inserts may follow, and the claim write is an UPDATE). Long requests call `Extend`. If the owner dies after any number of chunks, its lease expires; the retry's `Begin` takes over (`Gen+1`), receives `Handle.Checkpoints` and runs only the remaining chunks; a stale owner's late `Checkpoint`, `Complete` or `Release` fails with `ErrClaimLost` and its chunk rolls back. Checkpoints hold no `sync_id`; `LastSyncID` for the response comes from `change_log` at `Complete`. Checkpoints live until the row's 24 h expiry, after which the key is new.
+Middleware behaviour: `Idempotency-Key` honoured 24 h on POST/PATCH (key 1..255 chars); **one key per logical mutation (batch 17 D2)**: a network retry resends the same key and a changed body is a new mutation with a new key; replay returns `Idempotent-Replay: true` and, for issue-family resources, **only** `{status, resource id, last_sync_id, change_group_id, etag}`, which the handler **re-reads** through the current read path under the caller's predicate (R2-X3; a deleted or narrowed resource answers `404`, never the old body); non-issue resources may store a body up to 64 KB; the request hash is sha256 over method, route template, path parameters and the RFC 8785 JCS form of the JSON body (headers excluded; absent and `null` differ; raw-bytes fallback if JCS does not fit rich text, UNVERIFIED); batch requests record the slim result of each committed chunk of 50 in the claim row (`claimed_until` lease, `generation` fence, checkpoint column; data-model 06 9.4) so a retry replays committed chunks and runs the rest; **key scope = workspace + credential (`CredentialRef`: `apikey:<id>`, `oauth:<grant>`, `session:<id>`) + method + route template (D-01, batch 15)**, so the same key from two credentials never collides and one credential never reads another's response; GET/DELETE ignore it. **Reveal-once exclusion:** operations tagged `x-reveal-once: true` in the contract (secret-bearing create and rotate) call `Withhold` instead of `Complete`: the claim stays, `response_withheld = true`, the body is never written, and `Begin` of a replay returns `409 replay_unavailable` (an error, never a `Replay`). Internal scopes (`inwh:`, `intg:`, `import:`, `ext:`) use `CredentialRef = system`. `expected_version` helper `versioning.Check(cur, expected *int, current any) error` returns `apperr.Conflict(current)`.
 
 #### `platform/entitlements`, `platform/usage`, `platform/flags`
 ```go
@@ -534,7 +585,9 @@ type Limiter interface {
 }
 type Cost struct{ /* in Meta */ }
 func (c *Cost) Add(units float64)               // handlers add the real cost (objects returned x 1, scalars x 0.1, include fan-out bounded)
-func (c *Cost) Items(n int)                     // convenience: n objects
+func (c *Cost) Items(n int)                     // n objects: adds n units AND n to Count in one step (one unit per object, 12 section 8); never call Add for objects already passed to Items; n <= 0 ignored
+func (c *Cost) Total() float64                  // accumulated units = the actual cost passed to Limiter.Settle and X-Complexity
+func (c *Cost) Count() int                      // accumulated object count; Add ignores negative values; mutex-guarded
 func Estimate(spec router.CostSpec, q url.Values) float64
 func Headers(r Result) http.Header
 ```
@@ -612,7 +665,7 @@ func Redact(v any) any  // secrets, tokens, emails (hash) removed from log field
 ```go
 package bootstrap
 func Load() (Settings, error)   // env + instance_config; see section 8.12 table
-type App struct{ DB db.DB; Authz authz.Authorizer; Visibility visibility.Composer; Events events.Relay; Queue queue.Queue; Jobs jobs.Registry; Settings settings.Service; Config config.Engine; Entitlements entitlements.Service; Usage usage.Meter; Flags flags.Service; Limiter ratelimit.Limiter; Idem idempotency.Store; Router router.Registry; Clock clock.Clock; Obs obs.Metrics; Files files.Presigner /* 02 */ }
+type App struct{ DB db.DB; Authz authz.Authorizer; Visibility visibility.Composer; Events events.Relay; Queue queue.Queue; Jobs jobs.Registry; Settings settings.Service; Config config.Engine; Entitlements entitlements.Service; Usage usage.Meter; Flags flags.Service; Limiter ratelimit.Limiter; Idem idempotency.Store; Router router.Registry; Clock clock.Clock; Obs obs.Metrics }  // keyed literals only; `Files` (files.Presigner, portability R5) is NOT frozen here: F05-U05 adds the field with the real port
 func Build(ctx context.Context, p Profile, mods ...Module) (*App, error)
 type Module interface { Name() string; Register(app *App) error }  // each internal/<module>/module.go: routes, consumers, jobs, ticks, layer providers, settings registry
 ```
@@ -621,7 +674,7 @@ type Module interface { Name() string; Register(app *App) error }  // each inter
 | Sibling spelling | Canonical |
 |---|---|
 | `db.WithTx(ctx, opts, func(tx pgx.Tx) error)` (F04) | `db.DB.WithTx(ctx, TxOptions, func(ctx, db.Tx) error)`; shim `db.WithPgxTx` wraps `tx.Raw()` |
-| `sync.Allocate(ctx, tx, ws, n) (firstSyncID, err)` (F04), `sync.Allocate(ctx, tx) syncID` (F10) | `syncid.Allocate` returns LAST id; n=1 identical; for n>1 first = last-n+1 (helper `syncid.First`) |
+| `sync.Allocate(ctx, tx, ws, n) (firstSyncID, err)` (F04), `sync.Allocate(ctx, tx) syncID` (F10) | `syncid.NextSyncID(ctx, tx, n)` (ws from the GUC) returns LAST id; n=1 identical; for n>1 first = last-n+1 (helper `syncid.First`); bare `syncid.Allocate` no longer exists |
 | `outbox.Append / outbox.Emit / outbox.Write(tx, "type", payload)` | `events.Unit.Emit` (aliases in `platform/outbox`) |
 | `jobs.Enqueue(ctx, tx, kind, payload, opts)` / `jobs.Enqueue(ctx, tx, jobs.Job)` | both compile (`Enqueue` + `EnqueueKind`) |
 | `entitlements.Has(ctx, key)`, `.Check(ctx, key)`, `.Limit(ctx, key)` | `entitlements.FromCtx(ctx).Has(key)`; `Check`, `Limit` via same accessor |
@@ -663,7 +716,7 @@ CREATE TABLE platform.app_releases (                    -- one row per deployed 
 |---|---|---|---|
 | 06 | `jobs.dispatched_at` | timestamptz null | SQS mode: `tick-jobs` republishes `state='queued' AND dispatched_at IS NULL AND created_at < now()-30s`; index `(created_at) WHERE state='queued' AND dispatched_at IS NULL` |
 | 06 | `jobs.workspace_id` RLS policy + `draqen_app` INSERT-only on `jobs` | policy | handlers enqueue in tenant tx; claim stays `draqen_system` |
-| 01 | `workspaces.authz_version` | bigint not null default 1 | read at request start by `SnapshotLoader.Version` (D-F00-4 in 01 4.3: bump in same tx as role/assignment/membership/group/team writes) |
+| 01 | `workspaces.roles_epoch`, `workspace_members.authz_epoch` | bigint not null default 1 | returned by `app.set_context` per transaction into `db.TxInfo`; `SnapshotLoader.Epochs` for other members (bump in same tx as role/assignment/membership/group/team writes) |
 | 01 | function `app.set_context(...)` also sets `app.view_as_session_id` and `app.is_admin` from optional args (defaults null) | function | one round trip per tx |
 | 06 | `instance_config` key `db.mode` mirror? | none | rejected: mode is env-only (`DB_MODE`) |
 | 06 | `instance_config` keys `api.entitlement_status` (`402`/`403`, default `403`), `platform.hot_reload_keys` (json array) | rows | section 2.2 `EntitlementRequired`, section 8 hot reload |
@@ -874,7 +927,7 @@ Consumed: `config_version.*`, `authz.invalidated`, `setting.updated`, `entitleme
 | RULE-5 | `authz.Can` returns identical decisions to the 01 4.2 table-driven suite (>= 300 cases: layers 1-12, deny-wins at any scope, expired assignment, member-type ceiling, API key scope clamp, view-as intersection, open-by-default closed fields, transition ACL); `Plan` and `Can` agree on every row of a 1k-issue fixture (property test). | `authz.error.*` |
 | RULE-6 | Visibility composition order is `L1, L1b, L1c, L2, L3`; omitted layers render nothing; `DenyAll` short-circuits to an empty page without a query; invisible single resources return 404, never 403; counts equal the number of visible rows. | `error.not_found` |
 | RULE-7 | Security-level layer (L1b): restricted issue invisible to non-members in list, count, search and aggregate; override requires `security.level.override` and setting `security.admins_see_all`; override reads audited once per (actor, level, 5 min), writes always. | `security.error.restricted` |
-| RULE-8 | `authz_version` read once per request; a role change committed before the request starts is effective in that request (no stale snapshot beyond the version read); cache TTL hard cap 60 s even without a bump. | n/a |
+| RULE-8 | the epoch pair is read per transaction by `app.set_context`; a role change committed before a transaction starts is effective in that transaction (no stale snapshot beyond the pair read); cache TTL hard cap 60 s even without a bump. | n/a |
 | RULE-9 | One mutation = one transaction = one `sync_id` (`Unit` allocates lazily on the first Emit; none if nothing is emitted; reads never allocate). Rolled-back transactions leave no gap and no outbox/change_log rows. | n/a |
 | RULE-10 | `Unit.Emit` rejects unknown types, missing IK, `workspace_id` different from the GUC workspace, and payloads without `v`; AU types without `Audit` fail; > 16 KB text truncated with `text_truncated=true`; > 200 KB spills to S3 `payload_ref`. | n/a |
 | RULE-11 | Outbox relay is at-least-once: a crash after publish and before `relayed_at` republishes; consumers claim `consumer_inbox` or their natural unique key; replaying 10,000 events yields identical consumer state. | n/a |
@@ -954,7 +1007,7 @@ func serve(w, r):
   write headers: X-Request-Id, X-RateLimit-*, X-Complexity, Deprecation (from route), Idempotent-Replay
   usage.Flush + ratelimit.Flush deferred (Lambda adapter awaits)
 ```
-Transactions: **handlers own the transaction** (`db.WithTx`), middleware never holds one; the only pre-handler DB reads are cached lookups (token, workspace, membership, `authz_version`, entitlements) executed as tiny read-only txs that set GUCs. External calls (SQS, S3, email, HTTP) never happen inside a tx; they go through `tx.OnCommit` (best effort) or the outbox.
+Transactions: **handlers own the transaction** (`db.WithTx`), middleware never holds one; the only pre-handler DB reads are cached lookups (token, workspace, membership, epoch pair, entitlements) executed as tiny read-only txs that set GUCs. External calls (SQS, S3, email, HTTP) never happen inside a tx; they go through `tx.OnCommit` (best effort) or the outbox.
 
 ### 8.3 `db.WithTx` algorithm
 ```
@@ -1113,13 +1166,13 @@ Interfaces (sections 2.2 and 4) are frozen by unit **U00** first; every other un
 | U08 | Router core and middleware | api | `internal/platform/router/{table,mount,request,response,page,cursor}.go`; `mw_{recover,requestid,obs,bodycap,cors,mw_problem}.go` split one per file | U02,U04 | radix lookup 404/405 problems; boot fails on missing/duplicate handler; body cap 413; CORS per workspace rules; cursor round trip + mismatch rejection; every response carries `X-Request-Id`; p99 routing overhead < 100 us (benchmark) | L | U09,U17,U19 |
 | U09 | Auth and tenancy middleware | api | `internal/platform/router/{mw_auth,mw_tenancy}.go`; `internal/platform/tenancy/resolve.go`; fake `Authenticator`/`WorkspaceResolver` in testkit | U02,U05,U08 | workspace from header/token with mismatch 403; suspended workspace blocked except allow-listed routes; instance routes carry no workspace; view-as write blocked; unit tests with fakes cover 12 cases | M | U10,U17 |
 | U10 | authz engine | api | `internal/platform/authz/{can,gates,ceiling,credential,assign,scopematch,deny_allow,open_default,plan,snapshot,explain,cache,require}.go` | U02,U03,U05 | passes the 300-case decision table (RULE-5); `Plan` and `Can` agree (property test); snapshot cache keyed by version, TTL cap 60 s; explain payload shape; audit of denied `security` atoms via `AuditOnly` | L | U11,U12 |
-| U11 | Visibility composer and layers | api | `internal/platform/visibility/{composer,l1_teams,l1c_org,l2_member,l3_permission,temp_join,override,register}.go`; `internal/platform/visibility/entities.yaml` | U01,U10 | composed SQL equals golden for 12 actor archetypes x 4 entities (including, Spike patch (Nov 19), S8, the effective-team-set/pinned-team forms, constant `workspace_id` in every subquery and the customer/guest two-branch UNION of 01 4.4); compile cost <= 0.003 ms per request and no per-row SQL function in the fragment; `security.actor_context` memoised per `(ws, uid, authz_version)` (uncached 1-2 ms); layer order fixed; temp-table degrade above 24 clauses / 500 ids; `DenyAll` path; `EXPLAIN` test on `large` seed shows index use; L1b/customer providers pluggable via fakes | L | U12,U13 |
+| U11 | Visibility composer and layers | api | `internal/platform/visibility/{composer,l1_teams,l1c_org,l2_member,l3_permission,temp_join,override,register}.go`; `internal/platform/visibility/entities.yaml` | U01,U10 | composed SQL equals golden for 12 actor archetypes x 4 entities (including, Spike patch (Nov 19), S8, the effective-team-set/pinned-team forms, constant `workspace_id` in every subquery and the customer/guest two-branch UNION of 01 4.4); compile cost <= 0.003 ms per request and no per-row SQL function in the fragment; `security.actor_context` memoised per `(ws, uid, roles_epoch, authz_epoch)` (uncached 1-2 ms); layer order fixed; temp-table degrade above 24 clauses / 500 ids; `DenyAll` path; `EXPLAIN` test on `large` seed shows index use; L1b/customer providers pluggable via fakes | L | U12,U13 |
 | U12 | events.Unit, outbox, change_log, sync id | api | `internal/platform/events/{unit,emit,envelope,ik,spill,change,audit,validate}.go`; `internal/platform/syncid/allocate.go`; `internal/platform/outbox/alias.go` | U02,U03,U05 | one tx emits N events with one sync_id and ordered seq; rollback leaves no rows; change_log coalescing (RULE-12); unknown type / missing IK / foreign workspace rejected; > 200 KB payload spills via fake S3; aliases compile for F04/F10/F13/F15 spellings; `sync_id` allocated last in the tx, one per bulk chunk, no advisory lock, no I/O between allocation and commit (lint on `Unit`), p99 of the counter row measured at 200 tx/s in CI perf (informational, S8 R2) and the commit-order property test (50 concurrent writers, a reader polling `last_sync_id` never misses a row committed with an id at or below the one it has seen); metric `SyncAllocMs` emitted (Spike patch (Nov 19)) | L | U10,U11,U13 |
 | U13 | Relay, consumer runtime, inbox | api | `internal/platform/events/{relay,route_table,consumer,inbox,lag}.go` | U12,U14 | relay publishes in order per workspace, marks relayed, back-off on failure; crash-after-publish republishes (RULE-11); lag metric and alert event; consumer inbox claim idempotent; 10k-event replay test | M | U15,U16 |
 | U14 | Queue interface, Postgres adapter, jobs | api | `internal/platform/queue/{queue,message,pg_publish,pg_claim,pg_reaper,pg_group}.go`; `internal/platform/jobs/{enqueue,register,run,complete,kinds}.go` | U05,U12 | claim exactly-once under 16 concurrent workers (RULE-22); group_key serialisation; backoff/dead transition; `job.*` events when `event_kind`; `Enqueue` rolled back with tx; priority order | L | U13,U15,U16 |
 | U15 | SQS adapter and Lambda adapters | infra | `internal/platform/queue/sqs.go`; `internal/platform/adapters/{apigw,sqs,eventbridge,http,lambdaenv}.go`; `tools/gen/..` none | U08,U13,U14 | APIGW v2 and Function URL conversion golden tests (base64, query, headers, ip); SQS partial-batch failure response; EventBridge tick payload; Floci smoke: message published -> Lambda handler consumes | M | U16,U17 |
 | U16 | Scheduler | api | `internal/platform/scheduler/{register,run,leader,handle}.go`; tick stubs for F00 jobs in `internal/platform/scheduler/ticks_platform.go` | U05,U14 | advisory-lock leader election per tick name (two instances, one runs); tick idempotency via due time; Lambda `Handle` maps names; `tick-outbox`, `tick-jobs` implemented | S | U13,U15 |
-| U17 | Idempotency store and middleware | api | `internal/platform/idempotency/{store,hash,scope}.go`; `internal/platform/router/mw_idempotency.go`; `internal/platform/versioning/check.go` | U05,U08 | RULE-13 matrix (replay, reuse, in-progress, 5xx release, > 64 KB replay unavailable, cross-workspace, cross-credential isolation, reveal-once never written: a grep of `idempotency_keys` after create-key finds no secret); header `Idempotent-Replay`; issue-family replay stores ids only and re-reads under the caller's predicate (an issue deleted or narrowed in between answers 404); canonical request hash (JCS body, route template, path parameters; header excluded); batch chunk results recorded in the claim row; `expected_version` helper 409 with current | M | U09,U18,U19 |
+| U17 | Idempotency store and middleware | api | `internal/platform/idempotency/{store,hash,scope}.go`; `internal/platform/router/mw_idempotency.go`; `internal/platform/versioning/check.go` | U05,U08 | RULE-13 matrix (replay, reuse, in-progress, 5xx release, > 64 KB replay unavailable, cross-workspace, cross-credential isolation, reveal-once never written: a grep of `idempotency_keys` after create-key finds no secret); header `Idempotent-Replay`; issue-family replay stores ids only and re-reads under the caller's predicate (an issue deleted or narrowed in between answers 404); canonical request hash (JCS body, route template, path parameters; header excluded); batch chunk results recorded in the claim row; **crash and takeover matrix** (owner dies after 0..N chunks: the retry takes over after the lease, every chunk effect runs exactly once; stale owner fenced with `ErrClaimLost` on Checkpoint, Complete and Release; `Extend` keeps a live owner; withheld and > 64 KB answer `replay_unavailable` from `Begin`; checkpoint before Seal enforced; checkpoint rolls back with its chunk; real-crash test on PostgreSQL); `expected_version` helper 409 with current | M | U09,U18,U19 |
 | U18 | Entitlements, usage meter, flags | api | `internal/platform/entitlements/{service,resolve,cache,alias}.go`; `internal/platform/usage/{meter,buffer,flush,thresholds}.go`; `internal/platform/flags/{service,hash,variant}.go` | U02,U05,U12 | resolution order override > license > plan > default; fail closed; alias lookup; usage buffer flush on size/time/shutdown, threshold events idempotent; flag rollout stable (golden hashes) | M | U17,U19 |
 | U19 | Rate limit and cost accounting | api | `internal/platform/ratelimit/{limiter,bucket,flush,estimate,headers,overrides}.go`; `internal/platform/router/mw_ratelimit.go`, `mw_entitlement.go` | U05,U08,U18 | numbers and headers equal 12 section 8; estimate > 10,000 rejected; leaky math property test; two-instance accuracy bound test; fail-open rule; api_usage_hourly rows; plan multipliers | L | U17,U20 |
 | U20 | Settings framework | api | `internal/platform/settings/{registry,load,resolve,set,lock,scope,cache,typed,alias}.go`; `internal/platform/settings/registry_sync.go` | U05,U12,U18 | RULE-18/19 tests on the 03 registry examples; one-query cache; lock behaviour; `setting.updated` with `old/new`; registry upsert idempotent; `DeleteScope` hook | L | U21 |
@@ -1157,11 +1210,11 @@ Interfaces (sections 2.2 and 4) are frozen by unit **U00** first; every other un
 | U59 | Definer-function inventory lint | infra | `tools/lint/definerlint/main.go`, `tools/lint/definerlint/testdata/*.sql` | U58 | CI fails a `SECURITY DEFINER` function that is not in `data-model/01` 3.0.3, lacks `SET search_path`, is executable by PUBLIC, or takes the workspace as an argument outside the PRE list | S | U58 |
 | U60 | Two-step claim helper (`SET LOCAL ROLE draqen_app` after the claim) | api | `internal/platform/db/{claim,roleswitch}.go`, `tools/lint/systemrolelint/main.go` | U05, U58 | a claimed job runs its handler as `draqen_app` with `app.set_context`; lint rejects a tenant table access in a function that runs as `draqen_system`; works through the Neon pooler (S4 step 12 measurement recorded, fallback two pools) | M | U59 |
 | U61 | Zero-rows suite (extension of U57) | infra | `internal/platform/testkit/oracle/zerorows.go`, `tests/oracle/zero_rows_test.go` | U57, U58 | a bare session as `draqen_app` sees 0 rows and writes 0 rows in every table of `schema.json` with `scope=tenant`; `draqen_system` cannot `SELECT *` from a tenant table; every definer function has `proconfig search_path` | S | U59, U60 |
-| U62 | `NextSyncID` helper and lock-order lint (DEC-2) | api | `internal/platform/syncid/{next,order}.go`, `tools/lint/lockorderlint/main.go` | U05 | `ops.next_sync_id` reads `ws` from the GUC; one id per chunk; lint rejects `NextSyncID` before `audit.write`, a `team_counters` or issue-row statement, or an epoch bump in the same function (`data-model/02` 3.1 table) | M | U63, U64 |
+| U62 | `NextSyncID` helper and lock-order lint (DEC-2) | api | `internal/platform/syncid/{next,order}.go` (`next.go` exports `NextSyncID(ctx, tx, n)`), `tools/lint/lockorderlint/main.go` | U05 | `ops.next_sync_id` reads `ws` from the GUC; one id per chunk; lint rejects `NextSyncID` before `audit.write`, a `team_counters` or issue-row statement, or an epoch bump in the same function (`data-model/02` 3.1 table) | M | U63, U64 |
 | U63 | Lock-order concurrency test (six transaction shapes) | infra | `tests/lockorder/{shapes,pairs}_test.go` | U62 | pairs of create, move, bulk status change, comment, access change and publish run concurrently under `lock_timeout = 2s` for 60 s with no deadlock and no timeout | M | U62 |
 | U64 | Async audit sealer and verifier (DEC-2, DEC-3) | api | `internal/platform/audit/{seal,verify,anchor}.go`, `db/migrations/platform/0007_audit_sealing.sql` | U05, U58 | `audit.write` inserts an unsealed row and a payload row; the hourly sealer assigns `workspace_seq`, `prev_hash`, `row_hash`, `sealed_at` in batches of 5,000; the anchor covers sealed rows only; verification passes after a payload is erased; only the NULL to value update is allowed | L | U62 |
 | U65 | Per-user cursor for user-private state | api | `internal/platform/usercursor/{cursor,store}.go`, `db/migrations/platform/0008_user_cursor.sql` | U05 | read, unread and snooze changes write a per-user cursor row and never allocate a `sync_id`; a sync client sees them through its own cursor | M | U62 |
-| U66 | Segmented authorization epochs (`roles_epoch`, per-subject epoch) | api | `internal/platform/authzepoch/{bump,read}.go`, `db/migrations/platform/0009_authz_epochs.sql` | U05, U58 | `app.set_context` returns both epochs in the same round trip; a group change bumps member epochs in one ascending batch; a role change bumps only `roles_epoch`; snapshot key is the pair | M | U62 |
+| U66 | Segmented authorization epochs (`roles_epoch`, per-subject epoch) | api | `internal/platform/authzepoch/{bump,read}.go`, `db/migrations/platform/0009_authz_epochs.sql` | U05, U58 | `app.set_context` returns both epochs in the same round trip; a group change bumps member epochs in one ascending batch; a role change bumps only `roles_epoch`; snapshot key is the pair; **the pair lives in `db.TxInfo`, read from each transaction's own `app.set_context` (not on `reqctx.Actor`): a revocation committed between two transactions of one request is effective in the second; `authz` outside a transaction returns `ErrNoTxContext`** | M | U62 |
 | U67 | Partition job v2: classes S, M, L, 30-day pre-creation, default partitions (DEC-3) | infra | `internal/platform/partitions/{classes,create,gate}.go`, `db/migrations/platform/0010_partition_classes.sql` | U05 | `partition_registry.class` set for every managed table; every PART table has a `DEFAULT` partition; a row in a default partition raises the alert and flips the write gate, clearing when moved; PART-D pre-created 30 days | M | U68 |
 | U68 | Hold-aware drop with copy-out and `notification_keeps` | api | `internal/platform/partitions/{hold,copyout}.go`, `db/migrations/platform/0011_held_tables.sql` | U67 | a partition with rows of a held workspace is copied to `<table>_held` and then dropped in one transaction; other tenants' rows are not pinned; `keep` notifications land in `notification_keeps`; release removes the copy | L | U67 |
 | U69 | `audit_payloads` writer and retention matrix test | api | `internal/platform/audit/{payload,matrix_test}.go`, `docs/runbooks/retention-classes.md` | U64 | personal fields are written to `audit_payloads` only; the class table of `data-model/06` 14.1 equals the seeded `retention_targets`; per-workspace knobs exist only for `notifications_read` and `audit_log` | M | U68 |
@@ -1215,7 +1268,7 @@ Interfaces (sections 2.2 and 4) are frozen by unit **U00** first; every other un
 ## 13. Rollout
 
 - **Entitlement/flag keys**: F00 introduces none for end users. Operational flags (`feature_flags`): `platform.ratelimit_enforce` (default on; `false` = measure only), `platform.request_validation` (default on; kill switch for kin-openapi validation if a schema bug blocks traffic), `platform.visibility_temp_join` (default on), `platform.relay_inproc_kick` (default on).
-- **Migration order**: first migration of the whole product is `platform/20260101000000_schema.sql`; then modules in `modules.yaml` order. Requests to 01 (`workspaces.authz_version`, extended `app.set_context`) and 06 (`jobs.dispatched_at`) land in their modules' first migrations and are prerequisites of U10 and U14 integration tests (fakes until then).
+- **Migration order**: first migration of the whole product is `platform/20260101000000_schema.sql`; then modules in `modules.yaml` order. Requests to 01 (`roles_epoch`/`authz_epoch`, extended `app.set_context`) and 06 (`jobs.dispatched_at`) land in their modules' first migrations and are prerequisites of U10 and U14 integration tests (fakes until then).
 - **Backfills**: none. The `setting_defs` upsert is idempotent at boot.
 - **Wave order** (18): U00 freezes first; U01-U05 parallel; U06-U09 next; U10-U14 then U15-U24; lints/CLI/tests continue in parallel. Modules (Wave 1) start when U00 merged plus fakes; they integrate with real implementations as units land (no signature changes after U00; additive only, via PR to F00 owners).
 - **Kill switches**: flags above; env `QUEUE_MODE=postgres` fallback if SQS misbehaves; `DB_MODE` switch requires redeploy only (no rewrite); `OBS_LEVEL` live.
@@ -1251,7 +1304,7 @@ Interfaces (sections 2.2 and 4) are frozen by unit **U00** first; every other un
 - [ ] Binary sizes within ci-cd budgets; `api` cold start measured and recorded.
 - [ ] Observability: log fields, core metrics, alarms defined in the CDK stack; `observability.level` reload tested.
 - [ ] `dq dev` and `dq up` documented and verified on a clean machine; runbooks written.
-- [ ] Requests to 01 and 06 acknowledged (`authz_version`, `app.set_context` args, `jobs.dispatched_at`); catalog addenda files present.
+- [ ] Requests to 01 and 06 acknowledged (epoch pair, `app.set_context` args, `jobs.dispatched_at`); catalog addenda files present.
 - [ ] Docs updated (ci-cd, testing-strategy pointers); integrator note for catalog merge left in rollout.
 
 ## 16. Tenant placement and DB routing (multi-company deployment, Nov 20, ADR-013)
