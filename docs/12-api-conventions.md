@@ -97,6 +97,8 @@ An id the viewer cannot see answers `unknown_reference` (a `validation_failed` c
 ### 7.1 Credential kind by endpoint (R2-S5)
 Table-driven tests in F28-U23 and F19-22 assert every cell.
 
+As built by F00-U09 (batch 3, `guardMW` and the matrix test): every cell above is enforced in the router before the handler, an unknown or foreign workspace reference answers like a missing one (`403`), and a cell marked no without a code of its own answers `403 key_audience_mismatch`. `app_user` and `share_link` credentials are allowed on `/v1/*` only (the table does not list them: owner to confirm). A workspace that is not `active` answers `403 workspace_inactive` (`suspended` only may use the allow-listed routes). Callers must supply `Audience`, `ActorID` and `SessionID` in the `AuthResult` (F01, F19, F28).
+
 | Credential | `/v1/*` | `/mcp` | `/v1/oauth/*` | `/v1/webhooks/in/*` | `/explorer` |
 |---|---|---|---|---|---|
 | Session (Firebase token) | yes | `403 key_audience_mismatch` | consent decisions yes | no (`401`) | yes (login) |

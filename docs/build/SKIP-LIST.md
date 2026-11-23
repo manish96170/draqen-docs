@@ -15,7 +15,7 @@ Counts on Nov 23 (unit counts from the script, rows counted by hand): **36 units
 ## 1. Units not in the counted first release (GENERATED)
 
 <!-- BEGIN GENERATED: skipped-units (python3 tools/work-units/skiplist.py) -->
-Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (16 `after` units, 17.0 days) and the counted table (`work-units.json`, 1149 units).
+Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (16 `after` units, 17.0 days) and the counted table (`work-units.json`, 1154 units).
 
 **36 units, 41.5 session-days not counted** (S/M/L = 9/17/10). Counted units that name any of them in their dependency text: **none**.
 
@@ -93,7 +93,7 @@ Order in which the groups come back into the plan (**proposal**, see SEQUENCE.md
 
 ## 2. Held back from the Wave 1 batches (maintained by hand)
 
-Source: `build/WAVE1-BATCH1.md` (merged: U01, U02, U03, U04, U42 into `draqen-api` main `91544a1`), `build/WAVE1-BATCH2.md` (merged: U05, U08, U25, U41, U56, U72, U73, F27-I47 into `draqen-api` main `bdf8ce6`), `build/WAVE1-BATCH3.md` (proposal, awaiting owner approval).
+Source: `build/WAVE1-BATCH1.md` (merged: U01, U02, U03, U04, U42 into `draqen-api` main `91544a1`), `build/WAVE1-BATCH2.md` (merged: U05, U08, U25, U41, U56, U72, U73, F27-I47 into `draqen-api` main `bdf8ce6`), `build/WAVE1-BATCH3.md` (merged: U06, U09, U10, U12, U22, U48, U75 into `draqen-api` main `903c6a5`), `build/WAVE1-BATCH4.md` (proposal, awaiting owner approval).
 
 | # | Unit | Held back from | Reason | Moves to |
 |---|---|---|---|---|
@@ -103,14 +103,17 @@ Source: `build/WAVE1-BATCH1.md` (merged: U01, U02, U03, U04, U42 into `draqen-ap
 | H4 | F00-U41 Registry aggregation codegen | batch 1 | Needs U03 | batch 2 (proposed) |
 | H5 | F00-U56 Foundation contract components | batch 1 | Needs U04 | batch 2 (proposed) |
 | H6 | F28-U01 Contract merge tool | batches 1 and 2 | Needs the `_base.yaml` of U56; running in parallel would need a stub that couples two PRs | batch 3 |
-| H7 | F00-U40 | batch 1 | Needs U12 events | batch 3 or later |
+| H7 | F00-U40 | batch 1 | Needs U12 events (merged batch 3) | batch 4 (proposed) |
 | H8 | F27-I47 Ports package | batch 2 (optional 8th) | Interfaces and fakes only; signatures freeze, so it needs the same owner sign-off as U42 | first to drop from batch 2; a later batch |
-| H9 | F00-U06 migrations runner, U07 testdb | batch 2 | Need U05 merged | batch 3 |
-| H10 | F00-U09 tenancy resolver, U10 authz, U11 visibility, U12 events | batch 2 | U09, U10 and U12 are in batch 3 (U05 and U08 merged); U11 needs U10, so batch 4; the `authz.Plan` terms accessor is proposed in `WAVE1-BATCH3.md` section 9 (D1 below) | batch 3 and 4 |
-| H11 | F00-U43 resolver, U44 router | batch 2 | Need U05 | batch 3 candidates |
+| H9 | F00-U06 migrations runner, U07 testdb | batch 2 | Need U05 merged; U06 merged in batch 3 | U07 batch 4 (proposed) |
+| H10 | F00-U09 tenancy resolver, U10 authz, U11 visibility, U12 events | batch 2 | U09, U10 and U12 are in batch 3 (U05 and U08 merged); U11 needs U10, so batch 4; the `authz.Plan` terms accessor is proposed in `WAVE1-BATCH3.md` section 9 (D1 below) | U09, U10, U12 merged in batch 3; U11 batch 4 (proposed) |
+| H11 | F00-U43 resolver, U44 router | batch 2 | Need U05 (merged); U43 also needs the control-store schema and U07, U44 the multi-company runtime | batch 5 or later (U44 behind the AWS and Neon spikes) |
 | H12 | F00-U43..U55 runtime, F27-I01..I03 and anything needing Neon, AWS or CDK | batches 1 and 2 | External services; U55 (Neon specifics) and the U44 runtime wait for S4 and the Neon key | after the AWS and Neon spikes (section 3) |
 | H13 | F12-U00 collab spike | batches 1 and 2 (excluded by instruction) | Collab is off by default; lock mode is the default path (S2b); S2 report exists, real-AWS confirmation pending | only if collab is scheduled, after the AWS sandbox run |
 | H14 | F08-U03, F04, F05, F06, F09 to F26 units | batches 1 and 2 | Their real dependencies (tables, services, contracts of other features) are not merged; units whose dependency text is free ("F3 kit", "01 tables") are not counted as unblocked | later batches, by dependency level (SEQUENCE.md) |
+| H16 | F00-U13 relay, U14 queue and jobs, U15, U16, U19, U20, U21, U23 | batch 4 selection | U14 needs the `jobs` tables (U81) and U07; U19 and U20 need U18; U13, U15, U16 need U14; U21 needs U20; U23 needs U11 to U22 | batch 5 and later |
+| H17 | F00-U62 NextSyncID helper and lock-order lint, U63, U65 per-user cursor, U67 partition job | batch 4 selection | U62 and U63 `dbtest` need `workspace_sync` (U80); U65 and U67 add migrations named `0008_` and `0010_` while the runner takes timestamp names (O22) | batch 5 |
+| H18 | F00-U76 shared registry decoder, U77 CI wiring, U78 spectral baseline, U79 allow-list burn-down, U81 platform runtime tables, U83 credential expires_at, U84 events lints | batch 4 selection | U76 after U82 (same generator); U77 edits the Makefile (owner CI PR); U78 needs F28-U01; U79 edits files that U07 and U52 read; U81 and U83 wait for owner choices (O22, O23); U84 is a fill-in | batch 5 |
 | H15 | F00-U74 fragment extension normalisation | proposal only (id reserved, no row; follow-ups U75 to U79 added in batch 24) | Not in U56's card; must exist before F28-U01 and before any fragment is merged with the U04 generator | needs owner approval (O11) |
 
 The units of section 1 are also held out of every batch. F28-U24 was dropped from batch 1 by choice, not by dependency.
@@ -333,7 +336,7 @@ All picks are proposals until the owner answers; none is binding. The owner's us
 | O5 | X8 tie rule for equal gate `position` | no proposal recorded (owner F06); suggestion: lowest id | conventions section 18 |
 | O6 | X10 ADR-010 refresh | edit ADR-010 to point at the conventions page (suggestion) | conventions section 18 |
 | O7 | Module path, Go 1.26 pin, `db.Config.Profile` zero value | keep as merged | PR1-D2 |
-| O8 | `authz.Plan` terms accessor shape | proposal in `WAVE1-BATCH3.md` section 9 (`Terms() []Term`, closed value type) | PR1-D1 |
+| O8 | `authz.Plan` terms accessor shape | merged in U10 as proposed (`Terms() []Term`, `Term{Kind, Col, IDs, Negated, Group, Strs}`); awaiting owner confirmation | PR1-D1 |
 | O9 | Commit generated Go; CI gets a docs checkout and `python3` | do not commit; the owner adds a small CI PR | batch 2 question 6 |
 | O10 | Batch 2 size | 8 units; drop I47, then U41, then U25 if capacity is short | batch 2 question 1 |
 | O11 | New unit F00-U74 to normalise fragment extensions before F28-U01 | approve, size S to M | batch 2 question 3 |
@@ -343,6 +346,10 @@ All picks are proposals until the owner answers; none is binding. The owner's us
 | O18 | Batch 2 open proposals (awaiting owner): `Router.Probe` on the frozen `Router` (U05 M04); `Deps.Middleware` (U08 M13); `lintkit` package, `allow.baseline` 1 to 4 and the M07 flag exemptions (U25); M06 auth entry point with U23 and identity; M05 `is_admin` from identity; scheduler timeouts 60 s statement and 5 min wall; F00-U48 `key.go` ownership; M04 gate schema; U03 `Topics`; 30 s fan-out default and `Result`/`SkipReason`; `MustKey` and the cache boundary rule; F30 and F17 key wrapping | recorded as proposals, none decided | `review/wave1-batch2/*-RESOLUTION.md`, DECISIONS-ANSWERED batch 24 |
 | O19 | Batch 3: `Deps.Middleware`, `Plan.Terms()`, SQL classifier for `migrationlint` (`pg_query_go` cgo or fail-closed tokenizer), batch size 7 | proposals in `WAVE1-BATCH3.md` section 9 | batch 3 |
 | O20 | Follow-up units added in batch 24: U75 contract dedupe (M), U76 shared registry decoder (S), U77 CI wiring for generators and lints (S), U78 spectral baseline (S), U79 allow-list burn-down (S) | approve ids and sizes | DECISIONS-ANSWERED batch 24 |
+| O21 | Batch 4: size 8 (U80, U07, U11, U17, U18, U40, U52, U82), new units U80 and U82 | proposals in `WAVE1-BATCH4.md` section 9 | batch 4 |
+| O22 | Platform runtime tables (U81: one unit versus per-unit migrations) and migration file names (`0006_` to `0012_` versus the runner's timestamp form) | proposals in `WAVE1-BATCH4.md` section 9 | batch 25 |
+| O23 | Credential `expires_at` in `reqctx` (U83), share-level clamp (U10 B04) | approve the additive field | batch 25 |
+| O24 | Batch 3 open proposals (awaiting owner): U10 B04, M04, M05, M08 to M12; U12 B03, M01, M03, M05, M04 and M07 follow-ups (U84); U48 M04 GCM nonce budget (recommend per-message subkeys); U22 M03, M06, email hash HMAC; U06 lock key and role name, `CLI.Open`; U09 `workspace_inactive`, `/v1/*`-only kinds, `is_admin`, auth entry point; `Router.Probe` | listed in F00 16.2 and `WAVE1-BATCH4.md` section 9 | DECISIONS-ANSWERED batch 25 |
 | O15 | Scheduler origin mapping for `ForJob` | decide with S9 | batch 22 |
 | O16 | S1 adoption-rule override ("proposed, owner to confirm") | confirm | spikes README row 1 |
 | O17 | D-MC-1..16 multi-company defaults (schema tier timing, who may choose silo, move pause 30 s target vs S9's 5 s goal, max schemas per database 200 UNVERIFIED) | accept the defaults except D-MC-12 and D-MC-16, which need S11 and S9 | `multi-company-deployment.md` section 14 |

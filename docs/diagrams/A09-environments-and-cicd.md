@@ -132,7 +132,7 @@ sequenceDiagram
 ```mermaid
 flowchart TB
   a["Pre-deploy checks in CI<br/>migration lint, ephemeral DB,<br/>Neon branch of staging data, N-1 tests"] --> b
-  b["Migrate Lambda in VPC<br/>goose up, direct DSN, role draqen_owner<br/>pg_advisory_lock 727274, lock_timeout 3 s"] --> c{"Success?"}
+  b["Migrate Lambda in VPC<br/>goose up, direct DSN, role draqen_owner<br/>pg_try_advisory_lock hashtext('draqen-migrate'), lock_timeout 3 s"] --> c{"Success?"}
   c -->|"no"| stop["Deploy fails before any traffic shift"]
   c -->|"yes"| d["Deploy new Lambda versions<br/>CodeDeploy canary on alias live"]
   d --> e["Backfill jobs on worker-jobs<br/>keyset batches, resumable, kill switch in SSM"]

@@ -1288,7 +1288,7 @@ Purpose: transactional outbox and the durable event record for 7 days (D-evt-1, 
 | entity_type / entity_id | text / uuid | no | | |
 | ordering_key | text | no | | `issue:<id>`, `team:<id>`, `user:<id>`, `job:<id>`, `workspace:<id>` per the catalogue `OS` code; SQS FIFO group id (audit/SIEM) or `jobs.group_key` |
 | topics | text[] | no | | queue names from the generated route table (events.md 5.1); may be empty (event only stored) |
-| envelope | jsonb | no | | full envelope (events.md section 2) <= 200 KB |
+| envelope | jsonb | no | | full envelope including metadata (sync_id, seq; events.md section 2) <= 200 KB, measured on the full envelope: larger spills to `payload_ref` or is rejected (F00-U12, batch 3) |
 | payload_ref | text | yes | | S3 key when the payload spilled |
 | idempotency_key | text | no | | max 200 chars |
 | relayed_at | timestamptz | yes | | |

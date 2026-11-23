@@ -481,3 +481,15 @@ Docs and tooling only. Owner "take your picks" on every item of `review/round3/t
 | `build/WAVE1-BATCH3.md`, `build/SEQUENCE.md`, `build/SKIP-LIST.md` | batch 3 plan, batch 2 done, O18 to O20 |
 | `features/DECISIONS-ANSWERED.md`, `HANDOFF.md`, `PLAN-FOR-REVIEW.md`, `README-docs-index.md` | batch 24 |
 | Numbers | `build.py` 1,149 units, 1,373.5 session-days, critical path 22.0 d (16 units), 0 problems; `merge.py` 438 atoms, 825 events, 0 conflicts; skip list 36 units, 41.5 days not counted |
+
+## Nov 23 2026 (evening): F00 batch 3 sync and batch 4 plan (batch 25)
+
+| File | Change |
+|---|---|
+| `features/F00-platform-kit.md` | U06, U09, U10, U12, U22, U48, U75 rows: merged state, review additions, proposals awaiting owner; U77 row batch 3 evidence; new rows U80 to U84; RULE-21 (`SET NOT NULL`); 8.6 lock key, roles and tokenizer; tenancy rule `workspace_inactive`; 2.2 `platform/db` (`Participating` pre-commit hook), `platform/events` (Unit on the Tx, envelope size), `platform/authz` (`Plan.Terms()`, fail-closed catalogue, expiry-bounded cache), `platform/router` (`Deps.Middleware`, `guardMW`), `platform/obs` (allow-list redaction, default Minimal); 16.2 batch 3 frozen additions and `tenantkms` `Revalidate`, shred fence |
+| `ci-cd.md`, `diagrams/A09-environments-and-cicd.md`, `features/F27-infra-deploy-observability.md` | Migration role (`draqen_migrate`, `draqen_owner`), advisory lock as built (`hashtext('draqen-migrate')`), `SET NOT NULL` contract-only |
+| `12-api-conventions.md` | Credential and endpoint matrix as enforced by U09; `workspace_inactive` |
+| `data-model/06-automation-integrations-platform.md` | Outbox envelope bound measured on the full envelope |
+| `build/WAVE1-BATCH4.md`, `build/SEQUENCE.md`, `build/SKIP-LIST.md` | Batch 4 plan, batch 3 done, H16 to H18, O21 to O24 |
+| `tools/work-units/*`, `19-build-order.md` | Regenerated: 1,154 units, 1,377.5 session-days, critical path 22.0 days (16 units), 0 problems |
+| Numbers | 438 atoms, 825 events, 0 conflicts; skip list 36 units, 41.5 days |

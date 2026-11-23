@@ -1,6 +1,6 @@
 # Wave 1, Batch 3 proposal
 
-Status: proposal for owner approval. Planning only, no code written.
+Status: MERGED Nov 23 2026 into `draqen-api` main `903c6a5` (all 7 units; `review/wave1-batch3/MERGE-REPORT.md`, DECISIONS-ANSWERED batch 25). The text below is the original proposal.
 Baseline: draqen-api main `bdf8ce6` (F00-U00 to U05, U08, U25, U41, U42, U56, U72, U73 and F27-I47 merged), draqen-docs synced Nov 23 (batch 24).
 Source of units: `python3 tools/work-units/build.py` (1,149 units, 0 problems; batch 24 added U75 to U79).
 Rule (as in batch 2): every dependency in the unit row is a merged unit. Units whose dependency is free text ("01 tables", "F3 kit") are not counted as unblocked.
