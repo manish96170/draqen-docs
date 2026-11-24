@@ -63,7 +63,7 @@ def main():
     schema = json.load(open(os.path.join(DB, 'schema.json')))
     stm = statements()
     name = 'draqen-ddl-check'
-    subprocess.run(['docker', 'rm', '-f', name], capture_output=True)
+    subprocess.run(['docker', 'rm', '-fv', name], capture_output=True)
     subprocess.run(['docker', 'run', '-d', '--name', name, '-e', 'POSTGRES_PASSWORD=x', 'postgres:16-alpine'], check=True, capture_output=True)
     try:
         for _ in range(60):
@@ -96,7 +96,7 @@ def main():
         return 1 if fails or base_err else 0
     finally:
         if '--keep' not in sys.argv:
-            subprocess.run(['docker', 'rm', '-f', name], capture_output=True)
+            subprocess.run(['docker', 'rm', '-fv', name], capture_output=True)
 
 
 if __name__ == '__main__':

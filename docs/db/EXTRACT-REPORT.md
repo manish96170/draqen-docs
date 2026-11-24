@@ -1,6 +1,6 @@
 # Extract report
 
-Generated 2026-11-24T07:38:35Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
+Generated 2026-11-24T17:51:13Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
 
 ## Counts
 
@@ -166,10 +166,10 @@ Total numbered headings that name a table: 393 (some headings define two tables,
 - issue_sla.is_cancelled (05:1648, gains)
 - email_messages.from_display_name (05:1657, gains)
 - customers.no_external_translation (05:1694, prose)
-- job_schedules.created_at (06:3870, ALTER TABLE ADD COLUMN)
-- workspace_addons.created_at (06:3871, ALTER TABLE ADD COLUMN)
-- workspace_addons.updated_at (06:3872, ALTER TABLE ADD COLUMN)
-- workspace_plans.created_at (06:3873, ALTER TABLE ADD COLUMN)
+- job_schedules.created_at (06:3874, ALTER TABLE ADD COLUMN)
+- workspace_addons.created_at (06:3875, ALTER TABLE ADD COLUMN)
+- workspace_addons.updated_at (06:3876, ALTER TABLE ADD COLUMN)
+- workspace_plans.created_at (06:3877, ALTER TABLE ADD COLUMN)
 - git_repo_links.code_access_enabled (06:274, ALTER TABLE ADD COLUMN)
 - git_repo_links.code_access_enabled_at (06:274, ALTER TABLE ADD COLUMN)
 - git_repo_links.review_enabled (06:274, ALTER TABLE ADD COLUMN)
@@ -178,7 +178,7 @@ Total numbered headings that name a table: 393 (some headings define two tables,
 - user_integration_accounts.token_expires_at (06:283, ALTER TABLE ADD COLUMN)
 - user_integration_accounts.purposes (06:283, ALTER TABLE ADD COLUMN)
 - user_integration_accounts.last_refresh_error (06:283, ALTER TABLE ADD COLUMN)
-- feature_flags.rings (06:318, gains)
+- feature_flags.rings (06:319, gains)
 - issues.storage_tier (06:102, ALTER TABLE ADD COLUMN)
 - issues.archive_manifest_id (06:102, ALTER TABLE ADD COLUMN)
 - issues.tiered_at (06:102, ALTER TABLE ADD COLUMN)

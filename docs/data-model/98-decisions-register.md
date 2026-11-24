@@ -32,6 +32,7 @@ Status per item: **open** until the user answers; every schema already uses the 
 | D-evt-7 | events.md | Audit write path | (a), admin/security volume is low | accepted default (technical; planner) |
 | D-evt-8 | events.md | Extra webhook resource types beyond 12-api (Issue, Comment, Reaction, IssueLabel, Attachment, Project, Project | (a) | accepted default (technical; planner) |
 | D-evt-9 | events.md | Retention windows | as listed | accepted default (technical; planner) |
+| D-conv-1 | 00-conventions, 06 | `unique(workspace_id, id)` on every tenant table (lint) versus natural primary keys in 06 (`idempotency_keys`, `usage_counters`, `rate_limit_buckets`, `api_usage_hourly`, `daily_job_runs`, `workspace_plans`) | (a) narrow `migrationlint` to composite-FK targets (recommended); (b) add the surrogate `id` to the six tables in 06 (what U81 did in the migration) | **proposal awaiting owner** (batch 5, U81) |
 | D-evt-10 | events.md | Notification types beyond the inbox list | (a) | accepted default (technical; planner) |
 | D-evt-11 | events.md | Are SLA events ever customer-visible? | (a) | accepted default (technical; planner) |
 | D-evt-12 | events.md | Realtime source in Lambda-only mode | (a) in Lambda mode, `LISTEN/NOTIFY` in container mode | accepted default (technical; planner) |

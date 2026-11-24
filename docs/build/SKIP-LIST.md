@@ -1,7 +1,7 @@
 # Skip list: what is skipped, deferred or held back from the plan
 
 Status: living tracker, started Nov 23 2026 (owner request, `features/DECISIONS-ANSWERED.md` batch 23). Planning docs only.
-Companion: [SEQUENCE.md](SEQUENCE.md) (waves, batches, critical path, what each skipped item unblocks). Batch plans: [WAVE1-BATCH1.md](WAVE1-BATCH1.md), [WAVE1-BATCH2.md](WAVE1-BATCH2.md), [WAVE1-BATCH3.md](WAVE1-BATCH3.md), [WAVE1-BATCH4.md](WAVE1-BATCH4.md), [WAVE1-BATCH5.md](WAVE1-BATCH5.md).
+Companion: [SEQUENCE.md](SEQUENCE.md) (waves, batches, critical path, what each skipped item unblocks). Batch plans: [WAVE1-BATCH1.md](WAVE1-BATCH1.md), [WAVE1-BATCH2.md](WAVE1-BATCH2.md), [WAVE1-BATCH3.md](WAVE1-BATCH3.md), [WAVE1-BATCH4.md](WAVE1-BATCH4.md), [WAVE1-BATCH5.md](WAVE1-BATCH5.md), [WAVE1-BATCH6.md](WAVE1-BATCH6.md).
 
 ## How this file stays true
 
@@ -15,7 +15,7 @@ Counts on Nov 23 (unit counts from the script, rows counted by hand): **53 units
 ## 1. Units not in the counted first release (GENERATED)
 
 <!-- BEGIN GENERATED: skipped-units (python3 tools/work-units/skiplist.py) -->
-Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (52 `after` units, 57.5 days) and the counted table (`work-units.json`, 1170 units).
+Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (52 `after` units, 57.5 days) and the counted table (`work-units.json`, 1174 units).
 
 **72 units, 82.0 session-days not counted** (S/M/L = 16/38/18). Counted units that name any of them in their dependency text: **none**.
 
@@ -165,9 +165,9 @@ Source: `build/WAVE1-BATCH1.md` (merged: U01, U02, U03, U04, U42 into `draqen-ap
 | H12 | F00-U43..U55 runtime, F27-I01..I03 and anything needing Neon, AWS or CDK | batches 1 and 2 | External services; U55 (Neon specifics) and the U44 runtime wait for S4 and the Neon key | after the AWS and Neon spikes (section 3) |
 | H13 | F12-U00 collab spike | batches 1 and 2 (excluded by instruction) | Collab is off by default; lock mode is the default path (S2b); S2 report exists, real-AWS confirmation pending | only if collab is scheduled, after the AWS sandbox run |
 | H14 | F08-U03, F04, F05, F06, F09 to F26 units | batches 1 and 2 | Their real dependencies (tables, services, contracts of other features) are not merged; units whose dependency text is free ("F3 kit", "01 tables") are not counted as unblocked | later batches, by dependency level (SEQUENCE.md) |
-| H16 | F00-U13 relay, U14 queue and jobs, U15, U16, U19, U20, U21, U23 | batch 4 selection | U14 needs the `jobs` tables (U81); U19 and U20 need U18 (merged batch 4); U13, U15, U16 need U14; U21 needs U20; U23 needs U13 to U16, U19 to U21 | **U14 and U19 in batch 5** (proposal, with U81); U13, U15, U16, U20, U21, U23 in batch 6 and later |
-| H17 | F00-U62 NextSyncID helper and lock-order lint, U63, U65 per-user cursor, U67 partition job | batch 4 selection | U62 `dbtest` needs `workspace_sync` (U80, merged); `NextSyncID` already exists (U12), so U62 is the lint; U63 needs U62; U65 and U67 add migrations named `0008_` and `0010_` while the runner takes timestamp names (O22) and U67 must reuse U80's `partition_registry` | **U62 in batch 5**; U63 batch 6; U65 and U67 after the rename |
-| H18 | F00-U76 shared registry decoder, U77 CI wiring, U78 spectral baseline, U79 allow-list burn-down, U81 platform runtime tables, U83 credential expires_at, U84 events lints | batch 4 selection | U76 after U82 (merged); U77 edits the Makefile (owner CI PR); U78 needs F28-U01; U79 edits `db/open.go` (after U55); U81 waits for the owner choice (O22); U83 waits for O23; U84 is a fill-in | **U76, U77, U81 in batch 5**; U79 batch 6; U78 after F28-U01 |
+| H16 | F00-U13 relay, U14 queue and jobs, U15, U16, U19, U20, U21, U23 | batch 4 selection | U14 needs the `jobs` tables (U81); U19 and U20 need U18 (merged batch 4); U13, U15, U16 need U14; U21 needs U20; U23 needs U13 to U16, U19 to U21 | **U14 and U19 merged in batch 5**; **U13 and U16 in batch 6** (proposal, with the roles migration U58); U15 (needs AWS or Floci), U20 (needs the settings tables U96), U21, U23 in batch 7 and later |
+| H17 | F00-U62 NextSyncID helper and lock-order lint, U63, U65 per-user cursor, U67 partition job | batch 4 selection | U62 `dbtest` needs `workspace_sync` (U80, merged); `NextSyncID` already exists (U12), so U62 is the lint; U63 needs U62; U65 and U67 add migrations named `0008_` and `0010_` while the runner takes timestamp names (O22) and U67 must reuse U80's `partition_registry` | **U62 merged in batch 5**; **U63 in batch 6** (needs U58 for the app-role EXECUTE test); U65 and U67 after the rename (proposal `...000700_`, `...000800_`) |
+| H18 | F00-U76 shared registry decoder, U77 CI wiring, U78 spectral baseline, U79 allow-list burn-down, U81 platform runtime tables, U83 credential expires_at, U84 events lints | batch 4 selection | U76 after U82 (merged); U77 edits the Makefile (owner CI PR); U78 needs F28-U01; U79 edits `db/open.go` (after U55); U81 waits for the owner choice (O22); U83 waits for O23; U84 is a fill-in | **U76, U77, U81 merged in batch 5**; **U79 in batch 6** (U55 is merged); U78 after F28-U01; U83 and U84 unchanged |
 | H15 | F00-U74 fragment extension normalisation | proposal only (id reserved, no row; follow-ups U75 to U79 added in batch 24) | Not in U56's card; must exist before F28-U01 and before any fragment is merged with the U04 generator | needs owner approval (O11) |
 
 The units of section 1 are also held out of every batch. F28-U24 was dropped from batch 1 by choice, not by dependency.
@@ -199,7 +199,7 @@ Units per spike:
 |---|---|---|---|---|
 | S4 | F00:U05 | DB layer | L | - |
 | S4 | F00:U55 | Neon DB mode specifics (`dbAccess=neon` default) | M | - |
-| S4 | F27:I02 | DB roles migration + `migrate` action list | S | - |
+| S4 | F27:I02 | `migrate` bootstrap action for the DB roles (the SQL script moved to F00-U58, batch 6) | S | - |
 | S4 | F27:I05 | Data stack: RDS (`dbAccess=rds`, selectable mode) | M | - |
 | S4 | F27:I06 | RDS Proxy mode (Neon moved to I70-I72) | M | - |
 | S4 | F27:I13 | Compute stack: api, authorizer, HTTP API | L | - |
@@ -254,9 +254,9 @@ Units per spike:
 | S13 | F26:F26-U50 | UI: Locked screen, strict banners, devices in Preferences | M | c |
 | S13 | F26:F26-U51 | Encrypted-case test suite and benchmark harness | M | c |
 
-**Units whose title, files or acceptance mention Neon:** 10 (F00 4, F27 6). They need a real Neon project for their database-backed acceptance, or a documented skip:
+**Units whose title, files or acceptance mention Neon:** 14 (F00 7, F27 7). They need a real Neon project for their database-backed acceptance, or a documented skip:
 
-F00:U05, F00:U44, F00:U55, F00:U60, F27:I04, F27:I06, F27:I26, F27:I70, F27:I71, F27:I72
+F00:U05, F00:U44, F00:U55, F00:U60, F00:U77, F00:U98, F00:U99, F27:I04, F27:I06, F27:I25, F27:I26, F27:I70, F27:I71, F27:I72
 <!-- END GENERATED: external-units -->
 
 ### 3.2 What blocks them, in order (maintained by hand)
@@ -407,6 +407,8 @@ All picks are proposals until the owner answers; none is binding. The owner's us
 | O25 | Batch 26 settings parity picks (help links off by default, `G S` and `O W`, no Log out key, Initiative mapping, 17 after-first-release units for agent personalization, custom emojis, Google Sheets, AI and agents, Loops, MCP connectors) | confirm or change; all are proposals | batch 26 (`features/DECISIONS-ANSWERED.md` PAR-1 to PAR-9) |
 | O26 | Batch 4 open proposals (awaiting owner): U80 M01, M04 to M08, N01, N02, retention 2 versus 3 days, `MaxRange`; U17 M04 `change_group_id`, 5xx-after-commit, 4xx replay, M05, M06, N01, additive `db.TxFence`; U18 B01, B02, B04, B05, M02, M04 to M07, N01; U82 B02 conditional gate and 438 classifications; U11 M02, M03, M05, B05 and the `Terms()` over-hide; U40 M02 to M07; U07 M01, N01; U52 B08, M04, `ReviewedStartup`; follow-ups U85 to U95 (ids and sizes) | confirm or change; all are proposals | batch 29 (`features/DECISIONS-ANSWERED.md` W1B4-2) |
 | O27 | Batch 5: size 8 (U81, U14, U19, U62, U29, U55, U76, U77); U81 as one unit and its file name; U19 and the frozen `Meter.Used`; smaller U55 (Neon opt-in smoke only); U62 as lint only; split of the roles migration (F27-I02) from the AWS parts | proposals in `WAVE1-BATCH5.md` section 9 | batch 5 |
+| O28 | Batch 5 open proposals (awaiting owner): U29 per-table policies or exemptions with owner and expiry after U58 and who signs; U81 M01 to M03, M05, N01, `enforced_in` and `owner_domain`, **D-conv-1** (surrogate id versus the lint); U19 B02 Postgres adapter, B10 bucket key against U81 M03, R2-B01 atomic reservation, `Subject.KeyID`, `Delta.Batch`, `UsageRow.Batch`, oauth application id on `reqctx.Actor` (U09), client plus IP for the token endpoint, 2,500 per hour (UNVERIFIED); U14 system-job alert stream, RULE-22 wording, U60 overlap; U55 M05, M07, parser dependency, constants policy, `pgx` `Prepare`, PgBouncer provenance, spikes endpoint id, the `temp_join.go` edit; U62 M06 `MaxRange`; U76 G01 override-file docs; perf-lints tolerated cases; U77 M04, m02, required `dbtest` check; new units U96 to U99 (ids and sizes), U58 size L and the F27-I02 split | confirm or change; all are proposals | batch 30 (`features/DECISIONS-ANSWERED.md` W1B5-2, W1B5-3) |
+| O29 | Batch 6: size 8 (U58 first, then U95, U13, U16, U63, U88, U79, U87); U58 grants policy choices and later-migration grants; migration names for U65 and U67 | proposals in `WAVE1-BATCH6.md` section 9 | batch 6 |
 | O15 | Scheduler origin mapping for `ForJob` | decide with S9 | batch 22 |
 | O16 | S1 adoption-rule override ("proposed, owner to confirm") | confirm | spikes README row 1 |
 | O17 | D-MC-1..16 multi-company defaults (schema tier timing, who may choose silo, move pause 30 s target vs S9's 5 s goal, max schemas per database 200 UNVERIFIED) | accept the defaults except D-MC-12 and D-MC-16, which need S11 and S9 | `multi-company-deployment.md` section 14 |
