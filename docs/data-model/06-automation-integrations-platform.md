@@ -10,7 +10,7 @@ Domain: `automation-integrations-platform`. Postgres 16+ (pgvector 0.8+). Bindin
 | `RLS-STD` | `ENABLE` + `FORCE ROW LEVEL SECURITY`; policy `ws_isolation USING (workspace_id = nullif(current_setting('app.workspace_id', true), '')::uuid) WITH CHECK (same)` (zero rows when the GUC is unset; 01 4.5). |
 | `SYS-ONLY` | Table has no tenant policy: `REVOKE ALL FROM draqen_app`; only role `draqen_system` (NOBYPASSRLS, NOINHERIT; column grants plus an explicit `system_claim ... TO draqen_system` policy where it must cross tenants) reads/writes it. Used for cross-tenant machinery. |
 | `INST-RO` | Instance-level table: no `workspace_id`, `GRANT SELECT` to `draqen_app`, writes only by `draqen_system`/migrations or a definer function of 01 3.0.3. |
-| `PART-M` | Range-partitioned by month on `created_at`, partitions pre-created 3 months ahead by the partition job (`partition_registry`, section 14.3). PK is `(id, created_at)` because Postgres requires the partition key in every unique constraint. |
+| `PART-M` | Range-partitioned by month on `created_at`, partitions pre-created 3 months ahead by the partition job (`partition_registry`, section 14.3). PK is `(id, created_at)` because Postgres requires the partition key in every unique constraint. **Tenant unique (batch 4, U80, as built):** the tenant composite-FK target on a partitioned table is `unique (workspace_id, id, <partition key>)` (the pair plus the partition key columns, nothing else; `migrationlint` rule `tenant-unique` accepts that form only on partitioned tables), because a unique constraint cannot span partitions without the key. Every partition (bootstrap and job-created) must `ENABLE` and `FORCE` RLS: testdb checks each partition (migration `20260101000200_partition_force_rls.sql`). |
 | `PART-D` | Same as `PART-M` but daily partitions pre-created 30 days ahead (only `outbox`, `consumer_inbox`). **Every PART-M and PART-D table also has a `DEFAULT` partition** (DEC-3): the partition job raises `system.partition_default_used` and the health gate blocks new writes to partitioned tables only when the default holds rows. |
 | Retention class | `S`, `M`, `L` (14.3): one partition family per class per table group; the class decides the drop rule. |
 
@@ -1325,11 +1325,12 @@ Purpose: `Idempotency-Key` on POST/PATCH (24 h) and internal dedupe scopes (`inw
 | actor_id | uuid | yes | | |
 | state | text | no | `'in_progress'` | `in_progress`,`completed` |
 | claimed_until | timestamptz | yes | | **lease (PR 1 review R2-B01):** the owner holds the claim until this instant; renewed by `Begin`, `Extend` (heartbeat) and every `Checkpoint`. A row `in_progress` whose lease expired is re-owned by the next `Begin` (takeover), so a dead owner needs no release. Null once `completed` |
-| generation | bigint | no | 1 | **fencing token:** raised by every takeover (`Claim.Gen` in the F00 API). `Checkpoint`, `Extend`, `Withhold`, `Complete` and `Release` are applied only `WHERE generation = $gen`; a stale owner's write matches no row (`ErrClaimLost`) and its chunk transaction rolls back |
+| generation | bigint | no | 1 | **fencing token:** a fresh random non-zero 62-bit value for every owner, insert or takeover, never reused (as built, U17; earlier text said "raised by every takeover") (`Claim.Gen` in the F00 API). `Checkpoint`, `Extend`, `Withhold`, `Complete` and `Release` are applied only `WHERE generation = $gen`; a stale owner's write matches no row (`ErrClaimLost`) and its chunk transaction rolls back |
 | response_status | smallint | yes | | |
 | resource_ref | uuid | yes | | R2-X3: id of the resource the request created or changed; an issue-family replay stores this instead of a body and **re-reads** the resource under the caller's predicate |
 | last_sync_id | bigint | yes | | R2-X3: replayed in the `Draqen-Sync-Id` header and the wrapper |
-| change_group_id | uuid | yes | | R2-X3 |
+| change_group_id | uuid | yes | | R2-X3 (`Complete` should derive `last_sync_id` as the max `sync_id` of the `change_log` rows of this group: **proposal awaiting owner**, needs `change_log.change_group_id`, see 9.6, follow-up U86) |
+| applied | boolean | no | false | **batch 4 (U17, as built):** set to true by the transaction fence in the same transaction as the effect (`UPDATE ... WHERE generation = <token>`), so an effect and its mark commit together; an applied row is never taken over to re-run: a retry answers 409 `replay_unavailable`. Cleared by `Checkpoint` for the next chunk |
 | etag | text | yes | | R2-X3 |
 | chunk_results | jsonb | yes | | R2-X3: batch only, the slim result of each committed chunk of 50 (`[{chunk, status, results}]`), so a retry replays committed chunks and runs the rest. **Checkpoint (PR 1 review R2-M03/M08):** written by `Checkpoint` as an UPDATE inside the chunk transaction (commits or rolls back with the chunk), chunk index consecutive from 0, same index with the same bytes is a no-op, **before `ops.next_sync_id`** (lock order step 8: after it only inserts may follow), so the entries hold **no `sync_id`**. Kept until `expires_at` even after `Release` with committed chunks |
 | response_body | jsonb | yes | | R2-X3: only for non-issue resources; <= 64 KB else stored as hash only and replay returns 409 `replay_unavailable` |
@@ -1377,7 +1378,7 @@ Purpose: compact invalidation record: one row per (changed entity, transaction);
 | channels | text[] | no | SSE channels (`ws`,`issue:<id>`,`queue:<team>`,`inbox`,`user`,`job:<id>`,`sys`) |
 | created_at | timestamptz | no | now(); partition key |
 
-PK `(workspace_id, sync_id, seq, created_at)`. Index `(workspace_id, sync_id, seq)` (poll/tail: `WHERE sync_id > $1 ORDER BY sync_id, seq`, keyset); `(workspace_id, entity_type, entity_id, sync_id desc)` (coalescing, debug). Retention: 30 days (D-evt-9): daily batch DELETE `created_at < now() - 30 d` and monthly partitions dropped once older than 60 days; a client whose `since` predates the window gets `410 sync_expired`. Logical refs only. RLS-STD plus audience filtering in the stream function (customers see only rows whose audience matches). No events.
+PK `(workspace_id, sync_id, seq, created_at)`. Index `(workspace_id, sync_id, seq)` (poll/tail: `WHERE sync_id > $1 ORDER BY sync_id, seq`, keyset); `(workspace_id, entity_type, entity_id, sync_id desc)` (coalescing, debug). Retention: 30 days (D-evt-9): daily batch DELETE `created_at < now() - 30 d` and monthly partitions dropped once older than 60 days; a client whose `since` predates the window gets `410 sync_expired`. Logical refs only. **Proposal awaiting owner (U17 M04 and U80 M04, follow-up U86):** add `change_group_id uuid` (nullable) plus an index `(workspace_id, change_group_id)`, written by `events` with each chunk of a batch, so `idempotency.Complete` can read the max `sync_id` of the request's group (9.4 requires it); the table as built by U80 has no such column. RLS-STD plus audience filtering in the stream function (customers see only rows whose audience matches). No events.
 
 ### 9.7 `consumer_inbox` (PART-D)
 **Tier:** launch
@@ -1390,7 +1391,7 @@ Purpose: generic idempotency for consumers that have no natural unique key (`ana
 | workspace_id | uuid | yes | |
 | processed_at | timestamptz | no | now(); partition key |
 
-PK `(consumer, event_id, processed_at)`; claim `INSERT ... ON CONFLICT DO NOTHING RETURNING` against the current and previous day's partition (redelivery beyond 2 days is treated as new; consumers are idempotent anyway, this is an optimisation). Retention: partitions dropped after 3 days. RLS: SYS-ONLY (consumers run as `draqen_system`, then re-enter tenant context). No events.
+PK `(consumer, event_id, processed_at)`; claim `INSERT ... ON CONFLICT DO NOTHING RETURNING` against the current and previous day's partition (redelivery beyond 2 days is treated as new; consumers are idempotent anyway, this is an optimisation). Retention: partitions dropped after 3 days (DEC-3 retention class S says 2 days: **owner decision**, proposal: 3, because the claim looks back one day). **As built (batch 4, U80):** the table is partitioned daily with a DEFAULT partition; the primary key cannot dedupe across days, so two claims on different days both succeed. Proposal awaiting owner (follow-up U85): a claim function that takes `pg_advisory_xact_lock(hash(consumer, event_id))` and looks up the current and the previous day before inserting. RLS: SYS-ONLY (consumers run as `draqen_system`, then re-enter tenant context). No events.
 
 ### 9.8 `job_kinds` (INST-RO)
 **Tier:** launch
@@ -2559,7 +2560,7 @@ Purpose: admins free space without waiting for age retention, without touching a
 |---|---|---|---|
 | partition_name | text PK | no | e.g. `rule_runs_2026_11` |
 | parent_table | text | no | |
-| class | text | no | `S`, `M`, `L` (14.1); decides the drop rule |
+| class | text | no | `S`, `M`, `L` (14.1); decides the drop rule. **Owner of the table: U80 (batch 4), not U67**; U67 reuses it and creates the later partitions (rows outside the bootstrap window land in the DEFAULT partition) and each partition it creates must ENABLE and FORCE RLS |
 | range_from / range_to | timestamptz | no | |
 | state | text | no | `attached`,`detached`,`archived`,`dropped` |
 | row_estimate / size_bytes | bigint | yes | |

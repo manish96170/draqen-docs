@@ -138,7 +138,7 @@ flowchart LR
   end
 
   ov{"Actor holds security.level.override<br/>AND setting security.admins_see_all?"}
-  ov -->|"yes: Owner and Admin by default"| use["Admitted via override<br/>audit security.override_used<br/>1 row per actor, level, 5 min on reads"]
+  ov -->|"yes: Owner and Admin by default"| use["Admitted via override<br/>audit security.override_used<br/>1 row per issue (as built, batch 4; was 1 per actor, level, 5 min)"]
   ov -->|"no"| mem{"Member of level?"}
   mem -->|"yes"| see["Visible"]
   mem -->|"no"| hid["404 on key lookup<br/>hidden_count only in dashboards"]

@@ -51,7 +51,7 @@ Status per item: **open** until the user answers; every schema already uses the 
 | D-identity-10 | 01-identity-acce | Meaning of `own_only` and third-party apps. | Recommended: creator or assignee, because reporter ownership of customers is handled by visibility mode; (a) apps workspace-owned. | accepted default (technical; planner) |
 | D-identity-11 | 01-identity-acce | Source of truth for transition restrictions. | Recommended: (a), because 03's table also supports group and member-type subjects and is already modelled. | accepted default (technical; planner) |
 | D-identity-14 | 01-identity-acce | Instance-admin authentication | separate instance realm and `instance_admins` table (01 3.28) | accepted default (decided in 01 v0.5) |
-| D-identity-15 | 01-identity-acce | Security-level override audit volume | one `security.override_used` per (actor, level, 5 min) on reads | accepted default (technical) |
+| D-identity-15 | 01-identity-acce | Security-level override audit volume | one `security.override_used` per (actor, level, 5 min) on reads | accepted default (technical); batch 4: U11 audits per issue instead (proposal awaiting owner) |
 | D-identity-16 | 01-identity-acce | Weighted seats rounding | round up once per workspace | accepted default (technical) |
 | D-identity-13 | 01-identity-acce | Attribution after merge. | Recommended: (a). | accepted default (technical; planner) |
 | D-issues-1 | 02-issues-core.m | manual order scope | Recommended: (a); schema uses it; manual drag is only offered in views with no conflicting grouping | accepted default (technical; planner) |
