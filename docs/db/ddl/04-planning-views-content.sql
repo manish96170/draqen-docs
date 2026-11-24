@@ -65,3 +65,24 @@ CREATE INDEX ix_projects_template_id ON projects (workspace_id, template_id) WHE
 CREATE INDEX ix_share_links_restrict_customer_id ON share_links (workspace_id, restrict_customer_id) WHERE restrict_customer_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (customers)
 CREATE INDEX ix_share_links_snapshot_file_id ON share_links (workspace_id, snapshot_file_id) WHERE snapshot_file_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (files)
 CREATE INDEX ix_versions_import_job_id ON versions (workspace_id, import_job_id) WHERE import_job_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (import_jobs)
+ALTER TABLE project_statuses ADD CONSTRAINT uq_project_statuses_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
+ALTER TABLE initiatives ADD CONSTRAINT uq_initiatives_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
+ALTER TABLE initiative_updates ADD CONSTRAINT uq_initiative_updates_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
+ALTER TABLE release_pipelines ADD CONSTRAINT uq_release_pipelines_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
+ALTER TABLE projects ADD CONSTRAINT fk_projects_status_id FOREIGN KEY (workspace_id, status_id) REFERENCES project_statuses (workspace_id, id); -- composite tenant FK (batch 27)
+ALTER TABLE projects ADD CONSTRAINT fk_projects_initiative_id FOREIGN KEY (workspace_id, initiative_id) REFERENCES initiatives (workspace_id, id); -- composite tenant FK (batch 27)
+ALTER TABLE initiatives ADD CONSTRAINT fk_initiatives_owner_id FOREIGN KEY (workspace_id, owner_id) REFERENCES workspace_members (workspace_id, user_id); -- user reference to the member row (04 composite-FK convention)
+ALTER TABLE initiatives ADD CONSTRAINT fk_initiatives_latest_update_id FOREIGN KEY (workspace_id, latest_update_id) REFERENCES initiative_updates (workspace_id, id); -- composite tenant FK
+ALTER TABLE initiative_updates ADD CONSTRAINT fk_initiative_updates_initiative_id FOREIGN KEY (workspace_id, initiative_id) REFERENCES initiatives (workspace_id, id); -- composite tenant FK
+ALTER TABLE initiative_updates ADD CONSTRAINT fk_initiative_updates_author_id FOREIGN KEY (workspace_id, author_id) REFERENCES workspace_members (workspace_id, user_id); -- user reference to the member row (04 composite-FK convention)
+ALTER TABLE release_pipelines ADD CONSTRAINT fk_release_pipelines_team_id FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id); -- composite tenant FK
+ALTER TABLE release_pipelines ADD CONSTRAINT fk_release_pipelines_project_id FOREIGN KEY (workspace_id, project_id) REFERENCES projects (workspace_id, id); -- composite tenant FK
+ALTER TABLE versions ADD CONSTRAINT fk_versions_pipeline_id FOREIGN KEY (workspace_id, pipeline_id) REFERENCES release_pipelines (workspace_id, id); -- composite tenant FK (batch 27, later)
+CREATE INDEX ix_projects_status_id ON projects (workspace_id, status_id); -- FK support: parent delete check and the children list of the parent (project_statuses)
+CREATE INDEX ix_initiatives_latest_update_id ON initiatives (workspace_id, latest_update_id) WHERE latest_update_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (initiative_updates)
+CREATE INDEX ix_initiatives_owner_id_fk ON initiatives (workspace_id, owner_id) WHERE owner_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (workspace_members)
+CREATE INDEX ix_initiative_updates_initiative_id ON initiative_updates (workspace_id, initiative_id, created_at DESC, id DESC) WHERE deleted_at IS NULL; -- initiative updates feed keyset
+CREATE INDEX ix_initiative_updates_author_id ON initiative_updates (workspace_id, author_id, created_at DESC); -- FK support and author list
+CREATE INDEX ix_release_pipelines_team_id ON release_pipelines (workspace_id, team_id) WHERE team_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (teams)
+CREATE INDEX ix_release_pipelines_project_id ON release_pipelines (workspace_id, project_id) WHERE project_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (projects)
+CREATE INDEX ix_versions_pipeline_id ON versions (workspace_id, pipeline_id) WHERE pipeline_id IS NOT NULL; -- FK support: parent delete check and the children list of the parent (release_pipelines)

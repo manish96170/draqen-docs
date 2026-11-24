@@ -214,7 +214,7 @@ erDiagram
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
 | [`workspaces`](../tables/01-identity-access.md#workspaces) | 14 | `id` | 1 | 14 | - |
-| [`users`](../tables/01-identity-access.md#users) | 13 | `id` | 1 | 140 | - |
+| [`users`](../tables/01-identity-access.md#users) | 13 | `id` | 1 | 141 | - |
 | [`auth_identities`](../tables/01-identity-access.md#auth_identities) | 10 | `id` | 1 | 0 | - |
 | [`local_credentials`](../tables/01-identity-access.md#local_credentials) | 11 | `user_id` | 1 | 0 | - |
 | [`auth_realms`](../tables/01-identity-access.md#auth_realms) | 19 | `id` | 1 | 5 | - |

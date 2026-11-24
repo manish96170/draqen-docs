@@ -147,3 +147,13 @@ Spec status is the suffix of the spec title. Mock column: `built` = own page fol
 ## Mock pages whose spec is outside `ui/`
 
 Ids: `admin-security-levels`, `plan-usage`, `billing`, `instance-console`, `admin-billing`, `instance-workspaces`, `instance-licences`, `instance-ban-preview`, `instance-abuse`, `instance-automation`, `instance-vouchers`, `instance-jobs`, `instance-health`.
+
+## Added in batch 27 (Nov 24 2026; the generator was not rerun)
+| Area | Page | Route | Spec | Tier |
+|---|---|---|---|---|
+| Planning | Initiatives list and detail (flag `planning.initiatives_enabled`) | `/initiatives`, `/initiatives/:slug` | `ui/planning.md` 4a.1 | GA |
+| Settings > Projects | Statuses, Labels, Updates, Templates | `/admin/project-statuses`, `/admin/project-labels`, `/admin/project-updates`, `/admin/project-templates` | `ui/admin-workspace.md` 3c to 3f | GA |
+| Settings > Issues | Templates manager | `/admin/templates` | `ui/admin-workspace.md` 3b | GA |
+| Admin | Notifications | `/admin/notifications` | `ui/admin-notifications.md` | GA |
+| Admin | Billing, Plan usage and limits | `/admin/billing`, `/admin/workspace/plan` | `ui/admin-billing.md` | T |
+| Features | Pulse (after first release, proposal) | `/pulse` | F17-U47 | later |

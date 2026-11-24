@@ -4947,6 +4947,102 @@ atoms:
     requires: ["issue.read"]
     grants: {"OW": "A", "AD": "A", "DV": "A", "DL": "A", "QA": "A", "PM": "A", "SA": "A", "SL": "A", "VW": "A", "CA": "-", "CU": "-", "GU": "-"}
     sources: ["addenda/F09-permissions.md"]
+  - id: "initiative.archive"
+    group: "initiative"
+    description: "Archive and unarchive initiatives"
+    scopes: ["workspace"]
+    conds: []
+    member_types: ["internal"]
+    plan: "core"
+    audit: "log"
+    guards: "POST /v1/initiatives/{id}/archive"
+    requires: []
+    grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "A", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
+    sources: ["addenda/F10-permissions.md"]
+  - id: "initiative.create"
+    group: "initiative"
+    description: "Create initiatives"
+    scopes: ["workspace"]
+    conds: []
+    member_types: ["internal"]
+    plan: "core"
+    audit: "log"
+    guards: "POST /v1/initiatives"
+    requires: []
+    grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "A", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
+    sources: ["addenda/F10-permissions.md"]
+  - id: "initiative.delete"
+    group: "initiative"
+    description: "Delete initiatives (projects are detached)"
+    scopes: ["workspace"]
+    conds: []
+    member_types: ["internal"]
+    plan: "core"
+    audit: "log"
+    guards: "DELETE /v1/initiatives/{id}"
+    requires: []
+    grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "-", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
+    sources: ["addenda/F10-permissions.md"]
+  - id: "initiative.edit"
+    group: "initiative"
+    description: "Edit initiative fields, assign projects, set status"
+    scopes: ["workspace"]
+    conds: []
+    member_types: ["internal"]
+    plan: "core"
+    audit: "log"
+    guards: "PATCH /v1/initiatives/{id}"
+    requires: []
+    grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "A", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
+    sources: ["addenda/F10-permissions.md"]
+  - id: "initiative.read"
+    group: "initiative"
+    description: "See initiatives (needs setting planning.initiatives_enabled)"
+    scopes: ["workspace"]
+    conds: []
+    member_types: ["internal"]
+    plan: "core"
+    audit: "none"
+    guards: "GET /v1/initiatives"
+    requires: []
+    grants: {"OW": "A", "AD": "A", "DV": "A", "DL": "A", "QA": "A", "PM": "A", "SA": "A", "SL": "A", "VW": "A", "CA": "-", "CU": "-", "GU": "-"}
+    sources: ["addenda/F10-permissions.md"]
+  - id: "initiative.update.manage"
+    group: "initiative"
+    description: "Edit or delete initiative updates posted by others"
+    scopes: ["workspace"]
+    conds: []
+    member_types: ["internal"]
+    plan: "core"
+    audit: "log"
+    guards: "PATCH/DELETE /v1/initiatives/{id}/updates/{uid} (not own)"
+    requires: []
+    grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "-", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
+    sources: ["addenda/F10-permissions.md"]
+  - id: "initiative.update.post"
+    group: "initiative"
+    description: "Post, edit and delete own initiative updates"
+    scopes: ["workspace"]
+    conds: []
+    member_types: ["internal"]
+    plan: "core"
+    audit: "log"
+    guards: "POST /v1/initiatives/{id}/updates"
+    requires: []
+    grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "A", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
+    sources: ["addenda/F10-permissions.md"]
+  - id: "project.status.manage"
+    group: "planning"
+    description: "Add, edit, reorder, replace and archive workspace project statuses"
+    scopes: ["workspace"]
+    conds: []
+    member_types: ["internal"]
+    plan: "core"
+    audit: "log"
+    guards: "/v1/project-statuses (write)"
+    requires: []
+    grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "-", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
+    sources: ["addenda/F10-permissions.md"]
   - id: "project.subscriber.manage"
     group: "planning"
     description: "Add or remove other people as subscribers of a project (own subscription needs only project.read)"
@@ -4959,6 +5055,18 @@ atoms:
     requires: ["project.read"]
     grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "A", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
     sources: ["addenda/F10-permissions.md", "addenda/00-merge-fixes-permissions.md"]
+  - id: "release.pipeline.manage"
+    group: "planning"
+    description: "Manage release pipelines (later; entitlement release_pipelines)"
+    scopes: ["project", "team", "workspace"]
+    conds: []
+    member_types: ["internal"]
+    plan: "releases"
+    audit: "log"
+    guards: "/v1/release-pipelines (write; entitlement release_pipelines is checked in the service)"
+    requires: []
+    grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "-", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
+    sources: ["addenda/F10-permissions.md"]
   - id: "csat.export"
     group: "servicedesk"
     description: "Export CSAT responses (CSV) including customer comments and contact emails"

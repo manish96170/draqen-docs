@@ -1,6 +1,6 @@
 # ADR-015: Work hierarchy (Initiative, Project, Epic, Issue, Sub-issue)
 
-Status: **Proposed** (Nov 24 2026; owner proposal analysed, owner decision needed on the five questions in section 7). Companion analysis of admin tiers: `review/hierarchy-and-admin-tiers.md` (part B). Existing text is not edited by this ADR; section 8 lists what would change if it is accepted.
+Status: **Proposed: the owner approved the direction on Nov 24 2026; the refinements below (R3 copy-once, R7 same-team rule, R8 move behaviour, R4 epics off by default, the flat initiative shape) are autopilot picks awaiting owner.** Binding owner decisions of Nov 24: Initiatives are built and counted in the plan (flat, one level, workspace-level group of projects, off by default per workspace); hierarchy Initiative > Project > Epic > Issue > Sub-issue with every level above Issue optional; **owner-approved Nov 24: initiatives are counted in the plan as tier GA (not in the first release)**. Companion analysis of admin tiers: `review/hierarchy-and-admin-tiers.md` (part B). Section 8 is now applied (batch 27, `features/DECISIONS-ANSWERED.md`); section 12 lists what was changed.
 
 Builds on: `data-model/02-issues-core.md` 3.2, 3.3 (`issue_types`, `issue_type_rules`), F04 RULE-6, `data-model/04-planning-views-content.md` 5 (projects), F10, catalog B8 and E5, glossary "Linear and Jira naming", `ui/planning.md` 4a, DECISIONS-ANSWERED PAR-5 and R2-S3.
 
@@ -93,10 +93,10 @@ Issue 1 --- * Sub-issue (issues.parent_id), depth <= issues.max_sub_issue_depth
 | Sub-issue depth | `issues.max_sub_issue_depth` | 5 (unchanged) |
 | Projects | existing | on (no switch) |
 
-### 5.3 Initiative shape when it is built (decide now, build in P3)
+### 5.3 Initiative shape (batch 27: built, tier GA, counted; the shape below is the autopilot pick awaiting owner, the build decision is owner-approved Nov 24)
 - **One table `initiatives`** (`id, workspace_id, name, slug, description, status, owner_id, target_date, sort_key`, standard columns). **Not** the two-table many-to-many and **no sub-initiatives** (drop `parent_initiative_id` and `initiative_projects` from the `11-data-model.md` sketch). A project belongs to at most one initiative through `projects.initiative_id`.
 - Status values: reuse the project status set (fixed).
-- No initiative progress percentage, no health auto-suggest, no updates feed in v1 (the project updates already exist).
+- Updates: initiatives share the project update model (table `initiative_updates`, one update service, schedule and reminders, one Slack route). Fields: owner, target date, health (set by the latest update), status (fixed `planned, started, completed, canceled`). Still no progress percentage and no health auto-suggest. Observed Linear (`research/linear-settings-observed.md` 4.4): sub-initiatives are Enterprise-only there, which supports flat. Tables, setting `planning.initiatives_enabled`, units U-F10-34 to U-F10-44 and F21-U44 are in the docs (section 12).
 - Counter-view: a project in several initiatives is a Linear feature (UNVERIFIED). If owners need it, `initiative_projects` is an expand-only migration later (copy `initiative_id` rows into a join table, keep the column read-only for one release).
 
 ## 6. Complexity cost (work units)
@@ -150,7 +150,7 @@ For scale: F10 has 28 work units, F04 many more; the proposal in refined form ad
 | Cross-team parents allowed | Rejected: conflicts with "epic belongs to one team"; projects exist for that |
 | Initiative as a hierarchy level above epic (issue type) | Rejected: Initiative groups projects, not issues; would make a project a type of issue, no |
 
-## 10. Questions for the owner (defaults are used if not answered)
+## 10. Questions for the owner (defaults are used if not answered; Nov 24: the direction and the initiative build are approved, the five answers below remain autopilot picks awaiting owner)
 
 1. Same-team rule for **all** parent links, including sub-issues (default yes)?
 2. Software blueprint ships with epic **off** (default yes)?
@@ -161,3 +161,17 @@ For scale: F10 has 28 work units, F04 many more; the proposal in refined form ad
 ## 11. Unverified claims
 
 All statements about how Linear and Jira behave (depth limits, cross-team sub-issues, projects in several initiatives, Jira Plans initiative as issue type, Premium gating) are **UNVERIFIED** against vendor documentation; they come from product knowledge. Work-unit sizes are estimates.
+
+## 12. Applied in batch 27 (Nov 24 2026)
+
+| Doc | What changed |
+|---|---|
+| `data-model/02-issues-core.md` | `issues_parent_guard`: same-team rule, move carries children and clears the parent, default project from epic (copy once) |
+| `data-model/03-workflow-fields-config.md` | Software blueprint ships epic disabled; settings `planning.initiatives_enabled`, update schedules, Slack route; depth help text |
+| `data-model/04-planning-views-content.md` | `initiatives` (5.13), `initiative_updates` (5.14), `project_statuses` (5.12, category-based), `projects.status_id`, `status_category`, `initiative_id` |
+| `features/F04`, `F10`, `F21` | units F04-U42 to U44, U-F10-34 to U-F10-44, F21-U44 (Jira Plans and Linear initiative mappings) |
+| `ui/planning.md` 4a | initiative pages (list, detail, roadmap row), project statuses |
+| Tiers | initiatives GA and counted (owner-approved Nov 24); epics off by default per team; five levels only when every optional level is switched on |
+| Seats (admin tiers, owner-approved Nov 24) | a person in two workspaces counts as one seat in each workspace (seat policy per workspace) |
+
+Project label and sub-initiative import: a Linear project in several initiatives is imported into the first (warning `multi_initiative`); Linear sub-initiatives are flattened (warning `sub_initiative_flattened`). Unverified: all Linear and Jira behaviour statements remain from product knowledge or the 2026-11-24 observation of one workspace on one plan.

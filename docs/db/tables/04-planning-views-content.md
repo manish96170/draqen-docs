@@ -1,10 +1,10 @@
-# Planning, views, content: table reference (75 tables)
+# Planning, views, content: table reference (79 tables)
 
 Generated from `docs/data-model/` by `db/extract.py` + `db/generate_diagrams.py`; do not edit by hand. A `~` after a type means the type was inferred from the column name; `?` after an FK target means the FK is inferred from the column name. See [EXTRACT-REPORT](../EXTRACT-REPORT.md) for parse limits.
 
 ## Contents
 
-[`projects`](#projects), [`project_teams`](#project_teams), [`project_members`](#project_members), [`project_labels`](#project_labels), [`project_label_assignments`](#project_label_assignments), [`project_updates`](#project_updates), [`project_dependencies`](#project_dependencies), [`project_resources`](#project_resources), [`project_templates`](#project_templates), [`project_subscribers`](#project_subscribers), [`project_snapshots`](#project_snapshots), [`milestones`](#milestones), [`cycles`](#cycles), [`cycle_snapshots`](#cycle_snapshots), [`member_capacity`](#member_capacity), [`cycle_completions`](#cycle_completions), [`cycle_completion_items`](#cycle_completion_items), [`versions`](#versions), [`issue_versions`](#issue_versions), [`releases`](#releases), [`share_links`](#share_links), [`saved_views`](#saved_views), [`saved_view_versions`](#saved_view_versions), [`saved_view_shares`](#saved_view_shares), [`saved_view_subscriptions`](#saved_view_subscriptions), [`saved_view_subscription_seen`](#saved_view_subscription_seen), [`saved_view_pins`](#saved_view_pins), [`saved_view_user_state`](#saved_view_user_state), [`favorites`](#favorites), [`recent_items`](#recent_items), [`recent_searches`](#recent_searches), [`dashboards`](#dashboards), [`dashboard_widgets`](#dashboard_widgets), [`dashboard_shares`](#dashboard_shares), [`dashboard_schedules`](#dashboard_schedules), [`dashboard_schedule_runs`](#dashboard_schedule_runs), [`dashboard_role_templates`](#dashboard_role_templates), [`bi_credentials`](#bi_credentials), [`daily_issue_stats`](#daily_issue_stats), [`daily_issue_stats_team`](#daily_issue_stats_team), [`daily_issue_stats_by_label`](#daily_issue_stats_by_label), [`daily_issue_stats_by_customer`](#daily_issue_stats_by_customer), [`sla_stats_daily`](#sla_stats_daily), [`daily_time_stats`](#daily_time_stats), [`analytics_watermarks`](#analytics_watermarks), [`analytics_cache`](#analytics_cache), [`daily_issue_level_counts`](#daily_issue_level_counts), [`documents`](#documents), [`document_versions`](#document_versions), [`document_comments`](#document_comments), [`document_templates`](#document_templates), [`document_links`](#document_links), [`doc_updates`](#doc_updates), [`doc_snapshots`](#doc_snapshots), [`doc_rooms`](#doc_rooms), [`collab_connections`](#collab_connections), [`collab_tickets_used`](#collab_tickets_used), [`collab_chunks`](#collab_chunks), [`doc_edit_requests`](#doc_edit_requests), [`doc_drafts`](#doc_drafts), [`doc_draft_deltas`](#doc_draft_deltas), [`kb_sites`](#kb_sites), [`kb_categories`](#kb_categories), [`kb_translation_groups`](#kb_translation_groups), [`kb_articles`](#kb_articles), [`kb_article_versions`](#kb_article_versions), [`kb_audience_scopes`](#kb_audience_scopes), [`kb_feedback`](#kb_feedback), [`kb_search_log`](#kb_search_log), [`kb_deflections`](#kb_deflections), [`kb_article_stats_daily`](#kb_article_stats_daily), [`kb_daily_stats`](#kb_daily_stats), [`kb_slug_redirects`](#kb_slug_redirects), [`kb_event_buffer`](#kb_event_buffer), [`planning_events`](#planning_events)
+[`projects`](#projects), [`project_teams`](#project_teams), [`project_members`](#project_members), [`project_labels`](#project_labels), [`project_label_assignments`](#project_label_assignments), [`project_updates`](#project_updates), [`project_dependencies`](#project_dependencies), [`project_resources`](#project_resources), [`project_templates`](#project_templates), [`project_subscribers`](#project_subscribers), [`project_snapshots`](#project_snapshots), [`milestones`](#milestones), [`project_statuses`](#project_statuses), [`initiatives`](#initiatives), [`initiative_updates`](#initiative_updates), [`cycles`](#cycles), [`cycle_snapshots`](#cycle_snapshots), [`member_capacity`](#member_capacity), [`cycle_completions`](#cycle_completions), [`cycle_completion_items`](#cycle_completion_items), [`versions`](#versions), [`issue_versions`](#issue_versions), [`releases`](#releases), [`release_pipelines`](#release_pipelines), [`share_links`](#share_links), [`saved_views`](#saved_views), [`saved_view_versions`](#saved_view_versions), [`saved_view_shares`](#saved_view_shares), [`saved_view_subscriptions`](#saved_view_subscriptions), [`saved_view_subscription_seen`](#saved_view_subscription_seen), [`saved_view_pins`](#saved_view_pins), [`saved_view_user_state`](#saved_view_user_state), [`favorites`](#favorites), [`recent_items`](#recent_items), [`recent_searches`](#recent_searches), [`dashboards`](#dashboards), [`dashboard_widgets`](#dashboard_widgets), [`dashboard_shares`](#dashboard_shares), [`dashboard_schedules`](#dashboard_schedules), [`dashboard_schedule_runs`](#dashboard_schedule_runs), [`dashboard_role_templates`](#dashboard_role_templates), [`bi_credentials`](#bi_credentials), [`daily_issue_stats`](#daily_issue_stats), [`daily_issue_stats_team`](#daily_issue_stats_team), [`daily_issue_stats_by_label`](#daily_issue_stats_by_label), [`daily_issue_stats_by_customer`](#daily_issue_stats_by_customer), [`sla_stats_daily`](#sla_stats_daily), [`daily_time_stats`](#daily_time_stats), [`analytics_watermarks`](#analytics_watermarks), [`analytics_cache`](#analytics_cache), [`daily_issue_level_counts`](#daily_issue_level_counts), [`documents`](#documents), [`document_versions`](#document_versions), [`document_comments`](#document_comments), [`document_templates`](#document_templates), [`document_links`](#document_links), [`doc_updates`](#doc_updates), [`doc_snapshots`](#doc_snapshots), [`doc_rooms`](#doc_rooms), [`collab_connections`](#collab_connections), [`collab_tickets_used`](#collab_tickets_used), [`collab_chunks`](#collab_chunks), [`doc_edit_requests`](#doc_edit_requests), [`doc_drafts`](#doc_drafts), [`doc_draft_deltas`](#doc_draft_deltas), [`kb_sites`](#kb_sites), [`kb_categories`](#kb_categories), [`kb_translation_groups`](#kb_translation_groups), [`kb_articles`](#kb_articles), [`kb_article_versions`](#kb_article_versions), [`kb_audience_scopes`](#kb_audience_scopes), [`kb_feedback`](#kb_feedback), [`kb_search_log`](#kb_search_log), [`kb_deflections`](#kb_deflections), [`kb_article_stats_daily`](#kb_article_stats_daily), [`kb_daily_stats`](#kb_daily_stats), [`kb_slug_redirects`](#kb_slug_redirects), [`kb_event_buffer`](#kb_event_buffer), [`planning_events`](#planning_events)
 
 ### `projects`
 
@@ -22,7 +22,9 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 | `summary` | text | yes |  |  | &lt;= 255 chars, list subtitle |
 | `description_json` | jsonb | yes |  |  | ADR-007 `{schema:1, doc:{...}}` |
 | `description_text` | text | yes |  |  | derived by server in same tx |
-| `status` | text | no |  |  | check in (`backlog`,`planned`,`started`,`paused`,`completed`,`canceled`); display names via terminology |
+| `status_id` | uuid | no |  | FK -&gt; `project_statuses`.id | FK `project_statuses` (5.12): the workspace-level custom status chosen for the project (batch 27: replaces the fixed six-value `status`). Default = the status flagged `is_default` |
+| `status_category` | text | no |  |  | check in (`backlog`,`planned`,`started`,`completed`,`canceled`); denormalised from `project_statuses.category` by the status change path (service, same tx); this column is what filters, counters, roa… |
+| `initiative_id` | uuid | yes |  | FK -&gt; `initiatives`.id | FK `initiatives` (5.13); one initiative per project (flat, ADR-015); null when initiatives are off or the project is ungrouped. Set null when the initiative is deleted |
 | `health` | text | yes |  |  | check in (`on_track`,`at_risk`,`off_track`); null = no update yet |
 | `health_source` | text | no |  |  | check in (`manual`,`auto_suggested`); auto only fills when `projects.auto_health_suggest` and no manual update in 14 d |
 | `priority` | smallint | no |  |  | check 0..4 (0 none, 1 urgent ... 4 low) |
@@ -71,13 +73,16 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 - **tenant composite FK**: (workspace_id, latest_update_id) -> `project_updates`(workspace_id, id)
 - **tenant composite FK**: (workspace_id, lead_id) -> `workspace_members`(workspace_id, user_id)
 - **tenant composite FK**: (workspace_id, template_id) -> `project_templates`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, status_id) -> `project_statuses`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, initiative_id) -> `initiatives`(workspace_id, id)
 - **Polymorphic ref**: (`created_by_type`, `created_by_id`) (targets not stated)
 
 | Index | Columns | Predicate | Method | Purpose |
 |---|---|---|---|---|
 |  | workspace_id, sort_key, id | archived_at is null and deleted_at is null |  | projects list default order and sidebar |
-|  | workspace_id, status, sort_key, id | archived_at is null and deleted_at is null |  | group by status (list grouping) |
-|  | workspace_id, lead_id, status, id | archived_at is null and deleted_at is null |  | group/filter by lead; "my projects" |
+|  | workspace_id, status_category, status_id, sort_key, id | archived_at is null and deleted_at is null |  | group by status or category (list grouping) |
+|  | workspace_id, initiative_id, sort_key, id | initiative_id is not null and archived_at is null and deleted_at is null |  | initiative detail Projects list, roadmap grouped by initiative |
+|  | workspace_id, lead_id, status_category, id | archived_at is null and deleted_at is null |  | group/filter by lead; "my projects" |
 |  | workspace_id, health, id | archived_at is null and deleted_at is null |  | group by health |
 |  | workspace_id, priority_sort, sort_key, id | archived_at is null and deleted_at is null |  | group/sort by priority |
 |  | workspace_id, target_date nulls last, id | archived_at is null and deleted_at is null |  | sort by target date, roadmap range query with `start_date` |
@@ -86,6 +91,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 | ix_projects_import_job_id | workspace_id, import_job_id | import_job_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (import_jobs) |
 | ix_projects_latest_update_id | workspace_id, latest_update_id | latest_update_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (project_updates) |
 | ix_projects_template_id | workspace_id, template_id | template_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (project_templates) |
+| ix_projects_status_id | workspace_id, status_id |  |  | FK support: parent delete check and the children list of the parent (project_statuses) |
 
 - RLS: **tenant-custom** - RLS: standard
 - Retention: soft delete -&gt; purge 30 d; archived kept
@@ -93,13 +99,13 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 - Events: `project.created`, `project.updated`, `project.status_changed`, `project.health_changed`, `project.lead_changed`, `project.dates_changed`, `project.archived`, `project.unarchived`, `project.deleted`, `project.restored`, `project.progress_recomputed`
 - Permission atoms: `project.read`, `project.create`, `project.edit`, `project.archive`, `project.delete`
 - JSONB columns: `description_json`, `custom`
-- Referenced by (16): `customer_projects`, `documents`, `git_pull_requests`, `issues`, `milestones`, `project_dependencies`, `project_label_assignments`, `project_members`, `project_resources`, `project_role_defaults`, `project_snapshots`, `project_subscribers`, `project_teams`, `project_updates`, `security_default_rules`, `versions`
+- Referenced by (17): `customer_projects`, `documents`, `git_pull_requests`, `issues`, `milestones`, `project_dependencies`, `project_label_assignments`, `project_members`, `project_resources`, `project_role_defaults`, `project_snapshots`, `project_subscribers`, `project_teams`, `project_updates`, `release_pipelines`, `security_default_rules`, `versions`
 - Diagram: [Projects](../er/04-planning-views-content-projects.md)
 
 ### `project_teams`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#52-project_teams) (line 174, section 5.2)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#52-project_teams) (line 177, section 5.2)
 
 **Purpose.** projects can span teams.
 
@@ -130,7 +136,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `project_members`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#53-project_members) (line 198, section 5.3)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#53-project_members) (line 201, section 5.3)
 
 **Purpose.** participants for notifications and the Members list.
 
@@ -159,7 +165,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `project_labels`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#54-project_labels-and-project_label_assignments) (line 225, section 5.4)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#54-project_labels-and-project_label_assignments) (line 228, section 5.4)
 
 **Purpose.** **Columns of `project_labels`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -190,7 +196,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `project_label_assignments`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#54-project_labels-and-project_label_assignments) (line 226, section 5.4)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#54-project_labels-and-project_label_assignments) (line 229, section 5.4)
 
 **Purpose.** **Columns of `project_label_assignments`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -217,7 +223,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `project_updates`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#55-project_updates) (line 270, section 5.5)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#55-project_updates) (line 273, section 5.5)
 
 **Purpose.** status posts.
 
@@ -265,7 +271,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `project_dependencies`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#56-project_dependencies) (line 311, section 5.6)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#56-project_dependencies) (line 314, section 5.6)
 
 **Purpose.** blocker -&gt; blocked edges shown on roadmap.
 
@@ -302,7 +308,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `project_resources`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#57-project_resources) (line 343, section 5.7)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#57-project_resources) (line 346, section 5.7)
 
 **Purpose.** **Columns of `project_resources`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -342,7 +348,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `project_templates`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#58-project_templates) (line 375, section 5.8)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#58-project_templates) (line 378, section 5.8)
 
 **Purpose.** JSONB `definition` v1 (JSON Schema in `contract/schemas/project-template.v1.json`):
 
@@ -386,7 +392,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `project_subscribers`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#59-project_subscribers) (line 422, section 5.9)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#59-project_subscribers) (line 425, section 5.9)
 
 **Purpose.** **Columns of `project_subscribers`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -413,7 +419,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `project_snapshots`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#510-project_snapshots) (line 445, section 5.10)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#510-project_snapshots) (line 448, section 5.10)
 
 **Purpose.** daily rows for burn-up (scope line + completed) and target-date marker.
 
@@ -443,7 +449,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `milestones`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#511-milestones) (line 473, section 5.11)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#511-milestones) (line 476, section 5.11)
 
 **Purpose.** **Tier:** launch
 
@@ -487,10 +493,178 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 - Referenced by (1): `issues`
 - Diagram: [Projects](../er/04-planning-views-content-projects.md)
 
+### `project_statuses`
+
+domain `planning-views-content` · scope **tenant**  
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#512-project_statuses) (line 517, section 5.12)
+
+**Purpose.** the workspace-level, admin-managed project statuses, grouped into five fixed categories; several statuses per category (batch 27; observed Linear model; owner decision Nov 24).
+
+| Column | Type | Null | Default | Keys | Notes |
+|---|---|---|---|---|---|
+| `id` | uuid | no |  | PK | standard column (macro) |
+| `workspace_id` | uuid | no |  | UK | standard column (macro) |
+| `name` | text | no |  |  | 1-60 chars; display name, editable (the terminology table renames nothing here) |
+| `description` | text | yes |  |  | &lt;= 200 chars |
+| `category` | text | no |  |  | check in (`backlog`,`planned`,`started`,`completed`,`canceled`); never changes after create (moving a status between categories is a delete plus replace) |
+| `system_key` | text | yes |  |  | stable key of the seeded rows (`backlog`, `planned`, `in_progress`, `paused`, `completed`, `canceled`); used by blueprints, imports and rules; null for admin-created rows |
+| `color` | text | no |  |  |  |
+| `icon` | text | yes |  |  |  |
+| `sort_key` | text | no |  |  | order inside the category |
+| `is_default` | boolean | no |  |  | the status new projects start in; exactly one active row per workspace |
+| `managed_by_source` | text | yes |  |  | non-null when an import or sync owns the row (shown "managed by &lt;source&gt;", not editable or deletable in the UI) |
+| `created_at` | timestamptz | no | now() |  | standard column (macro) |
+| `updated_at` | timestamptz | no | now() |  | standard column (macro) |
+| `version` | int | no | 1 |  | macro [ver] |
+| `archived_at` | timestamptz | yes |  |  | macro [soft] |
+| `deleted_at` | timestamptz | yes |  |  | macro [soft] |
+| `created_by_type` | text | no | 'user' |  | macro [actor] |
+| `created_by_id` | uuid | yes |  |  | macro [actor] |
+| `origin` | text | no | 'native' |  | macro [origin] |
+| `origin_source` | text | yes |  |  | macro [origin] |
+| `import_job_id` | uuid | yes |  | FK -&gt; `import_jobs`.id? | macro [origin] |
+
+- **PK** (documented): `id`
+- **Unique** (workspace_id, id)
+- **Unique** (workspace_id, lower(name)) WHERE archived_at is null and deleted_at is null
+- **Unique** (workspace_id, system_key) WHERE system_key is not null and deleted_at is null
+- **Unique** (workspace_id) WHERE is_default and archived_at is null and deleted_at is null
+- **FK (inferred)**: (import_job_id) -> `import_jobs`(id)
+- **Polymorphic ref**: (`created_by_type`, `created_by_id`) (targets not stated)
+
+| Index | Columns | Predicate | Method | Purpose |
+|---|---|---|---|---|
+|  | workspace_id, category, sort_key, id | archived_at is null and deleted_at is null |  | admin list and pickers grouped by category |
+
+- RLS: **tenant-custom** - RLS: standard
+- Retention: soft delete purge 30 d
+- soft delete purge 30 d
+- Events: `project_status.created`, `project_status.updated`, `project_status.deleted`
+- Permission atoms: `project.status.manage`, `project.read`
+- Referenced by (1): `projects`
+- Diagram: [Projects](../er/04-planning-views-content-projects.md)
+
+### `initiatives`
+
+domain `planning-views-content` · scope **tenant**  
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#513-initiatives) (line 541, section 5.13)
+
+**Purpose.** a workspace-level group of projects with an owner, target date, health and updates (flat: one level, no sub-initiatives, batch 27).
+
+| Column | Type | Null | Default | Keys | Notes |
+|---|---|---|---|---|---|
+| `id` | uuid | no |  | PK | standard column (macro) |
+| `workspace_id` | uuid | no |  |  | standard column (macro) |
+| `name` | text | no |  |  | 1-200 chars |
+| `slug` | text | no |  |  | URL `/initiatives/:slug`; lowercase `[a-z0-9-]`, 3-80; unique per workspace |
+| `summary` | text | yes |  |  | &lt;= 255 chars |
+| `description_json` | jsonb | yes |  |  | ADR-007 |
+| `description_text` | text | yes |  |  | derived in the same tx |
+| `status` | text | no |  |  | check in (`planned`,`started`,`completed`,`canceled`); fixed set (not customisable; autopilot pick) |
+| `health` | text | yes |  |  | check in (`on_track`,`at_risk`,`off_track`); set by the latest update; null = no update yet |
+| `owner_id` | uuid | yes |  | FK -&gt; `workspace_members`.user_id | FK users (`workspace_members`) |
+| `start_date` | date | yes |  |  | check `target_date &gt;= start_date` when both set |
+| `target_date` | date | yes |  |  | check `target_date &gt;= start_date` when both set |
+| `started_at` | timestamptz | yes |  |  | set by status change |
+| `completed_at` | timestamptz | yes |  |  | set by status change |
+| `canceled_at` | timestamptz | yes |  |  | set by status change |
+| `icon` | text | yes |  |  |  |
+| `color` | text | yes |  |  |  |
+| `sort_key` | text | no |  |  |  |
+| `latest_update_id` | uuid | yes |  | FK -&gt; `initiative_updates`.id | FK initiative_updates (denorm for list rows) |
+| `latest_update_at` | timestamptz | yes |  |  |  |
+| `search` | tsvector | ? |  |  |  |
+| `created_at` | timestamptz | no | now() |  | standard column (macro) |
+| `updated_at` | timestamptz | no | now() |  | standard column (macro) |
+| `version` | int | no | 1 |  | macro [ver] |
+| `archived_at` | timestamptz | yes |  |  | macro [soft] |
+| `deleted_at` | timestamptz | yes |  |  | macro [soft] |
+| `created_by_type` | text | no | 'user' |  | macro [actor] |
+| `created_by_id` | uuid | yes |  |  | macro [actor] |
+| `origin` | text | no | 'native' |  | macro [origin] |
+| `origin_source` | text | yes |  |  | macro [origin] |
+| `import_job_id` | uuid | yes |  | FK -&gt; `import_jobs`.id? | macro [origin] |
+
+- **PK** (documented): `id`
+- **Unique** (workspace_id, id)
+- **Unique** (workspace_id, lower(slug))
+- **Unique** (workspace_id, lower(name)) WHERE deleted_at is null
+- **tenant composite FK**: (workspace_id, owner_id) -> `workspace_members`(workspace_id, user_id)
+- **tenant composite FK**: (workspace_id, latest_update_id) -> `initiative_updates`(workspace_id, id)
+- **FK (inferred)**: (import_job_id) -> `import_jobs`(id)
+- **Polymorphic ref**: (`created_by_type`, `created_by_id`) (targets not stated)
+
+| Index | Columns | Predicate | Method | Purpose |
+|---|---|---|---|---|
+|  | workspace_id, sort_key, id | archived_at is null and deleted_at is null |  | list default order |
+|  | workspace_id, status, sort_key, id | archived_at is null and deleted_at is null |  | group by status |
+|  | workspace_id, owner_id, status, id | archived_at is null and deleted_at is null |  | group/filter by owner |
+|  | workspace_id, target_date nulls last, id | archived_at is null and deleted_at is null |  | sort and roadmap row range |
+|  | workspace_id, updated_at desc, id desc |  |  | sync and keyset; GIN `search` |
+| ix_initiatives_latest_update_id | workspace_id, latest_update_id | latest_update_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (initiative_updates) |
+| ix_initiatives_owner_id_fk | workspace_id, owner_id | owner_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (workspace_members) |
+
+- RLS: **tenant-custom** - RLS: standard
+- Retention: soft delete purge 30 d; deleting detaches projects (`projects.initiative_id` set null, one `project.updated` event each, in a job above 250 projects)
+- soft delete purge 30 d; deleting detaches projects (`projects.initiative_id` set null, one `project.updated` event each, in a job above 250 projects)
+- Events: `initiative.created`, `initiative.updated`, `initiative.status_changed`, `initiative.health_changed`, `initiative.owner_changed`, `initiative.archived`, `initiative.unarchived`, `initiative.deleted`, `initiative.restored`
+- Permission atoms: `initiative.read`, `initiative.create`, `initiative.edit`, `initiative.archive`, `initiative.delete`, `planning.initiatives_enabled`
+- JSONB columns: `description_json`
+- Referenced by (2): `initiative_updates`, `projects`
+- Diagram: [Projects](../er/04-planning-views-content-projects.md)
+
+### `initiative_updates`
+
+domain `planning-views-content` · scope **tenant**  
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#514-initiative_updates) (line 571, section 5.14)
+
+**Purpose.** status posts of an initiative.
+
+| Column | Type | Null | Default | Keys | Notes |
+|---|---|---|---|---|---|
+| `id` | uuid | no |  | PK | standard column (macro) |
+| `workspace_id` | uuid | no |  |  | standard column (macro) |
+| `initiative_id` | uuid | no |  | FK -&gt; `initiatives`.id | FK initiatives |
+| `author_id` | uuid | no |  | FK -&gt; `users`.id | FK users |
+| `health` | text | no |  |  | check in (`on_track`,`at_risk`,`off_track`) |
+| `body_json` | jsonb | no |  |  |  |
+| `body_text` | text | no |  |  |  |
+| `scope_snapshot` | jsonb | no |  |  | v1 `{"v":1,"project_count":6,"by_health":{"on_track":4,"at_risk":1,"off_track":0,"none":1}}` computed by the poster's visibility |
+| `is_system` | boolean | no |  |  | reminder rows |
+| `edited_at` | timestamptz | yes |  |  |  |
+| `deleted_at` | timestamptz | yes |  |  |  |
+| `search` | tsvector | ? |  |  |  |
+| `created_at` | timestamptz | no | now() |  | standard column (macro) |
+| `updated_at` | timestamptz | no | now() |  | standard column (macro) |
+| `created_by_type` | text | no | 'user' |  | macro [actor] |
+| `created_by_id` | uuid | yes |  |  | macro [actor] |
+
+- **PK** (documented): `id`
+- **Unique** (workspace_id, id)
+- **tenant composite FK**: (workspace_id, initiative_id) -> `initiatives`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, author_id) -> `workspace_members`(workspace_id, user_id)
+- **FK**: (author_id) -> `users`(id)
+- **Polymorphic ref**: (`created_by_type`, `created_by_id`) (targets not stated)
+
+| Index | Columns | Predicate | Method | Purpose |
+|---|---|---|---|---|
+| ix_initiative_updates_initiative_id | workspace_id, initiative_id, created_at desc, id desc | deleted_at is null |  | feed keyset |
+| ix_initiative_updates_author_id | workspace_id, author_id, created_at desc |  |  | FK support and author list |
+|  | workspace_id, initiative_id, is_system, created_at desc | deleted_at is null |  | reminder probe; GIN `search` |
+
+- RLS: **tenant**
+- Retention: soft delete 30 d purge
+- soft delete 30 d purge
+- Events: `initiative_update.created`, `initiative_update.updated`, `initiative_update.deleted`
+- Permission atoms: `initiative.update.post`, `initiative.update.manage`
+- JSONB columns: `body_json`, `scope_snapshot`
+- Referenced by (1): `initiatives`
+- Diagram: [Projects](../er/04-planning-views-content-projects.md)
+
 ### `cycles`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#61-cycles) (line 516, section 6.1)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#61-cycles) (line 597, section 6.1)
 
 **Purpose.** time-boxed iteration per team.
 
@@ -558,7 +732,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `cycle_snapshots`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#62-cycle_snapshots) (line 550, section 6.2)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#62-cycle_snapshots) (line 631, section 6.2)
 
 **Purpose.** daily burndown/velocity/CFD/scope-creep rollup.
 
@@ -597,7 +771,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `member_capacity`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#63-member_capacity) (line 587, section 6.3)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#63-member_capacity) (line 668, section 6.3)
 
 **Purpose.** **Columns of `member_capacity`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -639,7 +813,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `cycle_completions`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#64-cycle_completions-and-cycle_completion_items) (line 624, section 6.4)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#64-cycle_completions-and-cycle_completion_items) (line 705, section 6.4)
 
 **Purpose.** **Columns of `cycle_completions`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -680,7 +854,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `cycle_completion_items`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#64-cycle_completions-and-cycle_completion_items) (line 625, section 6.4)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#64-cycle_completions-and-cycle_completion_items) (line 706, section 6.4)
 
 **Purpose.** **Columns of `cycle_completion_items`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -718,7 +892,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `versions`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#71-versions) (line 686, section 7.1)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#71-versions) (line 767, section 7.1)
 
 **Purpose.** Jira-style version used by `affects`/`fix` fields; per team, per project or workspace-wide.
 
@@ -741,6 +915,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 | `done_count` | int | no | 0 |  | (default assumed) |
 | `unresolved_count` | int | no | 0 |  |  |
 | `restricted_count` | int | no | 0 |  |  |
+| `pipeline_id` | uuid | yes |  | FK -&gt; `release_pipelines`.id | FK `release_pipelines` (7.4, later); a version belongs to at most one release pipeline |
 | `created_at` | timestamptz | no | now() |  | standard column |
 | `updated_at` | timestamptz | no | now() |  | standard column |
 | `version` | int | no | 1 |  | standard column |
@@ -758,6 +933,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 - **tenant composite FK**: (workspace_id, team_id) -> `teams`(workspace_id, id)
 - **tenant composite FK**: (workspace_id, project_id) -> `projects`(workspace_id, id)
 - **tenant composite FK**: (workspace_id, import_job_id) -> `import_jobs`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, pipeline_id) -> `release_pipelines`(workspace_id, id)
 - **Polymorphic ref**: (`created_by_type`, `created_by_id`) (targets not stated)
 
 | Index | Columns | Predicate | Method | Purpose |
@@ -766,6 +942,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 |  | workspace_id, project_id, state, sort_key, id |  |  | same for project |
 |  | workspace_id, release_date | state in ('planned','in_progress') |  | upcoming dashboard tile |
 | ix_versions_import_job_id | workspace_id, import_job_id | import_job_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (import_jobs) |
+| ix_versions_pipeline_id | workspace_id, pipeline_id | pipeline_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (release_pipelines) |
 
 - RLS: **tenant**
 - Events: `release.created`, `release.updated`, `release.state_changed`, `release.released`, `release.issues_moved`, `release.deleted`
@@ -776,7 +953,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `issue_versions`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#72-issue_versions) (line 737, section 7.2)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#72-issue_versions) (line 819, section 7.2)
 
 **Purpose.** **Columns of `issue_versions`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -807,7 +984,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `releases`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#73-releases) (line 763, section 7.3)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#73-releases) (line 845, section 7.3)
 
 **Purpose.** publication artefact with notes (0..1 per version).
 
@@ -854,10 +1031,57 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 - JSONB columns: `notes_json`, `generator_config`, `announce`
 - Diagram: [Cycles, releases, share links](../er/04-planning-views-content-cycles-releases.md)
 
+### `release_pipelines`
+
+domain `planning-views-content` · scope **tenant**  
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#74-release_pipelines) (line 890, section 7.4)
+
+**Purpose.** a Linear-style release pipeline (observed `research/linear-settings-observed.md` 4.7): **continuous** (captures changes as they deploy: one release per deploy event) or **scheduled** (planned releases with stages, target dates and freezes).
+
+| Column | Type | Null | Default | Keys | Notes |
+|---|---|---|---|---|---|
+| `id` | uuid | no |  | PK | standard column (macro) |
+| `workspace_id` | uuid | no |  |  | standard column (macro) |
+| `name` | text | no |  |  |  |
+| `kind` | text | no |  |  | check in (`continuous`,`scheduled`) |
+| `scope_type` | text | no |  |  | check in (`workspace`,`team`,`project`) as `versions` |
+| `team_id` | uuid | yes |  | FK -&gt; `teams`.id | per scope check |
+| `project_id` | uuid | yes |  | FK -&gt; `projects`.id | per scope check |
+| `stages` | jsonb | no |  |  | scheduled only: `[{"v":1,"key":"qa","name":"QA","target_offset_days":-7,"freeze":false}]` |
+| `is_active` | boolean | no |  |  |  |
+| `sort_key` | text | no |  |  |  |
+| `created_at` | timestamptz | no | now() |  | standard column (macro) |
+| `updated_at` | timestamptz | no | now() |  | standard column (macro) |
+| `version` | int | no | 1 |  | macro [ver] |
+| `archived_at` | timestamptz | yes |  |  | macro [soft] |
+| `deleted_at` | timestamptz | yes |  |  | macro [soft] |
+| `created_by_type` | text | no | 'user' |  | macro [actor] |
+| `created_by_id` | uuid | yes |  |  | macro [actor] |
+
+- **PK** (documented): `id`
+- **Unique** (workspace_id, id)
+- **Unique** (workspace_id, lower(name)) WHERE deleted_at is null
+- **tenant composite FK**: (workspace_id, team_id) -> `teams`(workspace_id, id)
+- **tenant composite FK**: (workspace_id, project_id) -> `projects`(workspace_id, id)
+- **Polymorphic ref**: (`created_by_type`, `created_by_id`) (targets not stated)
+
+| Index | Columns | Predicate | Method | Purpose |
+|---|---|---|---|---|
+|  | workspace_id, kind, sort_key, id | deleted_at is null |  |  |
+| ix_release_pipelines_team_id | workspace_id, team_id | team_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (teams) |
+| ix_release_pipelines_project_id | workspace_id, project_id | project_id IS NOT NULL |  | FK support: parent delete check and the children list of the parent (projects) |
+
+- RLS: **tenant**
+- Events: `release_pipeline.created`, `release_pipeline.updated`, `release_pipeline.deleted`
+- Permission atoms: `release.pipeline.manage`
+- JSONB columns: `stages`
+- Referenced by (1): `versions`
+- Diagram: [Cycles, releases, share links](../er/04-planning-views-content-cycles-releases.md)
+
 ### `share_links`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#81-share_links) (line 810, section 8.1)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#81-share_links) (line 912, section 8.1)
 
 **Purpose.** [std] [actor]:
 
@@ -914,7 +1138,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `saved_views`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#91-saved_views) (line 845, section 9.1)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#91-saved_views) (line 947, section 9.1)
 
 **Purpose.** stored filter + display for issues, projects, customers.
 
@@ -976,7 +1200,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `saved_view_versions`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#92-saved_view_versions) (line 880, section 9.2)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#92-saved_view_versions) (line 982, section 9.2)
 
 **Purpose.** **Columns of `saved_view_versions`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1009,7 +1233,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `saved_view_shares`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#93-saved_view_shares) (line 908, section 9.3)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#93-saved_view_shares) (line 1010, section 9.3)
 
 **Purpose.** **Columns of `saved_view_shares`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1047,7 +1271,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `saved_view_subscriptions`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#94-saved_view_subscriptions) (line 940, section 9.4)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#94-saved_view_subscriptions) (line 1042, section 9.4)
 
 **Purpose.** **Columns of `saved_view_subscriptions`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1090,7 +1314,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `saved_view_subscription_seen`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#95-saved_view_subscription_seen) (line 977, section 9.5)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#95-saved_view_subscription_seen) (line 1079, section 9.5)
 
 **Purpose.** **Columns of `saved_view_subscription_seen`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1117,7 +1341,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `saved_view_pins`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#96-saved_view_pins) (line 1001, section 9.6)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#96-saved_view_pins) (line 1103, section 9.6)
 
 **Purpose.** Share links for views are rows in `share_links` (`target_type='view'`).
 
@@ -1153,7 +1377,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `saved_view_user_state`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#99-saved_view_user_state-f08-r-f08-1) (line 1095, section 9.9)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#99-saved_view_user_state-f08-r-f08-1) (line 1197, section 9.9)
 
 **Purpose.** per-user override of display options so a user can change grouping, columns or density on a shared or system view without editing it.
 
@@ -1187,7 +1411,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `favorites`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#101-favorites) (line 1124, section 10.1)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#101-favorites) (line 1226, section 10.1)
 
 **Purpose.** **Tier:** launch
 
@@ -1223,7 +1447,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `recent_items`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#102-recent_items) (line 1154, section 10.2)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#102-recent_items) (line 1256, section 10.2)
 
 **Purpose.** **Tier:** launch
 
@@ -1251,7 +1475,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `recent_searches`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#103-recent_searches) (line 1178, section 10.3)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#103-recent_searches) (line 1280, section 10.3)
 
 **Purpose.** **Tier:** launch
 
@@ -1283,7 +1507,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `dashboards`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#111-dashboards) (line 1206, section 11.1)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#111-dashboards) (line 1308, section 11.1)
 
 **Purpose.** **Tier:** launch
 
@@ -1341,7 +1565,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `dashboard_widgets`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#112-dashboard_widgets) (line 1234, section 11.2)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#112-dashboard_widgets) (line 1336, section 11.2)
 
 **Purpose.** **Tier:** launch
 
@@ -1382,7 +1606,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `dashboard_shares`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#113-dashboard_shares) (line 1269, section 11.3)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#113-dashboard_shares) (line 1371, section 11.3)
 
 **Purpose.** **Columns of `dashboard_shares`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1417,7 +1641,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `dashboard_schedules`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#114-dashboard_schedules-and-dashboard_schedule_runs) (line 1302, section 11.4)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#114-dashboard_schedules-and-dashboard_schedule_runs) (line 1404, section 11.4)
 
 **Purpose.** **Columns of `dashboard_schedules`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1467,7 +1691,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `dashboard_schedule_runs`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#114-dashboard_schedules-and-dashboard_schedule_runs) (line 1303, section 11.4)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#114-dashboard_schedules-and-dashboard_schedule_runs) (line 1405, section 11.4)
 
 **Purpose.** **Columns of `dashboard_schedule_runs`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1506,7 +1730,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `dashboard_role_templates`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#117-dashboard_role_templates) (line 1405, section 11.7)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#117-dashboard_role_templates) (line 1507, section 11.7)
 
 **Purpose.** auto-provision dashboards to people by role.
 
@@ -1541,7 +1765,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `bi_credentials`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#118-bi_credentials-f23-r-f23-1) (line 1436, section 11.8)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#118-bi_credentials-f23-r-f23-1) (line 1538, section 11.8)
 
 **Purpose.** registry of read-only BI login roles of the `reporting` schema (6/S2); the password is never stored (shown once at creation or rotation).
 
@@ -1580,7 +1804,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `daily_issue_stats`
 
 domain `planning-views-content` · scope **tenant** · tags: `partitioned`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#121-daily_issue_stats-l0-full-grain) (line 1477, section 12.1)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#121-daily_issue_stats-l0-full-grain) (line 1579, section 12.1)
 
 **Purpose.** **Tier:** launch
 
@@ -1626,7 +1850,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `daily_issue_stats_team`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#122-daily_issue_stats_team-l1-coarse) (line 1502, section 12.2)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#122-daily_issue_stats_team-l1-coarse) (line 1604, section 12.2)
 
 **Purpose.** **Columns of `daily_issue_stats_team`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1661,7 +1885,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `daily_issue_stats_by_label`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#123-daily_issue_stats_by_label) (line 1537, section 12.3)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#123-daily_issue_stats_by_label) (line 1639, section 12.3)
 
 **Purpose.** **Columns of `daily_issue_stats_by_label`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1692,7 +1916,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `daily_issue_stats_by_customer`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#124-daily_issue_stats_by_customer) (line 1566, section 12.4)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#124-daily_issue_stats_by_customer) (line 1668, section 12.4)
 
 **Purpose.** **Columns of `daily_issue_stats_by_customer`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1726,7 +1950,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `sla_stats_daily`
 
 domain `planning-views-content` · scope **tenant** · tags: `partitioned`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#125-sla_stats_daily-sla-rollup-owned-here-s1) (line 1598, section 12.5)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#125-sla_stats_daily-sla-rollup-owned-here-s1) (line 1700, section 12.5)
 
 **Purpose.** Owned by this domain (rollup family, single writer `draqen_rollup`). 05 owns no SLA rollup table: it supplies only the source rows and events listed under "Sources". Monthly range-partitioned by `stat_date`; the partition key is in the PK. Grain: one row per day and dimension combination; the unit counted is the **timer** (one `issue_sla` row = one metric of one issue).
 
@@ -1774,7 +1998,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `daily_time_stats`
 
 domain `planning-views-content` · scope **tenant** · tags: `partitioned`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#126-daily_time_stats-time-rollups) (line 1649, section 12.6)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#126-daily_time_stats-time-rollups) (line 1751, section 12.6)
 
 **Purpose.** **Columns of `daily_time_stats`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1810,7 +2034,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `analytics_watermarks`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#127-analytics_watermarks) (line 1679, section 12.7)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#127-analytics_watermarks) (line 1781, section 12.7)
 
 **Purpose.** **Columns of `analytics_watermarks`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -1839,7 +2063,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `analytics_cache`
 
 domain `planning-views-content` · scope **tenant** · tags: `ephemeral`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#129-analytics_cache-and-the-analytics-interface-contract) (line 1722, section 12.9)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#129-analytics_cache-and-the-analytics-interface-contract) (line 1824, section 12.9)
 
 **Purpose.** **Tier:** later
 
@@ -1869,7 +2093,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `daily_issue_level_counts`
 
 domain `planning-views-content` · scope **tenant** · tags: `partitioned`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1210-security-levels-in-analytics-daily_issue_level_counts-sql-strategy-and-result-envelope-s1-p041) (line 1777, section 12.10)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1210-security-levels-in-analytics-daily_issue_level_counts-sql-strategy-and-result-envelope-s1-p041) (line 1879, section 12.10)
 
 **Purpose.** **Tier:** later
 
@@ -1905,7 +2129,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `documents`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#131-documents) (line 1868, section 13.1)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#131-documents) (line 1970, section 13.1)
 
 **Purpose.** team/project/workspace docs, tree of pages.
 
@@ -1994,7 +2218,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `document_versions`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#132-document_versions) (line 1911, section 13.2)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#132-document_versions) (line 2013, section 13.2)
 
 **Purpose.** **Columns of `document_versions`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2035,7 +2259,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `document_comments`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#133-document_comments) (line 1944, section 13.3)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#133-document_comments) (line 2046, section 13.3)
 
 **Purpose.** **Columns of `document_comments`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2085,7 +2309,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `document_templates`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#134-document_templates) (line 1986, section 13.4)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#134-document_templates) (line 2088, section 13.4)
 
 **Purpose.** **Columns of `document_templates`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2130,7 +2354,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `document_links`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#135-document_links) (line 2023, section 13.5)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#135-document_links) (line 2125, section 13.5)
 
 **Purpose.** **Columns of `document_links`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2165,7 +2389,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `doc_updates`
 
 domain `planning-views-content` · scope **tenant** · tags: `partitioned`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#136-doc_updates-yjs-update-log) (line 2054, section 13.6)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#136-doc_updates-yjs-update-log) (line 2156, section 13.6)
 
 **Purpose.** Monthly range-partitioned by `created_at` from day one (convention).
 
@@ -2200,7 +2424,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `doc_snapshots`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#137-doc_snapshots-compaction) (line 2073, section 13.7)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#137-doc_snapshots-compaction) (line 2175, section 13.7)
 
 **Purpose.** **Columns of `doc_snapshots`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2226,7 +2450,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `doc_rooms`
 
 domain `planning-views-content` · scope **tenant** · tags: `ephemeral`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#138-doc_rooms) (line 2097, section 13.8)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#138-doc_rooms) (line 2199, section 13.8)
 
 **Purpose.** **Columns of `doc_rooms`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2259,7 +2483,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `collab_connections`
 
 domain `planning-views-content` · scope **tenant** · tags: `ephemeral`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#139-collab_connections-unlogged-and-presence) (line 2128, section 13.9)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#139-collab_connections-unlogged-and-presence) (line 2230, section 13.9)
 
 **Purpose.** **Columns of `collab_connections`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2296,7 +2520,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `collab_tickets_used`
 
 domain `planning-views-content` · scope **tenant** · tags: `ephemeral`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1310-collab_tickets_used-unlogged-f12-r-f12-3) (line 2175, section 13.10)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1310-collab_tickets_used-unlogged-f12-r-f12-3) (line 2277, section 13.10)
 
 **Purpose.** **Tier:** later
 
@@ -2317,7 +2541,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `collab_chunks`
 
 domain `planning-views-content` · scope **tenant** · tags: `ephemeral`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1311-collab_chunks-unlogged-f12-r-f12-4) (line 2193, section 13.11)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1311-collab_chunks-unlogged-f12-r-f12-4) (line 2295, section 13.11)
 
 **Purpose.** **Tier:** later
 
@@ -2347,7 +2571,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `doc_edit_requests`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1312-lock-mode-sweeper-index-and-takeover-requests-doc_edit_requests-f12-r-f12-13-r-f12-14-r-f12-19-spike-s2b) (line 2219, section 13.12)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1312-lock-mode-sweeper-index-and-takeover-requests-doc_edit_requests-f12-r-f12-13-r-f12-14-r-f12-19-spike-s2b) (line 2321, section 13.12)
 
 **Purpose.** **Tier:** later
 
@@ -2388,7 +2612,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `doc_drafts`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1313-doc_drafts-server-drafts-f12-r-f12-15-s2b-d-1) (line 2254, section 13.13)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1313-doc_drafts-server-drafts-f12-r-f12-15-s2b-d-1) (line 2356, section 13.13)
 
 **Purpose.** **Tier:** later
 
@@ -2429,7 +2653,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `doc_draft_deltas`
 
 domain `planning-views-content` · scope **tenant** · tags: `append-only`, `ephemeral`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1314-doc_draft_deltas-f12-r-f12-19-s2b-condition-1) (line 2291, section 13.14)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1314-doc_draft_deltas-f12-r-f12-19-s2b-condition-1) (line 2393, section 13.14)
 
 **Purpose.** **Tier:** later
 
@@ -2453,7 +2677,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_sites`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#142-kb_sites) (line 2324, section 14.2)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#142-kb_sites) (line 2426, section 14.2)
 
 **Purpose.** **Columns of `kb_sites`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2500,7 +2724,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_categories`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#143-kb_categories) (line 2360, section 14.3)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#143-kb_categories) (line 2462, section 14.3)
 
 **Purpose.** **Columns of `kb_categories`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2547,7 +2771,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_translation_groups`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#144-kb_translation_groups) (line 2398, section 14.4)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#144-kb_translation_groups) (line 2500, section 14.4)
 
 **Purpose.** **Columns of `kb_translation_groups`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2575,7 +2799,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_articles`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#145-kb_articles) (line 2422, section 14.5)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#145-kb_articles) (line 2524, section 14.5)
 
 **Purpose.** [std] [soft] [ver] [actor]: live (published) head plus pointer to the working draft.
 
@@ -2651,7 +2875,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_article_versions`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#146-kb_article_versions) (line 2459, section 14.6)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#146-kb_article_versions) (line 2561, section 14.6)
 
 **Purpose.** **Columns of `kb_article_versions`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2709,7 +2933,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_audience_scopes`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#147-kb_audience_scopes) (line 2505, section 14.7)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#147-kb_audience_scopes) (line 2607, section 14.7)
 
 **Purpose.** **Columns of `kb_audience_scopes`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2743,7 +2967,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_feedback`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#148-kb_feedback) (line 2532, section 14.8)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#148-kb_feedback) (line 2634, section 14.8)
 
 **Purpose.** **Columns of `kb_feedback`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2786,7 +3010,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_search_log`
 
 domain `planning-views-content` · scope **tenant** · tags: `partitioned`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#149-kb_search_log) (line 2567, section 14.9)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#149-kb_search_log) (line 2669, section 14.9)
 
 **Purpose.** **Tier:** later
 
@@ -2822,7 +3046,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_deflections`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1410-kb_deflections) (line 2595, section 14.10)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1410-kb_deflections) (line 2697, section 14.10)
 
 **Purpose.** **Columns of `kb_deflections`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2862,7 +3086,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_article_stats_daily`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1411-kb_article_stats_daily-and-kb_daily_stats) (line 2631, section 14.11)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1411-kb_article_stats_daily-and-kb_daily_stats) (line 2733, section 14.11)
 
 **Purpose.** **Columns of `kb_article_stats_daily`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2894,7 +3118,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_daily_stats`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1411-kb_article_stats_daily-and-kb_daily_stats) (line 2631, section 14.11)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1411-kb_article_stats_daily-and-kb_daily_stats) (line 2733, section 14.11)
 
 **Purpose.** **Columns of `kb_daily_stats`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -2924,7 +3148,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_slug_redirects`
 
 domain `planning-views-content` · scope **tenant**  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1412-kb_slug_redirects-f13-r-3) (line 2681, section 14.12)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1412-kb_slug_redirects-f13-r-3) (line 2783, section 14.12)
 
 **Purpose.** **Tier:** later
 
@@ -2947,7 +3171,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `kb_event_buffer`
 
 domain `planning-views-content` · scope **tenant** · tags: `ephemeral`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1413-kb_event_buffer-unlogged-f13-r-4) (line 2702, section 14.13)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#1413-kb_event_buffer-unlogged-f13-r-4) (line 2804, section 14.13)
 
 **Purpose.** **Tier:** later
 
@@ -2974,7 +3198,7 @@ Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-cont
 ### `planning_events`
 
 domain `planning-views-content` · scope **tenant** · tags: `append-only`, `audit`, `partitioned`  
-Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#14a-domain-history-planning_events) (line 2727, section 14a)
+Source: [`04-planning-views-content.md`](../../data-model/04-planning-views-content.md#14a-domain-history-planning_events) (line 2829, section 14a)
 
 **Purpose.** the append-only history behind the Activity/History tabs of projects, cycles, releases, documents, KB articles, saved views and dashboards (catalogue "stores" `project_events`, `cycle_events`, `release_events`, `doc_events`, `kb_events`, `view_events`, `dashboard_events`, `report_runs` are filters of this table by `entity_kind`, except `report_runs` = `dashboard_schedule_runs` and `share_links`/`cycle_snapshots` whic
 

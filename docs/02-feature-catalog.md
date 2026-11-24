@@ -60,7 +60,7 @@ Source: L = Linear, J = Jira, N = new. IDs are stable; reference them in tickets
 | E2 | Milestones | P1 | L |
 | E3 | Cycles/sprints: auto create, rollover, burndown | P1 | L,J |
 | E4 | Roadmap timeline view | P2 | L,J |
-| E5 | Initiatives (group projects; Jira Plans initiative level above Epic, not Epic) | P2 (sequenced P3 in `04-phases.md`, after the first release) | L |
+| E5 | Initiatives (flat group of projects with owner, target date, health, updates; Jira Plans initiative level above Epic, not Epic) | **GA tier, counted in the plan (owner decision Nov 24, batch 27)**: units U-F10-34 to U-F10-44; off by default per workspace | L |
 | E6 | Releases/versions, components | P2 | J |
 | E7 | Backlog planning, estimates | P1 | J |
 | E8 | Project updates (health posts) | P2 | L |

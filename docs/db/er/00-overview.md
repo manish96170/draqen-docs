@@ -9,7 +9,7 @@ flowchart LR
   identity_access["01 Identity and access<br/>45 tables"]
   issues_core["02 Issues core<br/>34 tables"]
   workflow_fields_config["03 Workflow fields config<br/>34 tables"]
-  planning_views_content["04 Planning views content<br/>75 tables"]
+  planning_views_content["04 Planning views content<br/>79 tables"]
   service_desk["05 Service desk<br/>43 tables"]
   automation_integrations_platform["06 Automation integrations platform<br/>140 tables"]
   automation_integrations_platform -->|"44"| identity_access
@@ -26,7 +26,7 @@ flowchart LR
   issues_core -->|"4"| service_desk
   issues_core -->|"1"| workflow_fields_config
   planning_views_content -->|"4"| automation_integrations_platform
-  planning_views_content -->|"52"| identity_access
+  planning_views_content -->|"56"| identity_access
   planning_views_content -->|"6"| issues_core
   planning_views_content -->|"2"| service_desk
   planning_views_content -->|"1"| workflow_fields_config
@@ -111,6 +111,8 @@ erDiagram
   }
   projects {
     uuid id PK
+    uuid status_id FK "-> project_statuses"
+    uuid initiative_id FK "-> initiatives"
     uuid lead_id FK "-> workspace_members"
     uuid template_id FK "-> project_templates"
     uuid latest_update_id FK "-> project_updates"
@@ -242,9 +244,12 @@ erDiagram
     uuid approved_by_id FK "-> users"
     uuid created_by_id FK "-> users"
   }
-  sla_policy_versions {
+  versions {
     uuid id PK
-    uuid policy_id FK "-> sla_policies"
+    uuid team_id FK "-> teams"
+    uuid project_id FK "-> projects"
+    uuid pipeline_id FK "-> release_pipelines"
+    uuid import_job_id FK "-> import_jobs"
   }
   users |o--o{ workspaces : "created_by_id"
   users |o--o{ users : "merged_into_user_id"
@@ -288,6 +293,9 @@ erDiagram
   import_jobs |o--o{ cycles : "import_job_id (tenant)"
   documents |o--o{ cycles : "review_document_id (tenant)"
   teams ||--o{ cycles : "team_id (tenant)"
+  teams |o--o{ versions : "team_id (tenant)"
+  projects |o--o{ versions : "project_id (tenant)"
+  import_jobs |o--o{ versions : "import_job_id (tenant)"
   teams |o--o{ saved_views : "team_id (tenant)"
   users ||--o{ saved_views : "owner_id"
   dashboards |o--o{ dashboards : "cloned_from_id (tenant)"
@@ -304,6 +312,7 @@ erDiagram
   kb_article_versions |o--o{ kb_articles : "draft_version_id (tenant)"
   kb_article_versions |o--o{ kb_articles : "published_version_id (tenant)"
   users |o--o{ kb_articles : "owner_id"
+  versions |o--o{ kb_article_versions : "source_version_id (tenant)"
   kb_articles ||--o{ kb_article_versions : "article_id (tenant)"
   workspace_members |o--o{ kb_article_versions : "author_id (tenant)"
   workspace_members |o--o{ kb_article_versions : "reviewer_id (tenant)"
@@ -313,10 +322,7 @@ erDiagram
   customers |o--o{ customers : "merged_into_customer_id (tenant)"
   sla_policies |o--o{ customers : "sla_policy_id (tenant)"
   users |o--o{ customers : "owner_id"
-  sla_policy_versions |o--o{ sla_policies : "current_version_id (tenant)"
   teams |o--o| sla_policies : "team_id (tenant)"
-  sla_policies ||--o{ sla_policy_versions : "policy_id (tenant)"
-  users ||..o{ sla_policy_versions : "created_by_id"
   comments |o--o{ email_messages : "comment_id (tenant)"
   issues |o--o{ email_messages : "issue_id (tenant)"
   users |o..o{ email_messages : "marked_by_id"
@@ -335,13 +341,13 @@ erDiagram
 
 | # | Table | Domain | Incoming FKs | Outgoing FKs |
 |---|---|---|---|---|
-| 1 | `users` | identity-access | 140 | 1 |
-| 2 | `workspace_members` | identity-access | 69 | 9 |
+| 1 | `users` | identity-access | 141 | 1 |
+| 2 | `workspace_members` | identity-access | 71 | 9 |
 | 3 | `issues` | issues-core | 47 | 20 |
-| 4 | `teams` | identity-access | 52 | 5 |
+| 4 | `teams` | identity-access | 53 | 5 |
 | 5 | `customers` | service-desk | 21 | 8 |
-| 6 | `projects` | planning-views-content | 17 | 5 |
-| 7 | `import_jobs` | automation-integrations-platform | 16 | 7 |
+| 6 | `projects` | planning-views-content | 18 | 7 |
+| 7 | `import_jobs` | automation-integrations-platform | 18 | 7 |
 | 8 | `documents` | planning-views-content | 12 | 8 |
 | 9 | `roles` | identity-access | 14 | 2 |
 | 10 | `integrations` | automation-integrations-platform | 14 | 2 |
@@ -364,6 +370,6 @@ erDiagram
 | 27 | `workflows` | workflow-fields-config | 6 | 1 |
 | 28 | `control.tenant_placements` | automation-integrations-platform | 6 | 1 |
 | 29 | `oauth_apps` | identity-access | 5 | 2 |
-| 30 | `sla_policy_versions` | service-desk | 5 | 2 |
+| 30 | `versions` | planning-views-content | 4 | 4 |
 
 Back to [index](../README.md)

@@ -9,23 +9,23 @@ Generated from `schema.json`. Counts include only FKs written in the data-model 
 | 01 identity-access | 94 | 2 | 1 | . | 6 | . | 103 |
 | 02 issues-core | 34 | 38 | 1 | 4 | 4 | 6 | 87 |
 | 03 workflow-fields-config | 12 | 9 | 31 | 1 | 1 | 3 | 57 |
-| 04 planning-views-content | 52 | 6 | 1 | 65 | 2 | 4 | 130 |
+| 04 planning-views-content | 56 | 6 | 1 | 71 | 2 | 4 | 140 |
 | 05 service-desk | 20 | 17 | 7 | 1 | 40 | 6 | 91 |
 | 06 automation-integrations-platform | 44 | 9 | 2 | 4 | 1 | 65 | 125 |
 
-Cross-domain FKs only (a != b): 260; same-domain FKs: 333.
+Cross-domain FKs only (a != b): 264; same-domain FKs: 339.
 
 ## Top 20 most referenced tables
 
 | # | Table | Domain | Incoming FKs | Distinct child tables |
 |---|---|---|---|---|
-| 1 | `users` | identity-access | 140 | 112 |
-| 2 | `workspace_members` | identity-access | 69 | 54 |
-| 3 | `teams` | identity-access | 52 | 51 |
+| 1 | `users` | identity-access | 141 | 113 |
+| 2 | `workspace_members` | identity-access | 71 | 56 |
+| 3 | `teams` | identity-access | 53 | 52 |
 | 4 | `issues` | issues-core | 47 | 43 |
 | 5 | `customers` | service-desk | 21 | 20 |
-| 6 | `projects` | planning-views-content | 17 | 16 |
-| 7 | `import_jobs` | automation-integrations-platform | 16 | 16 |
+| 6 | `projects` | planning-views-content | 18 | 17 |
+| 7 | `import_jobs` | automation-integrations-platform | 18 | 18 |
 | 8 | `workspaces` | identity-access | 14 | 14 |
 | 9 | `roles` | identity-access | 14 | 14 |
 | 10 | `integrations` | automation-integrations-platform | 14 | 13 |
@@ -50,17 +50,17 @@ FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id)
 -- plus RLS: USING (workspace_id = current_setting('app.workspace_id')::uuid)
 ```
 
-This extraction found **456** composite tenant FKs out of 705 FK edges in total; the rest are plain FKs to global or instance-level tables (`users`, `plans`, `languages`), inferred FKs, or logical references on partitioned log tables.
+This extraction found **465** composite tenant FKs out of 717 FK edges in total; the rest are plain FKs to global or instance-level tables (`users`, `plans`, `languages`), inferred FKs, or logical references on partitioned log tables.
 
 Parents that receive the most tenant composite FKs:
 
 | Parent | Tenant FKs |
 |---|---|
-| `workspace_members` | 69 |
-| `teams` | 49 |
+| `workspace_members` | 71 |
+| `teams` | 50 |
 | `issues` | 43 |
 | `customers` | 21 |
-| `projects` | 17 |
+| `projects` | 18 |
 | `import_jobs` | 16 |
 | `integrations` | 14 |
 | `roles` | 13 |
@@ -71,7 +71,7 @@ Parents that receive the most tenant composite FKs:
 
 ## Polymorphic references (no FK, validated by trigger or service)
 
-88 `<x>_type` / `<x>_id` column pairs have no FK. Examples with known targets:
+92 `<x>_type` / `<x>_id` column pairs have no FK. Examples with known targets:
 
 | Table | Type column | Id column | Known targets |
 |---|---|---|---|
@@ -187,9 +187,9 @@ Parents that receive the most tenant composite FKs:
 
 </details>
 
-<details><summary>planning-views-content -> identity-access (52)</summary>
+<details><summary>planning-views-content -> identity-access (56)</summary>
 
-`projects.lead_id` -> `workspace_members`, `project_teams.team_id` -> `teams`, `project_members.user_id` -> `workspace_members`, `project_members.added_by_id` -> `workspace_members`, `project_updates.author_id` -> `workspace_members`, `project_templates.team_id` -> `teams`, `project_subscribers.user_id` -> `workspace_members`, `cycles.team_id` -> `teams`, `member_capacity.user_id` -> `workspace_members`, `member_capacity.set_by_id` -> `workspace_members`, `member_capacity.user_id` -> `users`, `cycle_completions.completed_by_id` -> `workspace_members`, `cycle_completions.undone_by_id` -> `workspace_members`, `versions.team_id` -> `teams`, `issue_versions.added_by_id` -> `workspace_members`, `releases.published_by_id` -> `workspace_members`, `share_links.revoked_by_id` -> `users`, `saved_views.team_id` -> `teams`, `saved_views.owner_id` -> `users`, `saved_view_versions.changed_by_id` -> `workspace_members`, `saved_view_subscriptions.user_id` -> `workspace_members`, `saved_view_subscriptions.user_id` -> `users`, `saved_view_pins.team_id` -> `teams`, `saved_view_pins.user_id` -> `workspace_members`, `saved_view_user_state.user_id` -> `workspace_members`, `favorites.user_id` -> `workspace_members`, `recent_items.user_id` -> `workspace_members`, `recent_searches.user_id` -> `workspace_members`, `recent_searches.user_id` -> `users`, `dashboards.team_id` -> `teams`, `dashboards.owner_id` -> `users`, `dashboard_schedules.run_as_user_id` -> `workspace_members`, `dashboard_role_templates.role_id` -> `roles`, `bi_credentials.created_by_id` -> `workspace_members`, `bi_credentials.revoked_by_id` -> `workspace_members`, `documents.team_id` -> `teams`, `documents.last_edited_by_id` -> `users`, `documents.edit_lock_holder` -> `users`, `document_comments.author_id` -> `workspace_members`, `document_comments.resolved_by_id` -> `workspace_members`, `document_templates.team_id` -> `teams`, `collab_connections.user_id` -> `workspace_members`, `collab_connections.user_id` -> `users`, `collab_chunks.user_id` -> `workspace_members`, `doc_edit_requests.requester_id` -> `workspace_members`, `doc_edit_requests.resolved_by_id` -> `workspace_members`, `doc_drafts.user_id` -> `workspace_members`, `kb_articles.owner_id` -> `users`, `kb_article_versions.author_id` -> `workspace_members`, `kb_article_versions.reviewer_id` -> `workspace_members`, `kb_feedback.user_id` -> `workspace_members`, `kb_deflections.user_id` -> `workspace_members`
+`projects.lead_id` -> `workspace_members`, `project_teams.team_id` -> `teams`, `project_members.user_id` -> `workspace_members`, `project_members.added_by_id` -> `workspace_members`, `project_updates.author_id` -> `workspace_members`, `project_templates.team_id` -> `teams`, `project_subscribers.user_id` -> `workspace_members`, `initiatives.owner_id` -> `workspace_members`, `initiative_updates.author_id` -> `workspace_members`, `initiative_updates.author_id` -> `users`, `cycles.team_id` -> `teams`, `member_capacity.user_id` -> `workspace_members`, `member_capacity.set_by_id` -> `workspace_members`, `member_capacity.user_id` -> `users`, `cycle_completions.completed_by_id` -> `workspace_members`, `cycle_completions.undone_by_id` -> `workspace_members`, `versions.team_id` -> `teams`, `issue_versions.added_by_id` -> `workspace_members`, `releases.published_by_id` -> `workspace_members`, `release_pipelines.team_id` -> `teams`, `share_links.revoked_by_id` -> `users`, `saved_views.team_id` -> `teams`, `saved_views.owner_id` -> `users`, `saved_view_versions.changed_by_id` -> `workspace_members`, `saved_view_subscriptions.user_id` -> `workspace_members`, `saved_view_subscriptions.user_id` -> `users`, `saved_view_pins.team_id` -> `teams`, `saved_view_pins.user_id` -> `workspace_members`, `saved_view_user_state.user_id` -> `workspace_members`, `favorites.user_id` -> `workspace_members`, `recent_items.user_id` -> `workspace_members`, `recent_searches.user_id` -> `workspace_members`, `recent_searches.user_id` -> `users`, `dashboards.team_id` -> `teams`, `dashboards.owner_id` -> `users`, `dashboard_schedules.run_as_user_id` -> `workspace_members`, `dashboard_role_templates.role_id` -> `roles`, `bi_credentials.created_by_id` -> `workspace_members`, `bi_credentials.revoked_by_id` -> `workspace_members`, `documents.team_id` -> `teams`, `documents.last_edited_by_id` -> `users`, `documents.edit_lock_holder` -> `users`, `document_comments.author_id` -> `workspace_members`, `document_comments.resolved_by_id` -> `workspace_members`, `document_templates.team_id` -> `teams`, `collab_connections.user_id` -> `workspace_members`, `collab_connections.user_id` -> `users`, `collab_chunks.user_id` -> `workspace_members`, `doc_edit_requests.requester_id` -> `workspace_members`, `doc_edit_requests.resolved_by_id` -> `workspace_members`, `doc_drafts.user_id` -> `workspace_members`, `kb_articles.owner_id` -> `users`, `kb_article_versions.author_id` -> `workspace_members`, `kb_article_versions.reviewer_id` -> `workspace_members`, `kb_feedback.user_id` -> `workspace_members`, `kb_deflections.user_id` -> `workspace_members`
 
 </details>
 

@@ -15,9 +15,9 @@ Counts on Nov 23 (unit counts from the script, rows counted by hand): **53 units
 ## 1. Units not in the counted first release (GENERATED)
 
 <!-- BEGIN GENERATED: skipped-units (python3 tools/work-units/skiplist.py) -->
-Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (33 `after` units, 35.5 days) and the counted table (`work-units.json`, 1156 units).
+Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (52 `after` units, 57.5 days) and the counted table (`work-units.json`, 1159 units).
 
-**53 units, 60.0 session-days not counted** (S/M/L = 12/28/13). Counted units that name any of them in their dependency text: **none**.
+**72 units, 82.0 session-days not counted** (S/M/L = 16/38/18). Counted units that name any of them in their dependency text: **none**.
 
 | Group | Units | Days | Why skipped | Entry criteria | Gated by |
 |---|---|---|---|---|---|
@@ -26,6 +26,8 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | F21 later adapters, two-way sync flag and compat exports | 6 | 4.5 | R3B-C3 (batch 20): Jira Server/DC, Jira XML, GitHub adapters, Linear and Jira compat CSV and the two-way sync rollout flag are after the first release. | F21 slices a to c merged (U12, U13, U16, U18, U21, U24); egress rules RULE-58 reused; two-way flag on for our workspace only. | owner schedule only; no spike |
 | F21 units that follow F30 (external ids, stub-search wizard step) | 2 | 1.5 | Batch 17 D1: F30 is after the first release; these two units only make sense with F30-U16 and U17. | F30 entry criteria closed (F30 section 1.5) and F30-U16, U17 merged. | same gate as F30 (spike S12, counsel review) |
 | Settings parity units (custom emojis, Google Sheets, AI and agents, Loops, MCP connectors, agent personalization) | 17 | 18.5 | Proposals awaiting owner (batch 26, `review/linear-settings-parity.md` autopilot picks 2 and 3): none of these is in the first release. | Phase 4 entry for AI and Loops (`04-phases.md`); entitlements `ai`, `ai_byo_key`, `loops` and every flag default off; F18-19 and F28-U26 merged; owner confirms the picks. | owner confirmation of batch 26 picks; no spike |
+| Admin tier deferrals (cross-company mode, access reviews, operator tier; batch 27) | 14 | 17.5 | Owner decision Nov 24 (`review/hierarchy-and-admin-tiers.md` B3): defer the cross-company mode, the operator tier and access reviews until the first MSP customer, a hosted operator organisation or a compliance ask. | First MSP customer or compliance request; F02-13 and F02-18 merged; the deferred tables (`organizations`, `organization_grants`, `access_reviews`, `instance_operator_scopes`) are expand-only migrations. | owner schedule only; no spike |
+| Batch 27 observed-feature units (Pulse, release pipelines, team permission defaults) | 5 | 4.5 | Proposals awaiting owner (batch 27): Linear features seen in the settings observation, off by default behind entitlements; not in the first release. | Owner confirms the picks; entitlements `release_pipelines`, `team_permission_defaults` and flag `pulse.enabled` default off; F17-U11, F11-14, F03-09 merged. | owner confirmation of batch 27 picks; no spike |
 | F30 archive tiering (18 units, table kept in the doc, not counted) | 18 | 23.0 | Batch 17 D1 (after the first release); R3B-A1 measure first; R3B-R1 bounded copies; R3B-A2 auto-unarchive. | F30 section 1.5: spike S12 run with bytes per table on a 100k-issue seed, at least 80 percent of bytes in the heavy history tables (proposal), counsel sign-off on the 30 and 35 day numbers, D-F30-6 confirmed, plan gate error 402 or 422 answered (X5), `tiered` tombstone reason, single `Problem` schema. | spike S12 (brief only, not run); counsel review; X5 |
 
 **F05 later units (canned and translate hooks, inline anchored comments)**
@@ -63,8 +65,8 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 
 | ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
 |---|---|---|---|---|---|---|
-| F21:F21-U35 | External ids for every source and sink (D-F30-3) | M | after | U08, U09, U10, U11, U12, U13, U31, F30-U16 | none | features/F21-import-sync-export.md:1588 |
-| F21:F21-U36 | UI: wizard step "What stays searchable after archive" | S | after | U24, U25, F30-U17 | none | features/F21-import-sync-export.md:1589 |
+| F21:F21-U35 | External ids for every source and sink (D-F30-3) | M | after | U08, U09, U10, U11, U12, U13, U31, F30-U16 | none | features/F21-import-sync-export.md:1589 |
+| F21:F21-U36 | UI: wizard step "What stays searchable after archive" | S | after | U24, U25, F30-U17 | none | features/F21-import-sync-export.md:1590 |
 
 **Settings parity units (custom emojis, Google Sheets, AI and agents, Loops, MCP connectors, agent personalization)**
 
@@ -87,6 +89,35 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | F28:F28-U48 | MCP connectors (outbound): allow-list, store, secret reference (after first release, proposal) | M | after | F28-U26, F18-33 | none | features/F28-sdks-cli-mcp-explorer.md:1108 |
 | F28:F28-U49 | MCP connector client: tool discovery, per-loop tool scope, egress guard (after first release, proposal) | L | after | F28-U48, F28-U23, F18-34 | none | features/F28-sdks-cli-mcp-explorer.md:1109 |
 | F28:F28-U50 | UI: Settings > Integrations > MCP connectors (after first release, proposal) | M | after | F28-U48, F26-U21 | none | features/F28-sdks-cli-mcp-explorer.md:1110 |
+
+**Admin tier deferrals (cross-company mode, access reviews, operator tier; batch 27)**
+
+| ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
+|---|---|---|---|---|---|---|
+| F02:F02-19 | Access reviews (generate, items, decide, sign-off, CSV) (after first release, batch 27) | L | after | F02-13, F02-18 | none | features/F02-members-roles-access.md:2114 |
+| F02:F02-22 | Organisations (cross-company) (after first release, batch 27) | M | after | F02-06 | none | features/F02-members-roles-access.md:2117 |
+| F02:F02-39 | Org grants contract, mocks, migration request (after first release, batch 27) | S | after | F02-01 | none | features/F02-members-roles-access.md:2131 |
+| F02:F02-40 | Grants service, repo and handlers (after first release, batch 27) | L | after | F02-22, F02-39, 01 `organization_grants` | none | features/F02-members-roles-access.md:2132 |
+| F02:F02-41 | L1c grant extension and authzcache grants (after first release, batch 27) | L | after | F02-03, F02-39, 01 L1c provider | none | features/F02-members-roles-access.md:2133 |
+| F02:F02-42 | Grant expiry job, revocation hooks, notices (after first release, batch 27) | M | after | F02-40, F02-20 | none | features/F02-members-roles-access.md:2134 |
+| F02:F02-43 | UI: Organisation sharing tab, grant and revoke dialogs (after first release, batch 27) | L | after | F02-39, F02-23, F02-26 | none | features/F02-members-roles-access.md:2135 |
+| F02:F02-44 | UI: Share-with-company entry points and shared-by badge (after first release, batch 27) | S | after | F02-39, F02-43 | none | features/F02-members-roles-access.md:2136 |
+| F02:F02-45 | Cross-org leakage matrix and property tests (after first release, batch 27) | L | after | F02-40, F02-41, F02-42 | none | features/F02-members-roles-access.md:2137 |
+| F02:F02-47 | E2E: org sharing journey (after first release, batch 27) | M | after | F02-43, F02-44, F02-45 | none | features/F02-members-roles-access.md:2139 |
+| F10:U-F10-31 | Grant-aware project reads (cross-company) (after first release, batch 27) | M | after | U-F10-04, F02-41 | none | features/F10-projects-roadmap.md:1345 |
+| F10:U-F10-32 | UI: share dialog warning and shared-by badge (after first release, batch 27) | S | after | U-F10-19, F02-44 | none | features/F10-projects-roadmap.md:1346 |
+| F10:U-F10-33 | Tests: per-org share and cross-org project leakage (after first release, batch 27) | M | after | U-F10-30, U-F10-31, U-F10-32 | none | features/F10-projects-roadmap.md:1347 |
+| F25:U50 | Operator tier and scopes (after first release, batch 27) | M | after | U45, U14 | none | features/F25-billing-plans-instance-admin.md:1538 |
+
+**Batch 27 observed-feature units (Pulse, release pipelines, team permission defaults)**
+
+| ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
+|---|---|---|---|---|---|---|
+| F03:F03-36 | Team permission defaults (workspace baseline a team may only tighten; Enterprise entitlement `team_permission_defaults`) (after first release, batch 27, proposal) | M | after | F03-09, F02-13 | none | features/F03-workspace-teams-blueprints.md:1773 |
+| F11:F11-32 | Release pipelines: table `release_pipelines`, `versions.pipeline_id`, continuous and scheduled kinds with stages (after first release, batch 27, proposal) | M | after | F11-14, 04 7.4 | none | features/F11-cycles-releases.md:1385 |
+| F11:F11-33 | UI: Settings > Features > Releases (pipeline list, create, stages editor) (after first release, batch 27, proposal) | M | after | F11-32, F26-U21 | none | features/F11-cycles-releases.md:1386 |
+| F17:F17-U46 | Pulse feed and summary schedule (workspace default plus personal override) (after first release, batch 27, proposal) | M | after | F17-U11, U-F10-10 | none | features/F17-notifications-realtime.md:1250 |
+| F17:F17-U47 | UI: Pulse page and Settings > Features > Pulse, personal schedule in Preferences (after first release, batch 27, proposal) | S | after | F17-U46, F26-U21 | none | features/F17-notifications-realtime.md:1251 |
 
 **F30 archive tiering (18 units, table kept in the doc, not counted)**
 
@@ -196,7 +227,7 @@ Units per spike:
 | S9 | F25:U47 | Move orchestrator (tier and database moves) | L | - |
 | S9 | F25:U48 | Lifecycle: suspend, read-only, export, delete, crypto-shred, restore-one-company | L | - |
 | S9 | F25:U49 | Support access: grants, consent, session, expiry | M | - |
-| S9 | F25:U50 | Operator tier and scopes | M | - |
+| S9 | F25:U50 | Operator tier and scopes (after first release, batch 27) | M | after |
 | S9 | F25:U51 | Tenant summary, usage rollup and cost report | M | - |
 | S9 | F25:U52 | Console API: companies, placements, limits, moves, fleet | L | - |
 | S9 | F25:U53 | Console UI: companies list, detail, placement card, create dialog, move wizard, limits | L | - |

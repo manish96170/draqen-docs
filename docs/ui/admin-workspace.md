@@ -33,6 +33,23 @@ Renameable terms (singular + plural, per language): **Issue, Sub-issue, Team, Pr
 
 Data: `blueprints(id, key, name, version, definition jsonb, signature, source, is_builtin)`, `workspace_blueprint_applications(workspace_id, blueprint_id, version, applied_by_id, applied_at, merge_report jsonb)`.
 
+## 3a. Issue and project settings pages (batch 27; autopilot picks awaiting owner)
+
+### 3b. Issue templates manager (Settings > Issues > Templates)
+Route `/admin/templates`; permission `issue.template.manage`; tier GA; unit F04-U43. One table over `issue_templates` with columns name, type, scope (workspace or team), default for type, updated, owner (personal templates are not listed). Actions: new template (editor dialog with the payload fields of `data-model/02` 3.23), duplicate, archive, set as default for its type, reorder. The team Defaults tab (`ui/admin-teams.md` 1a) shows the same table filtered to the team plus workspace templates (read-only there). Observed Linear: workspace templates plus team templates, three kinds (issue, project, document), form-style issue templates and per-audience defaults; Draqen ships plain issue templates and bug templates now; **form templates and a separate default for non-members are not planned** (delta in `review/linear-settings-parity.md` section 8). States: empty (explains scope), loading skeleton, forbidden (page 404). a11y: table with roving tabindex.
+
+### 3c. Project statuses (Settings > Projects > Statuses)
+Route `/admin/project-statuses`; permission `project.status.manage`; unit U-F10-41. Five category groups in fixed order; inside each, a draggable list of statuses (name, description, colour, project count). Add status per category; edit; set default (one row); archive or delete opens **Replace status** dialog when projects use it (choose the replacement in the same category or another, shows the project count, runs as a job above 250). A category must keep one active status. Rows owned by an import or sync show "managed by <source>" and are read-only.
+
+### 3d. Project labels (Settings > Projects > Labels)
+Route `/admin/project-labels`; permission `project.label.manage`; list with new, group is not supported; rename, recolour, archive, merge (`project_label.*` events).
+
+### 3e. Project and initiative updates (Settings > Projects > Updates)
+Route `/admin/project-updates`: schedule select (none, weekly, biweekly, monthly plus weekday) for projects, the same for initiatives when enabled, and the Slack route picker (`channel_routes`). Default "No expectation for updates".
+
+### 3f. Project templates manager (Settings > Projects > Templates)
+Route `/admin/project-templates`; permission `project.template.manage`; entitlement `projects_adv`; units U-F10-13 (API) and U-F10-26 (page). List of workspace and team templates, create from a project, edit the definition (v1 JSON form: milestones, issues, labels, role defaults, documents, reminder switch default off), set default per scope, delete; "Feature project" and "Bug bash" presets are read-only. Editor validates against `contract/schemas/project-template.v1.json`; status in a template is chosen by status name and resolved at apply time (falls back to the default status with a warning).
+
 ## 4. Branding (decided)
 Logo, favicon, accent colour and theme tokens, **custom domain** (for customer-facing links and emails), **email templates** (header/footer/sender name/reply-to), customer-facing footer and legal text (per language).
 - **Inheritance:** deployment-level default branding (instance config) -> workspace override. A deployment can serve many workspaces with one brand (per-client deployment) or each workspace its own.

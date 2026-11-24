@@ -53,6 +53,14 @@ GROUPS = {
                      "Proposals awaiting owner (batch 26, `review/linear-settings-parity.md` autopilot picks 2 and 3): none of these is in the first release.",
                      "Phase 4 entry for AI and Loops (`04-phases.md`); entitlements `ai`, `ai_byo_key`, `loops` and every flag default off; F18-19 and F28-U26 merged; owner confirms the picks.",
                      "owner confirmation of batch 26 picks; no spike"),
+    "tiers-later": ("Admin tier deferrals (cross-company mode, access reviews, operator tier; batch 27)",
+                    "Owner decision Nov 24 (`review/hierarchy-and-admin-tiers.md` B3): defer the cross-company mode, the operator tier and access reviews until the first MSP customer, a hosted operator organisation or a compliance ask.",
+                    "First MSP customer or compliance request; F02-13 and F02-18 merged; the deferred tables (`organizations`, `organization_grants`, `access_reviews`, `instance_operator_scopes`) are expand-only migrations.",
+                    "owner schedule only; no spike"),
+    "b27-later": ("Batch 27 observed-feature units (Pulse, release pipelines, team permission defaults)",
+                  "Proposals awaiting owner (batch 27): Linear features seen in the settings observation, off by default behind entitlements; not in the first release.",
+                  "Owner confirms the picks; entitlements `release_pipelines`, `team_permission_defaults` and flag `pulse.enabled` default off; F17-U11, F11-14, F03-09 merged.",
+                  "owner confirmation of batch 27 picks; no spike"),
     "F30": ("F30 archive tiering (18 units, table kept in the doc, not counted)",
             "Batch 17 D1 (after the first release); R3B-A1 measure first; R3B-R1 bounded copies; R3B-A2 auto-unarchive.",
             "F30 section 1.5: spike S12 run with bytes per table on a 100k-issue seed, at least 80 percent of bytes in the heavy history tables (proposal), counsel sign-off on the 30 and 35 day numbers, D-F30-6 confirmed, plan gate error 402 or 422 answered (X5), `tiered` tombstone reason, single `Problem` schema.",
@@ -141,7 +149,16 @@ PARITY_LATER = {"F05:F05-U33", "F05:F05-U34", "F05:F05-U35", "F21:F21-U41", "F21
                 "F28:F28-U48", "F28:F28-U49", "F28:F28-U50"} | {"F18:F18-%d" % n for n in range(30, 37)}
 
 
+TIERS_LATER = {"F02:F02-19", "F02:F02-22", "F02:F02-39", "F02:F02-40", "F02:F02-41", "F02:F02-42", "F02:F02-43",
+               "F02:F02-44", "F02:F02-45", "F02:F02-47", "F10:U-F10-31", "F10:U-F10-32", "F10:U-F10-33", "F25:U50"}
+B27_LATER = {"F03:F03-36", "F11:F11-32", "F11:F11-33", "F17:F17-U46", "F17:F17-U47"}
+
+
 def group_of(u):
+    if u["id"] in TIERS_LATER:
+        return "tiers-later"
+    if u["id"] in B27_LATER:
+        return "b27-later"
     if u["id"] in PARITY_LATER:
         return "parity-later"
     if u["feature"] == "F30":

@@ -27,7 +27,7 @@ Mapping notes for people who know one tool. Jira equivalents come from product k
 
 | Linear term | Closest Jira term | Draqen |
 |---|---|---|
-| Initiative | **Initiative level of Jira Plans (Advanced Roadmaps)**, the hierarchy level above Epic. **Not the Epic.** | Not built; after the first release (catalog E5, `04-phases.md` P3); `ui/planning.md` 4a |
+| Initiative | **Initiative level of Jira Plans (Advanced Roadmaps)**, the hierarchy level above Epic. **Not the Epic.** | Built in batch 27: flat (one level), tier GA, counted, off by default per workspace (owner decision Nov 24; ADR-015); `ui/planning.md` 4a.1 |
 | Project | Closest to an Epic (cross-team deliverable with lead, dates, health, milestones, updates) | F10 Projects; Epic also exists as an issue type (level 2) |
 | Release | Version (fix version) and release notes | F11 keeps both |
 | Asks | JSM request channels (portal, email, widget, Slack) | F16 + F20 + F14 intake (`ui/admin-integrations.md` 6a) |

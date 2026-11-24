@@ -11765,6 +11765,312 @@ events:
     retention: "audit_log, plan retention"
     enum_extensions: []
     sources: ["addenda/F10-events.md"]
+  - type: "initiative.created"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "create in initiative list or detail"
+    emitter: "planning"
+    payload: "`initiative {id, name, slug, status, owner_id?, target_date?}`"
+    updated_from: null
+    visibility: "I"
+    webhook: "Initiative/create"
+    notify_rule: "NT: mention"
+    consumers_other: "RT AN"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "initiative.updated"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "edit fields or membership of projects"
+    emitter: "planning"
+    payload: "`initiative {...}, changed[] (incl. project_ids)`"
+    updated_from: "`{name, summary, owner_id, start_date, target_date}`"
+    visibility: "I"
+    webhook: "→Initiative/update"
+    notify_rule: "—"
+    consumers_other: "RT"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "initiative.status_changed"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "status picker"
+    emitter: "planning"
+    payload: "`from, to enum(planned,started,completed,canceled)`"
+    updated_from: null
+    visibility: "I"
+    webhook: "→Initiative/update"
+    notify_rule: "NT: initiative_update (owner, subscribers)"
+    consumers_other: "AN"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "initiative.health_changed"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "update post"
+    emitter: "planning"
+    payload: "`from?, to enum(on_track,at_risk,off_track)`"
+    updated_from: null
+    visibility: "I"
+    webhook: "→Initiative/update"
+    notify_rule: "NT: initiative_update"
+    consumers_other: "AN"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "initiative.owner_changed"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "owner picker"
+    emitter: "planning"
+    payload: "`from_owner_id?, to_owner_id?`"
+    updated_from: null
+    visibility: "I"
+    webhook: "→Initiative/update"
+    notify_rule: "NT: assignment (new owner)"
+    consumers_other: "AN"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "initiative.archived"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "archive"
+    emitter: "planning"
+    payload: "`initiative_id`"
+    updated_from: null
+    visibility: "I"
+    webhook: "→Initiative/update"
+    notify_rule: "—"
+    consumers_other: "RT"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "initiative.unarchived"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "unarchive"
+    emitter: "planning"
+    payload: "`initiative_id`"
+    updated_from: null
+    visibility: "I"
+    webhook: "→Initiative/update"
+    notify_rule: "—"
+    consumers_other: "RT"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "initiative.deleted"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "delete (projects detached)"
+    emitter: "planning"
+    payload: "`initiative_id, detached_project_count int`"
+    updated_from: null
+    visibility: "I"
+    webhook: "Initiative/remove"
+    notify_rule: "—"
+    consumers_other: "RT AU"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "initiative.restored"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "undo delete"
+    emitter: "planning"
+    payload: "`initiative {id, name, slug}`"
+    updated_from: null
+    visibility: "I"
+    webhook: "→Initiative/update"
+    notify_rule: "—"
+    consumers_other: "RT"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "initiative_update.created"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "post update"
+    emitter: "planning"
+    payload: "`update {id, initiative_id, author_id, health, body {text}, mention_user_ids}`"
+    updated_from: null
+    visibility: "I"
+    webhook: "InitiativeUpdate/create"
+    notify_rule: "NT: initiative_update (owner, subscribers), mention"
+    consumers_other: "RT AN"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "initiative_update.updated"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "edit own update"
+    emitter: "planning"
+    payload: "`update {...}`"
+    updated_from: "`{body, health}`"
+    visibility: "I"
+    webhook: "→InitiativeUpdate/update"
+    notify_rule: "—"
+    consumers_other: "RT"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "initiative_update.deleted"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "delete update"
+    emitter: "planning"
+    payload: "`update_id, initiative_id`"
+    updated_from: null
+    visibility: "I"
+    webhook: "InitiativeUpdate/remove"
+    notify_rule: "—"
+    consumers_other: "RT"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "project_status.created"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "add project status in Settings > Projects > Statuses"
+    emitter: "planning"
+    payload: "`status {id, name, category, color, is_default}`"
+    updated_from: null
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "AU"
+    idempotency: "V"
+    ordering: "W"
+    store: "AL"
+    retention: "audit_log, plan retention"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "project_status.updated"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "rename, recolour, reorder, set default"
+    emitter: "planning"
+    payload: "`status {...}`"
+    updated_from: "`{name, description, color, sort_key, is_default}`"
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "AU"
+    idempotency: "V"
+    ordering: "W"
+    store: "AL"
+    retention: "audit_log, plan retention"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "project_status.deleted"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "delete or archive with replacement"
+    emitter: "planning"
+    payload: "`status_id, replaced_by_status_id?, project_count int`"
+    updated_from: null
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "AU"
+    idempotency: "V"
+    ordering: "W"
+    store: "AL"
+    retention: "audit_log, plan retention"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "release_pipeline.created"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "create pipeline (later, F11-32)"
+    emitter: "planning"
+    payload: "`pipeline {id, name, kind enum(continuous,scheduled), scope_type}`"
+    updated_from: null
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "AU"
+    idempotency: "V"
+    ordering: "W"
+    store: "AL"
+    retention: "audit_log, plan retention"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "release_pipeline.updated"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "edit stages or state"
+    emitter: "planning"
+    payload: "`pipeline {...}`"
+    updated_from: "`{name, stages, is_active}`"
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "AU"
+    idempotency: "V"
+    ordering: "W"
+    store: "AL"
+    retention: "audit_log, plan retention"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
+  - type: "release_pipeline.deleted"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "delete pipeline"
+    emitter: "planning"
+    payload: "`pipeline_id`"
+    updated_from: null
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "AU"
+    idempotency: "V"
+    ordering: "W"
+    store: "AL"
+    retention: "audit_log, plan retention"
+    enum_extensions: []
+    sources: ["addenda/F10-events.md"]
   - type: "kb_article.publish_failed"
     section: "3.11 Document and knowledge base"
     emitter_inferred: true

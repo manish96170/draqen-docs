@@ -1,6 +1,6 @@
 # Planning, views, content: Cycles, releases, share links
 
-Domain `planning-views-content` (data-model file `04-planning-views-content.md`). 9 tables, 30 relationships drawn, 12 stub entities for tables of other subsystems.
+Domain `planning-views-content` (data-model file `04-planning-views-content.md`). 10 tables, 33 relationships drawn, 12 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -120,6 +120,7 @@ erDiagram
     int done_count
     int unresolved_count
     int restricted_count
+    uuid pipeline_id FK "-> release_pipelines"
     timestamptz created_at
     timestamptz updated_at
     int version
@@ -159,6 +160,25 @@ erDiagram
     timestamptz created_at
     timestamptz updated_at
     int version
+    text created_by_type
+    uuid created_by_id "null"
+  }
+  release_pipelines {
+    uuid id PK
+    uuid workspace_id
+    text name
+    text kind
+    text scope_type
+    uuid team_id FK "-> teams"
+    uuid project_id FK "-> projects"
+    jsonb stages
+    boolean is_active
+    text sort_key
+    timestamptz created_at
+    timestamptz updated_at
+    int version
+    timestamptz archived_at "null"
+    timestamptz deleted_at "null"
     text created_by_type
     uuid created_by_id "null"
   }
@@ -244,11 +264,14 @@ erDiagram
   teams |o--o{ versions : "team_id (tenant)"
   projects |o--o{ versions : "project_id (tenant)"
   import_jobs |o--o{ versions : "import_job_id (tenant)"
+  release_pipelines |o--o{ versions : "pipeline_id (tenant)"
   issues ||--o{ issue_versions : "issue_id (tenant)"
   versions ||--o{ issue_versions : "version_id (tenant)"
   workspace_members |o--o{ issue_versions : "added_by_id (tenant)"
   versions ||--o| releases : "version_id (tenant)"
   workspace_members |o--o{ releases : "published_by_id (tenant)"
+  teams |o--o{ release_pipelines : "team_id (tenant)"
+  projects |o--o{ release_pipelines : "project_id (tenant)"
   customers |o--o{ share_links : "restrict_customer_id (tenant)"
   files |o--o{ share_links : "snapshot_file_id (tenant)"
   users |o--o{ share_links : "revoked_by_id"
@@ -265,9 +288,10 @@ erDiagram
 | [`member_capacity`](../tables/04-planning-views-content.md#member_capacity) | 13 | `id` | 4 | 0 | - |
 | [`cycle_completions`](../tables/04-planning-views-content.md#cycle_completions) | 12 | `id` | 4 | 1 | - |
 | [`cycle_completion_items`](../tables/04-planning-views-content.md#cycle_completion_items) | 8 | `completion_id`, `issue_id` | 5 | 0 | - |
-| [`versions`](../tables/04-planning-views-content.md#versions) | 27 | `id` | 3 | 4 | - |
+| [`versions`](../tables/04-planning-views-content.md#versions) | 28 | `id` | 4 | 4 | - |
 | [`issue_versions`](../tables/04-planning-views-content.md#issue_versions) | 6 | `issue_id`, `version_id`, `kind` | 3 | 0 | - |
 | [`releases`](../tables/04-planning-views-content.md#releases) | 21 | `id` | 2 | 0 | - |
+| [`release_pipelines`](../tables/04-planning-views-content.md#release_pipelines) | 17 | `id` | 2 | 1 | - |
 | [`share_links`](../tables/04-planning-views-content.md#share_links) | 24 | `id` | 5 | 0 | - |
 
 Back to [index](../README.md) · [overview](00-overview.md) · [relationships](../relationships.md)

@@ -5233,48 +5233,6 @@
    "on_critical_path": false
   },
   {
-   "id": "F02:F02-19",
-   "feature": "F02",
-   "local_id": "F02-19",
-   "num": 19,
-   "title": "Access reviews (generate, items, decide, sign-off, CSV)",
-   "side": "api",
-   "files_raw": "`internal/identity/reviews/{generate,items,csv,decide,signoff}.go`, `http/{access_reviews,review_items}.go`, `jobs/access_review_run.go`",
-   "paths": [
-    "internal/identity/reviews/generate.go",
-    "internal/identity/reviews/items.go",
-    "internal/identity/reviews/csv.go",
-    "internal/identity/reviews/decide.go",
-    "internal/identity/reviews/signoff.go",
-    "{F02}/http/access_reviews.go",
-    "{F02}/http/review_items.go",
-    "{F02}/jobs/access_review_run.go"
-   ],
-   "deps_raw": "F02-13, F02-18",
-   "acceptance": "RULE-57,58; 10k members generate < 60 s; CSV injection-safe; signed review immutable",
-   "size": "L",
-   "parallel_with": "18",
-   "source": "features/F02-members-roles-access.md:2114",
-   "slice": "",
-   "deps": [
-    "F02:F02-13",
-    "F02:F02-18"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F02:F02-13",
-    "F02:F02-18"
-   ],
-   "level": 6,
-   "level_after_spikes": 6,
-   "duration_days": 2.0,
-   "earliest_finish_days": 11.0,
-   "on_critical_path": false
-  },
-  {
    "id": "F02:F02-20",
    "feature": "F02",
    "local_id": "F02-20",
@@ -5348,42 +5306,6 @@
    "external": [
     "01"
    ],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F02:F02-06"
-   ],
-   "level": 4,
-   "level_after_spikes": 4,
-   "duration_days": 1.0,
-   "earliest_finish_days": 7.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F02:F02-22",
-   "feature": "F02",
-   "local_id": "F02-22",
-   "num": 22,
-   "title": "Organisations (cross-company)",
-   "side": "api",
-   "files_raw": "`internal/identity/orgs/{service,repo}.go`, `http/{orgs,orgs_assign}.go`",
-   "paths": [
-    "internal/identity/orgs/service.go",
-    "internal/identity/orgs/repo.go",
-    "{F02}/http/orgs.go",
-    "{F02}/http/orgs_assign.go"
-   ],
-   "deps_raw": "F02-06",
-   "acceptance": "RULE-61; disabled in single mode; conflicting-team check",
-   "size": "M",
-   "parallel_with": "21",
-   "source": "features/F02-members-roles-access.md:2117",
-   "slice": "",
-   "deps": [
-    "F02:F02-06"
-   ],
-   "soft_deps": [],
-   "external": [],
    "unresolved": [],
    "deps_resolved": [
     "F00:U00",
@@ -5792,10 +5714,8 @@
     "F02:F02-16",
     "F02:F02-17",
     "F02:F02-18",
-    "F02:F02-19",
     "F02:F02-20",
-    "F02:F02-21",
-    "F02:F02-22"
+    "F02:F02-21"
    ],
    "soft_deps": [],
    "external": [],
@@ -5815,15 +5735,13 @@
     "F02:F02-16",
     "F02:F02-17",
     "F02:F02-18",
-    "F02:F02-19",
     "F02:F02-20",
-    "F02:F02-21",
-    "F02:F02-22"
+    "F02:F02-21"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 6,
+   "level_after_spikes": 6,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.0,
+   "earliest_finish_days": 10.0,
    "on_critical_path": false
   },
   {
@@ -5863,10 +5781,8 @@
     "F02:F02-16",
     "F02:F02-17",
     "F02:F02-18",
-    "F02:F02-19",
     "F02:F02-20",
     "F02:F02-21",
-    "F02:F02-22",
     "F02:F02-23"
    ],
    "soft_deps": [],
@@ -5887,16 +5803,14 @@
     "F02:F02-16",
     "F02:F02-17",
     "F02:F02-18",
-    "F02:F02-19",
     "F02:F02-20",
     "F02:F02-21",
-    "F02:F02-22",
     "F02:F02-23"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 6,
+   "level_after_spikes": 6,
    "duration_days": 2.0,
-   "earliest_finish_days": 13.0,
+   "earliest_finish_days": 11.0,
    "on_critical_path": false
   },
   {
@@ -5941,10 +5855,8 @@
     "F02:F02-16",
     "F02:F02-17",
     "F02:F02-18",
-    "F02:F02-19",
     "F02:F02-20",
     "F02:F02-21",
-    "F02:F02-22",
     "F02:F02-24",
     "F02:F02-25",
     "F02:F02-26",
@@ -5971,10 +5883,8 @@
     "F02:F02-16",
     "F02:F02-17",
     "F02:F02-18",
-    "F02:F02-19",
     "F02:F02-20",
     "F02:F02-21",
-    "F02:F02-22",
     "F02:F02-24",
     "F02:F02-25",
     "F02:F02-26",
@@ -5986,7 +5896,7 @@
    "level": 8,
    "level_after_spikes": 8,
    "duration_days": 2.0,
-   "earliest_finish_days": 13.0,
+   "earliest_finish_days": 11.5,
    "on_critical_path": false
   },
   {
@@ -6030,10 +5940,8 @@
     "F02:F02-37",
     "F02:F02-17",
     "F02:F02-18",
-    "F02:F02-19",
     "F02:F02-20",
     "F02:F02-21",
-    "F02:F02-22",
     "F02:F02-23",
     "F02:F02-24",
     "F02:F02-25",
@@ -6070,10 +5978,8 @@
     "F02:F02-16",
     "F02:F02-17",
     "F02:F02-18",
-    "F02:F02-19",
     "F02:F02-20",
     "F02:F02-21",
-    "F02:F02-22",
     "F02:F02-23",
     "F02:F02-24",
     "F02:F02-25",
@@ -6092,7 +5998,7 @@
    "level": 9,
    "level_after_spikes": 9,
    "duration_days": 0.5,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 12.0,
    "on_critical_path": false
   },
   {
@@ -6137,281 +6043,6 @@
    "on_critical_path": false
   },
   {
-   "id": "F02:F02-39",
-   "feature": "F02",
-   "local_id": "F02-39",
-   "num": 39,
-   "title": "Org grants contract, mocks, migration request",
-   "side": "docs",
-   "files_raw": "`draqen-api/contract/org_grants.yaml`, `draqen-api/testdata/identity/org_grants/mocks.json`, `draqen-ui/mocks/org-grants/orgGrants.ts`",
-   "paths": [
-    "{F02}/draqen-api/contract/org_grants.yaml",
-    "{F02}/draqen-api/testdata/identity/org_grants/mocks.json",
-    "{F02}/draqen-ui/mocks/org-grants/orgGrants.ts"
-   ],
-   "deps_raw": "F02-01",
-   "acceptance": "section 4.4 lints (spectral), Go stubs + TS types generate; mock bodies validate; table `organization_grants(grantor_org_id, grantee_org_id, scope_type, scope_id, level, expires_at, granted_by_id)` confirmed present in data-model/01",
-   "size": "S",
-   "parallel_with": "F02-23",
-   "source": "features/F02-members-roles-access.md:2131",
-   "slice": "",
-   "deps": [
-    "F02:F02-01"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F02:F02-01"
-   ],
-   "level": 3,
-   "level_after_spikes": 3,
-   "duration_days": 0.5,
-   "earliest_finish_days": 3.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F02:F02-40",
-   "feature": "F02",
-   "local_id": "F02-40",
-   "num": 40,
-   "title": "Grants service, repo and handlers",
-   "side": "api",
-   "files_raw": "`internal/identity/orggrants/{service,repo,validate,derive_grantor,preview}.go`, `internal/identity/http/org_grants_{list,create,update,revoke,preview}.go`",
-   "paths": [
-    "internal/identity/orggrants/service.go",
-    "internal/identity/orggrants/repo.go",
-    "internal/identity/orggrants/validate.go",
-    "internal/identity/orggrants/derive_grantor.go",
-    "internal/identity/orggrants/preview.go",
-    "internal/identity/http/org_grants_list.go",
-    "internal/identity/http/org_grants_create.go",
-    "internal/identity/http/org_grants_update.go",
-    "internal/identity/http/org_grants_revoke.go",
-    "internal/identity/http/org_grants_preview.go"
-   ],
-   "deps_raw": "F02-22, F02-39, 01 `organization_grants`",
-   "acceptance": "RULE-70, 72, 75; grantor derived from scope owner (`grant_scope_not_owned`); idempotent upsert; expiry max enforced; feature off -> `cross_company_disabled`; events `organization_grant.created|updated|revoked` + audit `security` in the same tx; `authz_version` bump once",
-   "size": "L",
-   "parallel_with": "F02-41",
-   "source": "features/F02-members-roles-access.md:2132",
-   "slice": "",
-   "deps": [
-    "F02:F02-22",
-    "F02:F02-39"
-   ],
-   "soft_deps": [],
-   "external": [
-    "01"
-   ],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F02:F02-22",
-    "F02:F02-39"
-   ],
-   "level": 5,
-   "level_after_spikes": 5,
-   "duration_days": 2.0,
-   "earliest_finish_days": 9.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F02:F02-41",
-   "feature": "F02",
-   "local_id": "F02-41",
-   "num": 41,
-   "title": "L1c grant extension and authzcache grants",
-   "side": "api",
-   "files_raw": "`internal/identity/authz/l1c_grants.go`, `internal/identity/authzcache/grants.go`, `internal/identity/orggrants/oracle.go`",
-   "paths": [
-    "internal/identity/authz/l1c_grants.go",
-    "internal/identity/authzcache/grants.go",
-    "internal/identity/orggrants/oracle.go"
-   ],
-   "deps_raw": "F02-03, F02-39, 01 L1c provider",
-   "acceptance": "RULE-71, 73; `authz.OrgGrantFragment` returns empty fragment when disabled; level ceiling = intersection property test; 5,000-id array path and EXISTS fallback both match the oracle; snapshot build still < 40 ms p95",
-   "size": "L",
-   "parallel_with": "F02-40",
-   "source": "features/F02-members-roles-access.md:2133",
-   "slice": "",
-   "deps": [
-    "F02:F02-03",
-    "F02:F02-39"
-   ],
-   "soft_deps": [],
-   "external": [
-    "01"
-   ],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F02:F02-03",
-    "F02:F02-39"
-   ],
-   "level": 4,
-   "level_after_spikes": 4,
-   "duration_days": 2.0,
-   "earliest_finish_days": 5.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F02:F02-42",
-   "feature": "F02",
-   "local_id": "F02-42",
-   "num": 42,
-   "title": "Grant expiry job, revocation hooks, notices",
-   "side": "api",
-   "files_raw": "`internal/identity/jobs/expire_org_grants.go`, `internal/identity/orggrants/hooks.go`",
-   "paths": [
-    "internal/identity/jobs/expire_org_grants.go",
-    "internal/identity/orggrants/hooks.go"
-   ],
-   "deps_raw": "F02-40, F02-20",
-   "acceptance": "RULE-72; fake-clock expiry emits `organization_grant.expired`; 7-day warning notification once; team move / org delete / mode switch revoke or block (409 `grants_exist`)",
-   "size": "M",
-   "parallel_with": "F02-43",
-   "source": "features/F02-members-roles-access.md:2134",
-   "slice": "",
-   "deps": [
-    "F02:F02-20",
-    "F02:F02-40"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F02:F02-20",
-    "F02:F02-40"
-   ],
-   "level": 6,
-   "level_after_spikes": 6,
-   "duration_days": 1.0,
-   "earliest_finish_days": 10.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F02:F02-43",
-   "feature": "F02",
-   "local_id": "F02-43",
-   "num": 43,
-   "title": "UI: Organisation sharing tab, grant and revoke dialogs",
-   "side": "ui",
-   "files_raw": "`src/features/admin-access/orgs/sharing/{OrgSharingTab,GrantsTable,GrantDialog,GrantPreview,RevokeDialog,IncomingGrantDrawer}.tsx`, `src/features/admin-access/orgs/sharing/hooks/useOrgGrants.ts`",
-   "paths": [
-    "src/features/admin-access/orgs/sharing/OrgSharingTab.tsx",
-    "src/features/admin-access/orgs/sharing/GrantsTable.tsx",
-    "src/features/admin-access/orgs/sharing/GrantDialog.tsx",
-    "src/features/admin-access/orgs/sharing/GrantPreview.tsx",
-    "src/features/admin-access/orgs/sharing/RevokeDialog.tsx",
-    "src/features/admin-access/orgs/sharing/IncomingGrantDrawer.tsx",
-    "src/features/admin-access/orgs/sharing/hooks/useOrgGrants.ts"
-   ],
-   "deps_raw": "F02-39, F02-23, F02-26",
-   "acceptance": "section 9.10 states (loading, empty, forbidden, disabled, offline); exposure preview before save; Undo for revoke within 10 s; axe 0 serious; keyboard-only flow",
-   "size": "L",
-   "parallel_with": "F02-40",
-   "source": "features/F02-members-roles-access.md:2135",
-   "slice": "",
-   "deps": [
-    "F02:F02-23",
-    "F02:F02-26",
-    "F02:F02-39"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F02:F02-23",
-    "F02:F02-26",
-    "F02:F02-39"
-   ],
-   "level": 5,
-   "level_after_spikes": 5,
-   "duration_days": 2.0,
-   "earliest_finish_days": 7.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F02:F02-44",
-   "feature": "F02",
-   "local_id": "F02-44",
-   "num": 44,
-   "title": "UI: Share-with-company entry points and shared-by badge",
-   "side": "ui",
-   "files_raw": "`src/features/org-sharing/{ShareWithCompanyMenu,SharedByBadge,SharedWithMeFilter}.tsx`",
-   "paths": [
-    "src/features/org-sharing/ShareWithCompanyMenu.tsx",
-    "src/features/org-sharing/SharedByBadge.tsx",
-    "src/features/org-sharing/SharedWithMeFilter.tsx"
-   ],
-   "deps_raw": "F02-39, F02-43",
-   "acceptance": "menu shown only with `org.grant.manage` in cross-company mode; badge on granted items; `shared_with_me` filter chip; i18n `identity.orggrants.*` en + de",
-   "size": "S",
-   "parallel_with": "F02-45",
-   "source": "features/F02-members-roles-access.md:2136",
-   "slice": "",
-   "deps": [
-    "F02:F02-39",
-    "F02:F02-43"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F02:F02-39",
-    "F02:F02-43"
-   ],
-   "level": 6,
-   "level_after_spikes": 6,
-   "duration_days": 0.5,
-   "earliest_finish_days": 7.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F02:F02-45",
-   "feature": "F02",
-   "local_id": "F02-45",
-   "num": 45,
-   "title": "Cross-org leakage matrix and property tests",
-   "side": "api",
-   "files_raw": "`internal/identity/sec_test/org_grants_leakage_test.go`, `internal/identity/sec_test/org_grants_property_test.go`, `internal/identity/sec_test/org_grants_surfaces_test.go`",
-   "paths": [
-    "internal/identity/sec_test/org_grants_leakage_test.go",
-    "internal/identity/sec_test/org_grants_property_test.go",
-    "internal/identity/sec_test/org_grants_surfaces_test.go"
-   ],
-   "deps_raw": "F02-40, F02-41, F02-42",
-   "acceptance": "section 11.8: matrix of actors x grant sets x surfaces equals oracle; C sees 0 rows everywhere; restricted and internal-comment cases; revoke < 2 s on live SSE",
-   "size": "L",
-   "parallel_with": "F02-44",
-   "source": "features/F02-members-roles-access.md:2137",
-   "slice": "",
-   "deps": [
-    "F02:F02-40",
-    "F02:F02-41",
-    "F02:F02-42"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F02:F02-40",
-    "F02:F02-41",
-    "F02:F02-42"
-   ],
-   "level": 7,
-   "level_after_spikes": 7,
-   "duration_days": 2.0,
-   "earliest_finish_days": 12.0,
-   "on_critical_path": false
-  },
-  {
    "id": "F02:F02-46",
    "feature": "F02",
    "local_id": "F02-46",
@@ -6447,43 +6078,6 @@
    "level_after_spikes": 5,
    "duration_days": 0.5,
    "earliest_finish_days": 7.5,
-   "on_critical_path": false
-  },
-  {
-   "id": "F02:F02-47",
-   "feature": "F02",
-   "local_id": "F02-47",
-   "num": 47,
-   "title": "E2E: org sharing journey",
-   "side": "ui",
-   "files_raw": "`e2e/identity/org_grants.spec.ts`",
-   "paths": [
-    "e2e/identity/org_grants.spec.ts"
-   ],
-   "deps_raw": "F02-43, F02-44, F02-45",
-   "acceptance": "A grants team to B (view), B sees it, C does not; revoke removes it live; expiry via fake clock; customer admin invite blocked on foreign domain",
-   "size": "M",
-   "parallel_with": "F02-34",
-   "source": "features/F02-members-roles-access.md:2139",
-   "slice": "",
-   "deps": [
-    "F02:F02-43",
-    "F02:F02-44",
-    "F02:F02-45"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F02:F02-43",
-    "F02:F02-44",
-    "F02:F02-45"
-   ],
-   "level": 8,
-   "level_after_spikes": 8,
-   "duration_days": 1.0,
-   "earliest_finish_days": 13.0,
    "on_critical_path": false
   },
   {
@@ -9407,6 +9001,122 @@
    "level_after_spikes": 9,
    "duration_days": 0.5,
    "earliest_finish_days": 10.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F04:F04-U42",
+   "feature": "F04",
+   "local_id": "F04-U42",
+   "num": 42,
+   "title": "Hierarchy rules: same-team parent guard, move carries children and clears parent, default project from epic, `epic` filter key and group-by (ADR-015 R3, R7, R8, R15)",
+   "side": "api",
+   "files_raw": "`internal/issues/hierarchy/{guard,move_children,default_project}.go`, `db/migrations/issues/<ts>_parent_same_team.sql`, `internal/issues/filterfields/epic.go`",
+   "paths": [
+    "internal/issues/hierarchy/guard.go",
+    "internal/issues/hierarchy/move_children.go",
+    "internal/issues/hierarchy/default_project.go",
+    "db/migrations/issues/<ts>_parent_same_team.sql",
+    "internal/issues/filterfields/epic.go"
+   ],
+   "deps_raw": "F04-U06, F04-U12, F04-U17",
+   "acceptance": "RULE-6 rejects `parent_cross_team`; move default `include_sub_issues=true`, descendants above 250 run as a job, `cleared` lists `parent_id` when the parent stays; epic parent copies `project_id` once and never again; filter `epic` and group-by `epic` only where the team enables the epic type; software blueprint ships epic disabled; bulk import detaches cross-team parents with warning `parent_cross_team`",
+   "size": "M",
+   "parallel_with": "F04-U43",
+   "source": "features/F04-issues-core.md:2358",
+   "slice": "core",
+   "deps": [
+    "F04:F04-U06",
+    "F04:F04-U12",
+    "F04:F04-U17"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U06",
+    "F04:F04-U12",
+    "F04:F04-U17"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 1.0,
+   "earliest_finish_days": 8.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F04:F04-U43",
+   "feature": "F04",
+   "local_id": "F04-U43",
+   "num": 43,
+   "title": "UI: Templates manager (Settings > Issues > Templates, team Defaults tab list) with scope column, default per type, archive, duplicate",
+   "side": "ui",
+   "files_raw": "`src/features/admin-templates/{IssueTemplatesPage,TemplateRow,TemplateScopeFilter,TemplateEditorDialog}.tsx`, `src/features/admin-templates/api/templates.ts`",
+   "paths": [
+    "src/features/admin-templates/IssueTemplatesPage.tsx",
+    "src/features/admin-templates/TemplateRow.tsx",
+    "src/features/admin-templates/TemplateScopeFilter.tsx",
+    "src/features/admin-templates/TemplateEditorDialog.tsx",
+    "src/features/admin-templates/api/templates.ts"
+   ],
+   "deps_raw": "F04-U15, F04-U24, F26-U21",
+   "acceptance": "spec `ui/admin-workspace.md` 3b; workspace and team scope in one table; `team_issue_types.default_template_id` and `is_default_for_type` set from the row menu; permission `issue.template.manage`; hidden rows for personal templates; axe 0 serious; empty state",
+   "size": "M",
+   "parallel_with": "F04-U42",
+   "source": "features/F04-issues-core.md:2359",
+   "slice": "ff",
+   "deps": [
+    "F04:F04-U15",
+    "F04:F04-U24",
+    "F26:F26-U21"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U15",
+    "F04:F04-U24",
+    "F26:F26-U21"
+   ],
+   "level": 10,
+   "level_after_spikes": 10,
+   "duration_days": 1.0,
+   "earliest_finish_days": 13.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F04:F04-U44",
+   "feature": "F04",
+   "local_id": "F04-U44",
+   "num": 44,
+   "title": "Tests: hierarchy matrix (same team, move with children, epic default project, depth cap, epics off by default)",
+   "side": "infra",
+   "files_raw": "`internal/issues/hierarchy/hierarchy_test.go`, `e2e/issues-hierarchy.spec.ts`",
+   "paths": [
+    "internal/issues/hierarchy/hierarchy_test.go",
+    "e2e/issues-hierarchy.spec.ts"
+   ],
+   "deps_raw": "F04-U42",
+   "acceptance": "table-driven cases from ADR-015 R2 to R11; moving an epic moves its children; archived epic keeps children; deleting an epic detaches children (RULE-26)",
+   "size": "S",
+   "parallel_with": "none",
+   "source": "features/F04-issues-core.md:2360",
+   "slice": "core",
+   "deps": [
+    "F04:F04-U42"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U42"
+   ],
+   "level": 7,
+   "level_after_spikes": 7,
+   "duration_days": 0.5,
+   "earliest_finish_days": 9.0,
    "on_critical_path": false
   },
   {
@@ -16551,35 +16261,153 @@
    "on_critical_path": false
   },
   {
-   "id": "F10:U-F10-31",
+   "id": "F10:U-F10-34",
    "feature": "F10",
-   "local_id": "U-F10-31",
-   "num": 31,
-   "title": "Grant-aware project reads (cross-company)",
-   "side": "api",
-   "files_raw": "`internal/planning/projects/grant_view.go`, `internal/planning/projects/grant_progress.go`, `internal/planning/projects/consumer_org_grants.go`",
+   "local_id": "U-F10-34",
+   "num": 34,
+   "title": "Migration: `project_statuses`, `projects.status_id/status_category/initiative_id`, `initiatives`, `initiative_updates`; backfill the six old statuses to the seed rows",
+   "side": "infra",
+   "files_raw": "`db/migrations/planning/<ts>_project_statuses.sql`, `.../<ts>_initiatives.sql`",
    "paths": [
-    "internal/planning/projects/grant_view.go",
-    "internal/planning/projects/grant_progress.go",
-    "internal/planning/projects/consumer_org_grants.go"
+    "db/migrations/planning/<ts>_project_statuses.sql",
+    "{F10}/.../<ts>_initiatives.sql"
    ],
-   "deps_raw": "U-F10-04, F02-41",
-   "acceptance": "RULE-56a: granted project appears in list/get/roadmap for the grantee, `can_edit=false`, progress counts only grantor-team issues; revoke emits `access_revoke`; non-grantee org gets 404; no SQL outside the shared `visibility` function",
+   "deps_raw": "U-F10-01, 04 5.12 to 5.14",
+   "acceptance": "up/down on empty and 1M-issue seed; backfill maps `backlog,planned,started,completed,canceled` to the seeded rows and `paused` to the Paused status in `started`; every project has a non-null `status_id`; RLS test per table",
    "size": "M",
-   "parallel_with": "U-F10-30",
-   "source": "features/F10-projects-roadmap.md:1345",
+   "parallel_with": "U-F10-35",
+   "source": "features/F10-projects-roadmap.md:1348",
    "slice": "",
    "deps": [
-    "F02:F02-41",
-    "F10:U-F10-04"
+    "F10:U-F10-01"
+   ],
+   "soft_deps": [],
+   "external": [
+    "04",
+    "5",
+    "5"
+   ],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F10:U-F10-01"
+   ],
+   "level": 2,
+   "level_after_spikes": 2,
+   "duration_days": 1.0,
+   "earliest_finish_days": 2.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F10:U-F10-35",
+   "feature": "F10",
+   "local_id": "U-F10-35",
+   "num": 35,
+   "title": "Project statuses service + handlers (category-based, custom per category, default, replace-on-delete, import-managed rows)",
+   "side": "api",
+   "files_raw": "`internal/planning/statuses/{service,repo,replace,seed,handler_*}.go`",
+   "paths": [
+    "internal/planning/statuses/service.go",
+    "internal/planning/statuses/repo.go",
+    "internal/planning/statuses/replace.go",
+    "internal/planning/statuses/seed.go",
+    "internal/planning/statuses/handler_*.go"
+   ],
+   "deps_raw": "U-F10-34, U-F10-04",
+   "acceptance": "at least one active status per category; status in use cannot be deleted, replace re-points projects in one job with one `project.status_changed` each; category immutable; `managed_by_source` rows locked; status machine of RULE-1 works on categories",
+   "size": "M",
+   "parallel_with": "U-F10-36",
+   "source": "features/F10-projects-roadmap.md:1349",
+   "slice": "",
+   "deps": [
+    "F10:U-F10-04",
+    "F10:U-F10-34"
    ],
    "soft_deps": [],
    "external": [],
    "unresolved": [],
    "deps_resolved": [
     "F00:U00",
-    "F02:F02-41",
-    "F10:U-F10-04"
+    "F10:U-F10-04",
+    "F10:U-F10-34"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 1.0,
+   "earliest_finish_days": 4.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F10:U-F10-36",
+   "feature": "F10",
+   "local_id": "U-F10-36",
+   "num": 36,
+   "title": "Initiatives service + handlers (CRUD, archive, delete detaches projects, assign projects, flag `planning.initiatives_enabled`)",
+   "side": "api",
+   "files_raw": "`internal/planning/initiatives/{service,repo,model,projects_assign,handler_*}.go`",
+   "paths": [
+    "internal/planning/initiatives/service.go",
+    "internal/planning/initiatives/repo.go",
+    "internal/planning/initiatives/model.go",
+    "internal/planning/initiatives/projects_assign.go",
+    "internal/planning/initiatives/handler_*.go"
+   ],
+   "deps_raw": "U-F10-34, U-F10-04",
+   "acceptance": "flag off returns `404 feature_disabled` on every route; one initiative per project; only projects the viewer may read are listed, counts viewer-computed, no hidden count; guests and customers get 404; no aggregate percentage; delete above 250 projects is a job",
+   "size": "L",
+   "parallel_with": "U-F10-35",
+   "source": "features/F10-projects-roadmap.md:1350",
+   "slice": "",
+   "deps": [
+    "F10:U-F10-04",
+    "F10:U-F10-34"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F10:U-F10-04",
+    "F10:U-F10-34"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 2.0,
+   "earliest_finish_days": 5.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F10:U-F10-37",
+   "feature": "F10",
+   "local_id": "U-F10-37",
+   "num": 37,
+   "title": "Initiative updates: shared update service with projects, health set, reminder by schedule, Slack route",
+   "side": "api",
+   "files_raw": "`internal/planning/updates/{kind_initiative,schedule}.go`, `internal/planning/initiatives/updates_{handler_*}.go`",
+   "paths": [
+    "internal/planning/updates/kind_initiative.go",
+    "internal/planning/updates/schedule.go",
+    "internal/planning/initiatives/updates_handler_*.go"
+   ],
+   "deps_raw": "U-F10-10, U-F10-36, F20-U17",
+   "acceptance": "one service parameterised by entity kind; post sets `initiatives.health` atomically; reminder per `planning.initiative_update_schedule` goes to the owner; Slack post only when `planning.updates_slack_route_id` is set and at least one project is in a non-private team",
+   "size": "M",
+   "parallel_with": "U-F10-38",
+   "source": "features/F10-projects-roadmap.md:1351",
+   "slice": "",
+   "deps": [
+    "F10:U-F10-10",
+    "F10:U-F10-36",
+    "F20:F20-U17"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F10:U-F10-10",
+    "F10:U-F10-36",
+    "F20:F20-U17"
    ],
    "level": 5,
    "level_after_spikes": 5,
@@ -16588,79 +16416,281 @@
    "on_critical_path": false
   },
   {
-   "id": "F10:U-F10-32",
+   "id": "F10:U-F10-38",
    "feature": "F10",
-   "local_id": "U-F10-32",
-   "num": 32,
-   "title": "UI: share dialog warning and shared-by badge",
-   "side": "ui",
-   "files_raw": "`src/features/roadmap/share/NoLinkedProjectsWarning.tsx`, `src/features/projects/shared/SharedByOrgBadge.tsx`, `src/features/projects/shared/useGrantReadOnly.ts`",
+   "local_id": "U-F10-38",
+   "num": 38,
+   "title": "Sync providers for initiative and initiative update",
+   "side": "api",
+   "files_raw": "`internal/planning/syncprov/{initiative,initiative_update}.go`",
    "paths": [
-    "src/features/roadmap/share/NoLinkedProjectsWarning.tsx",
-    "src/features/projects/shared/SharedByOrgBadge.tsx",
-    "src/features/projects/shared/useGrantReadOnly.ts"
+    "internal/planning/syncprov/initiative.go",
+    "internal/planning/syncprov/initiative_update.go"
    ],
-   "deps_raw": "U-F10-19, F02-44",
-   "acceptance": "warning shown with link to the customer Projects tab; badge and read-only controls on granted projects; axe clean",
+   "deps_raw": "U-F10-36, U-F10-37, F17-U14",
+   "acceptance": "`Initiative` and `InitiativeUpdate` registered in the F26 registry with `authz.SQL` projection; leak matrix (guest, customer, flag off); Hydrate(500 ids) p95 < 120 ms",
    "size": "S",
-   "parallel_with": "U-F10-31",
-   "source": "features/F10-projects-roadmap.md:1346",
+   "parallel_with": "U-F10-37",
+   "source": "features/F10-projects-roadmap.md:1352",
    "slice": "",
    "deps": [
-    "F02:F02-44",
-    "F10:U-F10-19"
+    "F10:U-F10-36",
+    "F10:U-F10-37",
+    "F17:F17-U14"
    ],
    "soft_deps": [],
    "external": [],
    "unresolved": [],
    "deps_resolved": [
     "F00:U00",
-    "F02:F02-44",
-    "F10:U-F10-19"
+    "F10:U-F10-36",
+    "F10:U-F10-37",
+    "F17:F17-U14"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 0.5,
+   "earliest_finish_days": 7.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F10:U-F10-39",
+   "feature": "F10",
+   "local_id": "U-F10-39",
+   "num": 39,
+   "title": "UI: Initiatives list and detail (overview, Projects tab, Updates tab, settings, composer)",
+   "side": "ui",
+   "files_raw": "`src/features/initiatives/{InitiativesPage,InitiativeList,InitiativeRow,InitiativeDetail,InitiativeProjectsTab,InitiativeUpdatesTab,InitiativeSettings,CreateInitiativeDialog}.tsx`",
+   "paths": [
+    "src/features/initiatives/InitiativesPage.tsx",
+    "src/features/initiatives/InitiativeList.tsx",
+    "src/features/initiatives/InitiativeRow.tsx",
+    "src/features/initiatives/InitiativeDetail.tsx",
+    "src/features/initiatives/InitiativeProjectsTab.tsx",
+    "src/features/initiatives/InitiativeUpdatesTab.tsx",
+    "src/features/initiatives/InitiativeSettings.tsx",
+    "src/features/initiatives/CreateInitiativeDialog.tsx"
+   ],
+   "deps_raw": "U-F10-20, U-F10-36, U-F10-37",
+   "acceptance": "spec `ui/planning.md` 4a; page hidden when the flag is off; update composer reuses the project composer; keyboard and axe 0 serious; projects shown with their own progress, no aggregate",
+   "size": "L",
+   "parallel_with": "U-F10-40",
+   "source": "features/F10-projects-roadmap.md:1353",
+   "slice": "",
+   "deps": [
+    "F10:U-F10-20",
+    "F10:U-F10-36",
+    "F10:U-F10-37"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F10:U-F10-20",
+    "F10:U-F10-36",
+    "F10:U-F10-37"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 2.0,
+   "earliest_finish_days": 8.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F10:U-F10-40",
+   "feature": "F10",
+   "local_id": "U-F10-40",
+   "num": 40,
+   "title": "UI: roadmap grouped by initiative, project picker field `Initiative`, settings toggle and update schedule",
+   "side": "ui",
+   "files_raw": "`src/features/roadmap/{GroupByInitiative}.tsx`, `src/features/initiatives/InitiativePicker.tsx`, `src/features/admin-workspace/InitiativesSettings.tsx`",
+   "paths": [
+    "src/features/roadmap/GroupByInitiative.tsx",
+    "src/features/initiatives/InitiativePicker.tsx",
+    "src/features/admin-workspace/InitiativesSettings.tsx"
+   ],
+   "deps_raw": "U-F10-24, U-F10-39",
+   "acceptance": "roadmap group-by option appears only when the flag is on; an initiative row spans the earliest start to the latest target of its visible projects; setting page enables the flag and sets schedule and Slack route",
+   "size": "M",
+   "parallel_with": "U-F10-39",
+   "source": "features/F10-projects-roadmap.md:1354",
+   "slice": "",
+   "deps": [
+    "F10:U-F10-24",
+    "F10:U-F10-39"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F10:U-F10-24",
+    "F10:U-F10-39"
    ],
    "level": 7,
    "level_after_spikes": 7,
-   "duration_days": 0.5,
+   "duration_days": 1.0,
+   "earliest_finish_days": 9.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F10:U-F10-41",
+   "feature": "F10",
+   "local_id": "U-F10-41",
+   "num": 41,
+   "title": "UI: Settings > Projects pages (Statuses by category, Labels, Updates schedule and Slack route)",
+   "side": "ui",
+   "files_raw": "`src/features/admin-workspace/projects/{ProjectStatusesPage,StatusCategoryGroup,StatusDialog,ReplaceStatusDialog,ProjectLabelsPage,ProjectUpdatesSettings}.tsx`",
+   "paths": [
+    "src/features/admin-workspace/projects/ProjectStatusesPage.tsx",
+    "src/features/admin-workspace/projects/StatusCategoryGroup.tsx",
+    "src/features/admin-workspace/projects/StatusDialog.tsx",
+    "src/features/admin-workspace/projects/ReplaceStatusDialog.tsx",
+    "src/features/admin-workspace/projects/ProjectLabelsPage.tsx",
+    "src/features/admin-workspace/projects/ProjectUpdatesSettings.tsx"
+   ],
+   "deps_raw": "U-F10-35, U-F10-12, F26-U21",
+   "acceptance": "spec `ui/admin-workspace.md` 3c to 3e; drag order inside a category; replace-on-delete dialog shows the project count; import-managed rows read-only; axe clean",
+   "size": "M",
+   "parallel_with": "U-F10-39",
+   "source": "features/F10-projects-roadmap.md:1355",
+   "slice": "",
+   "deps": [
+    "F10:U-F10-12",
+    "F10:U-F10-35",
+    "F26:F26-U21"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F10:U-F10-12",
+    "F10:U-F10-35",
+    "F26:F26-U21"
+   ],
+   "level": 10,
+   "level_after_spikes": 10,
+   "duration_days": 1.0,
+   "earliest_finish_days": 13.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F10:U-F10-42",
+   "feature": "F10",
+   "local_id": "U-F10-42",
+   "num": 42,
+   "title": "Project roles: seeded *Project lead* and *Project member* templates, lead to assignment sync, Members tab wiring",
+   "side": "api",
+   "files_raw": "`internal/planning/projectroles/{seed,lead_sync,handler_members}.go`, `src/features/projects/MembersTab.tsx`",
+   "paths": [
+    "internal/planning/projectroles/seed.go",
+    "internal/planning/projectroles/lead_sync.go",
+    "internal/planning/projectroles/handler_members.go",
+    "src/features/projects/MembersTab.tsx"
+   ],
+   "deps_raw": "U-F10-08, F02-13",
+   "acceptance": "assignments at `scope_type='project'` through the existing engine, escalation check applies; setting the lead creates the Project lead assignment; roles only widen project access, never override security levels; no per-project permission matrix",
+   "size": "M",
+   "parallel_with": "U-F10-43",
+   "source": "features/F10-projects-roadmap.md:1356",
+   "slice": "",
+   "deps": [
+    "F02:F02-13",
+    "F10:U-F10-08"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F02:F02-13",
+    "F10:U-F10-08"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 1.0,
    "earliest_finish_days": 8.0,
    "on_critical_path": false
   },
   {
-   "id": "F10:U-F10-33",
+   "id": "F10:U-F10-43",
    "feature": "F10",
-   "local_id": "U-F10-33",
-   "num": 33,
-   "title": "Tests: per-org share and cross-org project leakage",
+   "local_id": "U-F10-43",
+   "num": 43,
+   "title": "Tests: initiatives, statuses and project roles (flag off, leaks, replace, detach, update model)",
    "side": "infra",
-   "files_raw": "`tests/planning/roadmap_share_linked_test.go`, `tests/planning/project_grants_leakage_test.go`, `e2e/roadmap-org-share.spec.ts`",
+   "files_raw": "`tests/planning/{initiatives,project_statuses,project_roles}_test.go`",
    "paths": [
-    "tests/planning/roadmap_share_linked_test.go",
-    "tests/planning/project_grants_leakage_test.go",
-    "e2e/roadmap-org-share.spec.ts"
+    "tests/planning/initiatives_test.go",
+    "tests/planning/project_statuses_test.go",
+    "tests/planning/project_roles_test.go"
    ],
-   "deps_raw": "U-F10-30, U-F10-31, U-F10-32",
-   "acceptance": "org X share shows only linked projects; A->B project grant visible to B, never to C, revoke/expiry live; restricted issues excluded from counts",
+   "deps_raw": "U-F10-36, U-F10-37, U-F10-35, U-F10-42",
+   "acceptance": "restricted-level, guest and customer matrices; deleting an initiative detaches projects; replace-status job idempotent; project role escalation refused",
    "size": "M",
-   "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1347",
+   "parallel_with": "U-F10-44",
+   "source": "features/F10-projects-roadmap.md:1357",
    "slice": "",
    "deps": [
-    "F10:U-F10-30",
-    "F10:U-F10-31",
-    "F10:U-F10-32"
+    "F10:U-F10-35",
+    "F10:U-F10-36",
+    "F10:U-F10-37",
+    "F10:U-F10-42"
    ],
    "soft_deps": [],
    "external": [],
    "unresolved": [],
    "deps_resolved": [
     "F00:U00",
-    "F10:U-F10-30",
-    "F10:U-F10-31",
-    "F10:U-F10-32"
+    "F10:U-F10-35",
+    "F10:U-F10-36",
+    "F10:U-F10-37",
+    "F10:U-F10-42"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 6,
+   "level_after_spikes": 6,
    "duration_days": 1.0,
    "earliest_finish_days": 9.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F10:U-F10-44",
+   "feature": "F10",
+   "local_id": "U-F10-44",
+   "num": 44,
+   "title": "E2E: initiatives, project statuses, roadmap by initiative",
+   "side": "infra",
+   "files_raw": "`e2e/initiatives.spec.ts`, `e2e/project-statuses.spec.ts`",
+   "paths": [
+    "e2e/initiatives.spec.ts",
+    "e2e/project-statuses.spec.ts"
+   ],
+   "deps_raw": "U-F10-39, U-F10-40, U-F10-41",
+   "acceptance": "flows of `ui/planning.md` 4a pass on Chromium and WebKit; flag off hides every entry point",
+   "size": "M",
+   "parallel_with": "none",
+   "source": "features/F10-projects-roadmap.md:1358",
+   "slice": "",
+   "deps": [
+    "F10:U-F10-39",
+    "F10:U-F10-40",
+    "F10:U-F10-41"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F10:U-F10-39",
+    "F10:U-F10-40",
+    "F10:U-F10-41"
+   ],
+   "level": 11,
+   "level_after_spikes": 11,
+   "duration_days": 1.0,
+   "earliest_finish_days": 14.5,
    "on_critical_path": false
   },
   {
@@ -26223,6 +26253,45 @@
    "on_critical_path": false
   },
   {
+   "id": "F17:F17-U48",
+   "feature": "F17",
+   "local_id": "F17-U48",
+   "num": 48,
+   "title": "UI: Admin Notifications page (workspace defaults, channels, digest, quiet hours, per-team overrides)",
+   "side": "ui",
+   "files_raw": "`src/features/admin-notifications/{AdminNotificationsPage,DefaultsMatrix,ChannelsCard,DigestCard,QuietHoursCard}.tsx`",
+   "paths": [
+    "src/features/admin-notifications/AdminNotificationsPage.tsx",
+    "src/features/admin-notifications/DefaultsMatrix.tsx",
+    "src/features/admin-notifications/ChannelsCard.tsx",
+    "src/features/admin-notifications/DigestCard.tsx",
+    "src/features/admin-notifications/QuietHoursCard.tsx"
+   ],
+   "deps_raw": "F17-U11, F26-U21",
+   "acceptance": "spec `ui/admin-notifications.md`; users may only narrow the workspace defaults; locked types cannot be switched off by users; axe clean",
+   "size": "M",
+   "parallel_with": "none",
+   "source": "features/F17-notifications-realtime.md:1252",
+   "slice": "b",
+   "deps": [
+    "F17:F17-U11",
+    "F26:F26-U21"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F17:F17-U11",
+    "F26:F26-U21"
+   ],
+   "level": 10,
+   "level_after_spikes": 10,
+   "duration_days": 1.0,
+   "earliest_finish_days": 13.5,
+   "on_critical_path": false
+  },
+  {
    "id": "F18:F18-01",
    "feature": "F18",
    "local_id": "F18-01",
@@ -30173,6 +30242,44 @@
    "on_critical_path": false
   },
   {
+   "id": "F20:F20-U38",
+   "feature": "F20",
+   "local_id": "F20-U38",
+   "num": 38,
+   "title": "UI: Connected accounts rows for Slack and Microsoft Teams (personal link, unlink, attribution)",
+   "side": "ui",
+   "files_raw": "`src/features/preferences/connected/{SlackRow,TeamsRow}.tsx`",
+   "paths": [
+    "src/features/preferences/connected/SlackRow.tsx",
+    "src/features/preferences/connected/TeamsRow.tsx"
+   ],
+   "deps_raw": "F20-U17, F20-U18, F26-U21",
+   "acceptance": "spec `ui/preferences.md` Connected accounts; link starts the OAuth or bot-consent flow; unlink keeps past attribution; rows hidden when the integration is not installed",
+   "size": "S",
+   "parallel_with": "none",
+   "source": "features/F20-integrations-git-slack-teams.md:1224",
+   "slice": "",
+   "deps": [
+    "F20:F20-U17",
+    "F20:F20-U18",
+    "F26:F26-U21"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F20:F20-U17",
+    "F20:F20-U18",
+    "F26:F26-U21"
+   ],
+   "level": 10,
+   "level_after_spikes": 10,
+   "duration_days": 0.5,
+   "earliest_finish_days": 13.0,
+   "on_critical_path": false
+  },
+  {
    "id": "F21:F21-U01",
    "feature": "F21",
    "local_id": "F21-U01",
@@ -31378,6 +31485,44 @@
    "level_after_spikes": 10,
    "duration_days": 1.0,
    "earliest_finish_days": 15.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F21:F21-U44",
+   "feature": "F21",
+   "local_id": "F21-U44",
+   "num": 44,
+   "title": "Mapping: Linear initiatives and project statuses, Jira Plans initiatives (batch 27)",
+   "side": "api",
+   "files_raw": "`internal/importer/planningmap/{initiative,project_status}.go`",
+   "paths": [
+    "internal/importer/planningmap/initiative.go",
+    "internal/importer/planningmap/project_status.go"
+   ],
+   "deps_raw": "F21-U10, F21-U11, F10-U36",
+   "acceptance": "with `planning.initiatives_enabled`: Linear initiative becomes an `initiatives` row and `projects.initiative_id` (a project in several initiatives takes the first, warning `multi_initiative`; sub-initiatives flattened to the root, warning `sub_initiative_flattened`); Jira Plans initiative becomes an `initiatives` row (not an issue type; UNVERIFIED how Jira exposes it); flag off keeps counting `skipped_unsupported`; Linear project statuses map to the nearest category and create custom statuses only when `managed_by_source` is set",
+   "size": "M",
+   "parallel_with": "none",
+   "source": "features/F21-import-sync-export.md:1577",
+   "slice": "a",
+   "deps": [
+    "F10:U-F10-36",
+    "F21:F21-U10",
+    "F21:F21-U11"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F10:U-F10-36",
+    "F21:F21-U10",
+    "F21:F21-U11"
+   ],
+   "level": 4,
+   "level_after_spikes": 4,
+   "duration_days": 1.0,
+   "earliest_finish_days": 6.5,
    "on_critical_path": false
   },
   {
@@ -36886,44 +37031,6 @@
    "on_critical_path": false
   },
   {
-   "id": "F25:U50",
-   "feature": "F25",
-   "local_id": "U50",
-   "num": 50,
-   "title": "Operator tier and scopes",
-   "side": "api",
-   "files_raw": "`internal/instance/operators/{tier,scope,authorize,handlers}.go`",
-   "paths": [
-    "internal/instance/operators/tier.go",
-    "internal/instance/operators/scope.go",
-    "internal/instance/operators/authorize.go",
-    "internal/instance/operators/handlers.go"
-   ],
-   "deps_raw": "U45, U14",
-   "acceptance": "`instance_admins.tier` respected by the authorizer; operator atoms limited to the allowed subset (ban, plan, licence, voucher, user and operator management rejected by trigger and by API); scope by ring, workspace list or database enforced on every instance route that targets a company; expiry of scope rows",
-   "size": "M",
-   "parallel_with": "U51",
-   "source": "features/F25-billing-plans-instance-admin.md:1538",
-   "slice": "",
-   "deps": [
-    "F25:U14",
-    "F25:U45"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F25:U14",
-    "F25:U45"
-   ],
-   "level": 4,
-   "level_after_spikes": 4,
-   "duration_days": 1.0,
-   "earliest_finish_days": 5.5,
-   "on_critical_path": false
-  },
-  {
    "id": "F25:U51",
    "feature": "F25",
    "local_id": "U51",
@@ -36980,7 +37087,7 @@
     "internal/instance/fleet_databases.go",
     "internal/instance/support_requests.go"
    ],
-   "deps_raw": "U46, U47, U50, U14",
+   "deps_raw": "U46, U47, U14 (the operator tier unit is after the first release: operator-scoped routes are served for the superadmin only)",
    "acceptance": "contract validates and mock serves fixtures for every tier; create company needs `instance.tenant.provision`; move needs `instance.tenant.move` plus second approval for silo; limits and kill switches audited in both logs; no tenant table readable (permission test as `draqen_instance`)",
    "size": "L",
    "parallel_with": "U53, U54",
@@ -36989,8 +37096,7 @@
    "deps": [
     "F25:U14",
     "F25:U46",
-    "F25:U47",
-    "F25:U50"
+    "F25:U47"
    ],
    "soft_deps": [],
    "external": [],
@@ -36999,8 +37105,7 @@
     "F00:U00",
     "F25:U14",
     "F25:U46",
-    "F25:U47",
-    "F25:U50"
+    "F25:U47"
    ],
    "level": 6,
    "level_after_spikes": 6,
@@ -44079,7 +44184,7 @@
    "level_after_spikes": 8,
    "duration_days": 2.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F29:F29-U13",
@@ -44231,7 +44336,7 @@
    "level_after_spikes": 8,
    "duration_days": 2.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F29:F29-U17",
@@ -45319,7 +45424,7 @@
   "F20:F20-U13",
   "F29:F29-U02",
   "F29:F29-U11",
-  "F29:F29-U12",
+  "F29:F29-U16",
   "F29:F29-U18",
   "F29:F29-U19",
   "F29:F29-U31",

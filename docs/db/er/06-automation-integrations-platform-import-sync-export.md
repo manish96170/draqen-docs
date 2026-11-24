@@ -341,7 +341,7 @@ erDiagram
 
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
-| [`import_jobs`](../tables/06-automation-integrations-platform.md#import_jobs) | 38 | `id` | 7 | 16 | - |
+| [`import_jobs`](../tables/06-automation-integrations-platform.md#import_jobs) | 38 | `id` | 7 | 18 | - |
 | [`import_errors`](../tables/06-automation-integrations-platform.md#import_errors) | 14 | `id` | 1 | 0 | - |
 | [`import_mapping_presets`](../tables/06-automation-integrations-platform.md#import_mapping_presets) | 9 | `id` | 1 | 1 | - |
 | [`import_created_entities`](../tables/06-automation-integrations-platform.md#import_created_entities) | 9 | `import_job_id`, `entity_type`, `entity_id` | 1 | 0 | - |

@@ -62,3 +62,9 @@ Owner (binding): **Neon is the default database for all environments including p
 - **Connection model:** every database in the PoolSet (F00 U44) uses its own pooler endpoint, so connection count per Lambda instance stays `PoolMax` per active placement (default 2, LRU `MaxPools`), and Neon's 10,000 client-connection ceiling is per compute.
 - **Cost:** a silo costs about 20 to 60 per month idle (Launch 0.25 CU always awake, ticks) plus usage (`pricing-and-cost-model.md` 2.5c); pooled costs ~2.2 to 5.8 per ten-user company at C = 10 to 200 (Scale).
 - Section 6 "Neon-specific silo behaviour (unverified)" is now partly verified from docs (logical replication, per-project isolation) and partly pending the Neon spike runs.
+
+## Batch 27 addendum (Nov 24 2026)
+
+- **Company layer: not now.** Company = workspace stays. A grouping of workspaces for billing and SSO templating only (`companies`, nullable `workspaces.company_id`) is a recorded later option with no new permission scope. Proposal awaiting owner.
+- **Deferred (owner decision to defer; items tagged later, units `after`):** cross-company mode, operator tier (decision 6: superadmin only at launch), access reviews, role scopes `issue_type` and `label`. See `multi-company-deployment.md` 1.1.
+- **Seats: owner-approved Nov 24:** a user in two workspaces counts as one seat in each workspace; seat policy is per workspace.

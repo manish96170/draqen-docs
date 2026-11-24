@@ -514,3 +514,20 @@ Docs and tooling only. Owner "take your picks" on every item of `review/round3/t
 | `draqen-mock-ui` (own repo) | Menus, side nav, `/settings`, `/settings/planned/:item`, keymap `G S` and `O W`, 152 tests, `smoke:settings`, hub card |
 | Numbers | 438 atoms, 825 events, 0 conflicts; mock first load 159.5 KB gzip |
 
+
+## Batch 27 (Nov 24 2026): hierarchy, Initiatives, admin tier deferrals, project statuses, parity gaps (docs only)
+Owner decisions applied (see `features/DECISIONS-ANSWERED.md` batch 27; autopilot picks flagged there). `draqen-api` and `draqen-mock-ui` untouched (hub:sync output in the mock left uncommitted).
+
+| File | Patch |
+|---|---|
+| `adr/015-work-hierarchy.md` | Status line (direction approved, refinements autopilot, initiatives GA counted and seats owner-approved), 5.3 initiative shape, section 12 applied list |
+| `data-model/04-planning-views-content.md` | New 5.12 `project_statuses`, 5.13 `initiatives`, 5.14 `initiative_updates`, 7.4 `release_pipelines` (later); `projects.status` replaced by `status_id` and `status_category`, `projects.initiative_id`, `versions.pipeline_id`; settings keys; 4 tables, FKs and indexes in `db/ddl/04-planning-views-content.sql` |
+| `data-model/02`, `03`, `01` | Same-team parent guard and move rule; Software blueprint epic off; settings `planning.*`, `pulse.*`, `team_defaults.*`; tier notes for deferred items |
+| `features/F02`, `F10`, `F25` | Slice column added; deferrals tagged `after`; F10 scope, status category, units U-F10-34 to U-F10-44 |
+| `features/F03`, `F04`, `F11`, `F17`, `F20`, `F21`, `F26` | New units F03-36, F04-U42 to U44, F11-32, F11-33, F17-U46 to U48, F20-U38, F21-U44; RULE-6, RULE-31, move endpoint (F04); notes |
+| `catalogs/addenda/F10-permissions.md`, `F10-events.md` | 9 atoms, 18 events |
+| `ui/planning.md`, `admin-workspace.md`, `admin-teams.md`, `preferences.md`, `reviews.md`; new `ui/admin-notifications.md`, `ui/admin-billing.md` | Specs |
+| `multi-company-deployment.md`, `adr/013`, `16-editions-and-plans.md`, `pricing-and-cost-model.md` | Tier deferrals, no company layer, seat scope |
+| `review/linear-settings-parity.md` | Observed facts in 58 rows, section 7a, section 8 |
+| `tools/work-units/skiplist.py` | Groups `tiers-later`, `b27-later` |
+After: `build.py` 1,159 units, 0 problems; `db/build.sh` 375 tables, 0 DDL failures, explorer 29/29, Mermaid 34/34; `merge.py` 447 atoms, 843 events, 0 conflicts.

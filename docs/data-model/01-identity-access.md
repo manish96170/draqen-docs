@@ -674,6 +674,8 @@ Constraints: unique(workspace_id, id); unique(invitation_id, issue_id); `CHECK (
 ### 3.11 `organizations` and `workspace_organizations` (cross-company mode)
 **Tier:** later
 
+**Batch 27 (proposal awaiting owner):** cross-company mode is deferred until the first MSP customer; tier **later**, units tagged `after`. No Company layer above workspaces now (company = workspace stays, ADR-013); a `companies` grouping for billing and SSO only is a recorded later option with no new permission scope.
+
 `organizations` (instance-level, no `workspace_id`): companies known to the instance.
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
@@ -895,6 +897,8 @@ Semantics (all terms ANDed; absent `all` = true): `own_only` = the actor is the 
 
 ### 3.18 `role_assignments`
 **Tier:** launch
+
+**Batch 27 tier note (proposal awaiting owner, `review/hierarchy-and-admin-tiers.md` B3, B5):** scope values used at launch are `workspace`, `team`, `project` and `customer`. `issue_type` and `label` stay in the CHECK (widening is expand-only) but have no UI, no sweep and no tests until needed: tier **later**. Project roles are two seeded role templates, *Project lead* and *Project member*, granted at `scope_type='project'` through this table (no separate permission scheme, no new table).
 
 Purpose: grant a role to a user or group at a scope, optionally time-boxed. The base role in `workspace_members.role_id` is implicit and not duplicated here.
 
@@ -1249,6 +1253,8 @@ Atoms: `view_as.use`. Visibility rule (D-identity-3, answered Nov 16: intersecti
 ### 3.26 `access_reviews`
 **Tier:** later
 
+**Batch 27 (proposal awaiting owner):** access reviews deferred (compliance feature); tier **later**, F02-19 tagged `after`.
+
 Purpose: periodic access review report and reviewer sign-off.
 
 | Column | Type | Null | Default | Notes |
@@ -1327,6 +1333,8 @@ Atoms: `issue.share.guest` (create/update/revoke shares to guest users; catalogu
 
 ### 3.28 Instance super-admin: `instance_admins`, `instance_auth_realms` (P01.6)
 **Tier:** later
+
+**Batch 27 (proposal awaiting owner):** launch ships the superadmin only. The `tier` column (default `superadmin`) and `instance_operator_scopes` arrive by expand migration with the operator tier (F25-U50, tagged `after`).
 
 Purpose: the operators of one Draqen deployment (the people who create workspaces, manage vouchers and instance config). **Not a workspace role** and not stored in `roles`/`role_assignments`: `instance_admin` is a capability tier, described in `catalogs/permissions.md` 1.9 and granted only by this table. Data of vouchers, plans and instance config is in 06.
 

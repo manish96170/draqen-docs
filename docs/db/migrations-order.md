@@ -11,17 +11,17 @@ Rule: a foreign key whose target table is created in a later migration is added 
 | `0003_launch_workflow_fields_config` | launch | 03 | 27 | 35 | 55 |
 | `0004_launch_issues_core` | launch | 02 | 31 | 73 | 131 |
 | `0005_launch_service_desk` | launch | 05 | 23 | 58 | 82 |
-| `0006_launch_planning_views_content` | launch | 04 | 14 | 25 | 45 |
+| `0006_launch_planning_views_content` | launch | 04 | 15 | 26 | 48 |
 | `0007_launch_automation_integrations_platform` | launch | 06 | 60 | 34 | 89 |
 | `0008_GA_identity_access` | GA | 01 | 10 | 25 | 24 |
 | `0009_GA_workflow_fields_config` | GA | 03 | 6 | 8 | 10 |
 | `0010_GA_issues_core` | GA | 02 | 3 | 9 | 8 |
 | `0011_GA_service_desk` | GA | 05 | 20 | 35 | 35 |
-| `0012_GA_planning_views_content` | GA | 04 | 50 | 86 | 122 |
+| `0012_GA_planning_views_content` | GA | 04 | 52 | 91 | 133 |
 | `0013_GA_automation_integrations_platform` | GA | 06 | 57 | 78 | 113 |
 | `0014_later_identity_access` | later | 01 | 8 | 18 | 12 |
 | `0015_later_workflow_fields_config` | later | 03 | 1 | 0 | 0 |
-| `0016_later_planning_views_content` | later | 04 | 11 | 10 | 16 |
+| `0016_later_planning_views_content` | later | 04 | 12 | 13 | 19 |
 | `0017_later_automation_integrations_platform` | later | 06 | 23 | 28 | 9 |
 
 `0001_roles_grants_helpers` = `data-model/01` 4.5 (roles, grants, `draqen_authn`, privileged-mode roles, definer owner), `00-conventions` helper functions, `set_updated_at()`, `app.set_context`, extensions. It is also the migration the F00 unit U58 delivers.
@@ -44,7 +44,7 @@ Rule: a foreign key whose target table is created in a later migration is added 
 
 ## 0006_launch_planning_views_content
 
-`cycles`, `daily_issue_stats`, `dashboard_widgets`, `dashboards`, `favorites`, `milestones`, `project_members`, `project_teams`, `project_updates`, `projects`, `recent_items`, `recent_searches`, `saved_view_user_state`, `saved_views`
+`cycles`, `daily_issue_stats`, `dashboard_widgets`, `dashboards`, `favorites`, `milestones`, `project_members`, `project_statuses`, `project_teams`, `project_updates`, `projects`, `recent_items`, `recent_searches`, `saved_view_user_state`, `saved_views`
 
 ## 0007_launch_automation_integrations_platform
 
@@ -68,7 +68,7 @@ Rule: a foreign key whose target table is created in a later migration is added 
 
 ## 0012_GA_planning_views_content
 
-`analytics_watermarks`, `collab_connections`, `cycle_completion_items`, `cycle_completions`, `cycle_snapshots`, `daily_issue_stats_by_customer`, `daily_issue_stats_by_label`, `daily_issue_stats_team`, `daily_time_stats`, `dashboard_role_templates`, `dashboard_schedule_runs`, `dashboard_schedules`, `dashboard_shares`, `doc_rooms`, `doc_snapshots`, `doc_updates`, `document_comments`, `document_links`, `document_templates`, `document_versions`, `documents`, `issue_versions`, `kb_article_stats_daily`, `kb_article_versions`, `kb_articles`, `kb_audience_scopes`, `kb_categories`, `kb_daily_stats`, `kb_deflections`, `kb_feedback`, `kb_sites`, `kb_translation_groups`, `member_capacity`, `planning_events`, `project_dependencies`, `project_label_assignments`, `project_labels`, `project_resources`, `project_snapshots`, `project_subscribers`, `project_templates`, `releases`, `saved_view_pins`, `saved_view_shares`, `saved_view_subscription_seen`, `saved_view_subscriptions`, `saved_view_versions`, `share_links`, `sla_stats_daily`, `versions`
+`analytics_watermarks`, `collab_connections`, `cycle_completion_items`, `cycle_completions`, `cycle_snapshots`, `daily_issue_stats_by_customer`, `daily_issue_stats_by_label`, `daily_issue_stats_team`, `daily_time_stats`, `dashboard_role_templates`, `dashboard_schedule_runs`, `dashboard_schedules`, `dashboard_shares`, `doc_rooms`, `doc_snapshots`, `doc_updates`, `document_comments`, `document_links`, `document_templates`, `document_versions`, `documents`, `initiative_updates`, `initiatives`, `issue_versions`, `kb_article_stats_daily`, `kb_article_versions`, `kb_articles`, `kb_audience_scopes`, `kb_categories`, `kb_daily_stats`, `kb_deflections`, `kb_feedback`, `kb_sites`, `kb_translation_groups`, `member_capacity`, `planning_events`, `project_dependencies`, `project_label_assignments`, `project_labels`, `project_resources`, `project_snapshots`, `project_subscribers`, `project_templates`, `releases`, `saved_view_pins`, `saved_view_shares`, `saved_view_subscription_seen`, `saved_view_subscriptions`, `saved_view_versions`, `share_links`, `sla_stats_daily`, `versions`
 
 ## 0013_GA_automation_integrations_platform
 
@@ -84,7 +84,7 @@ Rule: a foreign key whose target table is created in a later migration is added 
 
 ## 0016_later_planning_views_content
 
-`analytics_cache`, `bi_credentials`, `collab_chunks`, `collab_tickets_used`, `daily_issue_level_counts`, `doc_draft_deltas`, `doc_drafts`, `doc_edit_requests`, `kb_event_buffer`, `kb_search_log`, `kb_slug_redirects`
+`analytics_cache`, `bi_credentials`, `collab_chunks`, `collab_tickets_used`, `daily_issue_level_counts`, `doc_draft_deltas`, `doc_drafts`, `doc_edit_requests`, `kb_event_buffer`, `kb_search_log`, `kb_slug_redirects`, `release_pipelines`
 
 ## 0017_later_automation_integrations_platform
 

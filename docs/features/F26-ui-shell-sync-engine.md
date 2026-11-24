@@ -1171,3 +1171,6 @@ Applied from R3B-L1, R3B-S4, R3B-C1 and the F30 amendments (`features/F17-notifi
 - `SyncTombstone.reason`: `deleted` and `access_revoked` only (`out_of_scope` removed); `tiered` is a pending F30 amendment.
 - F26-U48 to U51 (strict data rules) are tagged slice `c`, sequenced after the first release (R3B-C1); the units stay in the table and are not counted by `tools/work-units/build.py`.
 - Nothing else is needed beyond `sync_id` being nullable on `issues` (DEC-4).
+
+### Batch 27 note (Nov 24 2026): synced metadata registry
+Add `ProjectStatus` (tiny, workspace-level) and `Initiative` (only when `planning.initiatives_enabled`; internal members only) to the synced metadata entities; providers are F10-U35/U36 and U-F10-38 (`ui/data-access.md`). `InitiativeUpdate` is on demand, like `ProjectUpdate`.

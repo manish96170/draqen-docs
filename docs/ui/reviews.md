@@ -72,6 +72,8 @@ Loading skeleton only on first load of a PR page or a file; empty and error per 
 ## 11. Responsive
 Desktop three columns (tree, diff, sidebar in Overview); below 1000 px the tree is a drawer and the Overview sidebar moves under the header; below 900 px split view is disabled; phone: list two-line rows, PR page stacked, diffs unified with horizontal scroll, composer and submit reachable (bottom sheet), touch targets 44 px.
 
+**Phone acceptance for `/review/:id` (batch 27; proposal awaiting owner; checked in the mock mobile pass and in F29 e2e):** at 390 x 844 px: (1) no horizontal page scroll; only diff hunks scroll horizontally; (2) the header shows title, status chip and one primary action, the rest in an overflow menu; (3) tabs Overview, Files, Guide scroll horizontally and keep 44 px targets; (4) the file tree opens as a drawer with focus trap; (5) diffs are unified only (split disabled below 900 px), sticky file header, tap on a line opens the comment composer as a bottom sheet; (6) Approve, Request changes and Comment submit stay reachable above the keyboard (visual viewport aware); (7) axe 0 serious, INP under 200 ms on a mid-range phone profile, no layout shift when diffs load. Acceptance owner: F29 UI units; evidence: Playwright mobile project screenshots plus one manual check on a real phone.
+
 ## 12. i18n and a11y
 Keys in `features/F29-code-reviews.md` section 9.8 (`reviews.*`). Rows and tabs have text equivalents for every colour; diffs use `+`/`-` and optional diagonal patterns; all actions reachable by keyboard and command menu; live regions announce submit and merge results; axe clean; reduced motion respected.
 

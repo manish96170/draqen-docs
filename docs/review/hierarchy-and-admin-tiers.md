@@ -1,6 +1,6 @@
 # Review: work hierarchy and admin tier simplification (proposal)
 
-Date: Nov 24 2026. Status: proposal for owner review; no existing file was edited. Part A is formalised in `adr/015-work-hierarchy.md` (read it for the full rule table); this file gives the short version of A and the full analysis of B.
+Date: Nov 24 2026. Status: analysis; **applied in batch 27 (Nov 24)** per the owner decisions in `features/DECISIONS-ANSWERED.md` (direction approved, initiatives counted GA and the two-workspace seat rule owner-approved; refinements are autopilot picks awaiting owner). Part A is formalised in `adr/015-work-hierarchy.md` (read it for the full rule table); this file gives the short version of A and the full analysis of B.
 
 Method: read ADR-008, ADR-013, `multi-company-deployment.md`, `data-model/01-identity-access.md` (3.1, 3.2, 3.9, 3.11 to 3.19, 3.24 to 3.28), F02, F03 (references), F25 (units), F01 RULE-8 and RULE-35, F26 workspace switcher, `ui/admin-access.md`. Linear and Jira behaviour is **UNVERIFIED** unless a Draqen doc states it.
 

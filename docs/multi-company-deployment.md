@@ -18,6 +18,8 @@ Claims that were not checked against provider documentation or a spike are marke
 ## 1. Hierarchy and vocabulary
 
 ### 1.1 Levels
+
+**Batch 27 (Nov 24 2026; the deferrals are an owner decision, the tier wording is a proposal awaiting owner):** (1) there is **no Company layer above workspaces** and no new permission scope: company = workspace stays. A `companies` grouping of workspaces for billing and SSO only is a recorded later option (about 4 to 5 units: `companies` table, nullable `workspaces.company_id`, one invoice and seat pool view, "copy my realm"), never a permission or data scope. (2) **Deferred, tagged later / after the first release:** cross-company mode (organisations, `organization_grants`, layer L1c), the operator tier (L1 below, `instance_operator_scopes`), access reviews, and the role scopes `issue_type` and `label`. Launch ships the superadmin (L0) only, the four role scopes `workspace`, `team`, `project`, `customer`, and four visibility layers. (3) Project roles are *Project lead* and *Project member* through the existing `role_assignments` engine (F10-U42). (4) **One company with two products = one workspace with two top-level teams**; use two workspaces only when you need separate admins, SSO, billing or isolation. (5) **Seats (owner-approved Nov 24): a user in two workspaces counts as one seat in each workspace**; SSO is configured per workspace, and there is no cross-workspace notification, search or project.
 | # | Level | What it is in the data model | Realm / how it signs in |
 |---|---|---|---|
 | L0 | **Instance superadmin** | `instance_admins` row, new column `tier='superadmin'` (request to 01); bootstrap admin (01 P3) is the first | `instance_auth_realms`, audience `draqen-instance`, MFA mandatory, 8 h session |

@@ -1738,7 +1738,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `entity_id` | uuid | no |  |  |  |
 | `ordering_key` | text | no |  |  | `issue:&lt;id&gt;`, `team:&lt;id&gt;`, `user:&lt;id&gt;`, `job:&lt;id&gt;`, `workspace:&lt;id&gt;` per the catalogue `OS` code; SQS FIFO group id (audit/SIEM) or `jobs.group_key` |
 | `topics` | text[] | no |  |  | queue names from the generated route table (events.md 5.1); may be empty (event only stored) |
-| `envelope` | jsonb | no |  |  | full envelope (events.md section 2) &lt;= 200 KB |
+| `envelope` | jsonb | no |  |  | full envelope including metadata (sync_id, seq; events.md section 2) &lt;= 200 KB, measured on the full envelope: larger spills to `payload_ref` or is rejected (F00-U12, batch 3) |
 | `payload_ref` | text | yes |  |  | S3 key when the payload spilled |
 | `idempotency_key` | text | no |  |  | max 200 chars |
 | `relayed_at` | timestamptz | yes |  |  |  |
@@ -2058,7 +2058,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 - Events: `import_job.created`, `gate.bypassed`, `import_job.started`, `import_job.progress`, `import_job.paused`, `import_job.resumed`, `import_job.dry_run_completed`, `import_job.completed`, `import_job.failed`, `import_job.canceled`, `import_job.rollback_started`, `import_job.rollback_completed`
 - Permission atoms: `import.create`, `import.read`, `import.rollback`, `import.bypass_gates`
 - JSONB columns: `scope`, `mapping` (v1), `options` (v1), `progress` (v1), `stats`, `checkpoint`, `source_info` (v1)
-- Referenced by (16): `attachments`, `comments`, `customers`, `cycles`, `documents`, `external_refs`, `import_bypass_grants`, `import_created_entities`, `import_errors`, `import_jobs`, `import_placeholder_users`, `issue_external_ids`, `issues`, `projects`, `versions`, `worklogs`
+- Referenced by (18): `attachments`, `comments`, `customers`, `cycles`, `documents`, `external_refs`, `import_bypass_grants`, `import_created_entities`, `import_errors`, `import_jobs`, `import_placeholder_users`, `initiatives`, `issue_external_ids`, `issues`, `project_statuses`, `projects`, `versions`, `worklogs`
 - Diagram: [Import, sync connectors, export](../er/06-automation-integrations-platform-import-sync-export.md)
 
 ### `import_errors`

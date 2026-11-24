@@ -838,7 +838,7 @@ All keys below are rows of `setting_defs` and valued only in `settings`. `teams.
 | `estimates.scale` | e `none`,`points`,`hours`,`tshirt`,`fibonacci` | `none` | W,T | no | 02 | 01 |
 | `estimates.customer_visible_worklogs` | b | `false` | W,T | yes | 02, 05 | 05 R-6 |
 | `time_tracking.remaining_mode` | e `manual`,`auto` | `auto` | W,T | no | 02 | 02 |
-| `issues.max_sub_issue_depth` | i 1..10 | 5 | W | no | 02 | 02 |
+| `issues.max_sub_issue_depth` | i 1..10 | 5 | W | no | 02 | 02 (help text: "2 is the simple choice"; the epic counts as depth 0, ADR-015 R6) |
 | `issues.trash_retention_days` | i 1..365 | 30 | W | no | 02 | 02 |
 | `issues.undo_window_hours` | i 0..168 | 24 | W | no | 02 | 02 |
 | `files.max_upload_bytes` | i 1 MiB..25 MiB (instance cap 100 MiB) | 10485760 | W | no | 02 | 02 (replaces the earlier `limits.max_upload_bytes`; that key is renamed to this one, `is_sensitive`) |
@@ -927,6 +927,13 @@ All keys below are rows of `setting_defs` and valued only in `settings`. `teams.
 | `help.community_url` | s, https URL, max 2048, null = hidden | null | W (host override) | no | F26 | F03; proposal batch 26 |
 | `help.status_url` | s, https URL, max 2048, null = hidden | null | W (host override) | no | F26 | F03; proposal batch 26 |
 | `help.changelog_url` | s, https URL, max 2048, null = hidden | null | W (host override) | no | F26 | F03; proposal batch 26 |
+| `planning.initiatives_enabled` | b | false | W | no | F10 | F03 (Settings > Features > Initiatives); ADR-015 R5, batch 27 |
+| `planning.project_update_schedule` | j `{cadence none,weekly,biweekly,monthly; weekday}` | `{"cadence":"none"}` | W | no | F10 | F03 (Settings > Projects > Updates); reminders to project leads; replaces `projects.update_reminder_cadence_days` as the workspace default (that key stays as the per-project override), batch 27 |
+| `planning.initiative_update_schedule` | j same shape | `{"cadence":"none"}` | W | no | F10 | F03 (Settings > Features > Initiatives); reminders to initiative owners, batch 27 |
+| `planning.updates_slack_route_id` | u `channel_routes` id, null = off | null | W | no | F10, F20 | F03; one Slack channel for all project and initiative updates, batch 27 |
+| `pulse.enabled` | b (later, F17) | false | W | no | F17 | F03 (Settings > Features > Pulse); proposal awaiting owner, tier later |
+| `pulse.default_schedule` | j `{cadence none,daily,weekly; weekday; hour}` | `{"cadence":"weekly","weekday":1,"hour":8}` | W | no | F17 | F03; personal override is the user preference `pulse.schedule`; tier later |
+| `team_defaults.settings_manage`, `team_defaults.member_manage`, `team_defaults.loop_manage`, `team_defaults.restrict_membership` | e `all_members,admins_only` (`restrict_membership`: `anyone_can_join,invite_only`) | `all_members` / `anyone_can_join` | W | no | F03, F02 | F03 (Settings > Administration > Permissions); **baseline that a team may only tighten**; gated by entitlement `team_permission_defaults` (Enterprise, off by default); proposal awaiting owner, tier later |
 | `comments.allow_delete` | b | true | W,T | no | 02 | F05 (`allow_translate` also read by F24) |
 | `comments.allow_resolve` | b | true | W,T | no | 02 | F05 (`allow_translate` also read by F24) |
 | `comments.allow_translate` | b | true | W,T | no | 02 | F05 (`allow_translate` also read by F24) |
@@ -1519,7 +1526,7 @@ Fields below not mentioned in `field_configs` use the registry default (4.1); ro
   ],
   "team_template": {
    "default_workflow":"software",
-   "issue_types":[{"type":"epic","workflow":"software","enabled":true},{"type":"issue","workflow":"software","enabled":true},{"type":"bug","workflow":"software","enabled":true},{"type":"sub_issue","workflow":"software","enabled":true}],
+   "issue_types":[{"type":"epic","workflow":"software","enabled":false},{"type":"issue","workflow":"software","enabled":true},{"type":"bug","workflow":"software","enabled":true},{"type":"sub_issue","workflow":"software","enabled":true}],
    "settings":[{"key":"workflow.transition_mode","value":"free"},{"key":"triage.enabled","value":true},{"key":"cycles.enabled","value":true},{"key":"estimates.scale","value":"points"},{"key":"service_desk.enabled","value":false}]
   }
  }
@@ -1704,7 +1711,7 @@ Blank has no templates, rules, SLA, dashboards or custom fields; it is the minim
 
 ### 7.4 Other example rows
 `settings` rows: `(ws, 'team', <DQ id>, 'csat.enabled', true, false)`; `(ws, 'workspace', ws, 'shell.layout', {...locked:["inbox"]}, is_locked=true)`.
-`team_issue_types` rows (Software team DQ): `(ws, DQ, epic, workflow software, enabled true, position 10, NULL, NULL)`, `(ws, DQ, issue, software, true, 20, <feature template>, NULL)`, `(ws, DQ, bug, software, true, 30, <bug_report template>, NULL)`, `(ws, DQ, sub_issue, software, true, 40, NULL, NULL)`; Support team: `(ws, SUP, request, support, true, 10, <customer_request>, <default_support_policy id>)`.
+`team_issue_types` rows (Software team DQ): `(ws, DQ, epic, workflow software, enabled false (batch 27, ADR-015 R4: epics are off per team by default; an admin switches Epics on in team settings), position 10, NULL, NULL)`, `(ws, DQ, issue, software, true, 20, <feature template>, NULL)`, `(ws, DQ, bug, software, true, 30, <bug_report template>, NULL)`, `(ws, DQ, sub_issue, software, true, 40, NULL, NULL)`; Support team: `(ws, SUP, request, support, true, 10, <customer_request>, <default_support_policy id>)`.
 `sla_pause_rules` (05, written by the Support blueprint): `(policy_version=<default_support_policy v1>, kind='status', status_id=<Waiting on customer>, applies_to='resolution', reason_key='waiting_on_customer')`.
 `workflow_transition_acl`: transition `in_review -> done` `access_mode='restricted'` + `(role, <Developer lead role id>, allow)` = only dev leads close reviewed work; `(role, <Support agent role>, deny)`.
 `status_visibility`: `(team DQ, status 'canceled', subject_type='role', role=<Support agent>)` hides Canceled from support agents.

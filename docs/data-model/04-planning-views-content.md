@@ -4,12 +4,12 @@ Owner domain: `planning-views-content`. Postgres 16+. Binding rules: `00-convent
 
 ## 1. Scope and decisions
 
-Covers 72 tables in 11 groups: projects (12), cycles (5), releases/versions (3), share links (1), saved views (7, incl. `saved_view_user_state`), favorites and recents (3), dashboards (7, incl. `bi_credentials`), analytics rollups and cache (9, including `daily_issue_level_counts` (12.10) and `sla_stats_daily`, defined in 12.5 and owned here per S1), documents and collaboration (11, incl. `collab_tickets_used`, `collab_chunks`), knowledge base (13 incl. site config, `kb_slug_redirects`, `kb_event_buffer`), domain history `planning_events` (1). Cross-domain tables (`workspaces`, `users`, `workspace_members`, `teams`, `issues`, `labels`, `statuses`, `files`, `customers`, `customer_tiers`, `roles`, `groups`, `sla_policies`, `issue_sla`, `worklogs`, `import_jobs`) are referenced by name and PK only. Interview patch P04 (Nov 17, `96-interview-patches.md`: S1 security-level dashboards, documents internal-only, filter field `security_level`, share-link exclusion, currency) is applied in sections 8.1, 9.7, 11.5, 12 (12.1-12.5, 12.10, 12.9), 13.1 and 17-18. Binding rulings applied: `99-reconciliation.md` R5, R7, R12, R18, R19-R22, S1, S2, S3, S9, S15, S16; see sections 17a (resolved requests), 17b (registry contributions), 17c (user reference columns).
+Covers 76 tables in 11 groups (batch 27: +`project_statuses`, `initiatives`, `initiative_updates`, `release_pipelines`): projects (15, incl. statuses, initiatives, initiative updates), cycles (5), releases/versions (4, incl. later `release_pipelines`), share links (1), saved views (7, incl. `saved_view_user_state`), favorites and recents (3), dashboards (7, incl. `bi_credentials`), analytics rollups and cache (9, including `daily_issue_level_counts` (12.10) and `sla_stats_daily`, defined in 12.5 and owned here per S1), documents and collaboration (11, incl. `collab_tickets_used`, `collab_chunks`), knowledge base (13 incl. site config, `kb_slug_redirects`, `kb_event_buffer`), domain history `planning_events` (1). Cross-domain tables (`workspaces`, `users`, `workspace_members`, `teams`, `issues`, `labels`, `statuses`, `files`, `customers`, `customer_tiers`, `roles`, `groups`, `sla_policies`, `issue_sla`, `worklogs`, `import_jobs`) are referenced by name and PK only. Interview patch P04 (Nov 17, `96-interview-patches.md`: S1 security-level dashboards, documents internal-only, filter field `security_level`, share-link exclusion, currency) is applied in sections 8.1, 9.7, 11.5, 12 (12.1-12.5, 12.10, 12.9), 13.1 and 17-18. Binding rulings applied: `99-reconciliation.md` R5, R7, R12, R18, R19-R22, S1, S2, S3, S9, S15, S16; see sections 17a (resolved requests), 17b (registry contributions), 17c (user reference columns).
 
 | # | Decision | Source |
 |---|---|---|
-| 1 | Projects: 6 statuses (`backlog planned started paused completed canceled`), health 3 values, priority 0-4 (Linear scale), project labels separate from issue labels, many teams per project | `ui/planning.md` 1, R3.3 |
-| 2 | Initiatives out of launch scope (no table) | `ui/planning.md` 6 |
+| 1 | Projects: **category-based custom statuses** (5 categories `backlog planned started completed canceled`, several admin-managed statuses inside each category, workspace level; batch 27, aligns with the observed Linear model, `research/linear-settings-observed.md` 3.3), health 3 values, priority 0-4 (Linear scale), project labels separate from issue labels, many teams per project | `ui/planning.md` 1, R3.3 |
+| 2 | **Initiatives are built (batch 27, owner decision Nov 24; tier GA, counted):** table `initiatives` (5.13) + `initiative_updates` (5.14) + `projects.initiative_id`; flat (one level, no sub-initiatives, Enterprise-only in the observed Linear), off by default through setting `planning.initiatives_enabled` | ADR-015, `ui/planning.md` 4a |
 | 3 | Progress by issue count or estimate (setting); counters denormalised on project/milestone/cycle, maintained by an outbox consumer, reconciled hourly; burn-up from daily `project_snapshots` | `ui/planning.md` 1, 15-performance-budget |
 | 4 | Cycles per team: auto-create N ahead, auto-rollover, cooldown, capacity, review notes as a document, 24 h undo of completion | R6.2, `ui/planning.md` 2 |
 | 5 | Versions (Jira "affects/fix") and Releases (publication artefact with notes) are two tables: `versions` is the plannable entity, `releases` is 0..1 per version | R1.6, `ui/planning.md` 4 |
@@ -105,7 +105,7 @@ Sentinel for "no value" in rollup dimensions: `NIL = '00000000-0000-0000-0000-00
 
 ## 4. Settings keys this domain consumes (registry-driven `settings` table of `03-workflow-fields-config.md`, R4; the keys below are owned by this domain and registered into 03's `setting_defs` by request, inheritance workspace -> team where `team` is declared)
 
-`cycles.enabled`, `cycles.start_weekday`, `cycles.length_days`, `cycles.cooldown_days`, `cycles.auto_create_ahead` (default 2), `cycles.auto_rollover` (default true), `cycles.capacity_enabled`, `cycles.unit` (`points|hours|issues`), `projects.progress_basis` (`issue_count|estimate`), `projects.auto_health_suggest`, `projects.update_reminder_cadence_days` (null = off), `docs.collab.max_editors` (25), `docs.collab.idle_timeout_s` (300), lock mode (S2b): `docs.lock.heartbeat_s` (30, 10..60), `docs.lock.ttl_s` (90, 30..300), `docs.lock.request_timeout_s` (60, 15..300), `docs.lock.takeover_on_timeout` (`grant`), `docs.lock.draft_interval_s` (5, 2..60), `docs.lock.draft_max_kb` (256, 64..5120), `docs.lock.ui_warn_s` (20, 10..60), `docs.poll.interval_s` (5, 1..60), `share.default_expiry_days` (30), `share.max_expiry_days` (365), `share.allow_public_snapshot`, `dashboards.max_widgets` (30), `dashboards.max_per_user` (50), `analytics.today_refresh_s` (300), `kb.public_enabled`, `kb.default_language`, `kb.review_due_days` (180), `kb.log_ticket_titles` (default false; keep the typed title in `kb_deflections.query_text`). F-doc additions (registered into 03 by the F-docs' requests): `cycles.default_rollover_action` (`rollover|backlog|keep`, default `rollover`, workspace+team, F11), `docs.collab.enabled` (true), `docs.collab.mode` (`yjs|lock`, default `yjs`), `docs.collab.max_viewers` (100), `docs.collab.client_idle_s` (300), `docs.versions.auto_interval_min` (30), `docs.export.include_comments` (true) (F12), `kb.require_review`, `kb.insert_excerpt_max_blocks`, `kb.deflection_enabled`, `kb.search_log_enabled` (F13), `dashboards.min_refresh_s` (30), `dashboards.link_min_refresh_s` (60), `reports.allow_external_emails` (false), `reports.max_recipients` (50), `bi.expose_user_names` (false), `bi.max_credentials` (5) (F23); all workspace scope unless stated.
+`cycles.enabled`, `cycles.start_weekday`, `cycles.length_days`, `cycles.cooldown_days`, `cycles.auto_create_ahead` (default 2), `cycles.auto_rollover` (default true), `cycles.capacity_enabled`, `cycles.unit` (`points|hours|issues`), `projects.progress_basis` (`issue_count|estimate`), `planning.initiatives_enabled` (workspace, default false), `planning.project_update_schedule` and `planning.initiative_update_schedule` (workspace, jsonb `{"cadence":"none|weekly|biweekly|monthly","weekday":1}`, default none = "no expectation for updates"), `planning.updates_slack_route_id` (workspace, nullable `channel_routes` id, posts project and initiative updates), `pulse.enabled` and `pulse.default_schedule` (workspace, later, F17), `pulse.schedule` (user preference, later), `projects.auto_health_suggest`, `projects.update_reminder_cadence_days` (null = off), `docs.collab.max_editors` (25), `docs.collab.idle_timeout_s` (300), lock mode (S2b): `docs.lock.heartbeat_s` (30, 10..60), `docs.lock.ttl_s` (90, 30..300), `docs.lock.request_timeout_s` (60, 15..300), `docs.lock.takeover_on_timeout` (`grant`), `docs.lock.draft_interval_s` (5, 2..60), `docs.lock.draft_max_kb` (256, 64..5120), `docs.lock.ui_warn_s` (20, 10..60), `docs.poll.interval_s` (5, 1..60), `share.default_expiry_days` (30), `share.max_expiry_days` (365), `share.allow_public_snapshot`, `dashboards.max_widgets` (30), `dashboards.max_per_user` (50), `analytics.today_refresh_s` (300), `kb.public_enabled`, `kb.default_language`, `kb.review_due_days` (180), `kb.log_ticket_titles` (default false; keep the typed title in `kb_deflections.query_text`). F-doc additions (registered into 03 by the F-docs' requests): `cycles.default_rollover_action` (`rollover|backlog|keep`, default `rollover`, workspace+team, F11), `docs.collab.enabled` (true), `docs.collab.mode` (`yjs|lock`, default `yjs`), `docs.collab.max_viewers` (100), `docs.collab.client_idle_s` (300), `docs.versions.auto_interval_min` (30), `docs.export.include_comments` (true) (F12), `kb.require_review`, `kb.insert_excerpt_max_blocks`, `kb.deflection_enabled`, `kb.search_log_enabled` (F13), `dashboards.min_refresh_s` (30), `dashboards.link_min_refresh_s` (60), `reports.allow_external_emails` (false), `reports.max_recipients` (50), `bi.expose_user_names` (false), `bi.max_credentials` (5) (F23); all workspace scope unless stated.
 
 Settings owned by 03 and **read** here (P03.3): `security.show_hidden_counts` (workspace, default false at launch, R2-S11; 12.10), `security.admins_see_all` (workspace, default true; used only through 01's visibility function), `customers.currency` and `customers.fx_rates` (workspace; 12.10 currency rule).
 
@@ -124,7 +124,9 @@ Purpose: a project (cross-team deliverable) with status, health, dates, lead.
 | summary | text | null | <= 255 chars, list subtitle |
 | description_json | jsonb | null | ADR-007 `{schema:1, doc:{...}}` |
 | description_text | text | null | derived by server in same tx |
-| status | text | not null default `'backlog'` | check in (`backlog`,`planned`,`started`,`paused`,`completed`,`canceled`); display names via terminology |
+| status_id | uuid | not null | FK `project_statuses` (5.12): the workspace-level custom status chosen for the project (batch 27: replaces the fixed six-value `status`). Default = the status flagged `is_default` |
+| status_category | text | not null default `'backlog'` | check in (`backlog`,`planned`,`started`,`completed`,`canceled`); denormalised from `project_statuses.category` by the status change path (service, same tx); this column is what filters, counters, roadmap and `started_at/completed_at/canceled_at` use. Old `paused` is now a custom status inside `started` (5.12 seed) |
+| initiative_id | uuid | null | FK `initiatives` (5.13); one initiative per project (flat, ADR-015); null when initiatives are off or the project is ungrouped. Set null when the initiative is deleted |
 | health | text | null | check in (`on_track`,`at_risk`,`off_track`); null = no update yet |
 | health_source | text | not null default `'manual'` | check in (`manual`,`auto_suggested`); auto only fills when `projects.auto_health_suggest` and no manual update in 14 d |
 | priority | smallint | not null default 0 | check 0..4 (0 none, 1 urgent ... 4 low) |
@@ -151,8 +153,9 @@ Constraints: PK(id); unique(workspace_id,id); `unique (workspace_id, lower(slug)
 
 Indexes (query served):
 - `(workspace_id, sort_key, id) where archived_at is null and deleted_at is null` : projects list default order and sidebar.
-- `(workspace_id, status, sort_key, id) where archived_at is null and deleted_at is null` : group by status (list grouping).
-- `(workspace_id, lead_id, status, id) where archived_at is null and deleted_at is null` : group/filter by lead; "my projects".
+- `(workspace_id, status_category, status_id, sort_key, id) where archived_at is null and deleted_at is null` : group by status or category (list grouping).
+- `(workspace_id, initiative_id, sort_key, id) where initiative_id is not null and archived_at is null and deleted_at is null` : initiative detail Projects list, roadmap grouped by initiative.
+- `(workspace_id, lead_id, status_category, id) where archived_at is null and deleted_at is null` : group/filter by lead; "my projects".
 - `(workspace_id, health, id) where archived_at is null and deleted_at is null` : group by health.
 - `(workspace_id, priority_sort, sort_key, id) where archived_at is null and deleted_at is null` : group/sort by priority.
 - `(workspace_id, target_date nulls last, id) where archived_at is null and deleted_at is null` : sort by target date, roadmap range query with `start_date`.
@@ -511,6 +514,84 @@ Indexes:
 - `(workspace_id, target_date) WHERE deleted_at is null and completed_at is null`
 - `(workspace_id, milestone_id)`
 
+### 5.12 `project_statuses`
+**Tier:** launch
+
+Purpose: the workspace-level, admin-managed project statuses, grouped into five fixed categories; several statuses per category (batch 27; observed Linear model; owner decision Nov 24). Teams do **not** override the set in this release (Linear lets a team inherit or define its own; recorded as later). [std] [soft] [ver] [actor] [origin]
+
+| Column | Type | Null / default | Notes |
+|---|---|---|---|
+| [std] [soft] [ver] [actor] [origin] | | | |
+| name | text | not null | 1-60 chars; display name, editable (the terminology table renames nothing here) |
+| description | text | null | <= 200 chars |
+| category | text | not null | check in (`backlog`,`planned`,`started`,`completed`,`canceled`); never changes after create (moving a status between categories is a delete plus replace) |
+| system_key | text | null | stable key of the seeded rows (`backlog`, `planned`, `in_progress`, `paused`, `completed`, `canceled`); used by blueprints, imports and rules; null for admin-created rows |
+| color | text | not null default `'#888888'` | |
+| icon | text | null | |
+| sort_key | text collate "C" | not null | order inside the category |
+| is_default | boolean | not null default false | the status new projects start in; exactly one active row per workspace |
+| managed_by_source | text | null | non-null when an import or sync owns the row (shown "managed by <source>", not editable or deletable in the UI) |
+
+Constraints: PK(id); unique(workspace_id,id); unique `(workspace_id, lower(name)) where archived_at is null and deleted_at is null`; unique `(workspace_id, system_key) where system_key is not null and deleted_at is null`; partial unique `(workspace_id) where is_default and archived_at is null and deleted_at is null`.
+Indexes: `(workspace_id, category, sort_key, id) where archived_at is null and deleted_at is null` : admin list and pickers grouped by category.
+Rules (service, F10): at least one active status in every category; a status used by projects cannot be deleted, only archived with a replacement chosen (bulk re-point, one `project.status_changed` per project); archived statuses stay on old projects and are hidden from pickers.
+Seed (blueprint-independent, created with the workspace): Backlog (`backlog`, default), Planned (`planned`), In Progress (`started`, key `in_progress`), Paused (`started`, key `paused`; autopilot pick, awaiting owner), Completed (`completed`), Canceled (`canceled`).
+RLS: standard. Retention: soft delete purge 30 d. Events: `project_status.created|updated|deleted` (addenda F10-events). Permissions: `project.status.manage` (workspace), read with `project.read`. Entitlement: none (every plan has the seed; adding custom statuses beyond the seed needs `projects_adv`).
+
+### 5.13 `initiatives`
+**Tier:** GA
+
+Purpose: a workspace-level group of projects with an owner, target date, health and updates (flat: one level, no sub-initiatives, batch 27). Off by default per workspace (`planning.initiatives_enabled`). Internal only: guests and customers never see initiatives (no `visibility` column). [std] [soft] [ver] [actor] [origin]
+
+| Column | Type | Null / default | Notes |
+|---|---|---|---|
+| [std] [soft] [ver] [actor] [origin] | | | |
+| name | text | not null | 1-200 chars |
+| slug | text | not null | URL `/initiatives/:slug`; lowercase `[a-z0-9-]`, 3-80; unique per workspace |
+| summary | text | null | <= 255 chars |
+| description_json | jsonb | null | ADR-007 |
+| description_text | text | null | derived in the same tx |
+| status | text | not null default `'planned'` | check in (`planned`,`started`,`completed`,`canceled`); fixed set (not customisable; autopilot pick) |
+| health | text | null | check in (`on_track`,`at_risk`,`off_track`); set by the latest update; null = no update yet |
+| owner_id | uuid | null | FK users (`workspace_members`) |
+| start_date, target_date | date | null | check `target_date >= start_date` when both set |
+| started_at, completed_at, canceled_at | timestamptz | null | set by status change |
+| icon, color | text | null | |
+| sort_key | text collate "C" | not null | |
+| latest_update_id | uuid | null | FK initiative_updates (denorm for list rows) |
+| latest_update_at | timestamptz | null | |
+| search | tsvector | generated always as `to_tsvector('simple', coalesce(name,'')||' '||coalesce(summary,'')||' '||coalesce(description_text,''))` stored | |
+
+Constraints: PK(id); unique(workspace_id,id); unique `(workspace_id, lower(slug))`; unique `(workspace_id, lower(name)) where deleted_at is null`.
+Indexes: `(workspace_id, sort_key, id) where archived_at is null and deleted_at is null` : list default order; `(workspace_id, status, sort_key, id) where archived_at is null and deleted_at is null` : group by status; `(workspace_id, owner_id, status, id) where archived_at is null and deleted_at is null` : group/filter by owner; `(workspace_id, target_date nulls last, id) where archived_at is null and deleted_at is null` : sort and roadmap row range; `(workspace_id, updated_at desc, id desc)` : sync and keyset; GIN `search`.
+No progress percentage and no aggregate health (ADR-015 R12): the detail page shows the projects' own progress side by side. Any count of projects is viewer-computed through the visibility function, never stored, no "N hidden".
+RLS: standard. Retention: soft delete purge 30 d; deleting detaches projects (`projects.initiative_id` set null, one `project.updated` event each, in a job above 250 projects).
+Events: `initiative.created`, `initiative.updated` (carries `project_ids` membership changes in `changed[]`), `initiative.status_changed`, `initiative.health_changed`, `initiative.owner_changed`, `initiative.archived`, `initiative.unarchived`, `initiative.deleted`, `initiative.restored` (addenda F10-events). Webhook model `Initiative`. History rows to `planning_events` (`entity_kind='initiative'`). Permissions: `initiative.read`, `initiative.create`, `initiative.edit`, `initiative.archive`, `initiative.delete` (workspace scope only, no initiative-scoped assignments; Member read, Admin manage by seed). Setting `planning.initiatives_enabled` false => pages hidden, writes `404 feature_disabled`.
+
+### 5.14 `initiative_updates`
+**Tier:** GA
+
+Purpose: status posts of an initiative. Same model, service code, composer, reminder and Slack route as `project_updates` (5.5): one update service parameterised by entity kind; a separate table keeps each foreign key honest and each feed index small (autopilot pick; the shared model is the shape, not a polymorphic table). [std] [actor]
+
+| Column | Type | Null / default | Notes |
+|---|---|---|---|
+| [std] [actor] | | | |
+| initiative_id | uuid | not null | FK initiatives |
+| author_id | uuid | not null | FK users |
+| health | text | not null | check in (`on_track`,`at_risk`,`off_track`) |
+| body_json | jsonb | not null | |
+| body_text | text | not null | |
+| scope_snapshot | jsonb | not null default `'{}'` | v1 `{"v":1,"project_count":6,"by_health":{"on_track":4,"at_risk":1,"off_track":0,"none":1}}` computed by the poster's visibility |
+| is_system | boolean | not null default false | reminder rows |
+| edited_at | timestamptz | null | |
+| deleted_at | timestamptz | null | |
+| search | tsvector | generated always as `to_tsvector('simple', body_text)` stored | |
+
+Constraints: PK(id); unique(workspace_id,id).
+Indexes: `(workspace_id, initiative_id, created_at desc, id desc) where deleted_at is null` : feed keyset; `(workspace_id, author_id, created_at desc)`; `(workspace_id, initiative_id, is_system, created_at desc) where deleted_at is null` : reminder probe; GIN `search`.
+Service: after insert set `initiatives.health`, `latest_update_id`, `latest_update_at` in the same tx. Reminder: the owner is reminded per `planning.initiative_update_schedule`; posting goes to the Slack route `planning.updates_slack_route_id` only when the initiative has at least one non-private team project (observed Linear rule, simplified: skipped when every project is in a private team).
+Events: `initiative_update.created`, `initiative_update.updated`, `initiative_update.deleted` (webhook `InitiativeUpdate`; notification type `initiative_update` to owner and subscribers, mentions through 02 `mentions` with `entity_type='initiative_update'`). Permissions: `initiative.update.post`, `initiative.update.manage`. Retention: soft delete 30 d purge.
+
 ## 6. Tables: cycles
 
 ### 6.1 `cycles`
@@ -711,6 +792,7 @@ Events: the catalogue names this entity `release` (`catalogs/events.md` 3.10; ta
 | done_count | int | no | 0 | (default assumed) |
 | unresolved_count | int | no | 0 |  |
 | restricted_count | int | no | 0 |  |
+| pipeline_id | uuid | yes |  | FK `release_pipelines` (7.4, later); a version belongs to at most one release pipeline |
 | created_at | timestamptz | no | now() | standard column |
 | updated_at | timestamptz | no | now() | standard column |
 | version | int | no | 1 | standard column |
@@ -804,6 +886,26 @@ FK:
 Indexes:
 - GIN `(search)` : full-text search
 - `(workspace_id, audience, published_at desc, id desc) WHERE status='published'`
+
+### 7.4 `release_pipelines`
+**Tier:** later
+
+Purpose: a Linear-style release pipeline (observed `research/linear-settings-observed.md` 4.7): **continuous** (captures changes as they deploy: one release per deploy event) or **scheduled** (planned releases with stages, target dates and freezes). Not the F11 plan-limit "pipeline" (a distinct release scope counted by `releases.max_pipelines`); that term is kept and this table is the product concept, so UI copy says "Release pipelines" and the limit says "release scopes". Proposal awaiting owner; entitlement `release_pipelines` (off by default). [std] [soft] [ver] [actor]
+
+| Column | Type | Null / default | Notes |
+|---|---|---|---|
+| [std] [soft] [ver] [actor] | | | |
+| name | text | not null | |
+| kind | text | not null | check in (`continuous`,`scheduled`) |
+| scope_type | text | not null | check in (`workspace`,`team`,`project`) as `versions` |
+| team_id | uuid | null | per scope check |
+| project_id | uuid | null | per scope check |
+| stages | jsonb | not null default `'[]'` | scheduled only: `[{"v":1,"key":"qa","name":"QA","target_offset_days":-7,"freeze":false}]` |
+| is_active | boolean | not null default true | |
+| sort_key | text collate "C" | not null | |
+
+Constraints: PK(id); unique(workspace_id,id); unique `(workspace_id, lower(name)) where deleted_at is null`. Column added to `versions`: `pipeline_id uuid null` FK `release_pipelines` (a version belongs to at most one pipeline). Index `(workspace_id, kind, sort_key, id) where deleted_at is null`.
+Events: `release_pipeline.created|updated|deleted`. Permission `release.pipeline.manage`.
 
 ## 8. Table: share links (views, dashboards, TV, roadmap, releases, documents)
 
