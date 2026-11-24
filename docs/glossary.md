@@ -21,16 +21,70 @@ One page for the short codes used across the docs (round 3, T11). Codes are ids 
 | INST, STD, PART-M, PART-D, RLS-STD, SYS-ONLY | Table shorthands of `data-model/06` section 0 | `data-model/06` |
 | Tier | `launch`, `GA`, `later`: when a table or unit ships; every new behaviour is off by default | data-model files |
 
-## Linear and Jira naming (added Nov 23, batch 26)
+## Names: Linear first (batch 28, owner decision Nov 24 2026)
 
-Mapping notes for people who know one tool. Jira equivalents come from product knowledge and are UNVERIFIED against Atlassian docs unless a Draqen doc says otherwise.
+**Rule.** Wherever Linear has a name for a feature, the user-facing name is the Linear name: UI specs, navigation, page titles, docs prose, i18n string values and the page inventory (`13-ui-pages-inventory.md`). The Jira name stays only as an "also known as" alias in this glossary and in the importer documentation (F21 Jira mapping), because the importer must map Jira terms. Where Linear has no equivalent (gates, components, issue types, Epic, reporter, auth realms and the like) the existing Draqen name stays. **Internal identifiers do not change**: database tables and columns, atoms, event types, API fields and paths, route paths, flags, unit ids, component names. Only user-facing text and display names change. Jira equivalents come from product knowledge and are UNVERIFIED unless a Draqen doc says otherwise. Proposals marked (P) are naming picks made in batch 28 that the owner has not confirmed.
+
+| Draqen UI name (Linear) | Jira alias (importer and glossary only) | Internal identifier (unchanged) | Notes |
+|---|---|---|---|
+| Security & access | Account security (2SV, API tokens, sessions); retired Draqen name "Account and security" | route `/preferences/account`, i18n `prefs.section.account`, F01 | Personal page. **Profile** is its first card and also its own side-nav entry (one page, two entries) |
+| Profile | Profile and visibility | `prefs.account.profile.label` | Personal |
+| Workspace security | Authentication policies, Atlassian Guard; retired "Security policy" | `/admin/security`, `workspaces.security_policy`, atoms `security_policy.*`, `GET /v1/workspace/security-policy` | Admin policy page (2FA, providers, SSO domains, sessions, IP list, API key and webhook policy) |
+| Issue security levels | Issue security levels (the Jira name is the same); retired "Security levels" as a page name | `/admin/security-levels`, `security_levels`, atoms `security.level.*`, feature S1 | No Linear equivalent. Never a bare "Security" in a nav entry or title |
+| Audit log | Audit log | `/admin/audit` | Unchanged |
+| Permissions | Permission schemes, global permissions; retired "Roles and permissions" | `/admin/roles`, `roles`, `permission_atoms`, `role_assignments` | The matrix editor. Roles stay the object; the page is named Permissions (Linear). Groups keep their name |
+| Applications | Manage apps, OAuth credentials; retired "OAuth apps" | `/admin/oauth-apps`, `oauth_apps`, `/v1/oauth-apps`, flag `f19.oauth`, atoms `oauth_app.*` | Prose may say "OAuth applications" for the technical object |
+| Usage & limits | Billing usage, product limits; retired "Plan and usage", "Plan, usage and limits" | `/admin/workspace/plan`, `/plan`, `plan.usage.read`, `usage_counters`, `PlanUsagePage` | Meters, seats, limits. Shortcut `G Shift+P` |
+| Billing | Atlassian billing; retired "Plan and billing" | `/admin/billing`, `/billing`, `billing.read` | Separate page (plan, invoices, payment) |
+| Releases | Versions, fix versions, affects versions; retired "Versions" | tables `versions`, `releases`, `release_pipelines`; term key `version`; fields `affects_versions`, `fix_versions`; `/v1/releases` | One user-facing object: a Release has a scope, a state and optional notes (`ui/planning.md` 4, F11). Issue fields read "Affects release" and "Fix release". The `en` default of term `version` is "Release". es and fr seeds await native review |
+| Cycles | Sprints | `cycles` | |
+| Subscribers | Watchers | `issue_subscribers`, shortcut `Shift+W` | |
+| Initiatives | Initiative level of Jira Plans (Advanced Roadmaps), above Epic. Not the Epic | `initiatives` | ADR-015; flat, GA, off by default |
+| Projects | Closest to an Epic (cross-team deliverable with lead, dates, health, updates) | `projects` | ADR-015. Jira "project" (a container of issues) is a **Team** in Draqen |
+| Epic (kept) | Epic | issue type, level 2 | Owner keeps the name: no Linear equivalent as an issue type |
+| Customer requests | JSM customers and organisations; Jira Product Discovery insights; retired settings page name "Customers and organisations" | `/customers/requests`, `/admin/customers` | The settings page is "Customer requests (settings)" in lists where both appear |
+| Asks | JSM request channels (portal, email, widget, Slack) | `intake_sources`, `/portal/new`, F16, F20, F14 | Settings entry **Asks** is a read-only overview of intake sources (`ui/admin-integrations.md` 6a) (P) |
+| Views | Filters, saved filters; retired capitalised "Saved views" | `saved_views`, `/views` | |
+| SLAs | JSM SLAs (goals, calendars); retired page name "SLA policies" | `/admin/sla`, `sla_policies` | The object stays "SLA policy" in prose |
+| Import & export | Import external system, backup manager; retired page name "Import wizard" | `/admin/import`, `/admin/export`, component `ImportWizard` | Import and Export are two tabs of one page; the Jira words appear only in the importer (F21) |
+| Workspace | Jira settings, System, Products; retired titles "Workspace settings", "General and terminology" | `/admin/general`, aliases `/admin/workspace`, `/admin/terminology`, `/admin/regional` | |
+| Code & reviews | None native (dev panel) | `/preferences/code-reviews`, F29 | Personal page; retired "Code and reviews" |
+| AI & agents | Atlassian Intelligence, Rovo admin | `ai.*` atoms, `/admin/ai` | Retired "AI and agents" |
+| Download apps | None | `features.downloadApp` | One entry in the Help menu (merges "Download desktop app" and "Install app"; native app is a non-goal, PWA install after first release) |
+| Status | Atlassian status | `help.status_url` | A Help-menu link. The realtime and sync indicator is "Sync status" |
+| Loops | Jira Automation plus Rovo agents | F18 Layer 2 | After first release |
+| Pulse | no equivalent found | F17-U46, U47 | After first release |
+| Documents | Confluence pages | `/docs`, F12 | |
+| Members | People, user management | `/admin/members` | |
+| Labels | Labels | `labels`, `/admin/labels` | |
+| Templates | Description templates, issue templates | `issue_templates`, `project_templates`, `document_templates` | See Templates and Blueprints below |
+| Blueprints | Jira project templates (configuration), company-managed project types | `blueprints`, `/admin/blueprints`, `blueprint.apply` | See below |
+
+**Kept names (no Linear equivalent, Jira-derived or Draqen-own).** Components, Issue types, Workflows, Gates, Rules, Epic, Reporter (distinct from creator: the requester), Auth realms, Groups, Access tools, Terminology, Strict data rules, Knowledge base, Support queue, Macros, Canned responses, Sync connectors, Webhooks, API keys, MCP server, Instance console. A Linear name that exists only on the Linear side and is not planned stays out of the UI.
+
+**The eight rows of `review/linear-settings-parity.md` that were "planned under another name"** now use one name each: Profile (row 2) and Security & access (row 5) = `/preferences/account` as above; Asks (row 23); Permissions (row 33); Applications (row 37); Usage & limits (row 39, Billing separate); Download desktop app and Download apps (rows 45, 52) merged into the one Help-menu entry **Download apps**; Status (row 51) = the Help-menu link, not the sync indicator.
+
+### Templates and Blueprints (strict meaning)
+
+- **Template** = prefilled content. Kinds: issue templates (`issue_templates`, bug templates per type), project templates (`project_templates`), document templates (`document_templates`), update templates, rule templates (`rule_templates`), email templates (branding), dashboard role templates. Applying a template copies content into one new object.
+- **Blueprint** = a whole workspace or team configuration package (issue types, workflows, roles, fields, terminology, settings, rules, SLAs, dashboards, and the templates it ships), applied at setup or applied later with a merge preview, saved from an existing workspace or team, and exported or imported as a signed file (`ui/admin-workspace.md` 3, F03). Built-in: Software team, Support, Blank.
+- Never call a configuration package a template; never call a content preset a blueprint. A blueprint may ship templates; a template never carries configuration. The applier part kind `team_template` (`F03`) is an internal identifier and means a team blueprint.
+- Importer wording (F21): a Jira **project template** (the configuration a Jira project is created from) maps to a **Blueprint**; Jira issue-description templates map to issue **Templates**.
+
+### Retired user-facing names (checked by `tools/naming-check.py`)
+
+Account and security; Roles and permissions; OAuth apps; Plan and usage; Plan, usage and limits; Plan and billing; Security policy; Security levels (as a page or nav name); Customers and organisations; Labels, components, versions; Saved views; Import wizard (as a page name); Workspace settings (as a page name); General and terminology; SLA policies (as a page name); Code and reviews; AI and agents; Install app; Download desktop app (as a menu entry); Asks (intake); Releases (versions); Jira terms Sprint, Watchers, Fix version and Affects version outside the importer.
+
+## Linear and Jira naming (added Nov 23, batch 26; superseded by the table above)
+
+Kept for history. Jira equivalents come from product knowledge and are UNVERIFIED against Atlassian docs unless a Draqen doc says otherwise.
 
 | Linear term | Closest Jira term | Draqen |
 |---|---|---|
 | Initiative | **Initiative level of Jira Plans (Advanced Roadmaps)**, the hierarchy level above Epic. **Not the Epic.** | Built in batch 27: flat (one level), tier GA, counted, off by default per workspace (owner decision Nov 24; ADR-015); `ui/planning.md` 4a.1 |
 | Project | Closest to an Epic (cross-team deliverable with lead, dates, health, milestones, updates) | F10 Projects; Epic also exists as an issue type (level 2) |
-| Release | Version (fix version) and release notes | F11 keeps both |
+| Release | Version (fix version) and release notes | One Release object since batch 28 (F11) |
 | Asks | JSM request channels (portal, email, widget, Slack) | F16 + F20 + F14 intake (`ui/admin-integrations.md` 6a) |
 | Loops | Jira Automation plus Rovo agents | F18 Layer 1 rules and Layer 2 Loops (after first release) |
 | Pulse | no equivalent found | after first release, F17 |
-| Applications | Manage apps, OAuth credentials | F19b OAuth apps |
+| Applications | Manage apps, OAuth credentials | F19b, page "Applications" |

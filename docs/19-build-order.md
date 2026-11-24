@@ -101,7 +101,7 @@ Step B: **83 units** are ready as soon as `F00:U00` is merged (about day 1 after
 | F03:F03-09 | Teams service core | a | L | `{F03}/teams/service.go`, `{F03}/teams/keys.go`, `{F03}/teams/closure.go`, `{F03}/teams/store.go` |
 | F03:F03-13 | Branding service + HTTP + sanitizer | a | M | `{F03}/branding/service.go`, `{F03}/branding/tokens.go`, `{F03}/branding/sanitize.go`, `{F03}/branding/contrast.go` ... (+3) |
 | F03:F03-15 | Regional + security policy | a | M | `{F03}/regional/service.go`, `{F03}/secpolicy/service.go`, `{F03}/secpolicy/lockout.go`, `{F03}/http/regional_*.go` ... (+1) |
-| F03:F03-17 | Plan and usage view | a | S | `{F03}/usage/view.go`, `{F03}/http/usage_get.go` |
+| F03:F03-17 | Usage & limits view | a | S | `{F03}/usage/view.go`, `{F03}/http/usage_get.go` |
 | F03:F03-33 | Reference registry and remapper | api | M | `internal/config/refs/replace.go`, `internal/config/refs/remap.go`, `internal/config/refs/registry.go` |
 | F04:F04-U03 | Ports and mocks | api | S | `internal/issues/ports.go`, `internal/issues/ports_mock.go`, `internal/issues/module.go` |
 | F04:F04-U04 | Key counter and key resolver | api | M | `internal/issues/keys/counter.go`, `{F04}/keys/resolve.go` |
@@ -186,7 +186,7 @@ Longest chain by estimated duration: **22.0 session-days**, **16 units**. No amo
 | 6 | F20:F20-U13 | Repo links + hook mgmt | M | 1.0 | 6.5 |
 | 7 | F29:F29-U02 | Migrations, store, settings and registry seeds, dev seed | L | 2.0 | 8.5 |
 | 8 | F29:F29-U11 | Mode resolver, plan caps, recompute job | M | 1.0 | 9.5 |
-| 9 | F29:F29-U16 | PR mirror sync: F20 sink, sync_pr, backfill, poll, recount,  | L | 2.0 | 11.5 |
+| 9 | F29:F29-U12 | Per-user tokens, accounts API, access guard | L | 2.0 | 11.5 |
 | 10 | F29:F29-U18 | PR detail, files list, commits, viewed, seen, resync endpoin | M | 1.0 | 12.5 |
 | 11 | F29:F29-U19 | File diff streaming and secret-scan warnings | M | 1.0 | 13.5 |
 | 12 | F29:F29-U31 | UI: `CodeDiffView` (virtualised, unified and split) | L | 2.0 | 15.5 |

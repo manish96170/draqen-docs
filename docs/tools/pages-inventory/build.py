@@ -55,8 +55,8 @@ EXTRA = [
     ('Settings', 'Issue templates manager (workspace and team)', '/settings/planned/issue-templates', 'ui/admin-teams.md 1a', 'section in spec, placeholder in mock', 'P (default, owner may change)'),
     ('Settings', 'Project labels, project templates, project statuses, project updates default (four placeholders, same path pattern)', '/settings/planned/project-labels', 'ui/planning.md 4a, ui/admin-workspace.md 1a', 'section in spec, placeholders in mock', 'P (default, owner may change)'),
     ('Settings', 'Document templates manager', '/settings/planned/documents', 'ui/knowledge-docs.md', 'line in spec, placeholder in mock', 'P (default, owner may change)'),
-    ('Settings', 'Releases settings, Asks (intake) (two placeholders)', '/settings/planned/releases', 'ui/planning.md 4, ui/admin-integrations.md 6a', 'section in spec, placeholders in mock', 'P (default, owner may change)'),
-    ('Settings', 'AI and agents (`/admin/ai`)', '/settings/planned/ai-agents', 'features/F18 9.6 (units F18-30 to F18-32)', 'section in feature doc, placeholder in mock', 'after first release (proposal)'),
+    ('Settings', 'Releases settings, Asks (two placeholders)', '/settings/planned/releases', 'ui/planning.md 4, ui/admin-integrations.md 6a', 'section in spec, placeholders in mock', 'P (default, owner may change)'),
+    ('Settings', 'AI & agents (`/admin/ai`)', '/settings/planned/ai-agents', 'features/F18 9.6 (units F18-30 to F18-32)', 'section in feature doc, placeholder in mock', 'after first release (proposal)'),
     ('Settings', 'Loops (tab next to Rules)', '/settings/planned/loops', 'features/F18 9.6 (units F18-33 to F18-36)', 'section in feature doc, placeholder in mock', 'after first release (proposal)'),
     ('Settings', 'MCP connectors (outbound)', '/settings/planned/mcp-connectors', 'features/F28 9.5 (F28-U48 to U50)', 'section in feature doc, placeholder in mock', 'after first release (proposal)'),
     ('Settings', 'Google Sheets, Custom emojis, Pulse, Agent personalization (four placeholders)', '/settings/planned/google-sheets', 'F21-U41 to U43, F05-U33 to U35, F17 scope note, F26-U55', 'units in feature docs, placeholders in mock', 'after first release (proposal)'),
@@ -94,6 +94,39 @@ def tier_of(doc, route):
         t = 'T'
     return t.replace('*', ' (default, owner may change)')
 
+
+# Display names, Linear first (docs/glossary.md "Names: Linear first", batch 28). The mock inventory
+# still carries some Jira-derived titles (see review/ui-design/MOCK-TODO.md); the docs use these.
+TITLE_BY_ROUTE = {
+    '/admin/roles': 'Permissions',
+    '/admin/security': 'Workspace security',
+    '/admin/security-levels': 'Issue security levels',
+    '/admin/oauth-apps': 'Applications',
+    '/admin/billing': 'Billing',
+    '/plan': 'Usage & limits',
+    '/preferences/account': 'Security & access (with Profile)',
+    '/preferences/code-reviews': 'Code & reviews',
+    '/admin/labels': 'Labels, components, releases',
+    '/admin/customers': 'Customer requests (settings)',
+    '/customers/requests': 'Customer requests',
+    '/admin/sla': 'SLAs',
+    '/views': 'Views',
+    '/admin/import': 'Import & export (Import)',
+    '/admin/export': 'Import & export (Export)',
+    '/admin/general': 'Workspace',
+    '/admin/workspace': 'Workspace (alias)',
+}
+
+BATCH27 = '''## Added in batch 27 (Nov 24 2026; names aligned in batch 28)
+| Area | Page | Route | Spec | Tier |
+|---|---|---|---|---|
+| Planning | Initiatives list and detail (flag `planning.initiatives_enabled`) | `/initiatives`, `/initiatives/:slug` | `ui/planning.md` 4a.1 | GA |
+| Settings > Projects | Statuses, Labels, Updates, Templates | `/admin/project-statuses`, `/admin/project-labels`, `/admin/project-updates`, `/admin/project-templates` | `ui/admin-workspace.md` 3c to 3f | GA |
+| Settings > Issues | Templates manager | `/admin/templates` | `ui/admin-workspace.md` 3b | GA |
+| Admin | Notifications | `/admin/notifications` | `ui/admin-notifications.md` | GA |
+| Admin | Billing, Usage & limits | `/admin/billing`, `/admin/workspace/plan` | `ui/admin-billing.md` | T |
+| Features | Pulse (after first release, proposal) | `/pulse` | F17-U47 | later |
+'''
 
 MOCK_ONLY = ('hub', 'diagrams', 'diagram-view', 'design-map')
 
@@ -134,7 +167,8 @@ def main():
         else:
             m = 'stub'
         route = r['path']
-        L.append(f"| {r['area']} | {r['title']} | `{route}` | {spec} | {st} | {m} | {tier_of(doc, route)} |")
+        title = TITLE_BY_ROUTE.get(route, r['title'])
+        L.append(f"| {r['area']} | {title} | `{route}` | {spec} | {st} | {m} | {tier_of(doc, route)} |")
     L.append('')
     L.append('## Pages named in the docs without a mock route')
     L.append('')
@@ -156,6 +190,7 @@ def main():
         L.append('')
         L.append('Ids: ' + ', '.join(f'`{i}`' for i in nospec) + '.')
         L.append('')
+    L.append(BATCH27)
     open(OUT, 'w').write('\n'.join(L))
     print('wrote', OUT, len(rows), 'mock rows,', len(nospec), 'without ui spec')
 

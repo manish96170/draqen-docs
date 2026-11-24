@@ -20,7 +20,7 @@ Critical path (the chain that sets the minimum calendar time):
 | 6 | F20:F20-U13 | Repo links + hook mgmt | M | 1.0 | 6.5 |
 | 7 | F29:F29-U02 | Migrations, store, settings and registry seeds, dev seed | L | 2.0 | 8.5 |
 | 8 | F29:F29-U11 | Mode resolver, plan caps, recompute job | M | 1.0 | 9.5 |
-| 9 | F29:F29-U16 | PR mirror sync: F20 sink, sync_pr, backfill, poll, recount, team membership | L | 2.0 | 11.5 |
+| 9 | F29:F29-U12 | Per-user tokens, accounts API, access guard | L | 2.0 | 11.5 |
 | 10 | F29:F29-U18 | PR detail, files list, commits, viewed, seen, resync endpoints | M | 1.0 | 12.5 |
 | 11 | F29:F29-U19 | File diff streaming and secret-scan warnings | M | 1.0 | 13.5 |
 | 12 | F29:F29-U31 | UI: `CodeDiffView` (virtualised, unified and split) | L | 2.0 | 15.5 |

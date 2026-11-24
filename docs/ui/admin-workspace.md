@@ -1,4 +1,4 @@
-# UI: Admin / Workspace settings, terminology, blueprints, branding, regional (reviewed)
+# UI: Admin / Workspace, terminology, blueprints, branding, regional (reviewed)
 
 Tier: mixed (some pages L, some P, after first release); see `README-ui-set.md` section 1b.
 
@@ -6,23 +6,25 @@ Pattern (N14 b, Nov 20): settings rows, source badges, draft/publish bar, entitl
 Provenance: Nov 16 answers. Related: ADR-009, `11-data-model.md` 3.16-3.17, `16-editions-and-plans.md`.
 
 ## 1. Pages
-General, Terminology, Blueprints, Branding, Regional, Realtime, Security policy, **Strict data rules** (Security group; section 6a), Plan and usage and Danger zone (export/delete, owner transfer; no separate sections yet).
+General, Terminology, Blueprints, Branding, Regional, Realtime, Workspace security, **Strict data rules** (Workspace security group; section 6a), Usage & limits and Danger zone (export/delete, owner transfer; no separate sections yet).
 
 ### 1a. Linear-parity additions (Added Nov 23 (batch 26, `review/linear-settings-parity.md`); proposals awaiting owner, not owner decisions.)
 - **Help links** (Settings > Administration > Workspace, section "Help menu"): five optional URL fields `help.docs_url`, `help.contact_url`, `help.community_url`, `help.status_url`, `help.changelog_url`; empty by default so no help link shows; https only; a host `features.help` object overrides them; shown with `SourceBadge`. The Help menu itself is in `ui/shell.md` 2.3 (F26-U53).
-- **Project labels** (tab next to Labels, components, versions): workspace-level project labels, separate from issue labels (table `project_labels`, atom `project.label.manage`, F10-U12 API). First release is not blocked; planned page, tier P.
+- **Project labels** (tab next to Labels, components, releases): workspace-level project labels, separate from issue labels (table `project_labels`, atom `project.label.manage`, F10-U12 API). First release is not blocked; planned page, tier P.
 - **Project updates default**: workspace default for `projects.update_reminder_cadence_days` (null = off) and the reminder rule switch; the per-project override stays on the project Settings tab (`ui/planning.md`).
 - **Custom emojis** (after first release, F05-U33 to U35): admin list with upload, rename, delete; flag `issue_detail.custom_emojis`, default off.
 
-Renameable terms (singular + plural, per language): **Issue, Sub-issue, Team, Project, Milestone, Cycle, Customer, Label, Component, Version, Workspace, Status, Priority, Resolution.** Arbitrary UI-string overrides are **not** offered (decision: offer only what Linear offers; Linear's behaviour **unverified**). The `ui_string_overrides` table stays for our own support/white-label use only, not exposed in admin.
+Renameable terms (singular + plural, per language): **Issue, Sub-issue, Team, Project, Milestone, Cycle, Customer, Label, Component, Release (term key `version`), Workspace, Status, Priority, Resolution.** Arbitrary UI-string overrides are **not** offered (decision: offer only what Linear offers; Linear's behaviour **unverified**). The `ui_string_overrides` table stays for our own support/white-label use only, not exposed in admin.
 - Terms are looked up from `terminology` (workspace) with fallback to the language catalogue; shortcuts/help text and emails use the same lookup.
 - Issue **types** are separate and have their own names (ui/admin-workflow.md).
 - Preview panel shows how sidebar, list headers and a sample issue look with the new words.
 
 ## 3. Blueprints (decided: apply-once + additive re-apply + custom blueprints, shareable)
+**Blueprint or template (batch 28, `glossary.md`).** A **Blueprint** is a whole workspace or team configuration package, applied at setup or exported and imported. A **Template** is prefilled content (issue, project, document or update template). A blueprint may ship templates; a template never carries configuration. Never call a configuration package a template, and never call a content preset a blueprint.
+
 | Capability | Behaviour |
 |---|---|
-| Built-in | Software team, Support, Blank (shipped with product versions) |
+| Built-in | Software team, Support, Blank (shipped with product releases) |
 | Apply at creation | Seeds issue types, workflows/statuses, roles, field configs, terminology, templates, rules, notification defaults, dashboards |
 | Additive re-apply | Admin picks a blueprint on an existing workspace; **merge preview** lists what would be added/changed; existing objects are never overwritten unless the admin ticks them; draft and publish applies |
 | Custom blueprint | "Save workspace/team configuration as blueprint": admin selects which parts to include; creates a versioned blueprint |
@@ -48,7 +50,7 @@ Route `/admin/project-labels`; permission `project.label.manage`; list with new,
 Route `/admin/project-updates`: schedule select (none, weekly, biweekly, monthly plus weekday) for projects, the same for initiatives when enabled, and the Slack route picker (`channel_routes`). Default "No expectation for updates".
 
 ### 3f. Project templates manager (Settings > Projects > Templates)
-Route `/admin/project-templates`; permission `project.template.manage`; entitlement `projects_adv`; units U-F10-13 (API) and U-F10-26 (page). List of workspace and team templates, create from a project, edit the definition (v1 JSON form: milestones, issues, labels, role defaults, documents, reminder switch default off), set default per scope, delete; "Feature project" and "Bug bash" presets are read-only. Editor validates against `contract/schemas/project-template.v1.json`; status in a template is chosen by status name and resolved at apply time (falls back to the default status with a warning).
+Route `/admin/project-templates`; permission `project.template.manage`; entitlement `projects_adv`; units U-F10-13 (API) and U-F10-26 (page). List of workspace and team templates, create from a project, edit the definition (v1 JSON form: milestones, issues, labels, role defaults, documents, reminder switch default off), set default per scope, delete; the project templates "Feature project" and "Bug bash" shipped in the built-in blueprint are read-only. Editor validates against `contract/schemas/project-template.v1.json`; status in a template is chosen by status name and resolved at apply time (falls back to the default status with a warning).
 
 ## 4. Branding (decided)
 Logo, favicon, accent colour and theme tokens, **custom domain** (for customer-facing links and emails), **email templates** (header/footer/sender name/reply-to), customer-facing footer and legal text (per language).
@@ -59,11 +61,11 @@ Logo, favicon, accent colour and theme tokens, **custom domain** (for customer-f
 ## 5. Regional (decided)
 Enabled languages and workspace default language (with per-user choice), default timezone and per-user timezone, date/time/number formats (locale-based with override), first day of week, RTL support (layout mirrors automatically for RTL languages), default working days and **business hours** (feeds SLA calendars, G7).
 
-## 6. Security policy page
+## 6. Workspace security page
 2FA required, allowed auth providers per member type, SSO required for domains, session max age, IP allow-list, guest invitations allowed, customer self-signup rules (domain auto-join), API key policy (allowed scopes, expiry required), webhook policy (allow internal opt-in), file upload limit (<= 25 MB, ADR/R9.3).
 
 
-## 6a. Strict data rules (Security group, Nov 20, D-BDB-8; F17 8.9a, unit F17-U45)
+## 6a. Strict data rules (Workspace security group, Nov 20, D-BDB-8; F17 8.9a, unit F17-U45)
 One page for one workspace-wide switch. **Off by default.** It exists for regulated workspaces that do not want readable copies of their data in people's browsers. Permissions: read `security_policy.read`, write `security_policy.manage`; audit level `security`; events `strict_data_rules.enabled` and `.disabled`. Plan gate: entitlement `strict_data_rules` (**Enterprise, or an add-on** enabled by the instance operator); without it the toggle is disabled with "Available on Enterprise, or as an add-on. Ask your instance operator" and a request button (`workspace.addon_requested`).
 
 **Layout (top to bottom):**

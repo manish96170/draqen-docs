@@ -24,7 +24,7 @@ Outcome: our team can leave Linear for new work; support can run tickets with SL
 Checkpoint at end: compare against a self-hosted Plane lab; decide continue/pivot.
 
 ## Phase 2 - Parity and depth (3-4 months)
-Cycles with auto-create/rollover/burndown/capacity (E3, E15), releases/versions (E6, E14), roadmap (E4), documents (M1), project updates (E8), timeline/graph layouts, Slack/Teams/web push, audit log + retention + export, config draft/publish + config-as-code (P3), offline cache + queued writes (Q1), two-way/one-way sync connectors with Linear/Jira (J10), translation + glossary (O2, O3), BI access, scheduled reports, share links, GitHub Issues importer, knowledge base (G11) and CSAT (G10), business-hour calendars (G7).
+Cycles with auto-create/rollover/burndown/capacity (E3, E15), releases (E6, E14), roadmap (E4), documents (M1), project updates (E8), timeline/graph layouts, Slack/Teams/web push, audit log + retention + export, config draft/publish + config-as-code (P3), offline cache + queued writes (Q1), two-way/one-way sync connectors with Linear/Jira (J10), translation + glossary (O2, O3), BI access, scheduled reports, share links, GitHub Issues importer, knowledge base (G11) and CSAT (G10), business-hour calendars (G7).
 
 ## Phase 3 - Enterprise
 SAML/SCIM, fine-grained permission schemes, cross-company workspace mode (A15), bridge/on-prem link (A8), advanced insights, approvals (C9), workflows per type (C15), virus scanning, HA profile hardening, SOC2 prep.
@@ -32,7 +32,7 @@ SAML/SCIM, fine-grained permission schemes, cross-company workspace mode (A15), 
 ## GA tier additions (batch 27, Nov 24 2026)
 Initiatives (flat, counted, off by default; owner decision), category-based project statuses, issue and project template managers, Admin Notifications and Billing UI specs. Proposals awaiting owner and tagged `after`: Pulse, release pipelines, team permission defaults. Deferred by owner decision: cross-company mode, operator tier, access reviews, role scopes `issue_type` and `label`.
 
-## Phase 4 - AI and agents
+## Phase 4 - AI & agents
 Triage suggestions, duplicate detection (vectors), NL search, reply drafts, Loops with restricted actors and budgets, Bedrock/BYO key providers.
 
 ## Not scheduled

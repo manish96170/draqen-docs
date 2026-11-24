@@ -1,4 +1,4 @@
-# UI: Admin / Members, roles and access (reviewed)
+# UI: Admin / Members, Permissions and access (reviewed)
 
 Tier: mixed (some pages L, some P, after first release); see `README-ui-set.md` section 1b.
 
@@ -6,7 +6,7 @@ Pattern (N14 b, Nov 20): settings rows, source badges, draft/publish bar, entitl
 Provenance: Nov 16 answers. Related: ADR-008, `11-data-model.md` 3.13, `ui/admin.md`, `permissions.md` (to write).
 
 ## 1. Pages
-Members, Invitations, Groups, Roles and permissions (matrix), Customers and customer admins, Auth realms, Access tools (View as, Explainer, Access requests, Elevation, Reviews).
+Members, Invitations, Groups, Permissions (matrix), Customers and customer admins, Auth realms, Access tools (View as, Explainer, Access requests, Elevation, Reviews).
 
 ## 2. Built-in roles (default blueprints; all editable, clonable, deletable unless system-protected)
 | Role | Member type | Notes |
@@ -26,7 +26,7 @@ Members, Invitations, Groups, Roles and permissions (matrix), Customers and cust
 
 Rules: Customer and guest roles can never be granted internal-only permissions (hard check, ADR-008). Role names/descriptions localisable.
 
-## 3. Roles and permissions editor (matrix)
+## 3. Permissions editor (matrix)
 - Columns = roles (selectable subset, compare mode), rows = **17 permission groups defined in `catalogs/permissions.md` section 5** (supersedes the earlier 11-group list) expandable to atoms (`issue.create`, `issue.comment.internal`, `workflow.transition.<from>.<to>`, `field.<key>.edit`, ...).
 - Cell states: **Allow, Deny, Inherit/not set** (+ condition badge: own only, same customer, status category in...). Explicit deny wins.
 - Search/filter rows; "show only differences"; bulk toggle for a group; clone role; reset to blueprint default; export/import role JSON.

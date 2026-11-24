@@ -119,7 +119,7 @@ Every letter is also a command-menu (`Mod+K`) command and has a visible button t
 | G U | Customers (staff) | F14 | |
 | G K | Knowledge base (staff and customer shell) | F13, F14 | one binding, same action |
 | G Q | Support queue | F16 | |
-| G Shift+P | Plan and usage | F25 | plain `G P` stays Projects |
+| G Shift+P | Usage & limits | F25 | plain `G P` stays Projects |
 | G Shift+B | Billing (Owner) | F25 | plain `G B` stays Backlog |
 | G Shift+I | Instance console (instance admins) | F25 | plain `G I` stays Inbox |
 | G M | My tickets (customer shell only) | F14 | same keys as My issues; the customer shell has no staff scope |
@@ -323,7 +323,7 @@ Mod = Cmd (macOS) or Ctrl (Windows, Linux). Claims come from memory and no sourc
 | Mod+Shift+O | Chrome, Edge, Firefox on Windows/Linux (bookmark manager / library); Chrome macOS Cmd+Shift+O (bookmark manager, unverified) | High | Linear (sub-issue) | **Replaced by `Shift+O`** (issue and list scope; `Shift+O` in reviews is a disjoint scope); command menu, button |
 | Mod+Shift+M | Chrome (profile switcher, all platforms), Firefox (responsive design mode) | High | Linear (move to team) | **Replaced by `Shift+M`** (documents `Shift+M` move is a disjoint scope); command menu, button |
 | Mod+Shift+A | Chrome (tab search, Ctrl+Shift+A on Windows/Linux and Cmd+Shift+A on macOS, unverified), Firefox (add-ons) | High | Linear (attach file) | **Replaced by `Shift+A`**; paperclip button; also `Mod+Shift+Space` then `A` in the composer |
-| Mod+Shift+S | Edge (web capture), Firefox (screenshot) | High | Linear (subscribers / strikethrough) | **Replaced by `Shift+W`** (Watchers); strikethrough via toolbar and `~~x~~` only |
+| Mod+Shift+S | Edge (web capture), Firefox (screenshot) | High | Linear (subscribers / strikethrough) | **Replaced by `Shift+W`** (Subscribers); strikethrough via toolbar and `~~x~~` only |
 | Mod+Alt+M | macOS "Minimize All" (Cmd+Opt+M, unverified); some Linux desktops | Medium | Linear (inline comment) | **Replaced by `Shift+Q`** (Quote) while text is selected in a description or document; selection popover |
 | Mod+J | Chrome and Firefox on Windows/Linux (downloads) | High | Linear (agent chat) | **Replaced by `G J`**; chat button in the header |
 | Mod+K | Chrome, Firefox (focus search/omnibox, Windows/Linux) | Low | Linear (command menu, kept) | `preventDefault` works; button in the top bar |

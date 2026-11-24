@@ -67,7 +67,7 @@ Free plan after cancellation behaves like Linear: nothing deleted, creation bloc
 Seats: unsuspended users in any role (Linear); our decision adds customers and guests as counted humans (D-identity-2) unless the plan's seat policy says otherwise.
 Discount programs to support via vouchers (Linear's examples): education (free for students 1 year / 75% staff), non-profit 75%, startup program 6 months free of the Business equivalent; implemented as voucher types set by the instance super admin.
 
-Security levels (S1): Plus and above. Retention "mark not important / delete not important": all plans (storage hygiene), `retention.cleanup` permission for admins.
+Issue security levels (S1): Plus and above. Retention "mark not important / delete not important": all plans (storage hygiene), `retention.cleanup` permission for admins.
 
 ## Integration amendment (feature docs pass)
 - **Knowledge base (F13 D-F13-1, option a):** `kb` and `kb_public` are **Plus** and above, as in the capability table (the earlier note that placed `kb` at Pro in catalogue 1.7 is superseded; `translation` stays Plus, which is also what the KB machine-translation action needs). Free/Pro workspaces get `402 entitlement_required` with `feature = kb`; on a downgrade, public articles stay stored and visible to logged-in customers while the public site is switched off (F13 RULE-36).

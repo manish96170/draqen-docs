@@ -273,8 +273,8 @@ Cells in grant tables: A allow, `C:<o|c|k>` conditional (o own_only, c same_cust
 | `mcp.use` | Use the MCP server (tools run with the actor permissions) | workspace | - | internal | `mcp` | log | MCP endpoint | - | permissions.md |
 | `oauth.authorize` | Authorize an approved app for myself | workspace | - | internal | `oauth_apps` | log | GET /v1/oauth/authorize | - | permissions.md |
 | `oauth_app.approve` | Approve third-party apps for users | workspace | - | internal | `oauth_apps` | security | POST /v1/oauth-apps/{id}/approve | - | permissions.md |
-| `oauth_app.manage` | Create, edit OAuth apps, secrets, actor authorization | workspace | - | internal | `oauth_apps` | security | /v1/oauth-apps | `oauth_app.read` | permissions.md |
-| `oauth_app.read` | List OAuth apps and grants | workspace | - | internal | `oauth_apps` | none | GET /v1/oauth-apps | - | permissions.md |
+| `oauth_app.manage` | Create, edit OAuth applications, secrets, actor authorization | workspace | - | internal | `oauth_apps` | security | /v1/oauth-apps | `oauth_app.read` | permissions.md |
+| `oauth_app.read` | List OAuth applications and grants | workspace | - | internal | `oauth_apps` | none | GET /v1/oauth-apps | - | permissions.md |
 | `oauth_grant.revoke` | Revoke any OAuth grant | workspace | - | internal | `oauth_apps` | security | DELETE /v1/oauth-grants/{id} | - | permissions.md |
 | `webhook.internal.enable` | Include internal comments and customer-hidden fields in payloads | team,workspace | - | internal | `webhooks` | security | PATCH /v1/webhooks/{id} include_internal | `webhook.manage` | permissions.md |
 | `webhook.manage` | Create, edit, disable, test webhooks | team,workspace | - | internal | `webhooks` | log | /v1/webhooks | `webhook.read` | permissions.md |
@@ -512,7 +512,7 @@ Cells in grant tables: A allow, `C:<o|c|k>` conditional (o own_only, c same_cust
 | `workspace.terminology.manage` | Rename terms per language | workspace | - | internal | `terminology` | log | PUT /v1/workspace/terminology | - | permissions.md |
 | `workspace.settings.lock` | Lock or unlock a registry setting at workspace or team scope so lower scopes cannot override it (settings.is_locked); also mandatory-layout locks in shell.layout | team,workspace | - | internal | `core` | security | PUT /v1/workspace/settings/{key} locked, PUT /v1/teams/{id}/settings/{key} locked; lock icon on every setting row | - | 03-permissions.md |
 | `workspace.placement.read` | Read the company's hosting facts (tier, region, ring, support access policy), never database names | workspace | - | internal | `core` | none | GET /v1/workspace/placement; Admin > Workspace > Hosting | - | Z6-permissions.md |
-| `workspace.support_access.manage` | Company side: approve, deny, create and revoke support access grants for operators | workspace | - | internal | `core` | security | /v1/workspace/support-access; Admin > Security > Support access | - | Z6-permissions.md |
+| `workspace.support_access.manage` | Company side: approve, deny, create and revoke support access grants for operators | workspace | - | internal | `core` | security | /v1/workspace/support-access; Admin > Workspace security > Support access | - | Z6-permissions.md |
 
 | Atom | OW | AD | DV | DL | QA | PM | SA | SL | VW | CA | CU | GU |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1072,12 +1072,12 @@ Cells in grant tables: A allow, `C:<o|c|k>` conditional (o own_only, c same_cust
 
 | Atom | Description | Scopes | Conds | Member types | Plan | Audit | Guards (API / UI) | Requires | Source |
 |---|---|---|---|---|---|---|---|---|---|
-| `security.audit.read` | Read security access audit: security.override_used, security.access_denied_probe, level and member changes, with filters | workspace | - | internal | `security_levels` | log | GET /v1/audit?category=security; Admin > Security levels > Access log | - | 02-permissions.md |
-| `security.default.manage` | Create, change, remove default-level rules per team, project and issue type | workspace | - | internal | `security_levels` | security | PUT/DELETE /v1/security-levels/defaults; Admin > Security levels > Defaults | `security.level.read` | 02-permissions.md |
+| `security.audit.read` | Read security access audit: security.override_used, security.access_denied_probe, level and member changes, with filters | workspace | - | internal | `security_levels` | log | GET /v1/audit?category=security; Admin > Issue security levels > Access log | - | 02-permissions.md |
+| `security.default.manage` | Create, change, remove default-level rules per team, project and issue type | workspace | - | internal | `security_levels` | security | PUT/DELETE /v1/security-levels/defaults; Admin > Issue security levels > Defaults | `security.level.read` | 02-permissions.md |
 | `security.level.assign` | Put an issue into a level, change it, or take it out (single, bulk, with cascade to sub-issues); also required to merge issues of different levels and to import or sync a lower restriction | workspace | - | internal | `security_levels` | security | PATCH /v1/issues/{id} security_level_id; bulk set level; issue sidebar chip | `security.level.read`, `issue.update` | 02-permissions.md |
 | `security.level.manage` | Create, edit, archive levels; set owners; add and remove members of any level (level owners may edit members of their own level without this atom, service rule may_manage_members) | workspace | - | internal | `security_levels` | security | POST/PATCH/DELETE /v1/security-levels, /{id}/members, /{id}/owners | `security.level.read` | 02-permissions.md |
 | `security.level.override` | See every level (predicate bypass) for audit; Owners always, other holders (Admin) only while setting security.admins_see_all is true, never in view-as; every use that exposes a row is audited as security.override_used | workspace | - | internal | `security_levels` | security | Predicate parameter $sec_override (01 4.4 L1b); no endpoint | `security.level.read` | 02-permissions.md |
-| `security.level.read` | List security levels, see their members, owners, default rules and the "who can see this level" preview (level members and owners see only their own levels through the owner shortcut) | workspace | - | internal | `security_levels` | log | GET /v1/security-levels, /{id}/members, /{id}/preview; Admin > Security levels | - | 02-permissions.md |
+| `security.level.read` | List security levels, see their members, owners, default rules and the "who can see this level" preview (level members and owners see only their own levels through the owner shortcut) | workspace | - | internal | `security_levels` | log | GET /v1/security-levels, /{id}/members, /{id}/preview; Admin > Issue security levels | - | 02-permissions.md |
 
 | Atom | OW | AD | DV | DL | QA | PM | SA | SL | VW | CA | CU | GU |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

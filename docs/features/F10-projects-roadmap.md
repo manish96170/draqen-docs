@@ -931,7 +931,7 @@ Atoms exactly as section 4. New atom `project.subscriber.manage` in `catalogs/ad
 
 **Customers**: no access (atom member types internal/guest). **Guests**: only through share link principal, `visibility='customer_visible'`, never issues of `visibility='internal'`, never restricted issues (security levels), fields listed in `hide_fields` stripped server side.
 
-**Security levels (S1)**: stored counters count all issues; every endpoint that returns `counts` computes visible counts via `CountsResolver` when `restricted_count > 0` and the viewer lacks override, and sets `hidden_count`. Graph sums `security_level_id = NIL` plus `security.VisibleLevelIDs`. Customer/guest/link get `hidden_count = null`.
+**Issue security levels (S1)**: stored counters count all issues; every endpoint that returns `counts` computes visible counts via `CountsResolver` when `restricted_count > 0` and the viewer lacks override, and sets `hidden_count`. Graph sums `security_level_id = NIL` plus `security.VisibleLevelIDs`. Customer/guest/link get `hidden_count = null`.
 
 **Audit** (`audit_log`): all writes `log` per atoms (status, dates, lead, visibility changes record before/after); share create/revoke and `member.role.assign` at project scope `security`; export `roadmap.exported` `log`; roadmap drag writes `project.dates_changed` with `via=roadmap_drag` (audited per ui/planning.md 3).
 

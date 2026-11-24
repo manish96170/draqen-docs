@@ -1301,7 +1301,7 @@ Endpoints: `GET /rest/api/3/myself`, `/field`, `/project/search`, `/status`, `/p
 | `watchers` | `issue_subscribers` | separate call |
 | `labels[]` | `issue_labels` (`merge_by_name`) | |
 | `components[]` | `issue_components` (`create_missing`) | |
-| `fixVersions[]` / `versions[]` | `releases`/versions `fix_version` / affects (03/04 versions) | create-missing |
+| `fixVersions[]` / `versions[]` | Releases: `fix_versions` / `affects_versions` (tables `versions`, 04) | create-missing |
 | `duedate`, `created`, `updated`, `statuscategorychangedate` | `due_date`, `created_at`, `updated_at` | `timeparse.Jira()` accepts `2023-07-25T23:55:53.988-0700` (P9) |
 | `timeoriginalestimate`, `timeestimate`, `timespent` | `original_estimate_s`, `remaining_estimate_s`, `time_spent_s` | worklogs imported separately (sum must match; mismatch warning) |
 | story points (field named `Story point estimate` / `Story Points`, discovered by name) | `estimate_points` | by field mapping `custom_fields` |
@@ -1317,6 +1317,8 @@ Endpoints: `GET /rest/api/3/myself`, `/field`, `/project/search`, `/status`, `/p
 | `changelog.histories[]` (status items) | `issue_events` `status_changed` (reason `import`), `started_at` = first entry into a `started` category status | option `import_status_history` (default true); max 100 per issue |
 | `votes`, `rank`, `flagged`, `Development` panel, `Request participants`, `SLA` fields | skipped | `skipped_unsupported` |
 Governor spec `jira`: 429/503 with `Retry-After`, `X-RateLimit-*`/`RateLimit-Reason` when present; default 4 rps, concurrency 6.
+
+**Jira vocabulary on the import screens (batch 28, "Names: Linear first", `glossary.md`).** The importer must read Jira's words, so this section and the mapping UI of `ui/admin-data.md` may show the Jira term as a source label; everything the user keeps after import uses the Draqen (Linear) name: Jira Version (`fixVersions`, `versions`) -> **Release** (fix release, affects release); Jira Sprint -> **Cycle**; Watchers -> **Subscribers**; Jira Initiative level (Plans) -> **Initiative**; Jira Epic -> **Epic** (issue type, kept). A Jira **project template** (the configuration a Jira project was created from: workflow, issue types, fields, screens) maps to a **Blueprint**, never to a template; Jira issue-description templates map to issue **Templates**.
 
 #### 8.5.3 Jira export file (Server/DC and Cloud files)
 Accepted: (a) **Jira CSV export** (Issue Navigator "Export > CSV (all fields)") and (b) **Jira XML issue-navigator export** (RSS `<item>` per issue). Parsing is streaming (SAX / `encoding/csv`), file <= `import.max_file_bytes`. Detection by sniffing the header row `Summary, Issue key, Issue id, Issue Type, Status` or root element `<rss>`; encoding UTF-8 / UTF-8-BOM / Windows-1252.

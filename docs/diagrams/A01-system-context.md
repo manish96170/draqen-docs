@@ -5,7 +5,7 @@ Sources: ADR-003, ADR-005, ADR-006, ADR-011, F20, F25, F27 (6.8, 8.3), `catalogs
 
 ## 1. Context: people and external systems
 
-Draqen is one product with one API. People reach it through the host dashboard (embedded `draqen-app` element), the standalone page, the public API (keys, OAuth apps, MCP, CLI, SDKs) or email. Everything else is an integration at the edge.
+Draqen is one product with one API. People reach it through the host dashboard (embedded `draqen-app` element), the standalone page, the public API (keys, Applications, MCP, CLI, SDKs) or email. Everything else is an integration at the edge.
 
 ```mermaid
 flowchart LR

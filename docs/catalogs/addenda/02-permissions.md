@@ -53,12 +53,12 @@ Checked against `catalogs/permissions.md` (the only security text there is decis
 ### Issue security levels (`security`, 6 atoms)
 | Atom | Description | Scopes | Conds | Member types | Plan | Audit | Guards (API / UI) |
 |---|---|---|---|---|---|---|---|
-| `security.level.read` | List security levels, see their members, owners, default rules and the "who can see this level" preview (level members and owners see only their own levels through the owner shortcut) | workspace | - | internal | `security_levels` | log | GET /v1/security-levels, /{id}/members, /{id}/preview; Admin > Security levels |
+| `security.level.read` | List security levels, see their members, owners, default rules and the "who can see this level" preview (level members and owners see only their own levels through the owner shortcut) | workspace | - | internal | `security_levels` | log | GET /v1/security-levels, /{id}/members, /{id}/preview; Admin > Issue security levels |
 | `security.level.manage` | Create, edit, archive levels; set owners; add and remove members of any level (level owners may edit members of their own level without this atom, service rule `may_manage_members`) | workspace | - | internal | `security_levels` | security | POST/PATCH/DELETE /v1/security-levels, /{id}/members, /{id}/owners |
 | `security.level.assign` | Put an issue into a level, change it, or take it out (single, bulk, with cascade to sub-issues); also required to merge issues of different levels and to import or sync a lower restriction | workspace | - | internal | `security_levels` | security | PATCH /v1/issues/{id} `security_level_id`; bulk set level; issue sidebar chip |
 | `security.level.override` | See every level (predicate bypass) for audit; Owners always, other holders (Admin) only while setting `security.admins_see_all` is true, never in view-as; every use that exposes a row is audited as `security.override_used` | workspace | - | internal | `security_levels` | security | Predicate parameter `$sec_override` (01 4.4 L1b); no endpoint |
-| `security.default.manage` | Create, change, remove default-level rules per team, project and issue type | workspace | - | internal | `security_levels` | security | PUT/DELETE /v1/security-levels/defaults; Admin > Security levels > Defaults |
-| `security.audit.read` | Read security access audit: `security.override_used`, `security.access_denied_probe`, level and member changes, with filters | workspace | - | internal | `security_levels` | log | GET /v1/audit?category=security; Admin > Security levels > Access log |
+| `security.default.manage` | Create, change, remove default-level rules per team, project and issue type | workspace | - | internal | `security_levels` | security | PUT/DELETE /v1/security-levels/defaults; Admin > Issue security levels > Defaults |
+| `security.audit.read` | Read security access audit: `security.override_used`, `security.access_denied_probe`, level and member changes, with filters | workspace | - | internal | `security_levels` | log | GET /v1/audit?category=security; Admin > Issue security levels > Access log |
 
 Runtime rules that are not atoms: (1) *owner shortcut*: `may_manage_members(level) = Can(security.level.manage) OR actor is an owner (user or group member) of that level`; owners can read that level's members and preview but cannot rename, archive or assign issues; (2) *Admin gate*: `security.level.override` held through a role other than `owner` is effective only if `security.admins_see_all` is true (setting 03); (3) a user who is not a member of a level never learns it exists (the level picker, filter values and API lists return only levels the actor is a member of, or all for `security.level.read`/override holders).
 
@@ -102,7 +102,7 @@ atoms:
 ## J. Traceability (extends section 6.3)
 | UI action | Atom |
 |---|---|
-| Open Admin > Security levels (list, members, preview "who can see this level") | `security.level.read` |
+| Open Admin > Issue security levels (list, members, preview "who can see this level") | `security.level.read` |
 | Create, rename, archive a level; edit owners; add or remove members | `security.level.manage` (or level owner for members) |
 | Set, change or remove the lock chip on an issue; bulk set level; cascade to sub-issues | `security.level.assign` (+ `issue.update`) |
 | See all levels while auditing (Owner, Admin with setting on) | `security.level.override` |

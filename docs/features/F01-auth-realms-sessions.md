@@ -12,9 +12,9 @@ Everything between "a request arrives with a credential" and "a verified `Princi
 1. **Credential verification** (the `Authenticator`): Firebase ID tokens (JWKS), generic OIDC ID tokens, Draqen-signed session tokens (local, magic link, SAML, OIDC browser flow), `dq_` API keys, `dqo_` OAuth access tokens, view-as tokens (verify only), instance-admin tokens.
 2. **Login flows** for standalone mode: local email + password (argon2id) + TOTP, magic links, OIDC code flow (PKCE), native SAML 2.0 SP, password reset, invitation redeem.
 3. **Provisioning**: JIT provisioning, identity linking, membership mapping (invitation, `domain_join_rules`, placeholder/stub claim, IdP groups), seat check.
-4. **Security policy enforcement** (`workspaces.security_policy`): 2FA, allowed providers per member type, SSO-required domains, IP allow-list, session max age, API key policy, OAuth policy.
+4. **Workspace security enforcement** (`workspaces.security_policy`): 2FA, allowed providers per member type, SSO-required domains, IP allow-list, session max age, API key policy, OAuth policy.
 5. **Sessions/devices** (`user_sessions`), refresh tokens, revocation, sign out everywhere, SAML SLO.
-6. **API keys, OAuth apps (actor authorization), app users**.
+6. **API keys, Applications (actor authorization), app users**.
 7. **Instance super-admin realm** (`instance_auth_realms`, `instance_admins`, `/instance/login`).
 8. **Host <-> `<draqen-app>` token handling** (`getToken`, single 401 retry, `draqen:auth-error`).
 9. **Authorizer Lambda** with caching, login-related audit, rate limiting.
@@ -30,10 +30,10 @@ Everything between "a request arrives with a credential" and "a verified `Princi
 | Sessions | list/revoke, sign-out-everywhere, admin revoke | trusted devices, geo-velocity alerts |
 
 ### 1.3 Out of scope
-Roles/permission evaluation (`authz`, F-access), member/invitation CRUD and Members UI (F-members; this feature only *redeems* invitations during login), view-as issuing and elevation (access tools), SCIM, customer visibility predicates, the Security policy editor page (`ui/admin-workspace.md` 6; this doc owns the API and enforcement, that page owns the form), email provider plumbing (06), billing/seat pricing (06).
+Roles/permission evaluation (`authz`, F-access), member/invitation CRUD and Members UI (F-members; this feature only *redeems* invitations during login), view-as issuing and elevation (access tools), SCIM, customer visibility predicates, the Workspace security editor page (`ui/admin-workspace.md` 6; this doc owns the API and enforcement, that page owns the form), email provider plumbing (06), billing/seat pricing (06).
 
 ### 1.4 Links
-UI: `ui/admin-access.md` section 6 (Auth realms page), `ui/preferences.md` ("Account and security"), `ui/shell.md` (standalone mode). ADRs: 003 (iframe `postMessage` token passing), 006 + amendment, 008, 011 (authorizer function). Data model: `01` 3.1.1, 3.3-3.8, 3.20-3.22, 3.28, 4.1.1, 4.6; `06` 13.8 `rate_limit_buckets`.
+UI: `ui/admin-access.md` section 6 (Auth realms page), `ui/preferences.md` ("Security & access"), `ui/shell.md` (standalone mode). ADRs: 003 (iframe `postMessage` token passing), 006 + amendment, 008, 011 (authorizer function). Data model: `01` 3.1.1, 3.3-3.8, 3.20-3.22, 3.28, 4.1.1, 4.6; `06` 13.8 `rate_limit_buckets`.
 
 ---
 
@@ -170,7 +170,7 @@ The complete fragment is the **last block of this section** (`contract/auth.yaml
 | OAuth | `GET /v1/oauth/authorize`, `GET /v1/oauth/authorize/preview`, `POST /v1/oauth/authorize/decision`, `POST /v1/oauth/token`, `POST /v1/oauth/revoke`; apps `GET/POST /v1/oauth-apps`, `GET/PATCH/DELETE /v1/oauth-apps/{id}`, `POST .../approve`, `.../suspend`, `.../rotate-secret`; `GET /v1/oauth-grants`, `DELETE /v1/oauth-grants/{id}` |
 | App users | `GET/POST /v1/app-users`, `PATCH/DELETE /v1/app-users/{id}` |
 | Realms (admin) | `GET/POST /v1/auth-realms`, `GET/PATCH/DELETE /v1/auth-realms/{id}`, `POST .../test`, `GET/PUT .../saml`, `POST .../saml/certificates`, `POST .../saml/metadata-import` |
-| Security policy | `GET/PUT /v1/workspace/security-policy` |
+| Workspace security | `GET/PUT /v1/workspace/security-policy` |
 | Instance | `GET /v1/instance/auth/realms`, `GET /v1/instance/auth/oidc/{realm_id}/start`, `.../callback`, `POST /v1/instance/auth/saml/{realm_id}/acs`, `POST /v1/instance/auth/logout`, `GET /v1/instance/auth/me`, `GET/POST /v1/instance/auth-realms`, `PATCH/DELETE /v1/instance/auth-realms/{id}`, `GET/POST /v1/instance/admins`, `DELETE /v1/instance/admins/{user_id}` |
 
 ### 4.2 Response shapes worth fixing in prose
@@ -1536,7 +1536,7 @@ Security data (sessions, keys, realms, grants) is **not** in the sync store and 
 Standalone router: `/:workspace/login`, `/:workspace/login/mfa`, `/:workspace/login/magic`, `/auth/complete`, `/auth/error`, `/invite/:token`, `/oauth/consent`, `/instance/login`.
 Shortcuts (08): only generic `Enter` submit, `Esc` back; no global shortcuts are active before authentication.
 
-### 9.5 Personal "Account and security" (`src/features/preferences/security/`)
+### 9.5 Personal "Security & access" (`src/features/preferences/security/`)
 | Section component | Content | Mutations |
 |---|---|---|
 | `ProfileAuthSummary` | provider, realm, auth time, identities list, "Change password" (only `can_change_password`), "2FA managed by <idp|host>" note when `managed_by!=draqen` | `POST /me/password` (step-up dialog first) |
@@ -1588,7 +1588,7 @@ Edit uses `expected_version`; 409 -> reload diff dialog. Step-up prompt (`StepUp
 | F01-U13 | OIDC browser flow | api | `internal/auth/oidcflow/*.go`, handlers start/callback, exchange | U04, U10, Q2 | RULE-31; state/nonce single use; fragment exchange; open-redirect tests | M | U11, U14 |
 | F01-U14 | Native SAML SP | api | `internal/auth/saml/*.go`, handlers metadata/login/acs/slo, `jobs/saml_cert.go` | U10, Q2, 01 3.5.2 | RULE-30; passes XSW/comment-injection/replay/wrong audience/expired/unsigned corpus; cert rotation state machine | L | U13 |
 | F01-U15 | API keys | api | `internal/auth/apikey/*.go`, handlers CRUD/rotate | U06, U09 | RULE-7, 23, 25; secret once; scope intersection; expiry job; key cannot create keys | M | U16 |
-| F01-U16 | OAuth apps, grants, tokens, app users | api | `internal/auth/oauth/*.go`, `appuser/*.go`, handlers | U06, U15 | RULE-22; PKCE; reuse detection; actor=app acts as app user; consent preview | L | U15 |
+| F01-U16 | Applications, grants, tokens, app users | api | `internal/auth/oauth/*.go`, `appuser/*.go`, handlers | U06, U15 | RULE-22; PKCE; reuse detection; actor=app acts as app user; consent preview | L | U15 |
 | F01-U17 | Realm admin service + test + guards + security policy API | api | `internal/auth/realm/*.go`, `policy/{validate,lockout_guard}.go`, `schemas/security_policy.v1.json`, handlers | U09, U14 | RULE-26; entitlement matrix; secrets never returned; dry-run impact; events | L | U18 |
 | F01-U18 | Instance realm, instance login, bootstrap, break-glass | api | `internal/auth/instance/*.go`, handlers, `cmd/server` bootstrap hook, CLI cmd | U05, U13, U14 | RULE-33; tenant token rejected at /instance and vice versa; MFA claim mandatory; break-glass audit | M | U17 |
 | F01-U19 | Rate limiting integration | api | `internal/auth/ratelimit.go` (+ Q8 usage) | U06 | RULE-36; per-IP/identifier/MFA token limits; 429 headers | S | U11 |
@@ -1660,7 +1660,7 @@ axe-core on every login view and the realms page (no violations, keyboard-only c
 - Metrics (per instance, 1-min resolution): `auth.authenticate.count{status,reason,provider}`, `auth.cache.hit_ratio`, `auth.jwks.refetch.count{uri_hash,result}`, `auth.jwks.age_seconds`, `auth.login.count{method,result}`, `auth.login.latency_ms{method}`, `auth.argon2.queue_depth`, `auth.lockouts.count`, `auth.ratelimited.count{endpoint}`, `auth.provision.count{path}`, `auth.seat_limit_denied.count`, `auth.saml.cert_days_left{realm}`, `auth.refresh.reuse.count`, `auth.apikey.use.count{kind}`, `auth.oauth.token.count{grant_type,result}`.
 - Traces: span `auth.authenticate` with child spans `jwks`, `resolve_realm`, `provision`, `policy`, `session_touch` (OTel only when `observability.level` >= traces).
 - Alarms: `auth_5xx_rate > 1%` 5 min; `jwks_fetch_failure > 3` consecutive; `refresh_reuse > 5/10 min` per workspace (possible token theft); `sign_in_failed` spike > 10x baseline per workspace; `saml_cert_days_left < 14`; `authorizer_error_rate > 0.5%`; `authorizer_p95 > 100 ms`; `seat_limit_denied` > 20/h (billing misconfig); instance login from new IP (always notify instance admins).
-- Dashboards: "Auth health" (success/failure by provider and reason, cache hit ratio, latency, JWKS freshness), "Security" (lockouts, IP blocks, reuse detections, new-device mails, key/OAuth usage), per-workspace realm health (last test result, certificate expiry).
+- Dashboards: "Auth health" (success/failure by provider and reason, cache hit ratio, latency, JWKS freshness), "Security health" (lockouts, IP blocks, reuse detections, new-device mails, key/OAuth usage), per-workspace realm health (last test result, certificate expiry).
 
 ---
 
@@ -1699,7 +1699,7 @@ axe-core on every login view and the realms page (no violations, keyboard-only c
 - [ ] Authenticator passes RULE-1..39 tests; authorizer verified in Floci incl. cache keyed by IP and 401 problem+json rendering.
 - [ ] Firebase, OIDC (bearer and browser flow), SAML (corpus green), local+TOTP, magic link, API keys, OAuth (flagged) work end to end with the fake IdPs.
 - [ ] JIT provisioning is concurrency-safe and seat-limit-safe; identity-link confirmation (RULE-9) implemented.
-- [ ] Security policy enforced in the stated order; lockout guards and dry-run impact work; instance realm isolated (tenant/instance tokens mutually rejected).
+- [ ] Workspace security enforced in the stated order; lockout guards and dry-run impact work; instance realm isolated (tenant/instance tokens mutually rejected).
 - [ ] Sessions list/revoke/sign-out-everywhere; revocation effective <= 30 s; SSE push for current-session revocation.
 - [ ] Rate limits, anti-enumeration and secret redaction verified by tests; no secret in logs/audit.
 - [ ] UI: standalone login, MFA, magic link, consent, personal security page, admin realms page, instance login, embedded `AuthGate` and token provider; axe clean; pseudo-locale clean; first-load budgets met.

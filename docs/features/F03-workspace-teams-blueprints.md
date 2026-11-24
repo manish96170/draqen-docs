@@ -1,4 +1,4 @@
-# F03 Workspace, teams, blueprints, settings framework, draft/publish framework, plan and usage
+# F03 Workspace, teams, blueprints, settings framework, draft/publish framework, usage and limits
 
 Status: draft (v2 conventions). Phase 1, priority P0 (Wave 0/1 boundary: the settings and draft/publish frameworks are consumed by F-workflow, F-fields, F-roles, F-rules). Stream: 3 (platform kit part) + admin UI.
 Depends on: F2 contract, F3 core kit (router, authz, RLS middleware, outbox, entitlements), 01 (teams, workspaces, roles), 06 (plans, usage, audit, outbox). Blocks: every feature that reads settings, terminology, branding or drafts.
@@ -6,21 +6,23 @@ Related docs: `ui/admin.md`, `ui/admin-workspace.md`, `ui/admin-teams.md`, ADR-0
 
 ## 1. Summary and scope
 
+**Blueprint or template (batch 28, `glossary.md`).** A **Blueprint** is a whole workspace or team configuration package (the appliers below; the applier part kind `team_template` is an internal identifier and means a team blueprint). A **Template** is prefilled content (issue, project, document, update). Blueprints may ship templates; never the other way round.
+
 ### In scope
 | Area | What ships |
 |---|---|
 | Workspace bootstrap | `config.Init(ws)`, blueprint application at creation, `POST /v1/workspaces` (self-service where allowed) |
-| Workspace settings | General (name, slug, status read-only), Danger zone (delete with grace, owner transfer trigger) |
+| Workspace | General (name, slug, status read-only), Danger zone (delete with grace, owner transfer trigger) |
 | Teams | CRUD, private teams, sub-teams (max 5 levels, plan-limited: Plus 1, Enterprise 5), re-parent with inheritance preview, key rules + aliases + impact preview, archive with issue disposition, soft delete, reorder, tree |
 | Team settings | All 10 tabs of `ui/admin-teams.md` as a registry-driven form (value + source + lock), sub-team inheritance toggles |
 | Terminology | 14 terms x language, preview, `useTerm`, lookup contract for backend (emails, shortcuts help) |
 | Branding | instance default -> workspace override, theme tokens, contrast check, email templates, footer/legal, custom domain add/verify/activate |
 | Regional | languages, default language, timezone, formats, first weekday, working days, RTL (derived), business hours (delegated to 05 calendar API) |
-| Security policy page | UI + endpoint over `workspaces.security_policy` (schema owned by 01 3.1.1) |
+| Workspace security page | UI + endpoint over `workspaces.security_policy` (schema owned by 01 3.1.1) |
 | Blueprints | built-ins (`software-team`, `support`, `blank`), custom (save as), export/import signed package, preview, merge preview, additive re-apply, signature verified/unverified, "newer version available" |
 | Settings registry framework | `internal/config/settings`: registry sync, resolver (4.3), lock, API, Go interface for all other domains, admin UI `SettingsPanel` |
 | Draft/publish framework | `internal/config/drafts`: draft CRUD, validate, rebase, publish, versions, diff, restore; `DomainAdapter` interface used by workflow/fields/roles/rules/blueprint |
-| Plan and usage page | read-only view over 06 (`workspace_plans`, entitlements, `usage_counters`, limits) |
+| Usage & limits page | read-only view over 06 (`workspace_plans`, entitlements, `usage_counters`, limits) |
 | Epochs | `config_epochs` bump helper and ETag/refetch contract |
 
 ### Out of scope (owned elsewhere, only integrated)
@@ -1416,8 +1418,8 @@ Realtime: bump emits `workspace.config_changed {epochs: {kind: n}}` (06 outbox t
 | Edit general | `workspace.settings.edit` | workspace | log |
 | Lock/unlock setting | `workspace.settings.lock` (addendum 03) | workspace, team | security |
 | Terminology / branding / domain / regional | `workspace.terminology.manage`, `workspace.branding.manage`, `workspace.domain.manage`, `workspace.regional.manage` (+ `sla.calendar.manage` for the business-hours section) | workspace | log / log / security / log |
-| Security policy | `security_policy.read`, `security_policy.manage` | workspace | security |
-| Plan and usage | `plan.usage.read`; `billing.read` for invoice links | workspace | none |
+| Workspace security | `security_policy.read`, `security_policy.manage` | workspace | security |
+| Usage & limits | `plan.usage.read`; `billing.read` for invoice links | workspace | none |
 | Danger zone | `workspace.delete`, `workspace.owner.transfer` | workspace | security |
 | Teams | `team.read`, `team.create`, `team.edit`, `team.key.change`, `team.reparent`, `team.archive`, `team.private.view_all` | workspace, team | log; key change, archive: security |
 | Team members tab (consumed) | `team.member.manage` | team | log |
@@ -1425,7 +1427,7 @@ Realtime: bump emits `workspace.config_changed {epochs: {kind: n}}` (06 outbox t
 | Blueprints | `blueprint.read`, `blueprint.apply`, `blueprint.manage`, `blueprint.export`, `blueprint.import` | workspace (manage also team) | apply/import: security; others log |
 | Drafts and versions | `config.version.read`, `config.version.restore`, plus the adapter's edit/publish atom (`workflow.edit`/`workflow.publish`, `field.config.edit`/`field.config.publish`, `role.manage`/`role.publish`, `rule.edit`/`rule.publish`); blueprint draft: `blueprint.apply` | workspace | publish/restore: security |
 | Workspace create | no workspace atom (no workspace yet): instance super admin (`instance.workspace.manage`); authenticated user only when flag `workspaces.self_service_create` is on (default off everywhere) | instance | security |
-Visibility: private teams invisible to non-members in lists, search, pickers, sync, sidebar, and `GET /v1/teams/{id}` returns 404 (not 403) to non-members without `team.private.view_all`; admins see them only in admin lists with `include_private=true` (explicit, audited when first used per session as `team.private.view_all` use). Customers and guests never receive teams other than ones where the guest has an explicit assignment; they get no team settings. Security levels (S1) do not apply (no issues here). Instance-forced values (`instance_max`, `blueprints.require_signature`, policy keys) are returned with `locked_by_instance` and rejected on write with `setting_locked`.
+Visibility: private teams invisible to non-members in lists, search, pickers, sync, sidebar, and `GET /v1/teams/{id}` returns 404 (not 403) to non-members without `team.private.view_all`; admins see them only in admin lists with `include_private=true` (explicit, audited when first used per session as `team.private.view_all` use). Customers and guests never receive teams other than ones where the guest has an explicit assignment; they get no team settings. Issue security levels (S1) do not apply (no issues here). Instance-forced values (`instance_max`, `blueprints.require_signature`, policy keys) are returned with `locked_by_instance` and rejected on write with `setting_locked`.
 
 ## 7. Business rules and edge cases
 
@@ -1466,7 +1468,7 @@ Terminology / branding / regional
 - RULE-28 Regional: default language must be enabled and exist in `languages.is_enabled`; disabling a language used by users falls those users back to the default (their `user_prefs.ui_language` is kept but ignored); default timezone valid IANA (checked against `pg_timezone_names`); `first_weekday` 0..6; `working_days` non-empty subset 0..6; changing timezone emits `regional.updated` and enqueues a rollup day-boundary recompute notice (04) and warns the admin that SLA calendars have their own tz. RTL is derived from `languages.rtl` (UI mirrors per user language, not per workspace).
 - RULE-29 Business hours section reads/writes 05 `GET/PUT /v1/calendars/default`; requires both atoms; failure of the 05 call fails the whole PUT (one tx where in-process, else compensating: regional saved first, calendar second, error shown "business hours not saved", regional change kept; documented D-F03-6).
 
-Security policy
+Workspace security
 - RULE-30 Policy document validates against `schemas/security_policy.v1.json` (01), unknown keys rejected. Saving that would lock out the acting admin (require_2fa on while admin has none, IP allow-list not containing the request IP, SSO-required domain for the admin's email without realm) -> 409 `lockout_risk` with the reason; `confirm_lockout_risk` is **not** offered. `ip_allowlist.enabled` needs entitlement `ip_allowlist` (Enterprise). `elevation.eligible[].requires_approval` must be true (D-perm-11). Max upload size is not here (registry key `files.max_upload_bytes`; the page links to it and embeds the same `SettingRow`).
 - RULE-31 Writes use `workspaces.version` optimistic concurrency; they trigger `authz_version` bump via 01 trigger.
 
@@ -1491,7 +1493,7 @@ Drafts / versions
 - RULE-47 Restore opens a draft from the old snapshot; adapter validation decides what cannot be restored (e.g. deleted statuses); publishing creates version n+1 with `restored_from_version`.
 - RULE-48 Epochs: every config write bumps the relevant epoch in the same tx (CI deferred-constraint test); ETag for GET config endpoints = epoch, `If-None-Match` honoured -> 304.
 
-Plan and usage
+Usage & limits
 - RULE-49 Page is read-only: limits are rendered from `entitlements` (effective: override > license > plan > default) + `usage_counters`; no write endpoints in F03. `state`: `ok` < 80 %, `warning` 80-99 %, `reached` >= 100 %, `locked` for boolean features not on plan (shown with required plan and upgrade link, never hidden, per admin.md; on `internal` plan nothing locked).
 - RULE-50 Usage snapshot may lag by the flush window (<= 5 s per instance); page shows `as_of`. Gauges (seats, storage) show latest value.
 - RULE-51 Tenant isolation: every query in this module runs under RLS; instance rows (`branding` instance, built-in blueprints, `setting_defs`, `languages`, `blueprint_trusted_keys`) are read-only to tenants.
@@ -1752,14 +1754,14 @@ Legend: A=api, U=ui, I=infra, D=docs. All sizes assume one focused session.
 | F03-14 | Domains service + poller + resolver | A/I | | `domains/{service,poller_job,resolver,cors}.go`, `http/domains_*.go`, infra adapter `infra/domains/{dns,acm}.go` | F03-13 | status machine; poller retries; host resolution function test; CORS list updated | L | |
 | F03-15 | Regional + security policy | A | | `regional/service.go`, `secpolicy/{service,lockout}.go`, `http/{regional,secpolicy}_*.go` | 01 schema, 05 calendar API (mock) | RULE-28..31; lockout detection tests | M | |
 | F03-16 | Workspace general, delete, transfer, create | A | | `http/workspace_*.go`, `init.go` | F03-03, F03-18 | creation tx rolls back on failure; delete grace; slug rules | M | |
-| F03-17 | Plan and usage view | A | | `usage/view.go`, `http/usage_get.go` | 06 usage/entitlements (mock) | meters, states, locked features list, <=30 s cache | S | |
+| F03-17 | Usage & limits view | A | | `usage/view.go`, `http/usage_get.go` | 06 usage/entitlements (mock) | meters, states, locked features list, <=30 s cache | S | |
 | F03-18 | Blueprint core: package, verify, scan, import/export | A | | `blueprints/{package,verify,scan,importer,exporter,builtin,store}.go`, `http/blueprint_{list,get,import,export,create,archive,versions}.go`, built-in JSON embed from 03 section 7 | F03-01, 03 0011 | RULE-33..35/40 test corpus; built-ins verify; SSRF tests | L | |
 | F03-19 | Blueprint merge preview + apply + appliers + Init | A | | `blueprints/{preview,apply,parts,update_job}.go`, `parts_f03/{terminology,settings,team_template}.go`, `testfakes/*.go`, `http/blueprint_{preview,apply}.go` | F03-18, F03-07, F03-05 | preview/apply parity test; additive idempotent (apply twice = second all `skip_exists`); stale preview 409; failure rolls back | L | |
 | F03-20 | UI settings-kit | U | | `src/features/settings-kit/**` | F03-01 mocks | storybook states; resolver parity test with backend vectors (JSON fixtures shared) | L | 21 |
 | F03-21 | UI config-drafts kit | U | | `src/features/config-drafts/**` | F03-01 mocks | DraftBar/Diff/Conflict/History with mock server; below-Plus single Save | L | 20 |
 | F03-22 | UI workspace pages A: General, Terminology, Regional, Danger | U | | `src/features/admin-workspace/{General,Terminology,Regional,DangerZone}Page.tsx`, `useTerm`, `PreviewPanel` | F03-20 | `useTerm` pure; preview panel updates < 100 ms; dirty guard | M | 23, 24 |
-| F03-23 | UI Branding + domains + Security policy | U | | `.../{Branding,SecurityPolicy}Page.tsx`, `DomainVerifyCard`, `ContrastChecker` | F03-20 | contrast shown live; domain flow with mock; lockout error displayed | M | |
-| F03-24 | UI Plan and usage | U | | `.../PlanUsagePage.tsx` | F03-01 | meters + locked rows + realtime update | S | |
+| F03-23 | UI Branding + domains + Workspace security | U | | `.../{Branding,SecurityPolicy}Page.tsx`, `DomainVerifyCard`, `ContrastChecker` | F03-20 | contrast shown live; domain flow with mock; lockout error displayed | M | |
+| F03-24 | UI Usage & limits | U | | `.../PlanUsagePage.tsx` | F03-01 | meters + locked rows + realtime update | S | |
 | F03-25 | UI Teams list, tree, dialogs | U | | `src/features/admin-teams/{TeamsListPage,TeamTree,CreateTeamDialog,ReparentDialog,ArchiveDialog,KeyChangeDialog}.tsx` | F03-20 | DnD + keyboard reorder; preview rendering; virtualised at 500 teams 60 fps | L | |
 | F03-26 | UI Team settings tabs | U | | `src/features/admin-teams/{TeamSettingsPage,tabs/*}.tsx` | F03-20, F03-25 | every `ui/admin-teams.md` key editable with source/lock; Members tab embeds F01 component | L | |
 | F03-27 | UI Blueprints (list, import/export, apply wizard) | U | | `src/features/blueprints/**`, `admin-workspace/BlueprintsPage.tsx` | F03-21, F03-01 | wizard flow against mock incl. stale preview, unverified confirm | L | |
@@ -1856,7 +1858,7 @@ E2E: (1) new workspace via Software blueprint -> teams, statuses, terminology vi
 - [ ] Branding inheritance, token/HTML sanitising, contrast report, custom domain full flow incl. CORS allow-list.
 - [ ] Regional (languages, tz, formats, weekday, RTL derived) and security policy page incl. lockout protection.
 - [ ] Blueprint: built-ins signed and verified, custom save-as, export/import with verified/unverified paths, merge preview, additive re-apply idempotent, update-available hint.
-- [ ] Plan and usage page shows limits, locked features, realtime warnings.
+- [ ] Usage & limits page shows limits, locked features, realtime warnings.
 - [ ] Security tests (tenant isolation, IDOR, SSRF, injection) green; audit levels as section 6.
 - [ ] Performance targets of section 11 met in CI; bundle budget respected.
 - [ ] Accessibility, RTL, pseudo-locale checks pass; Shadow DOM portal tests pass.

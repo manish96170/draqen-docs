@@ -66,7 +66,7 @@ Every profile contains, deterministically, one named instance of each edge case 
 - Teams: public, private; sub-teams (1 and 5 levels).
 - Statuses: normal + **hidden statuses** (`status_visibility`), per-team workflows.
 - Customer modes: customers disabled; customer with `reporter_customer_id` only; `issue_shares`; customer realm separate (`auth_realms`).
-- Security levels: Confidential, HR, Legal; members by user/group/role/dynamic (`reporter`, `assignees`, `customer_admins_of_issue_customer`); `admins_see_all` true and false variants.
+- Issue security levels: Confidential, HR, Legal; members by user/group/role/dynamic (`reporter`, `assignees`, `customer_admins_of_issue_customer`); `admins_see_all` true and false variants.
 - Issues: sub-issue chains crossing levels, moved issues (old keys in `external_refs`), merged, archived, soft-deleted, imported (`origin`), 10k-comment issue, internal vs external comments, unicode/RTL titles, 1 MB rich-text doc, custom fields of each type.
 - SLA: calendars in `Europe/London`, `America/New_York`, `Australia/Lord_Howe` (30-min DST), `Asia/Kolkata` (no DST), pause/resume history.
 - Rules: chains with loops, delays, gates.

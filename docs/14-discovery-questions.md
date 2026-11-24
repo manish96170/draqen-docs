@@ -62,7 +62,7 @@ Open follow-ups: see R1.5+ below.
 |---|---|---|
 | R6.1 planning | Projects+milestones, cycles, releases, roadmap, project updates, documents. Initiatives not requested (kept as P3) | Cycles and projects both required. `documents` table needed (Phase 2). Releases move to Phase 2 |
 | R6.2 cycles | Auto-create, auto-rollover, burndown, cooldown, capacity | `teams.cycle_settings` (start day, length, cooldown, auto-create N ahead, rollover on/off); `cycle_snapshots` daily job; capacity = sum of member capacity vs estimate (new `member_capacity` table) |
-| R6.3 channels | Inbox, email, Slack, web push, Microsoft Teams. No SMS | `notification_channels` registry; Slack and Teams as integrations (OAuth apps); web push via VAPID. Per-user, per-event preference matrix |
+| R6.3 channels | Inbox, email, Slack, web push, Microsoft Teams. No SMS | `notification_channels` registry; Slack and Teams as integrations (Applications); web push via VAPID. Per-user, per-event preference matrix |
 | R6.4 email | Pluggable (SES, SMTP, SendGrid, Mailgun) | `EmailSender` interface, config per instance, optionally per workspace (white label domain) |
 | R6.5 git | GitLab, GitHub, Bitbucket, plus key-based linking (branch/PR title contains DQ-123) | `git_links` generic; provider adapters behind interface; webhooks from providers verified per integration |
 
@@ -134,7 +134,7 @@ Open follow-ups: see R1.5+ below.
 ## API decision (Nov 16)
 "API same as Linear" -> ADR-010 and `12-api-conventions.md`. Main consequence: **GraphQL, not REST/OpenAPI**.
 | API.1 | **REST with Linear-style rules** (not GraphQL) | ADR-010 rewritten, GraphQL notes reverted |
-| API.2 | API keys, OAuth apps, actor authorization (no service accounts as a separate type; use app users) | `api_keys`, `oauth_apps`, `oauth_grants`, `app_users` tables (P2 for OAuth) |
+| API.2 | API keys, Applications, actor authorization (no service accounts as a separate type; use app users) | `api_keys`, `oauth_apps`, `oauth_grants`, `app_users` tables (P2 for OAuth) |
 | API.3 | JS SDK, Go SDK, MCP server, CLI, API explorer | Generated from OpenAPI; CLI shares the importer engine |
 | API.4 | Linear's numbers by plan | Config defaults in `12-api-conventions.md` section 8 |
 

@@ -3562,7 +3562,7 @@
    "feature": "F01",
    "local_id": "F01-U16",
    "num": 16,
-   "title": "OAuth apps, grants, tokens, app users",
+   "title": "Applications, grants, tokens, app users",
    "side": "api",
    "files_raw": "`internal/auth/oauth/*.go`, `appuser/*.go`, handlers",
    "paths": [
@@ -6096,7 +6096,7 @@
    "acceptance": "spec lints (spectral), generates Go stubs + TS client, mock server serves every operation with examples",
    "size": "M",
    "parallel_with": "all",
-   "source": "features/F03-workspace-teams-blueprints.md:1738",
+   "source": "features/F03-workspace-teams-blueprints.md:1740",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -6135,7 +6135,7 @@
    "acceptance": "factories create ws/teams/settings/drafts; fixtures load in <1 s",
    "size": "S",
    "parallel_with": "03..08",
-   "source": "features/F03-workspace-teams-blueprints.md:1739",
+   "source": "features/F03-workspace-teams-blueprints.md:1741",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -6171,7 +6171,7 @@
    "acceptance": "boot upserts `setting_defs`; lint: unique keys, default validates, i18n keys exist, scopes non-empty",
    "size": "M",
    "parallel_with": "04",
-   "source": "features/F03-workspace-teams-blueprints.md:1740",
+   "source": "features/F03-workspace-teams-blueprints.md:1742",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -6207,7 +6207,7 @@
    "acceptance": "table-driven tests for chain, lock, inherit toggles (multi-level), instance_max clamp, 100 keys resolve < 1 ms from cache",
    "size": "M",
    "parallel_with": "03-05",
-   "source": "features/F03-workspace-teams-blueprints.md:1741",
+   "source": "features/F03-workspace-teams-blueprints.md:1743",
    "slice": "",
    "deps": [
     "F03:F03-03"
@@ -6242,7 +6242,7 @@
    "acceptance": "Set/Reset/SetLock, optimistic version, `DeleteScope`, events, audit, authz-version bump on `team.inherit.access`",
    "size": "M",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1742",
+   "source": "features/F03-workspace-teams-blueprints.md:1744",
    "slice": "",
    "deps": [
     "F03:F03-04"
@@ -6282,7 +6282,7 @@
    "acceptance": "contract tests pass; per-key atom mapping RULE-14; 409 `setting_locked`",
    "size": "M",
    "parallel_with": "07",
-   "source": "features/F03-workspace-teams-blueprints.md:1743",
+   "source": "features/F03-workspace-teams-blueprints.md:1745",
    "slice": "",
    "deps": [
     "F03:F03-01",
@@ -6324,7 +6324,7 @@
    "acceptance": "publish tx atomic with fake adapter; conflict+rebase; PublishDirect path; diff reorder=move",
    "size": "L",
    "parallel_with": "05",
-   "source": "features/F03-workspace-teams-blueprints.md:1744",
+   "source": "features/F03-workspace-teams-blueprints.md:1746",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -6359,7 +6359,7 @@
    "acceptance": "contract tests; entitlement 402 below Plus; retention jobs",
    "size": "M",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1745",
+   "source": "features/F03-workspace-teams-blueprints.md:1747",
    "slice": "",
    "deps": [
     "F03:F03-07"
@@ -6394,7 +6394,7 @@
    "acceptance": "`refs.Replace(ctx, tx, referrerType string, referrerID uuid.UUID, targets []Ref) error` and `refs.Remapper` registry: `Register(targetType string, r Remapper)` where `Remapper.Remap(ctx, tx, targetType string, oldID, newID uuid.UUID) (changed int, err error)`; `refs.Remap(ctx, tx, targetType, oldID, newID)` fans out to all registered referrers (rules, views, widgets, webhooks, templates, SLA, macros, channel routes). Test: status deletion remaps 3 referrer kinds in one tx and reports counts",
    "size": "M",
    "parallel_with": "F06-07",
-   "source": "features/F03-workspace-teams-blueprints.md:1746",
+   "source": "features/F03-workspace-teams-blueprints.md:1748",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -6430,7 +6430,7 @@
    "acceptance": "create/update/key rules/alias/closure; tenant+privacy tests",
    "size": "L",
    "parallel_with": "10",
-   "source": "features/F03-workspace-teams-blueprints.md:1747",
+   "source": "features/F03-workspace-teams-blueprints.md:1749",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -6465,7 +6465,7 @@
    "acceptance": "preview matches applied result; archive move job resumable; closure rebuilt; 02 stub for issues",
    "size": "L",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1748",
+   "source": "features/F03-workspace-teams-blueprints.md:1750",
    "slice": "",
    "deps": [
     "F03:F03-04",
@@ -6508,7 +6508,7 @@
    "acceptance": "contract tests incl. 404 privacy and error codes",
    "size": "M",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1749",
+   "source": "features/F03-workspace-teams-blueprints.md:1751",
    "slice": "",
    "deps": [
     "F03:F03-01",
@@ -6548,7 +6548,7 @@
    "acceptance": "RULE-21/22; fallback chain; epoch bump; backend `Terms` used by email renderer stub",
    "size": "S",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1750",
+   "source": "features/F03-workspace-teams-blueprints.md:1752",
    "slice": "",
    "deps": [
     "F03:F03-03"
@@ -6587,7 +6587,7 @@
    "acceptance": "RULE-24..26, XSS corpus rejected, contrast math tested",
    "size": "M",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1751",
+   "source": "features/F03-workspace-teams-blueprints.md:1753",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -6625,7 +6625,7 @@
    "acceptance": "status machine; poller retries; host resolution function test; CORS list updated",
    "size": "L",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1752",
+   "source": "features/F03-workspace-teams-blueprints.md:1754",
    "slice": "",
    "deps": [
     "F03:F03-13"
@@ -6662,7 +6662,7 @@
    "acceptance": "RULE-28..31; lockout detection tests",
    "size": "M",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1753",
+   "source": "features/F03-workspace-teams-blueprints.md:1755",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -6696,7 +6696,7 @@
    "acceptance": "creation tx rolls back on failure; delete grace; slug rules",
    "size": "M",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1754",
+   "source": "features/F03-workspace-teams-blueprints.md:1756",
    "slice": "",
    "deps": [
     "F03:F03-03",
@@ -6721,7 +6721,7 @@
    "feature": "F03",
    "local_id": "F03-17",
    "num": 17,
-   "title": "Plan and usage view",
+   "title": "Usage & limits view",
    "side": "a",
    "files_raw": "`usage/view.go`, `http/usage_get.go`",
    "paths": [
@@ -6732,7 +6732,7 @@
    "acceptance": "meters, states, locked features list, <=30 s cache",
    "size": "S",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1755",
+   "source": "features/F03-workspace-teams-blueprints.md:1757",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -6777,7 +6777,7 @@
    "acceptance": "RULE-33..35/40 test corpus; built-ins verify; SSRF tests",
    "size": "L",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1756",
+   "source": "features/F03-workspace-teams-blueprints.md:1758",
    "slice": "",
    "deps": [
     "F03:F03-01"
@@ -6822,7 +6822,7 @@
    "acceptance": "preview/apply parity test; additive idempotent (apply twice = second all `skip_exists`); stale preview 409; failure rolls back",
    "size": "L",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1757",
+   "source": "features/F03-workspace-teams-blueprints.md:1759",
    "slice": "",
    "deps": [
     "F03:F03-05",
@@ -6859,7 +6859,7 @@
    "acceptance": "storybook states; resolver parity test with backend vectors (JSON fixtures shared)",
    "size": "L",
    "parallel_with": "21",
-   "source": "features/F03-workspace-teams-blueprints.md:1758",
+   "source": "features/F03-workspace-teams-blueprints.md:1760",
    "slice": "",
    "deps": [
     "F03:F03-01"
@@ -6892,7 +6892,7 @@
    "acceptance": "DraftBar/Diff/Conflict/History with mock server; below-Plus single Save",
    "size": "L",
    "parallel_with": "20",
-   "source": "features/F03-workspace-teams-blueprints.md:1759",
+   "source": "features/F03-workspace-teams-blueprints.md:1761",
    "slice": "",
    "deps": [
     "F03:F03-01"
@@ -6928,7 +6928,7 @@
    "acceptance": "`useTerm` pure; preview panel updates < 100 ms; dirty guard",
    "size": "M",
    "parallel_with": "23, 24",
-   "source": "features/F03-workspace-teams-blueprints.md:1760",
+   "source": "features/F03-workspace-teams-blueprints.md:1762",
    "slice": "",
    "deps": [
     "F03:F03-20"
@@ -6951,7 +6951,7 @@
    "feature": "F03",
    "local_id": "F03-23",
    "num": 23,
-   "title": "UI Branding + domains + Security policy",
+   "title": "UI Branding + domains + Workspace security",
    "side": "u",
    "files_raw": "`.../{Branding,SecurityPolicy}Page.tsx`, `DomainVerifyCard`, `ContrastChecker`",
    "paths": [
@@ -6962,7 +6962,7 @@
    "acceptance": "contrast shown live; domain flow with mock; lockout error displayed",
    "size": "M",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1761",
+   "source": "features/F03-workspace-teams-blueprints.md:1763",
    "slice": "",
    "deps": [
     "F03:F03-20"
@@ -6985,7 +6985,7 @@
    "feature": "F03",
    "local_id": "F03-24",
    "num": 24,
-   "title": "UI Plan and usage",
+   "title": "UI Usage & limits",
    "side": "u",
    "files_raw": "`.../PlanUsagePage.tsx`",
    "paths": [
@@ -6995,7 +6995,7 @@
    "acceptance": "meters + locked rows + realtime update",
    "size": "S",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1762",
+   "source": "features/F03-workspace-teams-blueprints.md:1764",
    "slice": "",
    "deps": [
     "F03:F03-01"
@@ -7033,7 +7033,7 @@
    "acceptance": "DnD + keyboard reorder; preview rendering; virtualised at 500 teams 60 fps",
    "size": "L",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1763",
+   "source": "features/F03-workspace-teams-blueprints.md:1765",
    "slice": "",
    "deps": [
     "F03:F03-20"
@@ -7067,7 +7067,7 @@
    "acceptance": "every `ui/admin-teams.md` key editable with source/lock; Members tab embeds F01 component",
    "size": "L",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1764",
+   "source": "features/F03-workspace-teams-blueprints.md:1766",
    "slice": "",
    "deps": [
     "F03:F03-20",
@@ -7103,7 +7103,7 @@
    "acceptance": "wizard flow against mock incl. stale preview, unverified confirm",
    "size": "L",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1765",
+   "source": "features/F03-workspace-teams-blueprints.md:1767",
    "slice": "",
    "deps": [
     "F03:F03-01",
@@ -7145,7 +7145,7 @@
    "acceptance": "bootstrap hydrates; epoch change refetches only that kind; Mod+K finds settings",
    "size": "M",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1766",
+   "source": "features/F03-workspace-teams-blueprints.md:1768",
    "slice": "",
    "deps": [
     "F03:F03-01"
@@ -7178,7 +7178,7 @@
    "acceptance": "every operation validated against `contract/config.yaml` (request+response), errors problem+json",
    "size": "M",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1767",
+   "source": "features/F03-workspace-teams-blueprints.md:1769",
    "slice": "",
    "deps": [
     "F03:F03-06",
@@ -7222,7 +7222,7 @@
    "acceptance": "section 11 security and perf cases green",
    "size": "M",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1768",
+   "source": "features/F03-workspace-teams-blueprints.md:1770",
    "slice": "",
    "deps": [
     "F03:F03-33"
@@ -7261,7 +7261,7 @@
    "acceptance": "section 11 e2e scenarios",
    "size": "L",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1769",
+   "source": "features/F03-workspace-teams-blueprints.md:1771",
    "slice": "",
    "deps": [
     "F03:F03-33"
@@ -7295,7 +7295,7 @@
    "acceptance": "blueprint authoring guide, domain DNS guide, key rules",
    "size": "S",
    "parallel_with": "",
-   "source": "features/F03-workspace-teams-blueprints.md:1770",
+   "source": "features/F03-workspace-teams-blueprints.md:1772",
    "slice": "",
    "deps": [
     "F03:F03-01",
@@ -7391,7 +7391,7 @@
    "acceptance": "Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for Team with `authz.SQL` projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test: leak matrix (guest, team change) and Hydrate(500 ids) p95 < 120 ms",
    "size": "S",
    "parallel_with": "F17-U14",
-   "source": "features/F03-workspace-teams-blueprints.md:1771",
+   "source": "features/F03-workspace-teams-blueprints.md:1773",
    "slice": "",
    "deps": [
     "F03:F03-09",
@@ -7428,7 +7428,7 @@
    "acceptance": "depth: Free/Pro 0, Plus 1, Enterprise 5 (6th level rejected `sub_team_depth_exceeded`); `POST /v1/workspaces` returns 403 for non-super-admin while `workspaces.self_service_create` is off; Free terminology edit of all 14 keys succeeds (no 402)",
    "size": "S",
    "parallel_with": "F03-12",
-   "source": "features/F03-workspace-teams-blueprints.md:1772",
+   "source": "features/F03-workspace-teams-blueprints.md:1774",
    "slice": "",
    "deps": [
     "F03:F03-09",
@@ -27840,7 +27840,7 @@
    "feature": "F19",
    "local_id": "F19-14",
    "num": 14,
-   "title": "OAuth apps and grants admin API",
+   "title": "Applications and grants admin API",
    "side": "api",
    "files_raw": "`internal/oauth/{handler_apps,handler_grants,service}.go`",
    "paths": [
@@ -27977,7 +27977,7 @@
    "feature": "F19",
    "local_id": "F19-18",
    "num": 18,
-   "title": "OAuth apps UI + consent page + connected apps",
+   "title": "Applications UI + consent page + connected apps",
    "side": "ui",
    "files_raw": "`src/features/admin-oauth/**`, `src/features/oauth-consent/**`, `src/features/preferences/connected-apps/**`",
    "paths": [
@@ -30298,7 +30298,7 @@
    "acceptance": "spectral lint passes; migration applies/rolls back on empty and populated DB; `import_jobs.high_watermark`, `source_info`, `external_refs.field_hashes` exist; job kinds registered; no new atoms",
    "size": "S",
    "parallel_with": "U02..U31 start after U01 contract merge",
-   "source": "features/F21-import-sync-export.md:1536",
+   "source": "features/F21-import-sync-export.md:1538",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -30335,7 +30335,7 @@
    "acceptance": "RULE-2, 9, 25, 29 tests green: crash at each of 5 points resumes without duplicates; pause latency < 10 s on 250-item chunk; pause state `bypass_grant_ended` (RULE-59)",
    "size": "L",
    "parallel_with": "U04, U05, U12",
-   "source": "features/F21-import-sync-export.md:1537",
+   "source": "features/F21-import-sync-export.md:1539",
    "slice": "a",
    "deps": [
     "F21:F21-U01"
@@ -30369,7 +30369,7 @@
    "acceptance": "fake-clock tests: Linear ms resets, GitHub s resets, Retry-After; 12-limit pause; read-only client rejects non-GET (RULE-4)",
    "size": "M",
    "parallel_with": "U02, U04",
-   "source": "features/F21-import-sync-export.md:1538",
+   "source": "features/F21-import-sync-export.md:1540",
    "slice": "a",
    "deps": [
     "F21:F21-U01"
@@ -30405,7 +30405,7 @@
    "acceptance": "golden tests for every node in 8.4 table; unknown node warns; doc JSON passes ADR-007 whitelist; throughput >= 2,000 docs/s per worker",
    "size": "M",
    "parallel_with": "U02, U03, U05",
-   "source": "features/F21-import-sync-export.md:1539",
+   "source": "features/F21-import-sync-export.md:1541",
    "slice": "a",
    "deps": [
     "F21:F21-U01"
@@ -30440,7 +30440,7 @@
    "acceptance": "cross-host redirect never carries Authorization (test with 2 fake hosts); empty/oversize/skip; 600-attachment job resumes without re-upload; storage limit computed in dry run",
    "size": "M",
    "parallel_with": "U02, U04",
-   "source": "features/F21-import-sync-export.md:1540",
+   "source": "features/F21-import-sync-export.md:1542",
    "slice": "a",
    "deps": [
     "F21:F21-U01",
@@ -30475,7 +30475,7 @@
    "acceptance": "status/priority/type suggestions by id/name/alias/category; stale preset refs reported; preset CRUD contract tests",
    "size": "M",
    "parallel_with": "U07..U12",
-   "source": "features/F21-import-sync-export.md:1541",
+   "source": "features/F21-import-sync-export.md:1543",
    "slice": "a",
    "deps": [
     "F21:F21-U01"
@@ -30510,7 +30510,7 @@
    "acceptance": "RULE-11/12/22 tests: email, name-suggest only, bot skip, \"Former user\" shared placeholder, no seats; reports and `mapping.csv` readable by override holders for restricted rows (RULE-48); Jira level mapping table in 8.8 incl. `broad_member_rejected`, quarantine, skip when no entitlement",
    "size": "M",
    "parallel_with": "U08..U12",
-   "source": "features/F21-import-sync-export.md:1542",
+   "source": "features/F21-import-sync-export.md:1544",
    "slice": "a",
    "deps": [
     "F21:F21-U01",
@@ -30547,7 +30547,7 @@
    "acceptance": "250-issue chunk p95 < 1.5 s on dev DB; origin/label/events/suppress verified; rollback preview + execute + edited-block + force; `import_created_entities` complete; grant revalidated inside the chunk transaction; runs as role `draqen_bulk_import`; `NextSyncID` last, once per chunk",
    "size": "L",
    "parallel_with": "U09..U13",
-   "source": "features/F21-import-sync-export.md:1543",
+   "source": "features/F21-import-sync-export.md:1545",
    "slice": "a",
    "deps": [
     "F04:F04-U32",
@@ -30583,7 +30583,7 @@
    "acceptance": "public-path import of 500 issues honours 429s; gate failures become `gate_conflict` rows; header honoured only for the credential minted for that job while `running` (RULE-59, R3B-I1); other use 403",
    "size": "M",
    "parallel_with": "U08, U10",
-   "source": "features/F21-import-sync-export.md:1544",
+   "source": "features/F21-import-sync-export.md:1546",
    "slice": "a",
    "deps": [
     "F21:F21-U02",
@@ -30619,7 +30619,7 @@
    "acceptance": "8.5.1 table fully covered by fixture assertions; paginates users >250, comments >250; read-only lint (no `mutation`); Discover returns teams/states/labels/users",
    "size": "L",
    "parallel_with": "U11, U12, U13",
-   "source": "features/F21-import-sync-export.md:1545",
+   "source": "features/F21-import-sync-export.md:1547",
    "slice": "a",
    "deps": [
     "F21:F21-U03",
@@ -30657,7 +30657,7 @@
    "acceptance": "8.5.2 table covered; token paging; `+hhmm` timestamps; ADF fixtures; Sprint -> cycle; restricted comment -> internal",
    "size": "L",
    "parallel_with": "U10, U12, U13",
-   "source": "features/F21-import-sync-export.md:1546",
+   "source": "features/F21-import-sync-export.md:1548",
    "slice": "a",
    "deps": [
     "F21:F21-U03",
@@ -30698,7 +30698,7 @@
    "acceptance": "repeated columns, date formats (6 locales), wiki markup subset, Windows-1252, 100k rows streamed < 60 s, memory < 200 MB",
    "size": "M",
    "parallel_with": "U10, U11, U13",
-   "source": "features/F21-import-sync-export.md:1547",
+   "source": "features/F21-import-sync-export.md:1549",
    "slice": "a",
    "deps": [
     "F21:F21-U04",
@@ -30733,7 +30733,7 @@
    "acceptance": "encoding/delimiter detection tests (12 files); Linear CSV preset round-trips with U29 `linear_csv` export",
    "size": "M",
    "parallel_with": "U10..U12",
-   "source": "features/F21-import-sync-export.md:1548",
+   "source": "features/F21-import-sync-export.md:1550",
    "slice": "a",
    "deps": [
     "F21:F21-U03",
@@ -30772,7 +30772,7 @@
    "acceptance": "RULE-6 zero-write test; report zip contents; incremental run skips equal hash and appends new comments; edited items untouched under `update_unedited`",
    "size": "M",
    "parallel_with": "U15",
-   "source": "features/F21-import-sync-export.md:1549",
+   "source": "features/F21-import-sync-export.md:1551",
    "slice": "a",
    "deps": [
     "F21:F21-U02",
@@ -30808,7 +30808,7 @@
    "acceptance": "contract conformance for every `/imports*` path; CLI plan/dry-run/run/status/rollback/lookup; exit codes; `--local DSN` applies the same grant check (RULE-59)",
    "size": "M",
    "parallel_with": "U14",
-   "source": "features/F21-import-sync-export.md:1550",
+   "source": "features/F21-import-sync-export.md:1552",
    "slice": "a",
    "deps": [
     "F21:F21-U01",
@@ -30849,7 +30849,7 @@
    "acceptance": "echo suppression tests (4 layers); out-of-order discard; dedupe; ack p95 < 300 ms",
    "size": "L",
    "parallel_with": "U17, U18",
-   "source": "features/F21-import-sync-export.md:1551",
+   "source": "features/F21-import-sync-export.md:1553",
    "slice": "c",
    "deps": [
     "F21:F21-U01"
@@ -30883,7 +30883,7 @@
    "acceptance": "webhook signature verification; Jira status via transition; Linear stateId; webhook registration/refresh",
    "size": "L",
    "parallel_with": "U16, U18",
-   "source": "features/F21-import-sync-export.md:1552",
+   "source": "features/F21-import-sync-export.md:1554",
    "slice": "c",
    "deps": [
     "F21:F21-U03",
@@ -30926,7 +30926,7 @@
    "acceptance": "RULE-36/37/38/44 tests: overlap rejected, 3-way conflict per policy, manual queue freezes field, drift detects status rename, lag computed",
    "size": "L",
    "parallel_with": "U16, U17",
-   "source": "features/F21-import-sync-export.md:1553",
+   "source": "features/F21-import-sync-export.md:1555",
    "slice": "c",
    "deps": [
     "F21:F21-U01",
@@ -30963,7 +30963,7 @@
    "acceptance": "initial import creates `link` refs; disable unlinks 10k items in chunks; `tick-sync` poll fallback proven by webhook outage test",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F21-import-sync-export.md:1554",
+   "source": "features/F21-import-sync-export.md:1556",
    "slice": "c",
    "deps": [
     "F21:F21-U15",
@@ -31006,7 +31006,7 @@
    "acceptance": "CSV/JSON/XLSX equal row counts; formula injection test (`=`, `+`, `-`, `@`, TAB); S1 exclusion test (restricted rows excluded; excluded count to the exporter; per-entity predicate, RULE-55); memory < 256 MB at 1M rows; resumable after kill",
    "size": "L",
    "parallel_with": "U21..U23",
-   "source": "features/F21-import-sync-export.md:1555",
+   "source": "features/F21-import-sync-export.md:1557",
    "slice": "b",
    "deps": [
     "F21:F21-U01"
@@ -31043,7 +31043,7 @@
    "acceptance": "manifest + NDJSON + attachment zip parts; labelled partial without `security.level.override`; secrets never present (grep test)",
    "size": "M",
    "parallel_with": "U20, U22",
-   "source": "features/F21-import-sync-export.md:1556",
+   "source": "features/F21-import-sync-export.md:1558",
    "slice": "b",
    "deps": [
     "F21:F21-U20"
@@ -31078,7 +31078,7 @@
    "acceptance": "RULE-52/53/54 tests; scheduled and emailed exports always exclude restricted rows (RULE-48); allow-list enforced at create and run; owner permission loss pauses; presigned URL 5 min; `export_job.downloaded` with ip hash",
    "size": "M",
    "parallel_with": "U21",
-   "source": "features/F21-import-sync-export.md:1557",
+   "source": "features/F21-import-sync-export.md:1559",
    "slice": "b",
    "deps": [
     "F21:F21-U01",
@@ -31115,7 +31115,7 @@
    "acceptance": "lazy chunk < 40 KB gzip; typed client generated from contract; pseudo-locale renders",
    "size": "S",
    "parallel_with": "U24..U27",
-   "source": "features/F21-import-sync-export.md:1558",
+   "source": "features/F21-import-sync-export.md:1560",
    "slice": "a",
    "deps": [
     "F21:F21-U01"
@@ -31153,7 +31153,7 @@
    "acceptance": "Playwright: create Linear job against mock, scope tree lazy loads, CSV mapper previews dates; axe 0 serious",
    "size": "L",
    "parallel_with": "U25, U26",
-   "source": "features/F21-import-sync-export.md:1559",
+   "source": "features/F21-import-sync-export.md:1561",
    "slice": "a",
    "deps": [
     "F21:F21-U23",
@@ -31195,7 +31195,7 @@
    "acceptance": "10k-row user mapping scrolls at 60 fps; blocked Next when blockers; bypass modal; rollback typed confirmation; SSE progress batching verified",
    "size": "L",
    "parallel_with": "U24, U26",
-   "source": "features/F21-import-sync-export.md:1560",
+   "source": "features/F21-import-sync-export.md:1562",
    "slice": "a",
    "deps": [
     "F21:F21-U23",
@@ -31230,7 +31230,7 @@
    "acceptance": "field-set overlap prevented in UI; conflict resolve updates issue banner; drift banner; health sparkline",
    "size": "L",
    "parallel_with": "U24, U25, U27",
-   "source": "features/F21-import-sync-export.md:1561",
+   "source": "features/F21-import-sync-export.md:1563",
    "slice": "c",
    "deps": [
     "F21:F21-U23"
@@ -31263,7 +31263,7 @@
    "acceptance": "redact switch locked without `export.customer_data`; workspace export typed confirmation; download via anchor in shadow root",
    "size": "M",
    "parallel_with": "U24..U26",
-   "source": "features/F21-import-sync-export.md:1562",
+   "source": "features/F21-import-sync-export.md:1564",
    "slice": "b",
    "deps": [
     "F21:F21-U23"
@@ -31297,7 +31297,7 @@
    "acceptance": "every path/method/status in the YAML exercised; every atom allow and deny; 402 for missing entitlements",
    "size": "M",
    "parallel_with": "U29..U31",
-   "source": "features/F21-import-sync-export.md:1563",
+   "source": "features/F21-import-sync-export.md:1565",
    "slice": "a",
    "deps": [
     "F21:F21-U15",
@@ -31339,7 +31339,7 @@
    "acceptance": "fakes honour pagination, rate limits (429 + reset headers), redirects, webhooks with signatures; 3 sizes (100, 10k, 1M-synthetic generator)",
    "size": "M",
    "parallel_with": "all",
-   "source": "features/F21-import-sync-export.md:1564",
+   "source": "features/F21-import-sync-export.md:1566",
    "slice": "a",
    "deps": [
     "F21:F21-U01"
@@ -31377,7 +31377,7 @@
    "acceptance": "all scenarios in section 11 pass in CI (perf nightly); dashboards render; runbook covers stuck job, rate-limit pause, webhook outage",
    "size": "L",
    "parallel_with": "-",
-   "source": "features/F21-import-sync-export.md:1565",
+   "source": "features/F21-import-sync-export.md:1567",
    "slice": "a",
    "deps": [
     "F21:F21-U15",
@@ -31423,7 +31423,7 @@
    "acceptance": "banned scope: create/run of any import, export, sync, scheduled export refused with `account_banned` payload; running jobs stopped and download URLs revoked; UI shows the notice; read-only grant does not allow export unless `allow_export`",
    "size": "M",
    "parallel_with": "U31",
-   "source": "features/F21-import-sync-export.md:1568",
+   "source": "features/F21-import-sync-export.md:1570",
    "slice": "a",
    "deps": [
     "F21:F21-U15",
@@ -31465,7 +31465,7 @@
    "acceptance": "`POST|GET|DELETE /v1/import-bypass-grants`; issuer cannot equal grantee; header only for the job credential; grant revalidated in the chunk transaction; `bypass_grant_ended` pause; events `import_bypass_grant.*`, `gate.bypass_recorded`; RunStep shows grant name and expiry; tests of section 17",
    "size": "M",
    "parallel_with": "U24, U25",
-   "source": "features/F21-import-sync-export.md:1570",
+   "source": "features/F21-import-sync-export.md:1572",
    "slice": "a",
    "deps": [
     "F21:F21-U02",
@@ -31503,7 +31503,7 @@
    "acceptance": "with `planning.initiatives_enabled`: Linear initiative becomes an `initiatives` row and `projects.initiative_id` (a project in several initiatives takes the first, warning `multi_initiative`; sub-initiatives flattened to the root, warning `sub_initiative_flattened`); Jira Plans initiative becomes an `initiatives` row (not an issue type; UNVERIFIED how Jira exposes it); flag off keeps counting `skipped_unsupported`; Linear project statuses map to the nearest category and create custom statuses only when `managed_by_source` is set",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F21-import-sync-export.md:1577",
+   "source": "features/F21-import-sync-export.md:1579",
    "slice": "a",
    "deps": [
     "F10:U-F10-36",
@@ -32348,7 +32348,7 @@
    "feature": "F22",
    "local_id": "U-23",
    "num": 23,
-   "title": "Security levels admin page (9.6)",
+   "title": "Issue security levels admin page (9.6)",
    "side": "ui",
    "files_raw": "`src/features/security-levels/{SecurityLevelsPage,LevelOverview,LevelMembers,LevelDefaults,LevelPreviewTest,LevelAccessLog,LevelSettings,CreateLevelDialog}.tsx`",
    "paths": [
@@ -35780,7 +35780,7 @@
    "feature": "F25",
    "local_id": "U18",
    "num": 18,
-   "title": "Plan and usage page",
+   "title": "Usage & limits page",
    "side": "ui",
    "files_raw": "`src/features/billing/plan/{PlanUsagePage,PlanCard,MeterRow,MeterList,SeatBreakdownCard,UsageHistoryChart,LimitBanners}.tsx`",
    "paths": [
@@ -38894,7 +38894,7 @@
     "{F26}/data-model/features.help"
    ],
    "deps_raw": "U21, U07",
-   "acceptance": "2.3 of `ui/shell.md`: the top-bar help button opens the shortcut dialog when no link is set and a menu (Keyboard shortcuts, Docs, Contact us, Community, Status, What's new) when at least one is; each entry exists only when its URL is set (https only, opened with `rel=noopener noreferrer`, new tab); no link by default; a host `features.help` object overrides the workspace value; entries are not shown to customers unless the host sets `features.help.customers`; keyboard: menu roving, `Esc` returns focus; axe 0 serious; no vendor URL appears in any default",
+   "acceptance": "2.3 of `ui/shell.md`: the top-bar help button opens the shortcut dialog when no link is set and a menu (Keyboard shortcuts, Download apps only when the host sets `features.downloadApp` or in standalone PWA mode, Docs, Contact us, Community, Status, What's new) when at least one is; each entry exists only when its URL is set (https only, opened with `rel=noopener noreferrer`, new tab); no link by default; a host `features.help` object overrides the workspace value; entries are not shown to customers unless the host sets `features.help.customers`; keyboard: menu roving, `Esc` returns focus; axe 0 serious; no vendor URL appears in any default",
    "size": "S",
    "parallel_with": "U54",
    "source": "features/F26-ui-shell-sync-engine.md:1031",
@@ -38935,7 +38935,7 @@
     "src/platform/menus/__tests__/shortcuts.json"
    ],
    "deps_raw": "U21, U07",
-   "acceptance": "2.3 of `ui/shell.md`: workspace menu (Settings `G S`, Invite and manage members shown with `admin.access`, Download desktop app only when the host sets `features.downloadApp`, Switch workspace `O W` only with 2 or more workspaces, Log out); user menu (Profile, Preferences, theme, language, Log out); Log out raises the host `draqen:sign-out` event and shows D-F26-5 (pending mutations) first; **no key binding for Log out** (Alt+Shift+letter is forbidden, 08 conflict check), command menu entry only; `G S` and `O W` pass the keymap conflict test and the layout fixtures; customer layout has no workspace menu; axe 0 serious",
+   "acceptance": "2.3 of `ui/shell.md`: workspace menu (Settings `G S`, Invite and manage members shown with `admin.access`, Switch workspace `O W` only with 2 or more workspaces, Log out); user menu (Profile, Preferences, theme, language, Log out); Log out raises the host `draqen:sign-out` event and shows D-F26-5 (pending mutations) first; **no key binding for Log out** (Alt+Shift+letter is forbidden, 08 conflict check), command menu entry only; `G S` and `O W` pass the keymap conflict test and the layout fixtures; customer layout has no workspace menu; axe 0 serious",
    "size": "S",
    "parallel_with": "U53",
    "source": "features/F26-ui-shell-sync-engine.md:1032",
@@ -44184,7 +44184,7 @@
    "level_after_spikes": 8,
    "duration_days": 2.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F29:F29-U13",
@@ -44336,7 +44336,7 @@
    "level_after_spikes": 8,
    "duration_days": 2.0,
    "earliest_finish_days": 11.5,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F29:F29-U17",
@@ -45424,7 +45424,7 @@
   "F20:F20-U13",
   "F29:F29-U02",
   "F29:F29-U11",
-  "F29:F29-U16",
+  "F29:F29-U12",
   "F29:F29-U18",
   "F29:F29-U19",
   "F29:F29-U31",

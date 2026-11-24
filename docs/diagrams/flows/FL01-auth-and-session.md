@@ -1,6 +1,6 @@
 # FL01 Authentication and session flows
 
-Features: F01 (primary), F02 (membership, seats), F19 (API keys, OAuth), F26 (host token handling). ADR-006. UI: `ui/shell.md` (standalone mode), `ui/preferences.md` (Account and security), `ui/admin-access.md` section 6 (Auth realms).
+Features: F01 (primary), F02 (membership, seats), F19 (API keys, OAuth), F26 (host token handling). ADR-006. UI: `ui/shell.md` (standalone mode), `ui/preferences.md` (Security & access), `ui/admin-access.md` section 6 (Auth realms).
 
 Common pipeline: credential -> `Authenticator` -> realm resolved from `(iss, aud)` (`auth.resolve_realm`) -> user/workspace/membership state -> `allowed_providers[member_type]` -> 2FA, IP allow-list, session max age -> `Principal` + `app.set_context`.
 

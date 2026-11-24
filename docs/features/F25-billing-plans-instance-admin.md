@@ -4,13 +4,13 @@ Status: draft v2 (Nov 17). Conventions: `features/_CONVENTIONS-v2.md`. Owner mod
 
 ## 1. Summary and scope
 
-**What:** the commercial and operator layer. (1) Plans and a server-side entitlement registry with `ENTITLEMENT_REQUIRED` enforcement and UI locks. (2) Usage meters and quota warnings. (3) Seat accounting with daily snapshots and monthly proration true-ups. (4) A provider-agnostic subscription mirror and billing adapter (Stripe first). (5) Read-only invoices. (6) Vouchers and discounts (education, non-profit, startup programs) created by the instance super admin. (7) Signed licence file for self-hosted/on-prem. (8) Instance admin console. (9) "Plan and usage" page in workspace admin and the Owner-only "Billing" page. (10) Cancellation/downgrade behaviour like Linear.
+**What:** the commercial and operator layer. (1) Plans and a server-side entitlement registry with `ENTITLEMENT_REQUIRED` enforcement and UI locks. (2) Usage meters and quota warnings. (3) Seat accounting with daily snapshots and monthly proration true-ups. (4) A provider-agnostic subscription mirror and billing adapter (Stripe first). (5) Read-only invoices. (6) Vouchers and discounts (education, non-profit, startup programs) created by the instance super admin. (7) Signed licence file for self-hosted/on-prem. (8) Instance admin console. (9) "Usage & limits" page in workspace admin and the Owner-only "Billing" page. (10) Cancellation/downgrade behaviour like Linear.
 
 **In scope (launch):** everything above, backend and UI. Plan matrix is data (06 section 25), not code.
 
 **Out of scope:** pricing amounts (D-F25-1), tax/VAT engine (provider's), card entry UI (provider hosted checkout/portal), dunning emails (provider sends; we mirror status and notify Owners), payment ledger (provider owns money), reseller/partner billing, usage-based overage charging (v1 blocks or pauses, never bills overage), support access to tenant data (D-auto-22: none).
 
-**Seat scope (owner-approved Nov 24, batch 27):** a user in two workspaces is one seat in each workspace (`identity.count_seats` is per workspace). **Links:** `16-editions-and-plans.md` (Linear-aligned), `data-model/06` sections 13, 17.2-17.3, 24, 25; `data-model/01` 3.1 (workspaces.status), `identity.count_seats`; `ui/admin-workspace.md` (Plan and usage), `ui/admin.md` (Billing); ADR-005 (instance admins), ADR-012 (smoothness); `12-api-conventions.md` section 7 (`entitlement_required`).
+**Seat scope (owner-approved Nov 24, batch 27):** a user in two workspaces is one seat in each workspace (`identity.count_seats` is per workspace). **Links:** `16-editions-and-plans.md` (Linear-aligned), `data-model/06` sections 13, 17.2-17.3, 24, 25; `data-model/01` 3.1 (workspaces.status), `identity.count_seats`; `ui/admin-workspace.md` (Usage & limits), `ui/admin.md` (Billing); ADR-005 (instance admins), ADR-012 (smoothness); `12-api-conventions.md` section 7 (`entitlement_required`).
 
 **Launch scope vs later:** launch = Stripe adapter, hosted + licensed modes, all matrix keys enforced. Later = Paddle/manual adapters, usage overage billing, annual-plan seat true-ups other than monthly (annual billed upfront, true-up monthly still applies).
 
@@ -1101,7 +1101,7 @@ components:
 | Operation | Atom | Who (default) | Audit |
 |---|---|---|---|
 | Entitlements read (UI locks) | none beyond authenticated membership | all members incl. customers/guests receive only a boolean projection (no limits/usage) | none |
-| Plan and usage page | `plan.usage.read` | Owner, Admin | none |
+| Usage & limits page | `plan.usage.read` | Owner, Admin | none |
 | Billing page, invoices, seats, ledger | `billing.read` | Owner only | log |
 | Checkout, portal, cancel, resume, voucher redeem, PATCH billing | `billing.manage` | Owner only (Admins explicitly excluded, ownership of money) | security |
 | Instance console and workspace actions | `instance.console.access` + `instance.workspace.manage`, `instance.plan.assign`, `instance.settings.manage`, `instance.license.manage`, `instance.health.read`, `instance.audit.read`, `instance.voucher.manage` | `instance_admins` table, MFA enforced (realm `instance`) | security (instance_audit_log) |
@@ -1110,7 +1110,7 @@ components:
 | Add-ons: workspace view | `plan.usage.read` | Owner, Admin | none |
 | Add-ons: request | `workspace.settings.edit` or `billing.manage` | Owner, Admin | log |
 
-Rules: instance atoms are never in role grants or blueprints. Console DB role `draqen_instance` cannot read tenant tables (06 17.3). Customer/guest connections: `GET /v1/workspace/entitlements` returns only `{plan_key?: omitted, entitlements:[boolean keys relevant to UI]}`; limits and meters never exposed. Security levels (S1) not involved: nothing here references issues. On `status=suspended` workspace: every tenant API returns `403 workspace_suspended` except `GET /v1/me` and `GET /v1/workspace/entitlements` and Owner `GET/POST /v1/billing*` (so an Owner can fix a billing suspension).
+Rules: instance atoms are never in role grants or blueprints. Console DB role `draqen_instance` cannot read tenant tables (06 17.3). Customer/guest connections: `GET /v1/workspace/entitlements` returns only `{plan_key?: omitted, entitlements:[boolean keys relevant to UI]}`; limits and meters never exposed. Issue security levels (S1) not involved: nothing here references issues. On `status=suspended` workspace: every tenant API returns `403 workspace_suspended` except `GET /v1/me` and `GET /v1/workspace/entitlements` and Owner `GET/POST /v1/billing*` (so an Owner can fix a billing suspension).
 
 ## 7. Business rules and edge cases
 
@@ -1449,12 +1449,12 @@ useEntitlement(key: string): { enabled: boolean; limit: number | null; used?: nu
 ```
 Behaviour: `hide` for nav items of features the plan will never show for non-owners (Pro workspace hides SLA admin); `disable` shows controls disabled with `UpgradeBadge`; `replace` swaps the page with `LockedFeature`. Non-Owner users see "Ask your workspace owner" (no price). A server 402 (`kind=feature|limit|quota`) from any mutation is intercepted by one global RTK middleware that opens `UpgradeDialog` with `extensions.feature`, never a raw error toast. Key-feature shortcuts unaffected.
 
-### 9.4 Plan and usage page (workspace admin)
+### 9.4 Usage & limits page (workspace admin)
 Layout: header `PlanCard` (plan name, status chip, renewal/expiry date, "Ends on {date}, then Free" if cancelling, `Manage billing` button for Owners, licence summary on licensed). Below: `OverLimitBanner` when `over_limit_since` is set ("You are over the Free limit: 312 of 250 issues. Nothing was deleted; you can't create new issues until you delete issues or upgrade. Archived issues count toward the limit"). `MeterList`: one `MeterRow` per metric (label, progress bar with 80/95 ticks, `used / limit`, reset date, projected exhaustion, behaviour hint "Rules pause at the limit", per-rule top consumers expander for `rule_evaluations`, link to rules page). `caps` table (teams, issues, custom fields, integrations). `SeatBreakdownCard` (internal/customer/guest/suspended/excluded, policy, billable, purchased). `UsageHistoryChart` (6 months, per metric, lazily loaded).
 States: loading (skeleton rows, no layout shift), error (retry), forbidden (`plan.usage.read` missing: page not routed, nav hidden), empty (no metered usage: "Nothing used yet"), offline (last response with "Offline, as of {time}").
 Quota banners: `QuotaBanner` in the admin shell for Owners/Admins at >= 80 % of any limited meter (dismissible per period per level); at 100 % non-dismissible. Banner text from `warnings[]` codes.
 
-**Add-ons card (Plan and usage page):** below the meters, `AddonsCard` lists add-ons from `GET /v1/workspace/addons`: status, expiry, what it grants; for a missing add-on with `available=true` the `Request from your operator` button (Owner/Admin; calls the request endpoint; confirmation toast) and the text from `entitlement.required.docs.collab`.
+**Add-ons card (Usage & limits page):** below the meters, `AddonsCard` lists add-ons from `GET /v1/workspace/addons`: status, expiry, what it grants; for a missing add-on with `available=true` the `Request from your operator` button (Owner/Admin; calls the request endpoint; confirmation toast) and the text from `entitlement.required.docs.collab`.
 
 ### 9.5 Billing page (Owner, hosted only)
 Sections: Plan (change plan -> `UpgradeDialog` plan picker with interval toggle; checkout opens provider URL in the same tab, return handled by `?checkout=success|cancel`); Seats and next invoice estimate (`pending_trueup_cents`); Discounts (`DiscountList`, `VoucherRedeemForm` with preview step "75 % off for 12 months on Plus; replaces your current discount"); Invoices (`InvoiceTable`, status chips, "View" opens `hosted_invoice_url`); Ledger (`LedgerTable` of seat events and true-ups, keyset pagination); Payment method (button -> portal). Cancel -> `CancelDialog` explains: stays until period end, nothing deleted, Free caps (250 issues, 2 teams), all members become admins, features above Free pause. Requires typing the workspace name? No: single confirm (D-F25-8).
@@ -1473,7 +1473,7 @@ Mutations: server-first with button spinners; after success refetch `getBilling`
 States on each page: loading skeleton, error with retry, forbidden (atom missing => page 404 inside console), empty. Dangerous actions (suspend, delete, plan assign to lower plan) use a confirm dialog naming the workspace and requiring its slug typed for delete only.
 
 ### 9.7 Keyboard, a11y, responsive, smoothness
-- Shortcuts (`08-keyboard-shortcuts.md` navigation "G then ..."): `G Shift+P` Plan and usage, `G Shift+B` Billing (Owner), `G Shift+I` instance console home (instance admins only) (integration: plain `G P`, `G B`, `G I` are Projects, Backlog and Inbox in 08); in tables `J/K` move row, `Enter` open, `/` focus search; dialogs `Esc` close, `Cmd/Ctrl+Enter` confirm non-destructive. Add to the keymap request list: these four chords (conflict-checked against 08 by the shell unit).
+- Shortcuts (`08-keyboard-shortcuts.md` navigation "G then ..."): `G Shift+P` Usage & limits, `G Shift+B` Billing (Owner), `G Shift+I` instance console home (instance admins only) (integration: plain `G P`, `G B`, `G I` are Projects, Backlog and Inbox in 08); in tables `J/K` move row, `Enter` open, `/` focus search; dialogs `Esc` close, `Cmd/Ctrl+Enter` confirm non-destructive. Add to the keymap request list: these four chords (conflict-checked against 08 by the shell unit).
 - A11y: progress bars are `role="progressbar"` with `aria-valuenow/min/max` and text alternative "{used} of {limit}"; status chips use text plus icon, not colour alone; banners `role="status"` (warning) / `role="alert"` (reached); dialogs trap focus and return it; tables are real `<table>` with sortable headers `aria-sort`; matrix grid supports arrow-key navigation (`role="grid"`); lock chips have accessible names ("Requires Plus plan").
 - Responsive: Plan page single column under 768 px, meters stack; console is desktop-first, tables scroll horizontally with sticky first column, console usable on tablet; billing dialogs full-screen sheets on phones.
 - Smoothness (ADR-012): no layout shift when meters load (fixed row height), virtualised workspace table (>200 rows), debounce search 200 ms, usage polling paused when tab hidden, charts lazy-loaded (code-split), no work on `Entitlements` change except a Set of changed keys for re-render (selector per key).
@@ -1503,7 +1503,7 @@ States on each page: loading skeleton, error with retry, forbidden (atom missing
 | U15 | Instance vouchers and discounts API | api | | `internal/instance/vouchers_crud.go`, handlers | U10 | CRUD, optimistic version, deactivate stops redeem, code uniqueness case-insensitive | S | U14 |
 | U16 | Health prober and usage aggregates | api | | `internal/instance/{health_prober,health_get,usage_aggregate}.go` | U01 | induced failures flip component status and emit `system.health_changed`; aggregate query p95 < 300 ms at 1,000 workspaces | M | U14 |
 | U17 | Gate components and global 402 handler | ui | | `src/features/billing/gate/*`, `src/features/billing/hooks/useEntitlement.ts` | U02 (mock) | any 402 opens UpgradeDialog; `useEntitlement` O(1); offline snapshot renders | M | U18 |
-| U18 | Plan and usage page | ui | | `src/features/billing/plan/{PlanUsagePage,PlanCard,MeterRow,MeterList,SeatBreakdownCard,UsageHistoryChart,LimitBanners}.tsx` | U02 (mock), U17 | states loading/empty/error/forbidden/offline; meters match API; banners at 80/95/100; axe 0 violations | L | U19 |
+| U18 | Usage & limits page | ui | | `src/features/billing/plan/{PlanUsagePage,PlanCard,MeterRow,MeterList,SeatBreakdownCard,UsageHistoryChart,LimitBanners}.tsx` | U02 (mock), U17 | states loading/empty/error/forbidden/offline; meters match API; banners at 80/95/100; axe 0 violations | L | U19 |
 | U19 | Billing page and dialogs | ui | | `src/features/billing/page/{BillingPage,UpgradeDialog,CancelDialog,VoucherRedeemForm,DiscountList,InvoiceTable,LedgerTable}.tsx` | U02 (mock), U17 | checkout redirect flow with mock; cancel copy lists Free consequences; voucher preview then redeem | L | U18 |
 | U20 | Console shell, workspaces pages | ui | | `src/features/instance-console/{InstanceShell,WorkspacesPage,WorkspaceDetail}.tsx`, `src/features/instance-console/dialogs/*.tsx` | U02 (mock) | list 5k rows virtualised at 60 fps; create/suspend/plan/override flows | L | U21 |
 | U21 | Console plans matrix, vouchers, license pages | ui | | `src/features/instance-console/{PlansMatrixPage,VouchersPage,VoucherForm,LicensePage}.tsx` | U02 (mock) | presets fill form; license dry run result before install; matrix edit shows blast radius | L | U20 |
@@ -1568,7 +1568,7 @@ States on each page: loading skeleton, error with retry, forbidden (atom missing
 - **Order:** (1) migrations `0001/0002`; (2) seed registry and matrix; (3) deploy resolver + metrics in log-only; (4) usage meter and gauges; (5) seat ledger/snapshots running in shadow (no provider calls); (6) Stripe adapter in test mode; (7) console; (8) workspace UI; (9) turn on enforcement; (10) live Stripe keys, first paying workspace manual-reviewed; (11) vouchers; (12) add-ons: migration `0005`, resolver layer in log-only, console tab, first add-on `docs_collab` enabled manually for the internal workspace, then billing line item.
 - **Backfills:** `usage.gauges_recompute` once for all workspaces (issues_active, teams_active, storage_bytes); `billing.seat_snapshot` backfill: one snapshot for "today" per workspace (no history reconstruction); create `workspace_plans` rows for pre-existing workspaces (`free`, or `internal` for our company); create `instance.id`.
 - **Kill switch:** `billing.enforce_entitlements=false` returns to log-only (instant, cache epoch bump); `billing.stripe_enabled=false` pauses all provider calls (jobs retry later, product use unaffected); `manual` provider as fallback; licence verification failure never locks the console.
-- **Docs to update:** `16-editions-and-plans.md` (delta list from 06 note 7 and the new keys), `ui/admin-workspace.md` (Plan and usage page spec), `ui/admin.md` (Billing, Instance console), `08-keyboard-shortcuts.md` (`G P`, `G B`, `G I`), ops runbooks (U27), `catalogs/addenda/F25-*.md` merge into catalogues by their owners.
+- **Docs to update:** `16-editions-and-plans.md` (delta list from 06 note 7 and the new keys), `ui/admin-workspace.md` (Usage & limits page spec), `ui/admin.md` (Billing, Instance console), `08-keyboard-shortcuts.md` (`G P`, `G B`, `G I`), ops runbooks (U27), `catalogs/addenda/F25-*.md` merge into catalogues by their owners.
 
 ## 14. DECISIONS-NEEDED
 
@@ -1602,7 +1602,7 @@ States on each page: loading skeleton, error with retry, forbidden (atom missing
 - [ ] Downgrade behaviour: 250-issue cap, admins-on-Free, locks, rules pause, security never relaxed, upgrade reverses.
 - [ ] Add-ons: registry, resolver layer, console tab, billing line item, expiry job, request flow, audit and events; `docs_collab` verified end to end with F12 (enable, disable, expire).
 - [ ] Console: workspaces, suspend, plan/override, matrix, vouchers, license, settings, health, usage, audit; tenant-blind proven by permission tests; all actions in `instance_audit_log` and workspace audit.
-- [ ] Workspace UI: Plan and usage, Billing, gates, global upgrade dialog; axe clean; keyboard complete; pseudo-locale clean; i18n keys registered.
+- [ ] Workspace UI: Usage & limits, Billing, gates, global upgrade dialog; axe clean; keyboard complete; pseudo-locale clean; i18n keys registered.
 - [ ] Metrics, logs, alarms and dashboards present; kill switches verified in staging.
 - [ ] Addenda `F25-events.md` and `F25-permissions.md` handed to catalogue owners; docs listed in section 13 updated by owners.
 
@@ -1651,7 +1651,7 @@ Jobs (class I): `tenant.provision`, `tenant.move`, `tenant.verify`, `tenant.purg
 - **Create company** dialog: name, slug check (live), owner email, blueprint, plan, tier (with entitlement hints), region, ring, optional dedicated database or KMS CMK; summary of what will be created and the estimated monthly cost line for silo (**unverified**).
 - **Move wizard**: target tier and database, method (replication or read-only copy), estimated write pause and size, pre-checks (target at head, replication capability, free capacity), approval step, schedule cut-over, live progress (copy, lag, checksums), cut-over, soak with rollback button until `rollback_until`.
 - **Fleet** (Health area): placements table with schema head, ring, state; migration run page (items, failures, resume); databases page (connections used, `accepting_new`, status, probe state).
-- **Company Admin > Security > Support access**: policy text, grant dialog (level, scope, hours, reason), history, revoke; default copy states that operators have no access to content unless a grant exists.
+- **Company Admin > Workspace security > Support access**: policy text, grant dialog (level, scope, hours, reason), history, revoke; default copy states that operators have no access to content unless a grant exists.
 
 ### 16.5 Security and tests (extends 11.4)
 Permission test: `draqen_instance` cannot read `support_access_grants`, `tenant_data_keys`, any tenant table; operator without atom or scope gets 403/404; operator cannot assign forbidden atoms; silo move without second approval is refused; support grant `write` max 8 h; emergency grants refused when policy is `consent_required`; all actions audited in both logs; the N1 to N14 suite (F00-U51) is a prerequisite for enabling `tenancy.mode=multi_db` in prod.

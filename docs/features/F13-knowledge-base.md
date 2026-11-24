@@ -1138,7 +1138,7 @@ All atoms exist in the catalogue; no new atoms (no `F13-permissions.md`).
 
 Customers never see: drafts, versions, owner/reviewer ids, `review_due_at`, internal tags prefixed `_` (tags starting with `_` are internal-only labels and stripped from customer/public payloads), view/helpful counts, scopes. Public payloads additionally strip author emails and `user_id`s. `Viewer.CanReadInternal` false forces `audience<>'internal'` in every query. Draft content of an article is visible to authors only through `?view=draft`; non-authors asking for `view=draft` get 404.
 
-**Security levels (S1)**: KB articles carry no `security_level_id`. KB never links to issues from public/customers content (mentions/issue chips are stripped by `richtext.ToHTML` profile `kb_*`), so S1 leaks are not possible through KB.
+**Issue security levels (S1)**: KB articles carry no `security_level_id`. KB never links to issues from public/customers content (mentions/issue chips are stripped by `richtext.ToHTML` profile `kb_*`), so S1 leaks are not possible through KB.
 
 **Audit**: `kb.publish`, `kb.delete`, `kb.category.manage`, `kb.review`, `kb.author`: `log` level (catalogue); `kb.public_site.manage`: `security`; `kb_site.updated` and `kb_site.published` carry `AU`. Public-site enable/disable and custom domain change are audit entries with before/after.
 

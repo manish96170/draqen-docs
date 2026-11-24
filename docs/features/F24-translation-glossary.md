@@ -1114,7 +1114,7 @@ In KB article menu: "Translate to..." -> `TranslateArticleDialog` (estimate: cha
 
 ## 11. Test plan
 ### 11.1 Unit (glossary and segmentation)
-- Protect/Restore: `keep` ("Draqen" stays), `replace` with `es` and missing `fr` (keep fallback), base-language fallback `pt` for `pt-BR`, phrase "continuous delivery" vs word "delivery" (longest wins), overlapping equal length (customer beats team beats workspace), `word` vs `exact` vs `case_insensitive` ("sprint", "Sprint", "sprints"), CJK without spaces, entry whose term is a whole sentence (no provider call), regex entry with RE2 limits, term inside URL/code/mention not matched, token duplicates/missing/hallucinated -> retry -> `dropped_retry`, `glossary_applied=false` cached.
+- Protect/Restore: `keep` ("Draqen" stays), `replace` with `es` and missing `fr` (keep fallback), base-language fallback `pt` for `pt-BR`, phrase "continuous delivery" vs word "delivery" (longest wins), overlapping equal length (customer beats team beats workspace), `word` vs `exact` vs `case_insensitive` ("backlog", "Backlog", "backlogs"), CJK without spaces, entry whose term is a whole sentence (no provider call), regex entry with RE2 limits, term inside URL/code/mention not matched, token duplicates/missing/hallucinated -> retry -> `dropped_retry`, `glossary_applied=false` cached.
 - Identity-translator fuzz: random Unicode strings with tokens, `Restore(Protect(x)) == x`.
 - Rich text: nested lists, task items, tables, blockquote, link text only, bold in the middle of a sentence (run markers), comment-anchor marks, hard breaks, code mark, mention in sentence, URL + `DQ-123` + unknown `ABC-9` prefix, empty paragraphs, >100k chars -> 422.
 - Cache key golden vectors; changing glossary version, provider, markup mode or formality changes key; identical text different URL shares cache and restores own URL.
@@ -1134,7 +1134,7 @@ Tenant isolation (cache row of workspace A unreachable from B even with same key
 axe on all admin pages and the button/banner states; screen reader announcements; keyboard-only flow (translate, toggle, open applied terms); pseudo-locale (long strings, RTL) renders without truncation; translated blocks carry `lang`/`dir` (RTL target like `ar` renders `dir=rtl` for the translated block only).
 ### 11.7 E2E scenarios
 1. Agent sees Spanish comment, clicks Translate, banner shows, Show original works, reload keeps view per prefs.
-2. Admin adds glossary entry "Sprint" `keep` and "Ticket" `replace` es->"Caso", tester shows applied terms, translation result honours them, glossary version bump invalidates cache (miss then hit).
+2. Admin adds glossary entry "Backlog" `keep` and "Ticket" `replace` es->"Caso", tester shows applied terms, translation result honours them, glossary version bump invalidates cache (miss then hit).
 3. Auto mode on a thread of 12 mixed-language comments translates only foreign ones; same-language skipped; throttle honoured.
 4. Agent writes reply, previews into Spanish, edits translation, sends; customer portal shows Spanish with show original; email contains Spanish.
 5. Privacy toggle off disables Google; translate falls to local LibreTranslate; with none local -> clear error.

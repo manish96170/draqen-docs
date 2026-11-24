@@ -58,10 +58,10 @@ Source: L = Linear, J = Jira, N = new. IDs are stable; reference them in tickets
 |---|---|---|---|
 | E1 | Projects with lead, members, target date, status, progress | P0 | L |
 | E2 | Milestones | P1 | L |
-| E3 | Cycles/sprints: auto create, rollover, burndown | P1 | L,J |
+| E3 | Cycles (Jira sprints are an alias): auto create, rollover, burndown | P1 | L,J |
 | E4 | Roadmap timeline view | P2 | L,J |
 | E5 | Initiatives (flat group of projects with owner, target date, health, updates; Jira Plans initiative level above Epic, not Epic) | **GA tier, counted in the plan (owner decision Nov 24, batch 27)**: units U-F10-34 to U-F10-44; off by default per workspace | L |
-| E6 | Releases/versions, components | P2 | J |
+| E6 | Releases (Jira versions are an alias), components | P2 | J |
 | E7 | Backlog planning, estimates | P1 | J |
 | E8 | Project updates (health posts) | P2 | L |
 
@@ -104,7 +104,7 @@ Source: L = Linear, J = Jira, N = new. IDs are stable; reference them in tickets
 ## J. Integrations & extensibility
 | ID | Feature | Pri | Src |
 |---|---|---|---|
-| J1 | Public REST API (Linear-style conventions) + OpenAPI, API keys, OAuth apps, actor authorization | P0 | L,J |
+| J1 | Public REST API (Linear-style conventions) + OpenAPI, API keys, Applications, actor authorization | P0 | L,J |
 | J2 | Webhooks (signed, retries) | P0 | L,J |
 | J3 | GitHub/GitLab integration | P1 | L |
 | J4 | MCP server for AI agents | P1 | L |
@@ -192,7 +192,7 @@ Source: L = Linear, J = Jira, N = new. IDs are stable; reference them in tickets
 | G9 | Canned responses | P2 | J |
 | G10 | CSAT survey, default off, enable per workspace/team | P3 | J |
 | G11 | Knowledge base | P3 | J |
-| E14 | Versions: affects / fix versions | P2 | J |
+| E14 | Releases: affects / fix release fields | P2 | J |
 | D5 | Environment field type | P1 | J |
 | B25 | Bug templates per issue type | P1 | J |
 | A15 | Deployment mode: workspace-per-company vs cross-company workspace | P2 | N |

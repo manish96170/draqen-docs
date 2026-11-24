@@ -127,7 +127,7 @@ flowchart TB
   g -->|"yes"| show["Visible: only customer_visible fields,<br/>comments with visibility external,<br/>customer-visible worklogs"]
 ```
 
-## 6. Security levels, override, organisation grants
+## 6. Issue security levels, override, organisation grants
 
 ```mermaid
 flowchart LR
@@ -183,7 +183,7 @@ flowchart TB
 | Tenant isolation | RLS on every `workspace_id` table, composite FKs `(workspace_id, x_id)` | Missing `app.workspace_id` raises, fail closed |
 | Member-type ceiling | `authz.Can` step 3 plus atom metadata | `member_type_ceiling`; no grant, key or elevation can override |
 | Customer visibility | L2 predicate plus RESTRICTIVE RLS defence in depth (recommended) | 404 |
-| Security levels | L1b fragment `security.sql_fragment` on every issue-bearing query | 404, no existence leak |
+| Issue security levels | L1b fragment `security.sql_fragment` on every issue-bearing query | 404, no existence leak |
 | Instance super admin | `instance_auth_realms`, `draqen_instance` role, no tenant atoms | Separate realm, MFA required |
 | DB roles | `draqen_app` (RLS), `draqen_auth` (BYPASSRLS, `auth.*` only), `draqen_system`, `draqen_migrate`, `draqen_reporting` | Least privilege per Lambda |
 | Authz cache | Snapshot per `(workspace, authz_version)`; `trg_bump_authz_version` on role, assignment, grant, state changes | Revocation within seconds; SSE `access_revoke` |

@@ -1,4 +1,4 @@
-# F11 Cycles, releases, versions, jobs and schedulers (feature doc v2)
+# F11 Cycles, releases, jobs and schedulers (feature doc v2)
 
 Status: ready for build review. Conventions: `features/_CONVENTIONS-v2.md`. Sources read: `data-model/04` sections 4, 6, 7, 8.1, 14a, 15, 17b; `data-model/02` 3.6 (issues columns); `data-model/03` settings rows 722-730; `data-model/06` 9.1 `jobs`, 9.9 `daily_job_runs`, limits `releases.max_pipelines`; `catalogs/events.md` 3.9, 3.10, 5.x, tick table; `catalogs/addenda/04-events.md`, `06-permissions.md` F.4; `catalogs/permissions.md` 2.7, 2.8; `ui/planning.md` sections 2, 4, 5; `16-editions-and-plans.md`; ADR-004, 008, 012; `15-performance-budget.md`; `08-keyboard-shortcuts.md`.
 
@@ -6,8 +6,8 @@ Status: ready for build review. Conventions: `features/_CONVENTIONS-v2.md`. Sour
 
 **In scope (launch)**
 - Cycles per team: manual create/edit/delete, auto-create N ahead, cooldown, auto-complete at end, rollover (per-issue choice or default), 24 h undo of completion, capacity per member with over-capacity warning, nightly snapshots, charts (burndown, velocity, capacity, scope creep, cumulative flow), planning view (backlog vs next cycle), review notes (document scope `cycle`, template `cycle_review`).
-- Versions (Jira-style `affects_versions` / `fix_versions` via `issue_versions`), version states (planned, in_progress, released, archived), release page with scope and unresolved issues, "move unresolved to next release" (job).
-- Releases (publication artefact, 0..1 per version): notes generator, rich-text edit, publish (internal / customers / link), unpublish, announce to Slack/Teams/email, share link for audience `link`. Plan limit `releases.max_pipelines` (Plus 15, Enterprise unlimited).
+- **Releases** (user-facing name; owner decision Nov 24, batch 28: Linear names win, Jira "Version" is an alias only). One Release is the scope container (table `versions`, internal name unchanged; Jira-style `affects_versions` / `fix_versions` via `issue_versions`, shown as "Affects release" and "Fix release"), with states (planned, in_progress, released, archived), a release page with scope and unresolved issues, "move unresolved to next release" (job).
+- Release notes and publication (table `releases`, 0..1 per Release): notes generator, rich-text edit, publish (internal / customers / link), unpublish, announce to Slack/Teams/email, share link for audience `link`. Plan limit `releases.max_pipelines` (Plus 15, Enterprise unlimited).
 - Jobs and schedulers owned here: `tick-cycles` handler, nightly snapshot, counters reconcile, rollover job, release-move job, announce job, completion-item purge.
 - Cycle/release permissions (existing atoms only).
 - UI: `src/features/cycles/`, `src/features/releases/`.
@@ -1055,7 +1055,7 @@ No new atoms; no `catalogs/addenda/F11-permissions.md`.
 **Customers/guests/security levels**
 - Cycles are never customer visible (`events.md` R9). Customer principals get `403`/`404` on every cycle route; `issues.cycle_id` is stripped from customer-shaped issues.
 - Release notes: customers see only published notes with `audience in ('customers','link')` (customer list route uses `draqen_public` path for `link`); the **content** was generated excluding `visibility='internal'` and restricted issues; page excludes `hide_fields`.
-- Security levels (S1): generator, release page lists, version counters shown to a link principal and cycle charts use the viewer predicate; internal viewers see `hidden_count` (only if `security.show_hidden_counts`), never a breakdown.
+- Issue security levels (S1): generator, release page lists, version counters shown to a link principal and cycle charts use the viewer predicate; internal viewers see `hidden_count` (only if `security.show_hidden_counts`), never a breakdown.
 - Private teams: cycles of a private team inherit team visibility; `/v1/versions` with `scope_type=team` obeys team membership; workspace versions visible to all internal.
 
 ## 7. Business rules and edge cases

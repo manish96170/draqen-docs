@@ -52,7 +52,7 @@ Tiers: **L** = in the first-release slice or needed to use it; **P** = after fir
 | `admin-fields.md`, `admin-workflow.md` | `/admin/fields`, `/admin/issue-types`, `/admin/workflows`, `/admin/statuses` | L (default, owner may change) |
 | `admin-data.md` | `/admin/import` (Goal 1 of `../00-vision.md`) | L (default, owner may change) |
 | `admin-data.md` | `/admin/export`, `/admin/audit`, `/admin/retention`, `/admin/glossary`, `/admin/translation`, `/admin/sync` | P (default, owner may change) |
-| `admin-automation.md`, `admin-integrations.md`, `admin-sla.md`, `admin.md` | `/admin/rules`, webhooks, integrations, API keys, OAuth apps, MCP, API usage, SLA, calendars, escalations, `/admin/security` | P (default, owner may change) |
+| `admin-automation.md`, `admin-integrations.md`, `admin-sla.md`, `admin.md` | `/admin/rules`, webhooks, integrations, API keys, Applications, MCP, API usage, SLA, calendars, escalations, `/admin/security` | P (default, owner may change) |
 | `features/S1-issue-security-levels.md` | `/admin/security-levels` | T |
 | `features/F25-billing-plans-instance-admin.md`, `../16-editions-and-plans.md`, `../jobs-and-schedulers.md` | `/plan`, `/billing`, `/admin/billing`, `/instance/*` | T |
 | Pages without a spec | admin notifications; 404, maintenance and banned screens; standalone login; customer profile | T |

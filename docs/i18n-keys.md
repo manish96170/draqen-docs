@@ -64,7 +64,7 @@ Examples
 ```
 
 ## 5. Renameable terms: term tokens
-The 14 renameable terms (`terminology.term_key`): `issue`, `sub_issue`, `team`, `project`, `milestone`, `cycle`, `customer`, `label`, `component`, `version`, `workspace`, `status`, `priority`, `resolution`. Issue **types** are separate data (`issue_types.name_i18n`) and are not tokens.
+The 14 renameable terms (`terminology.term_key`; the `en` default of `version` is **Release / Releases** since batch 28, Linear name first; the key stays `version`; the `es` and `fr` seeds below stay "Versión" and "Version" until native review, open question): `issue`, `sub_issue`, `team`, `project`, `milestone`, `cycle`, `customer`, `label`, `component`, `version`, `workspace`, `status`, `priority`, `resolution`. Issue **types** are separate data (`issue_types.name_i18n`) and are not tokens.
 
 ### 5.1 Token grammar
 ```
@@ -364,6 +364,8 @@ Compatibility: catalogue `catalog_version` is part of the cache URL, and the cli
 
 ## 20. Starter key inventory (English source)
 
+String values follow `glossary.md` "Names: Linear first" (batch 28): the Linear name is the display name; keys never change when a name changes.
+
 Seed inventory derived from `ui/*.md`. **968 keys in 16 namespaces** (Nov 23, batch 26: `shell` +31 for the workspace, help and user menus and the settings shell, `admin` +6 help-link settings, `prefs` +2 agent section; mock key names are `wsmenu.*`, `help.*`, `usermenu.*`, `settings.group.*`, `settings.planned.*` in `src/i18n/catalogs/settings-menus.js`) (Nov 20: `archive` added 24, strict data rules added 57 to `admin`, 7 to `prefs` and the new `sync` namespace with 13). Term tokens already carry `|lower` where mid-sentence. `{x}` are arguments. This is the seed for `locales/en/*.json`; afterwards the JSON is the source of truth (19.1).
 
 ### `common` namespace (53 keys)
@@ -513,7 +515,7 @@ Owner doc: ui/shell.md. File: `locales/<lang>/shell.json`.
 | `shell.workspace_menu.label` | Workspace menu: {name} |
 | `shell.workspace_menu.settings` | Settings |
 | `shell.workspace_menu.members` | Invite and manage members |
-| `shell.workspace_menu.download_app` | Download desktop app |
+| `shell.workspace_menu.download_app` | Download apps |
 | `shell.workspace_menu.switch` | Switch workspace |
 | `shell.workspace_menu.logout` | Log out |
 | `shell.workspace_menu.switcher.title` | Switch workspace |
@@ -692,7 +694,7 @@ Owner doc: ui/issue-detail.md. File: `locales/<lang>/detail.json`.
 | `detail.props.group.classification` | Classification |
 | `detail.props.group.planning` | Planning |
 | `detail.props.group.effort` | Effort and dates |
-| `detail.props.group.versions` | Versions and environment |
+| `detail.props.group.versions` | {term.version.other} and environment |
 | `detail.props.group.custom` | Custom fields |
 | `detail.props.group.customer` | {term.customer.one} and visibility |
 | `detail.props.group.subscribers` | Subscribers |
@@ -857,7 +859,7 @@ Owner doc: ui/preferences.md. File: `locales/<lang>/prefs.json`.
 | `prefs.section.notifications` | Notifications |
 | `prefs.section.shortcuts` | Shortcuts |
 | `prefs.section.behaviour` | Behaviour |
-| `prefs.section.account` | Account and security |
+| `prefs.section.account` | Security & access |
 | `prefs.section.translation` | Translation |
 | `prefs.section.accessibility` | Accessibility |
 | `prefs.section.layout` | Layout |
@@ -959,17 +961,17 @@ Owner doc: ui/admin-*.md (workspace, workflow, fields, teams, access, sla, autom
 | `admin.nav.blueprints` | Blueprints |
 | `admin.nav.branding` | Branding |
 | `admin.nav.regional` | Regional |
-| `admin.nav.security` | Security policy |
-| `admin.nav.plan` | Plan and usage |
+| `admin.nav.security` | Workspace security |
+| `admin.nav.plan` | Usage & limits |
 | `admin.nav.danger` | Danger zone |
 | `admin.nav.workflow` | Workflows |
 | `admin.nav.fields` | Fields |
 | `admin.nav.teams` | {term.team.other} |
-| `admin.nav.access` | Members and roles |
-| `admin.nav.sla` | SLA |
+| `admin.nav.access` | Members and permissions |
+| `admin.nav.sla` | SLAs |
 | `admin.nav.automation` | Automation |
 | `admin.nav.integrations` | Integrations |
-| `admin.nav.data` | Import and export |
+| `admin.nav.data` | Import & export |
 | `admin.nav.audit` | Audit log |
 | `admin.general.name.label` | Workspace name |
 | `admin.general.url_key.label` | URL key |
@@ -996,7 +998,7 @@ Owner doc: ui/admin-*.md (workspace, workflow, fields, teams, access, sla, autom
 | `admin.terminology.term.customer` | Customer |
 | `admin.terminology.term.label` | Label |
 | `admin.terminology.term.component` | Component |
-| `admin.terminology.term.version` | Version |
+| `admin.terminology.term.version` | Release |
 | `admin.terminology.term.workspace` | Workspace |
 | `admin.terminology.term.status` | Status |
 | `admin.terminology.term.priority` | Priority |
@@ -1033,12 +1035,12 @@ Owner doc: ui/admin-*.md (workspace, workflow, fields, teams, access, sla, autom
 | `admin.regional.business_hours.label` | Business hours |
 | `admin.regional.rtl.note` | Right-to-left languages mirror the layout automatically. |
 | `admin.regional.language.incomplete` | {language} is {pct, number, ::percent} translated; missing text appears in {fallback}. |
-| `admin.security.title` | Security policy |
+| `admin.security.title` | Workspace security |
 | `admin.security.twofa.label` | Require two-factor authentication |
 | `admin.security.session.label` | Maximum session age |
 | `admin.security.ip_allow.label` | IP allow-list |
 | `admin.security.guests.label` | Allow guest invitations |
-| `admin.plan.title` | Plan and usage |
+| `admin.plan.title` | Usage & limits |
 | `admin.plan.seats.label` | {used, number} of {limit, number} seats used |
 | `admin.plan.upgrade.label` | Upgrade |
 | `admin.danger.export.label` | Export workspace |
@@ -1075,14 +1077,14 @@ Owner doc: ui/admin-*.md (workspace, workflow, fields, teams, access, sla, autom
 | `admin.teams.triage.label` | Triage |
 | `admin.teams.cycles.label` | {term.cycle.other} |
 | `admin.teams.default_assignee.label` | Default assignee |
-| `admin.access.title` | Members and roles |
+| `admin.access.title` | Members and permissions |
 | `admin.access.invite.label` | Invite members |
 | `admin.access.role.label` | Role |
 | `admin.access.member_type.staff` | Staff |
 | `admin.access.member_type.customer` | {term.customer.one} |
 | `admin.access.request.pending` | {count, plural, one {# access request} other {# access requests}} |
 | `admin.access.api_keys.label` | API keys |
-| `admin.sla.title` | SLA policies |
+| `admin.sla.title` | SLAs |
 | `admin.sla.policy.add` | Add policy |
 | `admin.sla.target.first_response` | First response target |
 | `admin.sla.target.resolution` | Resolution target |
@@ -1101,7 +1103,7 @@ Owner doc: ui/admin-*.md (workspace, workflow, fields, teams, access, sla, autom
 | `admin.integrations.webhook.add` | New webhook |
 | `admin.integrations.webhook.secret.label` | Signing secret |
 | `admin.integrations.webhook.include_internal.warning` | This webhook will receive internal comments. |
-| `admin.data.title` | Import and export |
+| `admin.data.title` | Import & export |
 | `admin.data.import.start` | Start import |
 | `admin.data.import.progress` | {done, number} of {total, number} imported |
 | `admin.data.export.start` | Start export |

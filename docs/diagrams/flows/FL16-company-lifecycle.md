@@ -224,7 +224,7 @@ sequenceDiagram
   API-->>CA: support_access.expired notification
 ```
 
-**What the company admin sees:** Admin > Security > Support access: active grants, who, level, scope, expiry, a revoke button, and every action taken, listed as "Draqen operator".
+**What the company admin sees:** Admin > Workspace security > Support access: active grants, who, level, scope, expiry, a revoke button, and every action taken, listed as "Draqen operator".
 
 ---
 

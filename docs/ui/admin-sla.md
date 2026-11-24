@@ -1,4 +1,4 @@
-# UI: Admin / SLA policies, calendars, escalations (draft v0.1)
+# UI: Admin / SLAs, calendars, escalations (draft v0.1)
 
 Tier: P, after first release (default, owner may change); see `README-ui-set.md` section 1b.
 

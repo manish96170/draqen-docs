@@ -17,7 +17,7 @@ Provenance: Nov 16 answers. Related: `11-data-model.md` 3.5, `ui/issue-list.md`,
 | Templates | project templates (milestones, default issues, role defaults, documents) |
 | Updates | post with health, body, mentions; notifies subscribers/members; update reminders on a cadence (optional rule) |
 | Resources | links and files attached to project |
-| Members and roles | members list, project lead, **role field defaults** (Developer lead, Product lead...) inherited by new issues (`project_role_defaults`) |
+| Members and project roles | members list, project lead, **role field defaults** (Developer lead, Product lead...) inherited by new issues (`project_role_defaults`) |
 | Milestones | name, target date, progress, issues grouped by milestone |
 
 Keyboard: `C` create issue in project, `Shift+P` add selected issues to project, `Mod+I` toggle details sidebar.
@@ -39,8 +39,10 @@ Timeline of projects (initiatives as group rows when enabled, 4a.1) grouped by t
 
 **Per-company share (decided Nov 17):** a share restricted to one customer organisation shows **only the projects linked to that organisation** (Customer > Projects linked, `customer_projects`); with no links the share is empty and the dialog warns. **Cross-company authorisation (Enterprise, cross-company mode):** company A can grant company B view access to a project (or team) via Admin > Organisations > Sharing; granted projects appear in B's project list and roadmap read-only with a "Shared by A" badge; company C sees nothing; roadmap share links never use these grants. Spec: `features/F10-projects-roadmap.md` RULE-56, 56a.
 
-## 4. Releases (versions)
-List per team/project with state (planned, in progress, released, archived), date, progress by issues, issues fixed in / affecting version; **release notes** generator: group issues by type/label, edit rich text, publish to a shareable page, optionally post to Slack/Teams and email customers; fields `affects_versions`/`fix_versions` link issues; release page shows scope and unresolved issues with "move to next release" action.
+## 4. Releases
+**One name (batch 28, owner decision Nov 24: Linear names win).** The user-facing object is a **Release**. Jira's "Version" (scope container with fix and affects fields) and Linear's release publication (notes, pipeline stage) are the two faces of the same thing: one Release has a state, a scope of issues, and optional release notes. Tables `versions` and `releases`, the term key `version`, atoms and routes keep their names (internal). Owner doc: this section and `features/F11-cycles-releases.md`; other docs link here.
+
+List per team/project with state (planned, in progress, released, archived), date, progress by issues, issues fixed in / affecting the release; **release notes** generator: group issues by type/label, edit rich text, publish to a shareable page, optionally post to Slack/Teams and email customers; issue fields "Affects release" and "Fix release" (`affects_versions`/`fix_versions`, internal names) link issues; release page shows scope and unresolved issues with "move to next release" action.
 
 ### 4a. Initiatives, project statuses and project settings pages (batch 27, Nov 24 2026)
 Decision status: **Initiatives are built and counted, tier GA (owner decision Nov 24; the GA tier and the counting are owner-approved)**. The page shapes below are autopilot picks awaiting owner. Linear and Jira statements are UNVERIFIED unless marked "observed" (`research/linear-settings-observed.md`).

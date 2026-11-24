@@ -316,7 +316,7 @@ Owner-initiated `export.workspace` (existing F23 export job), against a snapshot
 `rate_rps` / `rate_burst` / `rate_cost_per_hour` (extends 06 13.8 for the company as a whole), `max_concurrency`, `jobs_max_running`, `jobs_per_minute`, `max_upload_bytes`, `max_db_bytes` (soft/hard), `max_storage_bytes` (also the plan entitlement), `max_members` (also plan), `kill_switches`, `ring`, `strict_concurrency`. Defaults come from the plan (06 `plan_entitlements` + `instance_config` keys `tenancy.limits.<tier>.*`); a change takes effect in 15 s (cache TTL) and is audited. Reaching a hard limit pauses and notifies, never silently drops (existing rule, D-F25-12).
 
 ### 10.3 Support access
-Section 4.4. Console: Company detail > Support access (request, status, active sessions with revoke). Company UI: Admin > Security > Support access (grant, history). Operators work from health, logs (tagged by company, no content), counters, and the company's own screen-share; never from data.
+Section 4.4. Console: Company detail > Support access (request, status, active sessions with revoke). Company UI: Admin > Workspace security > Support access (grant, history). Operators work from health, logs (tagged by company, no content), counters, and the company's own screen-share; never from data.
 
 ### 10.4 Incident isolation
 - **Per-company kill switches** (8.4) and `suspend` / `read_only` for one company.

@@ -19,7 +19,7 @@ Spec status is the suffix of the spec title. Mock column: `built` = own page fol
 | Work | Home | `/home` | `ui/views-search-home.md` | reviewed | built | L |
 | Work | Triage | `/triage` | `ui/views-search-home.md` | reviewed | built | L |
 | Work | Search results | `/search` | `ui/views-search-home.md` | reviewed | built | L |
-| Views | Saved views | `/views` | `ui/views-search-home.md` | reviewed | built | L |
+| Views | Views | `/views` | `ui/views-search-home.md` | reviewed | built | L |
 | Views | View editor | `/view/:id` | `ui/views-search-home.md` | reviewed | built | L |
 | Planning | Projects | `/projects` | `ui/planning.md` | reviewed | built | L (default, owner may change) |
 | Planning | Team projects | `/team/:team/projects` | `ui/planning.md` | reviewed | built | L (default, owner may change) |
@@ -34,25 +34,25 @@ Spec status is the suffix of the spec title. Mock column: `built` = own page fol
 | Insights | Dashboards | `/dashboards` | `ui/dashboards.md` | reviewed | built | P (default, owner may change) |
 | Insights | Dashboard | `/dashboard/:id` | `ui/dashboards.md` | reviewed | built | P (default, owner may change) |
 | Insights | Reports | `/reports` | `ui/dashboards.md` | reviewed | alias -> `/dashboards` | P (default, owner may change) |
-| Admin | Workspace settings | `/admin/workspace` | `ui/admin-workspace.md` | reviewed | alias -> `/admin/general` | L (default, owner may change) |
+| Admin | Workspace (alias) | `/admin/workspace` | `ui/admin-workspace.md` | reviewed | alias -> `/admin/general` | L (default, owner may change) |
 | Admin | Terminology | `/admin/terminology` | `ui/admin-workspace.md` | reviewed | alias -> `/admin/general` | L (default, owner may change) |
 | Admin | Blueprints | `/admin/blueprints` | `ui/admin-workspace.md` | reviewed | built | P (default, owner may change) |
 | Admin | Branding | `/admin/branding` | `ui/admin-workspace.md` | reviewed | built | P (default, owner may change) |
 | Admin | Regional | `/admin/regional` | `ui/admin-workspace.md` | reviewed | alias -> `/admin/general` | L (default, owner may change) |
 | Admin | Team settings | `/admin/team/:team` | `ui/admin-teams.md` | reviewed | alias -> `/admin/teams?team=:team` | L (default, owner may change) |
 | Admin | Fields | `/admin/fields` | `ui/admin-fields.md` | reviewed | built | L (default, owner may change) |
-| Admin | Labels, components, versions | `/admin/labels` | `ui/admin-workspace.md` | reviewed | built | L (default, owner may change) |
-| Admin | General and terminology | `/admin/general` | `ui/admin-workspace.md` | reviewed | built | L (default, owner may change) |
+| Admin | Labels, components, releases | `/admin/labels` | `ui/admin-workspace.md` | reviewed | built | L (default, owner may change) |
+| Admin | Workspace | `/admin/general` | `ui/admin-workspace.md` | reviewed | built | L (default, owner may change) |
 | Admin | Teams | `/admin/teams` | `ui/admin-teams.md` | reviewed | built | L (default, owner may change) |
 | Admin | Repositories and code access | `/admin/reviews` | `ui/reviews.md` | draft v0.1, F29 | built | P (default, owner may change) |
 | Admin | Members | `/admin/members` | `ui/admin-access.md` | reviewed | built | L (default, owner may change) |
-| Admin | Roles and permissions | `/admin/roles` | `ui/admin-access.md` | reviewed | built | L (default, owner may change) |
+| Admin | Permissions | `/admin/roles` | `ui/admin-access.md` | reviewed | built | L (default, owner may change) |
 | Admin | Groups | `/admin/groups` | `ui/admin-access.md` | reviewed | built | L (default, owner may change) |
 | Admin | Auth realms | `/admin/auth` | `ui/admin-access.md` | reviewed | built | P (default, owner may change) |
-| Admin | Customers and organisations | `/admin/customers` | `ui/admin-access.md` | reviewed | built | P (default, owner may change) |
+| Admin | Customer requests (settings) | `/admin/customers` | `ui/admin-access.md` | reviewed | built | P (default, owner may change) |
 | Admin | Access tools | `/admin/access-tools` | `ui/admin-access.md` | reviewed | built | P (default, owner may change) |
-| Admin | Security levels | `/admin/security-levels` | `features/S1-issue-security-levels.md` | no ui spec | built | T |
-| Admin | Security policy | `/admin/security` | `ui/admin.md` | draft v0.1 | built | P (default, owner may change) |
+| Admin | Issue security levels | `/admin/security-levels` | `features/S1-issue-security-levels.md` | no ui spec | built | T |
+| Admin | Workspace security | `/admin/security` | `ui/admin.md` | draft v0.1 | built | P (default, owner may change) |
 | Admin | Issue types | `/admin/issue-types` | `ui/admin-workflow.md` | reviewed | built | L (default, owner may change) |
 | Admin | Workflows | `/admin/workflows` | `ui/admin-workflow.md` | reviewed | built | L (default, owner may change) |
 | Admin | Statuses | `/admin/statuses` | `ui/admin-workflow.md` | reviewed | alias -> `/admin/workflows?tab=statuses` | L (default, owner may change) |
@@ -60,15 +60,15 @@ Spec status is the suffix of the spec title. Mock column: `built` = own page fol
 | Admin | Webhooks | `/admin/webhooks` | `ui/admin-integrations.md` | reviewed | built | P (default, owner may change) |
 | Admin | Integrations | `/admin/integrations` | `ui/admin-integrations.md` | reviewed | built | P (default, owner may change) |
 | Admin | API keys | `/admin/api-keys` | `ui/admin-integrations.md` | reviewed | built | P (default, owner may change) |
-| Admin | OAuth apps | `/admin/oauth-apps` | `ui/admin-integrations.md` | reviewed | built | P (default, owner may change) |
+| Admin | Applications | `/admin/oauth-apps` | `ui/admin-integrations.md` | reviewed | built | P (default, owner may change) |
 | Admin | MCP server | `/admin/mcp` | `ui/admin-integrations.md` | reviewed | built | P (default, owner may change) |
 | Admin | API usage | `/admin/api-usage` | `ui/admin-integrations.md` | reviewed | built | P (default, owner may change) |
-| Admin | Import wizard | `/admin/import` | `ui/admin-data.md` | reviewed | built | L (default, owner may change) |
-| Admin | Export | `/admin/export` | `ui/admin-data.md` | reviewed | built | P (default, owner may change) |
+| Admin | Import & export (Import) | `/admin/import` | `ui/admin-data.md` | reviewed | built | L (default, owner may change) |
+| Admin | Import & export (Export) | `/admin/export` | `ui/admin-data.md` | reviewed | built | P (default, owner may change) |
 | Admin | Audit log | `/admin/audit` | `ui/admin-data.md` | reviewed | built | P (default, owner may change) |
 | Admin | Retention | `/admin/retention` | `ui/admin-data.md` | reviewed | built | P (default, owner may change) |
 | Admin | Glossary and translation | `/admin/glossary` | `ui/admin-data.md` | reviewed | alias -> `/admin/translation` | P (default, owner may change) |
-| Admin | SLA policies | `/admin/sla` | `ui/admin-sla.md` | draft v0.1 | built | P (default, owner may change) |
+| Admin | SLAs | `/admin/sla` | `ui/admin-sla.md` | draft v0.1 | built | P (default, owner may change) |
 | Admin | Business calendars | `/admin/calendars` | `ui/admin-sla.md` | draft v0.1 | alias -> `/admin/sla?tab=calendars` | P (default, owner may change) |
 | Admin | Escalations | `/admin/escalations` | `ui/admin-sla.md` | draft v0.1 | alias -> `/admin/sla?tab=pause` | P (default, owner may change) |
 | Settings | Settings | `/settings` | `ui/shell.md` | reviewed | alias -> `/preferences` | L |
@@ -76,15 +76,15 @@ Spec status is the suffix of the spec title. Mock column: `built` = own page fol
 | Personal | Preferences | `/preferences` | `ui/preferences.md` | draft v0.1 | built | L |
 | Personal | Shortcuts | `/preferences/shortcuts` | `ui/preferences.md` | draft v0.1 | built | L |
 | Personal | Notifications | `/preferences/notifications` | `ui/preferences.md` | draft v0.1 | built | L |
-| Personal | Code and reviews | `/preferences/code-reviews` | `ui/reviews.md` | draft v0.1, F29 | built | P (default, owner may change) |
-| Personal | Account and security | `/preferences/account` | `ui/preferences.md` | draft v0.1 | built | L |
+| Personal | Code & reviews | `/preferences/code-reviews` | `ui/reviews.md` | draft v0.1, F29 | built | P (default, owner may change) |
+| Personal | Security & access (with Profile) | `/preferences/account` | `ui/preferences.md` | draft v0.1 | built | L |
 | Work | Create (URL) | `/new` | `ui/issue-create.md` | draft v0.1 | built | L |
 | Work | Get started | `/onboarding` | `ui/shell.md` | reviewed | built | L |
 | System | No access (403) | `/403` | `ui/shell.md` | reviewed | built | L |
 | Content | Knowledge base | `/kb` | `ui/knowledge-docs.md` | draft v0.1 | built | P (default, owner may change) |
 | Content | Public site preview | `/kb/site` | `ui/knowledge-docs.md` | draft v0.1 | built | P (N20) |
 | Content | Documents | `/docs` | `ui/knowledge-docs.md` | draft v0.1 | built | P (default, owner may change) |
-| Platform | Plan and usage | `/plan` | `docs/16-editions-and-plans.md` | no ui spec | alias -> `/admin/billing` | T |
+| Platform | Usage & limits | `/plan` | `docs/16-editions-and-plans.md` | no ui spec | alias -> `/admin/billing` | T |
 | Platform | Billing | `/billing` | `docs/16-editions-and-plans.md` | no ui spec | alias -> `/admin/billing` | T |
 | Platform | Instance console | `/instance` | `docs/16-editions-and-plans.md` | no ui spec | stub | T |
 | Customer shell | My tickets (customer) | `/portal/tickets` | `ui/customers-support.md` | reviewed | built | P (N20) |
@@ -92,7 +92,7 @@ Spec status is the suffix of the spec title. Mock column: `built` = own page fol
 | Customer shell | Knowledge base (customer) | `/portal/kb` | `ui/knowledge-docs.md` | draft v0.1 | built | P (N20) |
 | Admin | Sync connectors | `/admin/sync` | `ui/admin-data.md` | reviewed | built | P (default, owner may change) |
 | Admin | Translation | `/admin/translation` | `ui/admin-data.md` | reviewed | built | P (default, owner may change) |
-| Admin | Plan and billing | `/admin/billing` | `features/F25-billing-plans-instance-admin.md` | no ui spec | built | T |
+| Admin | Billing | `/admin/billing` | `features/F25-billing-plans-instance-admin.md` | no ui spec | built | T |
 | Superadmin | Workspaces | `/instance/workspaces` | `features/F25-billing-plans-instance-admin.md` | no ui spec | built | T |
 | Superadmin | Licences and trials | `/instance/licences` | `features/F25-billing-plans-instance-admin.md` | no ui spec | built | T |
 | Superadmin | Ban screen preview | `/instance/ban-preview` | `features/F25-billing-plans-instance-admin.md` | no ui spec | built | T |
@@ -101,7 +101,7 @@ Spec status is the suffix of the spec title. Mock column: `built` = own page fol
 | Superadmin | Vouchers | `/instance/vouchers` | `features/F25-billing-plans-instance-admin.md` | no ui spec | built | T |
 | Superadmin | Jobs and queues | `/instance/jobs` | `jobs-and-schedulers.md` | no ui spec | built | T |
 | Superadmin | Instance health | `/instance/health` | `features/F25-billing-plans-instance-admin.md` | no ui spec | built | T |
-| Customers | Customer requests and demand | `/customers/requests` | `ui/customers-support.md` | reviewed | built | P (default, owner may change) |
+| Customers | Customer requests | `/customers/requests` | `ui/customers-support.md` | reviewed | built | P (default, owner may change) |
 | Customers | CSAT results | `/support/csat` | `ui/customers-support.md` | reviewed | built | P (default, owner may change) |
 | Customers | Canned responses | `/support/canned` | `ui/customers-support.md` | reviewed | built | P (default, owner may change) |
 | Customers | Macros | `/support/macros` | `ui/customers-support.md` | reviewed | built | P (default, owner may change) |
@@ -130,8 +130,8 @@ Spec status is the suffix of the spec title. Mock column: `built` = own page fol
 | Settings | Issue templates manager (workspace and team) | `/settings/planned/issue-templates` | ui/admin-teams.md 1a | section in spec, placeholder in mock | P (default, owner may change) |
 | Settings | Project labels, project templates, project statuses, project updates default (four placeholders, same path pattern) | `/settings/planned/project-labels` | ui/planning.md 4a, ui/admin-workspace.md 1a | section in spec, placeholders in mock | P (default, owner may change) |
 | Settings | Document templates manager | `/settings/planned/documents` | ui/knowledge-docs.md | line in spec, placeholder in mock | P (default, owner may change) |
-| Settings | Releases settings, Asks (intake) (two placeholders) | `/settings/planned/releases` | ui/planning.md 4, ui/admin-integrations.md 6a | section in spec, placeholders in mock | P (default, owner may change) |
-| Settings | AI and agents (`/admin/ai`) | `/settings/planned/ai-agents` | features/F18 9.6 (units F18-30 to F18-32) | section in feature doc, placeholder in mock | after first release (proposal) |
+| Settings | Releases settings, Asks (two placeholders) | `/settings/planned/releases` | ui/planning.md 4, ui/admin-integrations.md 6a | section in spec, placeholders in mock | P (default, owner may change) |
+| Settings | AI & agents (`/admin/ai`) | `/settings/planned/ai-agents` | features/F18 9.6 (units F18-30 to F18-32) | section in feature doc, placeholder in mock | after first release (proposal) |
 | Settings | Loops (tab next to Rules) | `/settings/planned/loops` | features/F18 9.6 (units F18-33 to F18-36) | section in feature doc, placeholder in mock | after first release (proposal) |
 | Settings | MCP connectors (outbound) | `/settings/planned/mcp-connectors` | features/F28 9.5 (F28-U48 to U50) | section in feature doc, placeholder in mock | after first release (proposal) |
 | Settings | Google Sheets, Custom emojis, Pulse, Agent personalization (four placeholders) | `/settings/planned/google-sheets` | F21-U41 to U43, F05-U33 to U35, F17 scope note, F26-U55 | units in feature docs, placeholders in mock | after first release (proposal) |
@@ -148,12 +148,12 @@ Spec status is the suffix of the spec title. Mock column: `built` = own page fol
 
 Ids: `admin-security-levels`, `plan-usage`, `billing`, `instance-console`, `admin-billing`, `instance-workspaces`, `instance-licences`, `instance-ban-preview`, `instance-abuse`, `instance-automation`, `instance-vouchers`, `instance-jobs`, `instance-health`.
 
-## Added in batch 27 (Nov 24 2026; the generator was not rerun)
+## Added in batch 27 (Nov 24 2026; names aligned in batch 28)
 | Area | Page | Route | Spec | Tier |
 |---|---|---|---|---|
 | Planning | Initiatives list and detail (flag `planning.initiatives_enabled`) | `/initiatives`, `/initiatives/:slug` | `ui/planning.md` 4a.1 | GA |
 | Settings > Projects | Statuses, Labels, Updates, Templates | `/admin/project-statuses`, `/admin/project-labels`, `/admin/project-updates`, `/admin/project-templates` | `ui/admin-workspace.md` 3c to 3f | GA |
 | Settings > Issues | Templates manager | `/admin/templates` | `ui/admin-workspace.md` 3b | GA |
 | Admin | Notifications | `/admin/notifications` | `ui/admin-notifications.md` | GA |
-| Admin | Billing, Plan usage and limits | `/admin/billing`, `/admin/workspace/plan` | `ui/admin-billing.md` | T |
+| Admin | Billing, Usage & limits | `/admin/billing`, `/admin/workspace/plan` | `ui/admin-billing.md` | T |
 | Features | Pulse (after first release, proposal) | `/pulse` | F17-U47 | later |

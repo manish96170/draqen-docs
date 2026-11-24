@@ -63,7 +63,7 @@ Per team and per project means for example: Platform team `full_ai`, Support too
 ### 1.4 Out of scope
 Creating PRs from Draqen (F20 deferred), editing files or committing, AI-written code, check-run annotations (Linear does not show them either), draft (pending) provider reviews (not synced, same as Linear), customer or guest access of any kind, rich blame / code browsing outside a PR, on-prem air-gapped model hosting beyond what `ai_providers` already supports.
 
-**Boundary (batch 26, proposal awaiting owner).** Code review, repository code access and AI guided review (`reviews_ai`) are in; a cloud coding agent (Linear Code's agent) is not planned. The AI and agents settings page is specified in `features/F18-rules-engine.md` 9.6.
+**Boundary (batch 26, proposal awaiting owner).** Code review, repository code access and AI guided review (`reviews_ai`) are in; a cloud coding agent (Linear Code's agent) is not planned. The AI & agents settings page is specified in `features/F18-rules-engine.md` 9.6.
 
 ### 1.5 Launch scope
 Level A and B for GitHub and GitLab at launch (U06-U09); Bitbucket Cloud and Server in the same release train but behind capability flags (U10, U11); level C after F-AI features exist (units U28, U29), shipped dark behind `reviews_ai`. Option 2 (shared token cache) is built (U26) and **off**.
@@ -1258,7 +1258,7 @@ Why `review.code.read` is separate from the brief's list: the owner wants Viewer
 ### 6.2 Visibility and audience
 - **Customers, guests, app users without a human principal:** no endpoint, no sync entity, no realtime channel, no email excerpt. The member-type ceiling is `internal` on every atom; F05's customer projection already strips git data.
 - **Team scope:** a PR belongs to `git_repo_links.team_id`; `review.read` at that team (or workspace) is required; private teams (01) follow `team.access`.
-- **Security levels (S1):** `git_pull_requests.restricted_level_ids` (denormalised from linked issues) must be empty, or every id must be in `security.VisibleLevelIDs(user)`, or the caller is the PR author or a current requested reviewer (they already see the PR in the provider; the linked-issue chips are still filtered). Notification excerpts of such PRs are omitted for recipients failing the predicate. Search/export hide them the same way (`hidden_row_notice` pattern of F22).
+- **Issue security levels (S1):** `git_pull_requests.restricted_level_ids` (denormalised from linked issues) must be empty, or every id must be in `security.VisibleLevelIDs(user)`, or the caller is the PR author or a current requested reviewer (they already see the PR in the provider; the linked-issue chips are still filtered). Notification excerpts of such PRs are omitted for recipients failing the predicate. Search/export hide them the same way (`hidden_row_notice` pattern of F22).
 - **IP allow-lists:** the authorizer step 5 applies to every endpoint including the diff stream; provider-side allow-lists apply to our egress (RULE-49).
 - **Code-read audit:** `review_diff.viewed` per RULE-46; `review_access.denied` for guard refusals (rate-limited).
 - **Provider permission is a second key, never replaced by ours:** Draqen atoms say what the role may do; the provider says what the account may do (read, comment, approve, merge). A refusal from the provider is surfaced as `provider_forbidden`.

@@ -531,3 +531,18 @@ Owner decisions applied (see `features/DECISIONS-ANSWERED.md` batch 27; autopilo
 | `review/linear-settings-parity.md` | Observed facts in 58 rows, section 7a, section 8 |
 | `tools/work-units/skiplist.py` | Groups `tiers-later`, `b27-later` |
 After: `build.py` 1,159 units, 0 problems; `db/build.sh` 375 tables, 0 DDL failures, explorer 29/29, Mermaid 34/34; `merge.py` 447 atoms, 843 events, 0 conflicts.
+
+## Batch 28 (Nov 24 2026): naming pass, Linear names first (docs only, proposals)
+| File | Change |
+|---|---|
+| `glossary.md` | New "Names: Linear first" table (Draqen UI name, Jira alias, internal identifier, notes), Templates and Blueprints definitions, retired-names list |
+| `tools/naming-check.py` (new) | Fails on retired user-facing names outside the allow-list; clean after this batch |
+| `tools/pages-inventory/build.py`, `13-ui-pages-inventory.md` | Display-name overrides (Linear first) and the batch 27 table moved into the generator; regenerated |
+| `ui/shell.md`, `ui/admin.md`, `ui/admin-*.md`, `ui/preferences.md`, `ui/planning.md`, `ui/issue-detail.md`, `ui/views-search-home.md` | Page names, nav lists (2.3, 2.4), titles; one Release; one Download apps entry; Profile and Security & access entries; Asks overview |
+| `i18n-keys.md` | String values (Workspace security, Usage & limits, SLAs, Import & export, Members and permissions, Release term default, Download apps) |
+| `features/F01`, `F02`, `F03`, `F07`, `F11`, `F17`, `F18`, `F19`, `F20`, `F21`, `F22`, `F24`, `F25`, `F26`, `F28`, `F29`, `F30`, `S1` | Names in prose and unit titles; F11 one Release; F21 Jira vocabulary and project template to Blueprint; F03 and `ui/admin-workspace.md` Blueprint or template rule |
+| `02-feature-catalog.md`, `04-phases.md`, `08-keyboard-shortcuts.md`, `12`, `14`, `16`, `reuse-architecture.md`, `testing-strategy.md`, `multi-company-deployment.md`, diagrams, catalogs sources | Names |
+| `review/linear-settings-parity.md` | The 8 "other name" rows now "name aligned", summary counts, section 9 |
+| `review/ui-design/MOCK-TODO.md` | Row 16: mock strings to change (mock not touched) |
+| Generated | `19-build-order.md`, `tools/work-units/*`, `build/*`, `catalogs/*.merged.*` regenerated (titles only) |
+After: `build.py` 1,159 units, 0 problems; `merge.py` 447 atoms, 843 events, 0 conflicts; `skiplist.py` unchanged (72 units); `naming-check.py` clean; data-model and `db/` untouched, so `db/build.sh` was not run.

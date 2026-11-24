@@ -132,7 +132,7 @@ Entitlement keys below are checked server-side (`entitlement_required`, 402/403)
 | `chat_integrations` | Free | Slack and Teams share the integration count limit (16) |
 | `api` | Free | Limited rate on Free (16) |
 | `webhooks` | Free | Limited on Free (16) |
-| `oauth_apps` | Pro | OAuth apps; proposed |
+| `oauth_apps` | Pro | Applications; proposed |
 | `mcp` | Pro | MCP server; proposed |
 | `ai` | Pro | AI token allowance (16) |
 | `ai_agents` | Plus | Agents as assignees; proposed |
@@ -395,7 +395,7 @@ Column legend. **Scopes:** workspace, team, project, issue_type, customer, label
 | `field.<key>.view` | DYNAMIC. See one field value; `*` means all fields. Customer and guest also need field config customer_visible | workspace,team,project,issue_type,customer | same_customer | internal/customer/guest | `core` | none | every issue read, export, search, webhook payload |
 | `field.<key>.edit` | DYNAMIC. Change one field; also needs issue.update (or issue.create on create). Customer also needs customer_editable | workspace,team,project,issue_type,customer | own_only,same_customer,status_category_in | internal/customer/guest | `core` | log | PATCH /v1/issues/{id}, create, bulk, import |
 
-### 2.7 Labels, components, versions (`classification`, 11 atoms)
+### 2.7 Labels, components, releases (`classification`, 11 atoms)
 
 | Atom | Description | Scopes | Conds | Member types | Plan | Audit | Guards (API / UI) |
 |---|---|---|---|---|---|---|---|
@@ -587,8 +587,8 @@ Column legend. **Scopes:** workspace, team, project, issue_type, customer, label
 | `apikey.workspace.manage` | Workspace-scoped keys owned by app users | workspace | - | internal | `api` | security | /v1/api-keys scope=workspace |
 | `apikey.read.all` | List other users keys (never secrets) | workspace | - | internal | `api` | log | GET /v1/api-keys?all=true |
 | `apikey.revoke.any` | Revoke any key | workspace | - | internal | `api` | security | DELETE /v1/api-keys/{id} |
-| `oauth_app.read` | List OAuth apps and grants | workspace | - | internal | `oauth_apps` | none | GET /v1/oauth-apps |
-| `oauth_app.manage` | Create, edit OAuth apps, secrets, actor authorization | workspace | - | internal | `oauth_apps` | security | /v1/oauth-apps |
+| `oauth_app.read` | List OAuth applications and grants | workspace | - | internal | `oauth_apps` | none | GET /v1/oauth-apps |
+| `oauth_app.manage` | Create, edit OAuth applications, secrets, actor authorization | workspace | - | internal | `oauth_apps` | security | /v1/oauth-apps |
 | `oauth_app.approve` | Approve third-party apps for users | workspace | - | internal | `oauth_apps` | security | POST /v1/oauth-apps/{id}/approve |
 | `oauth_grant.revoke` | Revoke any OAuth grant | workspace | - | internal | `oauth_apps` | security | DELETE /v1/oauth-grants/{id} |
 | `oauth.authorize` | Authorize an approved app for myself | workspace | - | internal | `oauth_apps` | log | GET /v1/oauth/authorize |
@@ -884,7 +884,7 @@ Transitions are open by default (decided R7.6): there is no seeded `workflow.tra
 | `field.<key>.view` | O | O | O | O | O | O | O | O | O | A | A | A |
 | `field.<key>.edit` | O | O | O | O | O | O | O | O | · | C:c | C:o | · |
 
-### 3.9 Labels, components, versions
+### 3.9 Labels, components, releases
 
 | Atom | OW | AD | DV | DL | QA | PM | SA | SL | VW | CA | CU | GU |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1937,7 +1937,7 @@ The roles matrix in `ui/admin-access.md` lists 11 row groups. The catalogue has 
 | 3 | Time tracking | `worklogs` | 6 |
 | 4 | Workflow and transitions | `workflow` | 13 |
 | 5 | Fields | `fields` | 12 |
-| 6 | Labels, components, versions | `classification` | 11 |
+| 6 | Labels, components, releases | `classification` | 11 |
 | 7 | Projects and planning | `planning` | 22 |
 | 8 | Views, dashboards, docs and KB | `content` | 37 |
 | 9 | Customers and service desk | `servicedesk` | 40 |
@@ -1987,7 +1987,7 @@ Sub-rows and their atoms (action = atom id without the resource prefix):
 | `field` | `config.read`, `definition.read`, `definition.manage`, `convert`, `backfill`, `usage.read`, `config.edit`, `config.publish`, `<key>.view`, `<key>.edit` |
 | `role_field` | `manage`, `defaults.manage` |
 
-#### Labels, components, versions
+#### Labels, components, releases
 
 | Sub-row (resource) | Atoms (action part) |
 |---|---|
@@ -2333,10 +2333,10 @@ Every control in `ui/*.md` is listed with the atom or atoms that guard its API c
 | Branding, email templates | `workspace.branding.manage`, `email.template.manage` |
 | Custom domain verify | `workspace.domain.manage` |
 | Regional (languages, timezone, formats, business hours) | `workspace.regional.manage` |
-| Security policy page read and edit | `security_policy.read`, `security_policy.manage` |
+| Workspace security page read and edit | `security_policy.read`, `security_policy.manage` |
 | Upload limit | `attachment.limit.manage` |
 | Webhook policy (allow internal opt-in) | `security_policy.manage` |
-| Plan and usage | `plan.usage.read`, `billing.read` |
+| Usage & limits | `plan.usage.read`, `billing.read` |
 | Danger zone: export | `export.workspace` |
 | Danger zone: delete workspace | `workspace.delete` |
 | Danger zone: transfer owner | `workspace.owner.transfer` |
@@ -2464,7 +2464,7 @@ Every control in `ui/*.md` is listed with the atom or atoms that guard its API c
 | Personal API keys | `apikey.personal.manage` |
 | Workspace API keys, app users | `apikey.workspace.manage` |
 | List or revoke any key | `apikey.read.all`, `apikey.revoke.any` |
-| OAuth apps list and edit | `oauth_app.read`, `oauth_app.manage` |
+| Applications list and edit | `oauth_app.read`, `oauth_app.manage` |
 | Approve third-party app | `oauth_app.approve` |
 | Revoke any grant | `oauth_grant.revoke` |
 | Authorize app for myself | `oauth.authorize` |

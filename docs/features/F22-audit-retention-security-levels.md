@@ -689,7 +689,7 @@ Every row must be ticked in the contract test `security/predicate_coverage_test.
 | # | Module / path | Mechanism | Owner unit |
 |---|---|---|---|
 | 1 | `GET /v1/issues` list, board columns, `POST /v1/issues/query`, `GET /v1/issues/{key}` (404 on miss), counts, `total_count` | Frag | 02/F-issues |
-| 2 | Saved views, view counts, view exports, temp views | Frag | F12 |
+| 2 | Views, view counts, view exports, temp views | Frag | F12 |
 | 3 | FTS, trigram, quick search, key lookup, "go to issue", autocomplete (`@issue`, link picker) | Frag before ranking, never after | F12 |
 | 4 | Query language `security_level:<key>`, `security_level:none`: filter values listed only for visible levels; unknown/hidden key = same error as unknown key | Frag + level-key resolver limited to visible levels (RULE-17) | F12 |
 | 5 | Sub-issue lists, rollups `child_count`, `rollup_*` (S-7 trigger), parent/child tree | Frag + trigger `issues_counters` | 02 |
@@ -750,7 +750,7 @@ Problem: a client has a restricted issue cached; the level changes (or membershi
 - RULE-10 SIEM: delivery is at-least-once, ordered per workspace, cursor `audit_sinks.cursor_seq`; sinks receive rows with `level >= min_level` and category filter; 5 consecutive failures -> sink auto-disabled with `audit_sink.delivery_failed` + `system_notice`; backoff 1 m, 5 m, 30 m, 2 h; manual re-enable resets. Payload per row: `{v:1, seq, id, ts, ws, actor{type,id,label}, action, level, category, target{type,id,label}, outcome, ip, request_id, before, after, metadata, row_hash, prev_hash}`. Splunk HEC: `Authorization: Splunk <token>`, event JSON wrapped `{time, host, source:"draqen", sourcetype:"draqen:audit", index, event:{...}}`, batch <= 500 rows or 1 MB. Webhook: HMAC-SHA256 header `Draqen-Signature` as 12-api 9. S3: NDJSON gzip objects `prefix/<ws>/<yyyy>/<mm>/<dd>/<seq_from>-<seq_to>.ndjson.gz` via cross-account role (`role_arn`, external id = workspace id).
 - RULE-11 SIEM and restricted rows: `filter_restricted` default `drop` (S1 events at `level=security` that name an issue are redacted to `{issue_id, key}`; `security.override_used` etc. are sent as is because they carry no issue titles).
 
-### 7.2 Security levels
+### 7.2 Issue security levels
 - RULE-12 Setting, changing or removing an issue's level needs `security.level.assign`; removal requires `reason` (3..500 chars). Missing -> `422 validation_failed` `fields[].code = reason_required`.
 - RULE-13 Level `key` immutable `^[a-z][a-z0-9_]{1,31}$`; `name` jsonb must contain the workspace default language; max 200 levels; archive allowed always; delete allowed only if no issue, default rule or event references it, else `409 conflict` "archive instead".
 - RULE-14 Archived level: cannot be assigned or used in a new default; enforcement unchanged; members editable; can be reactivated (`is_active=true`).
@@ -907,7 +907,7 @@ func (s *service) AssignIssue(ctx, tx, a, id, level *uuid.UUID, cascade Cascade,
 
 ## 9. UI design
 
-Features: `src/features/audit/`, `src/features/retention/`, `src/features/security-levels/` (admin), plus small integrations in `src/features/issue-detail/` (lock chip), `src/features/issue-create/` (default level), `src/features/bulk/` (bulk set level). Admin nav: Admin > Data > Audit log, Retention; Admin > Security > Security levels (page spec 9.6). All admin pages are lazy chunks (ADR-012); admin config reads are **server-fetched with TanStack-style cache**, not part of the offline sync store, except the lock chip data on issues (a `security_level_id` field on the issue entity).
+Features: `src/features/audit/`, `src/features/retention/`, `src/features/security-levels/` (admin), plus small integrations in `src/features/issue-detail/` (lock chip), `src/features/issue-create/` (default level), `src/features/bulk/` (bulk set level). Admin nav: Admin > Data > Audit log, Retention; Admin > Workspace security > Issue security levels (page spec 9.6). All admin pages are lazy chunks (ADR-012); admin config reads are **server-fetched with TanStack-style cache**, not part of the offline sync store, except the lock chip data on issues (a `security_level_id` field on the issue entity).
 
 ### 9.1 Components (all with states loading/empty/error/forbidden/offline)
 | Component | Props | Notes |
@@ -934,7 +934,7 @@ Features: `src/features/audit/`, `src/features/retention/`, `src/features/securi
 - Server fallbacks: search/filter on audit always server; the pseudo-offline state shows cached last page read-only with "Offline" banner and disables export/verify/save.
 
 ### 9.3 Keyboard (references `08-keyboard-shortcuts.md`)
-`g a` open Audit log (admin), `/` focus audit search, `j/k` move rows, `Enter` open drawer, `Esc` close, `e` export dialog, `v` verify panel; Security levels page: `n` new level, `/` filter, `Enter` open level, `m` add member. Issue: `Shift+L` opens "Set security level" when user holds assign. Register with the global shortcut registry; no conflicts with existing (checked against 08: `g a` is free, if taken use `g u`; D-F22-6).
+`g a` open Audit log (admin), `/` focus audit search, `j/k` move rows, `Enter` open drawer, `Esc` close, `e` export dialog, `v` verify panel; Issue security levels page: `n` new level, `/` filter, `Enter` open level, `m` add member. Issue: `Shift+L` opens "Set security level" when user holds assign. Register with the global shortcut registry; no conflicts with existing (checked against 08: `g a` is free, if taken use `g u`; D-F22-6).
 
 ### 9.4 i18n keys (namespace `audit.*`, `retention.*`, `security.*`; must be added to `en` and pseudo-locale)
 `audit.title`, `audit.filter.actor|action|category|level|outcome|ip|date|search`, `audit.empty`, `audit.restricted_omitted`, `audit.export.title|start|queued|footer_omitted`, `audit.verify.title|run|running|ok|broken|failed|anchor_mismatch|first_bad_seq|history`, `audit.anchor.title|status.pending|written|failed`, `audit.sink.title|kind.s3|webhook|splunk_hec|test|ok|failed|lag|autodisabled|restricted_policy.drop|redact|include|include_warning`, `retention.title|target.<key>|source.setting|policy|plan|system|edit|estimate|rows|bytes|lowering_warning|saved|use_setting`, `retention.importance.normal|not_important|keep|mark|bulk_mark|marked`, `retention.cleanup.title|estimate|bytes_freed|rows|skipped_keep|grace|ack|execute|running|done|stale|legal_hold|restricted_note`, `security.levels.title|new|archive|reactivate|delete|in_use|members|owners|defaults|preview|test|settings|access_log|empty`, `security.chip.restricted|level_named`, `security.assign.title|reason|cascade.none|children|impact.subs|impact.descendants|impact.shares|confirm|removed_access_toast`, `security.default.skipped_notice`, `security.err.internal_only|reason_required|mismatch|key_taken|limit_reached|not_found`, `security.settings.admins_see_all|admins_see_all_help|show_hidden_counts|log_probes`.
@@ -947,7 +947,7 @@ Features: `src/features/audit/`, `src/features/retention/`, `src/features/securi
 
 ### 9.6 Page spec: `ui/admin-security-levels.md` (written here; U-27 copies it into that file)
 
-**Purpose**: Jira-style named confidentiality levels. Route `/admin/security/levels`, nav Admin > Security > Security levels. Entitlement `security_levels` (Plus; lapsed workspace shows banner "Restrictions stay enforced; creating or editing levels needs Plus", read-only). Access: `security.level.read` (owners see only their levels), edit controls require `security.level.manage` (or owner for members).
+**Purpose**: Jira-style named confidentiality levels. Route `/admin/security/levels`, nav Admin > Workspace security > Issue security levels. Entitlement `security_levels` (Plus; lapsed workspace shows banner "Restrictions stay enforced; creating or editing levels needs Plus", read-only). Access: `security.level.read` (owners see only their levels), edit controls require `security.level.manage` (or owner for members).
 
 **Layout**: left list of levels (name, colour chip with icon, `N issues` badge, `archived` filter toggle), right detail with tabs: **Overview**, **Members**, **Defaults**, **Preview and test**, **Access log**, and a top-level tab **Settings** next to the list.
 
@@ -964,7 +964,7 @@ Features: `src/features/audit/`, `src/features/retention/`, `src/features/securi
 
 **Dialogs**: *Create level* (key auto-slug from name, editable until saved; names; colour; icon; owners; initial members); *Archive confirm* (type level key); *Remove member* (shows `effective users who lose access: N` via `POST /impact`-like estimate computed server side as part of `DELETE` precheck `?dry_run=true`, D-F22-7 simple: count is shown on confirm using preview diff); *Admins-see-all off confirm*.
 
-**Issue-side UI**: sidebar field "Security" with lock chip + level name (for those who can read the level; others see "Restricted" or nothing when unrestricted); change via picker (assign holders only) -> impact dialog (`/impact`) -> reason (mandatory when removing) -> confirm. Create/triage dialogs show the default level (`SecurityLevelPicker` prefilled, disabled for non-assigners, tooltip "Set by your admin"). List views: optional "Security" column and filter `security_level` (values = visible levels + `none`). Bulk: toolbar "Set security level" for admins.
+**Issue-side UI**: sidebar field "Security level" with lock chip + level name (for those who can read the level; others see "Restricted" or nothing when unrestricted); change via picker (assign holders only) -> impact dialog (`/impact`) -> reason (mandatory when removing) -> confirm. Create/triage dialogs show the default level (`SecurityLevelPicker` prefilled, disabled for non-assigners, tooltip "Set by your admin"). List views: optional "Security" column and filter `security_level` (values = visible levels + `none`). Bulk: toolbar "Set security level" for admins.
 
 **Accessibility/keyboard**: as 9.3 and 9.5; list uses roving tabindex; every colour chip also shows an icon and text.
 
@@ -998,7 +998,7 @@ Side: api/ui/infra/docs. Sizes S/M/L. "Par" = can run in parallel with.
 | U-20 | Audit UI (page, filters, table, drawer, export) | ui | `src/features/audit/{AuditPage,AuditFilterBar,AuditTable,AuditDetailDrawer,AuditExportDialog}.tsx`, `api.ts`, `queries.ts` | U-4,U-5 mocks | virtualised, keyset, URL-synced, states, shortcuts, a11y axe clean | L | U-21,U-22 |
 | U-21 | Verify panel + SIEM sinks UI | ui | `src/features/audit/{VerifyPanel,SiemSinksPanel,SinkDialog}.tsx` | U-7,U-8 mocks | progress via SSE, forms per kind, secrets write-only | M | U-20 |
 | U-22 | Retention + cleanup UI | ui | `src/features/retention/{RetentionPage,RetentionEditDialog,ImportanceCleanupPanel}.tsx` | U-9..U-12 mocks | estimate before save/execute; ack checkbox; progress; legal hold banner | L | U-20 |
-| U-23 | Security levels admin page (9.6) | ui | `src/features/security-levels/{SecurityLevelsPage,LevelOverview,LevelMembers,LevelDefaults,LevelPreviewTest,LevelAccessLog,LevelSettings,CreateLevelDialog}.tsx` | U-13,U-14 mocks | all tabs and states; owner view limited; keyboard | L | U-24 |
+| U-23 | Issue security levels admin page (9.6) | ui | `src/features/security-levels/{SecurityLevelsPage,LevelOverview,LevelMembers,LevelDefaults,LevelPreviewTest,LevelAccessLog,LevelSettings,CreateLevelDialog}.tsx` | U-13,U-14 mocks | all tabs and states; owner view limited; keyboard | L | U-24 |
 | U-24 | Issue-side UI: LockChip, picker, impact dialog, bulk dialog | ui | `src/features/security-levels/{LockChip,SecurityLevelPicker,SetLevelDialog,BulkSetLevelDialog}.tsx`, issue-detail/create integration | U-15 mocks | chip never shows name to non-readers; default prefilled; navigates away on self-removal | M | U-23 |
 | U-25 | Seed/fixtures/mocks | docs/api | `testdata/f22/{levels.json,audit_rows.ndjson,files_importance.json}`, `src/mocks/f22/*.ts` | contract | fixtures with 20 % restricted issues for 1 M-issue perf seed | S | all |
 | U-26 | Contract tests (OpenAPI conformance) | api | `contract/f22-audit-retention-security.yaml`, `internal/f22/contract_test.go` | all REST units | every operation validates request/response; `x-permission` enforced | M | U-27 |
@@ -1072,7 +1072,7 @@ Log fields (structured): `ws`, `actor_id`, `request_id`, `audit_seq`, `action`, 
 Metrics (Prometheus/CloudWatch EMF): `audit_write_duration_ms`, `audit_chain_lock_wait_ms`, `audit_rows_total{category}`, `audit_anchor_lag_seconds`, `audit_anchor_failures_total`, `audit_verify_duration_s`, `audit_verify_result_total{result}`, `siem_sink_lag_rows{sink}`, `siem_delivery_failures_total`, `retention_purged_rows_total{target}`, `retention_bytes_freed_total{target}`, `retention_run_duration_s`, `cleanup_estimate_age_s`, `security_predicate_override_total`, `security_hidden_count_mismatch_total` (from nightly reconcile), `security_rls_guard_denials_total` (should be 0 in prod; non-zero means a missing fragment, page the owner), `sync_tombstones_written_total`.
 Traces: spans `audit.write`, `audit.search`, `audit.verify.page`, `anchor.put`, `siem.deliver`, `retention.batch`, `security.actor_context`, `security.assign`.
 Alarms: anchor older than 2 h with new rows; verify `broken` (page); sink lag > 10 000 rows for 15 min; purge run failed or exceeded 6 h; `security_rls_guard_denials_total > 0`; override use by an actor > 500 rows/h (anomaly); chain-lock wait p99 > 200 ms.
-Dashboards: "Audit health" (writes, lag, anchors, sinks), "Retention" (bytes freed, run durations), "Security levels" (restricted ratio, override uses, probes).
+Dashboards: "Audit health" (writes, lag, anchors, sinks), "Retention" (bytes freed, run durations), "Issue security levels" (restricted ratio, override uses, probes).
 
 ## 13. Rollout
 

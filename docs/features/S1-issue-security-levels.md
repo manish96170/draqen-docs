@@ -51,7 +51,7 @@ One row per surface. "Test" ids are rows of the oracle suite (F00-U57 takes this
 | L18 | Rules and macros (`run_as`) | per-rule flag `allow_restricted` (default false), set only by `security.level.manage` holders, `run_as` must pass the predicate | S1-T18 |
 | L19 | Exports: view, workspace, scheduled, emailed | view export: requester predicate; scheduled and emailed: restricted rows always excluded; `workspace` export labelled partial | S1-T19 |
 | L20 | Import reports, `mapping.csv`, `rollback-preview.blocked_sample` | override holders only for restricted rows; others get counts | S1-T20 |
-| L21 | Saved views and filters | predicate at run time | S1-T21 |
+| L21 | Views and filters | predicate at run time | S1-T21 |
 | L22 | Dashboards, KPI tiles, SLA and analytics reports | per-viewer counts; no second figure | S1-T22 |
 | L23 | Roadmap, release notes, KB, public share links | never contain restricted issues | S1-T23 |
 | L24 | Customer portal, customer links | customers never see restricted issues (the customer arm is not launched) | S1-T24 |

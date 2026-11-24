@@ -54,19 +54,19 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 
 | ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
 |---|---|---|---|---|---|---|
-| F21:F21-U31 | Jira Server/DC REST adapter (source) | L | after | U03, U04, U06, U12 | none | features/F21-import-sync-export.md:1566 |
-| F21:F21-U32 | Two-way sync flag and rollout gate | S | after | U16, U18 | none | features/F21-import-sync-export.md:1567 |
-| F21:F21-U34 | UI: Jira Server/DC connect step | S | after | U24, U31 | none | features/F21-import-sync-export.md:1569 |
-| F21:F21-U38 | Jira XML adapter (half of U12) | S | after | U12 | none | features/F21-import-sync-export.md:1571 |
-| F21:F21-U39 | GitHub adapter (half of U13) | S | after | U03, U04, U06 | none | features/F21-import-sync-export.md:1572 |
-| F21:F21-U40 | Linear and Jira compat CSV exports (half of U21) | S | after | U21 | none | features/F21-import-sync-export.md:1573 |
+| F21:F21-U31 | Jira Server/DC REST adapter (source) | L | after | U03, U04, U06, U12 | none | features/F21-import-sync-export.md:1568 |
+| F21:F21-U32 | Two-way sync flag and rollout gate | S | after | U16, U18 | none | features/F21-import-sync-export.md:1569 |
+| F21:F21-U34 | UI: Jira Server/DC connect step | S | after | U24, U31 | none | features/F21-import-sync-export.md:1571 |
+| F21:F21-U38 | Jira XML adapter (half of U12) | S | after | U12 | none | features/F21-import-sync-export.md:1573 |
+| F21:F21-U39 | GitHub adapter (half of U13) | S | after | U03, U04, U06 | none | features/F21-import-sync-export.md:1574 |
+| F21:F21-U40 | Linear and Jira compat CSV exports (half of U21) | S | after | U21 | none | features/F21-import-sync-export.md:1575 |
 
 **F21 units that follow F30 (external ids, stub-search wizard step)**
 
 | ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
 |---|---|---|---|---|---|---|
-| F21:F21-U35 | External ids for every source and sink (D-F30-3) | M | after | U08, U09, U10, U11, U12, U13, U31, F30-U16 | none | features/F21-import-sync-export.md:1589 |
-| F21:F21-U36 | UI: wizard step "What stays searchable after archive" | S | after | U24, U25, F30-U17 | none | features/F21-import-sync-export.md:1590 |
+| F21:F21-U35 | External ids for every source and sink (D-F30-3) | M | after | U08, U09, U10, U11, U12, U13, U31, F30-U16 | none | features/F21-import-sync-export.md:1591 |
+| F21:F21-U36 | UI: wizard step "What stays searchable after archive" | S | after | U24, U25, F30-U17 | none | features/F21-import-sync-export.md:1592 |
 
 **Settings parity units (custom emojis, Google Sheets, AI and agents, Loops, MCP connectors, agent personalization)**
 
@@ -75,16 +75,16 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | F05:F05-U33 | Custom emojis: table, upload, shortcode resolver (after first release, proposal) | M | after | F05-U10, F05-U13 | none | features/F05-issue-detail-collaboration.md:1234 |
 | F05:F05-U34 | UI: Custom emoji picker tab and Settings > Custom emojis (after first release, proposal) | M | after | F05-U33, F26-U21 | none | features/F05-issue-detail-collaboration.md:1235 |
 | F05:F05-U35 | Emoji import mapping (Linear and Jira reactions) (after first release, proposal) | S | after | F05-U33, F21-U13 | none | features/F05-issue-detail-collaboration.md:1236 |
-| F18:F18-30 | AI and agents: settings registry, entitlement wiring, usage read API (after first release, proposal) | M | after | F18-19 | none | features/F18-rules-engine.md:1306 |
+| F18:F18-30 | AI & agents: settings registry, entitlement wiring, usage read API (after first release, proposal) | M | after | F18-19 | none | features/F18-rules-engine.md:1306 |
 | F18:F18-31 | AI providers, token budget and per-repo consent (after first release, proposal) | M | after | F18-30 | none | features/F18-rules-engine.md:1307 |
-| F18:F18-32 | UI: Settings > Features > AI and agents (`/admin/ai`) (after first release, proposal) | M | after | F18-30, F18-31, F26-U21 | none | features/F18-rules-engine.md:1308 |
+| F18:F18-32 | UI: Settings > Features > AI & agents (`/admin/ai`) (after first release, proposal) | M | after | F18-30, F18-31, F26-U21 | none | features/F18-rules-engine.md:1308 |
 | F18:F18-33 | Loops: definition model, store, versions, templates (after first release, proposal) | M | after | F18-02, F18-07 | none | features/F18-rules-engine.md:1309 |
 | F18:F18-34 | Loops: runner, schedule and event triggers, credit meter, run history (after first release, proposal) | L | after | F18-33, F18-09, F18-14 | none | features/F18-rules-engine.md:1310 |
 | F18:F18-35 | Loops: approvals and safety checks (after first release, proposal) | M | after | F18-34 | none | features/F18-rules-engine.md:1311 |
 | F18:F18-36 | UI: Settings > Features > Loops (list, editor, run history, versions, templates) (after first release, proposal) | L | after | F18-33, F18-34, F18-35, F18-21 | none | features/F18-rules-engine.md:1312 |
-| F21:F21-U41 | Google Sheets connector: OAuth, token vault, sheet picker (after first release, proposal) | M | after | F20, F21-U21 | none | features/F21-import-sync-export.md:1574 |
-| F21:F21-U42 | Google Sheets scheduled sync from a saved view (after first release, proposal) | M | after | F21-U41, F07 | none | features/F21-import-sync-export.md:1575 |
-| F21:F21-U43 | UI: Settings > Integrations > Google Sheets (after first release, proposal) | S | after | F21-U41, F21-U42 | none | features/F21-import-sync-export.md:1576 |
+| F21:F21-U41 | Google Sheets connector: OAuth, token vault, sheet picker (after first release, proposal) | M | after | F20, F21-U21 | none | features/F21-import-sync-export.md:1576 |
+| F21:F21-U42 | Google Sheets scheduled sync from a saved view (after first release, proposal) | M | after | F21-U41, F07 | none | features/F21-import-sync-export.md:1577 |
+| F21:F21-U43 | UI: Settings > Integrations > Google Sheets (after first release, proposal) | S | after | F21-U41, F21-U42 | none | features/F21-import-sync-export.md:1578 |
 | F26:F26-U55 | UI: Agent personalization section in Preferences (after first release, proposal) | S | after | F26-U22, F18-31 | none | features/F26-ui-shell-sync-engine.md:1033 |
 | F28:F28-U48 | MCP connectors (outbound): allow-list, store, secret reference (after first release, proposal) | M | after | F28-U26, F18-33 | none | features/F28-sdks-cli-mcp-explorer.md:1108 |
 | F28:F28-U49 | MCP connector client: tool discovery, per-loop tool scope, egress guard (after first release, proposal) | L | after | F28-U48, F28-U23, F18-34 | none | features/F28-sdks-cli-mcp-explorer.md:1109 |
@@ -113,7 +113,7 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 
 | ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
 |---|---|---|---|---|---|---|
-| F03:F03-36 | Team permission defaults (workspace baseline a team may only tighten; Enterprise entitlement `team_permission_defaults`) (after first release, batch 27, proposal) | M | after | F03-09, F02-13 | none | features/F03-workspace-teams-blueprints.md:1773 |
+| F03:F03-36 | Team permission defaults (workspace baseline a team may only tighten; Enterprise entitlement `team_permission_defaults`) (after first release, batch 27, proposal) | M | after | F03-09, F02-13 | none | features/F03-workspace-teams-blueprints.md:1775 |
 | F11:F11-32 | Release pipelines: table `release_pipelines`, `versions.pipeline_id`, continuous and scheduled kinds with stages (after first release, batch 27, proposal) | M | after | F11-14, 04 7.4 | none | features/F11-cycles-releases.md:1385 |
 | F11:F11-33 | UI: Settings > Features > Releases (pipeline list, create, stages editor) (after first release, batch 27, proposal) | M | after | F11-32, F26-U21 | none | features/F11-cycles-releases.md:1386 |
 | F17:F17-U46 | Pulse feed and summary schedule (workspace default plus personal override) (after first release, batch 27, proposal) | M | after | F17-U11, U-F10-10 | none | features/F17-notifications-realtime.md:1250 |

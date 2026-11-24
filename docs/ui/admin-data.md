@@ -1,4 +1,4 @@
-# UI: Admin / Data: import, sync, export, audit, retention, translation (reviewed)
+# UI: Admin / Import & export, sync, audit log, retention, translation (reviewed)
 
 Tier: mixed (some pages L, some P, after first release); see `README-ui-set.md` section 1b.
 

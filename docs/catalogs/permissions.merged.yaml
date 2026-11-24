@@ -2930,7 +2930,7 @@ atoms:
     sources: ["permissions.md"]
   - id: "oauth_app.manage"
     group: "integrations"
-    description: "Create, edit OAuth apps, secrets, actor authorization"
+    description: "Create, edit OAuth applications, secrets, actor authorization"
     scopes: ["workspace"]
     conds: []
     member_types: ["internal"]
@@ -2942,7 +2942,7 @@ atoms:
     sources: ["permissions.md"]
   - id: "oauth_app.read"
     group: "integrations"
-    description: "List OAuth apps and grants"
+    description: "List OAuth applications and grants"
     scopes: ["workspace"]
     conds: []
     member_types: ["internal"]
@@ -4641,7 +4641,7 @@ atoms:
     member_types: ["internal"]
     plan: "security_levels"
     audit: "log"
-    guards: "GET /v1/audit?category=security; Admin > Security levels > Access log"
+    guards: "GET /v1/audit?category=security; Admin > Issue security levels > Access log"
     requires: []
     grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "-", "QA": "-", "PM": "-", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
     sources: ["addenda/02-permissions.md"]
@@ -4653,7 +4653,7 @@ atoms:
     member_types: ["internal"]
     plan: "security_levels"
     audit: "security"
-    guards: "PUT/DELETE /v1/security-levels/defaults; Admin > Security levels > Defaults"
+    guards: "PUT/DELETE /v1/security-levels/defaults; Admin > Issue security levels > Defaults"
     requires: ["security.level.read"]
     grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "-", "QA": "-", "PM": "-", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
     sources: ["addenda/02-permissions.md"]
@@ -4701,7 +4701,7 @@ atoms:
     member_types: ["internal"]
     plan: "security_levels"
     audit: "log"
-    guards: "GET /v1/security-levels, /{id}/members, /{id}/preview; Admin > Security levels"
+    guards: "GET /v1/security-levels, /{id}/members, /{id}/preview; Admin > Issue security levels"
     requires: []
     grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "-", "QA": "-", "PM": "-", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
     sources: ["addenda/02-permissions.md"]
@@ -5515,7 +5515,7 @@ atoms:
     member_types: ["internal"]
     plan: "core"
     audit: "security"
-    guards: "/v1/workspace/support-access; Admin > Security > Support access"
+    guards: "/v1/workspace/support-access; Admin > Workspace security > Support access"
     requires: []
     grants: {"OW": "A", "AD": "-", "DV": "-", "DL": "-", "QA": "-", "PM": "-", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
     sources: ["addenda/Z6-permissions.md"]

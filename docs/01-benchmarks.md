@@ -2,9 +2,9 @@
 
 ## From Linear
 - Speed: optimistic UI, keyboard-first, command palette, instant search.
-- Cycles (sprints), projects with milestones, roadmaps, initiatives.
+- Cycles (sprints in Jira), projects with milestones, roadmaps, initiatives.
 - Triage inbox, sub-issues, issue relations (blocks/duplicate), templates.
-- Saved views, custom filters, grouping, display options.
+- Views, custom filters, grouping, display options.
 - Insights (cycle/velocity charts), customer requests, SLA, Asks.
 - Git integration (branch names, PR auto status), Slack, API/webhooks, MCP.
 - Linear "Workflows" and automations (what we want to exceed).

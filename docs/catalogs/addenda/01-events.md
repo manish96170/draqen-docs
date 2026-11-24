@@ -32,7 +32,7 @@ Same table format and legend as `catalogs/events.md` section 3.0 (columns: Event
 | `organization.linked` | organisation attached to the workspace (`workspace_organizations`) | `organization_id uuid, slug str` | I | — | — | CI AU | A · W · AL |
 | `organization.unlinked` | organisation detached (blocked while members or teams reference it) | `organization_id uuid` | I | — | — | CI AU | A · W · AL |
 
-## D. Teams, app users, OAuth apps (extends 3.7 and 3.21)
+## D. Teams, app users, Applications (extends 3.7 and 3.21)
 
 | Event | Trigger · emitter | Payload extras · `updated_from` | Vis | WH | NT · RL | Other | Keys |
 |---|---|---|---|---|---|---|---|

@@ -1,4 +1,4 @@
-# UI: Admin / Integrations (Git, Slack, Teams, Email, Webhooks, API keys, OAuth apps, MCP) (reviewed)
+# UI: Admin / Integrations (Git, Slack, Teams, Email, Webhooks, API keys, Applications, MCP) (reviewed)
 
 Tier: P, after first release (default, owner may change); see `README-ui-set.md` section 1b.
 
@@ -32,15 +32,15 @@ Outbound provider (SES, SMTP, SendGrid, Mailgun) with test send; **support addre
 ## 5. Webhooks (outbound) (decided in conventions)
 List/create/edit/disable, URL, resource types, team scope, secret reveal-once/rotate, **include internal data opt-in** (warning, permission `webhook.internal.enable`, audited), delivery log (status, attempts, response code, latency, redeliver button), auto-disable notice after failures, test event button, payload samples.
 
-## 6. API keys, OAuth apps, MCP
+## 6. API keys, Applications, MCP
 - **API keys:** personal (my account) and workspace-scoped (admin created, owned by an app user); scopes read/write/admin, team restriction, expiry (required by policy if set), last-used, rotate/revoke, shown once.
-- **OAuth apps:** create app (name, redirect URIs, scopes, webhook settings), client id/secret, **actor authorization** (app acts as app user or on behalf of a user), revoke, third-party app approval list (admin must approve before users can authorise, as Linear).
+- **OAuth applications:** create app (name, redirect URIs, scopes, webhook settings), client id/secret, **actor authorization** (app acts as app user or on behalf of a user), revoke, third-party app approval list (admin must approve before users can authorise, as Linear).
 - **MCP server:** enable/disable, endpoint URL, token management, tool allow-list per scope, usage log. Auth via OAuth or API key.
 - Rate-limit usage panel (Linear-style headers: requests/cost used vs plan).
 
 ### 6a. Linear-parity additions (Added Nov 23 (batch 26, `review/linear-settings-parity.md`); proposals awaiting owner, not owner decisions.)
-- **Naming.** The nav label of "OAuth apps" is **Applications** (installed and approved third-party apps); the page is unchanged.
-- **Asks = intake.** Linear's Asks (Slack, email and web-form intake) are delivered by existing features: email-to-ticket (F16), Slack and Teams create-from-message and channel routing (F20, `intake_sources kind='slack'`), customer portal `/portal/new` (F14, F16). Anonymous web forms stay deferred (`04-phases.md`). There is no separate Asks page; the settings shell entry "Asks (intake)" links to this mapping.
+- **Naming.** The nav label is **Applications** (installed and approved third-party apps, Linear's name); the page is unchanged. Internal names (`oauth_apps`, `/admin/oauth-apps`, flag `f19.oauth`) do not change.
+- **Asks = intake.** Linear's Asks (Slack, email and web-form intake) are delivered by existing features: email-to-ticket (F16), Slack and Teams create-from-message and channel routing (F20, `intake_sources kind='slack'`), customer portal `/portal/new` (F14, F16). Anonymous web forms stay deferred (`04-phases.md`). The settings shell entry **Asks** (Settings > Features > Asks, proposal awaiting owner) is one read-only overview of the intake sources a workspace has: email addresses, Slack and Teams channel routes and the portal form, each with its team and template, linking to the pages that edit them. It owns no data of its own.
 - **MCP connectors (outbound, after first release).** Second tab of the MCP page: allow-listed outbound MCP servers that Loops and agents may call (name, https URL, auth kind, secret reference in the vault, per-connector tool allow-list, enable switch, test connection). Off by default; `F28-U48` to `U50`. Distinct from the MCP **server** above (inbound).
 - **Google Sheets (after first release).** One-way scheduled sync of a saved view to a sheet (OAuth, token in the vault); off by default; F21-U41 to U43. Until then use view export (CSV, JSON, XLSX) or the read-only BI credentials (F23).
 - **Contact, community, status links** are not integrations; see `ui/shell.md` 2.3.
@@ -52,7 +52,7 @@ List/create/edit/disable, URL, resource types, team scope, secret reveal-once/ro
 Create-PR/MR deferred; Slack/Teams thread sync posts external comments only by default, internal opt-in per mapping. Status: **reviewed**.
 
 ## 9. Added Nov 17
-- **Banned scope:** when the API returns `account_banned` (conventions section 15), webhooks, integrations, API keys and OAuth apps pages show a banner "Account banned: integrations are paused", all create/edit/test actions are disabled, nothing is deleted, and deliveries resume after unban. The full-page ban screen (F25 U35) replaces the page when the whole workspace is banned.
+- **Banned scope:** when the API returns `account_banned` (conventions section 15), webhooks, integrations, API keys and OAuth applications pages show a banner "Account banned: integrations are paused", all create/edit/test actions are disabled, nothing is deleted, and deliveries resume after unban. The full-page ban screen (F25 U35) replaces the page when the whole workspace is banned.
 - **IP allow-list switch:** API keys page (admin) shows a toggle "Apply the IP allow-list to API keys and OAuth tokens" (`security.ip_allowlist_applies_to_tokens`, default on). Turning it off opens a warning dialog and is audited.
 - **MCP:** Dynamic Client Registration toggle is off by default; enabling it shows that new clients wait for admin approval.
 - **Docs:** API reference and guides are public; the interactive explorer link requires login.

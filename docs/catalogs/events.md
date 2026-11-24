@@ -1350,7 +1350,7 @@ Every action in the page docs maps to at least one event, or is marked **read** 
 | Blueprints: apply at creation, additive re-apply, save custom, export, import, update available | `blueprint.applied`, `blueprint.created`, `blueprint.exported`, `blueprint.imported`, `blueprint.update_available` |
 | Branding, custom domain, email templates | `branding.updated`, `workspace_domain.verified`, `email_template.updated` |
 | Regional (languages, timezone, formats, weekday, RTL, business hours) | `regional.updated` |
-| Security policy (2FA, providers, SSO domains, session age, IP list, guests, API key policy, webhook policy, upload limit) | `security_policy.updated` |
+| Workspace security (2FA, providers, SSO domains, session age, IP list, guests, API key policy, webhook policy, upload limit) | `security_policy.updated` |
 | Plan, seats, entitlements, usage | `plan.changed`, `entitlement.changed`, `usage.limit_warning`, `usage.limit_reached`, `usage.limit_cleared`, `plan_limit.override_set` |
 | Export workspace (Danger zone) | `export_job.requested` |
 | Issue types CRUD, enable per team, workflow mapping, hierarchy | `issue_type.created`, `issue_type.updated`, `issue_type.archived`, `issue_type.team_enabled`, `issue_type.team_disabled` |
@@ -1421,7 +1421,7 @@ Every action in the page docs maps to at least one event, or is marked **read** 
 | Outbound webhooks: create, edit, delete, rotate secret, enable/disable, include internal, test event, redeliver, auto-disable | `webhook.created`, `webhook.updated`, `webhook.deleted`, `webhook.secret_rotated`, `webhook.enabled`, `webhook.disabled`, `webhook.internal_access_changed`, `webhook.test_sent`, `webhook_delivery.redelivered`, `webhook.auto_disabled` |
 | Delivery log, attempts, dead letter | `webhook_delivery.succeeded`, `webhook_delivery.failed`, `webhook_delivery.dead` |
 | API keys: create, rotate, revoke, expiry | `api_key.created`, `api_key.rotated`, `api_key.revoked`, `api_key.expiring`, `api_key.expired` |
-| OAuth apps: create, edit, approve, authorise, revoke | `oauth_app.created`, `oauth_app.updated`, `oauth_app.deleted`, `oauth_app.approved`, `oauth_app.revoked`, `oauth_grant.authorized`, `oauth_grant.revoked`, `app_user.created`, `app_user.deleted` |
+| Applications: create, edit, approve, authorise, revoke | `oauth_app.created`, `oauth_app.updated`, `oauth_app.deleted`, `oauth_app.approved`, `oauth_app.revoked`, `oauth_grant.authorized`, `oauth_grant.revoked`, `app_user.created`, `app_user.deleted` |
 | MCP enable, allow-list | `mcp.settings_changed` |
 | Intake sources (email, Slack/Teams intake, forms, API) | `intake_source.created`, `intake_source.updated`, `intake_source.deleted` |
 | Rate-limit usage panel | read |

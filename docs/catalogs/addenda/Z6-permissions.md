@@ -21,7 +21,7 @@ Source: `multi-company-deployment.md`, `features/F25` section 16, `data-model/06
 | `instance.fleet.read` | Read placements, databases, schema heads, fleet migration runs and skew reports | instance | - | internal | `instance_admin` | none | GET /v1/instance/fleet*, /v1/instance/databases; Health > Fleet |
 | `instance.fleet.migrate` | Plan, start, halt and resume fleet migration runs | instance | - | internal | `instance_admin` | security | POST /v1/instance/fleet/runs; Health > Fleet |
 | `instance.operator.manage` | Create operators, set tier and scopes (superadmin only) | instance | - | internal | `instance_admin` | security | /v1/instance/operators; Instance console > Operators |
-| `workspace.support_access.manage` | Company side: approve, deny, create and revoke support access grants for operators | workspace | - | internal | `core` | security | /v1/workspace/support-access; Admin > Security > Support access |
+| `workspace.support_access.manage` | Company side: approve, deny, create and revoke support access grants for operators | workspace | - | internal | `core` | security | /v1/workspace/support-access; Admin > Workspace security > Support access |
 | `workspace.placement.read` | Read the company's hosting facts (tier, region, ring, support access policy), never database names | workspace | - | internal | `core` | none | GET /v1/workspace/placement; Admin > Workspace > Hosting |
 
 ## Z6.2 Default grants for the 12 built-in roles

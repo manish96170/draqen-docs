@@ -1,4 +1,4 @@
-# F19 Webhooks, API keys, OAuth apps, rate limits, OpenAPI
+# F19 Webhooks, API keys, Applications, rate limits, OpenAPI
 
 Status: draft for review. Related: `12-api-conventions.md` sections 1-9, `ui/admin-integrations.md` sections 5-7, `ui/preferences.md`, ADR-004, ADR-008, ADR-010, ADR-012, `data-model/01` 3.20-3.22, `data-model/06` 4.1-4.5 and 13.7-13.10, `catalogs/events.md` 4.1, addenda `F19-events.md`, `F19-permissions.md`.
 
@@ -17,7 +17,7 @@ Status: draft for review. Related: `12-api-conventions.md` sections 1-9, `ui/adm
 **Launch scope (D-13, R2-X5).** The feature ships as three slices; each unit of section 10 carries a `Slice` tag (`a`, `b` or `c`) and the work-unit tool refuses a unit that depends on a unit of a later slice (`a` and `c` are both P1 and rank together; `b` ranks after them).
 - **F19a** (P1): outbound and incoming webhooks, API keys, escalation and minting, explorer gate, OpenAPI publication. Units: F19-01, F19-04..11, F19-15..17, F19-19..22, F19-24..29 (a halves).
 - **F19c** (P1, its own slice, shadow mode first, section 13): rate limiter and usage panel. Units: F19-02, F19-03, F19-31, F19-36.
-- **F19b** (P2, flag `f19.oauth` off until they ship; data-model 3.22 is P2): OAuth apps (authorize, token, consent, grants, `client_credentials`, refresh reuse detection). Units: F19-12..14, F19-18, F19-30, F19-32..35, F19-37..39.
+- **F19b** (P2, flag `f19.oauth` off until they ship; data-model 3.22 is P2): Applications (authorize, token, consent, grants, `client_credentials`, refresh reuse detection). Units: F19-12..14, F19-18, F19-30, F19-32..35, F19-37..39.
 - The contract fragment (F19-01) holds all three slices; operations are tagged `x-slice: a|b|c` and the mock serves them all. Nothing in F19b is a launch dependency. The definition of done is split per slice in section 15 (the union is the old list).
 - **All features are off by default** (repo rule): minting or rotating keys, apps and secrets through the API is off (`allow_key_minting_via_api = false`), creating webhooks through the API is off (`allow_webhook_create_via_api = false`, R2-O6), DCR is an instance flag only, `include_internal` and `include_restricted` are per-webhook opt-ins that start off, and the instance flags `f19.explorer` and `f19.incoming_webhooks` start off (section 13).
 
@@ -33,7 +33,7 @@ Status: draft for review. Related: `12-api-conventions.md` sections 1-9, `ui/adm
 | Webhook event or action filter, granular scopes, token introspection | non-goal |
 | Machine-to-machine OAuth and DCR beyond the instance flag (decided in F28, D-F28-2) | non-goal |
 
-UI pages: `ui/admin-integrations.md` 5-6 (Webhooks, API keys, OAuth apps, usage), `ui/preferences.md` (personal keys, connected apps), OAuth consent screen (new, section 9).
+UI pages: `ui/admin-integrations.md` 5-6 (Webhooks, API keys, Applications, usage), `ui/preferences.md` (personal keys, connected apps), OAuth consent screen (new, section 9).
 
 ## 2. Dependencies
 
@@ -961,7 +961,7 @@ Body: `{action, type, actor{id,type,name,email,url}, created_at, data, url, upda
 | revoke any key | `apikey.revoke.any` | security | |
 | OAuth app read / manage / approve | `oauth_app.read` / `.manage` / `.approve` | none / security / security | |
 | revoke any grant | `oauth_grant.revoke` | security | users may always revoke their own |
-| authorize app for self | `oauth.authorize` | log | internal members only (customers/guests cannot use OAuth apps) |
+| authorize app for self | `oauth.authorize` | log | internal members only (customers/guests cannot use OAuth applications) |
 | usage panel | `api.usage.read`; without it a member sees only their own user rows | none | |
 | explorer | `api.explorer.use` | none | |
 
@@ -970,7 +970,7 @@ Body: `{action, type, actor{id,type,name,email,url}, created_at, data, url, upda
 - **Minting (R2-X2).** Create, rotate, URL change on an opted-in webhook, consent with `actor=app` and an app-user role change are **minting**: they pass the F02 escalation check where authority is conferred and the matching policy flag (`allow_key_minting_via_api` or `allow_webhook_create_via_api`) where the caller is not a first-party session. Every operation that returns a secret carries `x-mints-secret` in the contract and the lint rule of F28-U02 fails the build when one is missing the checks. Explorer tokens are denied on every `x-mints-secret` operation.
 - **Escalation ceiling (D-02):** a role or scope chosen for an app user, workspace key or consent must be a subset of the actor's own atoms (F02 RULE-14 check `authz.CheckEscalation`, 403 `escalation_forbidden`); role assignment for app users is approver-only (`oauth_app.approve` or `apikey.workspace.manage` plus the check); each refusal and each success writes an `audit_log` row (actions `app_user.role_assigned` and `escalation.refused`, level security; audit actions, not catalogue events, so no addendum and the event count stays 823).
 - **Tenant isolation:** token lookup by hash is global (unique) but the resolved workspace sets `app.workspace_id` before any other query; `X-Draqen-Workspace` must equal the credential workspace; a mismatch and an unknown slug answer the **same** `403 forbidden`, so the status never reveals whether another workspace exists (R2-O11; keys/OAuth tokens are single-workspace).
-- **Security levels:** an event whose body embeds or references an issue carries `ctx.security_level_id` and is suppressed unless `include_restricted` (rule I-S1, reference closure of RULE-13).
+- **Issue security levels:** an event whose body embeds or references an issue carries `ctx.security_level_id` and is suppressed unless `include_restricted` (rule I-S1, reference closure of RULE-13).
 - **Customer/guest behaviour:** no access to any endpoint of this feature (member types `internal` only); incoming webhooks run as the rule's `run_as`.
 
 ## 7. Business rules and edge cases
@@ -1213,7 +1213,7 @@ Feature folders: `src/features/admin-webhooks/`, `src/features/admin-api-keys/`,
 Admin pages are server-state (not in the offline sync store; ADR-012: admin surfaces are online-only, cached read via query cache 60 s). Entities: `Webhook` list (SSE invalidation), `ApiKey` (own list), `OauthApp`. Local index: none. Mutations: toggle enable/disable and revoke are optimistic with rollback toast; create/rotate/redeliver are pessimistic (secrets and server ids). `expected_version` sent on PATCH; 409 shows "changed by someone else" with reload. Secrets live only in dialog state, cleared on close, never in cache/persistence (disable devtools/query-persist for those mutations).
 
 ### 9.3 Shortcuts (`08-keyboard-shortcuts.md`)
-Use command-menu actions only (no new global keys): "Go to Webhooks / API keys / OAuth apps / API usage" (`g` then `i` family if present, else command menu), `Esc` closes drawers/dialogs, `Enter` submits forms, `Cmd+C` copy in reveal dialogs via explicit copy button with focus.
+Use command-menu actions only (no new global keys): "Go to Webhooks / API keys / Applications / API usage" (`g` then `i` family if present, else command menu), `Esc` closes drawers/dialogs, `Enter` submits forms, `Cmd+C` copy in reveal dialogs via explicit copy button with focus.
 
 ### 9.4 i18n (`admin.integrations.*`)
 `webhooks.title`, `webhooks.empty`, `webhooks.create`, `webhooks.url.hint`, `webhooks.resource_types`, `webhooks.team_scope.all_public|selected`, `webhooks.internal.title|warning|ack`, `webhooks.restricted.title|warning|enabler_lost_access`, `webhooks.secret.reveal_once|rotate|previous_valid`, `webhooks.status.active|disabled_manual|disabled_failures`, `webhooks.auto_disabled.banner`, `webhooks.test.run|result`, `webhooks.minting.disabled` (create or rotate through the API is off, R2-O6), `apikeys.minting.disabled`, `webhooks.internal.enabler_lost_access`, `deliveries.redacted`, `deliveries.title|state.*|redeliver|redeliver_blocked.*|payload|attempts`, `apikeys.title|kind.*|scope.read|write|admin|expiry.*|revealed_once|rotate|revoke.confirm`, `oauth.apps.title|status.*|redirect_uris|actor.user|app|secret.*|approve|suspend|revoke.confirm|grants`, `oauth.consent.title|scopes.*|actor.*|authorize|cancel|blocked.*`, `usage.title|requests|cost|reset_in|throttled|guidance`, `explorer.forbidden`.
@@ -1241,11 +1241,11 @@ Use command-menu actions only (no new global keys): "Go to Webhooks / API keys /
 | F19-11 | Incoming webhooks | api | a | `internal/incomingwh/*` | rules interface, 06 4.4 | RULE-20..22; 202; dedupe; receipts; IP allow-list | M | 12 |
 | F19-12 | OAuth core (authorize, consent API, codes, PKCE) | api | b | `internal/oauth/{handler_authorize,handler_consent,pkce,codes,actor,approval}.go` | 01 tables, F19-04 | RULE-32..35, 41, 42; PKCE vectors RFC 7636 | L | 11 |
 | F19-13 | OAuth token/refresh/revoke/client_credentials + discovery | api | b | `internal/oauth/{handler_token,handler_revoke,tokens,refresh,discovery}.go` | F19-12 | RULE-33, 36..39; reuse detection test; RFC 6749 errors | L | 14 |
-| F19-14 | OAuth apps and grants admin API | api | b | `internal/oauth/{handler_apps,handler_grants,service}.go` | F19-12 | approve/suspend/revoke flows, `OAuthApp/revoked` webhook | M | 13 |
+| F19-14 | Applications and grants admin API | api | b | `internal/oauth/{handler_apps,handler_grants,service}.go` | F19-12 | approve/suspend/revoke flows, `OAuthApp/revoked` webhook | M | 13 |
 | F19-15 | OpenAPI publication and explorer gate | api | a | `internal/openapi/{handler,explorer}.go`, build script `scripts/bundle-openapi.sh` | F19-01 | RULE-49..51; explorer 302 without session; `f19.explorer` default off: with the flag off the route answers 404 and the spec is still served | S | 16 |
 | F19-16 | Admin webhooks UI | ui | a | `src/features/admin-webhooks/**` | F19-01 mocks | all states, opt-in dialogs, delivery drawer, redeliver, test | L | 17,18,19 |
 | F19-17 | API keys UI (admin + preferences) | ui | a | `src/features/admin-api-keys/**`, `src/features/preferences/api-keys/**` | F19-01 | reveal-once, policy-driven form, rotate/revoke optimistic | M | 16 |
-| F19-18 | OAuth apps UI + consent page + connected apps | ui | b | `src/features/admin-oauth/**`, `src/features/oauth-consent/**`, `src/features/preferences/connected-apps/**` | F19-01 | consent states, approvals tab, revoke | L | 16 |
+| F19-18 | Applications UI + consent page + connected apps | ui | b | `src/features/admin-oauth/**`, `src/features/oauth-consent/**`, `src/features/preferences/connected-apps/**` | F19-01 | consent states, approvals tab, revoke | L | 16 |
 | F19-19 | Explorer gate UI | ui | a | `src/features/explorer/ExplorerGate.tsx` | F19-01 | gate 403 page, request-access link | S | 16 |
 | F19-20 | Seed, fixtures, mock receiver | infra | a | `fixtures/f19/*.json`, `tools/webhook-receiver/main.go`, `seed/f19.sql` | F19-01 | seeds 30 hooks, 100k deliveries, keys, apps; receiver verifies signature and can simulate 500/timeouts | S | all |
 | F19-21 | Contract tests (a and c operations) | api | a | `internal/webhooks/contract_test.go`, `internal/apikeys/contract_test.go`, `internal/ratelimit/contract_test.go` | F19-01..11, F19-15 | every operation tagged `x-slice: a` or `c` and every error code of 4.2 validated against the spec; `x-mints-secret` operations return a `403` in the spec | M | 22 |
@@ -1329,7 +1329,7 @@ Answered Nov 17: IP allow-list applies to keys and tokens by default, admin swit
 | ID | Question | Options | Recommended (used) | Impact if wrong |
 |---|---|---|---|---|
 | D-F19-1 | Is the OpenAPI JSON public? | (a) public spec, explorer behind login; (b) spec behind login too | (a) | (b) breaks SDK generation and docs sites; low risk since spec has no secrets |
-| D-F19-2 | Third-party OAuth apps across workspaces | (a) apps are registered per workspace (data-model 3.22), vendors give instructions; (b) global app registry + install per workspace | (a) | (b) needs a global `oauth_apps` table change and marketplace review process (P3) |
+| D-F19-2 | Third-party OAuth applications across workspaces | (a) apps are registered per workspace (data-model 3.22), vendors give instructions; (b) global app registry + install per workspace | (a) | (b) needs a global `oauth_apps` table change and marketplace review process (P3) |
 | D-F19-3 | Rate-limit bucket subject for OAuth | (a) per (app, acting user); (b) per user across all apps | (a) (Linear: per app per user) | (b) is stricter and may throttle multi-app users |
 | D-F19-4 | Redelivery payload | (a) stored body with refreshed `webhook_timestamp`, re-signed; (b) rebuilt from current state | (a) | (b) leaks newer data and can change visibility semantics |
 | X4 (answered Nov 20) | Signed `Draqen-Delivery-Attempt` header | owner: add the header, cover delivery id, attempt and timestamp by the signature, body timestamp stays stable | done | all receivers and SDKs must use the new signing string (section 4.4, F28 RULE-19) |

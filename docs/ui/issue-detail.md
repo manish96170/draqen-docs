@@ -46,7 +46,7 @@ Every block is a **field/section** governed by field configuration (D4): visible
 | Classification | Labels, Components, Issue type |
 | Planning | Project, Milestone, Cycle, Parent |
 | Effort and dates | Estimate, Original/Remaining/Spent time, Due date (start date optional) |
-| Versions and environment | Affects/Fix versions, Environment |
+| Releases and environment | Affects release, Fix release (`affects_versions`/`fix_versions`), Environment |
 | Custom fields | grouped as configured |
 | Customer and visibility | Customer org, visible to customer toggle, customer hidden-label effect indicator |
 | Subscribers | avatars, manage `Shift+W` |

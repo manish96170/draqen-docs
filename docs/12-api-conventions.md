@@ -14,7 +14,7 @@ Linear facts below come from Linear's developer docs (pagination, filtering, rat
 - Base `/v1`. Additive changes only; deprecations flagged in OpenAPI (`deprecated: true`, `x-draqen-deprecated {since, sunset, replacement}`) plus `Deprecation`/`Sunset`/`Link` headers for at least 180 days and 2 minor releases (F28 RULE-42); every response carries `X-Draqen-Api-Version`; clients identify with `X-Draqen-Client` (F28).
 - `Authorization: Bearer <firebase-id-token | dq_ api key | oauth token>`. API keys are shown once, scopes `read`/`write`/`admin`, optional team restriction (as Linear). Which credential kind works on which endpoint: section 7.1.
 - **A credential belongs to one workspace.** The workspace comes from the credential, or from `X-Draqen-Workspace: <slug|id>`. A header that names another workspace and a header that names an unknown slug answer the **same** `403 forbidden`, so the status never reveals whether the other workspace exists (R2-O11).
-- OAuth apps with **actor authorization** (app acts as an app user or on behalf of a user), as Linear (F19).
+- Applications with **actor authorization** (app acts as an app user or on behalf of a user), as Linear (F19).
 - Timestamps in headers are integer milliseconds since the Unix epoch, UTC (for example `Draqen-Timestamp`).
 
 ## 2. IDs

@@ -1,8 +1,8 @@
-# UI: Saved views, Search, My issues / Home, Triage (reviewed)
+# UI: Views, Search, My issues / Home, Triage (reviewed)
 
 Provenance: Nov 16 answers. Related: `12-api-conventions.md` sections 4-5, F07 query language, `07-linear-deep-dive.md`, `08-keyboard-shortcuts.md`.
 
-## 1. Saved views (decided)
+## 1. Views (decided)
 - **Views list** (`G V`): tabs Personal / Team / Workspace, favorites, recent, search; create from any filter with `Alt+V`.
 - **View entity types:** issues, projects, customers (more later); each has its own filter fields and layouts.
 - **Sharing:** with people, groups, roles, teams or whole workspace, with `view` or `edit` rights; customer-visible views possible for customer orgs (filter additionally restricted by customer visibility).
