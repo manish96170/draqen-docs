@@ -17,4 +17,8 @@ Status of decisions: `docs/adr/`. Everything marked **Proposed** is open for dis
 
 ---
 Part of Draqen (planning docs repo `draqen-docs`). Status: planning, private.
-**Licence: to be decided by the owner.**
+Licence: proprietary, see the Licence section below.
+
+## Licence
+
+Proprietary, all rights reserved. A separate paid licence agreement is required to use, run, deploy, host, copy, modify or distribute this software. Reading the source for evaluation is allowed under the terms in [LICENSE](LICENSE) (DRAFT, pending legal review). Third-party components: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
