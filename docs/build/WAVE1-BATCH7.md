@@ -104,7 +104,7 @@ Common rules for every implementer (also in the prompt of section 6): repository
 - Risks: the highest-risk unit of the batch (integrity claim); second review round mandatory; anchor storage through the ObjectStore port only.
 
 ### F00-U29 rework of PR #34 (M, 1.0 d)
-- Acceptance: the suite passes on the real roles with the 17 table decisions applied; zero tolerated seed failures; coverage numbers come from the run (relations seen, rows attacked); each `exempt` row has owner, reason, expiry and a removal test; the IDOR matrix on the U11 fixture (M04) and partition attach and detach are either done or listed NOT DONE.
+- Acceptance: the suite passes on the real roles with the 17 table decisions applied; no silent seed failures (the strict primary seed of every table must succeed; a non-strict row shape that violates a CHECK or foreign key is allowed only as a named entry of a pinned skip list, and an unlisted or stale skip fails the suite; owner-approved Dec 2 2026 as a clarification of this criterion, PR #34 round 3); coverage numbers come from the run (relations seen, rows attacked); each `exempt` row has owner, reason, expiry and a removal test; the IDOR matrix on the U11 fixture (M04) and partition attach and detach are either done or listed NOT DONE.
 - Risks: do not widen an allow-list to make the suite green; a role-aware policy check must still fail on a policy for `draqen_app` that does not test the GUC.
 
 ## 5. Pre-review self-check (batch 7 version)
