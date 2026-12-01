@@ -1,6 +1,6 @@
 # Wave 1, Batch 6 proposal
 
-Status: proposal for owner approval. Planning only, no code written.
+Status: **merged** (Nov 25 to Dec 1 2026, `draqen-api` main `a840573`); results, statistics and lessons in `features/DECISIONS-ANSWERED.md` batch 32 and `WAVE1-BATCH7.md`. Text below is the plan as proposed, kept for the record; as built is in `features/F00-platform-kit.md` (unit rows, 2.2) and `data-model/01` 4.5. Two corrections from the reviews: the U79 card row format is finding-scoped (`site:`, `id:`, `count`, `expires`, all mandatory), so section 5 item 37 reads "an acknowledgement is a reviewed row scoped to its finding"; and U88 runs its flush as `draqen_app` per workspace, not as the system role named in its card.
 Baseline: draqen-api main `bb3ce00` or later (U00 plus 36 units merged: batches 1 to 4 as in `WAVE1-BATCH5.md`, and batch 5: F00-U81, U76, U62, U55, U19, U14, U77; U29 is NOT merged), draqen-docs synced Nov 24 (batch 30). Neon spike project `draqen-spikes` exists (aws-us-east-2, Postgres 16, branch `spikes`; connection data only in the untracked `LOCAL-PRIVATE.md`).
 Source of units: `python3 tools/work-units/build.py` (1,174 units, 1,388.5 session-days, 0 problems; batch 30 added F00-U96 to U99 and resized U58).
 Rule (as in batches 2 to 5): every dependency in the unit row is a merged unit. Units whose dependency is free text are not counted as unblocked. Units that need real AWS, CDK or Floci, the F12 spike, the Neon spike arms (S4, S8 H14, the live smoke) and the `after` units are left out.
