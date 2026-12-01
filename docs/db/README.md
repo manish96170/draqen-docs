@@ -1,6 +1,6 @@
 # Draqen database: diagrams and explorer
 
-Everything here is **generated** from the six domain files in [`../data-model/`](../data-model/) (`01`..`06`); those files stay the source of truth. Snapshot: **375 tables, 5347 columns, 717 FK edges (465 tenant composite), 827 indexes** (generated 2026-11-24T17:51:13Z).
+Everything here is **generated** from the six domain files in [`../data-model/`](../data-model/) (`01`..`06`); those files stay the source of truth. Snapshot: **375 tables, 5347 columns, 717 FK edges (465 tenant composite), 827 indexes** (generated 2026-12-01T07:32:23Z).
 
 ## Start here
 

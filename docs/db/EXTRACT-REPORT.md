@@ -1,6 +1,6 @@
 # Extract report
 
-Generated 2026-11-24T17:51:13Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
+Generated 2026-12-01T07:32:23Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
 
 ## Counts
 
@@ -67,7 +67,7 @@ Total numbered headings that name a table: 393 (some headings define two tables,
 - Dangling FK targets (FK parsed but target table not defined anywhere): **1**
   - `oauth_auth_requests(instance_client_id)` -> `oauth_instance_clients`
 - Tables with no columns parsed: **0** table(s) emitted with 0 columns, plus 6 heading candidates that are not tables (functions, roles, blueprint names) and were skipped
-  - `reassign_user` heading at `01-identity-access.md:2027` (11. `reassign_user` contract and User reference columns (R21)): no column definition found; not emitted as a table
+  - `reassign_user` heading at `01-identity-access.md:2054` (11. `reassign_user` contract and User reference columns (R21)): no column definition found; not emitted as a table
   - `support` heading at `03-workflow-fields-config.md:1537` (7.2 Blueprint `support` (Support / service desk)): no column definition found; not emitted as a table
   - `blank` heading at `03-workflow-fields-config.md:1649` (7.3 Blueprint `blank`): no column definition found; not emitted as a table
   - `draqen_auth` heading at `04-planning-views-content.md:2417` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
@@ -112,8 +112,8 @@ Total numbered headings that name a table: 393 (some headings define two tables,
 
 ### Patch columns added
 
-- access_review_items.created_at (01:2327, ALTER TABLE ADD COLUMN)
-- view_as_sessions.created_at (01:2328, ALTER TABLE ADD COLUMN)
+- access_review_items.created_at (01:2354, ALTER TABLE ADD COLUMN)
+- view_as_sessions.created_at (01:2355, ALTER TABLE ADD COLUMN)
 - attachments.created_at (02:1708, ALTER TABLE ADD COLUMN)
 - checklist_items.created_at (02:1709, ALTER TABLE ADD COLUMN)
 - components.created_at (02:1710, ALTER TABLE ADD COLUMN)
@@ -166,10 +166,10 @@ Total numbered headings that name a table: 393 (some headings define two tables,
 - issue_sla.is_cancelled (05:1648, gains)
 - email_messages.from_display_name (05:1657, gains)
 - customers.no_external_translation (05:1694, prose)
-- job_schedules.created_at (06:3874, ALTER TABLE ADD COLUMN)
-- workspace_addons.created_at (06:3875, ALTER TABLE ADD COLUMN)
-- workspace_addons.updated_at (06:3876, ALTER TABLE ADD COLUMN)
-- workspace_plans.created_at (06:3877, ALTER TABLE ADD COLUMN)
+- job_schedules.created_at (06:3883, ALTER TABLE ADD COLUMN)
+- workspace_addons.created_at (06:3884, ALTER TABLE ADD COLUMN)
+- workspace_addons.updated_at (06:3885, ALTER TABLE ADD COLUMN)
+- workspace_plans.created_at (06:3886, ALTER TABLE ADD COLUMN)
 - git_repo_links.code_access_enabled (06:274, ALTER TABLE ADD COLUMN)
 - git_repo_links.code_access_enabled_at (06:274, ALTER TABLE ADD COLUMN)
 - git_repo_links.review_enabled (06:274, ALTER TABLE ADD COLUMN)
@@ -199,8 +199,8 @@ Total numbered headings that name a table: 393 (some headings define two tables,
 - "Requests to other domains" tables are NOT applied as column patches (accept/reject status lives in other sections). Only `ALTER TABLE .. ADD COLUMN` blocks and "gains/adds `table.col type`" lines are applied.
 - Dynamic/system objects (SQL functions, GUCs, roles, registries stored as seeds) are not tables and are not extracted.
 - Orphan column tables with no table name in scope: 3
-  - 01:2160 [orphan columns table] (P3. Instance superadmin bootstrap, rotation, MFA, break-glas)
-  - 01:2172 [orphan columns table] (P3. Instance superadmin bootstrap, rotation, MFA, break-glas)
+  - 01:2187 [orphan columns table] (P3. Instance superadmin bootstrap, rotation, MFA, break-glas)
+  - 01:2199 [orphan columns table] (P3. Instance superadmin bootstrap, rotation, MFA, break-glas)
   - 05:9 [orphan columns table] (0. Reading guide and shared column rules)
 
 ### Tables mentioned in FKs/ERDs but not defined

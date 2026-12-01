@@ -37,6 +37,7 @@ relay: SELECT ... FROM outbox WHERE relayed_at IS NULL ORDER BY workspace_id, sy
 | GCP serverless | Cloud Tasks (or Pub/Sub) -> Cloud Run | no native ordering: consumers use version guards |
 The relay publishes the **envelope reference** (`outbox.id`, `type`, `workspace_id`, `ordering_key`) when the envelope is above 200 KB or the queue has a smaller limit; consumers load the row. Envelopes above 200 KB never occur on the hot path: rich-text bodies travel as `{text}` truncated to 16 KB (`text_truncated=true`), bigger payloads spill to S3 (`payload_ref`).
 Publishing is **at-least-once**: if the relay crashes after publishing and before `relayed_at`, the row is published again. Every consumer is idempotent (section 1.5).
+**External transport fence (as built, batch 6, F00-U13):** a transaction lock cannot stop a network send that is already in flight, so a stale relay can resend an older event after a newer one. The Postgres adapter is atomic with the mark (the `event.dispatch` job rows are written in the relay's own transaction). Any other transport (SQS, Cloud Tasks) must fence per (workspace, destination queue) on the position `(sync_id, seq, created_at)`, accept only a greater position (equal only for the same dedupe key) and drop a stale resend; the relay refuses a publisher that declares neither atomic nor fenced mode.
 Outbox rows are deleted by the `retention` timer 7 days after `relayed_at` (daily partitions, drop partition). DLQ messages raise `system.dlq_message_received`.
 
 ### 1.3 Consumers

@@ -1628,6 +1628,33 @@ Keyset pagination is unchanged (`ORDER BY sort_col, id`, cursor opaque), the fra
 
 **Tests (F00).** (1) A bare session as `draqen_app` returns 0 rows from every tenant table and affects 0 rows on write. (2) With context A, rows of B are invisible and not writable. (3) No `BYPASSRLS` role exists (`SELECT rolname FROM pg_roles WHERE rolbypassrls AND rolname LIKE 'draqen_%'` is empty). (4) `draqen_system` cannot `SELECT *` from any tenant table. (5) Every definer function is in 3.0.3 and has `proconfig` with `search_path`. (6) On Neon, `SET LOCAL ROLE draqen_app` inside a pooled transaction restores RLS (S4 step 12, U until measured).
 
+**As built (batch 6, F00-U58, `draqen-api` `20260101000500_roles_and_grants.sql` plus `deploy/sql/draqen_roles.sql`; later grant migrations `...000510_usage_events_grants.sql` and `...000515_scheduler_jobs_grants.sql`).** The table lists what exists on `draqen-api` main; partitions of `outbox`, `change_log`, `audit_log`, `audit_payloads` and `consumer_inbox` carry the grants of their parent (435 children compared by a test) and no policy of their own (FORCE RLS). Anything not listed is not granted; `PUBLIC` has nothing (`ops.check_roles` audits default ACLs, CREATE on schemas and the database, and every role edge).
+
+| Role | Object | Privilege as built | Source or note |
+|---|---|---|---|
+| `draqen_app` | `workspace_sync` | SELECT | allocation only through `ops.next_sync_id` |
+| `draqen_app` | `outbox` | INSERT | no tenant SELECT, no UPDATE (this section, `outbox`) |
+| `draqen_app` | `change_log` | SELECT, INSERT | |
+| `draqen_app` | `audit_log`, `audit_payloads` | SELECT | writes only through `audit.write` (definer); a direct INSERT would forge unsealed rows |
+| `draqen_app` | `jobs` | SELECT, INSERT, UPDATE (`state`, `run_at`, `attempts`, `locked_by`, `locked_until`, `heartbeat_at`, `started_at`, `finished_at`, `last_error`, `result`, `dispatched_at`) | tenant jobs run and finish as the app role (U14) |
+| `draqen_app` | `idempotency_keys`, `usage_counters`, `api_usage_hourly` | SELECT, INSERT, UPDATE, DELETE | |
+| `draqen_app` | `usage_events` | SELECT, INSERT | migration 510 (U88); append-only in the testkit matrix |
+| `draqen_app` | `job_kinds`, `plans`, `feature_registry`, `plan_entitlements`, `workspace_plans`, `workspace_entitlement_overrides`, `rate_limit_overrides` | SELECT | |
+| `draqen_app` | views `feature_flags_effective`, `instance_config_public` | SELECT | the only path to `feature_flags` and `instance_config` (U81 M01) |
+| `draqen_app`, `draqen_worker` | `app.set_context`, `ops.next_sync_id(int)` | EXECUTE | `audit.write` EXECUTE for `draqen_app` only; `ops.role_report(boolean)` EXECUTE for app, worker and system |
+| `draqen_system` | `jobs` | SELECT (lifecycle columns, no `payload`, no `result`) plus `created_at`, `dispatched_at` (migration 515); UPDATE (`state`, `run_at`, `attempts`, `locked_by`, `locked_until`, `heartbeat_at`, `started_at`, `finished_at`, `last_error`) plus `dispatched_at` (515); INSERT | policies `system_claim_read/write` (true) cross tenants by design; `system_claim_insert` and restrictive `system_insert_nil_only` allow only NULL-workspace rows; `workspace_id` is never updatable |
+| `draqen_system` | `outbox` | SELECT (id, created_at, workspace_id, sync_id, seq, type, ordering_key, topics, relayed_at, attempts, next_attempt_at; no `envelope`); UPDATE (`relayed_at`, `attempts`, `next_attempt_at`); INSERT only a row with `workspace_id IS NULL AND type = 'system.outbox_lag_alert'` | relay reads and marks across tenants; instance alert allow-list (events.md catalogue) |
+| `draqen_system` | `consumer_inbox` | SELECT, INSERT | restrictive `system_nil_only`: NULL-workspace rows only, under every GUC state |
+| `draqen_system` | `daily_job_runs` | SELECT, INSERT, UPDATE (`ran_at`) | restrictive policy: nil-UUID workspace rows only |
+| `draqen_system` | `audit_log` | SELECT (id, created_at, workspace_id, `workspace_seq`, `prev_hash`, `row_hash`, `sealed_at`); UPDATE of the four sealing columns | async sealer (U64 not built) |
+| `draqen_system` | `outbox_relay_state`, `partition_registry` (UPDATE limited columns), `job_kinds`, `platform.app_releases` | as the migration lists | |
+| `draqen_system` | `rate_limit_buckets` | SELECT, INSERT, UPDATE, DELETE, whole table, all tenants (policy `true`) | **owner decision open (R3-M02, W1B6-3):** SYS-ONLY by F19 and 06 13.8 but against test (4) of this section; recommended a limiter-only definer function interface (U97) |
+| `draqen_system` | `ops.system_job_payload(uuid, text)`, `ops.system_outbox_envelope(uuid, timestamptz)` | EXECUTE | instance-only (NULL-workspace) definer functions; not a tenant envelope loader |
+| `draqen_definer` | `workspace_sync` (SELECT, INSERT, UPDATE `last_sync_id`, `updated_at`), `audit_log` and `audit_payloads` (SELECT, INSERT), `jobs` (SELECT `id, workspace_id, locked_by, state, payload`), `outbox` (SELECT `id, created_at, workspace_id, envelope`), `feature_flags`, `instance_config` (column SELECT) | what the definer functions touch | policies `TO draqen_definer`: `instance_defaults` (NULL workspace), `definer_system_payload` and `definer_instance_envelope` (NULL workspace); CREATE on schemas `ops`, `audit`, `app` |
+| none | `licenses` | no grant to any runtime role | SYS-ONLY; a definer path for U88's licence source is not built |
+
+**Not built or not granted (owner decisions, proposals awaiting owner):** a tenant relay envelope loader and inbox claim (the relay is expected to mark as the system role and to load tenant envelopes through a definer function, `ops.read_outbox_by_id` style; recommended, W1B6-4); partition grants versus parent-only (U13 contract wants none; U29 M08 wants parity; U58 keeps parity); an `audit_payloads` redaction grant for the erasure job (no unit yet; it must bring its own grant block); a `usage_events` retention purge (own system DELETE policy); the roles script on Neon (UNVERIFIED: `draqen_owner` is BYPASSRLS there, so the definer views were tested with a BYPASSRLS owner role). `app.set_context` returns the epoch pair (0, 0) until F00-U66; DEC-2 text on the return value is unchanged. The tenant-table tests (1), (2), (3), (5) of this section run on the real roles (`tests/roles`); (4) holds except for the documented `rate_limit_buckets` exception; (6) is not measured on Neon.
+
 ### 4.6 Login and provisioning flow (data touched)
 1. Authorizer extracts `iss`, `aud`, `sub`, claims; workspace hint from `X-Draqen-Workspace` or token claim.
 2. `auth.resolve_realm(iss, aud, hint)` -> realm (if several realms match and no hint: use the actor's memberships; still ambiguous -> 400 `workspace_required`). Realm disabled -> 401.

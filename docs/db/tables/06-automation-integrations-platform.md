@@ -3008,6 +3008,8 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 domain `automation-integrations-platform` · scope **system** · tags: `instance-level`, `system`  
 Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#136-licenses-inst-on-prem) (line 2106, section 13.6)
 
+**Purpose.** **As built (batch 6, U88, migration `20260101000505_usage_events_licenses.sql`):** the table exists, SYS-ONLY with no grant to any runtime role.
+
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
 | `id` | uuid | no |  | PK |  |
@@ -3036,7 +3038,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `usage_counters`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#137-usage_counters) (line 2126, section 13.7)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#137-usage_counters) (line 2128, section 13.7)
 
 **Purpose.** metering and enforcement (rule evaluations, translation chars, AI tokens, storage, API cost, emails).
 
@@ -3068,7 +3070,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rate_limit_buckets`
 
 domain `automation-integrations-platform` · scope **system** · tags: `ephemeral`, `system`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#138-rate_limit_buckets-unlogged-sys-only) (line 2145, section 13.8)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#138-rate_limit_buckets-unlogged-sys-only) (line 2149, section 13.8)
 
 **Purpose.** **Tier:** launch
 
@@ -3095,7 +3097,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `rate_limit_overrides`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#139-rate_limit_overrides) (line 2163, section 13.9)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#139-rate_limit_overrides) (line 2169, section 13.9)
 
 **Purpose.** **Tier:** launch
 
@@ -3125,7 +3127,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `usage_events`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#139a-usage_events) (line 2179, section 13.9a)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#139a-usage_events) (line 2185, section 13.9a)
 
 **Purpose.** **Columns of `usage_events`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -3143,16 +3145,16 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 | `updated_at` | timestamptz | no | now() |  | standard column |
 
 - **PK** (documented): `id`
-- **Unique** (workspace_id, metric, period_start, kind)
 - **Unique** (workspace_id, id)
+- **Unique** (workspace_id, metric, period_start, kind)
 
-- RLS: **tenant**
+- RLS: **tenant** - RLS and the DEC-1 policy; `20260101000510_usage_events_grants.sql` grants `SELECT, INSERT` to `draqen_app` (the flush runs per workspace as the app role; the usage flush owner decision is open)
 - Diagram: [Plans, entitlements, usage, billing](../er/06-automation-integrations-platform-plans-billing.md)
 
 ### `api_usage_hourly`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1310-api_usage_hourly) (line 2205, section 13.10)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1310-api_usage_hourly) (line 2213, section 13.10)
 
 **Purpose.** **Tier:** launch
 
@@ -3184,7 +3186,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `vouchers`
 
 domain `automation-integrations-platform` · scope **instance** · tags: `instance-level`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1311-vouchers-inst-writable-only-by-instance-admins) (line 2226, section 13.11)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1311-vouchers-inst-writable-only-by-instance-admins) (line 2234, section 13.11)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3230,7 +3232,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `voucher_redemptions`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1312-voucher_redemptions) (line 2252, section 13.12)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1312-voucher_redemptions) (line 2260, section 13.12)
 
 **Purpose.** **Columns of `voucher_redemptions`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -3268,7 +3270,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `workspace_discounts`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1313-workspace_discounts) (line 2285, section 13.13)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1313-workspace_discounts) (line 2293, section 13.13)
 
 **Purpose.** the discounts currently applied to a workspace, from a voucher or granted manually by an instance admin (`manual`, e.g. negotiated).
 
@@ -3310,7 +3312,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `seat_snapshots`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1314-seat_snapshots) (line 2323, section 13.14)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1314-seat_snapshots) (line 2331, section 13.14)
 
 **Purpose.** daily record of billable seats (Linear model: **unsuspended** users) for billing true-up, usage page and audit of invoices.
 
@@ -3338,7 +3340,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `billing_events`
 
 domain `automation-integrations-platform` · scope **tenant** · tags: `append-only`, `audit`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1315-billing_events-append-only) (line 2341, section 13.15)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1315-billing_events-append-only) (line 2349, section 13.15)
 
 **Purpose.** ledger of seat/plan changes for proration true-ups and invoice reconciliation.
 
@@ -3379,7 +3381,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `subscriptions`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1316-subscriptions-provider-mirror) (line 2367, section 13.16)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1316-subscriptions-provider-mirror) (line 2375, section 13.16)
 
 **Purpose.** **Columns of `subscriptions`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -3420,7 +3422,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `invoices`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1317-invoices-read-only-mirror) (line 2406, section 13.17)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#1317-invoices-read-only-mirror) (line 2414, section 13.17)
 
 **Purpose.** **Columns of `invoices`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -3466,7 +3468,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `retention_targets`
 
 domain `automation-integrations-platform` · scope **instance** · tags: `instance-level`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#140-retention_targets-inst-ro) (line 2454, section 14.0)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#140-retention_targets-inst-ro) (line 2462, section 14.0)
 
 **Purpose.** **Tier:** launch
 
@@ -3495,7 +3497,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `retention_policies`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#141-retention_policies) (line 2483, section 14.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#141-retention_policies) (line 2491, section 14.1)
 
 **Purpose.** **Tier:** launch
 
@@ -3533,7 +3535,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `purge_runs`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#142-purge_runs) (line 2523, section 14.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#142-purge_runs) (line 2531, section 14.2)
 
 **Purpose.** **Tier:** launch
 
@@ -3579,7 +3581,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `partition_registry`
 
 domain `automation-integrations-platform` · scope **system** · tags: `partitioned`, `system`  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#143-partition_registry-sys-only) (line 2559, section 14.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#143-partition_registry-sys-only) (line 2567, section 14.3)
 
 **Purpose.** **Tier:** launch
 
@@ -3609,7 +3611,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `erasure_targets`
 
 domain `automation-integrations-platform` · scope **instance**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#145-erasure-registry-keep-copies-and-plaintext-stores-dec-3) (line 2583, section 14.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#145-erasure-registry-keep-copies-and-plaintext-stores-dec-3) (line 2591, section 14.5)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3629,7 +3631,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `notification_keeps`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#145-erasure-registry-keep-copies-and-plaintext-stores-dec-3) (line 2596, section 14.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#145-erasure-registry-keep-copies-and-plaintext-stores-dec-3) (line 2604, section 14.5)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3663,7 +3665,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `glossaries`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#151-glossaries) (line 2614, section 15.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#151-glossaries) (line 2622, section 15.1)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3697,7 +3699,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `glossary_entries`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#152-glossary_entries) (line 2630, section 15.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#152-glossary_entries) (line 2638, section 15.2)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3734,7 +3736,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `translation_providers`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#153-translation_providers) (line 2649, section 15.3)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#153-translation_providers) (line 2657, section 15.3)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3769,7 +3771,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `translation_settings`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#154-translation_settings) (line 2671, section 15.4)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#154-translation_settings) (line 2679, section 15.4)
 
 **Purpose.** **Columns of `translation_settings`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
@@ -3792,7 +3794,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `translation_cache`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#155-translation_cache) (line 2693, section 15.5)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#155-translation_cache) (line 2701, section 15.5)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3825,7 +3827,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `translation_usage`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#156-translation_usage) (line 2714, section 15.6)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#156-translation_usage) (line 2722, section 15.6)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3849,7 +3851,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `ai_providers`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#161-ai_providers) (line 2733, section 16.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#161-ai_providers) (line 2741, section 16.1)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3893,7 +3895,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `embeddings`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#162-embeddings) (line 2760, section 16.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#162-embeddings) (line 2768, section 16.2)
 
 | Column | Type | Null | Default | Keys | Notes |
 |---|---|---|---|---|---|
@@ -3930,7 +3932,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `feature_flags`
 
 domain `automation-integrations-platform` · scope **tenant**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#171-feature_flags) (line 2783, section 17.1)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#171-feature_flags) (line 2791, section 17.1)
 
 **Purpose.** **Tier:** launch
 
@@ -3962,7 +3964,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 ### `instance_config`
 
 domain `automation-integrations-platform` · scope **instance**  
-Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#172-instance_config) (line 2801, section 17.2)
+Source: [`06-automation-integrations-platform.md`](../../data-model/06-automation-integrations-platform.md#172-instance_config) (line 2809, section 17.2)
 
 **Purpose.** **Tier:** launch
 

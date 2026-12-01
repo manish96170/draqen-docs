@@ -140,7 +140,7 @@ CREATE TABLE instance_health_state (
 | 06 `usage_counters.metric` check | add `issues_active` (gauge), `teams_active` (gauge) | | `issues.max`, `teams.max` warnings and usage page |
 | 06 usage resource enum (events.md 3.23) | add `issues`, `teams` to `usage.limit_*` `resource` | | quota warnings for Free caps (addendum F25-events) |
 | 06 `workspace_plans` | `cancel_effective_at` | timestamptz null | mirror of `subscriptions.period_end` when `cancel_at_period_end`; avoids join on every page |
-| 06 `workspace_plans` | `grace_days` | int null | per-licence grace (default 14 hosted, 30 licensed) |
+| 06 `workspace_plans` | `grace_days` | int null | per-licence grace (default 14 hosted, 30 licensed). **As built (batch 6, U88):** the loader keeps a `past_due` plan for the row's `grace_days`, else `WithGraceDays` (default 14, `DefaultGraceDays`); there is no grace for a licence-backed plan (it is Free when the verifier is missing, the read fails, or the status is not active or expired; owner to decide a licence grace, F25 licensing) |
 | 06 `instance_config` seeds | `billing.provider` (`"stripe"`), `billing.prices` (json), `billing.currency` (`"usd"`), `billing.trueup_basis` (`"eod"`), `billing.credit_removed_seats` (false), `licence.grace_days` (30), `instance.id` (uuid generated at first boot), `deployment.mode` (`hosted`/`licensed`) | | settings used here |
 | 01 | `workspaces.status` transitions via `identity.SetWorkspaceStatus`; `suspended_reason` surfaced in 403 problem | | console suspend |
 | 02 | `issues.port.CountActive` and issue lifecycle events | | `issues.max` |

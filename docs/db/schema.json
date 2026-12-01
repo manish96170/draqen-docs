@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-11-24T17:51:13Z",
+  "generated": "2026-12-01T07:32:23Z",
   "tables": 375,
   "columns": 5347,
   "edges": 867,
@@ -11340,7 +11340,7 @@
      "source": "patch",
      "patch": {
       "file": "01-identity-access.md",
-      "line": 2328
+      "line": 2355
      }
     }
    ],
@@ -11966,7 +11966,7 @@
      "source": "patch",
      "patch": {
       "file": "01-identity-access.md",
-      "line": 2327
+      "line": 2354
      }
     }
    ],
@@ -13099,8 +13099,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 2112,
-    "heading_line": 2112,
+    "line": 2139,
+    "heading_line": 2139,
     "anchor": "p1-organization_grants-and-the-l1c-visibility-extension-d-f10-3",
     "heading": "P1. `organization_grants` and the L1c visibility extension (D-F10-3)",
     "section": null,
@@ -87662,7 +87662,7 @@
      "source": "patch",
      "patch": {
       "file": "06-automation-integrations-platform.md",
-      "line": 3874
+      "line": 3883
      }
     }
    ],
@@ -95045,7 +95045,7 @@
      "source": "patch",
      "patch": {
       "file": "06-automation-integrations-platform.md",
-      "line": 3877
+      "line": 3886
      }
     }
    ],
@@ -95509,7 +95509,7 @@
      "source": "patch",
      "patch": {
       "file": "06-automation-integrations-platform.md",
-      "line": 3875
+      "line": 3884
      }
     },
     {
@@ -95525,7 +95525,7 @@
      "source": "patch",
      "patch": {
       "file": "06-automation-integrations-platform.md",
-      "line": 3876
+      "line": 3885
      }
     }
    ],
@@ -95629,7 +95629,7 @@
    },
    "ref_only": false,
    "owner_hint": null,
-   "purpose": "",
+   "purpose": "**As built (batch 6, U88, migration `20260101000505_usage_events_licenses.sql`):** the table exists, SYS-ONLY with no grant to any runtime role.",
    "columns": [
     {
      "name": "id",
@@ -95851,8 +95851,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2126,
-    "heading_line": 2126,
+    "line": 2128,
+    "heading_line": 2128,
     "anchor": "137-usage_counters",
     "heading": "13.7 `usage_counters`",
     "section": "13.7",
@@ -96052,8 +96052,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2145,
-    "heading_line": 2145,
+    "line": 2149,
+    "heading_line": 2149,
     "anchor": "138-rate_limit_buckets-unlogged-sys-only",
     "heading": "13.8 `rate_limit_buckets` (UNLOGGED, SYS-ONLY)",
     "section": "13.8",
@@ -96210,8 +96210,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2163,
-    "heading_line": 2163,
+    "line": 2169,
+    "heading_line": 2169,
     "anchor": "139-rate_limit_overrides",
     "heading": "13.9 `rate_limit_overrides`",
     "section": "13.9",
@@ -96420,8 +96420,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2179,
-    "heading_line": 2179,
+    "line": 2185,
+    "heading_line": 2185,
     "anchor": "139a-usage_events",
     "heading": "13.9a `usage_events`",
     "section": "13.9a",
@@ -96563,16 +96563,16 @@
     {
      "columns": [
       "workspace_id",
-      "metric",
-      "period_start",
-      "kind"
+      "id"
      ],
      "predicate": null
     },
     {
      "columns": [
       "workspace_id",
-      "id"
+      "metric",
+      "period_start",
+      "kind"
      ],
      "predicate": null
     }
@@ -96585,7 +96585,7 @@
    "atoms": [],
    "rls": {
     "mode": "tenant",
-    "note": null
+    "note": "RLS and the DEC-1 policy; `20260101000510_usage_events_grants.sql` grants `SELECT, INSERT` to `draqen_app` (the flush runs per workspace as the app role; the usage flush owner decision is open)"
    },
    "partitioning": [],
    "retention": [],
@@ -96602,8 +96602,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2205,
-    "heading_line": 2205,
+    "line": 2213,
+    "heading_line": 2213,
     "anchor": "1310-api_usage_hourly",
     "heading": "13.10 `api_usage_hourly`",
     "section": "13.10",
@@ -96820,8 +96820,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2226,
-    "heading_line": 2226,
+    "line": 2234,
+    "heading_line": 2234,
     "anchor": "1311-vouchers-inst-writable-only-by-instance-admins",
     "heading": "13.11 `vouchers` (INST, writable only by instance admins)",
     "section": "13.11",
@@ -97154,8 +97154,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2252,
-    "heading_line": 2252,
+    "line": 2260,
+    "heading_line": 2260,
     "anchor": "1312-voucher_redemptions",
     "heading": "13.12 `voucher_redemptions`",
     "section": "13.12",
@@ -97430,8 +97430,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2285,
-    "heading_line": 2285,
+    "line": 2293,
+    "heading_line": 2293,
     "anchor": "1313-workspace_discounts",
     "heading": "13.13 `workspace_discounts`",
     "section": "13.13",
@@ -97751,8 +97751,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2323,
-    "heading_line": 2323,
+    "line": 2331,
+    "heading_line": 2331,
     "anchor": "1314-seat_snapshots",
     "heading": "13.14 `seat_snapshots`",
     "section": "13.14",
@@ -97948,8 +97948,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2341,
-    "heading_line": 2341,
+    "line": 2349,
+    "heading_line": 2349,
     "anchor": "1315-billing_events-append-only",
     "heading": "13.15 `billing_events` (append-only)",
     "section": "13.15",
@@ -98271,8 +98271,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2367,
-    "heading_line": 2367,
+    "line": 2375,
+    "heading_line": 2375,
     "anchor": "1316-subscriptions-provider-mirror",
     "heading": "13.16 `subscriptions` (provider mirror)",
     "section": "13.16",
@@ -98604,8 +98604,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2406,
-    "heading_line": 2406,
+    "line": 2414,
+    "heading_line": 2414,
     "anchor": "1317-invoices-read-only-mirror",
     "heading": "13.17 `invoices` (read-only mirror)",
     "section": "13.17",
@@ -98981,8 +98981,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2454,
-    "heading_line": 2454,
+    "line": 2462,
+    "heading_line": 2462,
     "anchor": "140-retention_targets-inst-ro",
     "heading": "14.0 `retention_targets` (INST-RO)",
     "section": "14.0",
@@ -99189,8 +99189,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2483,
-    "heading_line": 2483,
+    "line": 2491,
+    "heading_line": 2491,
     "anchor": "141-retention_policies",
     "heading": "14.1 `retention_policies`",
     "section": "14.1",
@@ -99462,8 +99462,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2523,
-    "heading_line": 2523,
+    "line": 2531,
+    "heading_line": 2531,
     "anchor": "142-purge_runs",
     "heading": "14.2 `purge_runs`",
     "section": "14.2",
@@ -99850,8 +99850,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2559,
-    "heading_line": 2559,
+    "line": 2567,
+    "heading_line": 2567,
     "anchor": "143-partition_registry-sys-only",
     "heading": "14.3 `partition_registry` (SYS-ONLY)",
     "section": "14.3",
@@ -100057,8 +100057,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2583,
-    "heading_line": 2578,
+    "line": 2591,
+    "heading_line": 2586,
     "anchor": "145-erasure-registry-keep-copies-and-plaintext-stores-dec-3",
     "heading": "14.5 Erasure registry, keep copies and plaintext stores (DEC-3)",
     "section": "14.5",
@@ -100185,8 +100185,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2596,
-    "heading_line": 2578,
+    "line": 2604,
+    "heading_line": 2586,
     "anchor": "145-erasure-registry-keep-copies-and-plaintext-stores-dec-3",
     "heading": "14.5 Erasure registry, keep copies and plaintext stores (DEC-3)",
     "section": "14.5",
@@ -100445,8 +100445,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2614,
-    "heading_line": 2614,
+    "line": 2622,
+    "heading_line": 2622,
     "anchor": "151-glossaries",
     "heading": "15.1 `glossaries`",
     "section": "15.1",
@@ -100686,8 +100686,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2630,
-    "heading_line": 2630,
+    "line": 2638,
+    "heading_line": 2638,
     "anchor": "152-glossary_entries",
     "heading": "15.2 `glossary_entries`",
     "section": "15.2",
@@ -100966,8 +100966,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2649,
-    "heading_line": 2649,
+    "line": 2657,
+    "heading_line": 2657,
     "anchor": "153-translation_providers",
     "heading": "15.3 `translation_providers`",
     "section": "15.3",
@@ -101246,8 +101246,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2671,
-    "heading_line": 2671,
+    "line": 2679,
+    "heading_line": 2679,
     "anchor": "154-translation_settings",
     "heading": "15.4 `translation_settings`",
     "section": "15.4",
@@ -101387,8 +101387,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2693,
-    "heading_line": 2693,
+    "line": 2701,
+    "heading_line": 2701,
     "anchor": "155-translation_cache",
     "heading": "15.5 `translation_cache`",
     "section": "15.5",
@@ -101637,8 +101637,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2714,
-    "heading_line": 2714,
+    "line": 2722,
+    "heading_line": 2722,
     "anchor": "156-translation_usage",
     "heading": "15.6 `translation_usage`",
     "section": "15.6",
@@ -101803,8 +101803,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2733,
-    "heading_line": 2733,
+    "line": 2741,
+    "heading_line": 2741,
     "anchor": "161-ai_providers",
     "heading": "16.1 `ai_providers`",
     "section": "16.1",
@@ -102160,8 +102160,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2760,
-    "heading_line": 2760,
+    "line": 2768,
+    "heading_line": 2768,
     "anchor": "162-embeddings",
     "heading": "16.2 `embeddings`",
     "section": "16.2",
@@ -102460,8 +102460,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2783,
-    "heading_line": 2783,
+    "line": 2791,
+    "heading_line": 2791,
     "anchor": "171-feature_flags",
     "heading": "17.1 `feature_flags`",
     "section": "17.1",
@@ -102693,8 +102693,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2801,
-    "heading_line": 2801,
+    "line": 2809,
+    "heading_line": 2809,
     "anchor": "172-instance_config",
     "heading": "17.2 `instance_config`",
     "section": "17.2",
