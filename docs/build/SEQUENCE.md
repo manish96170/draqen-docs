@@ -17,7 +17,7 @@ Critical path (the chain that sets the minimum calendar time):
 | 3 | F00:U05 | DB layer | L | 2.0 | 4.0 |
 | 4 | F00:U55 | Neon DB mode specifics (`dbAccess=neon` default) | M | 1.0 | 5.0 |
 | 5 | F00:U58 | Roles, grants and RLS migration (DEC-1; split of F27-I02, first unit of batch 6) | L | 2.0 | 7.0 |
-| 6 | F27:I02 | `migrate` bootstrap action for the DB roles (the SQL script moved to F00-U58, batch 6) | S | 0.5 | 7.5 |
+| 6 | F27:I02 | `migrate` bootstrap action for the DB roles (the SQL script is F00-U58, merged batch 6) | S | 0.5 | 7.5 |
 | 7 | F26:F26-U01 | Repo scaffold, Vite lib build, lint, size-limit | M | 1.0 | 8.5 |
 | 8 | F08:F08-U05 | Worker index + protocol | L | 2.0 | 10.5 |
 | 9 | F08:F08-U06 | Engine evaluate/group/sort/nest/flatten | L | 2.0 | 12.5 |
