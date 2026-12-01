@@ -151,6 +151,11 @@ Every `SECURITY DEFINER` function of the schema is listed here. Rules for all of
 | `audit.write(...)` (06 12.2) | no | `audit_log`, `audit_payloads` | `draqen_app`, `draqen_worker` | inserts an unsealed row; sealing is async |
 | `control.set_placement(...)` (06 30) | no | `control.tenant_placements` | `draqen_instance` | fleet only |
 | `ops.read_outbox_by_id(outbox_id)` | no | `outbox` | `draqen_app` with atom `ops.outbox.debug` | replaces the tenant `SELECT` on `outbox` |
+| `ops.read_outbox_envelope(outbox_id, created_at)` (as built, F00-U58 follow-up) | no | `outbox` (`envelope`, `topics`) | `draqen_app` | the consumer path; envelope and topics of the row whose workspace equals the context GUC, no context gives 42501. As built the GUC is a bug guard, not authentication (see the rule above): no stronger than `ws_isolation` on any tenant table. Authenticated tenant binding is a proposal awaiting owner |
+| `ops.claim_consumer_inbox(consumer, event_id)` (as built) | no | `consumer_inbox` | `draqen_app` | idempotent claim for the context workspace; no direct app privilege on the table |
+| `ops.system_outbox_envelope(outbox_id, created_at)` (as built) | no | `outbox` (instance rows only) | `draqen_system` | `workspace_id IS NULL` only; `search_path` pg_catalog, pg_temp |
+| `ops.system_job_payload(job_id, lock_token)` (as built) | no | `jobs.payload` | `draqen_system` | payload of a running instance job (`workspace_id IS NULL`) for the caller's claim token only |
+| `ops.limiter_merge_bucket(...)`, `ops.limiter_read_bucket(...)` (as built, owner-approved D3) | no | `rate_limit_buckets` | `draqen_system` | one bucket by (workspace, kind, id, dimension); no table privilege for the system role; a key owned by another workspace is refused (23505); the row lock is taken before the clock is read and the stored time never moves backward |
 | `support.request_grant_by_id`, `support.revoke_grant_by_id`, `support.use_grant_by_id` (06 30.8) | no | `support_access_grants`, `instance_operator_scopes` | `draqen_instance` / `draqen_support_access` | the only write path; feature is `later` |
 
 #### 3.0.2 Identity service functions requested by F-docs (names fixed here; Go `identity.<PascalCase>` wraps the SQL `identity.<snake_case>` where a SQL function exists)
