@@ -21,8 +21,8 @@ Frame for every page: navigation, search, notifications, mode (embedded/fullscre
 | Block | Content |
 |---|---|
 | Top | Workspace menu (name button, section 2.3; contains the workspace switcher when the user has several workspaces), global search button, **New issue** button (`C`) |
-| Personal | Inbox (unread badge, `G I`), My issues (`G M`) |
-| Favorites | Pinned issues, views, projects, dashboards; drag to reorder (`Shift+F` toggles) |
+| Personal | Inbox (unread badge: count, dot or none, per user; `G I`), My issues (`G M`), Drafts (`G Shift+D`, count badge, batch 33 proposal) |
+| Favorites | Pinned issues, views, projects, dashboards; drag to reorder (`Shift+F` toggles); **folders with nested items** (one level, batch 33 proposal; `ui/issue-list-surfaces.md` 1.2) |
 | Teams tree | Each team expandable: Issues, Cycles, Projects, Views (items shown depend on team settings and permissions) |
 | Workspace | Projects, Views, Customers, Dashboards, Roadmap (only if enabled by plan/permission) |
 | Bottom | Settings (`G S`, section 2.4), user menu (profile, preferences, theme, language, log out via host); the help button is in the top bar (section 2.3) |

@@ -58,15 +58,18 @@ Legend: **V** = verified in Linear's official docs (Nov 2026). **M** = from memo
 | Shift+M | Move to another team | Draqen |
 | Shift+U | Set parent issue | Draqen |
 | Shift+O | Create sub-issue(s) | Draqen |
-| Mod+Delete | Delete issue | V |
+| Mod+Backspace / Mod+Delete | Delete issue (both match, `event.key` Backspace or Delete, not in text fields; batch 33 proposal W1B7-S3) | V |
 | Shift+F | Toggle favorite | Draqen |
-| H | Snooze / remind | V |
+| Shift+H | Remind me (issue, list and board scopes; replaces `H` there, batch 33 proposal W1B7-S1; `H` stays Snooze in inbox, triage and reviews) | V (Linear Dec 2026) |
+| M then R / B / X / M | Mark as related / blocked by / blocking / duplicate of (scopes list, board, issue; not in the support ticket scope where `M` is the merge dialog; batch 33 proposal) | V (Linear Dec 2026) |
+| Y then I / U / T / L / M / E / B | Copy ID / URL / title / title as link / issue as Markdown / everything as Markdown / git branch name (new chord prefix `Y`; Linear's `Mod+.`, `Mod+Shift+,`, `Mod+Alt+C` collide with browser or OS keys; batch 33 proposal W1B7-S4) | Draqen |
 | Shift+A | Attach file | Draqen |
 | Shift+Q | Inline comment on selection | Draqen |
 
 ## Selection and lists
 | Keys | Action | Src |
 |---|---|---|
+| Shift+I | Toggle view insights panel (after the first release; `Mod+Shift+I` is DevTools, batch 33 proposal) | Draqen |
 | X | Select item | V |
 | Shift+X / Shift+click | Select range | V |
 | Mod+A | Select all | V |
@@ -125,6 +128,8 @@ Every letter is also a command-menu (`Mod+K`) command and has a visible button t
 | G M | My tickets (customer shell only) | F14 | same keys as My issues; the customer shell has no staff scope |
 | ? | Shortcut help (alias of Mod+/) | F08 | not a chord; ignored in text fields |
 | G F | Toggle fullscreen | F26 | |
+| G Shift+D | Drafts page | F09-29 | plain `G D` stays Dashboards (F23); batch 33 proposal |
+| G Shift+H | Inbox filtered to Reminders | F17-U50 | plain `G H` unused, Shift variant chosen to keep `H` free; batch 33 proposal |
 | G S | Settings (opens the settings shell, `ui/shell.md` 2.4) | F26-U54 | `G S` was free; scope `global`, so it is also answered inside lists where plain `S` sets the status (the chord prefix `G` wins; plain `S` is a different key sequence) |
 
 ### Issue list and board (scope `list`, `board`) - F08
@@ -292,6 +297,11 @@ Duplicate bindings found while merging and how they were resolved:
 | J / K, N | list selection, comments panel next thread vs F29 file / thread navigation | scope `review-diff` only |
 | G S | Linear Settings (`G` then `S`) vs plain `S` (issue scope: set status) | no conflict: `G S` is a two-key chord in scope `global`, plain `S` is a one-key binding in scope `issue`; the single-key switch turns both off together. Checked against every `G` row above: `G S` is unused |
 | O W | Linear Switch workspace (`O` then `W`) vs plain `W` (log time, issue scope) and the other `O` chords (`I`, `L`, `U`, `T`, `F`, `R`) | no conflict: second key `W` is unused among `O` chords |
+| Shift+H (reminders) vs H (snooze) | `Shift+H` issue, list and board scope (Remind me); `H` inbox, triage and reviews scopes (Snooze) | no conflict: disjoint scopes; the single-key switch turns both off together (batch 33) |
+| Mod+Backspace / Mod+Delete | issue delete (list, board, issue scope) vs word-delete in text fields and inbox `Backspace` | not bound while a text field has focus; inbox `Backspace` is a disjoint scope (batch 33) |
+| M then R/B/X/M | Mark as chords vs `M` merge dialog (support ticket scope) | chords not bound in the `ticket` scope; `Shift+M` (move to team) is a different key (batch 33) |
+| Y then letter | Copy chords | `Y` unused elsewhere (checked against every row above); `Y` is not a browser shortcut when no modifier is held (batch 33) |
+| Shift+I | `I` assign to me vs insights | `Shift+I` is free; `Mod+I` stays the details sidebar (batch 33) |
 | Opt+Shift+Q | Linear Log out | **rejected**: Alt+Shift+letter is forbidden by the binding rules above (Windows and Linux toolbar focus, macOS dead keys; `keymap.test.js`). Log out has **no key binding** by default: command menu entry "Log out" plus the workspace and user menus. Alternative if the owner wants a key: leader chord `G Shift+Q` (free); proposal awaiting owner, not applied |
 
 ## Source of truth, generated tables and per-platform bindings (owner decision N6, Nov 20)

@@ -29,6 +29,8 @@ Tiers: **L** = in the first-release slice or needed to use it; **P** = after fir
 | `shell.md` | `/403`, `/onboarding`, shell frame | L |
 | `inbox.md` | `/inbox` | L |
 | `issue-list.md` | `/team/:team/issues` | L |
+| `issue-context-menu.md` | menus on `/team/:team/issues`, `/issue/:key`, command menu (batch 33, proposal awaiting owner) | L |
+| `issue-list-surfaces.md` | sidebar Inbox badge, Favorites folders, `/drafts`, tab strip, chips, group header, display options, insights (after), saved-view menus (batch 33, proposal awaiting owner) | L (insights: P) |
 | `issue-detail.md` | `/issue/:key` | L |
 | `issue-create.md` | `/new` | L |
 | `views-search-home.md` | `/home`, `/my-issues`, `/triage`, `/search`, `/views`, `/view/:id` | L |

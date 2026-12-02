@@ -4,7 +4,7 @@ Status: draft from Nov 16 answers. Related: `H1-H5` catalog, `08-keyboard-shortc
 
 ## 1. Layout
 Two panes: notification list (left) and live issue preview (right, same component as peek). Route `/inbox` (`G I`), phone: list then full-screen preview.
-Top of list: filter chips by type, "Unread / All / Snoozed" toggle, mark-all-read (`Alt+U`), search in inbox (`Mod+F`).
+Top of list: filter chips by type, "Unread / All / Snoozed" toggle, a **Reminders** filter (pending and fired reminders set with Remind me, `Shift+H` on an issue, `G Shift+H`; batch 33 proposal, `ui/issue-context-menu.md` 4.11), mark-all-read (`Alt+U`), search in inbox (`Mod+F`).
 
 ## 2. Notification types (decided; all on by default)
 Mentions and replies, assignments, status changes on subscribed issues, customer replies (external comments), SLA warnings and breaches, rule/automation notices, system notices (gate failures on my actions, import finished, export ready).

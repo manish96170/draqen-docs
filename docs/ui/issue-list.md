@@ -18,6 +18,8 @@ Route `/team/:team/issues` (tabs under it: Active, Backlog, Triage, Board, Cycle
 
 Tabs are saved views under the hood (system views); admin can hide/reorder per team.
 
+Surroundings (sidebar Inbox badge, Favorites folders, Drafts, tab strip with pinned views, row chips, group header menu and `+`, display options v1.2, view insights, saved-view menus): `ui/issue-list-surfaces.md` (batch 33, proposal awaiting owner).
+
 ## 2. Row (list) default content
 Left: priority icon, issue type icon, key, status icon, title, sub-issue progress (3/5). Right: labels, project/cycle/milestone chips, customer badge, counters (comments, attachments), due date, SLA remaining, estimate, assignee avatars (multi-assignee stack), updated time. Each is a **column** the user can toggle via column picker; sensible defaults per breakpoint (phone shows key, title, status, assignee only).
 Density from user setting; rows virtualised (windowed) with fixed height per density.
@@ -34,9 +36,9 @@ Density from user setting; rows virtualised (windowed) with fixed height per den
 |---|---|
 | Inline pickers | Click status, priority, assignee, labels, project etc. opens popover; same pickers as keyboard shortcuts `S`,`P`,`A`,`L`,`Shift+P` |
 | Hover actions | Quick icons on row hover (assign to me `I`, open peek, more) |
-| Context menu | Right-click: all issue actions, copy link/key/branch name, move team, create sub-issue, delete |
+| Context menu | Right-click, `Shift+F10`, hover More: the full Linear-style menu (Status, Priority, Assignee, Due date, Labels, Project, Cycle, Estimate, More properties; Create related, Mark as; Copy, Convert to, Make a copy, Move, Open in; Favorite, Subscribe, Remind me; Delete). **Authoritative spec: `ui/issue-context-menu.md`** (batch 33, proposal awaiting owner) |
 | Drag and drop | Reorder (manual sort) or move between groups/columns; gate prompt dialog appears if a gate needs fields |
-| Bulk bar | Select with `X`, `Shift+X`, `Mod+A`; bar offers status, assignee, priority, labels, project, cycle, move, archive, delete; one batch request (<=250) |
+| Bulk bar | Select with `X`, `Shift+X`, `Mod+A`; bar offers status, assignee, priority, labels, project, cycle, move, archive, delete and an **Actions** button that opens the command menu scoped to the selection (`ui/issue-list-surfaces.md` 4); one batch request (<=250) |
 | Quick look | `Space` shows read-only preview peek; `Enter` opens peek/full |
 | Keyboard | `J/K` or arrows move focus, `Enter` open, `Esc` close; all single-key actions act on hovered or focused row |
 | Undo | `Mod+Z` toast for move/delete/status change |
