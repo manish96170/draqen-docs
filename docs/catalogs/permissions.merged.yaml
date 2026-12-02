@@ -5080,6 +5080,18 @@ atoms:
     requires: []
     grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "A", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
     sources: ["addenda/F10b-permissions.md"]
+  - id: "initiative.project.manage"
+    group: "initiative"
+    description: "Add, remove and reorder the projects of an initiative (needs setting planning.initiatives_enabled and project.read on the project)"
+    scopes: ["workspace"]
+    conds: []
+    member_types: ["internal"]
+    plan: "core"
+    audit: "log"
+    guards: "POST/DELETE /v1/projects/{id}/initiatives/{initiative_id}; POST/DELETE/PATCH /v1/initiatives/{id}/projects; project Initiatives property; initiative Projects tab"
+    requires: []
+    grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "A", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
+    sources: ["addenda/F10c-permissions.md"]
   - id: "csat.export"
     group: "servicedesk"
     description: "Export CSAT responses (CSV) including customer comments and contact emails"

@@ -9,11 +9,11 @@ Generated from `schema.json`. Counts include only FKs written in the data-model 
 | 01 identity-access | 94 | 2 | 1 | . | 6 | . | 103 |
 | 02 issues-core | 34 | 38 | 1 | 4 | 4 | 6 | 87 |
 | 03 workflow-fields-config | 12 | 9 | 31 | 1 | 1 | 3 | 57 |
-| 04 planning-views-content | 57 | 7 | 1 | 74 | 2 | 4 | 145 |
+| 04 planning-views-content | 57 | 7 | 1 | 76 | 2 | 4 | 147 |
 | 05 service-desk | 20 | 17 | 7 | 1 | 40 | 6 | 91 |
 | 06 automation-integrations-platform | 44 | 9 | 2 | 4 | 1 | 65 | 125 |
 
-Cross-domain FKs only (a != b): 266; same-domain FKs: 342.
+Cross-domain FKs only (a != b): 266; same-domain FKs: 344.
 
 ## Top 20 most referenced tables
 
@@ -24,7 +24,7 @@ Cross-domain FKs only (a != b): 266; same-domain FKs: 342.
 | 3 | `teams` | identity-access | 53 | 52 |
 | 4 | `issues` | issues-core | 48 | 44 |
 | 5 | `customers` | service-desk | 21 | 20 |
-| 6 | `projects` | planning-views-content | 18 | 17 |
+| 6 | `projects` | planning-views-content | 19 | 18 |
 | 7 | `import_jobs` | automation-integrations-platform | 18 | 18 |
 | 8 | `workspaces` | identity-access | 14 | 14 |
 | 9 | `roles` | identity-access | 14 | 14 |
@@ -50,7 +50,7 @@ FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id)
 -- plus RLS: USING (workspace_id = current_setting('app.workspace_id')::uuid)
 ```
 
-This extraction found **470** composite tenant FKs out of 722 FK edges in total; the rest are plain FKs to global or instance-level tables (`users`, `plans`, `languages`), inferred FKs, or logical references on partitioned log tables.
+This extraction found **472** composite tenant FKs out of 724 FK edges in total; the rest are plain FKs to global or instance-level tables (`users`, `plans`, `languages`), inferred FKs, or logical references on partitioned log tables.
 
 Parents that receive the most tenant composite FKs:
 
@@ -60,7 +60,7 @@ Parents that receive the most tenant composite FKs:
 | `teams` | 50 |
 | `issues` | 44 |
 | `customers` | 21 |
-| `projects` | 18 |
+| `projects` | 19 |
 | `import_jobs` | 16 |
 | `integrations` | 14 |
 | `roles` | 13 |
@@ -71,7 +71,7 @@ Parents that receive the most tenant composite FKs:
 
 ## Polymorphic references (no FK, validated by trigger or service)
 
-93 `<x>_type` / `<x>_id` column pairs have no FK. Examples with known targets:
+94 `<x>_type` / `<x>_id` column pairs have no FK. Examples with known targets:
 
 | Table | Type column | Id column | Known targets |
 |---|---|---|---|
@@ -85,6 +85,7 @@ Parents that receive the most tenant composite FKs:
 | `config_references` | `referrer_type` | `referrer_id` | `rules`, `saved_views`, `dashboard_widgets`, `webhooks`, `issue_templates`, `workflow_gates`, `field_configs`, `sla_policies` |
 | `config_references` | `target_type` | `target_id` | `statuses`, `workflows`, `issue_types`, `labels` |
 | `settings` | `scope_type` | `scope_id` | `workspaces`, `teams`, `projects`, `roles`, `users` |
+| `initiative_projects` | `created_by_type` | `created_by_id` | `users` |
 | `share_links` | `target_type` | `target_id` | `dashboards`, `documents`, `issues`, `issue_shares` |
 | `saved_view_shares` | `target_type` | `target_id` | `users`, `groups`, `roles`, `teams`, `customers`, `workspaces` |
 | `favorites` | `target_type` | `target_id` | `issues`, `projects`, `dashboards`, `documents`, `cycles`, `teams`, `kb_articles`, `customers` |
@@ -99,7 +100,6 @@ Parents that receive the most tenant composite FKs:
 | `rule_scope_items` | `scope_type` | `scope_id` | `teams`, `issue_types`, `projects`, `rule_references` |
 | `rule_references` | `ref_type` | `ref_id` | `statuses`, `labels`, `teams`, `users`, `groups`, `roles`, `issue_types`, `projects` |
 | `rule_runs` | `subject_type` | `subject_id` | `issues`, `comments`, `projects`, `cycles` |
-| `rule_runs` | `actor_type` | `actor_id` | `rules` |
 
 ## All cross-domain FK edges, grouped
 

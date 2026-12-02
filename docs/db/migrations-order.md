@@ -17,7 +17,7 @@ Rule: a foreign key whose target table is created in a later migration is added 
 | `0009_GA_workflow_fields_config` | GA | 03 | 6 | 8 | 10 |
 | `0010_GA_issues_core` | GA | 02 | 3 | 9 | 8 |
 | `0011_GA_service_desk` | GA | 05 | 20 | 35 | 35 |
-| `0012_GA_planning_views_content` | GA | 04 | 53 | 93 | 136 |
+| `0012_GA_planning_views_content` | GA | 04 | 54 | 95 | 139 |
 | `0013_GA_automation_integrations_platform` | GA | 06 | 57 | 78 | 113 |
 | `0014_later_identity_access` | later | 01 | 8 | 18 | 12 |
 | `0015_later_workflow_fields_config` | later | 03 | 1 | 0 | 0 |
@@ -68,7 +68,7 @@ Rule: a foreign key whose target table is created in a later migration is added 
 
 ## 0012_GA_planning_views_content
 
-`analytics_watermarks`, `collab_connections`, `cycle_completion_items`, `cycle_completions`, `cycle_snapshots`, `daily_issue_stats_by_customer`, `daily_issue_stats_by_label`, `daily_issue_stats_team`, `daily_time_stats`, `dashboard_role_templates`, `dashboard_schedule_runs`, `dashboard_schedules`, `dashboard_shares`, `doc_rooms`, `doc_snapshots`, `doc_updates`, `document_comments`, `document_links`, `document_templates`, `document_versions`, `documents`, `initiative_relations`, `initiative_updates`, `initiatives`, `issue_versions`, `kb_article_stats_daily`, `kb_article_versions`, `kb_articles`, `kb_audience_scopes`, `kb_categories`, `kb_daily_stats`, `kb_deflections`, `kb_feedback`, `kb_sites`, `kb_translation_groups`, `member_capacity`, `planning_events`, `project_dependencies`, `project_label_assignments`, `project_labels`, `project_resources`, `project_snapshots`, `project_subscribers`, `project_templates`, `releases`, `saved_view_pins`, `saved_view_shares`, `saved_view_subscription_seen`, `saved_view_subscriptions`, `saved_view_versions`, `share_links`, `sla_stats_daily`, `versions`
+`analytics_watermarks`, `collab_connections`, `cycle_completion_items`, `cycle_completions`, `cycle_snapshots`, `daily_issue_stats_by_customer`, `daily_issue_stats_by_label`, `daily_issue_stats_team`, `daily_time_stats`, `dashboard_role_templates`, `dashboard_schedule_runs`, `dashboard_schedules`, `dashboard_shares`, `doc_rooms`, `doc_snapshots`, `doc_updates`, `document_comments`, `document_links`, `document_templates`, `document_versions`, `documents`, `initiative_projects`, `initiative_relations`, `initiative_updates`, `initiatives`, `issue_versions`, `kb_article_stats_daily`, `kb_article_versions`, `kb_articles`, `kb_audience_scopes`, `kb_categories`, `kb_daily_stats`, `kb_deflections`, `kb_feedback`, `kb_sites`, `kb_translation_groups`, `member_capacity`, `planning_events`, `project_dependencies`, `project_label_assignments`, `project_labels`, `project_resources`, `project_snapshots`, `project_subscribers`, `project_templates`, `releases`, `saved_view_pins`, `saved_view_shares`, `saved_view_subscription_seen`, `saved_view_subscriptions`, `saved_view_versions`, `share_links`, `sla_stats_daily`, `versions`
 
 ## 0013_GA_automation_integrations_platform
 

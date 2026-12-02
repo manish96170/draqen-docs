@@ -9,7 +9,7 @@ flowchart LR
   identity_access["01 Identity and access<br/>45 tables"]
   issues_core["02 Issues core<br/>34 tables"]
   workflow_fields_config["03 Workflow fields config<br/>34 tables"]
-  planning_views_content["04 Planning views content<br/>81 tables"]
+  planning_views_content["04 Planning views content<br/>82 tables"]
   service_desk["05 Service desk<br/>43 tables"]
   automation_integrations_platform["06 Automation integrations platform<br/>140 tables"]
   automation_integrations_platform -->|"44"| identity_access
@@ -236,6 +236,11 @@ erDiagram
   workflows {
     uuid id PK
   }
+  initiatives {
+    uuid id PK
+    uuid owner_id FK "-> workspace_members"
+    uuid latest_update_id FK "-> initiative_updates"
+  }
   control__tenant_placements {
     uuid workspace_id PK
     text database_ref FK "-> control.tenant_databases"
@@ -244,13 +249,6 @@ erDiagram
     uuid id PK
     uuid approved_by_id FK "-> users"
     uuid created_by_id FK "-> users"
-  }
-  versions {
-    uuid id PK
-    uuid team_id FK "-> teams"
-    uuid project_id FK "-> projects"
-    uuid pipeline_id FK "-> release_pipelines"
-    uuid import_job_id FK "-> import_jobs"
   }
   users |o--o{ workspaces : "created_by_id"
   users |o--o{ users : "merged_into_user_id"
@@ -292,12 +290,12 @@ erDiagram
   issues |o--o{ projects : "converted_from_issue_id (tenant)"
   import_jobs |o--o{ projects : "import_job_id (tenant)"
   workspace_members |o--o{ projects : "lead_id (tenant)"
+  initiatives |o--o{ projects : "initiative_id (tenant)"
+  workspace_members |o--o{ initiatives : "owner_id (tenant)"
+  import_jobs |o..o{ initiatives : "import_job_id"
   import_jobs |o--o{ cycles : "import_job_id (tenant)"
   documents |o--o{ cycles : "review_document_id (tenant)"
   teams ||--o{ cycles : "team_id (tenant)"
-  teams |o--o{ versions : "team_id (tenant)"
-  projects |o--o{ versions : "project_id (tenant)"
-  import_jobs |o--o{ versions : "import_job_id (tenant)"
   teams |o--o{ saved_views : "team_id (tenant)"
   users ||--o{ saved_views : "owner_id"
   dashboards |o--o{ dashboards : "cloned_from_id (tenant)"
@@ -314,7 +312,6 @@ erDiagram
   kb_article_versions |o--o{ kb_articles : "draft_version_id (tenant)"
   kb_article_versions |o--o{ kb_articles : "published_version_id (tenant)"
   users |o--o{ kb_articles : "owner_id"
-  versions |o--o{ kb_article_versions : "source_version_id (tenant)"
   kb_articles ||--o{ kb_article_versions : "article_id (tenant)"
   workspace_members |o--o{ kb_article_versions : "author_id (tenant)"
   workspace_members |o--o{ kb_article_versions : "reviewer_id (tenant)"
@@ -348,7 +345,7 @@ erDiagram
 | 3 | `issues` | issues-core | 48 | 20 |
 | 4 | `teams` | identity-access | 53 | 5 |
 | 5 | `customers` | service-desk | 21 | 8 |
-| 6 | `projects` | planning-views-content | 18 | 8 |
+| 6 | `projects` | planning-views-content | 19 | 8 |
 | 7 | `import_jobs` | automation-integrations-platform | 18 | 7 |
 | 8 | `documents` | planning-views-content | 12 | 8 |
 | 9 | `roles` | identity-access | 14 | 2 |
@@ -370,8 +367,8 @@ erDiagram
 | 25 | `sla_policies` | service-desk | 6 | 2 |
 | 26 | `jobs` | automation-integrations-platform | 6 | 2 |
 | 27 | `workflows` | workflow-fields-config | 6 | 1 |
-| 28 | `control.tenant_placements` | automation-integrations-platform | 6 | 1 |
-| 29 | `oauth_apps` | identity-access | 5 | 2 |
-| 30 | `versions` | planning-views-content | 4 | 4 |
+| 28 | `initiatives` | planning-views-content | 5 | 3 |
+| 29 | `control.tenant_placements` | automation-integrations-platform | 6 | 1 |
+| 30 | `oauth_apps` | identity-access | 5 | 2 |
 
 Back to [index](../README.md)

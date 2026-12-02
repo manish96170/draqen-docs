@@ -12105,6 +12105,40 @@ events:
     retention: "`planning_events` [initiative] (IK `initiative.parent_removed:{relation_id}`)"
     enum_extensions: []
     sources: ["addenda/F10b-events.md"]
+  - type: "initiative.project_added"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "`POST /v1/projects/{id}/initiatives/{initiative_id}` or `POST /v1/initiatives/{id}/projects` succeeded; also the import and the backfill (`created_by_type` `import` or `system`)"
+    emitter: "planning"
+    payload: "`link {id, initiative_id, project_id, sort_key}`"
+    updated_from: null
+    visibility: "I"
+    webhook: "InitiativeProject/create"
+    notify_rule: "—"
+    consumers_other: "RT AN"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative] (IK `initiative.project_added:{link_id}`)"
+    retention: "`planning_events` [initiative] (IK `initiative.project_added:{link_id}`)"
+    enum_extensions: []
+    sources: ["addenda/F10c-events.md"]
+  - type: "initiative.project_removed"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "`DELETE` of either route succeeded, or the initiative was deleted (`reason` `initiative_deleted`)"
+    emitter: "planning"
+    payload: "`link_id, initiative_id, project_id, reason` (`user` or `initiative_deleted`)"
+    updated_from: null
+    visibility: "I"
+    webhook: "InitiativeProject/remove"
+    notify_rule: "—"
+    consumers_other: "RT AN"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative] (IK `initiative.project_removed:{link_id}`)"
+    retention: "`planning_events` [initiative] (IK `initiative.project_removed:{link_id}`)"
+    enum_extensions: []
+    sources: ["addenda/F10c-events.md"]
   - type: "kb_article.publish_failed"
     section: "3.11 Document and knowledge base"
     emitter_inferred: true

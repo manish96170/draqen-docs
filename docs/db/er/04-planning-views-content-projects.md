@@ -1,6 +1,6 @@
 # Planning, views, content: Projects
 
-Domain `planning-views-content` (data-model file `04-planning-views-content.md`). 16 tables, 35 relationships drawn, 6 stub entities for tables of other subsystems.
+Domain `planning-views-content` (data-model file `04-planning-views-content.md`). 17 tables, 37 relationships drawn, 6 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -266,6 +266,17 @@ erDiagram
     text created_by_type
     uuid created_by_id "null"
   }
+  initiative_projects {
+    uuid id PK
+    uuid workspace_id
+    uuid initiative_id FK "-> initiatives"
+    uuid project_id FK "-> projects"
+    text sort_key
+    timestamptz created_at
+    timestamptz updated_at
+    text created_by_type
+    uuid created_by_id "null"
+  }
   issues {
     uuid id PK
   }
@@ -318,6 +329,8 @@ erDiagram
   users ||--o{ initiative_updates : "author_id"
   initiatives ||--o{ initiative_relations : "parent_initiative_id (tenant)"
   initiatives ||--o{ initiative_relations : "child_initiative_id (tenant)"
+  initiatives ||--o{ initiative_projects : "initiative_id (tenant)"
+  projects ||--o{ initiative_projects : "project_id (tenant)"
   project_labels ||..o{ projects : "tagged (erd)"
 ```
 
@@ -325,7 +338,7 @@ erDiagram
 
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
-| [`projects`](../tables/04-planning-views-content.md#projects) | 50 | `id` | 8 | 18 | - |
+| [`projects`](../tables/04-planning-views-content.md#projects) | 50 | `id` | 8 | 19 | - |
 | [`project_teams`](../tables/04-planning-views-content.md#project_teams) | 5 | `project_id`, `team_id` | 2 | 0 | - |
 | [`project_members`](../tables/04-planning-views-content.md#project_members) | 5 | `project_id`, `user_id` | 3 | 0 | - |
 | [`project_labels`](../tables/04-planning-views-content.md#project_labels) | 9 | `id` | 0 | 2 | - |
@@ -338,8 +351,9 @@ erDiagram
 | [`project_snapshots`](../tables/04-planning-views-content.md#project_snapshots) | 12 | `project_id`, `snapshot_date`, `security_level_id` | 1 | 0 | - |
 | [`milestones`](../tables/04-planning-views-content.md#milestones) | 20 | `id` | 1 | 1 | - |
 | [`project_statuses`](../tables/04-planning-views-content.md#project_statuses) | 21 | `id` | 1 | 1 | - |
-| [`initiatives`](../tables/04-planning-views-content.md#initiatives) | 31 | `id` | 3 | 4 | - |
+| [`initiatives`](../tables/04-planning-views-content.md#initiatives) | 31 | `id` | 3 | 5 | - |
 | [`initiative_updates`](../tables/04-planning-views-content.md#initiative_updates) | 16 | `id` | 3 | 1 | - |
 | [`initiative_relations`](../tables/04-planning-views-content.md#initiative_relations) | 9 | `id` | 2 | 0 | - |
+| [`initiative_projects`](../tables/04-planning-views-content.md#initiative_projects) | 9 | `id` | 2 | 0 | - |
 
 Back to [index](../README.md) · [overview](00-overview.md) · [relationships](../relationships.md)

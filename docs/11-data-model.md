@@ -106,8 +106,8 @@ Important indexes: `(workspace_id, team_id, status_id, sort_key)` for lists/boar
 | `project_dependencies` (P2) | project_id, depends_on_project_id, type |
 | `cycles` (P2) | id, team_id, number, name, starts_at, ends_at, completed_at, auto_created bool |
 | `cycle_snapshots` (P2) | cycle_id, date, scope, started, completed (daily row for burndown) |
-| `initiatives` (GA, batch 27) | id, workspace_id, name, slug, status, health, owner_id, start_date, target_date, latest_update_id (`data-model/04` 5.13; the hierarchy is the join table `initiative_relations`, 5.15, owner-approved Dec 2 2026: several parents allowed, depth <= 5) |
-| `initiative_updates` (GA, batch 27) | id, initiative_id, author_id, health, body (`data-model/04` 5.14); a project's group is `projects.initiative_id`, no join table |
+| `initiatives` (GA, batch 27) | id, workspace_id, name, slug, status, health, owner_id, start_date, target_date, latest_update_id (`data-model/04` 5.13; the hierarchy is the join table `initiative_relations`, 5.15, owner-approved Dec 2 2026: several parents allowed, depth <= 5; the project link is the join table `initiative_projects`, 5.16, owner-approved Dec 3 2026) |
+| `initiative_updates` (GA, batch 27) | id, initiative_id, author_id, health, body (`data-model/04` 5.14); a project's groups are rows of `initiative_projects` (5.16, Dec 3 2026: a project may belong to several initiatives; the batch 27 column `projects.initiative_id` is legacy and removed by an expand/contract migration) |
 | `project_statuses` (launch, batch 27) | id, name, category (5), color, is_default (`data-model/04` 5.12) |
 | `releases`, `release_issues` (P2) | version, state, notes, dates; join to issues |
 | `documents` (P2) | id, workspace_id, scope (`workspace`/`team`/`project`), scope_id, title, body_json, author_id |

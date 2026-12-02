@@ -1,25 +1,25 @@
 # Extract report
 
-Generated 2026-12-02T11:43:23Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
+Generated 2026-12-02T15:47:44Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
 
 ## Counts
 
 | Metric | Count |
 |---|---|
-| Tables parsed | 377 |
-| Columns | 5365 |
-| Edges total (FK + polymorphic + ERD-only + inferred) | 872 |
-| Explicit FKs from table text/columns | 608 |
-| of which composite tenant FKs `(workspace_id, x_id) -> x(workspace_id, id)` | 470 |
+| Tables parsed | 378 |
+| Columns | 5374 |
+| Edges total (FK + polymorphic + ERD-only + inferred) | 875 |
+| Explicit FKs from table text/columns | 610 |
+| of which composite tenant FKs `(workspace_id, x_id) -> x(workspace_id, id)` | 472 |
 | Inferred FKs (from `*_id` naming) | 60 |
-| Polymorphic reference edges | 150 |
+| Polymorphic reference edges | 151 |
 | Relationships only found in the ERD blocks | 54 |
-| Indexes | 833 |
-| Unique constraints | 391 |
-| CHECK constraints | 292 |
+| Indexes | 836 |
+| Unique constraints | 393 |
+| CHECK constraints | 293 |
 | JSONB columns | 270 |
-| Tables with events | 240 |
-| Tables with permission atoms | 219 |
+| Tables with events | 241 |
+| Tables with permission atoms | 220 |
 | Patch columns added (ALTER TABLE / gains) | 70 |
 
 ## Per domain
@@ -29,23 +29,23 @@ Generated 2026-12-02T11:43:23Z by `db/extract.py` from `docs/data-model/0[1-6]-*
 | 01 identity-access | 45 | 47 | 602 | 107 | 95 | 45 (line 14) |
 | 02 issues-core | 34 | 38 | 460 | 89 | 139 | 34 (line 25) |
 | 03 workflow-fields-config | 34 | 38 | 438 | 67 | 65 | 35 (line 3) |
-| 04 planning-views-content | 81 | 83 | 1159 | 147 | 206 | 77 (line 7) |
+| 04 planning-views-content | 82 | 84 | 1168 | 149 | 209 | 78 (line 7) |
 | 05 service-desk | 43 | 46 | 621 | 99 | 117 | none |
 | 06 automation-integrations-platform | 140 | 143 | 2085 | 159 | 211 | none |
 
-Total numbered headings that name a table: 395 (some headings define two tables, some are JSONB/sub-sections, some are reference-only).
+Total numbered headings that name a table: 396 (some headings define two tables, some are JSONB/sub-sections, some are reference-only).
 
 ## Doc claims about table counts (first 140 lines of each file)
 
 - `01-identity-access.md:14` claims **45**: - **Alternatives considered.** Snapshot in memory (chosen) vs SQL joins on every request (rejected: p95, S8) vs OpenFGA (rejected: a second system of 
 - `02-issues-core.md:25` claims **34**: Covered tables (34 after DEC-4: v0.4 added the four S1 tables, round 3 adds `issue_support` and `issue_stats`): `issues`, `issue_types`, `issue_type_r
 - `03-workflow-fields-config.md:3` claims **35**: Owner file for: `workflows, statuses, workflow_transitions, workflow_transition_acl, workflow_gates, team_issue_types, status_visibility, status_delet
-- `04-planning-views-content.md:7` claims **77**: Covers 77 tables in 11 groups (batch 27: +`project_statuses`, `initiatives`, `initiative_updates`, `release_pipelines`; Dec 2 2026: +`initiative_relat
+- `04-planning-views-content.md:7` claims **78**: Covers 78 tables in 11 groups (batch 27: +`project_statuses`, `initiatives`, `initiative_updates`, `release_pipelines`; Dec 2 2026: +`initiative_relat
 
 ### Claims outside the data-model folder
 
-- `docs/README-docs-index.md:5` says **372** tables (parsed total: 377): Data: `data-model/00-conventions`, `01..06` domain files (372 tables (see docs/db/EXTRACT-REPORT.md); `06` is split into `06`, `06b-account-lifecycle`, `06c-cod
-- `docs/README-docs-index.md:12` says **5** tables (parsed total: 377): Nov 20 additions: `features/F30-archive-tiering.md` (cold archive of old closed issues, 18 units; archived stubs searchable by title, key and every source id, D
+- `docs/README-docs-index.md:5` says **372** tables (parsed total: 378): Data: `data-model/00-conventions`, `01..06` domain files (372 tables (see docs/db/EXTRACT-REPORT.md); `06` is split into `06`, `06b-account-lifecycle`, `06c-cod
+- `docs/README-docs-index.md:12` says **5** tables (parsed total: 378): Nov 20 additions: `features/F30-archive-tiering.md` (cold archive of old closed issues, 18 units; archived stubs searchable by title, key and every source id, D
 
 ### Claim vs parsed (per domain)
 
@@ -56,7 +56,7 @@ Total numbered headings that name a table: 395 (some headings define two tables,
 - workflow-fields-config claims 35, parsed 34 (difference -1).
   - parsed but not named on the claim line: none
   - named on the claim line but not parsed in this domain: `field_requirement_exemptions`
-- planning-views-content claims 77, parsed 81 (difference +4).
+- planning-views-content claims 78, parsed 82 (difference +4).
   - parsed but not named on the claim line: `analytics_cache`, `analytics_watermarks`, `collab_connections`, `cycle_completion_items`, `cycle_completions`, `cycle_snapshots`, `cycles`, `daily_issue_stats`, `daily_issue_stats_by_customer`, `daily_issue_stats_by_label`, `daily_issue_stats_team`, `daily_time_stats`, `dashboard_role_templates`, `dashboard_schedule_runs`, `dashboard_schedules`, `dashboard_shares`, `dashboard_widgets`, `dashboards`, `doc_draft_deltas`, `doc_drafts`, `doc_edit_requests`, `doc_rooms`, `doc_snapshots`, `doc_updates`, `document_comments`, `document_links`, `document_templates`, `document_versions`, `documents`, `favorite_folders`, `favorites`, `issue_versions`, `kb_article_stats_daily`, `kb_article_versions`, `kb_articles`, `kb_audience_scopes`, `kb_categories`, `kb_daily_stats`, `kb_deflections`, `kb_feedback`, `kb_search_log`, `kb_sites`, `kb_translation_groups`, `member_capacity`, `milestones`, `project_dependencies`, `project_label_assignments`, `project_labels`, `project_members`, `project_resources`, `project_snapshots`, `project_subscribers`, `project_teams`, `project_templates`, `project_updates`, `projects`, `recent_items`, `recent_searches`, `releases`, `saved_view_pins`, `saved_view_shares`, `saved_view_subscription_seen`, `saved_view_subscriptions`, `saved_view_versions`, `saved_views`, `share_links`, `versions`
   - named on the claim line but not parsed in this domain: `customer_tiers`, `customers`, `files`, `groups`, `import_jobs`, `issue_sla`, `issues`, `labels`, `roles`, `security_level`, `sla_policies`, `statuses`, `teams`, `users`, `worklogs`, `workspace_members`, `workspaces`
 - service-desk makes no explicit table-count claim; parsed 43.
@@ -70,8 +70,8 @@ Total numbered headings that name a table: 395 (some headings define two tables,
   - `reassign_user` heading at `01-identity-access.md:2059` (11. `reassign_user` contract and User reference columns (R21)): no column definition found; not emitted as a table
   - `support` heading at `03-workflow-fields-config.md:1537` (7.2 Blueprint `support` (Support / service desk)): no column definition found; not emitted as a table
   - `blank` heading at `03-workflow-fields-config.md:1649` (7.3 Blueprint `blank`): no column definition found; not emitted as a table
-  - `draqen_auth` heading at `04-planning-views-content.md:2516` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
-  - `draqen_public` heading at `04-planning-views-content.md:2516` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
+  - `draqen_auth` heading at `04-planning-views-content.md:2574` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
+  - `draqen_public` heading at `04-planning-views-content.md:2574` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
   - `default_support_policy` heading at `05-service-desk.md:1412` (9.2 Mapping of the 03 blueprint preset `default_support_policy`): no column definition found; not emitted as a table
 - Duplicate definitions (more than one non-reference-only definition): **0**
 - Reference-only copies (marked `reference only` / `not defined here` in the heading, one canonical definition): **4**
@@ -85,26 +85,26 @@ Total numbered headings that name a table: 395 (some headings define two tables,
 - Tables whose columns come only from prose (heuristic): 2
 - Columns with inferred type (bare names in prose): 16
 - Inferred FKs (from `*_id` names) not yet verified or decided: **60**; decided as unconstrained (documented reason): 51
-- Polymorphic reference pairs: 93, of which documented as intentionally unconstrained: **84**
+- Polymorphic reference pairs: 94, of which documented as intentionally unconstrained: **84**
 - DB fix pass decision rows that matched nothing in the schema: 8 (account_identifiers.created_at, account_identifiers.retention, automation_detections.api_key_id, automation_detections.retention, automation_detections.scope_type, automation_detections.scope_id, automation_detections.user_id, trial_abuse_signals.retention)
 
 ### Before / after the DB fix pass (baseline: Nov 19 20:00Z (before the DB fix pass))
 
 | Metric | Before | After |
 |---|---|---|
-| Tables | 360 | 377 |
-| Columns | 4966 | 5365 |
-| Edges (all kinds) | 796 | 872 |
-| Explicit FKs | 314 | 608 |
-| Composite tenant FKs | 125 | 470 |
-| Indexes | 620 | 833 |
+| Tables | 360 | 378 |
+| Columns | 4966 | 5374 |
+| Edges (all kinds) | 796 | 875 |
+| Explicit FKs | 314 | 610 |
+| Composite tenant FKs | 125 | 472 |
+| Indexes | 620 | 836 |
 | Dangling FK targets | 4 | 1 |
 | Duplicate definitions (non ref-only) | 3 | 0 |
 | Tables without PK | 17 | 1 |
 | Tables parsed from prose only | 87 | 2 |
 | Inferred FKs (unverified) | 271 | 60 |
 | Columns with guessed type | 194 | 16 |
-| Unique constraints | 287 | 391 |
+| Unique constraints | 287 | 393 |
 
 ### Tables parsed from prose only (check these against the source when precision matters)
 
