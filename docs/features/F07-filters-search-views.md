@@ -483,6 +483,44 @@ paths:
       parameters: [ { $ref: '#/components/parameters/ViewId' } ]
       responses:
         '204': { description: unsubscribed }
+  /views/{id}/duplicate:
+    post:
+      tags: [views]
+      operationId: duplicateView
+      summary: 'Duplicate a view (batch 33 proposal, F07-U32). Personal copy needs view.create, a shared copy view.create.shared. Name gets the (copy) suffix, RULE-26'
+      parameters: [ { $ref: '#/components/parameters/ViewId' } ]
+      requestBody: { required: false, content: { application/json: { schema: { type: object, properties: { name: { type: string }, scope: { type: string, enum: [personal, team, workspace] }, team_id: { type: string, format: uuid } } } } } }
+      responses:
+        '201': { description: created, content: { application/json: { schema: { $ref: '#/components/schemas/ViewResponse' } } } }
+        '409': { description: view.name_taken }
+  /views/{id}/owner:
+    put:
+      tags: [views]
+      operationId: setViewOwner
+      summary: 'Change the owner (batch 33 proposal). Atom view.edit and (current owner or view.create.shared). The new owner must be able to read the scope; RULE-36 applies'
+      parameters: [ { $ref: '#/components/parameters/ViewId' } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [user_id], properties: { user_id: { type: string, format: uuid } } } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/ViewResponse' } } } }
+  /views/{id}/move:
+    post:
+      tags: [views]
+      operationId: moveView
+      summary: 'Move to another scope (Personal, Workspace, a team). Batch 33 proposal. Team or workspace scope needs view.create.shared'
+      parameters: [ { $ref: '#/components/parameters/ViewId' } ]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [scope], properties: { scope: { type: string, enum: [personal, team, workspace] }, team_id: { type: string, format: uuid } } } } } }
+      responses:
+        '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/ViewResponse' } } } }
+        '409': { description: view.name_taken }
+  /views/{id}/export.csv:
+    get:
+      tags: [views]
+      operationId: exportViewCsv
+      summary: 'CSV of the view items under the viewer predicate, 50,000 rows cap, then the F21 export job (202). Atom export.view. Batch 33 proposal'
+      parameters: [ { $ref: '#/components/parameters/ViewId' } ]
+      responses:
+        '200': { description: text/csv stream }
+        '202': { description: export job accepted, over the row cap }
   /views/{id}/pins:
     put:
       tags: [views]
@@ -664,6 +702,7 @@ components:
         filter: { $ref: '#/components/schemas/FilterAst' }
         query_text: { type: [string, 'null'] }
         display: { $ref: '#/components/schemas/Display' }
+        insights: { type: [object, 'null'], description: 'batch 33, after the first release: {v, measure, slice, segment, granularity, hide_empty_segment, include_archived}; schema schemas/insights.v1.json; written by PATCH with view.edit and entitlement view_insights' }
         filter_schema_version: { type: integer }
         display_schema_version: { type: integer }
         is_system: { type: boolean }
@@ -1355,39 +1394,42 @@ Everything goes through the persisted mutation queue (ADR-012 point 3) with `Ide
 
 ## 10. Work units
 
-| ID | Title | Side | Files to create | Depends on | Acceptance criteria | Size | Parallel with |
-|---|---|---|---|---|---|---|---|
-| F07-U01 | Contract + schemas + fixtures skeleton | docs/infra | `draqen-api/contract/views-search.yaml`, `contract/schemas/filter-ast.v1.json`, `contract/conformance/query/{tokens.json,registry.fixture.json}` | F2 contract | OpenAPI lints (Spectral), filter-ast schema validates `04` 9.7 examples; mock server serves every path | S | all |
-| F07-U02 | Registry (issue/project/customer) + Validate + Normalize + hash | api | `internal/filter/{ast,registry,registry_issue,registry_project,registry_customer,validate,limits,normalize,hash}.go` + tests | U01, fields.Defs | every key of 04 9.7 present; limits enforced; normal-form properties; `GET /filters/registry` | M | U03, U05 |
-| F07-U03 | Relative dates, durations, value resolution | api | `internal/filter/{reldate,duration,values}.go` | U02 | `reldate-cases` pass incl. DST, leap day, month end | S | U02 |
-| F07-U04 | Compiler core + visibility composition | api | `internal/filter/{compile,compile_scalar,compile_string,compile_date,compile_vis,plan}.go` | U02, U03, authz.SQL | sem-cases (scalar/string/date) pass on PG; golden SQL for the S8 shapes of 8.2.3 note 0 (effective team set, constant `workspace_id` in subqueries, customer UNION; Spike patch (Nov 19)); `ErrNoVisibility`; `/*vis*/` marker test; injection tests | L | U05 |
-| F07-U05 | Relations, to-many, custom fields, FTS node | api | `internal/filter/{compile_rel,compile_custom,compile_fts}.go` | U04 | `some/every/none` cases; custom field GIN + expression index; limits on EXISTS | M | U06 |
-| F07-U06 | Ordering + keyset + cursor | api | `internal/filter/{order,keyset,cursor}.go`, `order.registry.json` | U04 | `order-cases` and walk property tests (no dup/gap, back/forward symmetry, NULL phases, ties) | M | U05 |
-| F07-U07 | Go evaluator + Prefilter | api | `internal/filter/{evaluate,prefilter}.go` | U02 | Go evaluator equals SQL on `sem-cases` | M | U04 |
-| F07-U08 | Go lexer/parser/printer/diag | api | `internal/querylang/{lexer,parser,ast_build,negate,sugar,printer,diag,hints}.go` | U02 | parse/print/roundtrip/error cases pass; fuzz 5 min no panic | L | U09 |
-| F07-U09 | JS `query-lang` package (parser, printer, normalize, complete) | ui | `draqen-ui/packages/query-lang/src/*.ts` | U01 | same conformance cases pass in vitest; < 12 KB gzip; no DOM deps | L | U08 |
-| F07-U10 | Conformance suite assets + CI job | infra | `contract/conformance/query/*.jsonl`, `datasets/*.json`, CI `conformance-diff`, `sync-conformance` | U08, U09 | suite counts per file met; Go vs JS diff job red on injected divergence | M | U11 |
-| F07-U11 | Filter HTTP endpoints | api | `internal/filter/http_{registry,parse,validate,suggest}.go` | U02, U08 | contract tests; `ParseResponse` for sample texts; suggest respects atoms | M | U10 |
-| F07-U12 | Search core (issues): tsquery (prefix form), ranking, cap, keyset, shorthand | api | `internal/search/{service,request,issues,issues_comments,rank,tsquery,shorthand,mentions}.go` | U04, U06, U08 | EXPLAIN uses indexes 31 and 32 (prefix `to_tsquery('simple','abc:*')`; no trigram on titles, Spike patch (Nov 19), S8); Quick p95 < 40 ms at c=8 on 1M issues; cap 500; relevance order deterministic; shorthand cases | L | U13 |
-| F07-U13 | Search other types + snippets + recents + command + reindex | api | `internal/search/{projects,documents,customers,users,views,snippet,command,recents,engine}.go`, `http_{search,command,recent,reindex}.go` | U12 | snippet escaping tests; visibility tests per type; command p95 < 80 ms | L | U12 |
-| F07-U14 | Views service: CRUD, versions, visible set, seed (service layer) | api | `internal/views/{service,visible,create,update,delete,restore,versions,limits,seed,items}.go` | U04, U06 | RULE-25..28, 36, 37; visible-set query tests; `SeedSystem` idempotent | L | U15 |
-| F07-U30 | Views HTTP handlers (list, get, create, update, delete, restore, items, versions) | api | `internal/views/http_{list,get,create,update,delete,restore,items,versions}.go` | F07-U14 | handlers bind/validate/call service/serialise only; ETag and `expected_version` per contract; permission atoms and entitlement keys enforced; handler tests with fake service | M | U15 |
-| F07-U15 | Shares, share links, pins | api | `internal/views/{shares,sharelinks,pins}.go`, `http_{shares,sharelinks,pins}.go` | U14 | RULE-29/30/35; token shown once; guest principal tests | M | U16 |
-| F07-U16 | Subscriptions + matcher + digest | api | `internal/views/{subscriptions,matcher,matcher_prefilter,digest}.go`, `http_subscription.go`, worker wiring | U07, U14 | RULE-31..34; loads: 10k subs x 500 ids/run < 2 s; no restricted leak test | L | U15 |
-| F07-U17 | Events, outbox, audit, rate cost wiring | api | `internal/views/events.go`, `internal/search/events.go`, addenda `catalogs/addenda/F07-*.md` | U14 | every emitted name exists in catalogue + addendum; audit rows verified | S | U15 |
-| F07-U18 | JS query engine | ui | `draqen-ui/packages/query-engine/src/{engine,types,store,evaluate,candidates,order,reldate,group,localsearch,registry_swap,index}.ts` | U09, F26 store contract | sem/order/reldate cases pass; completeness rules table-tested; perf budget tests | L | U19 |
-| F07-U19 | Filter UI: FilterBar, builder, pickers, chips | ui | `src/features/filters/{FilterBar,FilterBuilder,GroupNode,ConditionRow,FieldPicker,ValueEditor,FilterChips}.tsx`, `src/features/filters/index.ts` | U09, U11, mocks | builder<->text round trip e2e; keyboard-only operable; axe clean | L | U18, U20 |
-| F07-U20 | Query editor (CodeMirror) | ui | `src/features/filters/QueryEditor.tsx`, `src/features/filters/cm-lang.ts`, `src/features/filters/QueryHistory.tsx` | U09 | squiggles + hints from conformance error cases; chunk < 60 KB gz lazy; Shadow DOM styles | M | U19 |
-| F07-U21 | Views UI: list page, save dialog, header, share/subscribe/versions dialogs | ui | `src/features/views/*` | U14-U16 mocks, U19 | tabs, create/edit/restore flows, optimistic + rollback tests | L | U22 |
-| F07-U22 | Search UI: page, top bar input, rows, recents | ui | `src/features/search/*` | U12, U13 mocks | grouped sections, cap message, snippets sanitised, offline mode | M | U21, U23 |
-| F07-U23 | Command menu + providers | ui | `src/features/command-menu/*` | U18, F26 | opens < 50 ms; local-first providers; prefix chips; permission filtering | M | U22 |
-| F07-U24 | Seed/fixtures/mocks | infra | `draqen-api/testdata/f07/*`, `draqen-ui/mocks/f07/*` (MSW handlers) | U01 | mock server returns realistic pages; 1M-issue seed script | S | all |
-| F07-U25 | Contract tests | api | `draqen-api/internal/{filter,search,views}/contract_test.go` | U01, U11, U13, U15 | OpenAPI conformance (schemathesis-style) green on all paths | S | U26 |
-| F07-U26 | Perf + EXPLAIN + load tests | infra | `tests/perf/f07_*.go`, k6 scripts | U12, U14, U16 | budgets of section 11 met at 1M issues | M | U25 |
-| F07-U27 | E2E (Playwright) | ui | `e2e/f07/*.spec.ts` | U19-U23 | flows in section 11 pass incl. offline/fallback | M | - |
-| F07-U28 | Docs | docs | `docs/api/query-language.md`, `docs/user/search-and-views.md` | U08 | grammar page generated from EBNF; examples executed in CI | S | all |
-| F07-U29 | Predicate compiler export of the JS engine | ui | `draqen-ui/packages/query-engine/src/{predicate,accessor}.ts`, exported as `compilePredicate` | U18 | `compilePredicate(filter: Filter, ctx: {me, tz, now, registry}): (row: RowAccessor) => boolean`, `RowAccessor = (field: string) => unknown` (slot-based accessors allowed); same `ast-sem-*`/`reldate`/`str-fold` conformance cases pass through it; returns `{unsupported: FallbackReason}` for non-local fields; zero allocations per row on scalar filters (bench 50k rows < 8 ms) | S | U19-U23 |
-| F07-U31 | Sync provider for view | api | `internal/views/syncprov/view.go` | F07-U14, F17-U14 | Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for View with visible-set projection (personal, team, workspace, shared) in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms | M | F17-U14 |
+| ID | Title | Side | Slice | Files to create | Depends on | Acceptance criteria | Size | Parallel with |
+|---|---|---|---|---|---|---|---|---|
+| F07-U01 | Contract + schemas + fixtures skeleton | docs/infra |  | `draqen-api/contract/views-search.yaml`, `contract/schemas/filter-ast.v1.json`, `contract/conformance/query/{tokens.json,registry.fixture.json}` | F2 contract | OpenAPI lints (Spectral), filter-ast schema validates `04` 9.7 examples; mock server serves every path | S | all |
+| F07-U02 | Registry (issue/project/customer) + Validate + Normalize + hash | api |  | `internal/filter/{ast,registry,registry_issue,registry_project,registry_customer,validate,limits,normalize,hash}.go` + tests | U01, fields.Defs | every key of 04 9.7 present; limits enforced; normal-form properties; `GET /filters/registry` | M | U03, U05 |
+| F07-U03 | Relative dates, durations, value resolution | api |  | `internal/filter/{reldate,duration,values}.go` | U02 | `reldate-cases` pass incl. DST, leap day, month end | S | U02 |
+| F07-U04 | Compiler core + visibility composition | api |  | `internal/filter/{compile,compile_scalar,compile_string,compile_date,compile_vis,plan}.go` | U02, U03, authz.SQL | sem-cases (scalar/string/date) pass on PG; golden SQL for the S8 shapes of 8.2.3 note 0 (effective team set, constant `workspace_id` in subqueries, customer UNION; Spike patch (Nov 19)); `ErrNoVisibility`; `/*vis*/` marker test; injection tests | L | U05 |
+| F07-U05 | Relations, to-many, custom fields, FTS node | api |  | `internal/filter/{compile_rel,compile_custom,compile_fts}.go` | U04 | `some/every/none` cases; custom field GIN + expression index; limits on EXISTS | M | U06 |
+| F07-U06 | Ordering + keyset + cursor | api |  | `internal/filter/{order,keyset,cursor}.go`, `order.registry.json` | U04 | `order-cases` and walk property tests (no dup/gap, back/forward symmetry, NULL phases, ties) | M | U05 |
+| F07-U07 | Go evaluator + Prefilter | api |  | `internal/filter/{evaluate,prefilter}.go` | U02 | Go evaluator equals SQL on `sem-cases` | M | U04 |
+| F07-U08 | Go lexer/parser/printer/diag | api |  | `internal/querylang/{lexer,parser,ast_build,negate,sugar,printer,diag,hints}.go` | U02 | parse/print/roundtrip/error cases pass; fuzz 5 min no panic | L | U09 |
+| F07-U09 | JS `query-lang` package (parser, printer, normalize, complete) | ui |  | `draqen-ui/packages/query-lang/src/*.ts` | U01 | same conformance cases pass in vitest; < 12 KB gzip; no DOM deps | L | U08 |
+| F07-U10 | Conformance suite assets + CI job | infra |  | `contract/conformance/query/*.jsonl`, `datasets/*.json`, CI `conformance-diff`, `sync-conformance` | U08, U09 | suite counts per file met; Go vs JS diff job red on injected divergence | M | U11 |
+| F07-U11 | Filter HTTP endpoints | api |  | `internal/filter/http_{registry,parse,validate,suggest}.go` | U02, U08 | contract tests; `ParseResponse` for sample texts; suggest respects atoms | M | U10 |
+| F07-U12 | Search core (issues): tsquery (prefix form), ranking, cap, keyset, shorthand | api |  | `internal/search/{service,request,issues,issues_comments,rank,tsquery,shorthand,mentions}.go` | U04, U06, U08 | EXPLAIN uses indexes 31 and 32 (prefix `to_tsquery('simple','abc:*')`; no trigram on titles, Spike patch (Nov 19), S8); Quick p95 < 40 ms at c=8 on 1M issues; cap 500; relevance order deterministic; shorthand cases | L | U13 |
+| F07-U13 | Search other types + snippets + recents + command + reindex | api |  | `internal/search/{projects,documents,customers,users,views,snippet,command,recents,engine}.go`, `http_{search,command,recent,reindex}.go` | U12 | snippet escaping tests; visibility tests per type; command p95 < 80 ms | L | U12 |
+| F07-U14 | Views service: CRUD, versions, visible set, seed (service layer) | api |  | `internal/views/{service,visible,create,update,delete,restore,versions,limits,seed,items}.go` | U04, U06 | RULE-25..28, 36, 37; visible-set query tests; `SeedSystem` idempotent | L | U15 |
+| F07-U30 | Views HTTP handlers (list, get, create, update, delete, restore, items, versions) | api |  | `internal/views/http_{list,get,create,update,delete,restore,items,versions}.go` | F07-U14 | handlers bind/validate/call service/serialise only; ETag and `expected_version` per contract; permission atoms and entitlement keys enforced; handler tests with fake service | M | U15 |
+| F07-U15 | Shares, share links, pins | api |  | `internal/views/{shares,sharelinks,pins}.go`, `http_{shares,sharelinks,pins}.go` | U14 | RULE-29/30/35; token shown once; guest principal tests | M | U16 |
+| F07-U16 | Subscriptions + matcher + digest | api |  | `internal/views/{subscriptions,matcher,matcher_prefilter,digest}.go`, `http_subscription.go`, worker wiring | U07, U14 | RULE-31..34; loads: 10k subs x 500 ids/run < 2 s; no restricted leak test | L | U15 |
+| F07-U17 | Events, outbox, audit, rate cost wiring | api |  | `internal/views/events.go`, `internal/search/events.go`, addenda `catalogs/addenda/F07-*.md` | U14 | every emitted name exists in catalogue + addendum; audit rows verified | S | U15 |
+| F07-U18 | JS query engine | ui |  | `draqen-ui/packages/query-engine/src/{engine,types,store,evaluate,candidates,order,reldate,group,localsearch,registry_swap,index}.ts` | U09, F26 store contract | sem/order/reldate cases pass; completeness rules table-tested; perf budget tests | L | U19 |
+| F07-U19 | Filter UI: FilterBar, builder, pickers, chips | ui |  | `src/features/filters/{FilterBar,FilterBuilder,GroupNode,ConditionRow,FieldPicker,ValueEditor,FilterChips}.tsx`, `src/features/filters/index.ts` | U09, U11, mocks | builder<->text round trip e2e; keyboard-only operable; axe clean | L | U18, U20 |
+| F07-U20 | Query editor (CodeMirror) | ui |  | `src/features/filters/QueryEditor.tsx`, `src/features/filters/cm-lang.ts`, `src/features/filters/QueryHistory.tsx` | U09 | squiggles + hints from conformance error cases; chunk < 60 KB gz lazy; Shadow DOM styles | M | U19 |
+| F07-U21 | Views UI: list page, save dialog, header, share/subscribe/versions dialogs | ui |  | `src/features/views/*` | U14-U16 mocks, U19 | tabs, create/edit/restore flows, optimistic + rollback tests | L | U22 |
+| F07-U22 | Search UI: page, top bar input, rows, recents | ui |  | `src/features/search/*` | U12, U13 mocks | grouped sections, cap message, snippets sanitised, offline mode | M | U21, U23 |
+| F07-U23 | Command menu + providers | ui |  | `src/features/command-menu/*` | U18, F26 | opens < 50 ms; local-first providers; prefix chips; permission filtering | M | U22 |
+| F07-U24 | Seed/fixtures/mocks | infra |  | `draqen-api/testdata/f07/*`, `draqen-ui/mocks/f07/*` (MSW handlers) | U01 | mock server returns realistic pages; 1M-issue seed script | S | all |
+| F07-U25 | Contract tests | api |  | `draqen-api/internal/{filter,search,views}/contract_test.go` | U01, U11, U13, U15 | OpenAPI conformance (schemathesis-style) green on all paths | S | U26 |
+| F07-U26 | Perf + EXPLAIN + load tests | infra |  | `tests/perf/f07_*.go`, k6 scripts | U12, U14, U16 | budgets of section 11 met at 1M issues | M | U25 |
+| F07-U27 | E2E (Playwright) | ui |  | `e2e/f07/*.spec.ts` | U19-U23 | flows in section 11 pass incl. offline/fallback | M | - |
+| F07-U28 | Docs | docs |  | `docs/api/query-language.md`, `docs/user/search-and-views.md` | U08 | grammar page generated from EBNF; examples executed in CI | S | all |
+| F07-U29 | Predicate compiler export of the JS engine | ui |  | `draqen-ui/packages/query-engine/src/{predicate,accessor}.ts`, exported as `compilePredicate` | U18 | `compilePredicate(filter: Filter, ctx: {me, tz, now, registry}): (row: RowAccessor) => boolean`, `RowAccessor = (field: string) => unknown` (slot-based accessors allowed); same `ast-sem-*`/`reldate`/`str-fold` conformance cases pass through it; returns `{unsupported: FallbackReason}` for non-local fields; zero allocations per row on scalar filters (bench 50k rows < 8 ms) | S | U19-U23 |
+| F07-U31 | Sync provider for view | api |  | `internal/views/syncprov/view.go` | F07-U14, F17-U14 | Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for View with visible-set projection (personal, team, workspace, shared) in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms | M | F17-U14 |
+| F07-U32 | API: duplicate view, change owner, move scope, export CSV | api |  | `internal/views/{duplicate,owner,move,export_csv}.go`, `http_{duplicate,owner,move,export}.go` | F07-U14, F07-U30, F07-U15 | `POST /v1/views/{id}/duplicate`, `PUT /v1/views/{id}/owner`, `POST /v1/views/{id}/move`, `GET /v1/views/{id}/export.csv` per `ui/issue-list-surfaces.md` 7; RULE-26 name suffix and `view.name_taken`; RULE-36 owner and scope rules; CSV through the viewer's predicate with a 50,000 row cap (over it the F21 export job); atoms `view.create`, `view.create.shared`, `view.edit`, `export.view`; events `view.created` (copy) and `view.updated`; contract tests | M | F07-U33 |
+| F07-U33 | UI: saved-view `...` menu (Issue view options), view details panel with its own menu, favorite star, shared `viewActions` registry | ui |  | `src/features/view-menu/{ViewOptionsMenu,ViewDetailsPanel,ViewOwnerPicker,MoveViewMenu}.tsx`, `src/features/view-menu/viewActions.ts` | F07-U21, F07-U32 | Menu rows and omission rules of `ui/issue-list-surfaces.md` 7; Owner and Move to pickers; Export issues as CSV downloads; Slack notifications row only with `chat_integrations`; details panel and menu share one registry; axe 0 serious | M | F07-U32 |
+| F07-U34 | API: `saved_views.insights` (measure, slice, segment, options) in view create and PATCH; per-user override | api | after | `internal/views/insights_spec.go`, `schemas/insights.v1.json` | F07-U14, F07-U30 | `insights` JSON validated against `insights.v1.json` (enum values equal F08 insights request); stored with the view version; personal override table reused (`saved_view_user_state`); entitlement `view_insights` on write (402) | S | F08-U42 |
 
 ## 11. Test plan
 

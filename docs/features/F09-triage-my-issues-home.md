@@ -72,7 +72,7 @@ Store entities (sync store, section 9): `favorites`, `recent_items`, `navigation
 
 ## 3. Data
 
-### 3.1 Tables used (no new tables)
+### 3.1 Tables used (one new table in batch 33: `favorite_folders`, proposal)
 | Table | Owner | Use |
 |---|---|---|
 | `issues` (`triage_state`, `triage_entered_at`, `triage_snoozed_until`, `triaged_at`, `triaged_by_id`, `channel`, `intake_source_id`, `reporter_id`, `created_by_id`, `resolution_id`, `status_category`, `sla_state`, `sla_next_due_at`) | 02 3.6 | triage queue, my issues |
@@ -83,7 +83,7 @@ Store entities (sync store, section 9): `favorites`, `recent_items`, `navigation
 | `intake_sources` | 05 | source icon/name |
 | `user_prefs` (`default_home`, `default_home_ref_id`, `shell_layout`) | 03 3.34 | home target and sidebar layout |
 | `settings` / `setting_defs` | 03 3.29-3.30 | team triage settings, `shell.layout`, `home.*` defaults |
-| `favorites`, `recent_items` | 04 10.1, 10.2 | favorites, `O I` |
+| `favorites`, `favorite_folders` (new, batch 33), `recent_items` | 04 10.1, 10.1b, 10.2 | favorites with folders, `O I` |
 | `saved_views` (`system_key` `my.*`), `saved_view_pins` | 04 9.1, 9.6 | pinned views in sidebar and Home |
 | `git_links` | 06 6.3 | `review_requests` widget |
 | `inbox_counters` | 06 8.7 | unread badge in navigation |
@@ -109,6 +109,8 @@ Store entities (sync store, section 9): `favorites`, `recent_items`, `navigation
 | 06 | retention keys | `me.recent_items` (90 d / 100 rows), no other | |
 | 06 | entitlement keys | uses existing `core`, `triage`, `triage_rules`, `sla`, `integrations_git` | none new |
 | 04 | `saved_view_pins` | none; sidebar pins resolved as read | |
+| 04 | **R-F09-9 (batch 33, proposal)** new table `favorite_folders {id, workspace_id, user_id, name, sort_key, created_at, updated_at}` (`data-model/04` 10.1b) and `favorites.folder_id uuid null` replacing the reserved text column `folder` (always null today, so no backfill); unique `(user_id, lower(name))`; max 50 folders per user | sidebar Favorites folders (`ui/issue-list-surfaces.md` 1.2) |
+| 04 | `shell_layout` JSON schema gains `inbox_badge` (`count`, `dot`, `none`) and `favorites_open` (folder ids) | no column, inside the existing 16 KB `user_prefs.shell_layout` |
 | F-views | `ExtraPredicate` (2.1) | | |
 
 ### 3.4 Tab sources (rule: never persisted as saved filters)
@@ -167,7 +169,8 @@ Conventions: `12-api-conventions.md` (keyset pagination `first` default 50 max 2
 | `GET /v1/me/navigation` | `me.permissions.read` | `core` | |
 | `PUT /v1/me/shell-layout`, `DELETE /v1/me/shell-layout` | `me.layout.edit` | `core` | |
 | `GET/PUT/DELETE /v1/admin/shell-layout`, `GET/PUT/DELETE /v1/admin/home-layout` | `workspace.settings.edit` | `core` | audit `log`, event `setting.updated` |
-| `GET/POST /v1/me/favorites`, `POST /v1/me/favorites/{id}/move`, `DELETE /v1/me/favorites/{id}` | `me.favorites.manage` + read of target | `core` | |
+| `GET/POST /v1/me/favorites`, `POST /v1/me/favorites/{id}/move`, `DELETE /v1/me/favorites/{id}` | `me.favorites.manage` + read of target | `core` | `GET` returns folders with nested items; `POST` and `move` accept `folder_id` (batch 33) |
+| `POST /v1/me/favorites/folders`, `PATCH/DELETE /v1/me/favorites/folders/{id}`, `POST /v1/me/favorites/folders/{id}/move` | `me.favorites.manage` | `core` | folders, one level, 50 per user; delete returns items to the root (batch 33, unit F09-27) |
 | `GET /v1/me/recents`, `POST /v1/me/recents` | `me.favorites.manage` | `core` | |
 
 Error codes: `gate_failed` (422, accept/decline/duplicate status changes), `conflict` (409, version), `triage_invalid_state` (409), `triage_disabled` (409, team has `triage.enabled=false`), `triage_restricted` (403), `validation_failed` with field codes `decline_reason_required`, `decline_text_required`, `duplicate_target_invalid`, `duplicate_self`, `snooze_out_of_range`, `status_not_allowed`, `responsible_invalid`, `limit_reached`, `layout_too_large`, `unknown_widget`; `entitlement_required` (feature `triage_rules`, `integrations_git`); `forbidden`, `not_found`.
@@ -468,6 +471,41 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/FavoriteMove'}}}}
       responses:
         '200': {description: moved, content: {application/json: {schema: {$ref: '#/components/schemas/Favorite'}}}}
+        '422': {$ref: '#/components/responses/Problem'}
+  /v1/me/favorites/folders:
+    post:
+      operationId: createFavoriteFolder
+      summary: Idempotent by (user, lower(name)); 200 when it exists. Batch 33 proposal
+      x-permissions: [me.favorites.manage]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [name], properties: {name: {type: string, minLength: 1, maxLength: 60}}}}}}
+      responses:
+        '200': {description: already existed, content: {application/json: {schema: {$ref: '#/components/schemas/FavoriteFolder'}}}}
+        '201': {description: created, content: {application/json: {schema: {$ref: '#/components/schemas/FavoriteFolder'}}}}
+        '422': {$ref: '#/components/responses/Problem'}
+  /v1/me/favorites/folders/{id}:
+    patch:
+      operationId: renameFavoriteFolder
+      x-permissions: [me.favorites.manage]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [name], properties: {name: {type: string, minLength: 1, maxLength: 60}}}}}}
+      responses:
+        '200': {description: renamed, content: {application/json: {schema: {$ref: '#/components/schemas/FavoriteFolder'}}}}
+        '409': {$ref: '#/components/responses/Problem'}
+    delete:
+      operationId: removeFavoriteFolder
+      summary: Items move to the root in the same transaction; they are not deleted
+      x-permissions: [me.favorites.manage]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '204': {description: removed (idempotent)}
+  /v1/me/favorites/folders/{id}/move:
+    post:
+      operationId: moveFavoriteFolder
+      x-permissions: [me.favorites.manage]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/FavoriteMove'}}}}
+      responses:
+        '200': {description: moved, content: {application/json: {schema: {$ref: '#/components/schemas/FavoriteFolder'}}}}
         '422': {$ref: '#/components/responses/Problem'}
   /v1/me/recents:
     get:
@@ -796,6 +834,15 @@ components:
       properties:
         target_type: {type: string, enum: [issue, project, view, dashboard, document, cycle, team, kb_article, customer, roadmap]}
         target_id: {type: string, format: uuid}
+        folder_id: {type: [string, 'null'], format: uuid, description: 'batch 33: put the new favorite into a folder (null = root)'}
+    FavoriteFolder:
+      type: object
+      required: [id, name, sort_key]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        sort_key: {type: string}
+        items: {type: array, items: {$ref: '#/components/schemas/Favorite'}}
     Favorite:
       type: object
       required: [id, target_type, target_id, sort_key]
@@ -804,18 +851,19 @@ components:
         target_type: {type: string}
         target_id: {type: string, format: uuid}
         sort_key: {type: string}
+        folder_id: {type: [string, 'null'], format: uuid}
         title: {type: string}
         icon: {type: [string, 'null']}
         route: {type: string}
         created_at: {type: string, format: date-time}
     FavoriteMove:
       type: object
-      properties: {after_id: {type: [string, 'null'], format: uuid}, before_id: {type: [string, 'null'], format: uuid}}
-      description: at least one non-null; both null moves nothing and returns 422
+      properties: {after_id: {type: [string, 'null'], format: uuid}, before_id: {type: [string, 'null'], format: uuid}, folder_id: {type: [string, 'null'], format: uuid, description: 'batch 33: destination folder (null = root); after_id and before_id are relative to the destination list'}}
+      description: at least one of after_id, before_id or folder_id; all null moves nothing and returns 422
     FavoritePage:
       type: object
       required: [nodes]
-      properties: {nodes: {type: array, items: {$ref: '#/components/schemas/Favorite'}}}
+      properties: {nodes: {type: array, description: 'display order; each node is a Favorite (root item) or a FavoriteFolder with nested items (batch 33)', items: {oneOf: [{$ref: '#/components/schemas/Favorite'}, {$ref: '#/components/schemas/FavoriteFolder'}]}}}
     Visit:
       type: object
       required: [target_type, target_id, visited_at]
@@ -844,7 +892,8 @@ components:
 | `issue.status_changed` (`via=triage`), `issue.priority_changed`, `issue.assignee_added|removed`, `issue.type_changed`, `issue.project_changed`, `issue.label_added`, `issue.component_added`, `issue.customer_changed`, `issue.moved`, `issue.resolution_changed` | produced by 02 `Update`/`MoveTeam` under one `change_group_id` | `via=triage` in `status_changed`; `source=triage` in `assignee_added` |
 | `comment.created` | decline notification (external), accept note | none |
 | `email_message.queued` | produced by 05/06 from the external comment/`ticket_status` notification | none |
-| `favorite.added`, `favorite.removed`, `favorite.reordered` | favorites API | `target_type` enum extension already in `catalogs/addenda/04-events.md` |
+| `favorite.added`, `favorite.removed`, `favorite.reordered` | favorites API | `target_type` enum extension already in `catalogs/addenda/04-events.md`; batch 33: `favorite.added` and `favorite.reordered` gain `folder_id` (`catalogs/addenda/M01-events.md`) |
+| `favorite_folder.created`, `favorite_folder.updated`, `favorite_folder.deleted` | folders API (batch 33, proposal) | new, bookkeeping events (outbox and user-channel realtime, no webhook, no rule); payload `folder {id, name}`, `items_moved` on delete |
 | `user_prefs.updated` | shell layout, default home, home layout, my issue state | `keys` may contain `shell_layout`, `default_home`, `home_layout`, `my_issues_state` |
 | `setting.updated` | admin default layouts and triage settings | key names of 3.6 / `shell.layout` |
 
@@ -915,6 +964,7 @@ Visibility rules:
 | RULE-22 | Mentioned = issues with a `mentions` row for the viewer (any of issue description/AC/notes/comments), ordered by the latest mention; one row per issue. | |
 | RULE-23 | Tab counts = open (non-closed) issues visible to the viewer, capped at 999, cached 30 s per user and invalidated by realtime events on the user channel. | |
 | RULE-24 | Favorites: unique per `(user, target_type, target_id)`; adding an existing favorite returns 200; max 200 per user (422 `limit_reached`); adding requires read access to the target; targets later becoming unreadable are hidden from the list (not deleted) and reappear when access returns; deleted targets are removed by the cleanup consumer. `folder` is always null in v1. | `favorites.error.limit` |
+| RULE-24a | (batch 33, proposal) Folders: one level (a folder cannot hold a folder); a favorite is in the root or in exactly one folder; max 50 folders and 200 favorites per user (422 `limit_reached`); folder names 1..60 chars, unique per user case-insensitively (409 `conflict` code `folder_name_taken` on rename, create is idempotent); removing a folder moves its items to the root in the same transaction (never deletes favorites); moving a favorite into a folder recomputes its `sort_key` inside that folder's list; `GET /v1/me/favorites` returns nodes in display order (folders and root items share one `sort_key` space); a favorite whose target became unreadable is hidden inside its folder too; empty folders stay. | `favorites.error.folder_name_taken` |
 | RULE-25 | Favorite order = `sort_key` collate "C"; `move` computes `fracindex.Between(prev.sort_key, next.sort_key)` inside a `SELECT ... FOR UPDATE` of the two neighbours; concurrent moves converge (last writer wins, order always total because of the `(sort_key, id)` tie-break). | |
 | RULE-26 | Recents: client batches visits (every 10 s and on unload); server upserts at most once per 60 s per target (04 10.2 SQL); only targets readable by the viewer are stored; list returns the newest 30 (max 100) readable targets; retention 100 rows / 90 days via job `me.prune_recents`. | |
 | RULE-27 | Shell layout resolution order: code default tree -> workspace `shell.layout` -> role `shell.layout` (first role of `authz.RolesOf` that has one) -> user `user_prefs.shell_layout`. Ids in `locked` (from workspace or role level) cannot be hidden, moved out of their section or reordered by the user: user changes to them are discarded and returned in `ignored_locked`. Unknown/inaccessible ids are ignored. | `shell.error.locked` |
@@ -1175,6 +1225,11 @@ Queue and My issues first paint from the local index and are then reconciled wit
 | F09-24 | Contract tests | api | `tests/contract/f09/{triage,myissues,home,navigation}_contract_test.go` | 01, handlers | every operation validated against `triage-home.yaml` (status, schema, error codes) | M | after handlers |
 | F09-25 | E2E | ui | `tests/e2e/f09/{triage,my-issues,home,sidebar}.spec.ts` | UI units | scenarios in section 11 pass on Floci + docker | M | last |
 | F09-26 | Docs update | docs | `docs/ui/views-search-home.md` addendum section links, shortcut `E` row proposal | all | doc links resolve | S | any |
+| F09-27 | Favorites folders backend (`favorite_folders`, `folder_id`, endpoints, RULE-24a, events, cleanup) | api | `internal/navigation/{handler_favorite_folders,favorite_folders_repo,favorites_tree}.go`, migration request R-F09-9 | F09-12 | One level, limits 50 and 200, idempotent create, delete moves items to the root, move with `folder_id` and relative ids, tree order, unreadable targets hidden, RLS and own-rows tests, events `favorite_folder.*` | M | F09-28 |
+| F09-28 | Sidebar Favorites tree UI (folders, nested items, drag in and out, folder menu, item menu with Move to, Create new folder, keyboard) | ui | `src/features/navigation/{FavoritesTree,FavoriteFolderRow,FavoriteItemMenu,FolderMenu,useFavoritesTree}.tsx` | F09-21, F09-27 | Linear-style menus (Copy URL, Move to, Remove favorite; Copy URLs, Rename, Remove folder); drag and keyboard reorder with announcements; optimistic moves with rollback on `limit_reached`; open state in `shell_layout.favorites_open`; axe 0 serious | M | F09-27 |
+| F09-29 | Drafts page and sidebar item (`/drafts`, `G Shift+D`, count badge, resume, delete) | ui | `src/features/drafts/{DraftsPage,DraftRow,useDrafts}.tsx` | F09-21, F04-U49, F04-U24 | Lists server drafts newest first; Resume opens the composer with the draft; Delete with undo toast; hidden for customers; badge hidden at zero; empty state | M | F09-30 |
+| F09-30 | Sidebar Inbox badge (count, dot, none) and sidebar item and section menus (Visibility, Customize, Copy link, Mark all as read, team header menu) | ui | `src/features/navigation/{InboxBadge,SidebarItemMenu,SectionMenu,TeamHeaderMenu}.tsx` | F09-21, F17-U18, F17-U07 | Badge from `inbox_counters` realtime, capped at 99+; `shell_layout.inbox_badge` persisted; Mark all as read calls F17 `all_read`; locked items cannot be hidden (RULE-27); menu entries omitted without their atom | S | F09-29 |
+| F09-31 | Tests: favorites folders, drafts page, sidebar badge | infra | `tests/e2e/f09/{favorites-folders,drafts,sidebar-badge}.spec.ts`, `tests/contract/f09/folders_test.go` | F09-27, F09-28, F09-29, F09-30 | Limits, idempotency, tenant isolation (RLS), cross-user isolation, folder delete keeps items, order after concurrent moves, drafts count equals list, badge updates on realtime | S | |
 
 ## 11. Test plan
 

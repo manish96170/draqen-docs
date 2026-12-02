@@ -154,6 +154,8 @@ paths:
         - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 50}}
         - {name: after, in: query, schema: {type: string}}
         - {name: count, in: query, schema: {type: boolean, default: false}}
+        - {name: order, in: query, schema: {type: string, enum: [starts_at_desc, starts_at_asc], default: starts_at_desc}, description: 'batch 33 (F11-34): starts_at_asc with state=upcoming and first=1 gives the next cycle (End of next cycle, Next cycle reminder preset)'}
+        - {name: fields, in: query, schema: {type: string, enum: [full, picker]}, description: 'batch 33: picker returns {id, number, name, starts_at, ends_at, state} only (menu cycle picker; same visibility)'}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/CyclePage'}}}}
         '403': {$ref: 'common.yaml#/components/responses/Forbidden'}
@@ -1383,6 +1385,7 @@ Feature folders: `src/features/cycles/`, `src/features/releases/`. Routes (lazy,
 | F11-30 | Admin docs and settings link-up | docs | | `docs-site/cycles.md`, `docs-site/releases.md`, `ui/planning.md` addendum request | all | docs list settings, limits, undo window | S | any |
 | F11-31 | Sync providers for cycle and release | api | | `internal/cycles/syncprov/cycle.go`, `internal/releases/syncprov/release.go` | F11-01, F11-11, F17-U14 | Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for Cycle and Release with `authz.SQL` / S1 projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms | M | F17-U14 |
 | F11-32 | Release pipelines: table `release_pipelines`, `versions.pipeline_id`, continuous and scheduled kinds with stages (after first release, batch 27, proposal) | api | after | `internal/releases/pipelines/{service,repo,stages,handler_*}.go`, `db/migrations/planning/<ts>_release_pipelines.sql` | F11-14, 04 7.4 | entitlement `release_pipelines` off by default; continuous pipeline creates a release per deploy event of F20; scheduled pipeline stores stages, target dates and freeze flags; not the plan-limit `releases.max_pipelines` | M | F11-33 |
+| F11-34 | API: cycle list `order` and `fields=picker` (next cycle lookup and the menu cycle picker) | api | | `internal/cycles/http/list_cycles.go`, `internal/cycles/repo/list_picker.go` | F11-02 | `order=starts_at_asc&state=upcoming&first=1` returns the next cycle of the team; `fields=picker` slim projection; keyset stable in both orders; viewer's predicate; contract test | S | F11-31 |
 | F11-33 | UI: Settings > Features > Releases (pipeline list, create, stages editor) (after first release, batch 27, proposal) | ui | after | `src/features/releases/pipelines/{PipelinesPage,PipelineDialog,StagesEditor}.tsx` | F11-32, F26-U21 | hidden without the entitlement; keyboard and axe clean | M | F11-32 |
 
 ## 11. Test plan

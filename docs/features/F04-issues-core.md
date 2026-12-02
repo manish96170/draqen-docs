@@ -41,7 +41,8 @@ Status: draft for review (conventions v2). Module `internal/issues` (backend) an
 | Caller-chosen primary keys on the public API (D-07) | non-goal |
 | Approval workflows on create, recurring issues, time-boxed auto-assignment rules | non-goal |
 | Placeholders for an issue the viewer cannot see (D-08) | non-goal |
-| Batch create, clone issue, trash list endpoint | non-goal |
+| Batch create, trash list endpoint | non-goal |
+| Clone issue ("Make a copy") | **was a non-goal; proposal awaiting owner (batch 33, W1B7-M1): fast-follow slice `ff`, section 4.13, unit F04-U45** |
 | Manual-order write for `order_by=manual` (`SetSortKeys` stays internal) | deferred, after v1 |
 | Rollups (`rollup_*`), demand aggregates (`demand.*`), sortable or filterable aggregates | deferred to the fast-follow slice, after the S8 per-viewer cost measurement (R2-S3) |
 
@@ -330,13 +331,15 @@ Shape owned by F06 section 4.3 (F06 wins): `gate` is the first failing gate by p
 | `PUT /v1/issues/{ref}/assignees` | replace set `{user_ids[], primary_user_id}` | `field.assignees.edit` + `issue.update` (`issue.assign.self` for self-claim) |
 | `POST /v1/issues/{ref}/assignees/me` | claim (`I`), becomes primary if none | `issue.assign.self` |
 | `GET/POST /v1/issues/{ref}/relations`, `DELETE /v1/issues/{ref}/relations/{relation_id}` | blocks, relates, duplicate | `issue.read` / `issue.relation.manage` |
-| `POST /v1/issues/{ref}/duplicate-of` | mark duplicate (behaviour per `workflow.duplicate_behavior`) | `issue.relation.manage` (+ `issue.transition` unless behaviour is link_only) |
+| `POST /v1/issues/{ref}/mark-duplicate` (canonical, owner F05, operationId `markDuplicate`) | mark duplicate (behaviour per `workflow.duplicate_behavior`) | `issue.relation.manage` (+ `issue.transition` unless behaviour is link_only) |
+| `POST /v1/issues/{ref}/duplicate-of` | **alias** of `mark-duplicate` (same handler; body `original_id` is an alias of `original_issue`); dropped from the public contract at the paste check (batch 33, W1B7-A1, proposal) | same |
+| `POST /v1/issues/{ref}/clone` | Make a copy (4.13) | `issue.clone` + `issue.create` + `issue.read` |
 | `POST /v1/issues/{ref}/merge`, `POST /v1/issues/{ref}/merge/undo` | support merge | `issue.merge` (entitlement `service_desk`) |
 | `GET/POST /v1/issues/{ref}/subscribers`, `DELETE /v1/issues/{ref}/subscribers/{user_id}`, `PUT/DELETE /v1/issues/{ref}/subscribers/me` | watchers | `issue.subscriber.manage`, `issue.subscribe` |
 | `POST /v1/issues/batch-update` | batch | `issue.bulk_update` |
 | `GET /v1/issues/similar` | duplicate hints | `issue.read` + `issue.create` |
 | `GET /v1/teams/{team_id}/create-context` | composer bootstrap | `issue.create`, `field.config.read` |
-| `GET/PUT/DELETE /v1/drafts[/{id}]` | server drafts | `me.drafts.manage` |
+| `GET/PUT/DELETE /v1/drafts[/{id}]`, `GET /v1/drafts/counts` | server drafts; the Drafts page (`ui/issue-list-surfaces.md` 1.3) lists them with `kind`, `team_id` filters (batch 33, F04-U49) | `me.drafts.manage` |
 | `GET/POST /v1/templates`, `PATCH/DELETE /v1/templates/{id}` | templates | `issue.template.read`, `issue.template.manage` |
 | `GET/POST /v1/labels`, `PATCH/DELETE /v1/labels/{id}` | labels | `label.read/create/edit/delete` |
 | `GET/POST /v1/components`, `PATCH/DELETE /v1/components/{id}` | components | `component.read/manage` (entitlement `versions`) |
@@ -362,7 +365,7 @@ Shape owned by F06 section 4.3 (F06 wins): `gate` is the first failing gate by p
   "defaults": {"status_id": "...", "priority": 0, "assignee_ids": ["me"], "visibility": "internal", "customer": null, "security_level": {"id": null}},
   "statuses": [{"id": "...", "name": "Backlog", "category": "backlog"}],
   "templates": [{"id": "...", "name": "Bug report", "issue_type_id": "...", "is_default_for_type": true}],
-  "limits": {"max_sub_issue_rows": 20, "max_title": 500, "max_upload_bytes": 10485760, "estimates_scale": "points"},
+  "limits": {"max_sub_issue_rows": 20, "max_title": 500, "max_upload_bytes": 10485760, "estimates_scale": "points", "estimate_options": [{"value": 1, "label": "1"}, {"value": 2, "label": "2"}]},
   "service_desk": {"enabled": true, "requester_required": false}
 }
 ```
@@ -847,6 +850,47 @@ paths:
       responses:
         '200': { description: Marked, content: { application/json: { schema: { $ref: '#/components/schemas/IssueMutationResult' } } } }
         '409': { $ref: '#/components/responses/Problem' }
+        '422': { $ref: '#/components/responses/ProblemGate' }
+  /issues/{ref}/clone:
+    post:
+      tags: [issues]
+      operationId: cloneIssue
+      summary: Make a copy of an issue (batch 33 proposal, section 4.13)
+      x-slice: ff
+      x-write-envelope: issue-family
+      parameters:
+        - { $ref: '#/components/parameters/IssueRef' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      x-permission: issue.clone (+ issue.create on the target scope, issue.read on the source)
+      x-rate-limit-cost: 8
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title: { type: string, maxLength: 500, description: 'default "Copy of <title>"' }
+                team_id: { type: string, description: 'default the source team; another team applies the move mapping of 4.13' }
+                options:
+                  type: object
+                  properties:
+                    labels: { type: boolean, default: true }
+                    project: { type: boolean, default: true }
+                    cycle: { type: boolean, default: false }
+                    assignees: { type: boolean, default: false }
+                    dates: { type: boolean, default: true }
+                    custom_fields: { type: boolean, default: true }
+                    sub_issues: { type: boolean, default: false }
+                    attachments: { type: boolean, default: false, description: 'file references; link attachments are copied' }
+                    comments: { type: boolean, default: false }
+                    relation_to_original: { type: boolean, default: true }
+      responses:
+        '201':
+          description: Created (body CloneResult = IssueMutationResult plus sub_issues, skipped, change_group_id)
+          content: { application/json: { schema: { $ref: '#/components/schemas/IssueMutationResult' } } }
+        '402': { $ref: '#/components/responses/Problem' }
+        '404': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/ProblemGate' }
   /issues/{ref}/merge:
     post:
@@ -1945,9 +1989,32 @@ Moved out of the F04-U31 table cell (it was about 2,400 characters and unreadabl
 | `WriteOptions` | gains `Origin, ChainID, Depth, ChainRules, IdempotencyKey, RespectGates, DryRun` | `RespectGates` defaults to **true** (fail closed); `Origin` and `ChainID` are accepted only from trusted in-process callers, never from HTTP bodies (RULE-20); `DryRun` = validate and gate without writing, returns the plan; `IdempotencyKey` uses the internal scope (credential `system`) |
 Every function runs in the caller's transaction and writes `issue_events` plus outbox rows exactly like the HTTP path.
 
+### 4.13 Make a copy, duplicate alias, estimate options, create-with-relation (batch 33, proposals awaiting owner)
+Source: `ui/issue-context-menu.md` 4.5 to 4.9 (menu behaviour). The OpenAPI path of `clone` is in 4.12.
+
+**Make a copy (`POST /v1/issues/{ref}/clone`, slice `ff`, unit F04-U45).**
+- Atoms: `issue.clone` (new, internal members, default Owner to Salesperson-level roles, see `catalogs/addenda/M01-permissions.md`) + `issue.read` on the source + `issue.create` on the target (workspace, team, project, issue_type scopes) + the per-field atoms create uses for every copied field. Entitlement `core`; plan limit `issues_max` applies (`402`, RULE-24); feature flag `issues.clone.enabled` (default on). Rate cost 8 (+1 per copied sub-issue). `Idempotency-Key` required (24 h); replays return the stored `201` body (re-read under the caller's predicate).
+- Defaults (W1B7-M1): copied: title (default `Copy of <title>`), description, acceptance criteria, priority, estimate, type, labels, project, dates, custom fields the actor may edit; **not copied by default**: cycle, assignees, sub-issues, attachments, comments, subscribers, status (the copy starts in the team default status), resolution, SLA, security cascade (the level is copied only when the actor holds `security.level.assign`, otherwise the team default level applies and the response lists it in `skipped`). `options.relation_to_original` (default true) adds a `relates` relation from the copy to the original.
+- Cross-team copy: status by the move mapping of 4.4 (`mapped_status_id`), labels by workspace scope or same name in the target team (others counted in `skipped.labels`), components and cycle dropped, custom fields not configured in the target are dropped (`skipped.fields`).
+- Sub-issues (`options.sub_issues=true`): copies the subtree breadth-first in the same transaction up to `issues.clone.max_sub_issues` (default 50; over it `422 validation_failed` code `clone_too_large`); each child copy follows the same option set and the same-team rule.
+- Attachments: file references (`file_id` shared, the files service keeps a reference count; deleting the original does not remove the copy's reference); link attachments are copied. Comments (`options.comments=true`): copied as comments authored by the actor with a quoted header "Copied from DQ-123 (author, date)"; internal comments need `comment.read.internal`; external comments need `comment.read.external`; the copy never impersonates the original author.
+- Response `201 {success, issue, sub_issues[], skipped{labels, fields, attachments, comments}, change_group_id, last_sync_id}`; `source` of the new issue is `clone` (server forced; added to the `source` enum with `convert`, `macro`, ...). Undo: `POST /v1/undo {change_group_id}` trashes the copy and its copied children (24 h).
+- Events: `issue.created` for each new issue (source `clone`), then one `issue.cloned {source_issue_id, new_issue_id, options, skipped}`; history row "Created as a copy of DQ-123". Audit level `log`. Webhook model `Issue/create`.
+- Gates: required-on-create fields follow create (`422 gate_failed` with the create prompt); a copy never bypasses security-level or customer visibility rules (S1, RULE-18/19).
+
+**`mark-duplicate` and `duplicate-of` (F04-U46).** One canonical endpoint, `POST /v1/issues/{ref}/mark-duplicate` (contract owner F05, section 4 of F05; operationId `markDuplicate`; body `{original_issue, expected_version, comment?}`); `POST /v1/issues/{ref}/duplicate-of` is an alias of the same handler for early consumers (body `original_id` accepted as an alias of `original_issue`; `x-deprecated: true` in the fragment; removed at the paste check F28-U39). Behaviour, atoms, events (`issue.duplicate_marked`, `issue_relation.created`) are those of F05 RULE-61 and F04 RULE-29. The relation row stores `duplicate`; `duplicate_of` and `duplicates` are the viewer-relative directions in API responses.
+
+**Create with relations (documented, no new endpoint; F04-U47 adds tests).** `POST /v1/issues` already accepts `relations[]` (`{type, issue_id}` with `type` in `blocks, blocked_by, relates, duplicate_of`, written from the point of view of the **new** issue). All relations are written in the create transaction, checked for cycles (`relation_cycle`, RULE-32) and need `issue.relation.manage`; any failure rolls back the whole create. The Create related menu uses it: Issue... = `relates`, Blocked issue... = `blocked_by` with the current issue, Blocking issue... = `blocks` with the current issue (`ui/issue-context-menu.md` 4.5). A **parent** is created first and the child's `parent_id` is set in the same change group by the client; there is no server-side "adopt existing child" parameter.
+
+**Estimate options (F04-U48).** `limits.estimate_options` is added to `getCreateContext` and to the issue capabilities response (F05 U08): an ordered list `{value, label}` computed from `estimates.scale` of the team (RULE-12): `none` returns an empty list and `estimates_scale: "none"`; `fibonacci` the F04 set; `tshirt` the five sizes (labels XS..XL, values 1..5); `points` the default rows 1, 2, 3, 5, 8 (the typed number stays allowed); `hours` 0.25, 0.5, 1, 2, 4, 8. The menu never invents scale values.
+
+**Drafts list (F04-U49).** `GET /v1/drafts?kind=issue&team_id=&first=&after=` (keyset on `updated_at desc, id`, RLS own rows) and `GET /v1/drafts/counts` (`{issue: n}`), atom `me.drafts.manage`, for the Drafts page (`ui/issue-list-surfaces.md` 1.3).
+
+**Contract fragment note (F28).** `contract/issues.yaml` stays a placeholder in `draqen-api` until the paste check (F28-U39). At the paste, section 4.12 gains the `cloneIssue` operation above, the `duplicate-of` alias flag, `limits.estimate_options` and the drafts operations; `x-slice` follows the unit slices.
+
 ## 5. Events, notifications, webhooks, realtime
 
-All names exist in `catalogs/events.md` 3.1/3.2/3.5 or `catalogs/addenda/02-events.md`. **F04 adds no new event names** (no `catalogs/addenda/F04-events.md`); it clarifies payloads below.
+All names exist in `catalogs/events.md` 3.1/3.2/3.5 or `catalogs/addenda/02-events.md`. **F04 adds two event names in batch 33 (proposal): `issue.cloned` and `issue.converted`** (addendum `catalogs/addenda/M01-events.md`); everything else is a payload clarification below.
 
 ### 5.1 Emitted (all written to `issue_events` + outbox in the request transaction; one row per logical change sharing `change_group_id`)
 | Operation | Events (in `seq` order) |
@@ -1958,6 +2025,7 @@ All names exist in `catalogs/events.md` 3.1/3.2/3.5 or `catalogs/addenda/02-even
 | Delete/restore/purge | `issue.deleted` (`purge_after`, `mode=trash`), `issue.restored`; purge job emits `issue.purged` (06 tick) |
 | Move | `issue.moved` (+ `issue.label_removed`, `issue.component_removed`, `issue.cycle_changed reason=move` for cleared items; `issue.status_changed via=...` only if mapped status differs and is not already described by `mapped_status_id`: **not emitted**, `issue.moved.mapped_status_id` covers it) |
 | Type change | `issue.type_changed` (`workflow_changed`, `status_mapping`) |
+| Clone | `issue.created` (with `source=clone`) for the copy and for each copied sub-issue, then `issue.cloned {source_issue_id, new_issue_id, options, skipped}` (one per request; `issue.converted` is emitted by F10-U45) |
 | Duplicate | `issue_relation.created`, `issue.duplicate_marked`, `issue.status_changed via=duplicate`, `issue.canceled reason=duplicate`, `issue.resolution_changed`, `subscriber.added reason=duplicate_merge` |
 | Merge | `issue.merged` (target and source rows share group), `subscriber.added`/`removed` as needed; undo: `issue.merge_undone` |
 | Undo | inverse events with `origin = {type: "undo", ref_id: change_group_id}`, `origin_tag='undo'`, new chain; `issue.undo_applied` |
@@ -1978,7 +2046,7 @@ None synchronously. F04 consumes `config_version.published` (invalidate type/tem
 
 ## 6. Permissions and visibility
 
-Only existing atoms are used (no `catalogs/addenda/F04-permissions.md`). Verified against `catalogs/permissions.md`.
+Only existing atoms are used except `issue.clone` (batch 33 proposal, `catalogs/addenda/M01-permissions.md`). Verified against `catalogs/permissions.md`.
 
 | Operation | Atoms (all must pass) | Scope notes |
 |---|---|---|
@@ -1987,6 +2055,7 @@ Only existing atoms are used (no `catalogs/addenda/F04-permissions.md`). Verifie
 | Patch | `issue.update`; status: `issue.transition` + dynamic `workflow.transition.<from>.<to>` (F06) or `issue.reopen` (customer path); type: `issue.type.change`; team: `issue.move_team` (+ `issue.create` on target team); assignees: `field.assignees.edit`, self claim `issue.assign.self`; labels: `label.assign` (+ label-scope); parent: `issue.update` + `field.parent.edit`; level: `security.level.assign` | each field also needs `field.<key>.edit` (03) |
 | Archive / Delete / Restore / Purge | `issue.archive` / `issue.delete` / `issue.restore` / `issue.purge` | defaults per 02 invariant 34: archive for all editors, delete Dev lead+Admin+Owner, purge Admin+Owner |
 | Relations | `issue.relation.manage` (+ read on both sides, 404 otherwise) | |
+| Clone (Make a copy) | `issue.clone` + `issue.read` (source) + `issue.create` (target scope) + the per-field atoms of create for each copied field; `comment.read.internal` to copy internal comments; `attachment.read` to reference files (batch 33 proposal) | catalogue addendum `M01-permissions.md` |
 | Subscribers | `issue.subscribe`, `issue.subscriber.manage` | customers only on visible issues |
 | Merge | `issue.merge` (entitlement `service_desk`); cross-level needs `security.level.assign` | |
 | Batch | `issue.bulk_update` + the atom of each per-item change, re-checked per item | |
@@ -2358,6 +2427,11 @@ Sides: api/ui/infra/docs. All paths are under the repo roots `draqen-api/` (api)
 | F04-U42 | Hierarchy rules: same-team parent guard, move carries children and clears parent, default project from epic, `epic` filter key and group-by (ADR-015 R3, R7, R8, R15) | api | core | `internal/issues/hierarchy/{guard,move_children,default_project}.go`, `db/migrations/issues/<ts>_parent_same_team.sql`, `internal/issues/filterfields/epic.go` | F04-U06, F04-U12, F04-U17 | RULE-6 rejects `parent_cross_team`; move default `include_sub_issues=true`, descendants above 250 run as a job, `cleared` lists `parent_id` when the parent stays; epic parent copies `project_id` once and never again; filter `epic` and group-by `epic` only where the team enables the epic type; software blueprint ships epic disabled; bulk import detaches cross-team parents with warning `parent_cross_team` | M | F04-U43 |
 | F04-U43 | UI: Templates manager (Settings > Issues > Templates, team Defaults tab list) with scope column, default per type, archive, duplicate | ui | ff | `src/features/admin-templates/{IssueTemplatesPage,TemplateRow,TemplateScopeFilter,TemplateEditorDialog}.tsx`, `src/features/admin-templates/api/templates.ts` | F04-U15, F04-U24, F26-U21 | spec `ui/admin-workspace.md` 3b; workspace and team scope in one table; `team_issue_types.default_template_id` and `is_default_for_type` set from the row menu; permission `issue.template.manage`; hidden rows for personal templates; axe 0 serious; empty state | M | F04-U42 |
 | F04-U44 | Tests: hierarchy matrix (same team, move with children, epic default project, depth cap, epics off by default) | infra | core | `internal/issues/hierarchy/hierarchy_test.go`, `e2e/issues-hierarchy.spec.ts` | F04-U42 | table-driven cases from ADR-015 R2 to R11; moving an epic moves its children; archived epic keeps children; deleting an epic detaches children (RULE-26) | S | none |
+| F04-U45 | API: Make a copy (`POST /v1/issues/{ref}/clone`, options, change group, undo, `issue.cloned`, source `clone`) | api | ff | `internal/issues/clone/{clone.go,options.go,subtree.go,skipped.go}`, `handlers/issue_clone.go` | F04-U07, F04-U08, F04-U09, F04-U10, F04-U12, F04-U37 | OpenAPI conformance for `cloneIssue`; defaults of 4.13 (no assignees, cycle, comments, attachments, sub-issues unless asked); cross-team mapping and `skipped` counts; subtree up to 50 then `clone_too_large`; attachments by reference (ref count), comments authored by the actor; atoms `issue.clone` + create atoms re-checked; idempotent replay; 402 at `issues_max`; undo trashes the copy and children; events `issue.created` (source clone) then `issue.cloned` | M | F04-U46 |
+| F04-U46 | API: `mark-duplicate` canonical, `duplicate-of` alias, relation direction table | api | core | `handlers/issue_mark_duplicate.go` (alias route), `contract` notes | F04-U13 | Both routes hit one handler; body alias `original_id`; same events and gates; contract lists `duplicate-of` as deprecated; direction table of `ui/issue-context-menu.md` 4.5 covered by a table test | S | F04-U45 |
+| F04-U47 | Tests: create with `relations[]` atomicity (Create related) | infra | ff | `internal/issues/create/relations_atomic_test.go` | F04-U08 | blocked_by, blocks, relates written in the create transaction; cycle and missing atom roll back the whole create; no orphan issue; parent plus relation combination; replay idempotent | S | F04-U45 |
+| F04-U48 | API: `limits.estimate_options` (create-context, capabilities) | api | ff | `internal/issues/createctx/estimate_options.go` | F04-U16 | Option list per scale (none, points, fibonacci, tshirt, hours) equals RULE-12 validation; mixed-team lookup test | S | F04-U47 |
+| F04-U49 | API: drafts list and counts for the Drafts page | api | ff | `internal/issues/drafts/{list.go,counts.go}`, `handlers/drafts_list.go` | F04-U15 | `GET /v1/drafts` filters and keyset; counts; RLS own rows only; customers get 404 | S | F04-U48 |
 
 ## 11. Test plan
 
@@ -2482,6 +2556,6 @@ Two lists, one per slice; the union is the old definition of done.
 - [ ] Visibility backstop present and tested (F04-U36); hidden-versus-absent oracle suite green (F00-U57); no aggregate sortable or filterable at launch; cascades and graph checks answer the generic `409`.
 - [ ] Idempotency per batch 17 D2 (one key per logical mutation) and replay re-read under the caller's predicate.
 
-### 15.2 Fast-follow DoD (units F04-U15, U16, U24, U27..U29, U34, U35, U37..U41)
+### 15.2 Fast-follow DoD (units F04-U15, U16, U24, U27..U29, U34, U35, U37..U41, U45, U47..U49)
 - [ ] Drafts (local and server), templates, similar hints, create-by-URL whitelist, undo, merge and merge undo, sub-issue add host, customer ticket page, delete dialog (U34, U35), contract tests for `x-slice: ff` operations (U39).
 - [ ] a11y, i18n and responsive checks for the fast-follow hosts (U29).

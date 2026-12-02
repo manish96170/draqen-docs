@@ -169,6 +169,34 @@ paths:
         '403': {$ref: '#/components/responses/Problem'}
         '409': {$ref: '#/components/responses/Problem'}
         '422': {$ref: '#/components/responses/Problem'}
+  /issues/{ref}/convert-to-project:
+    post:
+      tags: [projects]
+      operationId: convertIssueToProject
+      summary: 'Convert an issue into a project (batch 33 proposal, after the first release, W1B7-C1). One transaction: creates the project, moves sub-issues into it, closes and archives the issue (resolution converted), writes the first project update. Not a delete'
+      x-slice: after
+      x-atom: issue.convert (+ project.create, issue.archive, issue.read)
+      x-entitlement: core
+      x-rate-cost: 10
+      parameters: [{$ref: '#/components/parameters/IdempotencyKey'}, {name: ref, in: path, required: true, schema: {type: string}, description: 'issue uuid or key'}]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name: {type: string, maxLength: 200, description: 'default the issue title'}
+                team_ids: {type: array, items: {type: string, format: uuid}, description: 'default the issue team (primary)'}
+                lead_id: {type: string, format: uuid, description: 'default the primary assignee if able to lead, else the actor'}
+                move_comments_as_update: {type: boolean, default: false}
+      responses:
+        '201': {description: 'created: {project, moved_issue_ids[], closed_issue, change_group_id}', content: {application/json: {schema: {$ref: '#/components/schemas/ProjectWrite'}}}}
+        '402': {$ref: '#/components/responses/Problem'}
+        '403': {$ref: '#/components/responses/Problem'}
+        '404': {$ref: '#/components/responses/Problem'}
+        '409': {$ref: '#/components/responses/Problem'}
+        '422': {$ref: '#/components/responses/Problem'}
   /projects/{id}:
     parameters: [{$ref: '#/components/parameters/ProjectRef'}]
     get:
@@ -1355,6 +1383,8 @@ Existing: `G P` Projects, `C` create (in project: create issue; in `/projects`: 
 | U-F10-41 | UI: Settings > Projects pages (Statuses by category, Labels, Updates schedule and Slack route) | ui | | `src/features/admin-workspace/projects/{ProjectStatusesPage,StatusCategoryGroup,StatusDialog,ReplaceStatusDialog,ProjectLabelsPage,ProjectUpdatesSettings}.tsx` | U-F10-35, U-F10-12, F26-U21 | spec `ui/admin-workspace.md` 3c to 3e; drag order inside a category; replace-on-delete dialog shows the project count; import-managed rows read-only; axe clean | M | U-F10-39 |
 | U-F10-42 | Project roles: seeded *Project lead* and *Project member* templates, lead to assignment sync, Members tab wiring | api | | `internal/planning/projectroles/{seed,lead_sync,handler_members}.go`, `src/features/projects/MembersTab.tsx` | U-F10-08, F02-13 | assignments at `scope_type='project'` through the existing engine, escalation check applies; setting the lead creates the Project lead assignment; roles only widen project access, never override security levels; no per-project permission matrix | M | U-F10-43 |
 | U-F10-43 | Tests: initiatives, statuses and project roles (flag off, leaks, replace, detach, update model) | infra | | `tests/planning/{initiatives,project_statuses,project_roles}_test.go` | U-F10-36, U-F10-37, U-F10-35, U-F10-42 | restricted-level, guest and customer matrices; deleting an initiative detaches projects; replace-status job idempotent; project role escalation refused | M | U-F10-44 |
+| U-F10-45 | API: Convert an issue to a project (`POST /v1/issues/{ref}/convert-to-project`, `projects.converted_from_issue_id`, resolution `converted`, undo) (after first release, batch 33, proposal) | api | after | `internal/projects/convert/{convert.go,children.go,undo.go}`, `internal/projects/http/convert_issue.go`, migration request (`projects.converted_from_issue_id`) | U-F10-04, U-F10-05, U-F10-35 | Atomic; sub-issues get `project_id` and lose `parent_id`; the issue ends canceled with resolution `converted` and archived; project update "Converted from DQ-n"; atoms `issue.convert` + `project.create` + `issue.archive` all required (403 otherwise); events `issue.converted`, `project.created {origin: issue_convert}`; undo within 24 h restores everything; idempotent; flag `issues.convert_project.enabled` | M | U-F10-46 |
+| U-F10-46 | UI: Convert to > Project dialog (what will happen, lead, teams, comments checkbox) (after first release, batch 33, proposal) | ui | after | `src/features/projects/convert/{ConvertToProjectDialog,useConvertIssue}.tsx` | U-F10-45, F08-U37, U-F10-20 | Dialog shows sub-issue count and rules; omitted without the three atoms; result opens the project; Undo toast; axe 0 serious | S | U-F10-45 |
 | U-F10-44 | E2E: initiatives, project statuses, roadmap by initiative | infra | | `e2e/initiatives.spec.ts`, `e2e/project-statuses.spec.ts` | U-F10-39, U-F10-40, U-F10-41 | flows of `ui/planning.md` 4a pass on Chromium and WebKit; flag off hides every entry point | M | none |
 
 ## 11. Test plan

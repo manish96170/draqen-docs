@@ -31,6 +31,7 @@ Sizes: S <= 0.5 day, M ~ 1-2 days, L ~ 3-4 days. Ids are the stable numeric ids 
 | F06-24 | Field catalogue and field editor [launch] | ui | `src/features/admin-fields/{FieldCataloguePage,FieldEditorDrawer,OptionsEditor,TypeConfigForm,RoleDefaultsEditor}.tsx` | F06-19 | all 12 types create/edit; key slug validation; role field toggle; options reorder | L | 25 |
 | F06-25 | Field configuration matrix and live preview [launch] | ui | `src/features/admin-fields/{FieldConfigMatrixPage,ScopeSelector,CellEditors,RequiredModePopover,LivePreviewPane}.tsx` | F06-19, F06-24 (types) | scope switching shows source badges; reset to inherited; preview updates < 100 ms; role/customer selector | L | 24 |
 | F06-26 | Field lifecycle dialogs [later] | ui | `src/features/admin-fields/{ConvertDialog,BackfillDialog,UsageDrawer,ArchiveConfirm,JobProgressToast}.tsx` | F06-19 | convert preview counts and samples; backfill choices block publish until chosen | M | 25 |
+| F06-42 | API: `GET /v1/issues/{id}/field-config?for=menu` projection for the issue menu "More properties" [launch] | api | `internal/fields/http/issue_field_config_menu.go`, `internal/fieldcfg/menu_projection.go` | F06-11, F06-13 | Only visible and editable fields of types select, number, date, user, checkbox are listed; hidden fields never appear (visibility rule); etag stable with `fields_epoch`; bulk intersect helper for several issue types; contract test; customers get an empty list | S | F06-12 |
 
 ## 15. Definition of done
 

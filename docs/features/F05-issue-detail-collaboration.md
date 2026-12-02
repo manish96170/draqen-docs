@@ -582,7 +582,7 @@ paths:
     post:
       operationId: markDuplicate
       x-write-envelope: issue-family
-      summary: Link as duplicate of the original and, per workflow.duplicate_behavior, move to the team Duplicate status
+      summary: Link as duplicate of the original and, per workflow.duplicate_behavior, move to the team Duplicate status. CANONICAL route (batch 33, W1B7-A1, proposal); F04 `POST /v1/issues/{ref}/duplicate-of` is an alias of this handler
       x-permissions: [issue.relation.manage, issue.update]
       parameters: [ { $ref: '#/components/parameters/IssueRef' } ]
       requestBody:
@@ -644,6 +644,19 @@ paths:
         - { $ref: '#/components/parameters/After' }
       responses:
         '200': { description: newest first, content: { application/json: { schema: { $ref: '#/components/schemas/EventPage' } } } }
+  /v1/issues/{id}/markdown:
+    get:
+      operationId: getIssueMarkdown
+      summary: One issue as Markdown for Copy everything as Markdown (batch 33 proposal, F05-U37). Same visibility predicate as the detail; never returns what the viewer cannot read
+      x-permissions: [issue.read]
+      x-rate-limit-cost: 5
+      parameters:
+        - { $ref: '#/components/parameters/IssueRef' }
+        - { name: include, in: query, schema: { type: array, items: { enum: [comments, sub_issues, relations, properties, acceptance_criteria, resolution_notes] }, default: [properties, acceptance_criteria] } }
+      responses:
+        '200': { description: Markdown, content: { text/markdown: { schema: { type: string } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { description: 'too_large (over 200 KB; omit comments), validation_failed', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
   /v1/issues/{id}/capabilities:
     get:
       operationId: getIssueCapabilities
@@ -1013,6 +1026,7 @@ Worklogs
 - RULE-52 Inline "Log time" button and Worklog tab "Add time" open the same dialog component; shortcut `W`; accepts `1h 30m`, `90m`, `1.5h`, `1d` (1d = 8h, workspace-configurable `time_tracking.hours_per_day`) parsed identically on client (`parseDuration`) and server (`timelog.ParseDuration`, used by API clients sending `duration` string in addition to `seconds`; if both -> `seconds` wins).
 - RULE-53 Edit/delete adjust `time_spent_s` and ancestors' rollups by trigger; delete in `auto` mode does NOT restore remaining (documented, `remaining_estimate_after_s` shown for manual correction).
 Relations and duplicate
+- RULE-60a (batch 33, proposal) `GET /v1/issues/{id}/markdown`: `include=comments` lists comments the actor may read (internal only with `comment.read.internal`, external with `comment.read.external`), oldest first, each with author name, date and body serialised by the F05-U02 Markdown serialiser; sub-issues as a list `key title (status)`; relations as `blocks DQ-1`; output capped at 200 KB (`422 too_large`); the client assembles the lighter "Copy issue as Markdown" (properties and description) from the loaded issue without this call (`ui/issue-context-menu.md` 4.6).
 - RULE-60 Direction semantics follow 02 3.12: `blocked_by` input is stored as `blocks` with swapped ends; `relates` stored once with `issue_id < related_issue_id`; one `duplicate` per duplicate issue; blocks cycle -> 409 `relation_cycle` (DFS limited to 1 000 nodes else 422 `limit_reached`); self-relation 422; relating to an issue the actor cannot see -> 404.
 - RULE-61 `mark-duplicate`: behavior from `workflow.duplicate_behavior`: `move_and_link` creates `duplicate` relation and transitions to the team's workflow status where `is_duplicate_target` (canceled category, resolution `duplicate`) via issues-core status service (gates apply, `gate_failed` possible) in one tx; adds subscribers of the duplicate to the original (source `duplicate_merge`) unless setting `workflow.duplicate_add_subscribers=false`; `link_only` creates the relation only; `off` -> 422 `feature_disabled`. Optional `comment` is posted as an external comment on the duplicate pointing at the original ("Closed as a duplicate of DQ-1") when the issue is customer_shared. Later comments on the duplicate notify subscribers with a pointer to the original (notification template var `original_issue_key`, 06).
 - RULE-62 Relation visibility with security levels (R3B-S1): a far end the viewer cannot see is **omitted** for everyone below the level; no placeholder, no `other.restricted`, no counts of hidden relations (S1 leak matrix L04).
@@ -1131,7 +1145,7 @@ Feature folder `src/features/issue-detail/` (+ `src/features/rich-text/` for edi
 | Component | Props | States |
 |---|---|---|
 | `IssueDetail` | `host, issueRef, onClose, listContext` | loading from cache instantly (skeleton only if no cache), revalidate; error; forbidden (404-like "no access"); read-only banner (permission lost, archived, merged, deleted); offline pending badge (P2) |
-| `DetailHeader` | issue | type icon (type picker if `field.issue_type.edit`), key copy, `OriginChip`, favorite `Shift+F`, subscribe `Shift+S`, share, more; prev/next `J/K` from `listContext` |
+| `DetailHeader` | issue | type icon (type picker if `field.issue_type.edit`), key copy, `OriginChip`, favorite `Shift+F`, subscribe `Shift+S`, share, copy buttons (URL, ID, branch name), **Issue options** menu (`...`, generated from the action registry, `ui/issue-context-menu.md` 2 and 3: Mark as, Create related, Copy, Convert to, Make a copy, Remind me, Subscribe, Favorite, Delete, plus Add link, Add customer request, Add pull request, Add document, Apply template, Show description history, Remove relation) -- unit F05-U36; prev/next `J/K` from `listContext` |
 | `TitleEditor` | issue | inline edit, autosave on blur/Enter via PATCH (issues core) with `expected_version` |
 | `RichSection` | `field, issue, label, required` | empty collapsed placeholder ("Add description"), editing, saving ("Saved" tick), conflict (diff bar), too large, forbidden (renders read-only), customer-hidden (not rendered) |
 | `RichEditor` (TipTap lazy chunk) | `value, onChange, profile, mentionSource, uploader, anchors` | slash menu, mentions `@`, issue links `#`/`DQ-`, emoji `:`, markdown shortcuts, paste image/file, table, code, checklist (`Mod+Enter` toggles task); `commentAnchor` mark decorated with highlight and click-to-thread |
@@ -1234,6 +1248,8 @@ Sides: api/ui/infra/docs. Sizes S/M/L. Parallelisable noted.
 | F05-U33 | Custom emojis: table, upload, shortcode resolver (after first release, proposal) | api | after | `db/migrations/issues/*_custom_emojis.sql`, `internal/issuedetail/emoji/{store,upload,resolve}.go` | F05-U10, F05-U13 | table `custom_emojis (id, workspace_id, shortcode, attachment_id, created_by)`; shortcode `[a-z0-9_]{2,32}` unique per workspace; image PNG/GIF/WebP up to 256 KB and 128 px, scanned as attachments; `reactions.emoji` may hold `:shortcode:`; deleted emoji render as text; flag `issue_detail.custom_emojis` default off | M | U34 |
 | F05-U34 | UI: Custom emoji picker tab and Settings > Custom emojis (after first release, proposal) | ui | after | `src/features/issue-detail/emoji/*`, `src/features/admin-workspace/CustomEmojis.jsx` | F05-U33, F26-U21 | picker tab and admin list with upload, rename, delete; keyboard and axe 0 serious; hidden when the flag is off | M | U35 |
 | F05-U35 | Emoji import mapping (Linear and Jira reactions) (after first release, proposal) | api | after | `internal/importer/mapping/emoji.go` | F05-U33, F21-U13 | unknown source shortcodes map to custom emojis or unicode; counted and reported when skipped | S | U34 |
+| F05-U36 | UI: detail page and peek **Issue options** menu from the action registry (page-only items, Remove relation submenu, header copy buttons) | ui | b | `src/features/issue-detail/menu/{IssueOptionsMenu,RemoveRelationMenu,HeaderCopyButtons}.tsx` | F05-U17, F05-U21, F08-U31 | Same registry as the list menu (no second definition); property pickers omitted on the page; page-only items omitted when their feature is off; Remove lists only relation kinds present; keyboard parity with the list; axe 0 serious | M | F05-U37 |
+| F05-U37 | API: `GET /v1/issues/{id}/markdown` (Copy everything as Markdown) | api | a | `internal/issuedetail/markdown/{handler.go,assemble.go}` | F05-U02, F05-U07, F05-U11 | Visibility: internal comments only with `comment.read.internal`; 200 KB cap and `too_large`; same output for restricted viewers as for the detail (no hidden comments, no hidden sub-issues); contract test; cost 5 | S | F05-U36 |
 
 ## 11. Test plan
 Unit: richtext (golden json->text/md, fuzz normalise idempotence, XSS corpus: `javascript:` href, `data:` image, nested depth 25, 21k nodes), duration parser table (`1h30m`, `1.5h`, `90`, `1d`, invalid), comment window logic table (author/admin x window open/closed x setting 0), reaction limit, relation cycle graphs, fractional `after_id` ordering, etag stability across key order.

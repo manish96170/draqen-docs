@@ -630,6 +630,25 @@ components:
 ```
 The block above is the whole `contract/developer-platform.yaml`. `PageInfo`, `Problem`, parameters and shared responses come from `_base.yaml` (F2).
 
+### 4.x Contract notes for the menu pass (batch 33, proposals awaiting owner)
+The fragments in `draqen-api/contract/*.yaml` stay placeholders until the paste check (U39); nothing in that repo is edited by the menu pass. When each fragment is pasted, the owning feature doc is the source and carries these operations (all `x-slice` as listed; the paste check order and banner rules are unchanged):
+| Operation id | Fragment (owner doc) | Slice | Note |
+|---|---|---|---|
+| `cloneIssue` `POST /v1/issues/{ref}/clone` | `issues.yaml` (F04 4.12, 4.13) | ff | new atom `issue.clone`; `Idempotency-Key` required |
+| `markDuplicate` `POST /v1/issues/{id}/mark-duplicate` | `issues.yaml` (F05 contract; canonical) | a | F04 `markIssueDuplicate` `duplicate-of` is an alias with `x-deprecated: true`; proposal: the paste check accepts the alias path only when it carries `x-alias-of: markDuplicate` (same body, same handler) and counts it once in `operations.json` |
+| `getIssueMarkdown` `GET /v1/issues/{id}/markdown` | `issue-detail.yaml` (F05) | a | `text/markdown` response; the explorer shows it as text |
+| `getIssueFieldConfig` query `for=menu` | `fields.yaml` (F06 4.1) | launch | additive query parameter |
+| `getCreateContext` and capabilities `limits.estimate_options` | `issues.yaml`, `issue-detail.yaml` | ff | additive response field |
+| `listDrafts` filters, `getDraftCounts` | `issues.yaml` (F04) | ff | `me.drafts.manage` |
+| `createFavoriteFolder`, `renameFavoriteFolder`, `removeFavoriteFolder`, `moveFavoriteFolder`; `FavoriteCreate.folder_id`, `FavoriteMove.folder_id`, `FavoritePage` `oneOf` | `triage-home.yaml` (F09) | launch | `me.favorites.manage` |
+| `duplicateView`, `setViewOwner`, `moveView`, `exportViewCsv`; `View.insights` | `views.yaml` (F07) | launch (insights: after) | `export.view` for CSV |
+| `queryIssueViewInsights` `POST /v1/issue-views/insights` | `issue-views.yaml` (F08) | after | entitlement `view_insights`, cost 25 |
+| `convertIssueToProject` `POST /v1/issues/{ref}/convert-to-project` | `projects.yaml` (F10) | after | atom `issue.convert`; undoable |
+| `listCycles` params `order`, `fields=picker` | `cycles.yaml` (F11) | launch | additive |
+| `setReminder`, `cancelReminder`, `listReminders` | `notifications.yaml` (F17) | a | `x-permission` changes from `me.favorites.manage` to `me.reminders.manage` (effect: custom roles must grant the new baseline atom; customers and guests no longer hold a reminder atom, which matches the UI because the customer portal has no reminders) |
+CLI and MCP names (generated from `operations.json`, nothing hand-written): `dq issue clone`, `dq issue mark-duplicate`, `dq issue markdown`, `dq favorite folder ...`, `dq view duplicate|owner|move|export`, `dq reminder set|cancel|list`; MCP tools follow the operation ids and the write-confirmation rule of 8.9. The contract drift check (U37) fails if a doc operation above is missing from the pasted fragment.
+
+
 ## 5. Events, notifications, webhooks, realtime
 
 - Emitted (existing names only): `mcp.settings_changed` (on every `PATCH /v1/mcp`; payload `enabled bool, tools str[]` where `tools` = union of allow-listed tool names), `api_key.created|rotated|revoked` and `oauth_*` (emitted by identity when the MCP page creates keys or OAuth applications; this feature only passes `audience='mcp'`).

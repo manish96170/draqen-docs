@@ -8004,7 +8004,7 @@
    "acceptance": "`redocly lint` clean; stubs compile; mock server serves examples for every operation",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F04-issues-core.md:2317",
+   "source": "features/F04-issues-core.md:2386",
    "slice": "core",
    "deps": [
     "F00:U04"
@@ -8039,7 +8039,7 @@
    "acceptance": "blueprint seed (types, rules, resolutions, labels, templates) loads; 3 teams, 2 customers, 1k issues generator; mock handlers return 422 gate_failed and validation examples",
    "size": "M",
    "parallel_with": "U03..",
-   "source": "features/F04-issues-core.md:2318",
+   "source": "features/F04-issues-core.md:2387",
    "slice": "core",
    "deps": [
     "F04:F04-U01"
@@ -8077,7 +8077,7 @@
    "acceptance": "compiles with mocks for authz, gates, fields, sla, security, richtext",
    "size": "S",
    "parallel_with": "U01, U02",
-   "source": "features/F04-issues-core.md:2319",
+   "source": "features/F04-issues-core.md:2388",
    "slice": "core",
    "deps": [
     "F00:U00"
@@ -8110,7 +8110,7 @@
    "acceptance": "RULE-1..4 tests: 50 concurrent allocs give 50 distinct numbers (gaps allowed, R2-O2); old key, alias, case-insensitive resolve; `Resolve(actor, ref)` is actor-aware (404 for invisible, `moved_to` only when the target is visible); reserved retired keys never reusable (D-08)",
    "size": "M",
    "parallel_with": "U05, U06",
-   "source": "features/F04-issues-core.md:2320",
+   "source": "features/F04-issues-core.md:2389",
    "slice": "core",
    "deps": [],
    "soft_deps": [],
@@ -8144,7 +8144,7 @@
    "acceptance": "one sync_id per tx; seq ordering; chain fields; ctx block; customer vis flag; rollup built once",
    "size": "M",
    "parallel_with": "U04, U06",
-   "source": "features/F04-issues-core.md:2321",
+   "source": "features/F04-issues-core.md:2390",
    "slice": "core",
    "deps": [],
    "soft_deps": [],
@@ -8179,7 +8179,7 @@
    "acceptance": "RULE-5..9; CRUD with version check; rules PUT; archive guard; events issue_type.*",
    "size": "M",
    "parallel_with": "U04, U05",
-   "source": "features/F04-issues-core.md:2322",
+   "source": "features/F04-issues-core.md:2391",
    "slice": "core",
    "deps": [
     "F04:F04-U03"
@@ -8216,7 +8216,7 @@
    "acceptance": "creates with all fields; defaults; template apply; customer mode rules; gate dry-run before `keys.Allocate` (R2-O2); `visible.Resolve` before `validate.Structure` (R2-S3); idempotent replay stores ids only and re-reads under the caller's predicate; `client_id` token (D-07): server-generated id, generic 409 on collision, lookup inside the RLS tx; `NextSyncID` last",
    "size": "L",
    "parallel_with": "U08",
-   "source": "features/F04-issues-core.md:2323",
+   "source": "features/F04-issues-core.md:2392",
    "slice": "core",
    "deps": [
     "F04:F04-U03",
@@ -8258,7 +8258,7 @@
    "acceptance": "atomic children, path-indexed errors, RULE-32 cycle test, hidden counterparts omitted (no placeholder, D-08)",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F04-issues-core.md:2324",
+   "source": "features/F04-issues-core.md:2393",
    "slice": "core",
    "deps": [
     "F04:F04-U07"
@@ -8294,7 +8294,7 @@
    "acceptance": "per-field atoms; expected_version 409 (scalar only; content saves bump `content_version`, R2-O1); gate on status; add/remove arrays; type change mapping; estimates and date rules; events per field + rollup",
    "size": "L",
    "parallel_with": "U08",
-   "source": "features/F04-issues-core.md:2325",
+   "source": "features/F04-issues-core.md:2394",
    "slice": "core",
    "deps": [
     "F04:F04-U05",
@@ -8331,7 +8331,7 @@
    "acceptance": "RULE-14..16; primary invariants; auto-subscribe with unsubscribed respected; label/component CRUD with merge",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F04-issues-core.md:2326",
+   "source": "features/F04-issues-core.md:2395",
    "slice": "core",
    "deps": [
     "F04:F04-U05"
@@ -8369,7 +8369,7 @@
    "acceptance": "RULE-25..28; children detach/cascade (generic 409 when a descendant is invisible, R2-S3); purge job batches",
    "size": "L",
    "parallel_with": "U12",
-   "source": "features/F04-issues-core.md:2327",
+   "source": "features/F04-issues-core.md:2396",
    "slice": "core",
    "deps": [
     "F04:F04-U09"
@@ -8403,7 +8403,7 @@
    "acceptance": "RULE-31; new number, old_key alias, status mapped, labels cleared, undo restores; gate on target",
    "size": "M",
    "parallel_with": "U11",
-   "source": "features/F04-issues-core.md:2328",
+   "source": "features/F04-issues-core.md:2397",
    "slice": "core",
    "deps": [
     "F04:F04-U04",
@@ -8438,7 +8438,7 @@
    "acceptance": "RULE-29; behaviours three modes",
    "size": "M",
    "parallel_with": "U14",
-   "source": "features/F04-issues-core.md:2329",
+   "source": "features/F04-issues-core.md:2398",
    "slice": "core",
    "deps": [
     "F04:F04-U09"
@@ -8472,7 +8472,7 @@
    "acceptance": "250 items (aggregate cap) in chunks of 50, atomic per chunk; the idempotency claim records committed chunks and a retry runs only the rest (R2-X3); `continue_on_error=false` stops after the first failed chunk; per-item savepoint; deterministic lock order (`ORDER BY id`, team counter before `NextSyncID`); per-item gate and authz; one sync_id per chunk; `Checkpoint` then `Seal` (`NextSyncID`) last, one `events.Unit` per chunk transaction; resume by lease takeover with a fenced claim, no `sync_id` in checkpoints (4.7); crash test: owner dies after each chunk, every chunk effect runs exactly once; `Idempotency-Key` required (1..255, one per logical request; a retry resends it, batch 17 D2); slim results, response < 64 KB (D-11)",
    "size": "M",
    "parallel_with": "U13",
-   "source": "features/F04-issues-core.md:2330",
+   "source": "features/F04-issues-core.md:2399",
    "slice": "core",
    "deps": [
     "F04:F04-U09",
@@ -8511,7 +8511,7 @@
    "acceptance": "RULE-33..35; RLS user-private; expiry job; template apply golden tests incl. bug template",
    "size": "M",
    "parallel_with": "U16",
-   "source": "features/F04-issues-core.md:2331",
+   "source": "features/F04-issues-core.md:2400",
    "slice": "ff",
    "deps": [
     "F04:F04-U03"
@@ -8546,7 +8546,7 @@
    "acceptance": "visibility predicate before ranking; p95 targets; ETag/304; context matches fields etag",
    "size": "M",
    "parallel_with": "U15",
-   "source": "features/F04-issues-core.md:2332",
+   "source": "features/F04-issues-core.md:2401",
    "slice": "ff",
    "deps": [
     "F04:F04-U03"
@@ -8584,7 +8584,7 @@
    "acceptance": "registry covers every 02 6.1 field except the fast-follow aggregates (`rollup_*`, `demand.*`, `comment_count`, `sub_issue_progress`: not sortable or filterable at launch, R2-S3); `child_count` and `child_done_count` use the viewer predicate; hidden-versus-absent oracle tests (byte-identical status and body, same size class); schema hides gated fields; keyset cursors; include expansion bounded",
    "size": "M",
    "parallel_with": "U07..",
-   "source": "features/F04-issues-core.md:2333",
+   "source": "features/F04-issues-core.md:2402",
    "slice": "core",
    "deps": [
     "F04:F04-U04"
@@ -8619,7 +8619,7 @@
    "acceptance": "explicit level needs atom (403); defaults and warning; BulkWriter bypass gates audited, Migrated label, no notifications for import",
    "size": "M",
    "parallel_with": "U19",
-   "source": "features/F04-issues-core.md:2334",
+   "source": "features/F04-issues-core.md:2403",
    "slice": "core",
    "deps": [
     "F04:F04-U07",
@@ -8654,7 +8654,7 @@
    "acceptance": "every operation tagged `x-slice: core` validated by schema-driven tests incl. error shapes; the `x-slice: ff` operations are covered by U39",
    "size": "M",
    "parallel_with": "U18",
-   "source": "features/F04-issues-core.md:2335",
+   "source": "features/F04-issues-core.md:2404",
    "slice": "core",
    "deps": [
     "F04:F04-U01",
@@ -8711,7 +8711,7 @@
    "acceptance": "renders config-driven fields; required markers; type switch reflows < 16 ms",
    "size": "L",
    "parallel_with": "U21",
-   "source": "features/F04-issues-core.md:2336",
+   "source": "features/F04-issues-core.md:2405",
    "slice": "core",
    "deps": [
     "F04:F04-U01"
@@ -8746,7 +8746,7 @@
    "acceptance": "C, Alt+C, Mod+Enter, Mod+Shift+Enter, Esc keep draft; focus trap in shadow DOM",
    "size": "M",
    "parallel_with": "U22",
-   "source": "features/F04-issues-core.md:2337",
+   "source": "features/F04-issues-core.md:2406",
    "slice": "core",
    "deps": [
     "F04:F04-U20"
@@ -8782,7 +8782,7 @@
    "acceptance": "chips reuse shared pickers; single-key shortcuts; customer block only with service desk",
    "size": "M",
    "parallel_with": "U21",
-   "source": "features/F04-issues-core.md:2338",
+   "source": "features/F04-issues-core.md:2407",
    "slice": "core",
    "deps": [
     "F04:F04-U20"
@@ -8816,7 +8816,7 @@
    "acceptance": "title 1..500 with counter, description editor in the modal, no blocking on missing hints",
    "size": "S",
    "parallel_with": "U22",
-   "source": "features/F04-issues-core.md:2339",
+   "source": "features/F04-issues-core.md:2408",
    "slice": "core",
    "deps": [
     "F04:F04-U20"
@@ -8852,7 +8852,7 @@
    "acceptance": "local + server draft; resume list; template default preselect never overwrites typed text",
    "size": "M",
    "parallel_with": "U25",
-   "source": "features/F04-issues-core.md:2340",
+   "source": "features/F04-issues-core.md:2409",
    "slice": "ff",
    "deps": [
     "F04:F04-U15",
@@ -8889,7 +8889,7 @@
    "acceptance": "optimistic row with pending key; rollback; gate retry atomic; offline queue replay idempotent",
    "size": "L",
    "parallel_with": "U24",
-   "source": "features/F04-issues-core.md:2341",
+   "source": "features/F04-issues-core.md:2410",
    "slice": "core",
    "deps": [
     "F04:F04-U20"
@@ -8929,7 +8929,7 @@
    "acceptance": "group context inheritance; Enter chain",
    "size": "S",
    "parallel_with": "U27",
-   "source": "features/F04-issues-core.md:2342",
+   "source": "features/F04-issues-core.md:2411",
    "slice": "core",
    "deps": [
     "F04:F04-U20",
@@ -8965,7 +8965,7 @@
    "acceptance": "only customer-editable fields; success page; no internal chips in DOM",
    "size": "S",
    "parallel_with": "U26",
-   "source": "features/F04-issues-core.md:2343",
+   "source": "features/F04-issues-core.md:2412",
    "slice": "ff",
    "deps": [
     "F04:F04-U20"
@@ -9000,7 +9000,7 @@
    "acceptance": "whitelist parser; no auto-submit; fuzz tests for XSS/open redirect/javascript: links",
    "size": "S",
    "parallel_with": "U26",
-   "source": "features/F04-issues-core.md:2344",
+   "source": "features/F04-issues-core.md:2413",
    "slice": "ff",
    "deps": [
     "F04:F04-U21"
@@ -9033,7 +9033,7 @@
    "acceptance": "pseudo-locale no truncation; axe zero serious; sheet layout at 375 px",
    "size": "M",
    "parallel_with": "-",
-   "source": "features/F04-issues-core.md:2345",
+   "source": "features/F04-issues-core.md:2414",
    "slice": "ff",
    "deps": [
     "F04:F04-U21",
@@ -9080,7 +9080,7 @@
    "acceptance": "core scenarios of section 11 pass on Floci (ff scenarios run in the ff slice); p95 within budget at 1M issues",
    "size": "M",
    "parallel_with": "-",
-   "source": "features/F04-issues-core.md:2346",
+   "source": "features/F04-issues-core.md:2415",
    "slice": "core",
    "deps": [
     "F04:F04-U19",
@@ -9133,7 +9133,7 @@
    "acceptance": "Exposes exactly the signatures listed in **section 4.13** (moved out of this cell, Nov 20 review): read functions take the actor and use the visibility facade; system functions are listed in the system-ops allow-list and audited; `Tx` variants never allocate `sync_id` and never commit; contract test per function incl. security-level and tenant isolation, and a test that no function bypasses RichText normalisation",
    "size": "L",
    "parallel_with": "U31 after U14; parallel with U19",
-   "source": "features/F04-issues-core.md:2347",
+   "source": "features/F04-issues-core.md:2416",
    "slice": "core",
    "deps": [
     "F04:F04-U07",
@@ -9177,7 +9177,7 @@
    "acceptance": "Adds to `BulkWriter`: `UpdateBatch(ctx, tx, actor, []ImportIssueUpdate, BulkOptions) ([]UpdatedRef, error)` (only unedited fields, F21 RULE-21), `InsertRelations(ctx, tx, []RelationIn) (skipped int, err error)`, `SetParents(ctx, tx, []ParentPair) (rejected []ParentPair, err error)` (depth <= 9, no cycles), `PurgeForRollback(ctx, tx, kind string, ids []uuid.UUID) (deleted int, err error)`; `BulkOptions` gains `Suppress []string`, `PreserveTimestamps`, `SecurityOverride`. Test: update skips edited fields, parents reject cycles and depth > 9, purge removes only listed ids",
    "size": "M",
    "parallel_with": "F21-U10",
-   "source": "features/F04-issues-core.md:2348",
+   "source": "features/F04-issues-core.md:2417",
    "slice": "core",
    "deps": [
     "F04:F04-U18",
@@ -9221,7 +9221,7 @@
    "acceptance": "Registers `syncapi.Provider{Type, Bootstrap(ctx, a, sc, cur, limit) (Page, error), Hydrate(ctx, a, ids) (Hydrated, error), Coarse(a, alias) (frag, args)}` for Issue, IssueAssignee, IssueLabel, IssueComponent, IssueRelation, IssueSubscriber, IssueType, IssueTemplate, Label, Component with `authz.SQL` / S1 / customer projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms",
    "size": "L",
    "parallel_with": "F17-U14",
-   "source": "features/F04-issues-core.md:2349",
+   "source": "features/F04-issues-core.md:2418",
    "slice": "core",
    "deps": [
     "F04:F04-U07",
@@ -9261,7 +9261,7 @@
    "acceptance": "section 9.9a: default radio \"Keep N sub-issues\"; cascade opt-in with descendant count and permission-disabled state; > 500 shows background notice; bulk aggregate; Undo toast restores parent and children link; the descendant count counts visible descendants only and a tree with an invisible descendant shows the generic refusal (R2-S3); focus, keyboard, axe clean; API default `children=detach` asserted",
    "size": "M",
    "parallel_with": "F04-U35",
-   "source": "features/F04-issues-core.md:2350",
+   "source": "features/F04-issues-core.md:2419",
    "slice": "ff",
    "deps": [
     "F04:F04-U11",
@@ -9299,7 +9299,7 @@
    "acceptance": "RULE-26: DELETE with no param keeps and detaches children (`issue.parent_changed` per child); cascade blocked when a visible descendant lacks `issue.delete` (403 listing only visible ids) and when any descendant is invisible (generic 409, no ids, no counts, R2-S3); > 500 job path; restore of cascade group; bulk delete default",
    "size": "S",
    "parallel_with": "F04-U34",
-   "source": "features/F04-issues-core.md:2351",
+   "source": "features/F04-issues-core.md:2420",
    "slice": "ff",
    "deps": [
     "F04:F04-U11",
@@ -9337,7 +9337,7 @@
    "acceptance": "(1) a hand-written `SELECT ... FROM issues` as `draqen_app` without the composed predicate returns no restricted row; (2) with `app.workspace_id` or the actor GUC **unset** the query returns no row (fail closed); (3) two consecutive requests on one pooled connection (transaction pooling, ADR-011) never see each other's context because GUCs are set with `set_config(..., true)` inside the transaction; (4) the jobs of 8.6 that need `app.security_override='on'` are listed by name and no other code sets it (lint); (5) a query-plan check records the cost of the restrictive policy on the list path (number UNVERIFIED until the S8 re-run); (6) the hidden-versus-absent oracle suite of F00-U57 is wired to F04 endpoints",
    "size": "M",
    "parallel_with": "U19",
-   "source": "features/F04-issues-core.md:2352",
+   "source": "features/F04-issues-core.md:2421",
    "slice": "core",
    "deps": [
     "F04:F04-U04"
@@ -9374,7 +9374,7 @@
    "acceptance": "RULE-27; undo within 24 h; 409 diff limited to visible fields; `expire_undo` closes merge windows; undo after 24 h + 1 min answers 404",
    "size": "M",
    "parallel_with": "U38",
-   "source": "features/F04-issues-core.md:2353",
+   "source": "features/F04-issues-core.md:2422",
    "slice": "ff",
    "deps": [
     "F04:F04-U11"
@@ -9408,7 +9408,7 @@
    "acceptance": "RULE-30; merge undo; security mismatch 409; `customer_mismatch`",
    "size": "M",
    "parallel_with": "U37",
-   "source": "features/F04-issues-core.md:2354",
+   "source": "features/F04-issues-core.md:2423",
    "slice": "ff",
    "deps": [
     "F04:F04-U13",
@@ -9445,7 +9445,7 @@
    "acceptance": "every operation tagged `x-slice: ff` validated by schema-driven tests incl. error shapes",
    "size": "S",
    "parallel_with": "U40",
-   "source": "features/F04-issues-core.md:2355",
+   "source": "features/F04-issues-core.md:2424",
    "slice": "ff",
    "deps": [
     "F04:F04-U15",
@@ -9489,7 +9489,7 @@
    "acceptance": "300 ms debounce, local fast path, abort, never blocks create; presign upload before create",
    "size": "M",
    "parallel_with": "U39",
-   "source": "features/F04-issues-core.md:2356",
+   "source": "features/F04-issues-core.md:2425",
    "slice": "ff",
    "deps": [
     "F04:F04-U16",
@@ -9525,7 +9525,7 @@
    "acceptance": "sub-issue row limit 20; selection to sub-issues; inherits parent context",
    "size": "S",
    "parallel_with": "U40",
-   "source": "features/F04-issues-core.md:2357",
+   "source": "features/F04-issues-core.md:2426",
    "slice": "ff",
    "deps": [
     "F04:F04-U26"
@@ -9562,7 +9562,7 @@
    "acceptance": "RULE-6 rejects `parent_cross_team`; move default `include_sub_issues=true`, descendants above 250 run as a job, `cleared` lists `parent_id` when the parent stays; epic parent copies `project_id` once and never again; filter `epic` and group-by `epic` only where the team enables the epic type; software blueprint ships epic disabled; bulk import detaches cross-team parents with warning `parent_cross_team`",
    "size": "M",
    "parallel_with": "F04-U43",
-   "source": "features/F04-issues-core.md:2358",
+   "source": "features/F04-issues-core.md:2427",
    "slice": "core",
    "deps": [
     "F04:F04-U06",
@@ -9603,7 +9603,7 @@
    "acceptance": "spec `ui/admin-workspace.md` 3b; workspace and team scope in one table; `team_issue_types.default_template_id` and `is_default_for_type` set from the row menu; permission `issue.template.manage`; hidden rows for personal templates; axe 0 serious; empty state",
    "size": "M",
    "parallel_with": "F04-U42",
-   "source": "features/F04-issues-core.md:2359",
+   "source": "features/F04-issues-core.md:2428",
    "slice": "ff",
    "deps": [
     "F04:F04-U15",
@@ -9641,7 +9641,7 @@
    "acceptance": "table-driven cases from ADR-015 R2 to R11; moving an epic moves its children; archived epic keeps children; deleting an epic detaches children (RULE-26)",
    "size": "S",
    "parallel_with": "none",
-   "source": "features/F04-issues-core.md:2360",
+   "source": "features/F04-issues-core.md:2429",
    "slice": "core",
    "deps": [
     "F04:F04-U42"
@@ -9657,6 +9657,187 @@
    "level_after_spikes": 7,
    "duration_days": 0.5,
    "earliest_finish_days": 9.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F04:F04-U45",
+   "feature": "F04",
+   "local_id": "F04-U45",
+   "num": 45,
+   "title": "API: Make a copy (`POST /v1/issues/{ref}/clone`, options, change group, undo, `issue.cloned`, source `clone`)",
+   "side": "api",
+   "files_raw": "`internal/issues/clone/{clone.go,options.go,subtree.go,skipped.go}`, `handlers/issue_clone.go`",
+   "paths": [
+    "internal/issues/clone/clone.go",
+    "internal/issues/clone/options.go",
+    "internal/issues/clone/subtree.go",
+    "internal/issues/clone/skipped.go",
+    "{F04}/handlers/issue_clone.go"
+   ],
+   "deps_raw": "F04-U07, F04-U08, F04-U09, F04-U10, F04-U12, F04-U37",
+   "acceptance": "OpenAPI conformance for `cloneIssue`; defaults of 4.13 (no assignees, cycle, comments, attachments, sub-issues unless asked); cross-team mapping and `skipped` counts; subtree up to 50 then `clone_too_large`; attachments by reference (ref count), comments authored by the actor; atoms `issue.clone` + create atoms re-checked; idempotent replay; 402 at `issues_max`; undo trashes the copy and children; events `issue.created` (source clone) then `issue.cloned`",
+   "size": "M",
+   "parallel_with": "F04-U46",
+   "source": "features/F04-issues-core.md:2430",
+   "slice": "ff",
+   "deps": [
+    "F04:F04-U07",
+    "F04:F04-U08",
+    "F04:F04-U09",
+    "F04:F04-U10",
+    "F04:F04-U12",
+    "F04:F04-U37"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U07",
+    "F04:F04-U08",
+    "F04:F04-U09",
+    "F04:F04-U10",
+    "F04:F04-U12",
+    "F04:F04-U37"
+   ],
+   "level": 7,
+   "level_after_spikes": 7,
+   "duration_days": 1.0,
+   "earliest_finish_days": 10.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F04:F04-U46",
+   "feature": "F04",
+   "local_id": "F04-U46",
+   "num": 46,
+   "title": "API: `mark-duplicate` canonical, `duplicate-of` alias, relation direction table",
+   "side": "api",
+   "files_raw": "`handlers/issue_mark_duplicate.go` (alias route), `contract` notes",
+   "paths": [
+    "{F04}/handlers/issue_mark_duplicate.go"
+   ],
+   "deps_raw": "F04-U13",
+   "acceptance": "Both routes hit one handler; body alias `original_id`; same events and gates; contract lists `duplicate-of` as deprecated; direction table of `ui/issue-context-menu.md` 4.5 covered by a table test",
+   "size": "S",
+   "parallel_with": "F04-U45",
+   "source": "features/F04-issues-core.md:2431",
+   "slice": "core",
+   "deps": [
+    "F04:F04-U13"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U13"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 0.5,
+   "earliest_finish_days": 8.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F04:F04-U47",
+   "feature": "F04",
+   "local_id": "F04-U47",
+   "num": 47,
+   "title": "Tests: create with `relations[]` atomicity (Create related)",
+   "side": "infra",
+   "files_raw": "`internal/issues/create/relations_atomic_test.go`",
+   "paths": [
+    "internal/issues/create/relations_atomic_test.go"
+   ],
+   "deps_raw": "F04-U08",
+   "acceptance": "blocked_by, blocks, relates written in the create transaction; cycle and missing atom roll back the whole create; no orphan issue; parent plus relation combination; replay idempotent",
+   "size": "S",
+   "parallel_with": "F04-U45",
+   "source": "features/F04-issues-core.md:2432",
+   "slice": "ff",
+   "deps": [
+    "F04:F04-U08"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U08"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 0.5,
+   "earliest_finish_days": 6.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F04:F04-U48",
+   "feature": "F04",
+   "local_id": "F04-U48",
+   "num": 48,
+   "title": "API: `limits.estimate_options` (create-context, capabilities)",
+   "side": "api",
+   "files_raw": "`internal/issues/createctx/estimate_options.go`",
+   "paths": [
+    "internal/issues/createctx/estimate_options.go"
+   ],
+   "deps_raw": "F04-U16",
+   "acceptance": "Option list per scale (none, points, fibonacci, tshirt, hours) equals RULE-12 validation; mixed-team lookup test",
+   "size": "S",
+   "parallel_with": "F04-U47",
+   "source": "features/F04-issues-core.md:2433",
+   "slice": "ff",
+   "deps": [
+    "F04:F04-U16"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U16"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 0.5,
+   "earliest_finish_days": 3.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F04:F04-U49",
+   "feature": "F04",
+   "local_id": "F04-U49",
+   "num": 49,
+   "title": "API: drafts list and counts for the Drafts page",
+   "side": "api",
+   "files_raw": "`internal/issues/drafts/{list.go,counts.go}`, `handlers/drafts_list.go`",
+   "paths": [
+    "internal/issues/drafts/list.go",
+    "internal/issues/drafts/counts.go",
+    "{F04}/handlers/drafts_list.go"
+   ],
+   "deps_raw": "F04-U15",
+   "acceptance": "`GET /v1/drafts` filters and keyset; counts; RLS own rows only; customers get 404",
+   "size": "S",
+   "parallel_with": "F04-U48",
+   "source": "features/F04-issues-core.md:2434",
+   "slice": "ff",
+   "deps": [
+    "F04:F04-U15"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U15"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 0.5,
+   "earliest_finish_days": 3.0,
    "on_critical_path": false
   },
   {
@@ -9680,7 +9861,7 @@
    "acceptance": "all RULE-2 codes covered by tests; canonical output stable (fuzz: normalise twice = same); 1 MiB/depth limits",
    "size": "M",
    "parallel_with": "U02, U08",
-   "source": "features/F05-issue-detail-collaboration.md:1202",
+   "source": "features/F05-issue-detail-collaboration.md:1216",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -9712,7 +9893,7 @@
    "acceptance": "40 golden doc->md cases; HTML passes sanitiser tests; no raw HTML survives",
    "size": "M",
    "parallel_with": "U01 tail, U08",
-   "source": "features/F05-issue-detail-collaboration.md:1203",
+   "source": "features/F05-issue-detail-collaboration.md:1217",
    "slice": "a",
    "deps": [
     "F05:F05-U01"
@@ -9746,7 +9927,7 @@
    "acceptance": "RLS and composite FK tests; diff replace",
    "size": "S",
    "parallel_with": "U01",
-   "source": "features/F05-issue-detail-collaboration.md:1204",
+   "source": "features/F05-issue-detail-collaboration.md:1218",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -9783,7 +9964,7 @@
    "acceptance": "etag conflict, equal etag returns 200 without event or `sync_id`, coalescing per `(actor, field)` (2 min or blur), `FOR NO KEY UPDATE`, `ApplyTx` for every caller, mention diff, orphan anchors tests (anchor half is after first release, F05-U32); event emitted once",
    "size": "L",
    "parallel_with": "U05",
-   "source": "features/F05-issue-detail-collaboration.md:1205",
+   "source": "features/F05-issue-detail-collaboration.md:1219",
    "slice": "a",
    "deps": [
     "F05:F05-U01",
@@ -9818,7 +9999,7 @@
    "acceptance": "limits, sniff, checksum, customer scan rules (`files.scan.enabled` cannot be off while `customers` is on), `uploaded_by_id` binding, `complete` by the uploader only, download auth matrix",
    "size": "L",
    "parallel_with": "U04",
-   "source": "features/F05-issue-detail-collaboration.md:1206",
+   "source": "features/F05-issue-detail-collaboration.md:1220",
    "slice": "a",
    "deps": [
     "F05:F05-U03"
@@ -9853,7 +10034,7 @@
    "acceptance": "first-reference binding (unattached and uploaded by caller), IDOR tests per endpoint, visibility trigger interplay, counters on `issue_stats`, link attach, soft delete",
    "size": "M",
    "parallel_with": "U07",
-   "source": "features/F05-issue-detail-collaboration.md:1207",
+   "source": "features/F05-issue-detail-collaboration.md:1221",
    "slice": "a",
    "deps": [
     "F05:F05-U05"
@@ -9898,7 +10079,7 @@
    "acceptance": "RULE-10..19,22 tests; window logic; hidden-mention; exposure lock; send-and-set-status atomic",
    "size": "L",
    "parallel_with": "U06",
-   "source": "features/F05-issue-detail-collaboration.md:1208",
+   "source": "features/F05-issue-detail-collaboration.md:1222",
    "slice": "a",
    "deps": [
     "F05:F05-U01"
@@ -9933,7 +10114,7 @@
    "acceptance": "capabilities per role matrix; epoch cache invalidation",
    "size": "M",
    "parallel_with": "U01",
-   "source": "features/F05-issue-detail-collaboration.md:1209",
+   "source": "features/F05-issue-detail-collaboration.md:1223",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -9965,7 +10146,7 @@
    "acceptance": "RULE-40..42; convert atomic",
    "size": "M",
    "parallel_with": "U10",
-   "source": "features/F05-issue-detail-collaboration.md:1210",
+   "source": "features/F05-issue-detail-collaboration.md:1224",
    "slice": "b",
    "deps": [],
    "soft_deps": [],
@@ -9998,7 +10179,7 @@
    "acceptance": "RULE-50..53; rollups; auto/manual remaining",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F05-issue-detail-collaboration.md:1211",
+   "source": "features/F05-issue-detail-collaboration.md:1225",
    "slice": "b",
    "deps": [],
    "soft_deps": [],
@@ -10031,7 +10212,7 @@
    "acceptance": "RULE-60..65; cycle; behavior matrix",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F05-issue-detail-collaboration.md:1212",
+   "source": "features/F05-issue-detail-collaboration.md:1226",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -10062,7 +10243,7 @@
    "acceptance": "keyset, filters, customer projection, group completion",
    "size": "M",
    "parallel_with": "U13",
-   "source": "features/F05-issue-detail-collaboration.md:1213",
+   "source": "features/F05-issue-detail-collaboration.md:1227",
    "slice": "a",
    "deps": [
     "F05:F05-U06",
@@ -10105,7 +10286,7 @@
    "acceptance": "assignee display modes (also on `Comment.author`, `resolved_by_id`, every `ActorRef`), relations to hidden issues omitted, mention and link labels resolved per viewer, `sample_user_ids` removed for customers and guests, section hiding; fuzz test no internal leak",
    "size": "M",
    "parallel_with": "U12",
-   "source": "features/F05-issue-detail-collaboration.md:1214",
+   "source": "features/F05-issue-detail-collaboration.md:1228",
    "slice": "a",
    "deps": [
     "F05:F05-U12"
@@ -10140,7 +10321,7 @@
    "acceptance": "spec valid; every response validated; mock used by UI",
    "size": "M",
    "parallel_with": "start day 1",
-   "source": "features/F05-issue-detail-collaboration.md:1215",
+   "source": "features/F05-issue-detail-collaboration.md:1229",
    "slice": "a",
    "deps": [
     "F05:F05-U01",
@@ -10200,7 +10381,7 @@
    "acceptance": "issues with 500 comments, 200 attachments, customer/guest users, restricted level",
    "size": "S",
    "parallel_with": "U14",
-   "source": "features/F05-issue-detail-collaboration.md:1216",
+   "source": "features/F05-issue-detail-collaboration.md:1230",
    "slice": "a",
    "deps": [
     "F05:F05-U01"
@@ -10233,7 +10414,7 @@
    "acceptance": "schema fixtures parity with Go; paste image; mention menu; read renderer without TipTap; `injectCSS:false` + adopted `pm-base.css`, open root only, popovers in the layer root (9.9, Spike patch (Nov 19), S3); editor chunk <= 160 KB gz (143 KB measured) and tables chunk <= 16 KB",
    "size": "L",
    "parallel_with": "U17",
-   "source": "features/F05-issue-detail-collaboration.md:1217",
+   "source": "features/F05-issue-detail-collaboration.md:1231",
    "slice": "a",
    "deps": [
     "F05:F05-U14"
@@ -10273,7 +10454,7 @@
    "acceptance": "peek < 100 ms from cache; read-only banners; routing `?peek=`",
    "size": "L",
    "parallel_with": "U16",
-   "source": "features/F05-issue-detail-collaboration.md:1218",
+   "source": "features/F05-issue-detail-collaboration.md:1232",
    "slice": "b",
    "deps": [
     "F05:F05-U14"
@@ -10307,7 +10488,7 @@
    "acceptance": "autosave states (debounce 2 s, 10 s max-wait), conflict flow",
    "size": "L",
    "parallel_with": "U19",
-   "source": "features/F05-issue-detail-collaboration.md:1219",
+   "source": "features/F05-issue-detail-collaboration.md:1233",
    "slice": "a",
    "deps": [
     "F05:F05-U16",
@@ -10342,7 +10523,7 @@
    "acceptance": "all switches honoured; optimistic rollback; internal/external guard",
    "size": "L",
    "parallel_with": "U18",
-   "source": "features/F05-issue-detail-collaboration.md:1220",
+   "source": "features/F05-issue-detail-collaboration.md:1234",
    "slice": "a",
    "deps": [
     "F05:F05-U16",
@@ -10377,7 +10558,7 @@
    "acceptance": "progress, cancel, paste, visibility, scan badges",
    "size": "M",
    "parallel_with": "U21",
-   "source": "features/F05-issue-detail-collaboration.md:1221",
+   "source": "features/F05-issue-detail-collaboration.md:1235",
    "slice": "a",
    "deps": [
     "F05:F05-U17"
@@ -10412,7 +10593,7 @@
    "acceptance": "`W`, duplicate dialog, convert",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F05-issue-detail-collaboration.md:1222",
+   "source": "features/F05-issue-detail-collaboration.md:1236",
    "slice": "b",
    "deps": [
     "F05:F05-U17"
@@ -10447,7 +10628,7 @@
    "acceptance": "grouped history; blocks hidden w/o atom",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F05-issue-detail-collaboration.md:1223",
+   "source": "features/F05-issue-detail-collaboration.md:1237",
    "slice": "b",
    "deps": [
     "F05:F05-U17"
@@ -10485,7 +10666,7 @@
    "acceptance": "axe 0 serious; pseudo-locale no overflow; shadow DOM harness passes",
    "size": "M",
    "parallel_with": "-",
-   "source": "features/F05-issue-detail-collaboration.md:1224",
+   "source": "features/F05-issue-detail-collaboration.md:1238",
    "slice": "a",
    "deps": [
     "F05:F05-U17",
@@ -10530,7 +10711,7 @@
    "acceptance": "scenarios in section 11 green; one contract test per `ApplyTx` caller; per-surface leak tests (S1 leak matrix rows L04 to L12)",
    "size": "L",
    "parallel_with": "-",
-   "source": "features/F05-issue-detail-collaboration.md:1225",
+   "source": "features/F05-issue-detail-collaboration.md:1239",
    "slice": "a",
    "deps": [
     "F05:F05-U01",
@@ -10608,7 +10789,7 @@
    "acceptance": "runbook for scanner, orphan jobs",
    "size": "S",
    "parallel_with": "-",
-   "source": "features/F05-issue-detail-collaboration.md:1226",
+   "source": "features/F05-issue-detail-collaboration.md:1240",
    "slice": "a",
    "deps": [
     "F05:F05-U01",
@@ -10690,7 +10871,7 @@
    "acceptance": "`InsertComments(ctx, tx, []CommentIn, BulkOptions) error` (source import or sync), `InsertWorklogs`, `InsertAttachments` (rows for already uploaded files); one outbox row per event with `envelope.suppress`; 10k-row batch inserts in one tx; rollback leaves no rows",
    "size": "M",
    "parallel_with": "F21-U10",
-   "source": "features/F05-issue-detail-collaboration.md:1227",
+   "source": "features/F05-issue-detail-collaboration.md:1241",
    "slice": "a",
    "deps": [
     "F05:F05-U06",
@@ -10727,7 +10908,7 @@
    "acceptance": "`CreateTx(ctx, tx, actor, issueID, in CreateInput) (*Comment, []Warning, error)` joins the caller transaction; `CreateInput.Source` in (ui, api, email, macro, canned, slack, teams, rule), `EmailMessageID`, `OriginalBodyJSON`, `OriginTag`. Test: rollback of caller removes the comment and its mentions/refs",
    "size": "S",
    "parallel_with": "F16-U05, F18, F20",
-   "source": "features/F05-issue-detail-collaboration.md:1228",
+   "source": "features/F05-issue-detail-collaboration.md:1242",
    "slice": "a",
    "deps": [
     "F05:F05-U07"
@@ -10764,7 +10945,7 @@
    "acceptance": "Registers `syncapi.Provider{Type, Bootstrap(ctx, a, sc, cur, limit) (Page, error), Hydrate(ctx, a, ids) (Hydrated, error), Coarse(a, alias) (frag, args)}` for Comment, Attachment, ChecklistItem, Worklog, Reaction with `authz.SQL` / S1 / customer projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms",
    "size": "M",
    "parallel_with": "F05-U17",
-   "source": "features/F05-issue-detail-collaboration.md:1229",
+   "source": "features/F05-issue-detail-collaboration.md:1243",
    "slice": "a",
    "deps": [
     "F05:F05-U07",
@@ -10805,7 +10986,7 @@
    "acceptance": "P0 cases (typing/Enter/Backspace/arrows, selection, IME, undo after composition, clipboard incl. image via `composedPath()`, marks/nodes, slash+mention popovers, bubble toolbar with transformed host, Tab/Esc, hostile host CSS) pass on Chromium, Firefox, WebKit with an open root; `injectCSS:false` check (0 `document.head` mutations); mount/unmount x10: listeners and heap flat; axe 0 violations; closed root is rejected by a lint rule; documents the manual cells (real Safari/IME)",
    "size": "M",
    "parallel_with": "U24",
-   "source": "features/F05-issue-detail-collaboration.md:1230",
+   "source": "features/F05-issue-detail-collaboration.md:1244",
    "slice": "a",
    "deps": [
     "F05:F05-U16",
@@ -10842,7 +11023,7 @@
    "acceptance": "comments, descriptions, peek and Mermaid/markdown blocks render only through the JSON renderer or `platform/sanitize` (no raw `dangerouslySetInnerHTML`); XSS corpus (`javascript:` href, `data:` image, SVG with handlers, mermaid labels with HTML, nested depth 25) yields inert output; server email HTML golden tests also pass the same corpus",
    "size": "M",
    "parallel_with": "F05-U29",
-   "source": "features/F05-issue-detail-collaboration.md:1231",
+   "source": "features/F05-issue-detail-collaboration.md:1245",
    "slice": "a",
    "deps": [
     "F05:F05-U02",
@@ -10860,6 +11041,83 @@
    "level_after_spikes": 9,
    "duration_days": 1.0,
    "earliest_finish_days": 12.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F05:F05-U36",
+   "feature": "F05",
+   "local_id": "F05-U36",
+   "num": 36,
+   "title": "UI: detail page and peek **Issue options** menu from the action registry (page-only items, Remove relation submenu, header copy buttons)",
+   "side": "ui",
+   "files_raw": "`src/features/issue-detail/menu/{IssueOptionsMenu,RemoveRelationMenu,HeaderCopyButtons}.tsx`",
+   "paths": [
+    "src/features/issue-detail/menu/IssueOptionsMenu.tsx",
+    "src/features/issue-detail/menu/RemoveRelationMenu.tsx",
+    "src/features/issue-detail/menu/HeaderCopyButtons.tsx"
+   ],
+   "deps_raw": "F05-U17, F05-U21, F08-U31",
+   "acceptance": "Same registry as the list menu (no second definition); property pickers omitted on the page; page-only items omitted when their feature is off; Remove lists only relation kinds present; keyboard parity with the list; axe 0 serious",
+   "size": "M",
+   "parallel_with": "F05-U37",
+   "source": "features/F05-issue-detail-collaboration.md:1251",
+   "slice": "b",
+   "deps": [
+    "F05:F05-U17",
+    "F05:F05-U21",
+    "F08:F08-U31"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F05:F05-U17",
+    "F05:F05-U21",
+    "F08:F08-U31"
+   ],
+   "level": 13,
+   "level_after_spikes": 13,
+   "duration_days": 1.0,
+   "earliest_finish_days": 20.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F05:F05-U37",
+   "feature": "F05",
+   "local_id": "F05-U37",
+   "num": 37,
+   "title": "API: `GET /v1/issues/{id}/markdown` (Copy everything as Markdown)",
+   "side": "api",
+   "files_raw": "`internal/issuedetail/markdown/{handler.go,assemble.go}`",
+   "paths": [
+    "internal/issuedetail/markdown/handler.go",
+    "internal/issuedetail/markdown/assemble.go"
+   ],
+   "deps_raw": "F05-U02, F05-U07, F05-U11",
+   "acceptance": "Visibility: internal comments only with `comment.read.internal`; 200 KB cap and `too_large`; same output for restricted viewers as for the detail (no hidden comments, no hidden sub-issues); contract test; cost 5",
+   "size": "S",
+   "parallel_with": "F05-U36",
+   "source": "features/F05-issue-detail-collaboration.md:1252",
+   "slice": "a",
+   "deps": [
+    "F05:F05-U02",
+    "F05:F05-U07",
+    "F05:F05-U11"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F05:F05-U02",
+    "F05:F05-U07",
+    "F05:F05-U11"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 0.5,
+   "earliest_finish_days": 4.5,
    "on_critical_path": false
   },
   {
@@ -12195,6 +12453,42 @@
    "on_critical_path": false
   },
   {
+   "id": "F06:F06-42",
+   "feature": "F06",
+   "local_id": "F06-42",
+   "num": 42,
+   "title": "API: `GET /v1/issues/{id}/field-config?for=menu` projection for the issue menu \"More properties\" [launch]",
+   "side": "api",
+   "files_raw": "`internal/fields/http/issue_field_config_menu.go`, `internal/fieldcfg/menu_projection.go`",
+   "paths": [
+    "internal/fields/http/issue_field_config_menu.go",
+    "internal/fieldcfg/menu_projection.go"
+   ],
+   "deps_raw": "F06-11, F06-13",
+   "acceptance": "Only visible and editable fields of types select, number, date, user, checkbox are listed; hidden fields never appear (visibility rule); etag stable with `fields_epoch`; bulk intersect helper for several issue types; contract test; customers get an empty list",
+   "size": "S",
+   "parallel_with": "F06-12",
+   "source": "features/F06b-fields-and-field-config.md:34",
+   "slice": "",
+   "deps": [
+    "F06:F06-11",
+    "F06:F06-13"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F06:F06-11",
+    "F06:F06-13"
+   ],
+   "level": 4,
+   "level_after_spikes": 4,
+   "duration_days": 0.5,
+   "earliest_finish_days": 6.5,
+   "on_critical_path": false
+  },
+  {
    "id": "F07:F07-U01",
    "feature": "F07",
    "local_id": "F07-U01",
@@ -12212,7 +12506,7 @@
    "acceptance": "OpenAPI lints (Spectral), filter-ast schema validates `04` 9.7 examples; mock server serves every path",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F07-filters-search-views.md:1360",
+   "source": "features/F07-filters-search-views.md:1399",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -12253,7 +12547,7 @@
    "acceptance": "every key of 04 9.7 present; limits enforced; normal-form properties; `GET /filters/registry`",
    "size": "M",
    "parallel_with": "U03, U05",
-   "source": "features/F07-filters-search-views.md:1361",
+   "source": "features/F07-filters-search-views.md:1400",
    "slice": "",
    "deps": [
     "F07:F07-U01"
@@ -12288,7 +12582,7 @@
    "acceptance": "`reldate-cases` pass incl. DST, leap day, month end",
    "size": "S",
    "parallel_with": "U02",
-   "source": "features/F07-filters-search-views.md:1362",
+   "source": "features/F07-filters-search-views.md:1401",
    "slice": "",
    "deps": [
     "F07:F07-U02"
@@ -12326,7 +12620,7 @@
    "acceptance": "sem-cases (scalar/string/date) pass on PG; golden SQL for the S8 shapes of 8.2.3 note 0 (effective team set, constant `workspace_id` in subqueries, customer UNION; Spike patch (Nov 19)); `ErrNoVisibility`; `/*vis*/` marker test; injection tests",
    "size": "L",
    "parallel_with": "U05",
-   "source": "features/F07-filters-search-views.md:1363",
+   "source": "features/F07-filters-search-views.md:1402",
    "slice": "",
    "deps": [
     "F07:F07-U02",
@@ -12363,7 +12657,7 @@
    "acceptance": "`some/every/none` cases; custom field GIN + expression index; limits on EXISTS",
    "size": "M",
    "parallel_with": "U06",
-   "source": "features/F07-filters-search-views.md:1364",
+   "source": "features/F07-filters-search-views.md:1403",
    "slice": "",
    "deps": [
     "F07:F07-U04"
@@ -12399,7 +12693,7 @@
    "acceptance": "`order-cases` and walk property tests (no dup/gap, back/forward symmetry, NULL phases, ties)",
    "size": "M",
    "parallel_with": "U05",
-   "source": "features/F07-filters-search-views.md:1365",
+   "source": "features/F07-filters-search-views.md:1404",
    "slice": "",
    "deps": [
     "F07:F07-U04"
@@ -12433,7 +12727,7 @@
    "acceptance": "Go evaluator equals SQL on `sem-cases`",
    "size": "M",
    "parallel_with": "U04",
-   "source": "features/F07-filters-search-views.md:1366",
+   "source": "features/F07-filters-search-views.md:1405",
    "slice": "",
    "deps": [
     "F07:F07-U02"
@@ -12473,7 +12767,7 @@
    "acceptance": "parse/print/roundtrip/error cases pass; fuzz 5 min no panic",
    "size": "L",
    "parallel_with": "U09",
-   "source": "features/F07-filters-search-views.md:1367",
+   "source": "features/F07-filters-search-views.md:1406",
    "slice": "",
    "deps": [
     "F07:F07-U02"
@@ -12506,7 +12800,7 @@
    "acceptance": "same conformance cases pass in vitest; < 12 KB gzip; no DOM deps",
    "size": "L",
    "parallel_with": "U08",
-   "source": "features/F07-filters-search-views.md:1368",
+   "source": "features/F07-filters-search-views.md:1407",
    "slice": "",
    "deps": [
     "F07:F07-U01"
@@ -12540,7 +12834,7 @@
    "acceptance": "suite counts per file met; Go vs JS diff job red on injected divergence",
    "size": "M",
    "parallel_with": "U11",
-   "source": "features/F07-filters-search-views.md:1369",
+   "source": "features/F07-filters-search-views.md:1408",
    "slice": "",
    "deps": [
     "F07:F07-U08",
@@ -12578,7 +12872,7 @@
    "acceptance": "contract tests; `ParseResponse` for sample texts; suggest respects atoms",
    "size": "M",
    "parallel_with": "U10",
-   "source": "features/F07-filters-search-views.md:1370",
+   "source": "features/F07-filters-search-views.md:1409",
    "slice": "",
    "deps": [
     "F07:F07-U02",
@@ -12620,7 +12914,7 @@
    "acceptance": "EXPLAIN uses indexes 31 and 32 (prefix `to_tsquery('simple','abc:*')`; no trigram on titles, Spike patch (Nov 19), S8); Quick p95 < 40 ms at c=8 on 1M issues; cap 500; relevance order deterministic; shorthand cases",
    "size": "L",
    "parallel_with": "U13",
-   "source": "features/F07-filters-search-views.md:1371",
+   "source": "features/F07-filters-search-views.md:1410",
    "slice": "",
    "deps": [
     "F07:F07-U04",
@@ -12669,7 +12963,7 @@
    "acceptance": "snippet escaping tests; visibility tests per type; command p95 < 80 ms",
    "size": "L",
    "parallel_with": "U12",
-   "source": "features/F07-filters-search-views.md:1372",
+   "source": "features/F07-filters-search-views.md:1411",
    "slice": "",
    "deps": [
     "F07:F07-U12"
@@ -12711,7 +13005,7 @@
    "acceptance": "RULE-25..28, 36, 37; visible-set query tests; `SeedSystem` idempotent",
    "size": "L",
    "parallel_with": "U15",
-   "source": "features/F07-filters-search-views.md:1373",
+   "source": "features/F07-filters-search-views.md:1412",
    "slice": "",
    "deps": [
     "F07:F07-U04",
@@ -12753,7 +13047,7 @@
    "acceptance": "handlers bind/validate/call service/serialise only; ETag and `expected_version` per contract; permission atoms and entitlement keys enforced; handler tests with fake service",
    "size": "M",
    "parallel_with": "U15",
-   "source": "features/F07-filters-search-views.md:1374",
+   "source": "features/F07-filters-search-views.md:1413",
    "slice": "",
    "deps": [
     "F07:F07-U14"
@@ -12791,7 +13085,7 @@
    "acceptance": "RULE-29/30/35; token shown once; guest principal tests",
    "size": "M",
    "parallel_with": "U16",
-   "source": "features/F07-filters-search-views.md:1375",
+   "source": "features/F07-filters-search-views.md:1414",
    "slice": "",
    "deps": [
     "F07:F07-U14"
@@ -12828,7 +13122,7 @@
    "acceptance": "RULE-31..34; loads: 10k subs x 500 ids/run < 2 s; no restricted leak test",
    "size": "L",
    "parallel_with": "U15",
-   "source": "features/F07-filters-search-views.md:1376",
+   "source": "features/F07-filters-search-views.md:1415",
    "slice": "",
    "deps": [
     "F07:F07-U07",
@@ -12865,7 +13159,7 @@
    "acceptance": "every emitted name exists in catalogue + addendum; audit rows verified",
    "size": "S",
    "parallel_with": "U15",
-   "source": "features/F07-filters-search-views.md:1377",
+   "source": "features/F07-filters-search-views.md:1416",
    "slice": "",
    "deps": [
     "F07:F07-U14"
@@ -12908,7 +13202,7 @@
    "acceptance": "sem/order/reldate cases pass; completeness rules table-tested; perf budget tests",
    "size": "L",
    "parallel_with": "U19",
-   "source": "features/F07-filters-search-views.md:1378",
+   "source": "features/F07-filters-search-views.md:1417",
    "slice": "",
    "deps": [
     "F07:F07-U09"
@@ -12954,7 +13248,7 @@
    "acceptance": "builder<->text round trip e2e; keyboard-only operable; axe clean",
    "size": "L",
    "parallel_with": "U18, U20",
-   "source": "features/F07-filters-search-views.md:1379",
+   "source": "features/F07-filters-search-views.md:1418",
    "slice": "",
    "deps": [
     "F07:F07-U09",
@@ -12991,7 +13285,7 @@
    "acceptance": "squiggles + hints from conformance error cases; chunk < 60 KB gz lazy; Shadow DOM styles",
    "size": "M",
    "parallel_with": "U19",
-   "source": "features/F07-filters-search-views.md:1380",
+   "source": "features/F07-filters-search-views.md:1419",
    "slice": "",
    "deps": [
     "F07:F07-U09"
@@ -13024,7 +13318,7 @@
    "acceptance": "tabs, create/edit/restore flows, optimistic + rollback tests",
    "size": "L",
    "parallel_with": "U22",
-   "source": "features/F07-filters-search-views.md:1381",
+   "source": "features/F07-filters-search-views.md:1420",
    "slice": "",
    "deps": [
     "F07:F07-U14",
@@ -13063,7 +13357,7 @@
    "acceptance": "grouped sections, cap message, snippets sanitised, offline mode",
    "size": "M",
    "parallel_with": "U21, U23",
-   "source": "features/F07-filters-search-views.md:1382",
+   "source": "features/F07-filters-search-views.md:1421",
    "slice": "",
    "deps": [
     "F07:F07-U12",
@@ -13098,7 +13392,7 @@
    "acceptance": "opens < 50 ms; local-first providers; prefix chips; permission filtering",
    "size": "M",
    "parallel_with": "U22",
-   "source": "features/F07-filters-search-views.md:1383",
+   "source": "features/F07-filters-search-views.md:1422",
    "slice": "",
    "deps": [
     "F07:F07-U18"
@@ -13138,7 +13432,7 @@
    "acceptance": "mock server returns realistic pages; 1M-issue seed script",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F07-filters-search-views.md:1384",
+   "source": "features/F07-filters-search-views.md:1423",
    "slice": "",
    "deps": [
     "F07:F07-U01"
@@ -13173,7 +13467,7 @@
    "acceptance": "OpenAPI conformance (schemathesis-style) green on all paths",
    "size": "S",
    "parallel_with": "U26",
-   "source": "features/F07-filters-search-views.md:1385",
+   "source": "features/F07-filters-search-views.md:1424",
    "slice": "",
    "deps": [
     "F07:F07-U01",
@@ -13212,7 +13506,7 @@
    "acceptance": "budgets of section 11 met at 1M issues",
    "size": "M",
    "parallel_with": "U25",
-   "source": "features/F07-filters-search-views.md:1386",
+   "source": "features/F07-filters-search-views.md:1425",
    "slice": "",
    "deps": [
     "F07:F07-U12",
@@ -13249,7 +13543,7 @@
    "acceptance": "flows in section 11 pass incl. offline/fallback",
    "size": "M",
    "parallel_with": "-",
-   "source": "features/F07-filters-search-views.md:1387",
+   "source": "features/F07-filters-search-views.md:1426",
    "slice": "",
    "deps": [
     "F07:F07-U19",
@@ -13291,7 +13585,7 @@
    "acceptance": "grammar page generated from EBNF; examples executed in CI",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F07-filters-search-views.md:1388",
+   "source": "features/F07-filters-search-views.md:1427",
    "slice": "",
    "deps": [
     "F07:F07-U08"
@@ -13325,7 +13619,7 @@
    "acceptance": "`compilePredicate(filter: Filter, ctx: {me, tz, now, registry}): (row: RowAccessor) => boolean`, `RowAccessor = (field: string) => unknown` (slot-based accessors allowed); same `ast-sem-*`/`reldate`/`str-fold` conformance cases pass through it; returns `{unsupported: FallbackReason}` for non-local fields; zero allocations per row on scalar filters (bench 50k rows < 8 ms)",
    "size": "S",
    "parallel_with": "U19-U23",
-   "source": "features/F07-filters-search-views.md:1389",
+   "source": "features/F07-filters-search-views.md:1428",
    "slice": "",
    "deps": [
     "F07:F07-U18"
@@ -13358,7 +13652,7 @@
    "acceptance": "Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for View with visible-set projection (personal, team, workspace, shared) in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms",
    "size": "M",
    "parallel_with": "F17-U14",
-   "source": "features/F07-filters-search-views.md:1390",
+   "source": "features/F07-filters-search-views.md:1429",
    "slice": "",
    "deps": [
     "F07:F07-U14",
@@ -13379,6 +13673,89 @@
    "on_critical_path": false
   },
   {
+   "id": "F07:F07-U32",
+   "feature": "F07",
+   "local_id": "F07-U32",
+   "num": 32,
+   "title": "API: duplicate view, change owner, move scope, export CSV",
+   "side": "api",
+   "files_raw": "`internal/views/{duplicate,owner,move,export_csv}.go`, `http_{duplicate,owner,move,export}.go`",
+   "paths": [
+    "internal/views/duplicate.go",
+    "internal/views/owner.go",
+    "internal/views/move.go",
+    "internal/views/export_csv.go",
+    "internal/views/http_duplicate.go",
+    "internal/views/http_owner.go",
+    "internal/views/http_move.go",
+    "internal/views/http_export.go"
+   ],
+   "deps_raw": "F07-U14, F07-U30, F07-U15",
+   "acceptance": "`POST /v1/views/{id}/duplicate`, `PUT /v1/views/{id}/owner`, `POST /v1/views/{id}/move`, `GET /v1/views/{id}/export.csv` per `ui/issue-list-surfaces.md` 7; RULE-26 name suffix and `view.name_taken`; RULE-36 owner and scope rules; CSV through the viewer's predicate with a 50,000 row cap (over it the F21 export job); atoms `view.create`, `view.create.shared`, `view.edit`, `export.view`; events `view.created` (copy) and `view.updated`; contract tests",
+   "size": "M",
+   "parallel_with": "F07-U33",
+   "source": "features/F07-filters-search-views.md:1430",
+   "slice": "",
+   "deps": [
+    "F07:F07-U14",
+    "F07:F07-U15",
+    "F07:F07-U30"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F07:F07-U14",
+    "F07:F07-U15",
+    "F07:F07-U30"
+   ],
+   "level": 9,
+   "level_after_spikes": 9,
+   "duration_days": 1.0,
+   "earliest_finish_days": 11.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F07:F07-U33",
+   "feature": "F07",
+   "local_id": "F07-U33",
+   "num": 33,
+   "title": "UI: saved-view `...` menu (Issue view options), view details panel with its own menu, favorite star, shared `viewActions` registry",
+   "side": "ui",
+   "files_raw": "`src/features/view-menu/{ViewOptionsMenu,ViewDetailsPanel,ViewOwnerPicker,MoveViewMenu}.tsx`, `src/features/view-menu/viewActions.ts`",
+   "paths": [
+    "src/features/view-menu/ViewOptionsMenu.tsx",
+    "src/features/view-menu/ViewDetailsPanel.tsx",
+    "src/features/view-menu/ViewOwnerPicker.tsx",
+    "src/features/view-menu/MoveViewMenu.tsx",
+    "src/features/view-menu/viewActions.ts"
+   ],
+   "deps_raw": "F07-U21, F07-U32",
+   "acceptance": "Menu rows and omission rules of `ui/issue-list-surfaces.md` 7; Owner and Move to pickers; Export issues as CSV downloads; Slack notifications row only with `chat_integrations`; details panel and menu share one registry; axe 0 serious",
+   "size": "M",
+   "parallel_with": "F07-U32",
+   "source": "features/F07-filters-search-views.md:1431",
+   "slice": "",
+   "deps": [
+    "F07:F07-U21",
+    "F07:F07-U32"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F07:F07-U21",
+    "F07:F07-U32"
+   ],
+   "level": 10,
+   "level_after_spikes": 10,
+   "duration_days": 1.0,
+   "earliest_finish_days": 14.0,
+   "on_critical_path": false
+  },
+  {
    "id": "F08:F08-U01",
    "feature": "F08",
    "local_id": "F08-U01",
@@ -13394,7 +13771,7 @@
    "acceptance": "Spectral lint passes; generated Go stubs and TS client compile; mock returns fixtures for all 8 operations incl. 422 gate",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F08-list-board-layouts.md:1122",
+   "source": "features/F08-list-board-layouts.md:1158",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -13431,7 +13808,7 @@
    "acceptance": "Deterministic generator (seeded RNG) for 100/1k/10k/50k issues with parents, labels, multi-assignee, nulls, long titles, restricted subset; SQL seed loads 1M rows for perf",
    "size": "M",
    "parallel_with": "all",
-   "source": "features/F08-list-board-layouts.md:1123",
+   "source": "features/F08-list-board-layouts.md:1159",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -13468,7 +13845,7 @@
    "acceptance": "All vectors of 8.2 pass in both languages; fuzz 10k cases keep invariants; Go and TS produce identical output for 100k random pairs",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F08-list-board-layouts.md:1124",
+   "source": "features/F08-list-board-layouts.md:1160",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -13502,7 +13879,7 @@
    "acceptance": "Precedence of 3.4 verified with shared JSON fixture (also used by Go in U17); URL round trip lossless; 2 KB filter rule",
    "size": "M",
    "parallel_with": "U05,U06",
-   "source": "features/F08-list-board-layouts.md:1125",
+   "source": "features/F08-list-board-layouts.md:1161",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -13538,7 +13915,7 @@
    "acceptance": "Upsert/remove 50k issues < 150 ms; memory < 400 B/issue; secondary indexes consistent after random delta fuzz",
    "size": "L",
    "parallel_with": "U04,U06",
-   "source": "features/F08-list-board-layouts.md:1126",
+   "source": "features/F08-list-board-layouts.md:1162",
    "slice": "",
    "deps": [
     "F08:F08-U02"
@@ -13581,7 +13958,7 @@
    "acceptance": "Golden tests for filter AST comparators (04 9.7), RULE-9/10/11/12/13, manual vs priority sort; 10k recompute <= 16 ms, flatten <= 4 ms; local-complete predicate table-tested",
    "size": "L",
    "parallel_with": "U07",
-   "source": "features/F08-list-board-layouts.md:1127",
+   "source": "features/F08-list-board-layouts.md:1163",
    "slice": "",
    "deps": [
     "F08:F08-U05"
@@ -13619,7 +13996,7 @@
    "acceptance": "100k-row viewport test mounts <= 120 rows; anchor keeps first visible row stable across 1,000 random model changes; no rAF flood (range updates only on index change)",
    "size": "M",
    "parallel_with": "U05,U06",
-   "source": "features/F08-list-board-layouts.md:1128",
+   "source": "features/F08-list-board-layouts.md:1164",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -13651,7 +14028,7 @@
    "acceptance": "Local mode and server mode produce identical `FlatModel` for the same fixtures (parity test); partial merge flow of 9.3.5 works with mock",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F08-list-board-layouts.md:1129",
+   "source": "features/F08-list-board-layouts.md:1165",
    "slice": "",
    "deps": [
     "F08:F08-U01",
@@ -13695,7 +14072,7 @@
    "acceptance": "RULE-1 tab visibility; override saved debounced; dirty chip; roving tabs; keyboard `G` chords; container-query overflow",
    "size": "L",
    "parallel_with": "U10",
-   "source": "features/F08-list-board-layouts.md:1130",
+   "source": "features/F08-list-board-layouts.md:1166",
    "slice": "",
    "deps": [
     "F08:F08-U04"
@@ -13734,7 +14111,7 @@
    "acceptance": "Renders 10k at 60 fps (perf spec); one-row re-render on delta; nesting per RULE-9; sticky overlay header; a11y treegrid roles",
    "size": "L",
    "parallel_with": "U09",
-   "source": "features/F08-list-board-layouts.md:1131",
+   "source": "features/F08-list-board-layouts.md:1167",
    "slice": "",
    "deps": [
     "F08:F08-U07",
@@ -13774,7 +14151,7 @@
    "acceptance": "Every picker applies optimistically and rolls back per RULE-18; actions disabled with reasons by atoms; menu acts on selection vs row per 9.8.3",
    "size": "L",
    "parallel_with": "U12",
-   "source": "features/F08-list-board-layouts.md:1132",
+   "source": "features/F08-list-board-layouts.md:1168",
    "slice": "",
    "deps": [
     "F08:F08-U10"
@@ -13810,7 +14187,7 @@
    "acceptance": "RULE-14/16/17; chunking at 250 with shared change group; progress and cancel; summary toast; range select matches visual order",
    "size": "L",
    "parallel_with": "U11",
-   "source": "features/F08-list-board-layouts.md:1133",
+   "source": "features/F08-list-board-layouts.md:1169",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -13848,7 +14225,7 @@
    "acceptance": "9.9 table covered by Playwright key tests; RULE-15, RULE-33; no key fires from inputs; shortcut overrides honoured",
    "size": "M",
    "parallel_with": "U11,U12",
-   "source": "features/F08-list-board-layouts.md:1134",
+   "source": "features/F08-list-board-layouts.md:1170",
    "slice": "",
    "deps": [
     "F08:F08-U10"
@@ -13886,7 +14263,7 @@
    "acceptance": "`resolveDrop` truth table 9.4 (both sort modes, sub-groups, lanes); autoscroll speed formula; works inside shadow root; Esc cancel; touch long-press",
    "size": "L",
    "parallel_with": "U15",
-   "source": "features/F08-list-board-layouts.md:1135",
+   "source": "features/F08-list-board-layouts.md:1171",
    "slice": "",
    "deps": [
     "F08:F08-U03",
@@ -13922,7 +14299,7 @@
    "acceptance": "All `reason` codes; comment gate; grouped bulk sets; no modal stacking; returns focus; exported from shared index",
    "size": "M",
    "parallel_with": "U14",
-   "source": "features/F08-list-board-layouts.md:1136",
+   "source": "features/F08-list-board-layouts.md:1172",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -13960,7 +14337,7 @@
    "acceptance": "grid keyboard model; resize/reorder persisted in override; auto-fit; frozen columns",
    "size": "L",
    "parallel_with": "U17..",
-   "source": "features/F08-list-board-layouts.md:1137",
+   "source": "features/F08-list-board-layouts.md:1173",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -14002,7 +14379,7 @@
    "acceptance": "Per-column virtualization (5k cards in a column smooth); lanes collapse `T`; WIP per RULE-27 with soft/hard; Shift+wheel; column `+` quick add; `[` / `]`",
    "size": "L",
    "parallel_with": "U16",
-   "source": "features/F08-list-board-layouts.md:1138",
+   "source": "features/F08-list-board-layouts.md:1174",
    "slice": "",
    "deps": [
     "F08:F08-U07",
@@ -14041,7 +14418,7 @@
    "acceptance": "RULE-22 history semantics (Back closes peek once); J/K replace; moved key rewrite; <100 ms from cache; overlay on tablet; View Transition fallback",
    "size": "M",
    "parallel_with": "U16,U17",
-   "source": "features/F08-list-board-layouts.md:1139",
+   "source": "features/F08-list-board-layouts.md:1175",
    "slice": "",
    "deps": [
     "F08:F08-U10"
@@ -14084,7 +14461,7 @@
    "acceptance": "Contract tests pass; EXPLAIN shapes per 8.4; p95 query < 150 ms at 1M; visibility never leaks (tenant/security/customer suites)",
    "size": "L",
    "parallel_with": "U20,U21",
-   "source": "features/F08-list-board-layouts.md:1140",
+   "source": "features/F08-list-board-layouts.md:1176",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -14123,7 +14500,7 @@
    "acceptance": "RULE-5..8 tests; concurrent reorders keep total order (property test); gate failure rolls back whole request; no version bump; p95 < 100 ms",
    "size": "L",
    "parallel_with": "U19,U21",
-   "source": "features/F08-list-board-layouts.md:1141",
+   "source": "features/F08-list-board-layouts.md:1177",
    "slice": "",
    "deps": [
     "F08:F08-U03"
@@ -14162,7 +14539,7 @@
    "acceptance": "Per-item results for every error code; atomic mode; idempotent replay; undo window and `409` on changed version; `issue.batch_applied` emitted once",
    "size": "L",
    "parallel_with": "U19,U20",
-   "source": "features/F08-list-board-layouts.md:1142",
+   "source": "features/F08-list-board-layouts.md:1178",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -14201,7 +14578,7 @@
    "acceptance": "Optimistic concurrency; only own row; unknown keys rejected; Go resolve equals TS on shared fixture",
    "size": "M",
    "parallel_with": "U19..",
-   "source": "features/F08-list-board-layouts.md:1143",
+   "source": "features/F08-list-board-layouts.md:1179",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -14236,7 +14613,7 @@
    "acceptance": "Horizontal windowing; drag/resize patches dates (RULE-29); 2k bars smooth; lazy chunk <= 40 KB",
    "size": "L",
    "parallel_with": "U24",
-   "source": "features/F08-list-board-layouts.md:1144",
+   "source": "features/F08-list-board-layouts.md:1180",
    "slice": "",
    "deps": [
     "F08:F08-U07",
@@ -14273,7 +14650,7 @@
    "acceptance": "Layout of 500 nodes < 300 ms in worker; keyboard traversal; RULE-30 banner; lazy chunk budget",
    "size": "L",
    "parallel_with": "U23",
-   "source": "features/F08-list-board-layouts.md:1145",
+   "source": "features/F08-list-board-layouts.md:1181",
    "slice": "",
    "deps": [
     "F08:F08-U08"
@@ -14308,7 +14685,7 @@
    "acceptance": "All states of 9.10 per layout; phone card list; swipe thresholds; reduced motion",
    "size": "M",
    "parallel_with": "U26",
-   "source": "features/F08-list-board-layouts.md:1146",
+   "source": "features/F08-list-board-layouts.md:1182",
    "slice": "",
    "deps": [
     "F08:F08-U10"
@@ -14343,7 +14720,7 @@
    "acceptance": "Extraction check finds no hard-coded strings; axe has zero serious violations on all layouts; pseudo-locale visual test",
    "size": "M",
    "parallel_with": "U25",
-   "source": "features/F08-list-board-layouts.md:1147",
+   "source": "features/F08-list-board-layouts.md:1183",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -14393,7 +14770,7 @@
    "acceptance": "All 9.13 rows asserted on seeded 10k data; fails CI on regression > 10%",
    "size": "M",
    "parallel_with": "-",
-   "source": "features/F08-list-board-layouts.md:1148",
+   "source": "features/F08-list-board-layouts.md:1184",
    "slice": "",
    "deps": [
     "F08:F08-U02",
@@ -14431,7 +14808,7 @@
    "acceptance": "OpenAPI conformance for 8 operations (request/response validation); Floci/docker integration scenarios of section 11",
    "size": "M",
    "parallel_with": "U27",
-   "source": "features/F08-list-board-layouts.md:1149",
+   "source": "features/F08-list-board-layouts.md:1185",
    "slice": "",
    "deps": [
     "F08:F08-U19",
@@ -14478,7 +14855,7 @@
    "acceptance": "Scenarios of section 11 green on Chromium/WebKit/Firefox (desktop) and Chromium mobile emulation",
    "size": "L",
    "parallel_with": "-",
-   "source": "features/F08-list-board-layouts.md:1150",
+   "source": "features/F08-list-board-layouts.md:1186",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -14528,7 +14905,7 @@
    "acceptance": "Keyboard help sheet generated from `shortcuts.json`; documented URL params",
    "size": "S",
    "parallel_with": "-",
-   "source": "features/F08-list-board-layouts.md:1151",
+   "source": "features/F08-list-board-layouts.md:1187",
    "slice": "",
    "deps": [
     "F08:F08-U01",
@@ -14604,6 +14981,548 @@
    "on_critical_path": true
   },
   {
+   "id": "F08:F08-U31",
+   "feature": "F08",
+   "local_id": "F08-U31",
+   "num": 31,
+   "title": "Menu shell: kit `Menu` with submenus and filter box, registry `can()` visible/hidden/disabled, surfaces (row, card, peek, hover More, long-press sheet)",
+   "side": "ui",
+   "files_raw": "`menus/{MenuShell.tsx,SubmenuHost.tsx,FilterInput.tsx,useMenuTarget.ts}`, `menus/shell/{placements.ts,availability.ts}`",
+   "paths": [
+    "{F08}/menus/MenuShell.tsx",
+    "{F08}/menus/SubmenuHost.tsx",
+    "{F08}/menus/FilterInput.tsx",
+    "{F08}/menus/useMenuTarget.ts",
+    "{F08}/menus/shell/placements.ts",
+    "{F08}/menus/shell/availability.ts"
+   ],
+   "deps_raw": "F08-U11, F26-U07, F26-U45",
+   "acceptance": "Right-click, `Shift+F10`, hover More and long-press open the same model; submenu keys (Right, Left, Esc, type-ahead); omit-vs-disable rule table-tested against the permission matrix; selection-aware title; axe 0 serious; works in the shadow root",
+   "size": "L",
+   "parallel_with": "F08-U33",
+   "source": "features/F08-list-board-layouts.md:1188",
+   "slice": "",
+   "deps": [
+    "F08:F08-U11",
+    "F26:F26-U07",
+    "F26:F26-U45"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F08:F08-U11",
+    "F26:F26-U07",
+    "F26:F26-U45"
+   ],
+   "level": 12,
+   "level_after_spikes": 12,
+   "duration_days": 2.0,
+   "earliest_finish_days": 19.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U32",
+   "feature": "F08",
+   "local_id": "F08-U32",
+   "num": 32,
+   "title": "Property submenus: Status (category groups, number keys), Priority, Assignee (multi, primary), Due date (uses `dateparse`), Labels (multi-select, suggestions, create row, tri-state bulk), Project, Cycle, Estimate scales, More properties",
+   "side": "ui",
+   "files_raw": "`menus/pickers/{StatusMenu,PriorityMenu,AssigneeMenu,LabelsMenu,ProjectMenu,CycleMenu,EstimateMenu,DueDateMenu,DateFilterInput,MorePropertiesMenu}.tsx`, `menus/labelSuggest.ts`",
+   "paths": [
+    "{F08}/menus/pickers/StatusMenu.tsx",
+    "{F08}/menus/pickers/PriorityMenu.tsx",
+    "{F08}/menus/pickers/AssigneeMenu.tsx",
+    "{F08}/menus/pickers/LabelsMenu.tsx",
+    "{F08}/menus/pickers/ProjectMenu.tsx",
+    "{F08}/menus/pickers/CycleMenu.tsx",
+    "{F08}/menus/pickers/EstimateMenu.tsx",
+    "{F08}/menus/pickers/DueDateMenu.tsx",
+    "{F08}/menus/pickers/DateFilterInput.tsx",
+    "{F08}/menus/pickers/MorePropertiesMenu.tsx",
+    "{F08}/menus/labelSuggest.ts"
+   ],
+   "deps_raw": "F08-U31, F08-U33, F11-34, F04-U48, F06-42",
+   "acceptance": "Every picker applies optimistically and rolls back per RULE-18; label create row `POST /v1/labels` then PATCH in one undo entry; estimate rows equal the team scale; More properties lists only the `for=menu` projection; bulk intersect rules",
+   "size": "M",
+   "parallel_with": "F08-U34",
+   "source": "features/F08-list-board-layouts.md:1189",
+   "slice": "",
+   "deps": [
+    "F04:F04-U48",
+    "F06:F06-42",
+    "F08:F08-U31",
+    "F08:F08-U33",
+    "F11:F11-34"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U48",
+    "F06:F06-42",
+    "F08:F08-U31",
+    "F08:F08-U33",
+    "F11:F11-34"
+   ],
+   "level": 13,
+   "level_after_spikes": 13,
+   "duration_days": 1.0,
+   "earliest_finish_days": 20.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U33",
+   "feature": "F08",
+   "local_id": "F08-U33",
+   "num": 33,
+   "title": "`dateparse` library (Due date and Remind me grammar), presets, End of next cycle",
+   "side": "ui",
+   "files_raw": "`shared/dateparse/{parse.ts,presets.ts,locales/*.json,vectors.json}`",
+   "paths": [
+    "{F08}/shared/dateparse/parse.ts",
+    "{F08}/shared/dateparse/presets.ts",
+    "{F08}/shared/dateparse/locales/*.json",
+    "{F08}/shared/dateparse/vectors.json"
+   ],
+   "deps_raw": "F26-U06, F11-34",
+   "acceptance": "Grammar of `ui/issue-context-menu.md` 4.2: 60 inputs x 3 locales x 2 zones x 2 week starts; year-less dates roll forward; `End of next cycle` hidden without a next cycle; never throws; only ISO is sent",
+   "size": "M",
+   "parallel_with": "F08-U32",
+   "source": "features/F08-list-board-layouts.md:1190",
+   "slice": "",
+   "deps": [
+    "F11:F11-34",
+    "F26:F26-U06"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F11:F11-34",
+    "F26:F26-U06"
+   ],
+   "level": 8,
+   "level_after_spikes": 8,
+   "duration_days": 1.0,
+   "earliest_finish_days": 10.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U34",
+   "feature": "F08",
+   "local_id": "F08-U34",
+   "num": 34,
+   "title": "Create related, Mark as (menu, chords `M R/B/X/M`), pre-linked create dialog, issue picker",
+   "side": "ui",
+   "files_raw": "`menus/relations/{CreateRelatedMenu,MarkAsMenu,IssuePicker,PrelinkedCreate.tsx}`, `menus/relations/direction.ts`",
+   "paths": [
+    "{F08}/menus/relations/CreateRelatedMenu",
+    "{F08}/menus/relations/MarkAsMenu",
+    "{F08}/menus/relations/IssuePicker",
+    "{F08}/menus/relations/PrelinkedCreate.tsx",
+    "{F08}/menus/relations/direction.ts"
+   ],
+   "deps_raw": "F08-U31, F04-U08, F04-U46, F05-U21",
+   "acceptance": "Direction table of 4.5 table-tested; atomic create via `relations[]`; parent created with a change group and rolled back together; cycle and permission errors surface; `M` chords not bound in the ticket scope",
+   "size": "M",
+   "parallel_with": "F08-U32",
+   "source": "features/F08-list-board-layouts.md:1191",
+   "slice": "",
+   "deps": [
+    "F04:F04-U08",
+    "F04:F04-U46",
+    "F05:F05-U21",
+    "F08:F08-U31"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U08",
+    "F04:F04-U46",
+    "F05:F05-U21",
+    "F08:F08-U31"
+   ],
+   "level": 13,
+   "level_after_spikes": 13,
+   "duration_days": 1.0,
+   "earliest_finish_days": 20.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U35",
+   "feature": "F08",
+   "local_id": "F08-U35",
+   "num": 35,
+   "title": "Copy submenu and `Y` chords (ID, URL, title, title as link, Markdown, everything as Markdown, branch name), clipboard helper",
+   "side": "ui",
+   "files_raw": "`menus/copy/{CopyMenu.tsx,clipboard.ts,markdown.ts}`",
+   "paths": [
+    "{F08}/menus/copy/CopyMenu.tsx",
+    "{F08}/menus/copy/clipboard.ts",
+    "{F08}/menus/copy/markdown.ts"
+   ],
+   "deps_raw": "F08-U31, F05-U37",
+   "acceptance": "Clipboard success and fallback paths; selection newline lists; Markdown rows hidden with a selection; branch name equals the F20 function; telemetry has no copied text",
+   "size": "S",
+   "parallel_with": "F08-U36",
+   "source": "features/F08-list-board-layouts.md:1192",
+   "slice": "",
+   "deps": [
+    "F05:F05-U37",
+    "F08:F08-U31"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F05:F05-U37",
+    "F08:F08-U31"
+   ],
+   "level": 13,
+   "level_after_spikes": 13,
+   "duration_days": 0.5,
+   "earliest_finish_days": 20.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U36",
+   "feature": "F08",
+   "local_id": "F08-U36",
+   "num": 36,
+   "title": "Move submenu (order rows, To team dialog with dry-run preview) and Open in (new tab, peek, full page, desktop deep link, pull request)",
+   "side": "ui",
+   "files_raw": "`menus/move/{MoveMenu,MoveToTeamDialog}.tsx`, `menus/openIn/OpenInMenu.tsx`",
+   "paths": [
+    "{F08}/menus/move/MoveMenu.tsx",
+    "{F08}/menus/move/MoveToTeamDialog.tsx",
+    "{F08}/menus/openIn/OpenInMenu.tsx"
+   ],
+   "deps_raw": "F08-U31, F04-U12, F04-U42",
+   "acceptance": "Order rows only with manual sort and hidden at group edges; dialog shows `cleared` and `mapped_status_id` before commit; desktop row only with the host option; `noopener`",
+   "size": "M",
+   "parallel_with": "F08-U35",
+   "source": "features/F08-list-board-layouts.md:1193",
+   "slice": "",
+   "deps": [
+    "F04:F04-U12",
+    "F04:F04-U42",
+    "F08:F08-U31"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U12",
+    "F04:F04-U42",
+    "F08:F08-U31"
+   ],
+   "level": 13,
+   "level_after_spikes": 13,
+   "duration_days": 1.0,
+   "earliest_finish_days": 20.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U37",
+   "feature": "F08",
+   "local_id": "F08-U37",
+   "num": 37,
+   "title": "Make a copy dialog and Convert to rows (sub-issue, epic, issue, template)",
+   "side": "ui",
+   "files_raw": "`menus/clone/CloneIssueDialog.tsx`, `menus/convert/{ConvertMenu,StatusMappingStep}.tsx`",
+   "paths": [
+    "{F08}/menus/clone/CloneIssueDialog.tsx",
+    "{F08}/menus/convert/ConvertMenu.tsx",
+    "{F08}/menus/convert/StatusMappingStep.tsx"
+   ],
+   "deps_raw": "F08-U31, F04-U45, F04-U06",
+   "acceptance": "Defaults of 4.8 (no cycle, assignees, sub-issues, attachments, comments); Undo toast; epic row only when enabled; mapping dialog for a different workflow; omitted without atoms",
+   "size": "M",
+   "parallel_with": "F08-U36",
+   "source": "features/F08-list-board-layouts.md:1194",
+   "slice": "",
+   "deps": [
+    "F04:F04-U06",
+    "F04:F04-U45",
+    "F08:F08-U31"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U06",
+    "F04:F04-U45",
+    "F08:F08-U31"
+   ],
+   "level": 13,
+   "level_after_spikes": 13,
+   "duration_days": 1.0,
+   "earliest_finish_days": 20.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U38",
+   "feature": "F08",
+   "local_id": "F08-U38",
+   "num": 38,
+   "title": "Follow and delete group: Favorite, Subscribe, Remind me, Delete or Archive, with toasts and undo",
+   "side": "ui",
+   "files_raw": "`menus/follow/{FavoriteAction,SubscribeAction,RemindMenu,DeleteAction}.tsx`",
+   "paths": [
+    "{F08}/menus/follow/FavoriteAction.tsx",
+    "{F08}/menus/follow/SubscribeAction.tsx",
+    "{F08}/menus/follow/RemindMenu.tsx",
+    "{F08}/menus/follow/DeleteAction.tsx"
+   ],
+   "deps_raw": "F08-U31, F08-U33, F09-12, F17-U50, F04-U34",
+   "acceptance": "Label follows state; bulk subscribe label rule; delete has no dialog without children, Undo toast; Archive for users without `issue.delete`; reminder submenu per 4.11",
+   "size": "S",
+   "parallel_with": "F08-U37",
+   "source": "features/F08-list-board-layouts.md:1195",
+   "slice": "",
+   "deps": [
+    "F04:F04-U34",
+    "F08:F08-U31",
+    "F08:F08-U33",
+    "F09:F09-12",
+    "F17:F17-U50"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U34",
+    "F08:F08-U31",
+    "F08:F08-U33",
+    "F09:F09-12",
+    "F17:F17-U50"
+   ],
+   "level": 13,
+   "level_after_spikes": 13,
+   "duration_days": 0.5,
+   "earliest_finish_days": 20.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U39",
+   "feature": "F08",
+   "local_id": "F08-U39",
+   "num": 39,
+   "title": "Command menu issue actions, bulk Actions menu, keymap rows (`shortcuts.json`) and conflict test",
+   "side": "ui",
+   "files_raw": "`menus/command/{issueCommands.ts,bulkCommands.ts}`, `shortcuts/issue-actions.json`",
+   "paths": [
+    "{F08}/menus/command/issueCommands.ts",
+    "{F08}/menus/command/bulkCommands.ts",
+    "{F08}/shortcuts/issue-actions.json"
+   ],
+   "deps_raw": "F08-U31, F08-U13, F26-U57",
+   "acceptance": "Every registry action reachable from `Mod+K` in single and selection scope; `shortcuts.json` rows of `ui/issue-context-menu.md` 4.1 incl. Delete matching Backspace and Delete; conflict test over overlapping scopes; `Shift+O` not global",
+   "size": "M",
+   "parallel_with": "F08-U40",
+   "source": "features/F08-list-board-layouts.md:1196",
+   "slice": "",
+   "deps": [
+    "F08:F08-U13",
+    "F08:F08-U31",
+    "F26:F26-U57"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F08:F08-U13",
+    "F08:F08-U31",
+    "F26:F26-U57"
+   ],
+   "level": 13,
+   "level_after_spikes": 13,
+   "duration_days": 1.0,
+   "earliest_finish_days": 20.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U40",
+   "feature": "F08",
+   "local_id": "F08-U40",
+   "num": 40,
+   "title": "Row chips (project, cycle, created), group header menu and `+`, board column menu, hidden columns list",
+   "side": "ui",
+   "files_raw": "`list/chips/{ProjectChip,CycleChip,CreatedCell}.tsx`, `list/GroupHeaderMenu.tsx`, `board/ColumnMenu.tsx`, `board/HiddenColumns.tsx`",
+   "paths": [
+    "{F08}/list/chips/ProjectChip.tsx",
+    "{F08}/list/chips/CycleChip.tsx",
+    "{F08}/list/chips/CreatedCell.tsx",
+    "{F08}/list/GroupHeaderMenu.tsx",
+    "{F08}/board/ColumnMenu.tsx",
+    "{F08}/board/HiddenColumns.tsx"
+   ],
+   "deps_raw": "F08-U10, F08-U17, F08-U11",
+   "acceptance": "Defaults of `ui/issue-list-surfaces.md` 3.1; `+` prefills the group value and is omitted without `issue.create`; Hide group is a per-user override; chips open pickers",
+   "size": "M",
+   "parallel_with": "F08-U39",
+   "source": "features/F08-list-board-layouts.md:1197",
+   "slice": "",
+   "deps": [
+    "F08:F08-U10",
+    "F08:F08-U11",
+    "F08:F08-U17"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F08:F08-U10",
+    "F08:F08-U11",
+    "F08:F08-U17"
+   ],
+   "level": 12,
+   "level_after_spikes": 12,
+   "duration_days": 1.0,
+   "earliest_finish_days": 18.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U41",
+   "feature": "F08",
+   "local_id": "F08-U41",
+   "num": 41,
+   "title": "Tab strip with pinned views and tab context menu",
+   "side": "ui",
+   "files_raw": "`route/{PinnedViewTabs.tsx,TabContextMenu.tsx}`",
+   "paths": [
+    "{F08}/route/PinnedViewTabs.tsx",
+    "{F08}/route/TabContextMenu.tsx"
+   ],
+   "deps_raw": "F08-U09, F07-U15",
+   "acceptance": "Pinned `team_tab` views after built-ins in pin order; overflow More menu; Copy link and Favorite page; unpin only with `view.pin`",
+   "size": "S",
+   "parallel_with": "F08-U40",
+   "source": "features/F08-list-board-layouts.md:1198",
+   "slice": "",
+   "deps": [
+    "F07:F07-U15",
+    "F08:F08-U09"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F07:F07-U15",
+    "F08:F08-U09"
+   ],
+   "level": 9,
+   "level_after_spikes": 9,
+   "duration_days": 0.5,
+   "earliest_finish_days": 10.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U44",
+   "feature": "F08",
+   "local_id": "F08-U44",
+   "num": 44,
+   "title": "Tests: menu e2e on every surface, registry parity, shortcut conflicts, permission matrix",
+   "side": "infra",
+   "files_raw": "`e2e/issue-list/{menu,menu-bulk,menu-permissions,menu-keyboard}.spec.ts`, `menus/registry.parity.test.ts`",
+   "paths": [
+    "e2e/issue-list/menu.spec.ts",
+    "e2e/issue-list/menu-bulk.spec.ts",
+    "e2e/issue-list/menu-permissions.spec.ts",
+    "e2e/issue-list/menu-keyboard.spec.ts",
+    "{F08}/menus/registry.parity.test.ts"
+   ],
+   "deps_raw": "F08-U31, F08-U32, F08-U34, F08-U35, F08-U36, F08-U37, F08-U38, F08-U39",
+   "acceptance": "Each item on row, card, peek, detail, command menu and bulk; viewer sees no property rows; no surface lists an unknown action id; no overlapping shortcut; Chromium, Firefox, WebKit",
+   "size": "M",
+   "parallel_with": "",
+   "source": "features/F08-list-board-layouts.md:1201",
+   "slice": "",
+   "deps": [
+    "F08:F08-U31",
+    "F08:F08-U32",
+    "F08:F08-U34",
+    "F08:F08-U35",
+    "F08:F08-U36",
+    "F08:F08-U37",
+    "F08:F08-U38",
+    "F08:F08-U39"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F08:F08-U31",
+    "F08:F08-U32",
+    "F08:F08-U34",
+    "F08:F08-U35",
+    "F08:F08-U36",
+    "F08:F08-U37",
+    "F08:F08-U38",
+    "F08:F08-U39"
+   ],
+   "level": 14,
+   "level_after_spikes": 14,
+   "duration_days": 1.0,
+   "earliest_finish_days": 21.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U45",
+   "feature": "F08",
+   "local_id": "F08-U45",
+   "num": 45,
+   "title": "Display options v1.2 (completed window, show triage, nested sub-issues mode, group direction, extra grouping and ordering, display property pills)",
+   "side": "ui",
+   "files_raw": "`display/{DisplayOptionsV12.tsx,displayV12.ts,columnsV12.ts}`, `engine/{groupV12.ts,sortV12.ts}`",
+   "paths": [
+    "{F08}/display/DisplayOptionsV12.tsx",
+    "{F08}/display/displayV12.ts",
+    "{F08}/display/columnsV12.ts",
+    "{F08}/engine/groupV12.ts",
+    "{F08}/engine/sortV12.ts"
+   ],
+   "deps_raw": "F08-U09, F08-U06, F08-U22",
+   "acceptance": "Schema keys of `ui/issue-list-surfaces.md` 5; Go and TS resolve parity on the shared fixture; `Status type` only for grouping; estimate pill hidden with scale none; URL round trip",
+   "size": "M",
+   "parallel_with": "F08-U40",
+   "source": "features/F08-list-board-layouts.md:1202",
+   "slice": "",
+   "deps": [
+    "F08:F08-U06",
+    "F08:F08-U09",
+    "F08:F08-U22"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F08:F08-U06",
+    "F08:F08-U09",
+    "F08:F08-U22"
+   ],
+   "level": 9,
+   "level_after_spikes": 9,
+   "duration_days": 1.0,
+   "earliest_finish_days": 13.5,
+   "on_critical_path": false
+  },
+  {
    "id": "F09:F09-01",
    "feature": "F09",
    "local_id": "F09-01",
@@ -14619,7 +15538,7 @@
    "acceptance": "spec lints; mock server serves every path with examples; `IssueSummary` refs resolve",
    "size": "M",
    "parallel_with": "all",
-   "source": "features/F09-triage-my-issues-home.md:1152",
+   "source": "features/F09-triage-my-issues-home.md:1202",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -14653,7 +15572,7 @@
    "acceptance": "migrations apply forward on 1M-row fixture; `EXPLAIN` uses new indexes",
    "size": "S",
    "parallel_with": "01",
-   "source": "features/F09-triage-my-issues-home.md:1153",
+   "source": "features/F09-triage-my-issues-home.md:1203",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -14691,7 +15610,7 @@
    "acceptance": "RULE-1,2,18; p95 < 150 ms on 1M issues with 5,000 pending; visibility predicate present",
    "size": "M",
    "parallel_with": "04",
-   "source": "features/F09-triage-my-issues-home.md:1154",
+   "source": "features/F09-triage-my-issues-home.md:1204",
    "slice": "",
    "deps": [
     "F09:F09-02"
@@ -14725,7 +15644,7 @@
    "acceptance": "RULE-7,10,15 table tests across blueprints (Software, Support, Blank)",
    "size": "S",
    "parallel_with": "03",
-   "source": "features/F09-triage-my-issues-home.md:1155",
+   "source": "features/F09-triage-my-issues-home.md:1205",
    "slice": "",
    "deps": [
     "F09:F09-02"
@@ -14760,7 +15679,7 @@
    "acceptance": "RULE-3..9, 34; gate_failed returns nothing persisted; events with one `change_group_id`",
    "size": "L",
    "parallel_with": "06,07",
-   "source": "features/F09-triage-my-issues-home.md:1156",
+   "source": "features/F09-triage-my-issues-home.md:1206",
    "slice": "",
    "deps": [
     "F09:F09-03",
@@ -14799,7 +15718,7 @@
    "acceptance": "RULE-10,11,14; external comment created; skipped warning; locales en + pseudo",
    "size": "M",
    "parallel_with": "05,07",
-   "source": "features/F09-triage-my-issues-home.md:1157",
+   "source": "features/F09-triage-my-issues-home.md:1207",
    "slice": "",
    "deps": [
     "F09:F09-03",
@@ -14839,7 +15758,7 @@
    "acceptance": "RULE-12,13,15; snooze presets by timezone; reopen emits `issue.triage_entered`",
    "size": "M",
    "parallel_with": "05,06",
-   "source": "features/F09-triage-my-issues-home.md:1158",
+   "source": "features/F09-triage-my-issues-home.md:1208",
    "slice": "",
    "deps": [
     "F09:F09-03",
@@ -14874,7 +15793,7 @@
    "acceptance": "RULE-17; 100 items partial failure; cost 5n",
    "size": "S",
    "parallel_with": "09",
-   "source": "features/F09-triage-my-issues-home.md:1159",
+   "source": "features/F09-triage-my-issues-home.md:1209",
    "slice": "",
    "deps": [
     "F09:F09-05",
@@ -14913,7 +15832,7 @@
    "acceptance": "RULE-16; job handles 10k due rows in batches without lock waits; skip-locked test",
    "size": "M",
    "parallel_with": "08",
-   "source": "features/F09-triage-my-issues-home.md:1160",
+   "source": "features/F09-triage-my-issues-home.md:1210",
    "slice": "",
    "deps": [
     "F09:F09-03",
@@ -14949,7 +15868,7 @@
    "acceptance": "trigger fires after commit; no-op when not pending; entitlement `triage_rules`; chain depth respected",
    "size": "M",
    "parallel_with": "11",
-   "source": "features/F09-triage-my-issues-home.md:1161",
+   "source": "features/F09-triage-my-issues-home.md:1211",
    "slice": "",
    "deps": [
     "F09:F09-05"
@@ -14984,7 +15903,7 @@
    "acceptance": "RULE-20..23; each tab p95 < 150 ms at 1M issues, 5k assigned, 20k subscribed; customers restricted",
    "size": "L",
    "parallel_with": "10,12",
-   "source": "features/F09-triage-my-issues-home.md:1162",
+   "source": "features/F09-triage-my-issues-home.md:1212",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -15023,7 +15942,7 @@
    "acceptance": "RULE-24..26; 200 cap; write throttle 60 s; cleanup on delete",
    "size": "M",
    "parallel_with": "11",
-   "source": "features/F09-triage-my-issues-home.md:1163",
+   "source": "features/F09-triage-my-issues-home.md:1213",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -15061,7 +15980,7 @@
    "acceptance": "RULE-27,28; `navigation` p95 < 100 ms with 40 teams; ETag 304; no item without permission",
    "size": "L",
    "parallel_with": "14",
-   "source": "features/F09-triage-my-issues-home.md:1164",
+   "source": "features/F09-triage-my-issues-home.md:1214",
    "slice": "",
    "deps": [
     "F09:F09-12"
@@ -15097,7 +16016,7 @@
    "acceptance": "RULE-27,29; locks enforced; `ignored_locked`; audit log",
    "size": "M",
    "parallel_with": "15",
-   "source": "features/F09-triage-my-issues-home.md:1165",
+   "source": "features/F09-triage-my-issues-home.md:1215",
    "slice": "",
    "deps": [
     "F09:F09-13"
@@ -15132,7 +16051,7 @@
    "acceptance": "RULE-30,31; 8 widgets; widget timeout isolation; `review_requests` unavailable without git",
    "size": "L",
    "parallel_with": "16",
-   "source": "features/F09-triage-my-issues-home.md:1166",
+   "source": "features/F09-triage-my-issues-home.md:1216",
    "slice": "",
    "deps": [
     "F09:F09-11",
@@ -15174,7 +16093,7 @@
    "acceptance": "list 5,000 rows 60 fps; `1/2/3/H`; optimistic removal + rollback; a11y live region",
    "size": "L",
    "parallel_with": "17,18",
-   "source": "features/F09-triage-my-issues-home.md:1167",
+   "source": "features/F09-triage-my-issues-home.md:1217",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -15211,7 +16130,7 @@
    "acceptance": "gate_failed inline retry; decline preview; duplicate search excludes self",
    "size": "L",
    "parallel_with": "16,18",
-   "source": "features/F09-triage-my-issues-home.md:1168",
+   "source": "features/F09-triage-my-issues-home.md:1218",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -15244,7 +16163,7 @@
    "acceptance": "writes the 3.6 keys; disabled states by plan",
    "size": "S",
    "parallel_with": "16,17",
-   "source": "features/F09-triage-my-issues-home.md:1169",
+   "source": "features/F09-triage-my-issues-home.md:1219",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -15277,7 +16196,7 @@
    "acceptance": "tabs, counts, tab state persistence, customer variant",
    "size": "M",
    "parallel_with": "20",
-   "source": "features/F09-triage-my-issues-home.md:1170",
+   "source": "features/F09-triage-my-issues-home.md:1220",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -15310,7 +16229,7 @@
    "acceptance": "widget cards, edit mode, reset, default picker",
    "size": "L",
    "parallel_with": "19",
-   "source": "features/F09-triage-my-issues-home.md:1171",
+   "source": "features/F09-triage-my-issues-home.md:1221",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -15349,7 +16268,7 @@
    "acceptance": "optimistic favorites; `Shift+F`; `O I`; locked items; reset",
    "size": "L",
    "parallel_with": "19,20",
-   "source": "features/F09-triage-my-issues-home.md:1172",
+   "source": "features/F09-triage-my-issues-home.md:1222",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -15383,7 +16302,7 @@
    "acceptance": "role selector, lock toggles, preview",
    "size": "M",
    "parallel_with": "21",
-   "source": "features/F09-triage-my-issues-home.md:1173",
+   "source": "features/F09-triage-my-issues-home.md:1223",
    "slice": "",
    "deps": [
     "F09:F09-14",
@@ -15421,7 +16340,7 @@
    "acceptance": "seeds deterministic; reused by perf and e2e",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F09-triage-my-issues-home.md:1174",
+   "source": "features/F09-triage-my-issues-home.md:1224",
    "slice": "",
    "deps": [
     "F09:F09-02"
@@ -15457,7 +16376,7 @@
    "acceptance": "every operation validated against `triage-home.yaml` (status, schema, error codes)",
    "size": "M",
    "parallel_with": "after handlers",
-   "source": "features/F09-triage-my-issues-home.md:1175",
+   "source": "features/F09-triage-my-issues-home.md:1225",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -15493,7 +16412,7 @@
    "acceptance": "scenarios in section 11 pass on Floci + docker",
    "size": "M",
    "parallel_with": "last",
-   "source": "features/F09-triage-my-issues-home.md:1176",
+   "source": "features/F09-triage-my-issues-home.md:1226",
    "slice": "",
    "deps": [
     "F09:F09-02",
@@ -15569,7 +16488,7 @@
    "acceptance": "doc links resolve",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F09-triage-my-issues-home.md:1177",
+   "source": "features/F09-triage-my-issues-home.md:1227",
    "slice": "",
    "deps": [
     "F09:F09-01",
@@ -15637,6 +16556,201 @@
    "on_critical_path": false
   },
   {
+   "id": "F09:F09-27",
+   "feature": "F09",
+   "local_id": "F09-27",
+   "num": 27,
+   "title": "Favorites folders backend (`favorite_folders`, `folder_id`, endpoints, RULE-24a, events, cleanup)",
+   "side": "api",
+   "files_raw": "`internal/navigation/{handler_favorite_folders,favorite_folders_repo,favorites_tree}.go`, migration request R-F09-9",
+   "paths": [
+    "internal/navigation/handler_favorite_folders.go",
+    "internal/navigation/favorite_folders_repo.go",
+    "internal/navigation/favorites_tree.go"
+   ],
+   "deps_raw": "F09-12",
+   "acceptance": "One level, limits 50 and 200, idempotent create, delete moves items to the root, move with `folder_id` and relative ids, tree order, unreadable targets hidden, RLS and own-rows tests, events `favorite_folder.*`",
+   "size": "M",
+   "parallel_with": "F09-28",
+   "source": "features/F09-triage-my-issues-home.md:1228",
+   "slice": "",
+   "deps": [
+    "F09:F09-12"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F09:F09-12"
+   ],
+   "level": 2,
+   "level_after_spikes": 2,
+   "duration_days": 1.0,
+   "earliest_finish_days": 3.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F09:F09-28",
+   "feature": "F09",
+   "local_id": "F09-28",
+   "num": 28,
+   "title": "Sidebar Favorites tree UI (folders, nested items, drag in and out, folder menu, item menu with Move to, Create new folder, keyboard)",
+   "side": "ui",
+   "files_raw": "`src/features/navigation/{FavoritesTree,FavoriteFolderRow,FavoriteItemMenu,FolderMenu,useFavoritesTree}.tsx`",
+   "paths": [
+    "src/features/navigation/FavoritesTree.tsx",
+    "src/features/navigation/FavoriteFolderRow.tsx",
+    "src/features/navigation/FavoriteItemMenu.tsx",
+    "src/features/navigation/FolderMenu.tsx",
+    "src/features/navigation/useFavoritesTree.tsx"
+   ],
+   "deps_raw": "F09-21, F09-27",
+   "acceptance": "Linear-style menus (Copy URL, Move to, Remove favorite; Copy URLs, Rename, Remove folder); drag and keyboard reorder with announcements; optimistic moves with rollback on `limit_reached`; open state in `shell_layout.favorites_open`; axe 0 serious",
+   "size": "M",
+   "parallel_with": "F09-27",
+   "source": "features/F09-triage-my-issues-home.md:1229",
+   "slice": "",
+   "deps": [
+    "F09:F09-21",
+    "F09:F09-27"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F09:F09-21",
+    "F09:F09-27"
+   ],
+   "level": 4,
+   "level_after_spikes": 4,
+   "duration_days": 1.0,
+   "earliest_finish_days": 6.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F09:F09-29",
+   "feature": "F09",
+   "local_id": "F09-29",
+   "num": 29,
+   "title": "Drafts page and sidebar item (`/drafts`, `G Shift+D`, count badge, resume, delete)",
+   "side": "ui",
+   "files_raw": "`src/features/drafts/{DraftsPage,DraftRow,useDrafts}.tsx`",
+   "paths": [
+    "src/features/drafts/DraftsPage.tsx",
+    "src/features/drafts/DraftRow.tsx",
+    "src/features/drafts/useDrafts.tsx"
+   ],
+   "deps_raw": "F09-21, F04-U49, F04-U24",
+   "acceptance": "Lists server drafts newest first; Resume opens the composer with the draft; Delete with undo toast; hidden for customers; badge hidden at zero; empty state",
+   "size": "M",
+   "parallel_with": "F09-30",
+   "source": "features/F09-triage-my-issues-home.md:1230",
+   "slice": "",
+   "deps": [
+    "F04:F04-U24",
+    "F04:F04-U49",
+    "F09:F09-21"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F04:F04-U24",
+    "F04:F04-U49",
+    "F09:F09-21"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 1.0,
+   "earliest_finish_days": 6.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F09:F09-30",
+   "feature": "F09",
+   "local_id": "F09-30",
+   "num": 30,
+   "title": "Sidebar Inbox badge (count, dot, none) and sidebar item and section menus (Visibility, Customize, Copy link, Mark all as read, team header menu)",
+   "side": "ui",
+   "files_raw": "`src/features/navigation/{InboxBadge,SidebarItemMenu,SectionMenu,TeamHeaderMenu}.tsx`",
+   "paths": [
+    "src/features/navigation/InboxBadge.tsx",
+    "src/features/navigation/SidebarItemMenu.tsx",
+    "src/features/navigation/SectionMenu.tsx",
+    "src/features/navigation/TeamHeaderMenu.tsx"
+   ],
+   "deps_raw": "F09-21, F17-U18, F17-U07",
+   "acceptance": "Badge from `inbox_counters` realtime, capped at 99+; `shell_layout.inbox_badge` persisted; Mark all as read calls F17 `all_read`; locked items cannot be hidden (RULE-27); menu entries omitted without their atom",
+   "size": "S",
+   "parallel_with": "F09-29",
+   "source": "features/F09-triage-my-issues-home.md:1231",
+   "slice": "",
+   "deps": [
+    "F09:F09-21",
+    "F17:F17-U07",
+    "F17:F17-U18"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F09:F09-21",
+    "F17:F17-U07",
+    "F17:F17-U18"
+   ],
+   "level": 9,
+   "level_after_spikes": 9,
+   "duration_days": 0.5,
+   "earliest_finish_days": 11.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F09:F09-31",
+   "feature": "F09",
+   "local_id": "F09-31",
+   "num": 31,
+   "title": "Tests: favorites folders, drafts page, sidebar badge",
+   "side": "infra",
+   "files_raw": "`tests/e2e/f09/{favorites-folders,drafts,sidebar-badge}.spec.ts`, `tests/contract/f09/folders_test.go`",
+   "paths": [
+    "tests/e2e/f09/favorites-folders.spec.ts",
+    "tests/e2e/f09/drafts.spec.ts",
+    "tests/e2e/f09/sidebar-badge.spec.ts",
+    "tests/contract/f09/folders_test.go"
+   ],
+   "deps_raw": "F09-27, F09-28, F09-29, F09-30",
+   "acceptance": "Limits, idempotency, tenant isolation (RLS), cross-user isolation, folder delete keeps items, order after concurrent moves, drafts count equals list, badge updates on realtime",
+   "size": "S",
+   "parallel_with": "",
+   "source": "features/F09-triage-my-issues-home.md:1232",
+   "slice": "",
+   "deps": [
+    "F09:F09-27",
+    "F09:F09-28",
+    "F09:F09-29",
+    "F09:F09-30"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F09:F09-27",
+    "F09:F09-28",
+    "F09:F09-29",
+    "F09:F09-30"
+   ],
+   "level": 10,
+   "level_after_spikes": 10,
+   "duration_days": 0.5,
+   "earliest_finish_days": 12.0,
+   "on_critical_path": false
+  },
+  {
    "id": "F10:U-F10-01",
    "feature": "F10",
    "local_id": "U-F10-01",
@@ -15652,7 +16766,7 @@
    "acceptance": "migration up/down passes on empty and 1M-issue seed; `EXPLAIN` of custom filter uses GIN",
    "size": "S",
    "parallel_with": "U-F10-02",
-   "source": "features/F10-projects-roadmap.md:1315",
+   "source": "features/F10-projects-roadmap.md:1343",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -15685,7 +16799,7 @@
    "acceptance": "`openapi lint` clean, template schema validates 04 5.8 example",
    "size": "S",
    "parallel_with": "U-F10-01",
-   "source": "features/F10-projects-roadmap.md:1316",
+   "source": "features/F10-projects-roadmap.md:1344",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -15719,7 +16833,7 @@
    "acceptance": "seeds 2,000 projects/10 teams/20k deps; MSW mocks satisfy contract tests",
    "size": "M",
    "parallel_with": "U-F10-04",
-   "source": "features/F10-projects-roadmap.md:1317",
+   "source": "features/F10-projects-roadmap.md:1345",
    "slice": "",
    "deps": [
     "F10:U-F10-02"
@@ -15758,7 +16872,7 @@
    "acceptance": "RULE-1..7,10,11,14 unit + integration tests green",
    "size": "L",
    "parallel_with": "U-F10-08",
-   "source": "features/F10-projects-roadmap.md:1318",
+   "source": "features/F10-projects-roadmap.md:1346",
    "slice": "",
    "deps": [
     "F10:U-F10-01"
@@ -15797,7 +16911,7 @@
    "acceptance": "contract tests; keyset p95 < 150 ms at 2k projects; expected_version conflict test",
    "size": "M",
    "parallel_with": "U-F10-06",
-   "source": "features/F10-projects-roadmap.md:1319",
+   "source": "features/F10-projects-roadmap.md:1347",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -15830,7 +16944,7 @@
    "acceptance": "RULE-38..40; filter by custom field uses GIN",
    "size": "S",
    "parallel_with": "U-F10-05",
-   "source": "features/F10-projects-roadmap.md:1320",
+   "source": "features/F10-projects-roadmap.md:1348",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -15865,7 +16979,7 @@
    "acceptance": "all comparators of ref 12 section 5 on project fields incl. `custom_fields.<key>`, `members`, `teams`, `labels`, `milestones`, `dependencies`",
    "size": "M",
    "parallel_with": "U-F10-05",
-   "source": "features/F10-projects-roadmap.md:1321",
+   "source": "features/F10-projects-roadmap.md:1349",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -15904,7 +17018,7 @@
    "acceptance": "RULE-36; notifications recipients test",
    "size": "S",
    "parallel_with": "U-F10-09",
-   "source": "features/F10-projects-roadmap.md:1322",
+   "source": "features/F10-projects-roadmap.md:1350",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -15942,7 +17056,7 @@
    "acceptance": "RULE-31..33",
    "size": "S",
    "parallel_with": "U-F10-08",
-   "source": "features/F10-projects-roadmap.md:1323",
+   "source": "features/F10-projects-roadmap.md:1351",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -15981,7 +17095,7 @@
    "acceptance": "RULE-15,22,23,25; update post sets health atomically",
    "size": "M",
    "parallel_with": "U-F10-11",
-   "source": "features/F10-projects-roadmap.md:1324",
+   "source": "features/F10-projects-roadmap.md:1352",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -16019,7 +17133,7 @@
    "acceptance": "RULE-28..30; cycle rejected with path; 402 on Free",
    "size": "M",
    "parallel_with": "U-F10-10",
-   "source": "features/F10-projects-roadmap.md:1325",
+   "source": "features/F10-projects-roadmap.md:1353",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -16054,7 +17168,7 @@
    "acceptance": "RULE-34,35,37",
    "size": "M",
    "parallel_with": "U-F10-13",
-   "source": "features/F10-projects-roadmap.md:1326",
+   "source": "features/F10-projects-roadmap.md:1354",
    "slice": "",
    "deps": [
     "F10:U-F10-03",
@@ -16094,7 +17208,7 @@
    "acceptance": "RULE-43..48; atomic rollback test; disabled reminder rule created",
    "size": "L",
    "parallel_with": "U-F10-12",
-   "source": "features/F10-projects-roadmap.md:1327",
+   "source": "features/F10-projects-roadmap.md:1355",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -16136,7 +17250,7 @@
    "acceptance": "RULE-17,18,26,32; consumer idempotent; drift test",
    "size": "L",
    "parallel_with": "U-F10-15",
-   "source": "features/F10-projects-roadmap.md:1328",
+   "source": "features/F10-projects-roadmap.md:1356",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -16171,7 +17285,7 @@
    "acceptance": "RULE-19,20,27; restricted-level tests from 04 12.10 (1..8)",
    "size": "M",
    "parallel_with": "U-F10-16",
-   "source": "features/F10-projects-roadmap.md:1329",
+   "source": "features/F10-projects-roadmap.md:1357",
    "slice": "",
    "deps": [
     "F10:U-F10-14"
@@ -16206,7 +17320,7 @@
    "acceptance": "RULE-16,24; table-driven tests",
    "size": "S",
    "parallel_with": "U-F10-15",
-   "source": "features/F10-projects-roadmap.md:1330",
+   "source": "features/F10-projects-roadmap.md:1358",
    "slice": "",
    "deps": [
     "F10:U-F10-10",
@@ -16243,7 +17357,7 @@
    "acceptance": "RULE-41,42; `ProjectTeams` used by authz gate 2b",
    "size": "M",
    "parallel_with": "U-F10-16",
-   "source": "features/F10-projects-roadmap.md:1331",
+   "source": "features/F10-projects-roadmap.md:1359",
    "slice": "",
    "deps": [
     "F10:U-F10-01",
@@ -16286,7 +17400,7 @@
    "acceptance": "RULE-49,52,54; p95 < 200 ms at 500 bars",
    "size": "M",
    "parallel_with": "U-F10-19",
-   "source": "features/F10-projects-roadmap.md:1332",
+   "source": "features/F10-projects-roadmap.md:1360",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -16324,7 +17438,7 @@
    "acceptance": "RULE-55..58; guest principal never sees internal/restricted; revoked 404",
    "size": "M",
    "parallel_with": "U-F10-18",
-   "source": "features/F10-projects-roadmap.md:1333",
+   "source": "features/F10-projects-roadmap.md:1361",
    "slice": "",
    "deps": [
     "F10:U-F10-18"
@@ -16366,7 +17480,7 @@
    "acceptance": "virtualised 2k rows 60 fps; optimistic edits roll back; a11y axe clean",
    "size": "L",
    "parallel_with": "U-F10-21",
-   "source": "features/F10-projects-roadmap.md:1334",
+   "source": "features/F10-projects-roadmap.md:1362",
    "slice": "",
    "deps": [
     "F10:U-F10-03"
@@ -16405,7 +17519,7 @@
    "acceptance": "`Mod+I`, custom fields render from defs; autosave",
    "size": "L",
    "parallel_with": "U-F10-22",
-   "source": "features/F10-projects-roadmap.md:1335",
+   "source": "features/F10-projects-roadmap.md:1363",
    "slice": "",
    "deps": [
     "F10:U-F10-20"
@@ -16441,7 +17555,7 @@
    "acceptance": "update posts optimistic; suggestion chip; upsell state",
    "size": "M",
    "parallel_with": "U-F10-21",
-   "source": "features/F10-projects-roadmap.md:1336",
+   "source": "features/F10-projects-roadmap.md:1364",
    "slice": "",
    "deps": [
     "F10:U-F10-20"
@@ -16476,7 +17590,7 @@
    "acceptance": "lazy chunk < 80 KB gz; table toggle; hidden count note",
    "size": "M",
    "parallel_with": "U-F10-24",
-   "source": "features/F10-projects-roadmap.md:1337",
+   "source": "features/F10-projects-roadmap.md:1365",
    "slice": "",
    "deps": [
     "F10:U-F10-15"
@@ -16515,7 +17629,7 @@
    "acceptance": "drag 60 fps, keyboard nudge, zoom, today, conflicts",
    "size": "L",
    "parallel_with": "U-F10-23",
-   "source": "features/F10-projects-roadmap.md:1338",
+   "source": "features/F10-projects-roadmap.md:1366",
    "slice": "",
    "deps": [
     "F10:U-F10-03"
@@ -16551,7 +17665,7 @@
    "acceptance": "token once, copy, revoke; shared view bundle < 40 KB gz",
    "size": "M",
    "parallel_with": "U-F10-23",
-   "source": "features/F10-projects-roadmap.md:1339",
+   "source": "features/F10-projects-roadmap.md:1367",
    "slice": "",
    "deps": [
     "F10:U-F10-19",
@@ -16587,7 +17701,7 @@
    "acceptance": "schema-driven form, reminder off by default",
    "size": "S",
    "parallel_with": "U-F10-25",
-   "source": "features/F10-projects-roadmap.md:1340",
+   "source": "features/F10-projects-roadmap.md:1368",
    "slice": "",
    "deps": [
     "F10:U-F10-13"
@@ -16621,7 +17735,7 @@
    "acceptance": "all operations conform; error codes asserted",
    "size": "M",
    "parallel_with": "U-F10-28",
-   "source": "features/F10-projects-roadmap.md:1341",
+   "source": "features/F10-projects-roadmap.md:1369",
    "slice": "",
    "deps": [
     "F10:U-F10-02",
@@ -16660,7 +17774,7 @@
    "acceptance": "flows in section 11 pass on Chromium+WebKit",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1342",
+   "source": "features/F10-projects-roadmap.md:1370",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -16740,7 +17854,7 @@
    "acceptance": "Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for Project, Milestone and ProjectUpdate with `authz.SQL` / S1 projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms",
    "size": "M",
    "parallel_with": "F17-U14",
-   "source": "features/F10-projects-roadmap.md:1343",
+   "source": "features/F10-projects-roadmap.md:1371",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -16780,7 +17894,7 @@
    "acceptance": "RULE-56: restricted share lists only linked projects; empty links -> empty roadmap; link/unlink event refreshes ETag; share without restriction unchanged; creation warning flag `no_linked_projects` in the response",
    "size": "S",
    "parallel_with": "U-F10-31",
-   "source": "features/F10-projects-roadmap.md:1344",
+   "source": "features/F10-projects-roadmap.md:1372",
    "slice": "",
    "deps": [
     "F10:U-F10-19",
@@ -16816,7 +17930,7 @@
    "acceptance": "up/down on empty and 1M-issue seed; backfill maps `backlog,planned,started,completed,canceled` to the seeded rows and `paused` to the Paused status in `started`; every project has a non-null `status_id`; RLS test per table",
    "size": "M",
    "parallel_with": "U-F10-35",
-   "source": "features/F10-projects-roadmap.md:1348",
+   "source": "features/F10-projects-roadmap.md:1376",
    "slice": "",
    "deps": [
     "F10:U-F10-01"
@@ -16857,7 +17971,7 @@
    "acceptance": "at least one active status per category; status in use cannot be deleted, replace re-points projects in one job with one `project.status_changed` each; category immutable; `managed_by_source` rows locked; status machine of RULE-1 works on categories",
    "size": "M",
    "parallel_with": "U-F10-36",
-   "source": "features/F10-projects-roadmap.md:1349",
+   "source": "features/F10-projects-roadmap.md:1377",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -16896,7 +18010,7 @@
    "acceptance": "flag off returns `404 feature_disabled` on every route; one initiative per project; only projects the viewer may read are listed, counts viewer-computed, no hidden count; guests and customers get 404; no aggregate percentage; delete above 250 projects is a job",
    "size": "L",
    "parallel_with": "U-F10-35",
-   "source": "features/F10-projects-roadmap.md:1350",
+   "source": "features/F10-projects-roadmap.md:1378",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -16933,7 +18047,7 @@
    "acceptance": "one service parameterised by entity kind; post sets `initiatives.health` atomically; reminder per `planning.initiative_update_schedule` goes to the owner; Slack post only when `planning.updates_slack_route_id` is set and at least one project is in a non-private team",
    "size": "M",
    "parallel_with": "U-F10-38",
-   "source": "features/F10-projects-roadmap.md:1351",
+   "source": "features/F10-projects-roadmap.md:1379",
    "slice": "",
    "deps": [
     "F10:U-F10-10",
@@ -16971,7 +18085,7 @@
    "acceptance": "`Initiative` and `InitiativeUpdate` registered in the F26 registry with `authz.SQL` projection; leak matrix (guest, customer, flag off); Hydrate(500 ids) p95 < 120 ms",
    "size": "S",
    "parallel_with": "U-F10-37",
-   "source": "features/F10-projects-roadmap.md:1352",
+   "source": "features/F10-projects-roadmap.md:1380",
    "slice": "",
    "deps": [
     "F10:U-F10-36",
@@ -17015,7 +18129,7 @@
    "acceptance": "spec `ui/planning.md` 4a; page hidden when the flag is off; update composer reuses the project composer; keyboard and axe 0 serious; projects shown with their own progress, no aggregate",
    "size": "L",
    "parallel_with": "U-F10-40",
-   "source": "features/F10-projects-roadmap.md:1353",
+   "source": "features/F10-projects-roadmap.md:1381",
    "slice": "",
    "deps": [
     "F10:U-F10-20",
@@ -17054,7 +18168,7 @@
    "acceptance": "roadmap group-by option appears only when the flag is on; an initiative row spans the earliest start to the latest target of its visible projects; setting page enables the flag and sets schedule and Slack route",
    "size": "M",
    "parallel_with": "U-F10-39",
-   "source": "features/F10-projects-roadmap.md:1354",
+   "source": "features/F10-projects-roadmap.md:1382",
    "slice": "",
    "deps": [
     "F10:U-F10-24",
@@ -17094,7 +18208,7 @@
    "acceptance": "spec `ui/admin-workspace.md` 3c to 3e; drag order inside a category; replace-on-delete dialog shows the project count; import-managed rows read-only; axe clean",
    "size": "M",
    "parallel_with": "U-F10-39",
-   "source": "features/F10-projects-roadmap.md:1355",
+   "source": "features/F10-projects-roadmap.md:1383",
    "slice": "",
    "deps": [
     "F10:U-F10-12",
@@ -17134,7 +18248,7 @@
    "acceptance": "assignments at `scope_type='project'` through the existing engine, escalation check applies; setting the lead creates the Project lead assignment; roles only widen project access, never override security levels; no per-project permission matrix",
    "size": "M",
    "parallel_with": "U-F10-43",
-   "source": "features/F10-projects-roadmap.md:1356",
+   "source": "features/F10-projects-roadmap.md:1384",
    "slice": "",
    "deps": [
     "F02:F02-13",
@@ -17171,7 +18285,7 @@
    "acceptance": "restricted-level, guest and customer matrices; deleting an initiative detaches projects; replace-status job idempotent; project role escalation refused",
    "size": "M",
    "parallel_with": "U-F10-44",
-   "source": "features/F10-projects-roadmap.md:1357",
+   "source": "features/F10-projects-roadmap.md:1385",
    "slice": "",
    "deps": [
     "F10:U-F10-35",
@@ -17211,7 +18325,7 @@
    "acceptance": "flows of `ui/planning.md` 4a pass on Chromium and WebKit; flag off hides every entry point",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1358",
+   "source": "features/F10-projects-roadmap.md:1388",
    "slice": "",
    "deps": [
     "F10:U-F10-39",
@@ -17252,7 +18366,7 @@
    "acceptance": "state table of RULE-6 passes 12 cases incl. DST and manual early complete; list keyset p95 target met on 10k cycles fixture",
    "size": "M",
    "parallel_with": "03, 11",
-   "source": "features/F11-cycles-releases.md:1354",
+   "source": "features/F11-cycles-releases.md:1356",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -17288,7 +18402,7 @@
    "acceptance": "RULE-1..5 tests; 100 concurrent creates produce unique numbers, overlaps rejected `cycle_overlap`",
    "size": "M",
    "parallel_with": "04",
-   "source": "features/F11-cycles-releases.md:1355",
+   "source": "features/F11-cycles-releases.md:1357",
    "slice": "",
    "deps": [
     "F11:F11-01"
@@ -17323,7 +18437,7 @@
    "acceptance": "RULE-9, 11, 13; 200 issues sync < 800 ms p95; double-click race returns one 409",
    "size": "L",
    "parallel_with": "11",
-   "source": "features/F11-cycles-releases.md:1356",
+   "source": "features/F11-cycles-releases.md:1358",
    "slice": "",
    "deps": [
     "F11:F11-01"
@@ -17358,7 +18472,7 @@
    "acceptance": "RULE-12/14; touched issue skipped & listed; expired -> 409",
    "size": "S",
    "parallel_with": "05",
-   "source": "features/F11-cycles-releases.md:1357",
+   "source": "features/F11-cycles-releases.md:1359",
    "slice": "",
    "deps": [
     "F11:F11-03"
@@ -17391,7 +18505,7 @@
    "acceptance": "5k issues complete, resumable after kill, progress events, single `cycle.completed`",
    "size": "M",
    "parallel_with": "04",
-   "source": "features/F11-cycles-releases.md:1358",
+   "source": "features/F11-cycles-releases.md:1360",
    "slice": "",
    "deps": [
     "F11:F11-03"
@@ -17428,7 +18542,7 @@
    "acceptance": "RULE-10, 15, 16; two concurrent ticks identical result; DST week test; settings change triggers tick",
    "size": "L",
    "parallel_with": "07",
-   "source": "features/F11-cycles-releases.md:1359",
+   "source": "features/F11-cycles-releases.md:1361",
    "slice": "",
    "deps": [
     "F11:F11-01",
@@ -17464,7 +18578,7 @@
    "acceptance": "counters match replay of `issue_events` on fixture; scope creep rules RULE-8; redelivery idempotent",
    "size": "M",
    "parallel_with": "06, 08",
-   "source": "features/F11-cycles-releases.md:1360",
+   "source": "features/F11-cycles-releases.md:1362",
    "slice": "",
    "deps": [
     "F11:F11-01"
@@ -17499,7 +18613,7 @@
    "acceptance": "nightly idempotent via `daily_job_runs`; viewer series excludes hidden levels; backfill matches live; velocity avg_last_3",
    "size": "M",
    "parallel_with": "09",
-   "source": "features/F11-cycles-releases.md:1361",
+   "source": "features/F11-cycles-releases.md:1363",
    "slice": "",
    "deps": [
     "F11:F11-01",
@@ -17536,7 +18650,7 @@
    "acceptance": "RULE-17/18; own_only 403 atomic; copy-forward by tick",
    "size": "M",
    "parallel_with": "08",
-   "source": "features/F11-cycles-releases.md:1362",
+   "source": "features/F11-cycles-releases.md:1364",
    "slice": "",
    "deps": [
     "F11:F11-01"
@@ -17570,7 +18684,7 @@
    "acceptance": "RULE-13; one doc per cycle under race; template prefill",
    "size": "S",
    "parallel_with": "08, 09",
-   "source": "features/F11-cycles-releases.md:1363",
+   "source": "features/F11-cycles-releases.md:1365",
    "slice": "",
    "deps": [
     "F11:F11-01"
@@ -17609,7 +18723,7 @@
    "acceptance": "RULE-22..24; scope mismatch; keyset scope listing; state machine table test",
    "size": "M",
    "parallel_with": "01",
-   "source": "features/F11-cycles-releases.md:1364",
+   "source": "features/F11-cycles-releases.md:1366",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -17641,7 +18755,7 @@
    "acceptance": "counters = recompute; restricted_issue_count maintained; live count fallback",
    "size": "S",
    "parallel_with": "13",
-   "source": "features/F11-cycles-releases.md:1365",
+   "source": "features/F11-cycles-releases.md:1367",
    "slice": "",
    "deps": [
     "F11:F11-11"
@@ -17677,7 +18791,7 @@
    "acceptance": "RULE-26; idempotent rerun; forbidden skipped counted; `release.issues_moved` once",
    "size": "M",
    "parallel_with": "12",
-   "source": "features/F11-cycles-releases.md:1366",
+   "source": "features/F11-cycles-releases.md:1368",
    "slice": "",
    "deps": [
     "F11:F11-11"
@@ -17714,7 +18828,7 @@
    "acceptance": "RULE-28, 31 (Plus 15th ok, 16th 402; slot freed on delete; downgrade keeps)",
    "size": "M",
    "parallel_with": "15",
-   "source": "features/F11-cycles-releases.md:1367",
+   "source": "features/F11-cycles-releases.md:1369",
    "slice": "",
    "deps": [
     "F11:F11-11"
@@ -17752,7 +18866,7 @@
    "acceptance": "RULE-32/33; restricted/internal never leak (property test); deterministic output golden files",
    "size": "L",
    "parallel_with": "14",
-   "source": "features/F11-cycles-releases.md:1368",
+   "source": "features/F11-cycles-releases.md:1370",
    "slice": "",
    "deps": [
     "F11:F11-11"
@@ -17788,7 +18902,7 @@
    "acceptance": "RULE-34..36; link token once; unpublish revokes; announce idempotent; partial failure recorded",
    "size": "L",
    "parallel_with": "17",
-   "source": "features/F11-cycles-releases.md:1369",
+   "source": "features/F11-cycles-releases.md:1371",
    "slice": "",
    "deps": [
     "F11:F11-14",
@@ -17823,7 +18937,7 @@
    "acceptance": "published page in S3 + CDN invalidation < 120 s; unpublished -> 404",
    "size": "S",
    "parallel_with": "16",
-   "source": "features/F11-cycles-releases.md:1370",
+   "source": "features/F11-cycles-releases.md:1372",
    "slice": "",
    "deps": [
     "F11:F11-16"
@@ -17857,7 +18971,7 @@
    "acceptance": "completion items purged at 30 d, summary kept",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F11-cycles-releases.md:1371",
+   "source": "features/F11-cycles-releases.md:1373",
    "slice": "",
    "deps": [
     "F11:F11-03"
@@ -17893,7 +19007,7 @@
    "acceptance": "every path/status/schema validated against OpenAPI; mock returns examples for UI",
    "size": "M",
    "parallel_with": "UI units",
-   "source": "features/F11-cycles-releases.md:1372",
+   "source": "features/F11-cycles-releases.md:1374",
    "slice": "",
    "deps": [
     "F11:F11-01",
@@ -17960,7 +19074,7 @@
    "acceptance": "3 teams, 40 cycles, 20k issues, 30 versions, 6 releases; generator golden inputs",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F11-cycles-releases.md:1373",
+   "source": "features/F11-cycles-releases.md:1375",
    "slice": "",
    "deps": [
     "F11:F11-01",
@@ -17999,7 +19113,7 @@
    "acceptance": "selectors correct vs shared fixtures; optimistic rollback tests",
    "size": "M",
    "parallel_with": "22",
-   "source": "features/F11-cycles-releases.md:1374",
+   "source": "features/F11-cycles-releases.md:1376",
    "slice": "",
    "deps": [
     "F11:F11-19"
@@ -18035,7 +19149,7 @@
    "acceptance": "states loading/empty/error/forbidden/offline; keyboard `G C`; CLS 0",
    "size": "M",
    "parallel_with": "23",
-   "source": "features/F11-cycles-releases.md:1375",
+   "source": "features/F11-cycles-releases.md:1377",
    "slice": "",
    "deps": [
     "F11:F11-21"
@@ -18072,7 +19186,7 @@
    "acceptance": "drag + keyboard assign, Mod+Z; over-capacity badge; 5k backlog scrolls 60 fps",
    "size": "L",
    "parallel_with": "22, 24",
-   "source": "features/F11-cycles-releases.md:1376",
+   "source": "features/F11-cycles-releases.md:1378",
    "slice": "",
    "deps": [
     "F11:F11-21"
@@ -18106,7 +19220,7 @@
    "acceptance": "per-row overrides, apply-all, > 200 job progress, undo countdown, a11y focus trap",
    "size": "M",
    "parallel_with": "23",
-   "source": "features/F11-cycles-releases.md:1377",
+   "source": "features/F11-cycles-releases.md:1379",
    "slice": "",
    "deps": [
     "F11:F11-21"
@@ -18140,7 +19254,7 @@
    "acceptance": "chart chunk <= 25 KB gzip; table alternative; review create/embed",
    "size": "M",
    "parallel_with": "23",
-   "source": "features/F11-cycles-releases.md:1378",
+   "source": "features/F11-cycles-releases.md:1380",
    "slice": "",
    "deps": [
     "F11:F11-21"
@@ -18176,7 +19290,7 @@
    "acceptance": "scope/unresolved tabs, move dialog, picker scope rule, upsell states",
    "size": "M",
    "parallel_with": "27",
-   "source": "features/F11-cycles-releases.md:1379",
+   "source": "features/F11-cycles-releases.md:1381",
    "slice": "",
    "deps": [
     "F11:F11-21"
@@ -18212,7 +19326,7 @@
    "acceptance": "generate merge/replace, conflict dialog, token-once UI, announce history",
    "size": "L",
    "parallel_with": "26",
-   "source": "features/F11-cycles-releases.md:1380",
+   "source": "features/F11-cycles-releases.md:1382",
    "slice": "",
    "deps": [
     "F11:F11-21"
@@ -18246,7 +19360,7 @@
    "acceptance": "no missing keys; pseudo-locale snapshot; no hard-coded strings lint",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F11-cycles-releases.md:1381",
+   "source": "features/F11-cycles-releases.md:1383",
    "slice": "",
    "deps": [
     "F11:F11-22",
@@ -18290,7 +19404,7 @@
    "acceptance": "section 11 e2e scenarios green; axe 0 serious",
    "size": "M",
    "parallel_with": "after all",
-   "source": "features/F11-cycles-releases.md:1382",
+   "source": "features/F11-cycles-releases.md:1384",
    "slice": "",
    "deps": [
     "F11:F11-22",
@@ -18335,7 +19449,7 @@
    "acceptance": "docs list settings, limits, undo window",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F11-cycles-releases.md:1383",
+   "source": "features/F11-cycles-releases.md:1385",
    "slice": "",
    "deps": [
     "F11:F11-01",
@@ -18426,7 +19540,7 @@
    "acceptance": "Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for Cycle and Release with `authz.SQL` / S1 projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms",
    "size": "M",
    "parallel_with": "F17-U14",
-   "source": "features/F11-cycles-releases.md:1384",
+   "source": "features/F11-cycles-releases.md:1386",
    "slice": "",
    "deps": [
     "F11:F11-01",
@@ -18446,6 +19560,40 @@
    "level_after_spikes": 4,
    "duration_days": 1.0,
    "earliest_finish_days": 6.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F11:F11-34",
+   "feature": "F11",
+   "local_id": "F11-34",
+   "num": 34,
+   "title": "API: cycle list `order` and `fields=picker` (next cycle lookup and the menu cycle picker)",
+   "side": "api",
+   "files_raw": "`internal/cycles/http/list_cycles.go`, `internal/cycles/repo/list_picker.go`",
+   "paths": [
+    "internal/cycles/http/list_cycles.go",
+    "internal/cycles/repo/list_picker.go"
+   ],
+   "deps_raw": "F11-02",
+   "acceptance": "`order=starts_at_asc&state=upcoming&first=1` returns the next cycle of the team; `fields=picker` slim projection; keyset stable in both orders; viewer's predicate; contract test",
+   "size": "S",
+   "parallel_with": "F11-31",
+   "source": "features/F11-cycles-releases.md:1388",
+   "slice": "",
+   "deps": [
+    "F11:F11-02"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F11:F11-02"
+   ],
+   "level": 4,
+   "level_after_spikes": 4,
+   "duration_days": 0.5,
+   "earliest_finish_days": 4.5,
    "on_critical_path": false
   },
   {
@@ -26829,6 +27977,83 @@
    "level_after_spikes": 10,
    "duration_days": 1.0,
    "earliest_finish_days": 14.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F17:F17-U49",
+   "feature": "F17",
+   "local_id": "F17-U49",
+   "num": 49,
+   "title": "API: Reminders atom switch (`me.reminders.manage`), bounds validation, `GET /v1/me/reminders` filters, fire and silent cancel on access loss, events",
+   "side": "api",
+   "files_raw": "`internal/notify/reminderapi/{api,validate,fire}.go`, `catalogs/addenda/M01-*.md`",
+   "paths": [
+    "internal/notify/reminderapi/api.go",
+    "internal/notify/reminderapi/validate.go",
+    "internal/notify/reminderapi/fire.go",
+    "{F17}/catalogs/addenda/M01-*.md"
+   ],
+   "deps_raw": "F17-U11, F17-U06",
+   "acceptance": "Atom checked on all three endpoints (`me.favorites.manage` no longer sufficient); past and over-one-year `remind_at` rejected; replace keeps one pending row; due creates one `reminder` notification, dedupe by `reminder_id`; access loss cancels with reason `access_lost`; events `reminder.set`, `reminder.due`, `reminder.canceled`; purge 90 days after firing",
+   "size": "S",
+   "parallel_with": "F17-U50",
+   "source": "features/F17-notifications-realtime.md:1253",
+   "slice": "a",
+   "deps": [
+    "F17:F17-U06",
+    "F17:F17-U11"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F17:F17-U06",
+    "F17:F17-U11"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 0.5,
+   "earliest_finish_days": 7.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F17:F17-U50",
+   "feature": "F17",
+   "local_id": "F17-U50",
+   "num": 50,
+   "title": "UI: Remind me submenu and `ReminderPopover` (presets, parser, custom, Remove reminder), Reminders filter in Inbox, `G Shift+H`",
+   "side": "ui",
+   "files_raw": "`src/features/notifications/remind-menu/{RemindMenu,ReminderPopover,RemindersFilter}.tsx`",
+   "paths": [
+    "src/features/notifications/remind-menu/RemindMenu.tsx",
+    "src/features/notifications/remind-menu/ReminderPopover.tsx",
+    "src/features/notifications/remind-menu/RemindersFilter.tsx"
+   ],
+   "deps_raw": "F17-U20, F17-U49, F08-U33",
+   "acceptance": "Presets of `ui/issue-context-menu.md` 4.11 (evening row omitted after 17:00, next cycle row hidden without a cycle); shared `dateparse`; heading shows the pending time; bulk sets one reminder per issue in a change group; Inbox Reminders filter lists pending and fired; axe 0 serious",
+   "size": "M",
+   "parallel_with": "F17-U49",
+   "source": "features/F17-notifications-realtime.md:1254",
+   "slice": "a",
+   "deps": [
+    "F08:F08-U33",
+    "F17:F17-U20",
+    "F17:F17-U49"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F08:F08-U33",
+    "F17:F17-U20",
+    "F17:F17-U49"
+   ],
+   "level": 9,
+   "level_after_spikes": 9,
+   "duration_days": 1.0,
+   "earliest_finish_days": 11.5,
    "on_critical_path": false
   },
   {
@@ -39499,6 +40724,40 @@
    "on_critical_path": false
   },
   {
+   "id": "F26:F26-U57",
+   "feature": "F26",
+   "local_id": "F26-U57",
+   "num": 57,
+   "title": "Command menu context API: `registerContext({scope, targets, pill})` for issue and selection scopes, pill `n issues`, Actions entry from the bulk bar",
+   "side": "ui",
+   "files_raw": "`src/platform/command-context/{context.js,pill.jsx}`",
+   "paths": [
+    "src/platform/command-context/context.js",
+    "src/platform/command-context/pill.jsx"
+   ],
+   "deps_raw": "F26-U08",
+   "acceptance": "One mechanism for the focused issue and for the selection; actions group first on an issue page; pill removed on selection clear; permission filtering by registry `can()`; axe 0 serious",
+   "size": "S",
+   "parallel_with": "F08-U39",
+   "source": "features/F26-ui-shell-sync-engine.md:1033",
+   "slice": "",
+   "deps": [
+    "F26:F26-U08"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F26:F26-U08"
+   ],
+   "level": 10,
+   "level_after_spikes": 10,
+   "duration_days": 0.5,
+   "earliest_finish_days": 14.0,
+   "on_critical_path": false
+  },
+  {
    "id": "F27:I01",
    "feature": "F27",
    "local_id": "I01",
@@ -42429,7 +43688,7 @@
    "acceptance": "RULE-1..5: deterministic output (run twice, `cmp`), conflict and dangling `$ref` fixtures fail with the stated error codes; public file drops `x-internal` ops and orphan components; operations.json lists every operationId; output files are generated, never committed (RULE-1); CI lints the merged file",
    "size": "M",
    "parallel_with": "U02, U05",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1061",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1080",
    "slice": "a",
    "deps": [
     "F00:U04"
@@ -42465,7 +43724,7 @@
    "acceptance": "each rule in 8.2 has a failing and passing fixture; new rule (R2-S1): every operation with `x-reveal-once` has `x-mints-secret`, every `x-mints-secret` operation that confers authority has `x-escalation-check`, and both have a `403` response (one failing and one passing fixture); every write operation has `x-write-envelope: issue-family|bare` and `x-slice`; running on merged spec of stub modules passes; atom names validated against `catalogs/permissions.md` seed YAML",
    "size": "M",
    "parallel_with": "U01, U03",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1062",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1081",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -42502,7 +43761,7 @@
    "acceptance": "removing a field -> exit 1 with report; adding an optional field passes; allow-list entry (beta op) downgrades; changelog Markdown snapshot test",
    "size": "M",
    "parallel_with": "U02",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1063",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1082",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -42537,7 +43796,7 @@
    "acceptance": "lint RULE-7 passes for developer-platform; seed validates against schemas; includes error examples `gate_failed`, `conflict`, `ratelimited`, `validation_failed`",
    "size": "M",
    "parallel_with": "U05",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1064",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1083",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -42576,7 +43835,7 @@
    "acceptance": "RULE-45 scenarios: pagination over 120 seeded issues in pages of 50, `Prefer: code=422` returns `gate_failed`, stateful create->get->patch->get, body validation 400; cold start < 300 ms",
    "size": "M",
    "parallel_with": "U04",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1065",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1084",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -42617,7 +43876,7 @@
    "acceptance": "RULE-8,9,10,11,13,15,18,20,21 pass conformance (U16) against stub server; Node 20, Deno, Bun, Workers smoke tests",
    "size": "L",
    "parallel_with": "U10, U13",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1066",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1085",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -42658,7 +43917,7 @@
    "acceptance": "RULE-12,14,16,17,19 via conformance; `for await` iterates 3 pages and stops on `limit`; filter builder type tests (`tsd`) reject `title: {lt: 1}`; webhook vectors (valid, stale, tampered, rotated secret)",
    "size": "L",
    "parallel_with": "U11, U14",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1067",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1086",
    "slice": "a",
    "deps": [
     "F28:U06"
@@ -42694,7 +43953,7 @@
    "acceptance": "`npm pack` installs in clean project, ESM and CJS import both work, size < 40 KB min+gzip",
    "size": "S",
    "parallel_with": "U12, U15",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1068",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1087",
    "slice": "a",
    "deps": [
     "F28:U07"
@@ -42734,7 +43993,7 @@
    "acceptance": "`GET /v1/version` public with cache header; every response has `X-Draqen-Api-Version`; deprecated fixture op returns `Deprecation`, `Sunset`, `Link`; usage query matches golden numbers on seeded `api_usage_hourly`; `POST /v1/explorer/token` (D-06, R2-O5): first-party session only (explorer tokens refused), expires <= 15 min, `write` scope only with `allow_writes`, token dies with the session, rate-limit bucket by credential type, 10 mints per session per hour (proposal), expired explorer rows purged by the session job; `GET /v1/capabilities` returns entitlement keys",
    "size": "M",
    "parallel_with": "U06, U10, U13",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1069",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1088",
    "slice": "a",
    "deps": [
     "F00:U00",
@@ -42775,7 +44034,7 @@
    "acceptance": "same conformance subset as U06 (sync and async); mypy strict clean",
    "size": "L",
    "parallel_with": "U06, U13",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1070",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1089",
    "slice": "b",
    "deps": [
     "F28:U01"
@@ -42812,7 +44071,7 @@
    "acceptance": "RULE-12,14,16,17,19 conformance; `UNSET` vs `None` semantic test; async iterator test",
    "size": "L",
    "parallel_with": "U07, U14",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1071",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1090",
    "slice": "b",
    "deps": [
     "F28:U10"
@@ -42847,7 +44106,7 @@
    "acceptance": "wheel and sdist install on 3.10-3.13; examples run against mock in CI",
    "size": "S",
    "parallel_with": "U08, U15",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1072",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1091",
    "slice": "b",
    "deps": [
     "F28:U11"
@@ -42886,7 +44145,7 @@
    "acceptance": "conformance subset; `go vet`, `staticcheck` clean; race detector clean",
    "size": "L",
    "parallel_with": "U06, U10",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1073",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1092",
    "slice": "b",
    "deps": [
     "F28:U01"
@@ -42924,7 +44183,7 @@
    "acceptance": "iter.Seq2 pagination (stops on break, context cancel); `Optional` set/null/unset JSON test; webhook vectors",
    "size": "L",
    "parallel_with": "U07, U11",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1074",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1093",
    "slice": "b",
    "deps": [
     "F28:U13"
@@ -42959,7 +44218,7 @@
    "acceptance": "`go get` from mirror works in clean module; tag naming verified",
    "size": "S",
    "parallel_with": "U08, U12",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1075",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1094",
    "slice": "b",
    "deps": [
     "F28:U14"
@@ -43004,7 +44263,7 @@
    "acceptance": "each RULE-8..21 has >= 1 case, including webhook vectors with a millisecond timestamp near now and a stale one (a seconds-versus-milliseconds mistake fails CI); scripted server returns 429+Retry-After, 503 then 200, `request_in_progress`, `gate_failed`; the JS SDK passes the cases (Python and Go runners are U42, same cases)",
    "size": "L",
    "parallel_with": "after U06/U10/U13 (starts with stub runners)",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1076",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1095",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -43049,7 +44308,7 @@
    "acceptance": "RULE-22,23,24; `dq auth login --web` completes against test OAuth server using loopback; keychain mock; `dq api GET /v1/version`; credentials bound to host, http only on loopback, `Authorization` stripped on cross-host redirect (RULE-24, test); `auth login --web` shows the consent screen and requests scope `read` by default (D-04); `dq auth login --mcp` runs the `dqc_mcp` flow and stores an `mcp`-audience credential; `DRAQEN_API_KEY` is sent only to listed hosts (`--allow-host` otherwise, AN-17)",
    "size": "L",
    "parallel_with": "U18",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1077",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1096",
    "slice": "b",
    "deps": [
     "F28:U13"
@@ -43084,7 +44343,7 @@
    "acceptance": "every public operation reachable as `dq <tag> <verb>`; `x-write-envelope` read by the generator; `key_minting_disabled` and `escalation_forbidden` shown with the admin hint; `--where 'priority<=2 state.type=started'` compiles to AST; `--all` paginates; golden help output",
    "size": "M",
    "parallel_with": "U19",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1078",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1097",
    "slice": "b",
    "deps": [
     "F28:U01",
@@ -43127,7 +44386,7 @@
    "acceptance": "`dq dev` starts API + DB + mock fallback; `dq doctor` reports missing docker; `dq contract merge|lint|diff` wrap U01-U03; `draqen-ops` is a separate binary with its own release archive (D-10); `dq` has no database import (lint `go list -deps` test)",
    "size": "M",
    "parallel_with": "U18, U20",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1079",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1098",
    "slice": "b",
    "deps": [
     "F00:U06",
@@ -43174,7 +44433,7 @@
    "acceptance": "RULE-26; `import start --dry-run --wait` prints counts; `--private` rejected without atom (403 -> exit 4); `draqen-ops import local` (file `cmd/draqen-ops/import_local.go`) runs the engine on a test DB; `dq` has no `import local`; export downloads file; `import local` exists only in `draqen-ops`, writes `import_jobs.submitted_via='ops'`, needs an import grant, audits the operator id; `dq import` never bypasses gates through a database path",
    "size": "M",
    "parallel_with": "U21",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1080",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1099",
    "slice": "b",
    "deps": [
     "F28:U17"
@@ -43210,7 +44469,7 @@
    "acceptance": "RULE-25; export then import to a second workspace is a no-op diff; `--preview` prints merge preview; secret scan aborts on planted `dq_` string",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1081",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1100",
    "slice": "b",
    "deps": [
     "F28:U17"
@@ -43245,7 +44504,7 @@
    "acceptance": "RULE-27; `admin plan assign` audited; `webhook verify` agrees with SDK vectors; `webhook listen` forwards a delivery; `admin ...` commands exist only in `draqen-ops` (RULE-27)",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1082",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1101",
    "slice": "b",
    "deps": [
     "F28:U17"
@@ -43290,7 +44549,7 @@
    "acceptance": "RULE-28,29,30,37,38; credential-kind by endpoint table-driven test (session, `explorer`, `audience='api'` key and customer token on `/mcp` all `403 key_audience_mismatch`); `internal/mcp/facade` with the visibility ceiling (R2-S4); JSON-RPC conformance with the official MCP inspector (`tools/list`, `tools/call`, errors); 401 header contains resource metadata; every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`) published in `tools/list` (D-05); `Tool.Atoms` is derived from `operations.json`, not hand-written",
    "size": "L",
    "parallel_with": "U24",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1083",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1102",
    "slice": "b",
    "deps": [
     "F00:U00",
@@ -43324,7 +44583,7 @@
    "acceptance": "RULE-31: table-driven tests (ambiguity, invisible object -> not found, candidates and suggestions only through the facade, `me`, `current` cycle, renamed team key); each resolver is one indexed query (EXPLAIN in test)",
    "size": "M",
    "parallel_with": "U23",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1084",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1103",
    "slice": "b",
    "deps": [
     "F00:U00"
@@ -43367,7 +44626,7 @@
    "acceptance": "each read tool has a golden request/response; RULE-34 limits; golden tests \"restricted issue and internal comment never returned with `include_restricted` and `include_internal` false, even for an admin\"; hidden issue never listed; `moved_to`, resolver suggestions, candidates and `search_documentation` use the facade (RULE-31)",
    "size": "L",
    "parallel_with": "U26",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1085",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1104",
    "slice": "b",
    "deps": [
     "F28:U23",
@@ -43408,7 +44667,7 @@
    "acceptance": "RULE-35,36; `include_restricted` and `include_internal` default false, turning either on needs `mcp.manage` plus acknowledgement and is audited (`mcp.settings_changed` diff); presets (`read_only` default, `triage`, `support`, `full`) fill the allow-list; allow-list change effective < 30 s; per-workspace MCP cap and reserved concurrency (proposal); usage row for every outcome; 90-day partition job registered; **default (D-05): MCP off; when enabled, read tools only; every write tool off until opted in per tool; a tool new in a release enters off**; settings page shows annotations; `mcp.settings_changed` carries the diff; usage log stores `target_count` only, no `args_hash`, and a contract test shows no field can hold an identifier",
    "size": "M",
    "parallel_with": "U25",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1086",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1105",
    "slice": "b",
    "deps": [
     "F28:U23",
@@ -43445,7 +44704,7 @@
    "acceptance": "`/.well-known/oauth-protected-resource` correct; a client completes authorize+token using `dqc_mcp`; DCR off by default returns 404/`registration_disabled`; with flag on creates `pending_approval` public app; DCR is the instance flag `oauth.dcr` only (no workspace flag); `dqc_mcp` shows consent, grant bound to workspace and audience `mcp` (D-04, D-16); the DCR default test lives here: `POST /v1/oauth/register` answers `registration_disabled` with the flag off",
    "size": "M",
    "parallel_with": "U28",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1087",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1106",
    "slice": "c",
    "deps": [
     "F28:U23"
@@ -43479,7 +44738,7 @@
    "acceptance": "stdio proxy passes the MCP inspector; `dq mcp config claude|cursor|vscode` prints valid JSON",
    "size": "S",
    "parallel_with": "U27",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1088",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1107",
    "slice": "c",
    "deps": [
     "F28:U17",
@@ -43522,7 +44781,7 @@
    "acceptance": "section 9.1 states; non-GET blocked until switch; token never sent to another origin (test); axe clean; sandboxed opaque-origin iframe, token by `postMessage`, no API-key input (test: the iframe cannot read the host DOM or storage); modal focus test inside the iframe; chunk not in main bundle (budget check); uses the scoped explorer token, never the session token (test: the session token string never appears in any Scalar request); Scalar self-hosted, version-pinned, CSP asserted (D-06, R2-O5); `explorer.enabled` default off",
    "size": "M",
    "parallel_with": "U30",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1089",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1108",
    "slice": "a",
    "deps": [
     "F28:U05",
@@ -43576,7 +44835,7 @@
    "acceptance": "every file of `index.mdx`, getting-started, concepts, policies, changelog and the JS SDK pages exists with real content (webhooks, OAuth, guides and reference are U47; Python, Go, CLI and MCP pages are U43); samples execute against mock in CI; static reference rendered from public spec; link check passes",
    "size": "L",
    "parallel_with": "U29",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1090",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1109",
    "slice": "a",
    "deps": [
     "F28:U01",
@@ -43615,7 +44874,7 @@
    "acceptance": "dry-run pipeline produces the npm tarball and the docs build; SDK drift check blocks release; version rule RULE-41 enforced; drift check of U37 blocks release; no dependency on U19",
    "size": "M",
    "parallel_with": "U30",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1091",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1110",
    "slice": "a",
    "deps": [
     "F28:U03",
@@ -43653,7 +44912,7 @@
    "acceptance": "OpenAPI conformance for the slice a platform endpoints (Schemathesis profile); e2e on Floci: explorer loads in the sandboxed iframe and executes GET (SDK, CLI and MCP e2e are U45)",
    "size": "M",
    "parallel_with": "after the others",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1092",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1111",
    "slice": "a",
    "deps": [
     "F28:U09",
@@ -43689,7 +44948,7 @@
    "acceptance": "on 403 `account_banned` the JS SDK raises `AccountBannedError` with `account_banned`, `data_extraction_prohibited`, `instruction`; never retried; conformance case passes (Python and Go: U46)",
    "size": "S",
    "parallel_with": "U34",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1093",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1112",
    "slice": "a",
    "deps": [
     "F28:U06",
@@ -43726,7 +44985,7 @@
    "acceptance": "MCP tool result sets `isError` and returns the flags and instruction verbatim, no data; CLI prints instruction and exits with code 4; unit tests",
    "size": "S",
    "parallel_with": "U33",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1094",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1113",
    "slice": "b",
    "deps": [
     "F28:U17",
@@ -43762,7 +45021,7 @@
    "acceptance": "API reference and guides load without login; explorer route redirects to login",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1095",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1114",
    "slice": "a",
    "deps": [
     "F28:U29",
@@ -43797,7 +45056,7 @@
    "acceptance": "the lint step runs on the **merged** `openapi.yaml` produced in CI (artefact, not committed); the `dq gen --check` placeholder is replaced by the real SDK drift check; the oasdiff `echo \"TODO\"` is replaced by `dq contract diff --fail-on breaking`; a PR that adds an invalid fragment fails the merged lint",
    "size": "S",
    "parallel_with": "U37",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1096",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1115",
    "slice": "a",
    "deps": [
     "F27:I25",
@@ -43838,7 +45097,7 @@
    "acceptance": "generates the error-code list from `common.yaml` and fails when it differs from the table in `12-api-conventions.md` section 7 (parsed from the Markdown); adding a code to one side only fails with the code name; passes on the current docs",
    "size": "S",
    "parallel_with": "U36",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1097",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1116",
    "slice": "a",
    "deps": [
     "F00:U56",
@@ -43877,7 +45136,7 @@
    "acceptance": "cases for every comparator including the null-safe negatives (`neq` = IS DISTINCT FROM, `nin`, `in []`, `every` over empty), nested relations, relative durations; server SQL, the Go evaluator and the JS local engine each run the same cases; owner of the cases F07",
    "size": "M",
    "parallel_with": "U39",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1098",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1117",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -43916,7 +45175,7 @@
    "acceptance": "the fragments `contract/developer-platform.yaml` (U01), `webhooks-apikeys-oauth.yaml` (F19-01) and `issues.yaml` (F04-U01) are pasted from section 4 of F28, F19 and F04 **after** the cross-doc fixes and in the order foundation, `developer-platform`, `webhooks-apikeys-oauth`, `issues` (the check verifies the order in `PASTE-LOG.md`); every embedded YAML block in the feature docs gets the banner \"non-normative after paste\"; merged lint passes; no placeholder fragment of 5 lines remains for these three modules",
    "size": "M",
    "parallel_with": "U38",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1099",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1118",
    "slice": "a",
    "deps": [
     "F00:U56",
@@ -43956,7 +45215,7 @@
    "acceptance": "states the role of `_base.yaml`, `common.yaml`, module fragments, `operations.json`, `examples/`, `conformance/`; one naming rule `<module>.yaml` kebab-case; owner per file; the legacy names (`f21-data.yaml`, `f22-*.yaml`) are listed for rename; link check passes",
    "size": "S",
    "parallel_with": "U39",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1100",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1119",
    "slice": "a",
    "deps": [
     "F00:U56"
@@ -43992,7 +45251,7 @@
    "acceptance": "RULE-32,33; `save_issue` gate failure then retry in one call succeeds; every write tool off until opted in; `save_comment` internal only; `save_comment_public` and `save_customer` separate opt-in; remote images stripped on write; derived idempotency key for every `save_*` (credential, tool, canonical arguments, 60 s bucket; proposal); presets verified",
    "size": "L",
    "parallel_with": "U27",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1101",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1120",
    "slice": "c",
    "deps": [
     "F28:U25",
@@ -44028,7 +45287,7 @@
    "acceptance": "the Python (sync and async) and Go SDKs pass the same cases as the JS SDK",
    "size": "S",
    "parallel_with": "U43",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1102",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1121",
    "slice": "b",
    "deps": [
     "F28:U10",
@@ -44071,7 +45330,7 @@
    "acceptance": "every file exists with real content; samples execute against mock in CI; MCP pages describe presets, `include_restricted` and `include_internal`, and the credential-kind rules",
    "size": "M",
    "parallel_with": "U42",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1103",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1122",
    "slice": "b",
    "deps": [
     "F28:U12",
@@ -44114,7 +45373,7 @@
    "acceptance": "dry-run pipeline produces the wheel, the Go tag mirror and CLI archives with checksums; `draqen-ops` archive separate from `dq`; SDK drift check blocks release",
    "size": "M",
    "parallel_with": "U43",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1104",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1123",
    "slice": "b",
    "deps": [
     "F28:U03",
@@ -44155,7 +45414,7 @@
    "acceptance": "e2e on Floci: SDK create/update with gate, CLI import dry-run, MCP read tools through an `audience='mcp'` key, restricted issue never returned with both settings off",
    "size": "M",
    "parallel_with": "after the others",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1105",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1124",
    "slice": "b",
    "deps": [
     "F28:U10",
@@ -44197,7 +45456,7 @@
    "acceptance": "on 403 `account_banned` each SDK raises `AccountBannedError`; never retried; the conformance case passes in both",
    "size": "S",
    "parallel_with": "U34",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1106",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1125",
    "slice": "b",
    "deps": [
     "F28:U10",
@@ -44239,7 +45498,7 @@
    "acceptance": "every file of the section 9.4 tree under these folders exists with real content; `guides/incremental-sync.md` documents `GET /v1/sync` and `/v1/sync/bootstrap` (`order_by=updated_at` is a listing order only); webhook verification samples use millisecond timestamps",
    "size": "M",
    "parallel_with": "U31",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1107",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1126",
    "slice": "a",
    "deps": [
     "F28:U01",
@@ -45975,10 +47234,10 @@
  ],
  "critical_path_days": 22.0,
  "simulation_days": {
-  "5": 278.5,
-  "10": 140.0,
-  "20": 70.5,
-  "40": 36.0,
+  "5": 284.0,
+  "10": 142.5,
+  "20": 72.0,
+  "40": 36.5,
   "80": 22.0
  }
 }

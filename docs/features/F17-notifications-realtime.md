@@ -148,7 +148,7 @@ Hot queries rely on these indexes (all in 06): `notifications (workspace_id,user
 
 ## 4. API contract
 
-Conventions per `12-api-conventions.md`: keyset cursors, `nodes/page_info` shape, `Idempotency-Key` on POST/PATCH (24 h), error codes (`unauthenticated forbidden not_found validation_failed conflict ratelimited entitlement_required`, `sync_expired` 410). `gate_failed` never occurs on this surface (no workflow transitions); notification endpoints are not gated. All `/v1/notifications*`, `/v1/me/*` operations require only baseline `me.notifications.manage` (or `me.favorites.manage` for reminders), allowed for staff, customers and guests; customers only ever see `visibility='customer'` rows.
+Conventions per `12-api-conventions.md`: keyset cursors, `nodes/page_info` shape, `Idempotency-Key` on POST/PATCH (24 h), error codes (`unauthenticated forbidden not_found validation_failed conflict ratelimited entitlement_required`, `sync_expired` 410). `gate_failed` never occurs on this surface (no workflow transitions); notification endpoints are not gated. All `/v1/notifications*`, `/v1/me/*` operations require only baseline `me.notifications.manage` (or `me.reminders.manage` for reminders, batch 33), allowed for staff, customers and guests; customers only ever see `visibility='customer'` rows.
 
 Rate-limit cost (leaky bucket 8): list 1 + 0.1/row, counts 1, PATCH/batch 1, mark-all-read 5, prefs 1, sync delta 2 + 0.05/entity, bootstrap page 5, poll 1 (0 when 204), SSE connect 5. Per-user SSE connections: max 6 (older closed with `event: bye`).
 
@@ -375,7 +375,7 @@ paths:
       operationId: setReminder
       x-write-envelope: bare
       summary: One pending reminder per (user, issue); replaces the pending one. Issue must be readable.
-      x-permission: me.favorites.manage
+      x-permission: me.reminders.manage
       requestBody:
         required: true
         content: {application/json: {schema: {type: object, required: [remind_at], properties: {remind_at: {type: string, format: date-time}, note: {type: string, maxLength: 500}}}}}
@@ -385,12 +385,12 @@ paths:
     delete:
       operationId: cancelReminder
       x-write-envelope: bare
-      x-permission: me.favorites.manage
+      x-permission: me.reminders.manage
       responses: {'204': {description: Canceled or none}}
   /v1/me/reminders:
     get:
       operationId: listReminders
-      x-permission: me.favorites.manage
+      x-permission: me.reminders.manage
       parameters: [{name: state, in: query, schema: {type: string, enum: [pending, fired, canceled], default: pending}}]
       responses: {'200': {description: OK, content: {application/json: {schema: {type: object, properties: {nodes: {type: array, items: {$ref: '#/components/schemas/Reminder'}}}}}}}}
   /v1/events:
@@ -767,7 +767,7 @@ None (notifications are never webhooked). Slack/Teams digests of channel-routing
 | Operation | Atom (existing) | Scope/notes | Audit |
 |---|---|---|---|
 | Own inbox, prefs, push devices | `me.notifications.manage` | BASELINE; all member types; own rows only (RLS + `user_id = actor`) | none |
-| Reminders | `me.favorites.manage` + `issue.read` on the issue | baseline | none |
+| Reminders | `me.reminders.manage` (new, batch 33, proposal W1B7-R1; it replaces the borrowed `me.favorites.manage`) + `issue.read` on the issue | baseline, internal members | none |
 | Admin read/override user prefs | `notification.override.user` | Owner, Admin; writes `set_by_type='admin'`, `set_by_id` (admin user) | `log` + `AU` row |
 | Workspace/team defaults | `notification.defaults.manage` | team scope allowed | `log` |
 | Lock/unlock mandatory | `notification.lock.manage` | only `lockable` types (`sla_breach`, `sla_warning`, `system_notice`, `access_request`) | `log` |
@@ -825,7 +825,7 @@ Inbox
 - RULE-29 Reading: opening a row or preview marks read (`via`); opening the issue elsewhere marks that issue's unread rows read after 2 s (client mutation `batch read` by `issue_id` through `mark-all-read` with `issue_id`).
 - RULE-30 Retention (one table, R3B-R1; `data-model/06` 14.1): class S: `change_log` 30 d and `outbox` 7 d; class L: `notifications` 13 months, with the read-row rule below (the per-workspace knob `notifications_read` and the notification setting default 60 d for read rows; UNVERIFIED legal claims need counsel review); the `change_log` scope arrays (`prev_customer_ids`, `prev_team_id`, `audience.shared_user_ids`) are scrubbed on erasure in the partition-drop job. Read rows deleted after `retention.notification_days` (60 d), archived after 30 d, unread after 365 d; `importance='keep'` exempt from all; `not_important` removed by `retention.purge_not_important`. Users mark own rows without audit; admin bulk marking needs `retention.cleanup`.
 - RULE-31 Deleted ids: PATCH of a purged row answers 404; DELETE answers 204.
-- RULE-32 Reminders: one pending per `(user, issue)`; setting again replaces; due creates a `reminder` notification (dedupe key by `reminder_id`) even if the issue was archived (summary shows state); if the user lost read access the reminder is canceled silently (`reminder.canceled`).
+- RULE-32 Reminders: one pending per `(user, issue)`; setting again replaces; `remind_at` must be 1 minute to 1 year ahead (`422` codes `remind_at_past`, `remind_at_too_far`; batch 33); atom `me.reminders.manage`; due creates a `reminder` notification (dedupe key by `reminder_id`) even if the issue was archived (summary shows state); if the user lost read access the reminder is canceled silently (`reminder.canceled`).
 
 Realtime/sync
 - RULE-33 `sync_id` monotonic: client applies messages with `sync_id <= its cursor` as no-ops. `change_log` retention 30 d; `since` older than the floor => `410 sync_expired`; `since` greater than `last_sync_id` => 400.
@@ -1179,7 +1179,7 @@ Feature folders: `src/features/inbox/` (page, list, row, preview, shortcuts), `s
 | `NotificationPrefsPage` (`notifications/prefs/`) | route inside Preferences | matrix type x channel with switches, lock/managed badges (`source=admin` or `locked`), unavailable cells with CTA (link Slack, enable push), digest, quiet hours, DND, snooze presets, "notify me of my own changes" |
 | `AdminNotificationDefaults` | route in admin | defaults matrix (workspace/team scope), lock toggles for lockable types, per-user override drawer (`GET/PATCH /v1/admin/users/{id}/notification-prefs`) with managed indicator |
 | `PushEnableCard` | | permission states (default/granted/denied/unsupported/embedded), registered devices list with revoke, test button |
-| `ReminderPopover` | `issueId` | `H` on an issue: presets + custom date; shows existing reminder with cancel |
+| `ReminderPopover` | `issueId` | `Shift+H` on an issue (row, board card, peek, detail; plain `H` stays Snooze in inbox, triage and reviews, batch 33): presets, parser input and custom date as `ui/issue-context-menu.md` 4.11; shows the existing reminder with cancel |
 | `PresenceStack` | `issueId` | avatars of `others` (max 3 + N), composing banner; hidden for customers |
 
 ### 9.2 Sync-store entities, indexes, mutations
@@ -1250,6 +1250,8 @@ List is `role="listbox"` with `aria-activedescendant`, rows `role="option"`, gro
 | F17-U46 | Pulse feed and summary schedule (workspace default plus personal override) (after first release, batch 27, proposal) | api | after | `internal/notifications/pulse/{feed,schedule,digest_job}.go` | F17-U11, U-F10-10 | feed of project and initiative updates the viewer may read (keyset); summary digest at the workspace default or the personal schedule (`never` allowed); settings `pulse.enabled`, `pulse.default_schedule`, user preference `pulse.schedule`; off by default | M | F17-U47 |
 | F17-U47 | UI: Pulse page and Settings > Features > Pulse, personal schedule in Preferences (after first release, batch 27, proposal) | ui | after | `src/features/pulse/{PulsePage,PulseItem,PulseSettings}.tsx` | F17-U46, F26-U21 | hidden when disabled; schedule picker for workspace and personal; axe clean | S | F17-U46 |
 | F17-U48 | UI: Admin Notifications page (workspace defaults, channels, digest, quiet hours, per-team overrides) | ui | b | `src/features/admin-notifications/{AdminNotificationsPage,DefaultsMatrix,ChannelsCard,DigestCard,QuietHoursCard}.tsx` | F17-U11, F26-U21 | spec `ui/admin-notifications.md`; users may only narrow the workspace defaults; locked types cannot be switched off by users; axe clean | M | none |
+| F17-U49 | API: Reminders atom switch (`me.reminders.manage`), bounds validation, `GET /v1/me/reminders` filters, fire and silent cancel on access loss, events | api | a | `internal/notify/reminderapi/{api,validate,fire}.go`, `catalogs/addenda/M01-*.md` | F17-U11, F17-U06 | Atom checked on all three endpoints (`me.favorites.manage` no longer sufficient); past and over-one-year `remind_at` rejected; replace keeps one pending row; due creates one `reminder` notification, dedupe by `reminder_id`; access loss cancels with reason `access_lost`; events `reminder.set`, `reminder.due`, `reminder.canceled`; purge 90 days after firing | S | F17-U50 |
+| F17-U50 | UI: Remind me submenu and `ReminderPopover` (presets, parser, custom, Remove reminder), Reminders filter in Inbox, `G Shift+H` | ui | a | `src/features/notifications/remind-menu/{RemindMenu,ReminderPopover,RemindersFilter}.tsx` | F17-U20, F17-U49, F08-U33 | Presets of `ui/issue-context-menu.md` 4.11 (evening row omitted after 17:00, next cycle row hidden without a cycle); shared `dateparse`; heading shows the pending time; bulk sets one reminder per issue in a change group; Inbox Reminders filter lists pending and fired; axe 0 serious | M | F17-U49 |
 
 
 ### 10.1 After first release units (owner decisions N1 C and N2, Nov 20; not built in the first release, not counted by `tools/work-units/build.py`)

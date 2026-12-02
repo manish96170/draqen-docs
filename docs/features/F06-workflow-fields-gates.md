@@ -226,7 +226,7 @@ All endpoints are under `/v1`, JSON, snake_case, `application/problem+json` erro
 | `GET /v1/field-configs/versions`, `POST /v1/field-configs/versions/{number}/restore` | `config.version.read`, `config.version.restore` | `draft_publish` | | |
 | `GET /v1/field-configs/role-access?role_id=\|member_type=` | `field.config.read` + `role.read` | | 5 | feeds the preview role selector |
 | `GET /v1/teams/{id}/create-config?type=` | `field.config.read` | | 5 | ETag, `If-None-Match` -> `304` |
-| `GET /v1/issues/{id}/field-config` | `field.config.read` | | 5 | ETag; includes `editable` per field |
+| `GET /v1/issues/{id}/field-config` | `field.config.read` | | 5 | ETag; includes `editable` per field; **batch 33 proposal:** `?for=menu` returns the "More properties" projection (fields that are not top-level menu items, editable for the actor, with `label`, `type`, `required`, `value_summary`; no hidden field is ever listed), unit F06-42 |
 | `GET/PUT /v1/teams/{id}/role-defaults`, `GET/PUT /v1/projects/{id}/role-defaults` | `role_field.defaults.manage` (read: `field.config.read`) | | 5 | |
 
 Gate override and retry use the issue endpoints of 02 (`PATCH /v1/issues/{id}` with `gate_override`, `comment`); the `gate.override` atom is checked by F06's evaluator, not by a separate endpoint (the catalogue guard `POST /v1/issues/{id}/gate-override` is therefore **not built**; D-F06-7).
