@@ -9,7 +9,7 @@ flowchart LR
   identity_access["01 Identity and access<br/>45 tables"]
   issues_core["02 Issues core<br/>34 tables"]
   workflow_fields_config["03 Workflow fields config<br/>34 tables"]
-  planning_views_content["04 Planning views content<br/>79 tables"]
+  planning_views_content["04 Planning views content<br/>80 tables"]
   service_desk["05 Service desk<br/>43 tables"]
   automation_integrations_platform["06 Automation integrations platform<br/>140 tables"]
   automation_integrations_platform -->|"44"| identity_access
@@ -26,8 +26,8 @@ flowchart LR
   issues_core -->|"4"| service_desk
   issues_core -->|"1"| workflow_fields_config
   planning_views_content -->|"4"| automation_integrations_platform
-  planning_views_content -->|"56"| identity_access
-  planning_views_content -->|"6"| issues_core
+  planning_views_content -->|"57"| identity_access
+  planning_views_content -->|"7"| issues_core
   planning_views_content -->|"2"| service_desk
   planning_views_content -->|"1"| workflow_fields_config
   service_desk -->|"6"| automation_integrations_platform
@@ -113,6 +113,7 @@ erDiagram
     uuid id PK
     uuid status_id FK "-> project_statuses"
     uuid initiative_id FK "-> initiatives"
+    uuid converted_from_issue_id FK "-> issues"
     uuid lead_id FK "-> workspace_members"
     uuid template_id FK "-> project_templates"
     uuid latest_update_id FK "-> project_updates"
@@ -288,6 +289,7 @@ erDiagram
   workspace_members |o--o{ files : "marked_by_id (tenant)"
   workflows ||--o{ statuses : "workflow_id (tenant)"
   languages |o--o{ languages : "fallback_code"
+  issues |o--o{ projects : "converted_from_issue_id (tenant)"
   import_jobs |o--o{ projects : "import_job_id (tenant)"
   workspace_members |o--o{ projects : "lead_id (tenant)"
   import_jobs |o--o{ cycles : "import_job_id (tenant)"
@@ -342,11 +344,11 @@ erDiagram
 | # | Table | Domain | Incoming FKs | Outgoing FKs |
 |---|---|---|---|---|
 | 1 | `users` | identity-access | 141 | 1 |
-| 2 | `workspace_members` | identity-access | 71 | 9 |
-| 3 | `issues` | issues-core | 47 | 20 |
+| 2 | `workspace_members` | identity-access | 72 | 9 |
+| 3 | `issues` | issues-core | 48 | 20 |
 | 4 | `teams` | identity-access | 53 | 5 |
 | 5 | `customers` | service-desk | 21 | 8 |
-| 6 | `projects` | planning-views-content | 18 | 7 |
+| 6 | `projects` | planning-views-content | 18 | 8 |
 | 7 | `import_jobs` | automation-integrations-platform | 18 | 7 |
 | 8 | `documents` | planning-views-content | 12 | 8 |
 | 9 | `roles` | identity-access | 14 | 2 |

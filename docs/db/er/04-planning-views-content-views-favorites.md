@@ -1,6 +1,6 @@
 # Planning, views, content: Saved views, favorites, recents
 
-Domain `planning-views-content` (data-model file `04-planning-views-content.md`). 10 tables, 18 relationships drawn, 3 stub entities for tables of other subsystems.
+Domain `planning-views-content` (data-model file `04-planning-views-content.md`). 11 tables, 20 relationships drawn, 3 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -22,6 +22,7 @@ erDiagram
     text query_text "null"
     jsonb display
     smallint display_schema_version
+    jsonb insights "null"
     bool is_system
     text system_key "null"
     bool customer_visible
@@ -117,7 +118,16 @@ erDiagram
     text target_type
     uuid target_id
     text sort_key
-    text folder "null"
+    uuid folder_id FK "-> favorite_folders"
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  favorite_folders {
+    uuid id PK
+    uuid workspace_id
+    uuid user_id FK "-> workspace_members"
+    text name
+    text sort_key
     timestamptz created_at
     timestamptz updated_at
   }
@@ -162,6 +172,8 @@ erDiagram
   saved_views ||--o{ saved_view_user_state : "saved_view_id (tenant)"
   workspace_members ||--o{ saved_view_user_state : "user_id (tenant)"
   workspace_members ||--o{ favorites : "user_id (tenant)"
+  favorite_folders |o--o{ favorites : "folder_id (tenant)"
+  workspace_members ||--o{ favorite_folders : "user_id (tenant)"
   workspace_members ||--o{ recent_items : "user_id (tenant)"
   workspace_members ||--o{ recent_searches : "user_id (tenant)"
   users ||--o{ recent_searches : "user_id"
@@ -171,14 +183,15 @@ erDiagram
 
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
-| [`saved_views`](../tables/04-planning-views-content.md#saved_views) | 30 | `id` | 2 | 8 | - |
+| [`saved_views`](../tables/04-planning-views-content.md#saved_views) | 31 | `id` | 2 | 8 | - |
 | [`saved_view_versions`](../tables/04-planning-views-content.md#saved_view_versions) | 12 | `saved_view_id`, `version_no` | 2 | 0 | - |
 | [`saved_view_shares`](../tables/04-planning-views-content.md#saved_view_shares) | 11 | `id` | 1 | 0 | - |
 | [`saved_view_subscriptions`](../tables/04-planning-views-content.md#saved_view_subscriptions) | 14 | `id` | 3 | 1 | - |
 | [`saved_view_subscription_seen`](../tables/04-planning-views-content.md#saved_view_subscription_seen) | 5 | `subscription_id`, `entity_id` | 1 | 0 | - |
 | [`saved_view_pins`](../tables/04-planning-views-content.md#saved_view_pins) | 9 | `id` | 3 | 0 | - |
 | [`saved_view_user_state`](../tables/04-planning-views-content.md#saved_view_user_state) | 9 | `workspace_id`, `saved_view_id`, `user_id` | 2 | 0 | - |
-| [`favorites`](../tables/04-planning-views-content.md#favorites) | 9 | `id` | 1 | 0 | - |
+| [`favorites`](../tables/04-planning-views-content.md#favorites) | 9 | `id` | 2 | 0 | - |
+| [`favorite_folders`](../tables/04-planning-views-content.md#favorite_folders) | 7 | `id` | 1 | 1 | - |
 | [`recent_items`](../tables/04-planning-views-content.md#recent_items) | 6 | `user_id`, `target_type`, `target_id` | 1 | 0 | - |
 | [`recent_searches`](../tables/04-planning-views-content.md#recent_searches) | 7 | `id` | 2 | 0 | - |
 

@@ -127,6 +127,7 @@ Purpose: a project (cross-team deliverable) with status, health, dates, lead.
 | status_id | uuid | not null | FK `project_statuses` (5.12): the workspace-level custom status chosen for the project (batch 27: replaces the fixed six-value `status`). Default = the status flagged `is_default` |
 | status_category | text | not null default `'backlog'` | check in (`backlog`,`planned`,`started`,`completed`,`canceled`); denormalised from `project_statuses.category` by the status change path (service, same tx); this column is what filters, counters, roadmap and `started_at/completed_at/canceled_at` use. Old `paused` is now a custom status inside `started` (5.12 seed) |
 | initiative_id | uuid | null | FK `initiatives` (5.13); one initiative per project (flat, ADR-015); null when initiatives are off or the project is ungrouped. Set null when the initiative is deleted |
+| converted_from_issue_id | uuid | null | batch 33 proposal (F10-U45, after the first release): the issue this project was converted from (`Convert to > Project`); composite FK -> `issues(workspace_id,id)` ON DELETE SET NULL; the issue stays readable (archived, resolution `converted`); null for every other project |
 | health | text | null | check in (`on_track`,`at_risk`,`off_track`); null = no update yet |
 | health_source | text | not null default `'manual'` | check in (`manual`,`auto_suggested`); auto only fills when `projects.auto_health_suggest` and no manual update in 14 d |
 | priority | smallint | not null default 0 | check 0..4 (0 none, 1 urgent ... 4 low) |
@@ -150,6 +151,8 @@ Purpose: a project (cross-team deliverable) with status, health, dates, lead.
 | search | tsvector | generated always as `to_tsvector('simple', coalesce(name,'')||' '||coalesce(summary,'')||' '||coalesce(description_text,''))` stored | |
 
 Constraints: PK(id); unique(workspace_id,id); `unique (workspace_id, lower(slug))`; unique(workspace_id, lower(name)) where `deleted_at is null` (partial). FK lead, template.
+FK:
+- `(workspace_id, converted_from_issue_id) -> issues(workspace_id, id)` ON DELETE SET NULL (batch 33)
 
 Indexes (query served):
 - `(workspace_id, sort_key, id) where archived_at is null and deleted_at is null` : projects list default order and sidebar.
@@ -161,6 +164,7 @@ Indexes (query served):
 - `(workspace_id, target_date nulls last, id) where archived_at is null and deleted_at is null` : sort by target date, roadmap range query with `start_date`.
 - `(workspace_id, start_date, target_date) where archived_at is null and deleted_at is null` : roadmap window overlap.
 - `(workspace_id, visibility, start_date, target_date) where archived_at is null and deleted_at is null and visibility = 'customer_visible'` : guest/customer roadmap range query (F10 R-F10-2).
+- `(workspace_id, converted_from_issue_id) where converted_from_issue_id is not null` : back link from a converted issue to its project (batch 33).
 - GIN `(custom jsonb_path_ops) where deleted_at is null` : filter `custom_fields.<key>` (F10 R-F10-5).
 - `(workspace_id, updated_at desc, id desc)` : `order_by=updated_at` sync/keyset.
 - `(workspace_id, created_at desc, id desc)` : default API order.
@@ -963,6 +967,7 @@ Purpose: stored filter + display for issues, projects, customers. [std] [soft] [
 | query_text | text | null | text-query form (F12); optional cache; the AST is canonical, server re-derives text when absent |
 | display | jsonb | not null default `'{}'` | display options v1 (section 9.8) |
 | display_schema_version | smallint | not null default 1 | |
+| insights | jsonb | null | batch 33 proposal (F07-U34, F08-U42, after the first release): saved view insights `{v:1, measure, slice, segment, granularity, hide_empty_segment, include_archived}`; check `insights is null or (jsonb_typeof(insights)='object' and octet_length(insights::text) <= 4096)`; written with `view.edit` and entitlement `view_insights`; the personal override lives in `saved_view_user_state` |
 | is_system | bool | not null default false | seeded views: team tabs (All issues, Active, Backlog, Board), 05's support queue views, customer list default; not deletable, admin may hide/reorder; an admin edit of a system row writes a new `saved_view_versions` row and keeps `system_key` |
 | system_key | text | null | stable key, dotted namespace: `team.*` (04 blueprints: `team.all`, `team.active`, `team.backlog`, `team.board`, `team.triage`), `queue.*` (05: `queue.unassigned`, `queue.mine`, `queue.breaching_soon`, `queue.waiting_on_customer`, `queue.waiting_on_customer_replies`, `queue.all`), `customers.*` (05/F14: `customers.all`, `customers.mine`, `customers.at_risk`), `my.*` (F09: `my.assigned`, `my.created`, `my.subscribed`, `my.activity`, `my.mentioned`, `my.reported`, scope `workspace`, display defaults only, never executed as saved views); unique per (workspace, team) when set |
 | customer_visible | bool | not null default false | may be offered to customer orgs; filter additionally AND-ed with customer visibility (ADR-008) |
@@ -1192,6 +1197,7 @@ Server-appended and non-removable: permission predicate, security-level predicat
  "graph":{"edge_types":["blocks","relates"],"root":null},
  "projects":{"group_by":["status"],"columns":["lead","health","progress","target_date","teams","priority","labels"]}}
 ```
+**v1.2 (batch 33 proposal, F08-U45, additive, `display_schema_version` stays 1; owner `ui/issue-list-surfaces.md` 5):** optional keys `completed_window` (`all`,`1d`,`7d`,`30d`,`current_cycle`,`none`; default `all`), `show_triage` (bool, default false), `nested_sub_issues` (`all`,`matching`,`hide`; default maps from `sub_issue_depth`), `group_order_dir` (`asc`,`desc`), `order_completed_by_recency` (bool), `hidden_groups` (group ids, per-user override only for shared views); `group_by[0]` also accepts `status_type`, `label_group`, `agent`; `order_by.field` also accepts `link_count`, `time_in_status`, `customer_count`, `customer_revenue`, `important_count`; column keys `creator`, `release`, `links`, `time_in_status`, `pull_requests`. Unknown keys keep the forward-compat rule below.
 Rules: board and timeline need `group_by[0]` compatible; manual order only when `order_by[0].field='manual'` and grouping compatible (documented in `ui/issue-list.md` 3); unknown keys rejected, unknown column keys kept but ignored for forward-compat. **v1.1 (F08 R-F08-2, additive, `display_schema_version` stays 1)**: `sub_issue_depth` (0..5, default 1), `board.card_fields` (default as shown), `board.wip_limits` is `{"<status_id>": int >= 1}`, `board.collapsed_columns`, `table.frozen_columns` (0..3, default 2); all optional, old rows stay valid; `columns[].pinned` is not added; no `timeline.group_by_swimlane`.
 
 ### 9.9 `saved_view_user_state` (F08 R-F08-1)
@@ -1226,7 +1232,7 @@ Indexes:
 ### 10.1 `favorites`
 **Tier:** launch
 
-[std]: `user_id` FK users; `target_type text not null check in ('issue','project','view','dashboard','document','cycle','team','kb_article','customer','roadmap')` (`view` = `saved_views`, as in the catalogue; the catalogue's `favorite.added` enum lists only issue/view/project/dashboard/team/document, the extension is registered in addenda 04-events); `target_id uuid not null` (no FK: polymorphic; cleaned by `<entity>.deleted` consumer, dangling rows skipped on read); `sort_key text collate "C" not null`; `folder text null` (reserved, v1 unused, always null). Unique `(user_id, target_type, target_id)`. Index `(workspace_id, user_id, sort_key, id)` : sidebar Favorites; `(workspace_id, target_type, target_id)` : cleanup. Max 200 per user (service). Retention: user deletion; cleanup consumer. Events: `favorite.added`, `favorite.removed`, `favorite.reordered` (catalogue 3.12, outbox + user-channel realtime only). Permission: baseline `me.favorites.manage` (every member type); target read permission re-checked on render.
+[std]: `user_id` FK users; `target_type text not null check in ('issue','project','view','dashboard','document','cycle','team','kb_article','customer','roadmap')` (`view` = `saved_views`, as in the catalogue; the catalogue's `favorite.added` enum lists only issue/view/project/dashboard/team/document, the extension is registered in addenda 04-events); `target_id uuid not null` (no FK: polymorphic; cleaned by `<entity>.deleted` consumer, dangling rows skipped on read); `sort_key text collate "C" not null`; `folder_id uuid null` (batch 33 proposal: replaces the reserved text column `folder`, which was always null, so no data backfill; composite FK to `favorite_folders` (10.1b), root = null). Unique `(user_id, target_type, target_id)`. Index `(workspace_id, user_id, sort_key, id)` : sidebar Favorites; `(workspace_id, target_type, target_id)` : cleanup. Max 200 per user (service). Retention: user deletion; cleanup consumer. Events: `favorite.added`, `favorite.removed`, `favorite.reordered` (catalogue 3.12, outbox + user-channel realtime only). Permission: baseline `me.favorites.manage` (every member type); target read permission re-checked on render.
 
 
 **Columns of `favorites`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
@@ -1239,7 +1245,7 @@ Indexes:
 | target_type | text | no |  | check in ('issue','project','view','dashboard','document','cycle','team','kb_article','customer','roadmap') |
 | target_id | uuid | no |  |  |
 | sort_key | text | no |  | collate "C" |
-| folder | text | yes |  |  |
+| folder_id | uuid | yes |  | batch 33: FK `(workspace_id, folder_id) -> favorite_folders(workspace_id, id)` ON DELETE SET NULL (folder removal returns items to the root); replaces the reserved `folder` text column |
 | created_at | timestamptz | no | now() | standard column |
 | updated_at | timestamptz | no | now() | standard column |
 
@@ -1248,10 +1254,37 @@ Unique `(workspace_id, id)` (target of composite tenant FKs).
 Unique `(user_id, target_type, target_id)`.
 FK:
 - `(workspace_id, user_id) -> workspace_members(workspace_id, user_id)`
+- `(workspace_id, folder_id) -> favorite_folders(workspace_id, id)` ON DELETE SET NULL (batch 33)
 No FK (by design): `target_id` is polymorphic (see `target_type`), no FK; cleaned by the `<entity>.deleted` consumer, dangling rows skipped on read.
 Indexes:
 - `(workspace_id, user_id, sort_key, id)` : sidebar Favorites
 - `(workspace_id, target_type, target_id)` : cleanup. Max 200 per user (service)
+- `(workspace_id, folder_id)` where folder_id is not null : folder contents and folder delete (batch 33)
+
+### 10.1b `favorite_folders`
+**Tier:** launch
+
+Batch 33 proposal (W1B7-F1, F09-27): one level of folders in the sidebar Favorites section (`ui/issue-list-surfaces.md` 1.2). [std]: `user_id` FK users; `name text not null` (1..60 chars); `sort_key text collate "C" not null` (one ordering space shared with root favorites); unique `(user_id, lower(name))`; max 50 per user (service). A folder cannot hold a folder. Retention: user deletion; deleting a folder sets `favorites.folder_id` to null for its items (never deletes favorites). Events: `favorite_folder.created`, `favorite_folder.updated`, `favorite_folder.deleted` (bookkeeping, `catalogs/addenda/M01-events.md`). Permission: baseline `me.favorites.manage`.
+
+**Columns of `favorite_folders`**
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | uuid | no |  | PK; standard column |
+| workspace_id | uuid | no |  | standard column |
+| user_id | uuid | no |  | owner |
+| name | text | no |  | 1..60 chars |
+| sort_key | text | no |  | collate "C" |
+| created_at | timestamptz | no | now() | standard column |
+| updated_at | timestamptz | no | now() | standard column |
+
+PK `(id)`.
+Unique `(workspace_id, id)` (target of composite tenant FKs).
+Unique `(user_id, lower(name))`.
+FK:
+- `(workspace_id, user_id) -> workspace_members(workspace_id, user_id)`
+Indexes:
+- `(workspace_id, user_id, sort_key, id)` : sidebar Favorites root order
 
 ### 10.2 `recent_items`
 **Tier:** launch

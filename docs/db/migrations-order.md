@@ -11,7 +11,7 @@ Rule: a foreign key whose target table is created in a later migration is added 
 | `0003_launch_workflow_fields_config` | launch | 03 | 27 | 35 | 55 |
 | `0004_launch_issues_core` | launch | 02 | 31 | 73 | 131 |
 | `0005_launch_service_desk` | launch | 05 | 23 | 58 | 82 |
-| `0006_launch_planning_views_content` | launch | 04 | 15 | 26 | 48 |
+| `0006_launch_planning_views_content` | launch | 04 | 16 | 29 | 51 |
 | `0007_launch_automation_integrations_platform` | launch | 06 | 60 | 34 | 89 |
 | `0008_GA_identity_access` | GA | 01 | 10 | 25 | 24 |
 | `0009_GA_workflow_fields_config` | GA | 03 | 6 | 8 | 10 |
@@ -44,7 +44,7 @@ Rule: a foreign key whose target table is created in a later migration is added 
 
 ## 0006_launch_planning_views_content
 
-`cycles`, `daily_issue_stats`, `dashboard_widgets`, `dashboards`, `favorites`, `milestones`, `project_members`, `project_statuses`, `project_teams`, `project_updates`, `projects`, `recent_items`, `recent_searches`, `saved_view_user_state`, `saved_views`
+`cycles`, `daily_issue_stats`, `dashboard_widgets`, `dashboards`, `favorite_folders`, `favorites`, `milestones`, `project_members`, `project_statuses`, `project_teams`, `project_updates`, `projects`, `recent_items`, `recent_searches`, `saved_view_user_state`, `saved_views`
 
 ## 0007_launch_automation_integrations_platform
 

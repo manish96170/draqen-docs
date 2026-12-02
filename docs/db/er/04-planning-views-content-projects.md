@@ -1,6 +1,6 @@
 # Planning, views, content: Projects
 
-Domain `planning-views-content` (data-model file `04-planning-views-content.md`). 15 tables, 32 relationships drawn, 5 stub entities for tables of other subsystems.
+Domain `planning-views-content` (data-model file `04-planning-views-content.md`). 15 tables, 33 relationships drawn, 6 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -17,6 +17,7 @@ erDiagram
     uuid status_id FK "-> project_statuses"
     text status_category
     uuid initiative_id FK "-> initiatives"
+    uuid converted_from_issue_id FK "-> issues"
     text health "null"
     text health_source
     smallint priority
@@ -40,10 +41,9 @@ erDiagram
     int canceled_count
     numeric scope_estimate
     numeric completed_estimate
-    numeric progress_pct
     uuid latest_update_id FK "-> project_updates"
     uuid import_job_id FK "-> import_jobs"
-    text more_columns "+13 more, see tables doc"
+    text more_columns "+14 more, see tables doc"
   }
   project_teams {
     uuid workspace_id
@@ -255,6 +255,9 @@ erDiagram
     text created_by_type
     uuid created_by_id "null"
   }
+  issues {
+    uuid id PK
+  }
   import_jobs {
     uuid id PK
   }
@@ -270,6 +273,7 @@ erDiagram
   users {
     uuid id PK
   }
+  issues |o--o{ projects : "converted_from_issue_id (tenant)"
   import_jobs |o--o{ projects : "import_job_id (tenant)"
   project_updates |o--o{ projects : "latest_update_id (tenant)"
   workspace_members |o--o{ projects : "lead_id (tenant)"
@@ -308,7 +312,7 @@ erDiagram
 
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
-| [`projects`](../tables/04-planning-views-content.md#projects) | 49 | `id` | 7 | 18 | - |
+| [`projects`](../tables/04-planning-views-content.md#projects) | 50 | `id` | 8 | 18 | - |
 | [`project_teams`](../tables/04-planning-views-content.md#project_teams) | 5 | `project_id`, `team_id` | 2 | 0 | - |
 | [`project_members`](../tables/04-planning-views-content.md#project_members) | 5 | `project_id`, `user_id` | 3 | 0 | - |
 | [`project_labels`](../tables/04-planning-views-content.md#project_labels) | 9 | `id` | 0 | 2 | - |

@@ -217,7 +217,7 @@ erDiagram
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
 | [`domain_join_rules`](../tables/01-identity-access.md#domain_join_rules) | 16 | `id` | 5 | 0 | - |
-| [`workspace_members`](../tables/01-identity-access.md#workspace_members) | 22 | `id` | 9 | 71 | - |
+| [`workspace_members`](../tables/01-identity-access.md#workspace_members) | 22 | `id` | 9 | 72 | - |
 | [`invitations`](../tables/01-identity-access.md#invitations) | 22 | `id` | 7 | 2 | - |
 | [`invitation_teams`](../tables/01-identity-access.md#invitation_teams) | 5 | `invitation_id`, `team_id` | 2 | 0 | - |
 | [`invitation_shares`](../tables/01-identity-access.md#invitation_shares) | 8 | `id` | 2 | 0 | - |
