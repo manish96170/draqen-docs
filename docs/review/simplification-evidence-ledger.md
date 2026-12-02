@@ -10,7 +10,7 @@ Consequences used below:
 - A candidate is **eligible for evidence** only when its "features touched" column is `none`. If it removes, weakens or defers any feature it is marked `INELIGIBLE under D-B` and stays in the ledger only so the review's numbers are accounted for.
 - The 12 tables the reviewer calls "already deferred" are earlier owner decisions (`build/SKIP-LIST.md`). D-B does not reopen them, but they are not new savings either (the reviewer counts them as first-release table savings; the skip list's 72 units / 82.0 days are already outside the counted plan).
 - Merging a table is not a feature change, but it must prove equivalence of behaviour, security, retention and sync (section 3).
-- Initiative hierarchy (owner-approved multiple parents, `adr/015-work-hierarchy.md` section 13) is a requirement, not a simplification. The reviewer's "two-table allowance" (`initiative_relations` and `initiative_projects`) is accounted for in section 7.
+- Initiative hierarchy (owner-approved multiple parents, `adr/015-work-hierarchy.md` section 13) is a requirement, not a simplification. The reviewer's "two-table allowance" (`initiative_relations` and `initiative_projects`) is accounted for in section 7: both are now adopted owner decisions (Dec 2 and Dec 3 2026), so neither is eligible for simplification.
 
 ## 2. Sources and how to read the rows
 
@@ -237,7 +237,7 @@ Existing spikes that already cover reviewer concerns (not duplicated): S4 (Lambd
 
 ## 7. Parity fixes the reviewer counted as tables (not simplifications)
 
-The data model review added a two-table allowance for Linear parity: `initiative_relations` (verified multiple-parent hierarchy) and `initiative_projects` (project in several initiatives, unverified in the three Linear doc pages). Status after the owner decisions of Dec 2 2026: `initiative_relations` is **built into the plan** (D-A, `data-model/04` 5.15, table count 376 to 377); `initiative_projects` is **open** (W1B7-Q1): Linear's public GraphQL schema documents that a project can belong to several initiatives (`InitiativeToProject`), the three doc pages do not; verify read-only in the UI as described in `adr/015-work-hierarchy.md` 13.6. If adopted the table count becomes 378.
+The data model review added a two-table allowance for Linear parity: `initiative_relations` (verified multiple-parent hierarchy) and `initiative_projects` (project in several initiatives, unverified in the three Linear doc pages). Status after the owner decisions of Dec 2 2026: `initiative_relations` is **built into the plan** (D-A, `data-model/04` 5.15, table count 376 to 377); `initiative_projects` is **adopted (owner-approved Dec 3 2026, W1B7-Q1)**: Linear's UI picker is a multi-select and its public GraphQL schema documents `InitiativeToProject` (`adr/015-work-hierarchy.md` 13.6); `data-model/04` 5.16, table count 377 to 378. Both tables of the allowance are owner decisions and not eligible for simplification under D-B.
 
 ## 8. Numbers this batch regenerated (not reviewer numbers)
 

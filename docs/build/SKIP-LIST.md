@@ -15,9 +15,9 @@ Counts on Dec 1 (unit counts from the script, rows counted by hand; the counts o
 ## 1. Units not in the counted first release (GENERATED)
 
 <!-- BEGIN GENERATED: skipped-units (python3 tools/work-units/skiplist.py) -->
-Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (58 `after` units, 63.0 days) and the counted table (`work-units.json`, 1211 units).
+Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (59 `after` units, 63.5 days) and the counted table (`work-units.json`, 1217 units).
 
-**78 units, 87.5 session-days not counted** (S/M/L = 19/40/19). Counted units that name any of them in their dependency text: **none**.
+**79 units, 88.0 session-days not counted** (S/M/L = 20/40/19). Counted units that name any of them in their dependency text: **none**.
 
 | Group | Units | Days | Why skipped | Entry criteria | Gated by |
 |---|---|---|---|---|---|
@@ -29,6 +29,7 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | Admin tier deferrals (cross-company mode, access reviews, operator tier; batch 27) | 14 | 17.5 | Owner decision Nov 24 (`review/hierarchy-and-admin-tiers.md` B3): defer the cross-company mode, the operator tier and access reviews until the first MSP customer, a hosted operator organisation or a compliance ask. | First MSP customer or compliance request; F02-13 and F02-18 merged; the deferred tables (`organizations`, `organization_grants`, `access_reviews`, `instance_operator_scopes`) are expand-only migrations. | owner schedule only; no spike |
 | Batch 27 observed-feature units (Pulse, release pipelines, team permission defaults) | 5 | 4.5 | Proposals awaiting owner (batch 27): Linear features seen in the settings observation, off by default behind entitlements; not in the first release. | Owner confirms the picks; entitlements `release_pipelines`, `team_permission_defaults` and flag `pulse.enabled` default off; F17-U11, F11-14, F03-09 merged. | owner confirmation of batch 27 picks; no spike |
 | Issue menu pass units after the first release (view insights, convert to project, coding tools; batch 33) | 6 | 5.5 | Proposals awaiting owner (batch 33, W1B7-I1, W1B7-C1, W1B7-O1): the first-release menu, folders, drafts and reminders ship counted; insights (Plus), Convert to > Project and the Open in coding tools list are later. | Owner confirms the batch 33 picks; entitlement `view_insights` and flags `features.issueInsights`, `issues.convert_project.enabled` default off; F08-U19 and F07-U14 merged; F10-U04 merged. | owner confirmation of batch 33 picks; no spike |
+| Expand/contract follow-up: drop the legacy column `projects.initiative_id` (Dec 3 2026) | 1 | 0.5 | Owner-approved W1B7-Q1 (Dec 3 2026): the contract step of the expand-only migration runs one release after the join table `initiative_projects` is live and read-only for the legacy column, so it cannot be in the first release. | U-F10-52 merged and released; the equality job reported 0 differences for one full release; `projects.initiative_id` read-only for that release. | no spike; one release of read-only |
 | F30 archive tiering (18 units, table kept in the doc, not counted) | 18 | 23.0 | Batch 17 D1 (after the first release); R3B-A1 measure first; R3B-R1 bounded copies; R3B-A2 auto-unarchive. | F30 section 1.5: spike S12 run with bytes per table on a 100k-issue seed, at least 80 percent of bytes in the heavy history tables (proposal), counsel sign-off on the 30 and 35 day numbers, D-F30-6 confirmed, plan gate error 402 or 422 answered (X5), `tiered` tombstone reason, single `Problem` schema. | spike S12 (brief only, not run); counsel review; X5 |
 
 **F05 later units (canned and translate hooks, inline anchored comments)**
@@ -55,19 +56,19 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 
 | ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
 |---|---|---|---|---|---|---|
-| F21:F21-U31 | Jira Server/DC REST adapter (source) | L | after | U03, U04, U06, U12 | none | features/F21-import-sync-export.md:1569 |
-| F21:F21-U32 | Two-way sync flag and rollout gate | S | after | U16, U18 | none | features/F21-import-sync-export.md:1570 |
-| F21:F21-U34 | UI: Jira Server/DC connect step | S | after | U24, U31 | none | features/F21-import-sync-export.md:1572 |
-| F21:F21-U38 | Jira XML adapter (half of U12) | S | after | U12 | none | features/F21-import-sync-export.md:1574 |
-| F21:F21-U39 | GitHub adapter (half of U13) | S | after | U03, U04, U06 | none | features/F21-import-sync-export.md:1575 |
-| F21:F21-U40 | Linear and Jira compat CSV exports (half of U21) | S | after | U21 | none | features/F21-import-sync-export.md:1576 |
+| F21:F21-U31 | Jira Server/DC REST adapter (source) | L | after | U03, U04, U06, U12 | none | features/F21-import-sync-export.md:1570 |
+| F21:F21-U32 | Two-way sync flag and rollout gate | S | after | U16, U18 | none | features/F21-import-sync-export.md:1571 |
+| F21:F21-U34 | UI: Jira Server/DC connect step | S | after | U24, U31 | none | features/F21-import-sync-export.md:1573 |
+| F21:F21-U38 | Jira XML adapter (half of U12) | S | after | U12 | none | features/F21-import-sync-export.md:1575 |
+| F21:F21-U39 | GitHub adapter (half of U13) | S | after | U03, U04, U06 | none | features/F21-import-sync-export.md:1576 |
+| F21:F21-U40 | Linear and Jira compat CSV exports (half of U21) | S | after | U21 | none | features/F21-import-sync-export.md:1577 |
 
 **F21 units that follow F30 (external ids, stub-search wizard step)**
 
 | ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
 |---|---|---|---|---|---|---|
-| F21:F21-U35 | External ids for every source and sink (D-F30-3) | M | after | U08, U09, U10, U11, U12, U13, U31, F30-U16 | none | features/F21-import-sync-export.md:1592 |
-| F21:F21-U36 | UI: wizard step "What stays searchable after archive" | S | after | U24, U25, F30-U17 | none | features/F21-import-sync-export.md:1593 |
+| F21:F21-U35 | External ids for every source and sink (D-F30-3) | M | after | U08, U09, U10, U11, U12, U13, U31, F30-U16 | none | features/F21-import-sync-export.md:1594 |
+| F21:F21-U36 | UI: wizard step "What stays searchable after archive" | S | after | U24, U25, F30-U17 | none | features/F21-import-sync-export.md:1595 |
 
 **Settings parity units (custom emojis, Google Sheets, AI and agents, Loops, MCP connectors, agent personalization)**
 
@@ -83,9 +84,9 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | F18:F18-34 | Loops: runner, schedule and event triggers, credit meter, run history (after first release, proposal) | L | after | F18-33, F18-09, F18-14 | none | features/F18-rules-engine.md:1310 |
 | F18:F18-35 | Loops: approvals and safety checks (after first release, proposal) | M | after | F18-34 | none | features/F18-rules-engine.md:1311 |
 | F18:F18-36 | UI: Settings > Features > Loops (list, editor, run history, versions, templates) (after first release, proposal) | L | after | F18-33, F18-34, F18-35, F18-21 | none | features/F18-rules-engine.md:1312 |
-| F21:F21-U41 | Google Sheets connector: OAuth, token vault, sheet picker (after first release, proposal) | M | after | F20, F21-U21 | none | features/F21-import-sync-export.md:1577 |
-| F21:F21-U42 | Google Sheets scheduled sync from a saved view (after first release, proposal) | M | after | F21-U41, F07 | none | features/F21-import-sync-export.md:1578 |
-| F21:F21-U43 | UI: Settings > Integrations > Google Sheets (after first release, proposal) | S | after | F21-U41, F21-U42 | none | features/F21-import-sync-export.md:1579 |
+| F21:F21-U41 | Google Sheets connector: OAuth, token vault, sheet picker (after first release, proposal) | M | after | F20, F21-U21 | none | features/F21-import-sync-export.md:1578 |
+| F21:F21-U42 | Google Sheets scheduled sync from a saved view (after first release, proposal) | M | after | F21-U41, F07 | none | features/F21-import-sync-export.md:1579 |
+| F21:F21-U43 | UI: Settings > Integrations > Google Sheets (after first release, proposal) | S | after | F21-U41, F21-U42 | none | features/F21-import-sync-export.md:1580 |
 | F26:F26-U55 | UI: Agent personalization section in Preferences (after first release, proposal) | S | after | F26-U22, F18-31 | none | features/F26-ui-shell-sync-engine.md:1035 |
 | F28:F28-U48 | MCP connectors (outbound): allow-list, store, secret reference (after first release, proposal) | M | after | F28-U26, F18-33 | none | features/F28-sdks-cli-mcp-explorer.md:1127 |
 | F28:F28-U49 | MCP connector client: tool discovery, per-loop tool scope, egress guard (after first release, proposal) | L | after | F28-U48, F28-U23, F18-34 | none | features/F28-sdks-cli-mcp-explorer.md:1128 |
@@ -105,9 +106,9 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | F02:F02-44 | UI: Share-with-company entry points and shared-by badge (after first release, batch 27) | S | after | F02-39, F02-43 | none | features/F02-members-roles-access.md:2136 |
 | F02:F02-45 | Cross-org leakage matrix and property tests (after first release, batch 27) | L | after | F02-40, F02-41, F02-42 | none | features/F02-members-roles-access.md:2137 |
 | F02:F02-47 | E2E: org sharing journey (after first release, batch 27) | M | after | F02-43, F02-44, F02-45 | none | features/F02-members-roles-access.md:2139 |
-| F10:U-F10-31 | Grant-aware project reads (cross-company) (after first release, batch 27) | M | after | U-F10-04, F02-41 | none | features/F10-projects-roadmap.md:1411 |
-| F10:U-F10-32 | UI: share dialog warning and shared-by badge (after first release, batch 27) | S | after | U-F10-19, F02-44 | none | features/F10-projects-roadmap.md:1412 |
-| F10:U-F10-33 | Tests: per-org share and cross-org project leakage (after first release, batch 27) | M | after | U-F10-30, U-F10-31, U-F10-32 | none | features/F10-projects-roadmap.md:1413 |
+| F10:U-F10-31 | Grant-aware project reads (cross-company) (after first release, batch 27) | M | after | U-F10-04, F02-41 | none | features/F10-projects-roadmap.md:1440 |
+| F10:U-F10-32 | UI: share dialog warning and shared-by badge (after first release, batch 27) | S | after | U-F10-19, F02-44 | none | features/F10-projects-roadmap.md:1441 |
+| F10:U-F10-33 | Tests: per-org share and cross-org project leakage (after first release, batch 27) | M | after | U-F10-30, U-F10-31, U-F10-32 | none | features/F10-projects-roadmap.md:1442 |
 | F25:U50 | Operator tier and scopes (after first release, batch 27) | M | after | U45, U14 | none | features/F25-billing-plans-instance-admin.md:1538 |
 
 **Batch 27 observed-feature units (Pulse, release pipelines, team permission defaults)**
@@ -127,9 +128,15 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | F07:F07-U34 | API: `saved_views.insights` (measure, slice, segment, options) in view create and PATCH; per-user override | S | after | F07-U14, F07-U30 | none | features/F07-filters-search-views.md:1432 |
 | F08:F08-U42 | API: `POST /v1/issue-views/insights` (measure, slice, segment, caps, cache) | M | after | F08-U19, F07-U04, F23-U4 | none | features/F08-list-board-layouts.md:1199 |
 | F08:F08-U43 | UI: view insights side panel (controls, chart, table, display options, copy and export, save with view) | L | after | F08-U42, F07-U34, F08-U09 | none | features/F08-list-board-layouts.md:1200 |
-| F10:U-F10-45 | API: Convert an issue to a project (`POST /v1/issues/{ref}/convert-to-project`, `projects.converted_from_issue_id`, resolution `converted`, undo) (after first release, batch 33, proposal) | M | after | U-F10-04, U-F10-05, U-F10-35 | none | features/F10-projects-roadmap.md:1424 |
-| F10:U-F10-46 | UI: Convert to > Project dialog (what will happen, lead, teams, comments checkbox) (after first release, batch 33, proposal) | S | after | U-F10-45, F08-U37, U-F10-20 | none | features/F10-projects-roadmap.md:1425 |
+| F10:U-F10-45 | API: Convert an issue to a project (`POST /v1/issues/{ref}/convert-to-project`, `projects.converted_from_issue_id`, resolution `converted`, undo) (after first release, batch 33, proposal) | M | after | U-F10-04, U-F10-05, U-F10-35 | none | features/F10-projects-roadmap.md:1453 |
+| F10:U-F10-46 | UI: Convert to > Project dialog (what will happen, lead, teams, comments checkbox) (after first release, batch 33, proposal) | S | after | U-F10-45, F08-U37, U-F10-20 | none | features/F10-projects-roadmap.md:1454 |
 | F26:F26-U58 | Preferences: Open in tools (coding tool URL templates) and the Open in submenu entries (after first release, batch 33, proposal) | S | after | F26-U57, F26-U22 | none | features/F26-ui-shell-sync-engine.md:1034 |
+
+**Expand/contract follow-up: drop the legacy column `projects.initiative_id` (Dec 3 2026)**
+
+| ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
+|---|---|---|---|---|---|---|
+| F10:U-F10-54 | Contract migration: drop `projects.initiative_id` and its legacy index after one release of read-only and 0 differences (after first release, Dec 3 2026) | S | after | U-F10-52 | none | features/F10-projects-roadmap.md:1465 |
 
 **F30 archive tiering (18 units, table kept in the doc, not counted)**
 
@@ -426,6 +433,7 @@ All picks are proposals until the owner answers; none is binding. The owner's us
 | O30 | Batch 6 open proposals (awaiting owner), full list in `features/DECISIONS-ANSWERED.md` batch 32 (W1B6-9): U29 per-table decisions (the 17 rows of the U29 table decisions) and the PR #34 rework; the U88 flush role and `Row.Batch`; `rate_limit_buckets` interface; relay tenant loader and inbox claim; partition grants; U13 egress and `Ctx` writer (F19); U16 `Register` shape, one `Scheduler` per `db.DB`, hard tick bound; U79 `expires` upper bound; U87 write-envelope mode and required-key list; U95 hostname identity and Windows; PR #48 guard design; a zero-baseline `golangci` hygiene unit; required checks on `main` | recommendations in the RESOLUTION files; none decided | batch 32 |
 | O31 | Batch 7: size and picks (U66, U96, U97, U59, U60, U61, U85, U84, U89, U93, U27, U28, F28-U01 fill-ins), migration file names, five owner questions | proposals in `WAVE1-BATCH7.md` sections 1 and 9 | batch 7 |
 | O32 | Batch 34 (Dec 2 2026): owner-approved W1B7-O1 (initiatives with multiple parents; no skipped unit, five counted units U-F10-47 to U-F10-51 added) and W1B7-O2 (evidence rule D-B: no simplification, no feature removed, weakened or deferred to simplify). Open proposals awaiting owner: W1B7-H1 to H5 (depth counting, rollup rule, soft-delete links, link atom, no plan gate), W1B7-Q1 (project in several initiatives, needs evidence), W1B7-Q2 (initiative property parity), the ledger spikes S14 to S21 | confirm or change; nothing is adopted from the ledger | `features/DECISIONS-ANSWERED.md` batch 34, `review/simplification-evidence-ledger.md` |
+| O33 | Batch 35 (Dec 3 2026): owner-approved W1B7-O3 (a project may belong to several initiatives; six counted units U-F10-52, 53, 55, 56, 57 and F21-U45 added); proposal awaiting owner: U-F10-54 (contract drop of `projects.initiative_id`, after the first release, skip group `contract-later`) and the proposals W1B7-P1 to P6 | confirm or change the proposals | batch 35 (`features/DECISIONS-ANSWERED.md`) |
 | O15 | Scheduler origin mapping for `ForJob` | decide with S9 | batch 22 |
 | O16 | S1 adoption-rule override ("proposed, owner to confirm") | confirm | spikes README row 1 |
 | O17 | D-MC-1..16 multi-company defaults (schema tier timing, who may choose silo, move pause 30 s target vs S9's 5 s goal, max schemas per database 200 UNVERIFIED) | accept the defaults except D-MC-12 and D-MC-16, which need S11 and S9 | `multi-company-deployment.md` section 14 |
