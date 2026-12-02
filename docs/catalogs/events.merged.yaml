@@ -16,7 +16,7 @@ events:
     ordering: "I"
     store: "IE"
     retention: "issue_events, life of the issue (monthly partitions, optional cold archive after 24 months)"
-    enum_extensions: []
+    enum_extensions: [{"source": "addenda/M01-events.md", "kind": "enum_extension", "text": "`source` | `clone` | issue created by Make a copy (server forced, like `convert`)"}]
     sources: ["events.md"]
   - type: "issue.updated"
     section: "3.1 Issue"
@@ -2073,7 +2073,7 @@ events:
     ordering: "P"
     store: "`project_events`"
     retention: "`project_events`"
-    enum_extensions: []
+    enum_extensions: [{"source": "addenda/M01-events.md", "kind": "enum_extension", "text": "`origin` | `issue_convert` | project made from an issue (F10-U45)"}]
     sources: ["events.md"]
   - type: "project.updated"
     section: "3.8 Project, milestone, project update"
@@ -3382,7 +3382,7 @@ events:
     ordering: "U"
     store: "OB"
     retention: "outbox 7 days after relay plus change_log 30 days, no durable history"
-    enum_extensions: [{"source": "addenda/04-events.md", "kind": "enum_extension", "text": "`favorite.target_type` also `cycle`, `kb_article`, `customer`, `roadmap` (catalogue: issue, view, project, dashboard, team, document) | `favorites.target_type` of `data-model/04` section 10.1"}]
+    enum_extensions: [{"source": "addenda/04-events.md", "kind": "enum_extension", "text": "`favorite.target_type` also `cycle`, `kb_article`, `customer`, `roadmap` (catalogue: issue, view, project, dashboard, team, document) | `favorites.target_type` of `data-model/04` section 10.1"}, {"source": "addenda/M01-events.md", "kind": "enum_extension", "text": "`favorite.folder_id` | `uuid?` | favorite placed in a folder (`favorites.folder_id`, `data-model/04` 10.1)"}]
     sources: ["events.md"]
   - type: "favorite.removed"
     section: "3.12 View, favorite, share link, dashboard, report"
@@ -3416,7 +3416,7 @@ events:
     ordering: "U"
     store: "OB"
     retention: "outbox 7 days after relay plus change_log 30 days, no durable history"
-    enum_extensions: []
+    enum_extensions: [{"source": "addenda/M01-events.md", "kind": "enum_extension", "text": "`favorite.folder_id` | `uuid?` | the move changed the folder (null = root)"}]
     sources: ["events.md"]
   - type: "share_link.created"
     section: "3.12 View, favorite, share link, dashboard, report"
@@ -5184,7 +5184,7 @@ events:
     ordering: "U"
     store: "`reminders`"
     retention: "`reminders`"
-    enum_extensions: []
+    enum_extensions: [{"source": "addenda/M01-events.md", "kind": "erratum", "text": "trigger reads \"Remind me (menu, `Shift+H`) on an issue\" instead of \"`H` on an issue\"; guard atom `me.reminders.manage` | batch 33 shortcut change W1B7-S1 and atom W1B7-R1"}]
     sources: ["events.md"]
   - type: "reminder.due"
     section: "3.16 Notification, reminder, push"
@@ -5218,7 +5218,7 @@ events:
     ordering: "U"
     store: "`reminders`"
     retention: "`reminders`"
-    enum_extensions: []
+    enum_extensions: [{"source": "addenda/M01-events.md", "kind": "enum_extension", "text": "trigger also covers \"access lost at fire time\" (`reason enum(user,fired_access_lost,issue_deleted)`) | F17 RULE-32 silent cancel"}]
     sources: ["events.md"]
   - type: "push_subscription.registered"
     section: "3.16 Notification, reminder, push"
@@ -13397,6 +13397,91 @@ events:
     retention: "outbox 7 days after relay plus change_log 30 days, no durable history"
     enum_extensions: []
     sources: ["addenda/F31-events.md"]
+  - type: "issue.cloned"
+    section: "3.1 Issue"
+    emitter_inferred: false
+    trigger: "Make a copy (`POST /v1/issues/{ref}/clone`) succeeded; one per request after the `issue.created` events of the copy and of each copied sub-issue"
+    emitter: "issues"
+    payload: "`source_issue_id uuid, new_issue_id uuid, sub_issue_count int, options {labels bool, project bool, cycle bool, assignees bool, dates bool, custom_fields bool, sub_issues bool, attachments bool, comments bool, relation_to_original bool}, skipped {labels int, fields int, attachments int, comments int}, change_group_id uuid`"
+    updated_from: null
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "AU"
+    idempotency: "V"
+    ordering: "I"
+    store: "IE"
+    retention: "issue_events, life of the issue (monthly partitions, optional cold archive after 24 months)"
+    enum_extensions: []
+    sources: ["addenda/M01-events.md"]
+  - type: "issue.converted"
+    section: "3.1 Issue"
+    emitter_inferred: false
+    trigger: "an issue was converted into a project (`POST /v1/issues/{ref}/convert-to-project`, after the first release) or undone"
+    emitter: "planning"
+    payload: "`issue_id uuid, to enum(project), project_id uuid, moved_issue_ids uuid[], undone bool, change_group_id uuid`"
+    updated_from: null
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "AU"
+    idempotency: "V"
+    ordering: "I"
+    store: "IE"
+    retention: "issue_events, life of the issue (monthly partitions, optional cold archive after 24 months)"
+    enum_extensions: []
+    sources: ["addenda/M01-events.md"]
+  - type: "favorite_folder.created"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "`POST /v1/me/favorites/folders` created a folder"
+    emitter: "views"
+    payload: "`folder {id, user_id, name, sort_key}`"
+    updated_from: null
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "RT (user channel)"
+    idempotency: "A"
+    ordering: "U"
+    store: "OB"
+    retention: "outbox 7 days after relay plus change_log 30 days, no durable history"
+    enum_extensions: []
+    sources: ["addenda/M01-events.md"]
+  - type: "favorite_folder.updated"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "a folder was renamed or moved"
+    emitter: "views"
+    payload: "`folder {id, user_id, name, sort_key}`, `changed str[]`"
+    updated_from: null
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "RT (user channel)"
+    idempotency: "A"
+    ordering: "U"
+    store: "OB"
+    retention: "outbox 7 days after relay plus change_log 30 days, no durable history"
+    enum_extensions: []
+    sources: ["addenda/M01-events.md"]
+  - type: "favorite_folder.deleted"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "a folder was removed; its items returned to the root"
+    emitter: "views"
+    payload: "`folder_id uuid, items_moved int`"
+    updated_from: null
+    visibility: "I"
+    webhook: "—"
+    notify_rule: "—"
+    consumers_other: "RT (user channel)"
+    idempotency: "A"
+    ordering: "U"
+    store: "OB"
+    retention: "outbox 7 days after relay plus change_log 30 days, no durable history"
+    enum_extensions: []
+    sources: ["addenda/M01-events.md"]
   - type: "account.trial_started"
     section: "Added by addenda (no base section for the entity)"
     emitter_inferred: false
