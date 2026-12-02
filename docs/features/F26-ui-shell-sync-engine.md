@@ -1175,4 +1175,4 @@ Applied from R3B-L1, R3B-S4, R3B-C1 and the F30 amendments (`features/F17-notifi
 - Nothing else is needed beyond `sync_id` being nullable on `issues` (DEC-4).
 
 ### Batch 27 note (Nov 24 2026): synced metadata registry
-Add `ProjectStatus` (tiny, workspace-level), `Initiative` and `InitiativeRelation` (only when `planning.initiatives_enabled`; internal members only; the hierarchy table of `data-model/04` 5.15) to the synced metadata entities; providers are F10-U35/U36 and U-F10-38 (`ui/data-access.md`). `InitiativeUpdate` is on demand, like `ProjectUpdate`.
+Add `ProjectStatus` (tiny, workspace-level), `Initiative`, `InitiativeRelation` and `InitiativeProject` (only when `planning.initiatives_enabled`; internal members only; the hierarchy table of `data-model/04` 5.15 and the project-link table 5.16, Dec 3 2026; an `InitiativeProject` row is delivered only for projects the viewer can read) to the synced metadata entities; providers are F10-U35/U36 and U-F10-38 (`ui/data-access.md`). `InitiativeUpdate` is on demand, like `ProjectUpdate`.
