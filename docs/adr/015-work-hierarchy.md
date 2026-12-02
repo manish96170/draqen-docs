@@ -224,6 +224,8 @@ Initiatives are readable by internal members only (guests and customers get 404,
 
 ### 13.6 Open question that needs evidence: may a project belong to several initiatives? (W1B7-Q1)
 
+**Evidence obtained Dec 3 2026 (read-only UI observation, sanitised: `docs/review/linear-menu-audit/LINEAR-INITIATIVES-OBSERVED.md`).** On a Linear project page the right panel has a plural **Initiatives** section and an **Add initiative...** button that stays after one initiative is linked; the picker is a checklist (`aria-multiselectable`) listing every initiative with the linked ones checked, with type-to-filter. No live example of a project in two initiatives was seen, no "ancestor" hint text appeared (the workspace had no nested initiatives, so the ancestor rule is UNDETERMINED in the UI; it stays documented only in Linear's public GraphQL schema). Reading: Linear's UI and its GraphQL schema agree that a project can belong to several initiatives. This is evidence under D-B; the decision stays with the owner (W1B7-Q1 is not closed by this note). The same observation recorded: fixed five initiative statuses (Proposed, Planned, Active, Completed, Canceled), priority (none, urgent, high, medium, low), initiative labels, one lead team with a derived "Contributing teams" group, built-in Active / Planned / All tabs and an "Add new view" on the initiative page, no visibility property seen, no sub-initiative UI on a non-Enterprise plan.
+
 Not decided; `projects.initiative_id` stays a single column. Evidence collected Dec 2 2026:
 
 - `https://linear.app/docs/initiatives`, `https://linear.app/docs/sub-initiatives`, `https://linear.app/docs/projects`: **do not state it.** Verdict from these pages: UNVERIFIED.
