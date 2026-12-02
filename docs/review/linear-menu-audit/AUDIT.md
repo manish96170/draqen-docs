@@ -66,7 +66,7 @@ Legend. Mock "inline": reachable only through the row's inline picker or the `s/
 | Drafts | Create-draft only: F04 tables `issue_drafts` (issues) and F16 composer drafts; **NONE** for a Drafts sidebar page | `shell/create/drafts.js` (create dialog drafts), no Drafts page | **MISSING** (no `GET /v1/issues/drafts` listing found; `issue_drafts` table exists in F04) | none | plan (UI), mock (page), api (list endpoints) | |
 | Workspace: Members | F02, `ui/admin-access.md` | `pages/admin-members` (admin area, not sidebar workspace group) | F02 `/v1/members` | none | none (placement differs from Linear) | |
 | Workspace: Customers | F14 | `pages/customers`, sidebar `customers` | F14 | `G U` | none | |
-| Workspace: Initiatives | F10, ADR-015 | `pages/initiatives`, sidebar item (flagged by `initiatives`) | F10 | none (no `G` chord) | none | |
+| Workspace: Initiatives | F10, ADR-015 | `pages/initiatives`, sidebar item (flagged by `initiatives`) | F10 | none (no `G` chord) | none | Dec 2 2026: the hierarchy (multiple parents) is specified in `ui/planning.md` 4a.4; the mock row is in `review/ui-design/MOCK-TODO.md` (M-INIT-1) |
 | Workspace: Projects | F10 | `pages/projects` | F10 | `G P` | none | |
 | Workspace: Teams | F03, `ui/admin-teams.md` | `pages/admin-teams`; team tree in sidebar | F03 | none | none | |
 | Workspace: Views | F07 | `pages/views`, `view-detail` | `/v1/views` | `G V` | none | |

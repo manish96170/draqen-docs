@@ -30,7 +30,7 @@ Cycles with auto-create/rollover/burndown/capacity (E3, E15), releases (E6, E14)
 SAML/SCIM, fine-grained permission schemes, cross-company workspace mode (A15), bridge/on-prem link (A8), advanced insights, approvals (C9), workflows per type (C15), virus scanning, HA profile hardening, SOC2 prep.
 
 ## GA tier additions (batch 27, Nov 24 2026)
-Initiatives (flat, counted, off by default; owner decision), category-based project statuses, issue and project template managers, Admin Notifications and Billing UI specs. Proposals awaiting owner and tagged `after`: Pulse, release pipelines, team permission defaults. Deferred by owner decision: cross-company mode, operator tier, access reviews, role scopes `issue_type` and `label`.
+Initiatives (counted, off by default; owner decision; multiple parents up to five levels since Dec 2 2026), category-based project statuses, issue and project template managers, Admin Notifications and Billing UI specs. Proposals awaiting owner and tagged `after`: Pulse, release pipelines, team permission defaults. Deferred by owner decision: cross-company mode, operator tier, access reviews, role scopes `issue_type` and `label`.
 
 ## Phase 4 - AI & agents
 Triage suggestions, duplicate detection (vectors), NL search, reply drafts, Loops with restricted actors and budgets, Bedrock/BYO key providers.

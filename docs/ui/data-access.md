@@ -6,7 +6,7 @@ Contract: `features/F26-ui-shell-sync-engine.md` section 2.2 rules 1-3 and 8.3. 
 
 | Class | Entities | How a page reaches it |
 |---|---|---|
-| Synced metadata | Team, Member, Group, Status, Workflow, IssueType, Label, Component, Project, ProjectStatus, Initiative (when enabled), Milestone, Cycle, Release, View, Favorite, CustomFieldDef, FieldConfig, Terminology, Branding, Setting, Prefs, Notification | local reads; the delta refreshes them after any change |
+| Synced metadata | Team, Member, Group, Status, Workflow, IssueType, Label, Component, Project, ProjectStatus, Initiative and InitiativeRelation (when enabled), Milestone, Cycle, Release, View, Favorite, CustomFieldDef, FieldConfig, Terminology, Branding, Setting, Prefs, Notification | local reads; the delta refreshes them after any change |
 | Windowed | Issue (the local set rule of F26 2.3) | local reads inside the window; `fetchEntity` and `serverQuery` outside it |
 | Server-first | Comment, Attachment, Worklog, Document, KbArticle, Customer, Rule, Webhook, Job, Dashboard (header and widgets), review data | RTK Query with ETag and stale-while-revalidate; channel invalidation |
 | Mutations | issue field edits and issue creates go through the offline queue (F26 8.4, RULE-28 to 30; creates send `client_id`, F26 8.4a); comments, worklogs, relations, subscribe, admin saves, dashboards, documents, KB, reviews and macro runs are online-only | `mutate` for queued writes, RTK Query mutations otherwise |

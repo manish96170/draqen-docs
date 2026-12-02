@@ -19,7 +19,7 @@ Method: read ADR-008, ADR-013, `multi-company-deployment.md`, `data-model/01-ide
 | Depth cap | Already `issues.max_sub_issue_depth`, default 5, range 1..10 | No change |
 | **Project derived from epic, not settable** | New | **Change to "copy once as default"**; enforced derivation costs about 3 units plus support burden |
 | **Same-team parent and child** | Not written down (F04 RULE-6 has no team check) | **Add**, with "move carries children, clears parent" (1 unit) |
-| Initiative | Not built | Single table, `projects.initiative_id`, flat, no progress percentage; P3, 4 to 5 units |
+| Initiative | Not built | Single table, `projects.initiative_id`, no progress percentage; P3, 4 to 5 units. **Amended Dec 2 2026 (owner-approved Dec 2 2026): flat is superseded; multiple parents through `initiative_relations` (ADR-015 section 13), about +5 units (U-F10-47 to U-F10-51)** |
 
 **Units effect:** about **+2 units at launch** (same-team guard and move, seed, default-from-epic, two filter keys), about **+5 to 6 units in P3** (initiatives plus Linear initiative import). Owner version as written: +3 units more and an ongoing consistency burden.
 

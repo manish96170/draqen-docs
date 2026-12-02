@@ -39,7 +39,7 @@ One page for the short codes used across the docs (round 3, T11). Codes are ids 
 | Releases | Versions, fix versions, affects versions; retired "Versions" | tables `versions`, `releases`, `release_pipelines`; term key `version`; fields `affects_versions`, `fix_versions`; `/v1/releases` | One user-facing object: a Release has a scope, a state and optional notes (`ui/planning.md` 4, F11). Issue fields read "Affects release" and "Fix release". The `en` default of term `version` is "Release". es and fr seeds await native review |
 | Cycles | Sprints | `cycles` | |
 | Subscribers | Watchers | `issue_subscribers`, shortcut `Shift+W` | |
-| Initiatives | Initiative level of Jira Plans (Advanced Roadmaps), above Epic. Not the Epic | `initiatives` | ADR-015; flat, GA, off by default |
+| Initiatives | Initiative level of Jira Plans (Advanced Roadmaps), above Epic. Not the Epic | `initiatives`, `initiative_relations` | ADR-015 (multiple parents since Dec 2 2026); GA, off by default |
 | Projects | Closest to an Epic (cross-team deliverable with lead, dates, health, updates) | `projects` | ADR-015. Jira "project" (a container of issues) is a **Team** in Draqen |
 | Epic (kept) | Epic | issue type, level 2 | Owner keeps the name: no Linear equivalent as an issue type |
 | Customer requests | JSM customers and organisations; Jira Product Discovery insights; retired settings page name "Customers and organisations" | `/customers/requests`, `/admin/customers` | The settings page is "Customer requests (settings)" in lists where both appear |
@@ -81,7 +81,7 @@ Kept for history. Jira equivalents come from product knowledge and are UNVERIFIE
 
 | Linear term | Closest Jira term | Draqen |
 |---|---|---|
-| Initiative | **Initiative level of Jira Plans (Advanced Roadmaps)**, the hierarchy level above Epic. **Not the Epic.** | Built in batch 27: flat (one level), tier GA, counted, off by default per workspace (owner decision Nov 24; ADR-015); `ui/planning.md` 4a.1 |
+| Initiative | **Initiative level of Jira Plans (Advanced Roadmaps)**, the hierarchy level above Epic. **Not the Epic.** | Built in batch 27: tier GA, counted, off by default per workspace (owner decision Nov 24; ADR-015). **Amended Dec 2 2026 (owner-approved Dec 2 2026): an initiative may have several parents (sub-initiatives, up to five levels, `initiative_relations`); the batch 27 "flat, one level" wording is superseded** (ADR-015 section 13); `ui/planning.md` 4a.1, 4a.4 |
 | Project | Closest to an Epic (cross-team deliverable with lead, dates, health, milestones, updates) | F10 Projects; Epic also exists as an issue type (level 2) |
 | Release | Version (fix version) and release notes | One Release object since batch 28 (F11) |
 | Asks | JSM request channels (portal, email, widget, Slack) | F16 + F20 + F14 intake (`ui/admin-integrations.md` 6a) |
