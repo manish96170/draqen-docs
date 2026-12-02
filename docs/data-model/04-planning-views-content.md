@@ -4,12 +4,12 @@ Owner domain: `planning-views-content`. Postgres 16+. Binding rules: `00-convent
 
 ## 1. Scope and decisions
 
-Covers 76 tables in 11 groups (batch 27: +`project_statuses`, `initiatives`, `initiative_updates`, `release_pipelines`): projects (15, incl. statuses, initiatives, initiative updates), cycles (5), releases/versions (4, incl. later `release_pipelines`), share links (1), saved views (7, incl. `saved_view_user_state`), favorites and recents (3), dashboards (7, incl. `bi_credentials`), analytics rollups and cache (9, including `daily_issue_level_counts` (12.10) and `sla_stats_daily`, defined in 12.5 and owned here per S1), documents and collaboration (11, incl. `collab_tickets_used`, `collab_chunks`), knowledge base (13 incl. site config, `kb_slug_redirects`, `kb_event_buffer`), domain history `planning_events` (1). Cross-domain tables (`workspaces`, `users`, `workspace_members`, `teams`, `issues`, `labels`, `statuses`, `files`, `customers`, `customer_tiers`, `roles`, `groups`, `sla_policies`, `issue_sla`, `worklogs`, `import_jobs`) are referenced by name and PK only. Interview patch P04 (Nov 17, `96-interview-patches.md`: S1 security-level dashboards, documents internal-only, filter field `security_level`, share-link exclusion, currency) is applied in sections 8.1, 9.7, 11.5, 12 (12.1-12.5, 12.10, 12.9), 13.1 and 17-18. Binding rulings applied: `99-reconciliation.md` R5, R7, R12, R18, R19-R22, S1, S2, S3, S9, S15, S16; see sections 17a (resolved requests), 17b (registry contributions), 17c (user reference columns).
+Covers 77 tables in 11 groups (batch 27: +`project_statuses`, `initiatives`, `initiative_updates`, `release_pipelines`; Dec 2 2026: +`initiative_relations`): projects (16, incl. statuses, initiatives, initiative updates, initiative relations), cycles (5), releases/versions (4, incl. later `release_pipelines`), share links (1), saved views (7, incl. `saved_view_user_state`), favorites and recents (3), dashboards (7, incl. `bi_credentials`), analytics rollups and cache (9, including `daily_issue_level_counts` (12.10) and `sla_stats_daily`, defined in 12.5 and owned here per S1), documents and collaboration (11, incl. `collab_tickets_used`, `collab_chunks`), knowledge base (13 incl. site config, `kb_slug_redirects`, `kb_event_buffer`), domain history `planning_events` (1). Cross-domain tables (`workspaces`, `users`, `workspace_members`, `teams`, `issues`, `labels`, `statuses`, `files`, `customers`, `customer_tiers`, `roles`, `groups`, `sla_policies`, `issue_sla`, `worklogs`, `import_jobs`) are referenced by name and PK only. Interview patch P04 (Nov 17, `96-interview-patches.md`: S1 security-level dashboards, documents internal-only, filter field `security_level`, share-link exclusion, currency) is applied in sections 8.1, 9.7, 11.5, 12 (12.1-12.5, 12.10, 12.9), 13.1 and 17-18. Binding rulings applied: `99-reconciliation.md` R5, R7, R12, R18, R19-R22, S1, S2, S3, S9, S15, S16; see sections 17a (resolved requests), 17b (registry contributions), 17c (user reference columns).
 
 | # | Decision | Source |
 |---|---|---|
 | 1 | Projects: **category-based custom statuses** (5 categories `backlog planned started completed canceled`, several admin-managed statuses inside each category, workspace level; batch 27, aligns with the observed Linear model, `research/linear-settings-observed.md` 3.3), health 3 values, priority 0-4 (Linear scale), project labels separate from issue labels, many teams per project | `ui/planning.md` 1, R3.3 |
-| 2 | **Initiatives are built (batch 27, owner decision Nov 24; tier GA, counted):** table `initiatives` (5.13) + `initiative_updates` (5.14) + `projects.initiative_id`; flat (one level, no sub-initiatives, Enterprise-only in the observed Linear), off by default through setting `planning.initiatives_enabled` | ADR-015, `ui/planning.md` 4a |
+| 2 | **Initiatives are built (batch 27, owner decision Nov 24; tier GA, counted):** table `initiatives` (5.13) + `initiative_updates` (5.14) + `projects.initiative_id`; **amended Dec 2 2026 (owner-approved Dec 2 2026, W1B7-O1): initiatives allow multiple parents** (sub-initiatives, up to five levels, cycle-safe, tenant-scoped, visibility-filtered rollups) through table `initiative_relations` (5.15); the earlier flat, one-level shape is superseded; off by default through setting `planning.initiatives_enabled` | ADR-015 section 13, `ui/planning.md` 4a |
 | 3 | Progress by issue count or estimate (setting); counters denormalised on project/milestone/cycle, maintained by an outbox consumer, reconciled hourly; burn-up from daily `project_snapshots` | `ui/planning.md` 1, 15-performance-budget |
 | 4 | Cycles per team: auto-create N ahead, auto-rollover, cooldown, capacity, review notes as a document, 24 h undo of completion | R6.2, `ui/planning.md` 2 |
 | 5 | Versions (Jira "affects/fix") and Releases (publication artefact with notes) are two tables: `versions` is the plannable entity, `releases` is 0..1 per version | R1.6, `ui/planning.md` 4 |
@@ -37,6 +37,8 @@ erDiagram
   projects ||--o{ project_members : has
   projects ||--o{ project_updates : posts
   projects ||--o{ project_dependencies : blocks
+  initiatives ||--o{ initiative_relations : parent_of
+  initiatives ||--o{ initiative_relations : child_of
   projects ||--o{ project_resources : links
   projects ||--o{ project_snapshots : daily
   projects }o--o{ project_labels : tagged
@@ -126,7 +128,7 @@ Purpose: a project (cross-team deliverable) with status, health, dates, lead.
 | description_text | text | null | derived by server in same tx |
 | status_id | uuid | not null | FK `project_statuses` (5.12): the workspace-level custom status chosen for the project (batch 27: replaces the fixed six-value `status`). Default = the status flagged `is_default` |
 | status_category | text | not null default `'backlog'` | check in (`backlog`,`planned`,`started`,`completed`,`canceled`); denormalised from `project_statuses.category` by the status change path (service, same tx); this column is what filters, counters, roadmap and `started_at/completed_at/canceled_at` use. Old `paused` is now a custom status inside `started` (5.12 seed) |
-| initiative_id | uuid | null | FK `initiatives` (5.13); one initiative per project (flat, ADR-015); null when initiatives are off or the project is ungrouped. Set null when the initiative is deleted |
+| initiative_id | uuid | null | FK `initiatives` (5.13); one initiative per project (ADR-015; whether a project may belong to several initiatives is OPEN, W1B7-Q1, ADR-015 13.6: if adopted, an expand-only join table `initiative_projects` replaces this column); the initiative HIERARCHY is separate (5.15); null when initiatives are off or the project is ungrouped. Set null when the initiative is deleted |
 | converted_from_issue_id | uuid | null | batch 33 proposal (F10-U45, after the first release): the issue this project was converted from (`Convert to > Project`); composite FK -> `issues(workspace_id,id)` ON DELETE SET NULL; the issue stays readable (archived, resolution `converted`); null for every other project |
 | health | text | null | check in (`on_track`,`at_risk`,`off_track`); null = no update yet |
 | health_source | text | not null default `'manual'` | check in (`manual`,`auto_suggested`); auto only fills when `projects.auto_health_suggest` and no manual update in 14 d |
@@ -545,7 +547,7 @@ RLS: standard. Retention: soft delete purge 30 d. Events: `project_status.create
 ### 5.13 `initiatives`
 **Tier:** GA
 
-Purpose: a workspace-level group of projects with an owner, target date, health and updates (flat: one level, no sub-initiatives, batch 27). Off by default per workspace (`planning.initiatives_enabled`). Internal only: guests and customers never see initiatives (no `visibility` column). [std] [soft] [ver] [actor] [origin]
+Purpose: a workspace-level group of projects with an owner, target date, health and updates (batch 27; since Dec 2 2026 an initiative may have several parents and several children through `initiative_relations`, 5.15, owner-approved Dec 2 2026). Off by default per workspace (`planning.initiatives_enabled`). Internal only: guests and customers never see initiatives (no `visibility` column). [std] [soft] [ver] [actor] [origin]
 
 | Column | Type | Null / default | Notes |
 |---|---|---|---|
@@ -569,7 +571,7 @@ Purpose: a workspace-level group of projects with an owner, target date, health 
 Constraints: PK(id); unique(workspace_id,id); unique `(workspace_id, lower(slug))`; unique `(workspace_id, lower(name)) where deleted_at is null`.
 Indexes: `(workspace_id, sort_key, id) where archived_at is null and deleted_at is null` : list default order; `(workspace_id, status, sort_key, id) where archived_at is null and deleted_at is null` : group by status; `(workspace_id, owner_id, status, id) where archived_at is null and deleted_at is null` : group/filter by owner; `(workspace_id, target_date nulls last, id) where archived_at is null and deleted_at is null` : sort and roadmap row range; `(workspace_id, updated_at desc, id desc)` : sync and keyset; GIN `search`.
 No progress percentage and no aggregate health (ADR-015 R12): the detail page shows the projects' own progress side by side. Any count of projects is viewer-computed through the visibility function, never stored, no "N hidden".
-RLS: standard. Retention: soft delete purge 30 d; deleting detaches projects (`projects.initiative_id` set null, one `project.updated` event each, in a job above 250 projects).
+RLS: standard. Retention: soft delete purge 30 d; deleting detaches projects (`projects.initiative_id` set null, one `project.updated` event each, in a job above 250 projects). A soft-deleted initiative keeps its `initiative_relations` rows (hidden from reads, still counted by the cycle and depth walks so a restore cannot close a cycle); hard purge removes them (cascade); a child whose only parent is deleted shows as a root until the restore (W1B7-H3).
 Events: `initiative.created`, `initiative.updated` (carries `project_ids` membership changes in `changed[]`), `initiative.status_changed`, `initiative.health_changed`, `initiative.owner_changed`, `initiative.archived`, `initiative.unarchived`, `initiative.deleted`, `initiative.restored` (addenda F10-events). Webhook model `Initiative`. History rows to `planning_events` (`entity_kind='initiative'`). Permissions: `initiative.read`, `initiative.create`, `initiative.edit`, `initiative.archive`, `initiative.delete` (workspace scope only, no initiative-scoped assignments; Member read, Admin manage by seed). Setting `planning.initiatives_enabled` false => pages hidden, writes `404 feature_disabled`.
 
 ### 5.14 `initiative_updates`
@@ -595,6 +597,70 @@ Constraints: PK(id); unique(workspace_id,id).
 Indexes: `(workspace_id, initiative_id, created_at desc, id desc) where deleted_at is null` : feed keyset; `(workspace_id, author_id, created_at desc)`; `(workspace_id, initiative_id, is_system, created_at desc) where deleted_at is null` : reminder probe; GIN `search`.
 Service: after insert set `initiatives.health`, `latest_update_id`, `latest_update_at` in the same tx. Reminder: the owner is reminded per `planning.initiative_update_schedule`; posting goes to the Slack route `planning.updates_slack_route_id` only when the initiative has at least one non-private team project (observed Linear rule, simplified: skipped when every project is in a private team).
 Events: `initiative_update.created`, `initiative_update.updated`, `initiative_update.deleted` (webhook `InitiativeUpdate`; notification type `initiative_update` to owner and subscribers, mentions through 02 `mentions` with `entity_type='initiative_update'`). Permissions: `initiative.update.post`, `initiative.update.manage`. Retention: soft delete 30 d purge.
+
+### 5.15 `initiative_relations`
+**Tier:** GA
+
+Purpose: the sub-initiative hierarchy. One row is one parent -> child link between two initiatives of the same workspace; an initiative may have several parents and several children (a directed acyclic graph), nesting up to five levels. **Owner-approved Dec 2 2026 (W1B7-O1)**: supersedes the flat initiative shape of batch 27 (ADR-015 section 13). Linear reference (public docs and public GraphQL schema, checked Dec 2 2026): sub-initiatives "up to five levels deep", "Initiatives can have multiple parents", a parent includes the projects of its sub-initiatives; the join entity `InitiativeRelation` carries a per-parent `sortOrder`, and cycles and excessive depth are prevented. Internal only (as `initiatives`). Gated by `planning.initiatives_enabled`. [std] [actor]
+
+**Columns of `initiative_relations`**
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| id | uuid | no |  | PK; standard column |
+| workspace_id | uuid | no |  | standard column |
+| parent_initiative_id | uuid | no |  | FK initiatives (5.13) |
+| child_initiative_id | uuid | no |  | FK initiatives (5.13) |
+| sort_key | text collate "C" | no |  | fractional index of the child among the children of this parent (not global: the same child may sit at different positions under different parents) |
+| created_at | timestamptz | no | now() | standard column |
+| updated_at | timestamptz | no | now() | standard column (changes on reorder) |
+| created_by_type | text | no | 'user' | standard column |
+| created_by_id | uuid | yes |  | standard column |
+
+PK `(id)`.
+Unique `(workspace_id, id)` (target of composite tenant FKs, sync key).
+Unique `(workspace_id, parent_initiative_id, child_initiative_id)`.
+FK:
+- `(workspace_id, parent_initiative_id) -> initiatives(workspace_id, id) ON DELETE CASCADE` (only the purge job hard-deletes initiatives)
+- `(workspace_id, child_initiative_id) -> initiatives(workspace_id, id) ON DELETE CASCADE`
+Check: `parent_initiative_id <> child_initiative_id`.
+Indexes:
+- `(workspace_id, parent_initiative_id, sort_key, id)` : children of a parent in order (tree, detail page, roadmap rows)
+- `(workspace_id, child_initiative_id, parent_initiative_id)` : parents of a child, ancestor walk, FK support
+- `(workspace_id, updated_at, id)` : sync bootstrap and delta keyset
+
+**Invariants and where they are enforced**
+
+| Rule | Enforced |
+|---|---|
+| Both initiatives are in the caller's workspace | DB (composite FKs + RLS) |
+| No self link; no duplicate pair | DB (check, unique) |
+| **No cycle**: the child is neither the parent nor an ancestor of the parent | service, in the same transaction, under the per-workspace advisory lock `pg_advisory_xact_lock(hashtext('initiative_relations'), hashtext(workspace_id::text))` taken before the walk (two concurrent inserts that would together close a cycle serialise and the second fails); DB backstop: deferred constraint trigger `initiative_relations_guard` (AFTER INSERT OR UPDATE OF parent_initiative_id, child_initiative_id) re-walks ancestors with a bounded recursive CTE (depth limit 10, path array) and raises `check_violation` hint `initiative_cycle` |
+| **Max depth 5** (levels, a root is level 1): `levels_above(parent) + levels_below(child) <= 5`, both counts include the node itself; computed over ALL rows including soft-deleted and archived endpoints | same service transaction and the same trigger (hint `initiative_depth_exceeded`) |
+| Adding a link requires both initiatives to be neither archived nor deleted (removing and reordering always work) | service (422 `initiative_not_linkable`) |
+| Several parents are allowed; a diamond (two parents sharing an ancestor) is allowed | by design |
+| Reads omit rows whose either endpoint the viewer cannot read, and rows with a soft-deleted endpoint | service + `authz.SQL` projection |
+| The cycle and depth walks include soft-deleted and archived endpoints so that restoring an initiative can never close a cycle or exceed depth | service + trigger |
+| Setting `planning.initiatives_enabled` off hides every route (`404 feature_disabled`); rows are kept | service |
+
+**Service write path (`internal/planning/initiatives/relations`)**: one transaction: set the tenant context, take the advisory lock, load both initiatives `FOR SHARE`, reject (404 unknown or invisible, 404 `feature_disabled`, 409 `initiative_relation_exists`, 422 `initiative_cycle`, 422 `initiative_depth_exceeded`, 422 `initiative_not_linkable`), insert with `sort_key` after the last sibling (or the requested position), write the `planning_events` rows (one per initiative viewpoint), the outbox event and the sync change in the same transaction. Removal and reorder take the same lock (reorder does not change the graph, so it only needs the row lock). A removal never deletes either initiative or any project link.
+
+**Rollups over the hierarchy** (read path, ADR-015 13.4): `projects(X)` = the SET of distinct projects linked to X or any descendant of X, filtered by the visibility function; totals are computed over the set, never as a sum of child totals, so a project reachable through two children of X, or linked to X and to a descendant of X, counts once in X. One recursive CTE bounded at depth 5:
+```sql
+WITH RECURSIVE sub(id, depth) AS (
+  SELECT $1::uuid, 1
+  UNION
+  SELECT r.child_initiative_id, sub.depth + 1
+  FROM initiative_relations r JOIN sub ON r.parent_initiative_id = sub.id
+  WHERE sub.depth < 5
+)
+SELECT DISTINCT p.id FROM sub JOIN projects p ON p.initiative_id = sub.id
+WHERE p.archived_at IS NULL AND p.deleted_at IS NULL AND <visibility predicate>
+```
+(`UNION`, not `UNION ALL`, and `DISTINCT` on project ids; if W1B7-Q1 adopts `initiative_projects` the join changes, the set semantics do not.)
+
+Retention: no retention of its own. A user removal hard-deletes the row (history stays in `planning_events`); rows live and die with their two initiatives (purge cascade).
+Events: `initiative.parent_added`, `initiative.parent_removed` (addenda `F10b-events`); reorder is reported as `initiative.updated` on the parent with `changed[]` containing `child_order`. Webhook model `InitiativeRelation` (create, remove). History: `planning_events` rows with `entity_kind='initiative'`, written for the child and for the parent. Sync entity type `InitiativeRelation` (F26 registry, synced only while the flag is on, internal members only). Permissions: `initiative.read` to see, `initiative.relation.manage` to add, remove and reorder (workspace scope; addenda `F10b-permissions`). Entitlement `core`.
 
 ## 6. Tables: cycles
 
@@ -2870,7 +2936,7 @@ Purpose: the append-only history behind the Activity/History tabs of projects, c
 | id | uuid | not null | UUIDv7 app-side |
 | created_at | timestamptz | not null default now() | partition key |
 | workspace_id | uuid | not null | |
-| entity_kind | text | not null | check in (`project`,`milestone`,`project_update`,`cycle`,`release`,`document`,`kb_article`,`kb_category`,`view`,`dashboard`) |
+| entity_kind | text | not null | check in (`project`,`milestone`,`project_update`,`initiative`,`initiative_update`,`cycle`,`release`,`document`,`kb_article`,`kb_category`,`view`,`dashboard`) (batch 27 events already named `planning_events` [initiative]; the two initiative kinds were missing from this list, added Dec 2 2026) |
 | entity_id | uuid | not null | no FK (events outlive purged rows) |
 | event_type | text | not null | exactly a name in `catalogs/events.md` or addenda 04-events |
 | actor_type | text | not null | `user,api_key,app,rule,loop,integration,sync,import,system,share_link` (S9 list) |
@@ -2889,6 +2955,7 @@ Indexes: partition-local `(workspace_id, entity_kind, entity_id, created_at desc
 | All cross-tenant FKs composite `(workspace_id, x_id)`; RLS fail-closed GUC | DB |
 | Project dates `target >= start`; priority 0..4; status/health value lists; progress 0..100 | DB checks |
 | Project dependencies acyclic; no self edge | DB (constraint trigger) |
+| Initiative hierarchy: no self link, no cycle, depth <= 5 levels, unique pair, same tenant (`initiative_relations`, 5.15) | service under a per-workspace advisory lock + DB deferred constraint trigger and composite FKs |
 | Milestone belongs to same project as issue; cycle belongs to the issue's team | DB triggers in 02 (`issues` invariant 5) on top of the composite FKs to this file's tables |
 | Cycles of one team never overlap including cooldown; unique number per team | DB (gist exclusion, unique) |
 | Only one `cycle` review document per cycle | DB (partial unique on `documents(cycle_id)`) |
@@ -3122,6 +3189,7 @@ Defaults are already applied in the schema above. Numbers are not renumbered; ne
 1. `db/migrations/planning/001_extensions_and_helpers.sql`: `btree_gist`, `pg_trgm`, `set_updated_at()` (shared helper; 01 owns the canonical copy, this is `CREATE OR REPLACE`), creates roles `draqen_rollup` and `draqen_public` (NOLOGIN grant targets, no BYPASSRLS; neither exists in 01's or 06's role migrations) and their grants; `draqen_reporting` comes from 06's `0001` (S2).
 2. `planning/010_projects.sql`: `projects`, `project_teams`, `project_members`, `project_labels`, `project_label_assignments`, `project_subscribers`, RLS, indexes.
 3. `planning/011_project_children.sql`: `milestones`, `project_updates`, `project_dependencies` (+ acyclic trigger), `project_resources`, `project_templates`, `project_snapshots`; add deferred FK `projects.latest_update_id`.
+3a. `planning/012_initiative_relations.sql` (Dec 2 2026, after `initiatives`, step of F10 U-F10-34): `initiative_relations`, the three indexes, `initiative_relations_guard` deferred constraint trigger, RLS; expand-only, no backfill (new table; at the time of writing no initiative data exists).
 4. `planning/020_cycles.sql`: `cycles` (+ exclusion constraint), `cycle_snapshots`, `member_capacity`, `cycle_completions`, `cycle_completion_items`.
 5. `planning/021_issue_planning_fks.sql` (expand; 02's `009_cross_domain_fks` adds the FKs `NOT VALID` then `VALIDATE`; this step only confirms the uniques exist).
 6. `planning/030_versions_releases.sql`: `versions`, `issue_versions`, `releases`.

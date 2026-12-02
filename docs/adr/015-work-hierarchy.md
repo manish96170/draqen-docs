@@ -1,6 +1,6 @@
 # ADR-015: Work hierarchy (Initiative, Project, Epic, Issue, Sub-issue)
 
-Status: **Proposed: the owner approved the direction on Nov 24 2026; the refinements below (R3 copy-once, R7 same-team rule, R8 move behaviour, R4 epics off by default, the flat initiative shape) are autopilot picks awaiting owner.** Binding owner decisions of Nov 24: Initiatives are built and counted in the plan (flat, one level, workspace-level group of projects, off by default per workspace); hierarchy Initiative > Project > Epic > Issue > Sub-issue with every level above Issue optional; **owner-approved Nov 24: initiatives are counted in the plan as tier GA (not in the first release)**. Companion analysis of admin tiers: `review/hierarchy-and-admin-tiers.md` (part B). Section 8 is now applied (batch 27, `features/DECISIONS-ANSWERED.md`); section 12 lists what was changed.
+Status: **Proposed, amended Dec 2 2026: the flat-only initiative model is SUPERSEDED for the hierarchy point by an owner decision (owner-approved Dec 2 2026, W1B7-O1, section 13): initiatives allow multiple parents (sub-initiatives, up to five levels). The rest of the ADR stays as below.** Earlier status: the owner approved the direction on Nov 24 2026; the refinements below (R3 copy-once, R7 same-team rule, R8 move behaviour, R4 epics off by default, the flat initiative shape) are autopilot picks awaiting owner.** Binding owner decisions of Nov 24: Initiatives are built and counted in the plan (workspace-level group of projects, off by default per workspace; "flat, one level" was the Nov 24 wording and is superseded by section 13); hierarchy Initiative > Project > Epic > Issue > Sub-issue with every level above Issue optional; **owner-approved Nov 24: initiatives are counted in the plan as tier GA (not in the first release)**. Companion analysis of admin tiers: `review/hierarchy-and-admin-tiers.md` (part B). Section 8 is now applied (batch 27, `features/DECISIONS-ANSWERED.md`); section 12 lists what was changed.
 
 Builds on: `data-model/02-issues-core.md` 3.2, 3.3 (`issue_types`, `issue_type_rules`), F04 RULE-6, `data-model/04-planning-views-content.md` 5 (projects), F10, catalog B8 and E5, glossary "Linear and Jira naming", `ui/planning.md` 4a, DECISIONS-ANSWERED PAR-5 and R2-S3.
 
@@ -64,18 +64,18 @@ Honest reading: Draqen is already **Jira's Epic plus Linear's Project**, i.e. on
 | R12 | Rollups | **None added** | Epic progress = viewer-computed `child_count`/`child_done_count` (already launched). Project progress = existing project counters. **Initiative shows its projects' progress side by side, with no aggregate percentage** (that would be a new rollup, R2-S3). |
 | R13 | Visibility (S1) | **Reuse the single visibility sentence (ADR-008, R2-X1)** | Epic with a security level: children are separate rows with their own levels (S-2 inheritance on create, S-7 rollup exclusion). Initiative lists only projects the viewer may read; any count is viewer-computed; no "N hidden". Projects have no security level (only `visibility internal/customer_visible`); an initiative is internal-only in v1. |
 | R14 | Permissions | **No new scope** | Epic = issue atoms, team scope. Project = existing `project.*` atoms and `scope_type='project'`. Initiative later = four atoms (`initiative.read/create/edit/delete`) at workspace scope; no initiative-scoped assignments. |
-| R15 | Search and filters | **Two filter fields, no new engine** | Add filter keys `epic` (ancestor of type epic; resolved through `parent_id` for depth 1, indexed) and, later, `initiative` (through `projects.initiative_id`). Group-by `project` and `epic` (the second only when epics are enabled in the team). Epic is already filterable as `issue_type`. |
+| R15 | Search and filters | **Two filter fields, no new engine** | Add filter keys `epic` (ancestor of type epic; resolved through `parent_id` for depth 1, indexed) and, later, `initiative` (through `projects.initiative_id`; the filter also matches descendants of the chosen initiative, section 13.5). Group-by `project` and `epic` (the second only when epics are enabled in the team). Epic is already filterable as `issue_type`. |
 | R16 | Boards and roadmaps | **Nothing new at launch** | Roadmap stays projects only (`ui/planning.md` 3). Epic roadmap bars are **not** proposed. Initiative grouping of the roadmap is the only addition, when initiatives exist (one more "group by" option). |
-| R17 | API shape (Linear conventions) | **No new resources except initiatives** | Epics are `/v1/issues` with `issue_type_id`. Issue gets no new field. `GET /v1/initiatives` (+ `POST`, `PATCH`, `DELETE`) later; project body gets `initiative_id`. Names follow Linear: `initiative`, `project`, `issue`, `parent`. |
+| R17 | API shape (Linear conventions) | **No new resources except initiatives** | Epics are `/v1/issues` with `issue_type_id`. Issue gets no new field. `GET /v1/initiatives` (+ `POST`, `PATCH`, `DELETE`) later; project body gets `initiative_id`; the initiative hierarchy is the resource `/v1/initiative-relations` (section 13, F10 4.1). Names follow Linear: `initiative`, `project`, `issue`, `parent`. |
 | R18 | Sync engine (F26, F17) | **Small** | Epics are windowed issues, so an issue in the window may reference an epic outside it: the existing `fetchEntity` fallback covers it (UI shows the parent chip from `include=parent`). Initiatives are a tiny synced-metadata entity like Project (add to `ui/data-access.md` and to the F26 registry). Notifications: epic subscribers follow the issue rules; initiative updates later feed Pulse (F17), not now. |
 | R19 | Jira import (F21) | **Mostly done** | Epic (hierarchy level 1) -> Draqen epic type when epics are enabled in the target team, else the existing fallback (label `epic:<name>` + relation, F21 RULE-20). Epic Link / `parent` -> `parent_id`. Plans initiative: Jira exposes it as an issue type above Epic (UNVERIFIED): import as an issue of an `Initiative`-named type is **rejected** (would add a level); import as an `initiatives` row only when initiatives are enabled, otherwise counted `skipped_unsupported` like today. |
-| R20 | Linear import | **Project and Initiative** | Linear Project -> Draqen Project (already). Linear Initiative -> `initiatives` row and `projects.initiative_id` when initiatives are enabled (replaces `skipped_unsupported`); Linear sub-initiatives are flattened to the root (see 5.3). Linear has no epic, so nothing to map. Linear sub-issues -> `parent_id` (same team required; cross-team Linear sub-issues UNVERIFIED as possible, import must keep them but cannot: they are imported detached with a `relates` relation and `parent_cross_team` warning). |
+| R20 | Linear import | **Project and Initiative** | Linear Project -> Draqen Project (already). Linear Initiative -> `initiatives` row and `projects.initiative_id` when initiatives are enabled (replaces `skipped_unsupported`); Linear sub-initiatives and their multiple parents are imported as `initiative_relations` (amended Dec 2 2026, section 13; the earlier flattening to the root is withdrawn). Linear has no epic, so nothing to map. Linear sub-issues -> `parent_id` (same team required; cross-team Linear sub-issues UNVERIFIED as possible, import must keep them but cannot: they are imported detached with a `relates` relation and `parent_cross_team` warning). |
 
 ## 5. Decision (proposed)
 
 ### 5.1 Model
 ```
-Initiative (later, flat)  1 --- * Project   (projects.initiative_id, nullable, one initiative per project)
+Initiative (later; Dec 2 2026: DAG, many parents, depth <= 5, section 13)  1 --- * Project   (projects.initiative_id, nullable, one initiative per project)
 Project (optional)        1 --- * Issue     (issues.project_id, nullable)
 Epic = Issue of type epic, team-scoped, optional; Epic 1 --- * Issue (issues.parent_id)
 Issue 1 --- * Sub-issue (issues.parent_id), depth <= issues.max_sub_issue_depth
@@ -94,10 +94,10 @@ Issue 1 --- * Sub-issue (issues.parent_id), depth <= issues.max_sub_issue_depth
 | Projects | existing | on (no switch) |
 
 ### 5.3 Initiative shape (batch 27: built, tier GA, counted; the shape below is the autopilot pick awaiting owner, the build decision is owner-approved Nov 24)
-- **One table `initiatives`** (`id, workspace_id, name, slug, description, status, owner_id, target_date, sort_key`, standard columns). **Not** the two-table many-to-many and **no sub-initiatives** (drop `parent_initiative_id` and `initiative_projects` from the `11-data-model.md` sketch). A project belongs to at most one initiative through `projects.initiative_id`.
+- **One table `initiatives`** (`id, workspace_id, name, slug, description, status, owner_id, target_date, sort_key`, standard columns). **Not** the two-table many-to-many and **no sub-initiatives** (drop `parent_initiative_id` and `initiative_projects` from the `11-data-model.md` sketch). **SUPERSEDED Dec 2 2026 (owner-approved, section 13): the hierarchy lives in the join table `initiative_relations`, not in a `parent_initiative_id` column; `initiative_projects` stays out until W1B7-Q1 is decided.** A project belongs to at most one initiative through `projects.initiative_id`.
 - Status values: reuse the project status set (fixed).
-- Updates: initiatives share the project update model (table `initiative_updates`, one update service, schedule and reminders, one Slack route). Fields: owner, target date, health (set by the latest update), status (fixed `planned, started, completed, canceled`). Still no progress percentage and no health auto-suggest. Observed Linear (`research/linear-settings-observed.md` 4.4): sub-initiatives are Enterprise-only there, which supports flat. Tables, setting `planning.initiatives_enabled`, units U-F10-34 to U-F10-44 and F21-U44 are in the docs (section 12).
-- Counter-view: a project in several initiatives is a Linear feature (UNVERIFIED). If owners need it, `initiative_projects` is an expand-only migration later (copy `initiative_id` rows into a join table, keep the column read-only for one release).
+- Updates: initiatives share the project update model (table `initiative_updates`, one update service, schedule and reminders, one Slack route). Fields: owner, target date, health (set by the latest update), status (fixed `planned, started, completed, canceled`). Still no progress percentage and no health auto-suggest. Observed Linear (`research/linear-settings-observed.md` 4.4): sub-initiatives are Enterprise-only there, which supported flat on that plan; the owner overrode this on Dec 2 2026 (section 13: Linear's public docs describe sub-initiatives with multiple parents). Tables, setting `planning.initiatives_enabled`, units U-F10-34 to U-F10-44 and F21-U44 are in the docs (section 12).
+- Counter-view: a project in several initiatives is a Linear feature (UNVERIFIED in the three public doc pages; section 13.6 records new evidence from Linear's public GraphQL schema and keeps the decision open as W1B7-Q1). If owners need it, `initiative_projects` is an expand-only migration later (copy `initiative_id` rows into a join table, keep the column read-only for one release).
 
 ## 6. Complexity cost (work units)
 
@@ -124,7 +124,7 @@ For scale: F10 has 28 work units, F04 many more; the proposal in refined form ad
 2. **Two ways to group the same issue** (epic and project) will confuse new users ("where do I put this?"). The proposed guidance sentence ("cross-team goes in a project, team-specific goes under an epic") must appear in the UI help and the create dialog hint. Not solved by data design.
 3. **Derived project** (as proposed) is the single most expensive rule; see R3.
 4. **Moves** with parents and children are the classic source of bugs; R8 keeps it to "carry children, clear parent" with the existing batch machinery.
-5. Initiatives add a page, a setting, a sync entity, atoms and an import path for one level that Linear itself positions as optional.
+5. Initiatives add a page, a setting, a sync entity, atoms and an import path for a hierarchy that Linear itself positions as optional (and, after section 13, a second table `initiative_relations`).
 
 ## 8. Consequences if accepted (docs and units that would change; nothing is changed by this ADR)
 
@@ -135,7 +135,7 @@ For scale: F10 has 28 work units, F04 many more; the proposal in refined form ad
 | `data-model/03-workflow-fields-config.md` | Software blueprint seed: epic disabled; help text of `issues.max_sub_issue_depth` |
 | `features/F03-workspace-teams-blueprints.md` | blueprint table: Software epic off |
 | `features/F21-import-sync-export.md` | RULE-20 (Epic when enabled, cross-team parent warning), 1286 (initiatives mapped when enabled, P3) |
-| `ui/planning.md` 4a, `02-feature-catalog.md` E5, `04-phases.md`, `11-data-model.md` 109-110, `glossary.md` | Initiative shape: single table, `projects.initiative_id`, no sub-initiatives; E5 P3 text |
+| `ui/planning.md` 4a, `02-feature-catalog.md` E5, `04-phases.md`, `11-data-model.md` 109-110, `glossary.md` | Initiative shape: table `initiatives` plus `initiative_relations` (Dec 2 2026), `projects.initiative_id`; E5 P3 text |
 | `ui/data-access.md`, `features/F26-ui-shell-sync-engine.md` | add `Initiative` to synced metadata (P3) |
 | `features/F02-members-roles-access.md`, `catalogs/permissions.md` | four `initiative.*` atoms (P3) |
 
@@ -155,7 +155,7 @@ For scale: F10 has 28 work units, F04 many more; the proposal in refined form ad
 1. Same-team rule for **all** parent links, including sub-issues (default yes)?
 2. Software blueprint ships with epic **off** (default yes)?
 3. Project default copied from the epic once, not enforced (default yes)?
-4. Initiative: flat, one initiative per project, build in P3 (default yes)?
+4. Initiative: ~~flat~~ (superseded Dec 2 2026: multiple parents, section 13), one initiative per project (still open, W1B7-Q1), build in P3 (default yes)?
 5. Keep depth default 5 (default yes)?
 
 ## 11. Unverified claims
@@ -174,4 +174,69 @@ All statements about how Linear and Jira behave (depth limits, cross-team sub-is
 | Tiers | initiatives GA and counted (owner-approved Nov 24); epics off by default per team; five levels only when every optional level is switched on |
 | Seats (admin tiers, owner-approved Nov 24) | a person in two workspaces counts as one seat in each workspace (seat policy per workspace) |
 
-Project label and sub-initiative import: a Linear project in several initiatives is imported into the first (warning `multi_initiative`); Linear sub-initiatives are flattened (warning `sub_initiative_flattened`). Unverified: all Linear and Jira behaviour statements remain from product knowledge or the 2026-11-24 observation of one workspace on one plan.
+Project label and sub-initiative import: a Linear project in several initiatives is imported into the first (warning `multi_initiative`); Linear sub-initiatives were flattened in batch 27 (warning `sub_initiative_flattened`); **withdrawn Dec 2 2026**, they are imported as `initiative_relations` (section 13.7). Unverified: all Linear and Jira behaviour statements remain from product knowledge or the 2026-11-24 observation of one workspace on one plan.
+
+## 13. Amendment, Dec 2 2026: initiatives with multiple parents (owner-approved Dec 2 2026, W1B7-O1)
+
+Decision (owner-approved Dec 2 2026): **initiatives MUST allow multiple parents** (sub-initiatives, nesting up to five levels, as Linear documents). The flat-only, single-level initiative model of sections 5.1 and 5.3 is superseded for this point only. Nothing else in this ADR changes. Process rule of the same day (D-B, W1B7-O2, `features/DECISIONS-ANSWERED.md` batch 34): no simplification of plan or schema without evidence; no feature removed, weakened or deferred to simplify. Evidence for the Linear behaviour: `https://linear.app/docs/sub-initiatives` ("nest Initiatives up to five levels deep", "Initiatives can have multiple parents", a parent includes the projects of its sub-initiatives, filters on a parent include the projects of all sub-initiatives) and `https://linear.app/docs/initiatives` (Active Projects "rolls up data ... including projects from any sub-initiatives"; guests cannot see initiatives; a project of a private team stays restricted while the initiative is listed). Linear plan note: sub-initiatives are Enterprise-only in Linear; Draqen has no plan gate on the hierarchy (D-B: no weakening; a plan gate would be a separate owner decision, see W1B7-H5).
+
+### 13.1 Model
+
+```
+Initiative M --- N Initiative      (initiative_relations: parent_initiative_id -> child_initiative_id; a DAG, not a tree)
+Initiative 1 --- * Project         (projects.initiative_id, unchanged until W1B7-Q1 is decided)
+```
+- New table `initiative_relations` (`data-model/04-planning-views-content.md` 5.15): `workspace_id, parent_initiative_id, child_initiative_id, sort_key, created_by_id, created_at`, unique `(parent, child)`, composite tenant FKs, check `parent <> child`.
+- **Cycle prevention (rule):** a link is rejected when the child is the parent or an ancestor of the parent. Enforced in the service in the same transaction under a per-workspace advisory lock (`pg_advisory_xact_lock(hashtext('initiative_relations'), hashtext(workspace_id::text))`), with a deferred constraint trigger as the database backstop. The walk includes soft-deleted and archived initiatives so a restore can never close a cycle.
+- **Depth rule:** the longest chain through the new link, counted in levels (a root is level 1), is at most 5 (a constant in v1; not a setting). Check: `levels_above(parent) + levels_below(child) <= 5`, where both counts include the node itself.
+- Multiple parents are allowed; two parents of one child may share an ancestor (diamond). A project's rollups do not double count (13.4).
+- Initiatives stay internal-only (no per-initiative visibility in v1), off by default per workspace, workspace-scope atoms.
+
+### 13.2 What changes where (all applied on Dec 2 2026, branch `docs/owner-decisions-dec2`)
+
+| Doc | Change |
+|---|---|
+| `data-model/04-planning-views-content.md` | decision row 2, 5.1 `projects.initiative_id` note, 5.13 text, new 5.15 `initiative_relations`, ERD, migration step; table count 376 to 377 |
+| `features/F10-projects-roadmap.md` | scope paragraph, section 4.1 (API), events and sync, RULE-63..70, units U-F10-34/36/38/39/40/43/44 amended, new units U-F10-47..51 |
+| `features/F21-import-sync-export.md` | no flattening: `initiative_relations` imported, F21-U44 amended, RULE-20a |
+| `catalogs/addenda/F10b-events.md`, `F10b-permissions.md` | events `initiative.parent_added`, `initiative.parent_removed` (reorder reuses `initiative.updated`); atom `initiative.relation.manage`; merged catalogues regenerated |
+| `ui/planning.md` 4a.1, 4a.4 | tree with shared children, add-parent picker, cycle error, rollup display |
+| `ui/data-access.md`, `features/F26-ui-shell-sync-engine.md` | sync entity `InitiativeRelation` |
+| `glossary.md`, `02-feature-catalog.md` E5, `04-phases.md`, `11-data-model.md`, `review/hierarchy-and-admin-tiers.md`, `review/ui-design/MOCK-TODO.md` | wording and the mock row |
+
+### 13.3 Proposals awaiting owner (inferred while applying the decision; defaults are used in the docs until answered)
+
+| ID | Proposal | Why it was inferred |
+|---|---|---|
+| W1B7-H1 | Depth 5 means five levels counted including both ends (a root is level 1), constant, not a setting | Linear says "up to five levels deep"; the counting convention is not stated |
+| W1B7-H2 | Rollup rule 13.4 (distinct-project union, never a sum of children) | Not stated by Linear's pages; required so one project cannot count twice in one parent's totals |
+| W1B7-H3 | Deleting (soft) an initiative keeps its relation rows hidden; restore brings the hierarchy back; children with no other parent become roots while it is deleted | Mirrors project delete and restore (30 days) |
+| W1B7-H4 | New atom `initiative.relation.manage` (granted as `initiative.edit`) | A separate atom lets an admin limit who can restructure the hierarchy |
+| W1B7-H5 | No plan gate on sub-initiatives (Linear gates them to Enterprise) | D-B: do not weaken a feature to differentiate plans without an owner decision |
+
+### 13.4 Rollup semantics (proposal W1B7-H2)
+
+For initiative X, `projects(X)` = the SET of distinct projects linked directly to X or to any descendant of X (depth at most 4 below X), restricted to projects the viewer may read (the visibility function, ADR-008; counts are viewer-computed, never stored, no "N hidden"). Totals (project count, count by status category, count by health, progress) are computed over that set, never as the sum of the children's totals. Consequences: a project reachable through two children of X, or linked to X and to a descendant of X, counts once in X; it may count once in each of two different parents (each parent's own total is correct). Progress is shown as a distribution (side by side) as in section R12 of this ADR: no aggregate percentage is stored; a displayed "x of y projects completed" is computed over the same set. Initiative health stays the health of its own latest update; the rollup shows the health distribution of its projects, as Linear's Active Projects column does. Display option "direct projects only" (Linear has it) restricts the set to the initiative's own links.
+
+### 13.5 Visibility rule
+
+Initiatives are readable by internal members only (guests and customers get 404, unchanged). A relation row is returned only when the viewer can read both ends; with today's model that is every internal member. If private (team-led) initiatives are added later, the hierarchy walk and the rollups traverse only initiatives the viewer can read (an unreadable intermediate initiative contributes nothing and is never named in a cycle or depth error). The filter `initiative = X` matches projects of X and of all descendants of X.
+
+### 13.6 Open question that needs evidence: may a project belong to several initiatives? (W1B7-Q1)
+
+Not decided; `projects.initiative_id` stays a single column. Evidence collected Dec 2 2026:
+
+- `https://linear.app/docs/initiatives`, `https://linear.app/docs/sub-initiatives`, `https://linear.app/docs/projects`: **do not state it.** Verdict from these pages: UNVERIFIED.
+- Observation notes (`research/linear-settings-observed.md`, `review/linear-menu-audit/LINEAR-OBSERVED.md`): show the shortcut "initiatives `P then N`" on a project (plural, weak hint only). UNVERIFIED.
+- **New, documented Linear behaviour:** Linear's public GraphQL schema (`https://raw.githubusercontent.com/linear/linear/master/packages/sdk/src/schema.graphql`, linked from `https://linear.app/llms.txt`) describes the join entity `InitiativeToProject`: "A project can support multiple initiatives, but cannot be linked to both an initiative and one of its ancestors or descendants." Its mutation `initiativeToProjectCreate` is "rejected if the project is already in that initiative or one of its ancestors or descendants". It also describes `InitiativeRelation` (parent is `initiative`, child is `relatedInitiative`, `sortOrder` per parent, "Cycles and excessive nesting depth are prevented"; creating a parent that overlaps the child's existing hierarchy removes the overlapping parent links as part of the move). This is vendor API documentation, not a UI observation; it is strong evidence but the owner has kept the question open.
+- How to verify read-only in the UI: in a Linear workspace with initiatives enabled, open a project's properties (or its overview) and check whether the Initiatives field accepts a second initiative that is not an ancestor or descendant of the first; do not create anything in a customer workspace. UNVERIFIED until done.
+
+If adopted, the change is an expand-only migration: new table `initiative_projects(workspace_id, initiative_id, project_id, sort_key, created_by_id, created_at)` with the Linear rule "never both an initiative and its ancestor/descendant", `projects.initiative_id` kept read-only for one release; rollups 13.4 already work over a set of projects. Table count +1.
+
+### 13.7 Import (F21)
+
+Linear initiatives, sub-initiatives and **every parent link** are imported as `initiatives` rows and `initiative_relations`; nothing is flattened. A link that would exceed depth 5 or close a cycle in the target (cannot occur if the source obeys the same rules) is skipped with a warning and listed in the loss report. A Linear project in several initiatives: until W1B7-Q1 is decided, the first link is stored in `projects.initiative_id` and the others are kept in the import ledger with warning `multi_initiative` so no link is lost and they can be applied after the decision.
+
+### 13.8 Other Linear initiative properties noticed (not part of this decision)
+
+The Linear page lists initiative priority, labels and label groups, a lead team, initiative ID (`I-n`), status values Proposed, Planned, Active, Completed, Canceled, resources and saved initiative views (Enterprise). Draqen's initiative shape (ADR 5.3) has a fixed status set `planned, started, completed, canceled`, no labels and no priority. Under D-B ("all Linear functionality remains required") these are parity gaps to be listed for the owner, not changed here: W1B7-Q2 (initiative properties parity, including lead team and private team initiatives) in `features/DECISIONS-ANSWERED.md` batch 34.

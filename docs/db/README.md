@@ -1,6 +1,6 @@
 # Draqen database: diagrams and explorer
 
-Everything here is **generated** from the six domain files in [`../data-model/`](../data-model/) (`01`..`06`); those files stay the source of truth. Snapshot: **376 tables, 5356 columns, 720 FK edges (468 tenant composite), 830 indexes** (generated 2026-12-02T09:12:19Z).
+Everything here is **generated** from the six domain files in [`../data-model/`](../data-model/) (`01`..`06`); those files stay the source of truth. Snapshot: **377 tables, 5365 columns, 722 FK edges (470 tenant composite), 833 indexes** (generated 2026-12-02T11:43:23Z).
 
 ## Start here
 
@@ -17,7 +17,7 @@ flowchart LR
   identity_access["01 Identity and access<br/>45 tables"]
   issues_core["02 Issues core<br/>34 tables"]
   workflow_fields_config["03 Workflow fields config<br/>34 tables"]
-  planning_views_content["04 Planning views content<br/>80 tables"]
+  planning_views_content["04 Planning views content<br/>81 tables"]
   service_desk["05 Service desk<br/>43 tables"]
   automation_integrations_platform["06 Automation integrations platform<br/>140 tables"]
   automation_integrations_platform -->|"44"| identity_access
@@ -61,7 +61,7 @@ flowchart LR
 | 01 Identity and access | 45 | 602 | [Tenancy, users and authentication](er/01-identity-access-tenancy-users.md)<br/>[Membership, invitations, organisations, teams](er/01-identity-access-membership-teams.md)<br/>[Permissions, roles, groups](er/01-identity-access-roles-permissions.md)<br/>[Apps, API keys, OAuth, access tools, shares, instance admin](er/01-identity-access-apps-access-tools.md) | [tables](tables/01-identity-access.md) |
 | 02 Issues core | 34 | 460 | [Issues, types, counters, assignees, labels, relations](er/02-issues-core-issue-core.md)<br/>[Comments, reactions, mentions, files, attachments](er/02-issues-core-comments-files.md)<br/>[Checklists, worklogs, drafts, events, undo, security levels](er/02-issues-core-worklogs-events-security.md) | [tables](tables/02-issues-core.md) |
 | 03 Workflow, fields, config | 34 | 438 | [Workflow engine](er/03-workflow-fields-config-workflow-engine.md)<br/>[Custom fields and field configuration](er/03-workflow-fields-config-custom-fields.md)<br/>[Terminology, blueprints, branding, regional](er/03-workflow-fields-config-blueprints-branding.md)<br/>[Settings, drafts, versions, preferences](er/03-workflow-fields-config-settings-config.md) | [tables](tables/03-workflow-fields-config.md) |
-| 04 Planning, views, content | 80 | 1150 | [Projects](er/04-planning-views-content-projects.md)<br/>[Cycles, releases, share links](er/04-planning-views-content-cycles-releases.md)<br/>[Saved views, favorites, recents](er/04-planning-views-content-views-favorites.md)<br/>[Dashboards](er/04-planning-views-content-dashboards.md)<br/>[Analytics rollups](er/04-planning-views-content-analytics.md)<br/>[Documents and collaboration](er/04-planning-views-content-documents.md)<br/>[Knowledge base and planning history](er/04-planning-views-content-knowledge-base.md) | [tables](tables/04-planning-views-content.md) |
+| 04 Planning, views, content | 81 | 1159 | [Projects](er/04-planning-views-content-projects.md)<br/>[Cycles, releases, share links](er/04-planning-views-content-cycles-releases.md)<br/>[Saved views, favorites, recents](er/04-planning-views-content-views-favorites.md)<br/>[Dashboards](er/04-planning-views-content-dashboards.md)<br/>[Analytics rollups](er/04-planning-views-content-analytics.md)<br/>[Documents and collaboration](er/04-planning-views-content-documents.md)<br/>[Knowledge base and planning history](er/04-planning-views-content-knowledge-base.md) | [tables](tables/04-planning-views-content.md) |
 | 05 Service desk | 43 | 621 | [Customers, contacts, requests](er/05-service-desk-customers.md)<br/>[SLA policies, calendars, timers](er/05-service-desk-sla.md)<br/>[Canned responses, macros, CSAT](er/05-service-desk-templates-csat.md)<br/>[Email channel, intake, presence](er/05-service-desk-email-intake.md) | [tables](tables/05-service-desk.md) |
 | 06 Automation, integrations, platform | 140 | 2085 | [Rules engine and webhooks](er/06-automation-integrations-platform-rules-webhooks.md)<br/>[Integrations and Git](er/06-automation-integrations-platform-integrations-git.md)<br/>[Channel routing and notifications](er/06-automation-integrations-platform-routing-notifications.md)<br/>[Queue, outbox, sync id, idempotency](er/06-automation-integrations-platform-queue-outbox.md)<br/>[Import, sync connectors, export](er/06-automation-integrations-platform-import-sync-export.md)<br/>[Audit, retention, translation, AI, flags](er/06-automation-integrations-platform-audit-retention-platform.md)<br/>[Plans, entitlements, usage, billing](er/06-automation-integrations-platform-plans-billing.md)<br/>[Licences, abuse state, code reviews](er/06-automation-integrations-platform-licensing-code-reviews.md)<br/>[Multi-company control plane](er/06-automation-integrations-platform-control-plane.md) | [tables](tables/06-automation-integrations-platform.md) |
 
@@ -103,7 +103,7 @@ Diagram files are split by subsystem so that each stays under ~25 tables and ins
 | [er/03-workflow-fields-config-custom-fields.md](er/03-workflow-fields-config-custom-fields.md) | 9 | 19 | 7 | 4579 |
 | [er/03-workflow-fields-config-blueprints-branding.md](er/03-workflow-fields-config-blueprints-branding.md) | 10 | 19 | 4 | 4362 |
 | [er/03-workflow-fields-config-settings-config.md](er/03-workflow-fields-config-settings-config.md) | 7 | 14 | 5 | 4179 |
-| [er/04-planning-views-content-projects.md](er/04-planning-views-content-projects.md) | 15 | 33 | 6 | 8491 |
+| [er/04-planning-views-content-projects.md](er/04-planning-views-content-projects.md) | 16 | 35 | 6 | 8934 |
 | [er/04-planning-views-content-cycles-releases.md](er/04-planning-views-content-cycles-releases.md) | 10 | 33 | 12 | 7470 |
 | [er/04-planning-views-content-views-favorites.md](er/04-planning-views-content-views-favorites.md) | 11 | 20 | 3 | 4825 |
 | [er/04-planning-views-content-dashboards.md](er/04-planning-views-content-dashboards.md) | 7 | 13 | 5 | 3904 |

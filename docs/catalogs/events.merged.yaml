@@ -12071,6 +12071,40 @@ events:
     retention: "audit_log, plan retention"
     enum_extensions: []
     sources: ["addenda/F10-events.md"]
+  - type: "initiative.parent_added"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "`POST /v1/initiative-relations` succeeded (child attached under a parent)"
+    emitter: "planning"
+    payload: "`relation {id, parent_initiative_id, child_initiative_id, sort_key}, levels_above int, levels_below int`"
+    updated_from: null
+    visibility: "I"
+    webhook: "InitiativeRelation/create"
+    notify_rule: "—"
+    consumers_other: "RT AN"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative] (IK `initiative.parent_added:{relation_id}`)"
+    retention: "`planning_events` [initiative] (IK `initiative.parent_added:{relation_id}`)"
+    enum_extensions: []
+    sources: ["addenda/F10b-events.md"]
+  - type: "initiative.parent_removed"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "`DELETE /v1/initiative-relations/{id}` succeeded (neither initiative is deleted)"
+    emitter: "planning"
+    payload: "`relation_id, parent_initiative_id, child_initiative_id`"
+    updated_from: null
+    visibility: "I"
+    webhook: "InitiativeRelation/remove"
+    notify_rule: "—"
+    consumers_other: "RT AN"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative] (IK `initiative.parent_removed:{relation_id}`)"
+    retention: "`planning_events` [initiative] (IK `initiative.parent_removed:{relation_id}`)"
+    enum_extensions: []
+    sources: ["addenda/F10b-events.md"]
   - type: "kb_article.publish_failed"
     section: "3.11 Document and knowledge base"
     emitter_inferred: true

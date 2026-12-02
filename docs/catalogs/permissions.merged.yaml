@@ -5068,6 +5068,18 @@ atoms:
     requires: []
     grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "-", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
     sources: ["addenda/F10-permissions.md"]
+  - id: "initiative.relation.manage"
+    group: "initiative"
+    description: "Add, remove and reorder parent-child links between initiatives (needs setting planning.initiatives_enabled)"
+    scopes: ["workspace"]
+    conds: []
+    member_types: ["internal"]
+    plan: "core"
+    audit: "log"
+    guards: "POST/PATCH/DELETE /v1/initiative-relations; Parents and Sub-initiatives pickers"
+    requires: []
+    grants: {"OW": "A", "AD": "A", "DV": "-", "DL": "A", "QA": "-", "PM": "A", "SA": "-", "SL": "-", "VW": "-", "CA": "-", "CU": "-", "GU": "-"}
+    sources: ["addenda/F10b-permissions.md"]
   - id: "csat.export"
     group: "servicedesk"
     description: "Export CSAT responses (CSV) including customer comments and contact emails"
