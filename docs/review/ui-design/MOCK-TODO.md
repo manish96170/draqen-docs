@@ -51,3 +51,7 @@ The mock builder implements these as one set; each row is the mock counterpart o
 | M-MENU-20 | Display options v1.2 (Completed issues, Show triage, Nested sub-issues, group order direction, Status type grouping, display property pills) | 5 |
 | M-MENU-21 | View insights panel (Measure, Slice, Segment, stacked chart, table, `...` menu, display options, Save current insight) behind the flag, `Shift+I` (after the first release) | 6 |
 | M-MENU-22 | Saved-view `...` menu (Edit, Duplicate, Owner, Move to, Subscribe, Slack, Copy link, Export CSV, Delete) and the view details panel | 7 |
+
+## Status of the issue menu rows (Dec 2 2026)
+
+M-KEY-1 to M-KEY-3 and M-MENU-1 to M-MENU-21 are built in `draqen-mock-ui` main `bed117d` inside the existing issue list, board, peek, detail, bulk bar, sidebar and Mod+K surfaces (one action registry, `src/actions/registry`); the only new route is `/drafts`. M-MENU-22 is partly built (view options menu; the view details panel and the Slack row are not). Verified: `npm run check` 303 tests, build, `smoke:menu` 114/114, first load 163.2 KB gzip (target 160, cap 180: proposal awaiting owner whether to trim). Known gaps, all proposals awaiting owner: group-header `+` opens the create dialog (not inline quick add), insights time measures are approximations (no status history in the seed), no multi-assignee, Convert to project and insights image export are after the first release, the insights flag defaults to on in the mock (the spec default is off).
