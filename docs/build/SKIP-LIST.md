@@ -15,9 +15,9 @@ Counts on Dec 1 (unit counts from the script, rows counted by hand; the counts o
 ## 1. Units not in the counted first release (GENERATED)
 
 <!-- BEGIN GENERATED: skipped-units (python3 tools/work-units/skiplist.py) -->
-Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (59 `after` units, 63.5 days) and the counted table (`work-units.json`, 1217 units).
+Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (63 `after` units, 68.0 days) and the counted table (`work-units.json`, 1223 units).
 
-**79 units, 88.0 session-days not counted** (S/M/L = 20/40/19). Counted units that name any of them in their dependency text: **none**.
+**83 units, 92.5 session-days not counted** (S/M/L = 21/42/20). Counted units that name any of them in their dependency text: **none**.
 
 | Group | Units | Days | Why skipped | Entry criteria | Gated by |
 |---|---|---|---|---|---|
@@ -29,7 +29,7 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | Admin tier deferrals (cross-company mode, access reviews, operator tier; batch 27) | 14 | 17.5 | Owner decision Nov 24 (`review/hierarchy-and-admin-tiers.md` B3): defer the cross-company mode, the operator tier and access reviews until the first MSP customer, a hosted operator organisation or a compliance ask. | First MSP customer or compliance request; F02-13 and F02-18 merged; the deferred tables (`organizations`, `organization_grants`, `access_reviews`, `instance_operator_scopes`) are expand-only migrations. | owner schedule only; no spike |
 | Batch 27 observed-feature units (Pulse, release pipelines, team permission defaults) | 5 | 4.5 | Proposals awaiting owner (batch 27): Linear features seen in the settings observation, off by default behind entitlements; not in the first release. | Owner confirms the picks; entitlements `release_pipelines`, `team_permission_defaults` and flag `pulse.enabled` default off; F17-U11, F11-14, F03-09 merged. | owner confirmation of batch 27 picks; no spike |
 | Issue menu pass units after the first release (view insights, convert to project, coding tools; batch 33) | 6 | 5.5 | Proposals awaiting owner (batch 33, W1B7-I1, W1B7-C1, W1B7-O1): the first-release menu, folders, drafts and reminders ship counted; insights (Plus), Convert to > Project and the Open in coding tools list are later. | Owner confirms the batch 33 picks; entitlement `view_insights` and flags `features.issueInsights`, `issues.convert_project.enabled` default off; F08-U19 and F07-U14 merged; F10-U04 merged. | owner confirmation of batch 33 picks; no spike |
-| Expand/contract follow-up: drop the legacy column `projects.initiative_id` (Dec 3 2026) | 1 | 0.5 | Owner-approved W1B7-Q1 (Dec 3 2026): the contract step of the expand-only migration runs one release after the join table `initiative_projects` is live and read-only for the legacy column, so it cannot be in the first release. | U-F10-52 merged and released; the equality job reported 0 differences for one full release; `projects.initiative_id` read-only for that release. | no spike; one release of read-only |
+| Initiative parity after the first release: lead team and private or team-visibility initiatives (Dec 3 2026) | 5 | 5.0 | Owner-approved Dec 3 2026 (W1B7-O7): status, priority, labels and saved views of initiatives are in the first release; lead team and private initiatives follow it because they need visibility and security tests. Every detail of the shape is a proposal awaiting owner. | U-F10-36, U-F10-48, U-F10-49 and U-F10-38 merged and released; the visibility function of F10 section 6 reused; owner confirms the lead team and `team` visibility shape (F10 RULE-78). | owner confirmation of the shape; no spike |
 | F30 archive tiering (18 units, table kept in the doc, not counted) | 18 | 23.0 | Batch 17 D1 (after the first release); R3B-A1 measure first; R3B-R1 bounded copies; R3B-A2 auto-unarchive. | F30 section 1.5: spike S12 run with bytes per table on a 100k-issue seed, at least 80 percent of bytes in the heavy history tables (proposal), counsel sign-off on the 30 and 35 day numbers, D-F30-6 confirmed, plan gate error 402 or 422 answered (X5), `tiered` tombstone reason, single `Problem` schema. | spike S12 (brief only, not run); counsel review; X5 |
 
 **F05 later units (canned and translate hooks, inline anchored comments)**
@@ -106,9 +106,9 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | F02:F02-44 | UI: Share-with-company entry points and shared-by badge (after first release, batch 27) | S | after | F02-39, F02-43 | none | features/F02-members-roles-access.md:2136 |
 | F02:F02-45 | Cross-org leakage matrix and property tests (after first release, batch 27) | L | after | F02-40, F02-41, F02-42 | none | features/F02-members-roles-access.md:2137 |
 | F02:F02-47 | E2E: org sharing journey (after first release, batch 27) | M | after | F02-43, F02-44, F02-45 | none | features/F02-members-roles-access.md:2139 |
-| F10:U-F10-31 | Grant-aware project reads (cross-company) (after first release, batch 27) | M | after | U-F10-04, F02-41 | none | features/F10-projects-roadmap.md:1440 |
-| F10:U-F10-32 | UI: share dialog warning and shared-by badge (after first release, batch 27) | S | after | U-F10-19, F02-44 | none | features/F10-projects-roadmap.md:1441 |
-| F10:U-F10-33 | Tests: per-org share and cross-org project leakage (after first release, batch 27) | M | after | U-F10-30, U-F10-31, U-F10-32 | none | features/F10-projects-roadmap.md:1442 |
+| F10:U-F10-31 | Grant-aware project reads (cross-company) (after first release, batch 27) | M | after | U-F10-04, F02-41 | none | features/F10-projects-roadmap.md:1458 |
+| F10:U-F10-32 | UI: share dialog warning and shared-by badge (after first release, batch 27) | S | after | U-F10-19, F02-44 | none | features/F10-projects-roadmap.md:1459 |
+| F10:U-F10-33 | Tests: per-org share and cross-org project leakage (after first release, batch 27) | M | after | U-F10-30, U-F10-31, U-F10-32 | none | features/F10-projects-roadmap.md:1460 |
 | F25:U50 | Operator tier and scopes (after first release, batch 27) | M | after | U45, U14 | none | features/F25-billing-plans-instance-admin.md:1538 |
 
 **Batch 27 observed-feature units (Pulse, release pipelines, team permission defaults)**
@@ -128,15 +128,19 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | F07:F07-U34 | API: `saved_views.insights` (measure, slice, segment, options) in view create and PATCH; per-user override | S | after | F07-U14, F07-U30 | none | features/F07-filters-search-views.md:1432 |
 | F08:F08-U42 | API: `POST /v1/issue-views/insights` (measure, slice, segment, caps, cache) | M | after | F08-U19, F07-U04, F23-U4 | none | features/F08-list-board-layouts.md:1199 |
 | F08:F08-U43 | UI: view insights side panel (controls, chart, table, display options, copy and export, save with view) | L | after | F08-U42, F07-U34, F08-U09 | none | features/F08-list-board-layouts.md:1200 |
-| F10:U-F10-45 | API: Convert an issue to a project (`POST /v1/issues/{ref}/convert-to-project`, `projects.converted_from_issue_id`, resolution `converted`, undo) (after first release, batch 33, proposal) | M | after | U-F10-04, U-F10-05, U-F10-35 | none | features/F10-projects-roadmap.md:1453 |
-| F10:U-F10-46 | UI: Convert to > Project dialog (what will happen, lead, teams, comments checkbox) (after first release, batch 33, proposal) | S | after | U-F10-45, F08-U37, U-F10-20 | none | features/F10-projects-roadmap.md:1454 |
+| F10:U-F10-45 | API: Convert an issue to a project (`POST /v1/issues/{ref}/convert-to-project`, `projects.converted_from_issue_id`, resolution `converted`, undo) (after first release, batch 33, proposal) | M | after | U-F10-04, U-F10-05, U-F10-35 | none | features/F10-projects-roadmap.md:1471 |
+| F10:U-F10-46 | UI: Convert to > Project dialog (what will happen, lead, teams, comments checkbox) (after first release, batch 33, proposal) | S | after | U-F10-45, F08-U37, U-F10-20 | none | features/F10-projects-roadmap.md:1472 |
 | F26:F26-U58 | Preferences: Open in tools (coding tool URL templates) and the Open in submenu entries (after first release, batch 33, proposal) | S | after | F26-U57, F26-U22 | none | features/F26-ui-shell-sync-engine.md:1034 |
 
-**Expand/contract follow-up: drop the legacy column `projects.initiative_id` (Dec 3 2026)**
+**Initiative parity after the first release: lead team and private or team-visibility initiatives (Dec 3 2026)**
 
 | ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
 |---|---|---|---|---|---|---|
-| F10:U-F10-54 | Contract migration: drop `projects.initiative_id` and its legacy index after one release of read-only and 0 differences (after first release, Dec 3 2026) | S | after | U-F10-52 | none | features/F10-projects-roadmap.md:1465 |
+| F10:U-F10-64 | Migration: `initiatives.lead_team_id` and `initiatives.visibility` (+ checks, index) (after first release, Dec 3 2026, proposal awaiting owner) | S | after | U-F10-34, 04 5.13 | none | features/F10-projects-roadmap.md:1489 |
+| F10:U-F10-65 | API: initiative lead team (PATCH, filter `lead_team`, event through `initiative.updated`) (after first release, Dec 3 2026, proposal awaiting owner) | S | after | U-F10-64, U-F10-36 | none | features/F10-projects-roadmap.md:1490 |
+| F10:U-F10-66 | API: private and team-visibility initiatives (visibility function applied to list, get, rollup, relation walks, project links, sync, search, webhooks and notifications) (after first release, Dec 3 2026, proposal awaiting owner) | L | after | U-F10-65, U-F10-48, U-F10-49, U-F10-38 | none | features/F10-projects-roadmap.md:1491 |
+| F10:U-F10-67 | UI: lead team picker (groups No lead team, Contributing teams derived from the initiative's projects, Your teams) and visibility control (after first release, Dec 3 2026, proposal awaiting owner) | M | after | U-F10-61, U-F10-65, U-F10-66 | none | features/F10-projects-roadmap.md:1492 |
+| F10:U-F10-68 | Tests: initiative visibility and security (leak matrix across list, get, rollup, relations, links, sync, search, webhooks, export, notifications) (after first release, Dec 3 2026, proposal awaiting owner) | M | after | U-F10-66, U-F10-67 | none | features/F10-projects-roadmap.md:1493 |
 
 **F30 archive tiering (18 units, table kept in the doc, not counted)**
 

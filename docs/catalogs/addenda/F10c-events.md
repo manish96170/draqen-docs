@@ -4,7 +4,7 @@ Owner-approved Dec 3 2026 (W1B7-Q1, option adopt): a project may belong to sever
 
 | Event | Trigger · emitter | Payload extras · `updated_from` | Vis | WH | NT · RL | Other | Keys (`IK · OS · Store`) |
 |---|---|---|---|---|---|---|---|
-| `initiative.project_added` | `POST /v1/projects/{id}/initiatives/{initiative_id}` or `POST /v1/initiatives/{id}/projects` succeeded; also the import and the backfill (`created_by_type` `import` or `system`) · `planning` | `link {id, initiative_id, project_id, sort_key}` | I | InitiativeProject/create | - | RT AN | V · P · `planning_events` [initiative] (IK `initiative.project_added:{link_id}`) |
+| `initiative.project_added` | `POST /v1/projects/{id}/initiatives/{initiative_id}` or `POST /v1/initiatives/{id}/projects` succeeded; also the import (`created_by_type` `import`) · `planning` | `link {id, initiative_id, project_id, sort_key}` | I | InitiativeProject/create | - | RT AN | V · P · `planning_events` [initiative] (IK `initiative.project_added:{link_id}`) |
 | `initiative.project_removed` | `DELETE` of either route succeeded, or the initiative was deleted (`reason` `initiative_deleted`) · `planning` | `link_id, initiative_id, project_id, reason` (`user` or `initiative_deleted`) | I | InitiativeProject/remove | - | RT AN | V · P · `planning_events` [initiative] (IK `initiative.project_removed:{link_id}`) |
 
 Payload enum extensions: none. Consumer notes: `analytics` reads both events to refresh rollup caches (none stored today); the sync engine emits an `InitiativeProject` change packet (`ui/data-access.md`); no notification type. The `planning_events` history is written twice per event (initiative viewpoint with `entity_kind='initiative'`, project viewpoint with `entity_kind='project'`, same `change_group_id`).

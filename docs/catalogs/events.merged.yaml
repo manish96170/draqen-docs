@@ -12108,7 +12108,7 @@ events:
   - type: "initiative.project_added"
     section: "Added by addenda (no base section for the entity)"
     emitter_inferred: false
-    trigger: "`POST /v1/projects/{id}/initiatives/{initiative_id}` or `POST /v1/initiatives/{id}/projects` succeeded; also the import and the backfill (`created_by_type` `import` or `system`)"
+    trigger: "`POST /v1/projects/{id}/initiatives/{initiative_id}` or `POST /v1/initiatives/{id}/projects` succeeded; also the import (`created_by_type` `import`)"
     emitter: "planning"
     payload: "`link {id, initiative_id, project_id, sort_key}`"
     updated_from: null
