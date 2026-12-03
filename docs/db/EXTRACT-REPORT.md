@@ -1,6 +1,6 @@
 # Extract report
 
-Generated 2026-12-03T06:30:56Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
+Generated 2026-12-03T06:54:29Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
 
 ## Counts
 
@@ -29,7 +29,7 @@ Generated 2026-12-03T06:30:56Z by `db/extract.py` from `docs/data-model/0[1-6]-*
 | 01 identity-access | 45 | 47 | 602 | 107 | 95 | 45 (line 14) |
 | 02 issues-core | 34 | 38 | 460 | 89 | 139 | 34 (line 25) |
 | 03 workflow-fields-config | 34 | 38 | 438 | 67 | 65 | 35 (line 3) |
-| 04 planning-views-content | 83 | 85 | 1177 | 150 | 210 | 78 (line 7) |
+| 04 planning-views-content | 83 | 85 | 1177 | 150 | 210 | 78 (line 7); 379 (line 31) |
 | 05 service-desk | 43 | 46 | 621 | 99 | 117 | none |
 | 06 automation-integrations-platform | 140 | 143 | 2085 | 159 | 211 | none |
 
@@ -41,6 +41,7 @@ Total numbered headings that name a table: 397 (some headings define two tables,
 - `02-issues-core.md:25` claims **34**: Covered tables (34 after DEC-4: v0.4 added the four S1 tables, round 3 adds `issue_support` and `issue_stats`): `issues`, `issue_types`, `issue_type_r
 - `03-workflow-fields-config.md:3` claims **35**: Owner file for: `workflows, statuses, workflow_transitions, workflow_transition_acl, workflow_gates, team_issue_types, status_visibility, status_delet
 - `04-planning-views-content.md:7` claims **78**: Covers 78 tables in 11 groups (batch 27: +`project_statuses`, `initiatives`, `initiative_updates`, `release_pipelines`; Dec 2 2026: +`initiative_relat
+- `04-planning-views-content.md:31` claims **379**: / 22 / **Issue labels attached to an initiative (PROPOSAL awaiting owner, batch 38, Dec 3 2026; after the first release; not extracted into the genera
 
 ### Claims outside the data-model folder
 
@@ -59,6 +60,9 @@ Total numbered headings that name a table: 397 (some headings define two tables,
 - planning-views-content claims 78, parsed 83 (difference +5).
   - parsed but not named on the claim line: `analytics_cache`, `analytics_watermarks`, `collab_connections`, `cycle_completion_items`, `cycle_completions`, `cycle_snapshots`, `cycles`, `daily_issue_stats`, `daily_issue_stats_by_customer`, `daily_issue_stats_by_label`, `daily_issue_stats_team`, `daily_time_stats`, `dashboard_role_templates`, `dashboard_schedule_runs`, `dashboard_schedules`, `dashboard_shares`, `dashboard_widgets`, `dashboards`, `doc_draft_deltas`, `doc_drafts`, `doc_edit_requests`, `doc_rooms`, `doc_snapshots`, `doc_updates`, `document_comments`, `document_links`, `document_templates`, `document_versions`, `documents`, `favorite_folders`, `favorites`, `issue_versions`, `kb_article_stats_daily`, `kb_article_versions`, `kb_articles`, `kb_audience_scopes`, `kb_categories`, `kb_daily_stats`, `kb_deflections`, `kb_feedback`, `kb_search_log`, `kb_sites`, `kb_translation_groups`, `member_capacity`, `milestones`, `project_dependencies`, `project_label_assignments`, `project_labels`, `project_members`, `project_resources`, `project_snapshots`, `project_subscribers`, `project_teams`, `project_templates`, `project_updates`, `projects`, `recent_items`, `recent_searches`, `releases`, `saved_view_pins`, `saved_view_shares`, `saved_view_subscription_seen`, `saved_view_subscriptions`, `saved_view_versions`, `saved_views`, `share_links`, `versions`
   - named on the claim line but not parsed in this domain: `customer_tiers`, `customers`, `files`, `groups`, `import_jobs`, `issue_sla`, `issues`, `labels`, `roles`, `security_level`, `sla_policies`, `statuses`, `teams`, `users`, `worklogs`, `workspace_members`, `workspaces`
+- planning-views-content claims 379, parsed 83 (difference -296).
+  - parsed but not named on the claim line: `analytics_cache`, `analytics_watermarks`, `bi_credentials`, `collab_chunks`, `collab_connections`, `collab_tickets_used`, `cycle_completion_items`, `cycle_completions`, `cycle_snapshots`, `cycles`, `daily_issue_level_counts`, `daily_issue_stats`, `daily_issue_stats_by_customer`, `daily_issue_stats_by_label`, `daily_issue_stats_team`, `daily_time_stats`, `dashboard_role_templates`, `dashboard_schedule_runs`, `dashboard_schedules`, `dashboard_shares`, `dashboard_widgets`, `dashboards`, `doc_draft_deltas`, `doc_drafts`, `doc_edit_requests`, `doc_rooms`, `doc_snapshots`, `doc_updates`, `document_comments`, `document_links`, `document_templates`, `document_versions`, `documents`, `favorite_folders`, `favorites`, `initiative_label_assignments`, `initiative_projects`, `initiative_relations`, `initiative_updates`, `issue_versions`, `kb_article_stats_daily`, `kb_article_versions`, `kb_articles`, `kb_audience_scopes`, `kb_categories`, `kb_daily_stats`, `kb_deflections`, `kb_event_buffer`, `kb_feedback`, `kb_search_log`, `kb_sites`, `kb_slug_redirects`, `kb_translation_groups`, `member_capacity`, `milestones`, `planning_events`, `project_dependencies`, `project_label_assignments`, `project_labels`, `project_members`, `project_resources`, `project_snapshots`, `project_statuses`, `project_subscribers`, `project_teams`, `project_templates`, `project_updates`, `projects`, `recent_items`, `recent_searches`, `release_pipelines`, `releases`, `saved_view_pins`, `saved_view_shares`, `saved_view_subscription_seen`, `saved_view_subscriptions`, `saved_view_user_state`, `saved_view_versions`, `saved_views`, `share_links`, `sla_stats_daily`, `versions`
+  - named on the claim line but not parsed in this domain: `id`, `initiative_id`, `initiative_issue_labels`, `label_id`, `labels`, `workspace_id`
 - service-desk makes no explicit table-count claim; parsed 43.
 - automation-integrations-platform makes no explicit table-count claim; parsed 140.
 
@@ -70,8 +74,8 @@ Total numbered headings that name a table: 397 (some headings define two tables,
   - `reassign_user` heading at `01-identity-access.md:2059` (11. `reassign_user` contract and User reference columns (R21)): no column definition found; not emitted as a table
   - `support` heading at `03-workflow-fields-config.md:1537` (7.2 Blueprint `support` (Support / service desk)): no column definition found; not emitted as a table
   - `blank` heading at `03-workflow-fields-config.md:1649` (7.3 Blueprint `blank`): no column definition found; not emitted as a table
-  - `draqen_auth` heading at `04-planning-views-content.md:2613` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
-  - `draqen_public` heading at `04-planning-views-content.md:2613` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
+  - `draqen_auth` heading at `04-planning-views-content.md:2616` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
+  - `draqen_public` heading at `04-planning-views-content.md:2616` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
   - `default_support_policy` heading at `05-service-desk.md:1412` (9.2 Mapping of the 03 blueprint preset `default_support_policy`): no column definition found; not emitted as a table
 - Duplicate definitions (more than one non-reference-only definition): **0**
 - Reference-only copies (marked `reference only` / `not defined here` in the heading, one canonical definition): **4**

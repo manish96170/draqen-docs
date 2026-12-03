@@ -253,8 +253,8 @@ Decided names (from the `Cited name` tables of `00-merge-fixes-*`):
 | `config_draft.created` | ignore | 03: drafts emit nothing. | data-model/03-workflow-fields-config.md:1724 |
 | `config_draft.updated` | ignore | 03: drafts emit nothing. | data-model/03-workflow-fields-config.md:1724 |
 | `customer.members.manage` | alias | customer.org.member.manage | data-model/01-identity-access.md:1968 |
-| `cycle.ended` | alias | cycle.cooldown_started | data-model/04-planning-views-content.md:794 |
-| `document.moved` | ignore | document.moved | data-model/04-planning-views-content.md:2207 |
+| `cycle.ended` | alias | cycle.cooldown_started | data-model/04-planning-views-content.md:797 |
+| `document.moved` | ignore | document.moved | data-model/04-planning-views-content.md:2210 |
 | `field.edit` | alias | field.<key>.edit | data-model/01-identity-access.md:1856, data-model/06-automation-integrations-platform.md:3012 |
 | `field.read` | alias | field.<key>.view | data-model/01-identity-access.md:1856, data-model/06-automation-integrations-platform.md:3012 |
 | `field_config.recomputed` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1724 |
