@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-12-03T06:54:29Z",
+  "generated": "2026-12-03T09:41:40Z",
   "tables": 379,
   "columns": 5383,
   "edges": 876,
@@ -11340,7 +11340,7 @@
      "source": "patch",
      "patch": {
       "file": "01-identity-access.md",
-      "line": 2360
+      "line": 2365
      }
     }
    ],
@@ -11966,7 +11966,7 @@
      "source": "patch",
      "patch": {
       "file": "01-identity-access.md",
-      "line": 2359
+      "line": 2364
      }
     }
    ],
@@ -13099,8 +13099,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 2144,
-    "heading_line": 2144,
+    "line": 2149,
+    "heading_line": 2149,
     "anchor": "p1-organization_grants-and-the-l1c-visibility-extension-d-f10-3",
     "heading": "P1. `organization_grants` and the L1c visibility extension (D-F10-3)",
     "section": null,

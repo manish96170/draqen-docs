@@ -6,15 +6,15 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 ### 1.1 Verify state (A)
 - [ ] Run the commands of `HANDOFF.md` section 10; confirm `draqen-api` main is `b093f51` (or note what moved), no open pull requests in any of the four repositories, docs main contains this branch once the owner merged it.
 - [ ] Confirm Docker (`colima start` after a reboot), disk space and the owner's containers are untouched; confirm the GitHub account rule in the local handoff.
-### 1.2 Docs sync for what merged without a sync (A)
-- [ ] Record PR #51 (limiter and relay definer follow-up, `8e544e5`, Dec 1) and PR #34 (F00-U29 security suite, `b093f51`, Dec 2) as a numbered batch: results, review rounds, as-built notes (F00 unit rows and 2.2, `data-model/01` 4.5 and `06` 13, `testing-strategy.md` 26a), the exemptions that remain until U97 lands and the marker file.
-- [ ] Refresh the `WAVE1-BATCH7.md` baseline (main `b093f51`, gate G0 merged, U29 merged), reorder the plan, rename the U85 migration (the follow-up used `...000520`), re-check the `skiplist.py` output.
-- [ ] Find out which of the 17 U29 table decisions (`review/wave1-batch6/U29-TABLE-DECISIONS.md`) the owner approved before the merge; UNVERIFIED today.
+### 1.2 Docs sync for what merged without a sync (A): done in batch 38a (branch `docs/sync-pr51-pr34`)
+- [x] Record PR #51 (limiter and relay definer follow-up, `8e544e5`, Dec 1) and PR #34 (F00-U29 security suite, `b093f51`, Dec 2) as a numbered batch: results, review rounds, as-built notes (F00 unit rows and 2.2, `data-model/01` 4.5 and `06` 13, `testing-strategy.md` 26a), the exemptions that remain until U97 lands and the marker file.
+- [x] Refresh the `WAVE1-BATCH7.md` baseline (main `b093f51`, gate G0 merged, U29 merged), reorder the plan, rename the U85 migration (the follow-up used `...000520`), re-check the `skiplist.py` output (done; U85 proposal is now `...000620`, the other proposals renumbered to the merge order).
+- [ ] Find out which of the 17 U29 table decisions (`review/wave1-batch6/U29-TABLE-DECISIONS.md`) the owner approved before the merge; UNVERIFIED today (open: question 1 of batch 38a, added to 7.2).
 ### 1.3 Ask the owner (A asks, O answers)
 - [ ] Section 7 questions, five at a time, starting with 7.1 (batch 38) and 7.2 (batch 7 plan).
 
 ## 2. API repo work (`draqen-api`)
-- [ ] **Batch 7** per `ROADMAP.md` 2.1: U99 (first), U85, U66, U64, U96, U98, U59, U97, fill-ins U89, U93, U84, U28, U27, F28-U01. Process: 6 to 9 implementers in own worktrees, one PR per unit, independent review (model choices in the local handoff), fixer per PR, second round for U64, U66, U97 and any lint, suite, role or policy PR, one merger with a progress file, fresh-clone verification, docs sync. (A, after owner answers 7.2.)
+- [ ] **Batch 7** per `ROADMAP.md` 2.1: U99 (first), U96, U66, U85 (shrunk, may drop), U64, U98, U59, U97, fill-ins U89, U93, U84, U28, U27, F28-U01. Process: 6 to 9 implementers in own worktrees, one PR per unit, independent review (model choices in the local handoff), fixer per PR, second round for U64, U66, U97 and any lint, suite, role or policy PR, one merger with a progress file, fresh-clone verification, docs sync. (A, after owner answers 7.2.)
 - [ ] **U97 marker file:** U97 must add `internal/platform/ratelimit/.u97-pgstore-landed`; the U29 suite then fails until the `rate_limit_buckets` seed-plan exemption and the inert `system_buckets` policy exemption are removed (A, with U97).
 - [ ] **`system_buckets` contract migration:** the expand migration `...000520` keeps the policy because it may not DROP it; a later contract migration drops `system_buckets` on `rate_limit_buckets` once U97 lands, with the tests updated (A, with U97).
 - [ ] **golangci zero-baseline hygiene unit:** fix the 101 legacy findings, re-enable the linter with no baseline file; needs a number (changes unit counts) and owner approval 7.2 (A). Also required checks on `main` (`platform-checks`, `dbtest`, `smallfiles`) is an owner GitHub setting (O).
@@ -70,8 +70,9 @@ Answered items are not repeated. "Rec" is the recommended answer.
 6. Confirmations (batch 37 and 38): the table name and adoption (380 tables) **rec yes if 1 to 5 are accepted**; team-scoped issue labels attachable **rec yes**; convert job atoms `initiative.delete` plus `label.create` plus `label.assign` **rec yes**; resolve request shape (body object with exact `link_ids`, 100-link cap) **rec accept**; timing and shape of label groups, `I-n` ids, initiative resources and undo of a resolve (U-F10-72 to U-F10-80, after the release) **rec accept**; keep the table name `project_labels` **rec keep**; private initiatives visible to several teams would need `initiative_teams` **rec no, keep lead team only**; one shared label set (decided by the assistant on delegation) **rec confirm**.
 
 ### 7.2 Batch 7 plan (`docs/build/WAVE1-BATCH7.md` section 9)
-1. Batch size and U29. **Rec: approve the 8 units (U99, U85, U66, U64, U96, U98, U59, U97); the U29 rework is replaced by the merged suite; confirm who signs the approvals record (the owner).**
-2. Migration names. **Rec: approve the proposed names with the rule that the merger renames a file merged out of order** (U85 needs a new name now).
+1. Batch size and U29. **Rec: approve the 8 units (U99, U96, U66, U85, U64, U98, U59, U97; 6.5 days); the U29 rework is replaced by the merged suite; say which of the 17 table decisions you approved before #34 merged (batch 38a question 1) and who signs the approvals record (the owner).**
+2. Migration names. **Rec: approve the renumbered proposals U96 `...000600`, U66 `...000610`, U85 `...000620` (only if SQL remains), U64 `...000630` with the rule that the merger renames a file merged out of order** (the follow-up took `...000520`).
+2a. Authenticated tenant binding of `ops.read_outbox_envelope` and `ops.claim_consumer_inbox` (batch 38a question 2). **Rec: keep the context setting as a bug guard now, revisit with the AWS and Neon spikes.**
 3. U64 now (L, integrity) and U66 replacing the body of `app.set_context` through `SET LOCAL ROLE draqen_definer` with an additive `db.TxInfo` field. **Rec: yes to both, second review round mandatory.**
 4. CI hygiene unit and required checks on `main`. **Rec: yes, number the unit, accept the count change.**
 5. After the platform kit: Floci spike session first or F01 and F02 database-only parts first. **Rec: start F01 and F02 database-only parts once U20, U21 and U23 merge, and run the Floci spike in parallel.**

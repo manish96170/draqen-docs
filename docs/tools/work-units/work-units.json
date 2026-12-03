@@ -17,7 +17,7 @@
    "acceptance": "`go build ./...` passes; every signature of 2.2 compiles; fakes satisfy every interface; `go vet` clean; doc comments quote the section rule",
    "size": "M",
    "parallel_with": "none (first)",
-   "source": "features/F00-platform-kit.md:1212",
+   "source": "features/F00-platform-kit.md:1218",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -50,7 +50,7 @@
    "acceptance": "UUIDv7 monotonic within process, ordered by time; `sqlb.Bind` renumbers `$n` correctly with nested fragments (property test); `fracindex.Between` total order, no collisions in 1M random inserts",
    "size": "S",
    "parallel_with": "U02,U03,U04,U05",
-   "source": "features/F00-platform-kit.md:1213",
+   "source": "features/F00-platform-kit.md:1219",
    "slice": "",
    "deps": [
     "F00:U00"
@@ -89,7 +89,7 @@
    "acceptance": "problem+json golden files for every code; `Wrap` maps SQLSTATEs per 8.16; `gate_failed` body matches `GateFailed` schema; `ForJob` sets member_type internal",
    "size": "M",
    "parallel_with": "U01,U03,U04,U05",
-   "source": "features/F00-platform-kit.md:1214",
+   "source": "features/F00-platform-kit.md:1220",
    "slice": "",
    "deps": [
     "F00:U00"
@@ -128,7 +128,7 @@
    "acceptance": "parses `catalogs/events.md` + all `addenda/*-events.md` (incl. F00) and `permissions.md` + addenda; emits sorted Go tables; unknown column format fails with file:line; `dq gen --check` stable; counts printed (events, atoms)",
    "size": "M",
    "parallel_with": "U01,U02,U04",
-   "source": "features/F00-platform-kit.md:1215",
+   "source": "features/F00-platform-kit.md:1221",
    "slice": "",
    "deps": [
     "F00:U00"
@@ -164,7 +164,7 @@
    "acceptance": "contract section 4 validates with spectral; every `x-*` extension parsed; duplicate operationId or path fails; `x-permission` alias accepted with warning; generated table sorted and deterministic",
    "size": "M",
    "parallel_with": "U01,U02,U03",
-   "source": "features/F00-platform-kit.md:1216",
+   "source": "features/F00-platform-kit.md:1222",
    "slice": "",
    "deps": [
     "F00:U00"
@@ -204,7 +204,7 @@
    "acceptance": "four modes build correct pgx config (exec modes, pool sizes, timeouts, wake retry and whole-tx retry per the 2.2 table, `AssertRoles`, role-level plus per-tx timeouts; unit-tested without DB; `neon` is the default); `WithTx` sets four GUCs first, retries 40001/40P01 twice, runs `OnCommit` after commit only; panic rolls back; `Open` never dials; `Read` is read-only (write attempt errors); profile restrictions enforced (`api` has no system pool) **Merged batch 2** (`draqen-api` #14, `bdf8ce6`; review fixes). Added by review: every app, system and auth connection runs `checkSession` on connect (allowed login names only, `session_user = current_user`, no superuser, no `BYPASSRLS`, no membership in such a role, no table ownership), so a privileged DSN is refused; `AssertRoles` rejects any non-owner `draqen_*` superuser and a missing `draqen_app`; the system pool exists for the worker, scheduler and test profiles only (`api`: `ErrNoSystemPool` before `Router.For`, and a routed handle keeps its profile); an exhausted pool waits `AcquireTimeout` only; the role check honours each waiter's own context; a panicking hook logs the panic type, never its payload; role and GUC are reset on pool return (tested on PostgreSQL 16); `set_context` forwards `view_as_session_id` (6-argument form) and returns `TABLE(roles_epoch, authz_epoch)`; `is_admin` stays false until identity supplies an authorised value. **PROPOSALS awaiting owner:** `Router.Probe(ctx)` on the frozen `Router` (U05 M04), a narrow auth entry point in U23/identity for `AuthDSN` (M06), `is_admin` supplied by identity (M05), scheduler timeouts 60 s statement and 5 min wall (spec silent), `draqen_owner`/`draqen_migrate` exemption by name (cannot reach a request pool)",
    "size": "L",
    "parallel_with": "U06,U07,U08",
-   "source": "features/F00-platform-kit.md:1217",
+   "source": "features/F00-platform-kit.md:1223",
    "slice": "",
    "deps": [
     "F00:U01",
@@ -250,7 +250,7 @@
    "acceptance": "applies expand files in module topological order on empty DB; checksum mismatch aborts; `-- +notx` file marks dirty then clears; `repair` works; contract file refused when gate not satisfied; migrationlint rejects DROP in expand, edited merged files, tenant table without RLS/FORCE/composite FK **Merged batch 3** (`draqen-api` #20, `52a40d4`). As built: `migrationlint` is a cgo-free, fail-closed tokenizer (no `pg_query_go`; a statement it cannot classify is refused). `SET NOT NULL` is allowed in a contract file only (or on a table created in the same file); the old prior-backfill marker is dropped (RULE-21). Accepted migration identities are `draqen_migrate` (DEC-1, F00) and `draqen_owner` (ADR-011, F27): `CheckRole` is an allow-list and `Dial` takes extra roles only for disposable test databases. Session timeouts must be positive duration literals (zero only in a `-- +notx` file with the marker `-- +long-running: reason`). `BuildPlan` plans all expand files, then all contract files; `Repair` drops the INVALID indexes a notx file builds; notx Up checks `indisvalid` before it clears dirty; notx Down marks the record dirty first; `New` validates the release with `ParseSemver`; the lint also runs `migrate.Load`, so duplicate versions fail in CI. Lint rules added by review: a tenant policy must be exactly `workspace_id = nullif(current_setting('app.workspace_id', true), '')::uuid` for all commands; CREATE/ALTER ROLE and GRANT follow a closed DEC-1 matrix (PASSWORD, ADMIN, SET and renames refused); function and procedure bodies are tokenised; `CREATE TABLE ... AS`, `INHERITS` and `OF` on a tenant table are refused; the unique pair must be exactly `(workspace_id, id)` and each FK maps `workspace_id` to `workspace_id`; on an existing table `ADD FOREIGN KEY`/`CHECK` need `NOT VALID` and `ADD UNIQUE`/`PRIMARY KEY` need `USING INDEX`; `CREATE TABLE IF NOT EXISTS` is not a new table. Advisory lock as built: `pg_try_advisory_lock(hashtext('draqen-migrate'))` (see 8.6). The platform schema file holds `schema_migrations` and `app_releases` only: no roles, no outbox, no change_log, no audit table (follow-ups U80, U81). Residual lint limits: calls in DEFAULT and CHECK expressions and policy command coverage are not analysed; `ALTER DEFAULT PRIVILEGES` is refused as unclassified. **PROPOSALS awaiting owner:** one lock key (F00 value everywhere, ci-cd and A09 to follow) and one role name across F00, ci-cd and F27; the runner re-applies the `Dial` timeouts after each file; `CLI.Open` returns an unexported `store` (recommend unexporting the field); U77 calls `migrationlint -base origin/main` after fetching main.",
    "size": "L",
    "parallel_with": "U07,U08",
-   "source": "features/F00-platform-kit.md:1218",
+   "source": "features/F00-platform-kit.md:1224",
    "slice": "",
    "deps": [
     "F00:U05"
@@ -288,7 +288,7 @@
    "acceptance": "`testdb.New(t)` clones template DB as `draqen_app` (NOBYPASSRLS), fails when any tenant table lacks FORCE RLS; `Server` serves router with fakes; actor builders for each member type; runs in < 2 s per test with template DB **Merged batch 4** (`draqen-api` #25, `35e2ac3`). As built: `testkit.NewDB`/`testdb` clones a template database built once with the U06 runner; the app role is checked by `app_role_check.sql`: any membership (recursive over `pg_auth_members`, INHERIT/SET ignored) of a table-owner role, superuser, BYPASSRLS, CREATEROLE, CREATEDB, REPLICATION, or ownership of a relation, schema, function or database is **refused, NULL fails closed**; `OwnerExec` and `OwnerSQL` re-run the FORCE RLS check after each call and at cleanup; grants are rebuilt per object and column from the DEC-1 matrix (outbox INSERT only, append-only SELECT+INSERT, definer-only none, secret/key/hash columns excluded, no default privileges) and re-applied after every owner call (test-only until the U58 grants land); the testdb FORCE-RLS check covers every partition; failures report SQLSTATE only; the module root is found by an upward search from cwd and executable (works with `-trimpath`); the orphan reaper reads `docker ps --format` correctly and reaps only a dead owner pid on the same host (no age rule; PID reuse not solved); `testkit.Main(m)` is the `TestMain` hook (template build, reaper); size suffix `xl` accepted; README states that Windows has no watcher. Known gap: `make lint-lines` unchanged. **OPEN, proposals awaiting owner:** M01 customer and org ids are not carried by the U09 middleware (options: (a) carry them through canonical membership in U09/F02, recommended; (b) the testkit customer builder fails closed until then), N01 raw docker with `postgres:16-alpine` and no pgvector (recommend a scoped spec change, or testcontainers-go plus a pgvector image when the first vector migration lands); `TestParallelClones` is weak; flaky `TestQueueKeepsOtherQueuesAndDeliversLivePublishes` (ack counted after the handler returns, `fakes_queue.go:111-113`; follow-up U95).",
    "size": "M",
    "parallel_with": "U08,U10",
-   "source": "features/F00-platform-kit.md:1219",
+   "source": "features/F00-platform-kit.md:1225",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -334,7 +334,7 @@
    "acceptance": "radix lookup 404/405 problems; boot fails on missing/duplicate handler; body cap 413; CORS per workspace rules; cursor round trip + mismatch rejection; every response carries `X-Request-Id`; p99 routing overhead < 100 us (benchmark) **Merged batch 2** (`draqen-api` #13, `23c2d58`). Added by review: a well-formed feature code with an explicit 4xx or 5xx status (not 500) is rendered as is, other codes stay generic; the error log carries the code and Go type only; all handler `Access-Control-*` headers are stripped and the CORS policy is applied once at the end (also on 413, filter, panic, 404 and 405); `not_found` is canonical (no message override, status, retry or fields); a static path resolves first, then the method (405 with `Allow`); unknown-length bodies are buffered up to the limit (<= 4 MiB) so 413 precedes the handler; `Access-Control-Expose-Headers` lists the 12-api-conventions section 8 names; tables and routes are deep-cloned; `Bind` requires `application/json` and valid UTF-8 (415 `validation_failed`); streaming only when `Route.Pin == \"stream\"`; the problem writer encodes before outer middleware sees the response; cursors are bounded symmetrically (512 on decode and encode). **PROPOSALS awaiting owner:** additive `Deps.Middleware` slice inserted before the problem writer so U09, U17 and U19 wire without editing `Chain` (M13); owner for request validation on non-`Bind` paths, custom-domain preflight, `TimeoutMS`, `Keyset`, `Deprecation`/`Sunset`; p99 needs its own methodology (benchmark reports mean ns/op)",
    "size": "L",
    "parallel_with": "U09,U17,U19",
-   "source": "features/F00-platform-kit.md:1220",
+   "source": "features/F00-platform-kit.md:1226",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -371,7 +371,7 @@
    "acceptance": "workspace from header/token with mismatch 403; suspended workspace blocked except allow-listed routes; instance routes carry no workspace; view-as write blocked; unit tests with fakes cover 12 cases **Merged batch 3** (`draqen-api` #18, `903c6a5`). As built: `guardMW` runs after `Deps.Middleware` and denies (401, logged) a bearer or instance route that lacks the unexported context proofs left by `AuthMW` and `TenancyMW`, and a signed route without a passed verifier, so a missing or mis-ordered middleware cannot open a route; **every boot must pass `Deps.Middleware` with both middleware** and a nil or typed-nil Authenticator or WorkspaceResolver is a boot error, never allow. `Deps.Middleware` is an additive `[]Middleware` (proposal awaiting owner). A credential bound to a workspace loads only that workspace and the header is compared with its id or slug; unknown and foreign refs take the same path and answer alike (403). The 12-api-conventions 7.1 credential and endpoint matrix is enforced cell by cell (`AuthResult.Audience`, `AuthOptions.MintsSecret`, endpoint class from the route pattern, kind `explorer` added; a cell marked no without its own code answers `403 key_audience_mismatch`; `app_user` and `share_link` only on `/v1/*`, which the spec table does not say). The suspended allow-list applies to `suspended` only; `deleted`, `pending_deletion` and unknown answer `403 workspace_inactive` (not an approved reason). The boundary checks status active, a closed member type and expiry (`Deps.Clock`); an unknown mode is refused before the authenticator; `AuthResult` gains `SessionID`, `ActorID`, `ActorMode`, `OnBehalfOf` (a malformed identity is 401); `ViewAsEnabled` without a hook is a boot error and a view-as write is always denied; reasons come from a closed allow-list (`account_banned`, `key_audience_mismatch`). **PROPOSALS awaiting owner:** `Deps.Middleware`; `workspace_inactive`; the two `/v1/*`-only kinds; F19, F28 and U10 must supply Audience, ActorID and SessionID; session-path timing parity between unknown and foreign slugs is not guaranteed; `is_admin` from identity (U05 M05) and the auth entry point (M06) stay open.",
    "size": "M",
    "parallel_with": "U10,U17",
-   "source": "features/F00-platform-kit.md:1221",
+   "source": "features/F00-platform-kit.md:1227",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -420,7 +420,7 @@
    "acceptance": "passes the 300-case decision table (RULE-5); `Plan` and `Can` agree (property test); snapshot cache keyed by version, TTL cap 60 s; explain payload shape; audit of denied `security` atoms via `AuditOnly` **Merged batch 3** (`draqen-api` #21, `19ef3eb`). As built: `Plan` has `Terms() []Term` (additive on the frozen interface and in `testkit/fakes_plan.go`; proposal awaiting owner): `Term{Kind, Col, IDs, Negated, Group, Strs}`, kinds `in`, `is`, `all`, `none`, logical columns of data-model 01 4.3 plus `issue_type_id`, `label_id`, `status_category` (additive); terms of one `Group` are ANDed and the L3 is `NOT (OR of negated groups) AND (OR of the other groups)`. The plan cache entry expires at `min(60 s, earliest membership or assignment expiry)` and the entitlement is re-checked on every hit; view-as plans are never memoised; a missing customer keeps a deny alternative (as `Can`); an assignment scope compiles per cell effect; the baseline plan carries the team restriction; a nil or typed-nil renderer result is `ErrRendererNil`; an instance atom needs `IsInstanceAdmin` and no workspace; transition atoms read the ACL only; the transaction guard runs before unknown or dynamic atom handling. **Deny on missing catalogue metadata:** an atom whose Registry is not an `authz.Catalog` or whose row lacks member types or a valid API scope is denied, so the engine denies everything until `permcat` emits an `authz.Catalog` adapter (`Info`: entitlement, setting gate, audit, baseline, instance, protected, member types, api_scope; follow-up U82). The credential layer cannot bound a plan by credential or share expiry because `reqctx.Credential` has no `expires_at` (follow-up U83). **PROPOSALS awaiting owner:** B04 share clamp needs Scope or snapshot share level; M04 audit of denied `security` atoms needs U12 wiring; M05 view-as session contract with identity; M08 plannable setting predicate (deny-all is safe now); M09 Free-plan Admin hook deferral; M10 oracle against the real catalogue after U82; M11 the `Term` algebra shape; M12 audit explain payload after U12.",
    "size": "L",
    "parallel_with": "U11,U12",
-   "source": "features/F00-platform-kit.md:1222",
+   "source": "features/F00-platform-kit.md:1228",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -465,7 +465,7 @@
    "acceptance": "composed SQL equals golden for 12 actor archetypes x 4 entities (including, Spike patch (Nov 19), S8, the effective-team-set/pinned-team forms, constant `workspace_id` in every subquery and the customer/guest two-branch UNION of 01 4.4); compile cost <= 0.003 ms per request and no per-row SQL function in the fragment; `security.actor_context` memoised per `(ws, uid, roles_epoch, authz_epoch)` (uncached 1-2 ms); layer order fixed; temp-table degrade above 24 clauses / 500 ids; `DenyAll` path; `EXPLAIN` test on `large` seed shows index use; L1b/customer providers pluggable via fakes **Merged batch 4** (`draqen-api` #29, `367d000`). As built (fixes of the review, each with a failing test on the old head): **L2 resolves the hide label for guests too** and a share without a source row is an error (fail closed); **view-as keeps the admin context**: the admin team set applies to every target type, L1b and L1c also run for the admin, a non-staff admin is refused; the deny side of `own_only` is three-valued (unknown while there is no assignee) and `status_category_in` has no `COALESCE` (a NULL status is never shown), proven equal to `authz.Can` on 7 rows x own_only; a comment composes AND of the full parent `issue.read` predicate (alias `pi`); the override applies only to ActorType user with a session credential, no view-as or run-as, every machine credential refused; **audit per issue**: `OverrideAuditor.Record(ctx, actor, level, issue)` audits every issue admitted only through the override and remembers nothing (so a rollback cannot suppress a later committed audit); the sink must write in the caller's transaction; `OverrideWindow` is removed; real comment atoms `comment.read.external` and `comment.read.internal` over the `comments.visibility = 'external'` and `author_id` columns (`entities.yaml` and golden updated); above the temp-table threshold without a `db.Tx` `Compose` answers `ErrNoTemp` (fail closed, F00 371 \"db.Tx only\"). Additive API: `Request.PinTeam`, `NewComposerWith(a, Options{Snapshots, Clock, Registry}, providers...)`. **OPEN, proposals awaiting owner:** M02 an Owner stays override-able when the setting is off, which needs role identity in the authz snapshot (recommend (a) an owner flag in `ActorSnapshot`, cross-PR to U10, follow-up U92; (b) the authorizer returns the effective override decision), M03 the spec budget of 0.003 ms for the whole path against measured render 1.5 us and Compose about 7 us (keep the strict budget and optimise, or approve a changed budget), M05 the independent oracle/golden rebuild, the 1M seed and the real security DDL remain for the integration PRs (U57), B05 whether a human's personal API key may hold the override (this PR refuses every machine credential), the U10 `Terms()` same-customer over-hide (`TestNoLeakWhenTheActorHasNoCustomer`, 181 diffs; follow-up U93). Docs: 01 4.4 and 02 section 5 audit-per-issue replaces the 5-minute wording (proposal awaiting owner: the event `security.override_used` in `catalogs/addenda/02-events.md` still says aggregation per 15 minutes).",
    "size": "L",
    "parallel_with": "U12,U13",
-   "source": "features/F00-platform-kit.md:1223",
+   "source": "features/F00-platform-kit.md:1229",
    "slice": "",
    "deps": [
     "F00:U01",
@@ -509,7 +509,7 @@
    "acceptance": "one tx emits N events with one sync_id and ordered seq; rollback leaves no rows; change_log coalescing (RULE-12); unknown type / missing IK / foreign workspace rejected; > 200 KB payload spills via fake S3; aliases compile for F04/F10/F13/F15 spellings; `sync_id` allocated last in the tx, one per bulk chunk, no advisory lock, no I/O between allocation and commit (lint on `Unit`), p99 of the counter row measured at 200 tx/s in CI perf (informational, S8 R2) and the commit-order property test (50 concurrent writers, a reader polling `last_sync_id` never misses a row committed with an id at or below the one it has seen); metric `SyncAllocMs` emitted (Spike patch (Nov 19)) **Merged batch 3** (`draqen-api` #19, `ac0b60a`). As built: `db.Participating` (`internal/platform/db/precommit.go`) is a pre-commit hook interface every Tx hosting a participant implements; `WithTx` runs the registered hooks before commit on every attempt and a hook error aborts the commit, so `events.Unit.Flush` runs without the caller; `Begin` and `From` register the Unit on the Tx itself (one Unit per transaction, a second `Begin` is refused, a Tx without `Participating` is refused, nothing lives in a registry and a retry gets a fresh Unit). The 200 KB bound is measured on the **full envelope** (metadata with the largest sync_id and seq): spill through the object store or reject. Aliases `outbox.Emit`/`Append`/`Write` delegate to the same helper. Integration tests ran against a stand-in schema: the real platform schema has no outbox, change_log or audit tables (M02, follow-up U80). **PROPOSALS and open items awaiting owner:** B03 `revoke` is refused until F17 supplies the previous scope fields (options: additive Scope/ChangeSpec fields now, recommended, or defer to an F17 unit); M01 DEC-2 versus 06 9.2 (reconcile the spec); M03 and M05 alias spellings and the default catalogue wiring (feature owners); M04 a lint for the `Batch.Queue` sink and M07 a no-I/O lint between allocation and commit (follow-up U84).",
    "size": "L",
    "parallel_with": "U10,U11,U13",
-   "source": "features/F00-platform-kit.md:1224",
+   "source": "features/F00-platform-kit.md:1230",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -547,10 +547,10 @@
     "internal/platform/events/lag.go"
    ],
    "deps_raw": "U12,U14",
-   "acceptance": "relay publishes in order per workspace, marks relayed, back-off on failure; crash-after-publish republishes (RULE-11); lag metric and alert event; consumer inbox claim idempotent; 10k-event replay test **Merged batch 6** (`draqen-api` #46, `f05a920`, Nov 26, two review rounds, 18 finding rows, 7 Blockers): as built in 2.2 `platform/events`. The eventqueue suite runs on the real roles script and migrations with a test-only relay-contract fixture; `roles_conform_test.go` (tags `dbtest rolesconform`, not in CI) still fails with 7 recorded violations that are owner decisions (W1B6-4, DECISIONS-ANSWERED batch 31 and 32). The cross-day inbox claim function is follow-up U85. Open (proposals awaiting owner): the tenant envelope loader and inbox claim through definer functions, partition grants, the producer-side `ctx` writer of F19 (`eventproj`), the S3 payload resolver wiring.",
+   "acceptance": "relay publishes in order per workspace, marks relayed, back-off on failure; crash-after-publish republishes (RULE-11); lag metric and alert event; consumer inbox claim idempotent; 10k-event replay test **Merged batch 6** (`draqen-api` #46, `f05a920`, Nov 26, two review rounds, 18 finding rows, 7 Blockers): as built in 2.2 `platform/events`. The eventqueue suite runs on the real roles script and migrations with a test-only relay-contract fixture; `roles_conform_test.go` (tags `dbtest rolesconform`, not in CI) had 7 recorded violations that PR #51 closed (W1B6-4, batch 38a). The inbox claim function exists since #51 (24 hour window); U85 shrinks to what it does not cover. Open (proposals awaiting owner): authenticated tenant binding of the definer functions, the producer-side `ctx` writer of F19 (`eventproj`), the S3 payload resolver wiring.",
    "size": "M",
    "parallel_with": "U15,U16",
-   "source": "features/F00-platform-kit.md:1225",
+   "source": "features/F00-platform-kit.md:1231",
    "slice": "",
    "deps": [
     "F00:U12",
@@ -595,7 +595,7 @@
    "acceptance": "claim exactly-once under 16 concurrent workers (RULE-22); group_key serialisation; backoff/dead transition; `job.*` events when `event_kind`; `Enqueue` rolled back with tx; priority order **Batch 5 (merged, PR #38, `b2479a7`, two review rounds):** as built in 2.2 `platform/queue`: group lock plus gate re-check, payload and finish as `draqen_app`, `RoleContract` and `CheckRoleContract` (fail closed until U58), in-transaction `job.*` and DLQ events, placement, quarantine of poison rows, sealed registry. Open (proposals awaiting owner): system-job alert stream, `max_attempts` reuse for load failures, RULE-22 wording, U60 overlap. `lockorderlint` has an acknowledged `[dbtest+eventcat]` row because of this unit's dbtests (U99).",
    "size": "L",
    "parallel_with": "U13,U15,U16",
-   "source": "features/F00-platform-kit.md:1226",
+   "source": "features/F00-platform-kit.md:1232",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -636,7 +636,7 @@
    "acceptance": "APIGW v2 and Function URL conversion golden tests (base64, query, headers, ip); SQS partial-batch failure response; EventBridge tick payload; Floci smoke: message published -> Lambda handler consumes",
    "size": "M",
    "parallel_with": "U16,U17",
-   "source": "features/F00-platform-kit.md:1227",
+   "source": "features/F00-platform-kit.md:1233",
    "slice": "",
    "deps": [
     "F00:U08",
@@ -677,7 +677,7 @@
    "acceptance": "advisory-lock leader election per tick name (two instances, one runs); tick idempotency via due time; Lambda `Handle` maps names; `tick-outbox`, `tick-jobs` implemented **Merged batch 6** (`draqen-api` #43, `40c56fb`, Dec 1, after #49 `ff05876`, three review rounds, 23 finding rows, 7 Blockers): as built in 2.2 `platform/scheduler`. #43 stopped at its first merge attempt (Nov 26) because U58 gave the system role no access to `jobs.created_at` and `dispatched_at`; the owner approved the narrow grant (W1B6-1) and it landed as migration `20260101000515_scheduler_jobs_grants.sql` (#49). Open (proposals awaiting owner): the `Register` shape (R2-B03: `New` plus methods, recommended), one `Scheduler` per `db.DB` (R2-M02), the hard wall bound of a tick that ignores its context (U24 process-level escalation), calendar and DST schedules (F27-I36).",
    "size": "S",
    "parallel_with": "U13,U15",
-   "source": "features/F00-platform-kit.md:1228",
+   "source": "features/F00-platform-kit.md:1234",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -716,7 +716,7 @@
    "acceptance": "RULE-13 matrix (replay, reuse, in-progress, 5xx release, > 64 KB replay unavailable, cross-workspace, cross-credential isolation, reveal-once never written: a grep of `idempotency_keys` after create-key finds no secret); header `Idempotent-Replay`; issue-family replay stores ids only and re-reads under the caller's predicate (an issue deleted or narrowed in between answers 404); canonical request hash (JCS body, route template, path parameters; header excluded); batch chunk results recorded in the claim row; **crash and takeover matrix** (owner dies after 0..N chunks: the retry takes over after the lease, every chunk effect runs exactly once; stale owner fenced with `ErrClaimLost` on Checkpoint, Complete and Release; `Extend` keeps a live owner; withheld and > 64 KB answer `replay_unavailable` from `Begin`; checkpoint before Seal enforced; checkpoint rolls back with its chunk; real-crash test on PostgreSQL); `expected_version` helper 409 with current **Merged batch 4** (`draqen-api` #27, `635bb7c`). As built: **db fence** (additive, `db/fence.go`: `TxFence`, `WithTxFence`, `WithoutTxFence`, one hook in `attempt`; `idempotency.FenceOf` builds the claim fence; no frozen signature changed, owner to accept): `WithTx` runs the fence right after `set_context` and before the callback, skipped for read-only and System txs; the middleware installs the claim fence in the handler ctx, so EVERY keyed read-write tx first runs `UPDATE idempotency_keys SET applied = true ... WHERE generation = <token>`: a stale owner gets `ErrClaimLost` before any write, the row stays locked until the effect commits (takeover with NOWAIT answers `request_in_progress`), and the mark commits with the effect; the fence lock is taken first so the DEC-2 order holds. `Claim.Gen` is a fresh random non-zero 62-bit token per owner (insert and takeover), never reused (no longer \"raised by takeover\"). **5xx after commit:** an owner that dies, or answers 5xx, after the effect committed keeps the row (`applied`); the retry or a takeover answers 409 `replay_unavailable` and never re-runs the effect (owner decision to confirm, recommended); a rolled-back business tx leaves the key free; a durable replay of the lost response is not stored. The store enforces the caller's workspace (a different workspace than the ctx actor is refused 403 before SQL; only an actor-less ctx runs as the workspace's system actor). Session claims always use the verified `Actor.SessionID`. `Options.Placements tenancy.Resolver` passes the resolved placement to every store tx. Integers beyond 2^53 hash by their digits. Reference-mode 4xx stores the problem body and replays it (policy owner decision, recommended as built). New exports `Options.Placements`, `FenceOf`; the `Store` interface is unchanged; the testkit fake store does not fence. DDL addendum (cross-PR to U81 and 06 9.4): `idempotency_keys.applied boolean NOT NULL DEFAULT false`. Not covered by a test: router-level proof that the middleware installs the fence, a real multi_db run, System-pool transactions inside a keyed request (not fenced). **OPEN, proposals awaiting owner:** M04 `change_log` has no `change_group_id` (06 9.6) although 9.4 requires `Complete` to read the max by group (options: (a) addendum `change_log.change_group_id uuid` plus index written by events with each chunk, recommended, cross-PR to U80/U81, follow-up U86; (b) last sync per chunk in the checkpoint, violates DEC-2; (c) keep the handler-supplied value, not the contract), M05 boot check that `Idempotent` routes have `IdempotencyMW`, M06 startup failure for any `Idempotent` operation without a mode (both follow-up U87), N01 checkpoint representation (base64 array versus `[{chunk,status,results}]`) and the response hash with the U81 DDL; binding the API-key and OAuth credential id to the authenticated key or grant is U09 AuthMW (cross-PR).",
    "size": "M",
    "parallel_with": "U09,U18,U19",
-   "source": "features/F00-platform-kit.md:1229",
+   "source": "features/F00-platform-kit.md:1235",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -761,7 +761,7 @@
    "acceptance": "resolution order override > license > plan > default; fail closed; alias lookup; usage buffer flush on size/time/shutdown, threshold events idempotent; flag rollout stable (golden hashes) **Merged batch 4** (`draqen-api` #26, `862af45`). As built: **fail closed on read errors:** new `Buffered.UsedChecked` (concrete type, not on the frozen `Meter` interface) returns the error; the frozen `Meter.Used` returns `math.MaxInt64` on error (never 0, never a stale value); `CheckLimit` rejects negative `current` and `adding`; a failed threshold `Total` read is queued and retried on the next flush; the gauge read looks back up to 12 periods when the current month has none; pending plus in-flight staging count against the buffer maximum (a failed restore cannot bypass the bound); after a snapshot load the epoch and fence are re-checked, one retry, else deny; the 80 % warning of translation and AI rules uses the \"\" total; buffer `Close` is idempotent (`sync.Once`) and writes after Close are counted as dropped. **OPEN, proposals awaiting owner (most need the DB adapters, depend on B01):** B01 real adapters and DDL (U81), B02 add an error channel to the frozen `Meter.Used` (e.g. put `UsedChecked` on the interface) before U19 and U20 (recommend yes), B04 crash-durable atomic upsert plus threshold crossing plus outbox, B05 a batch id in `Sink.Upsert` with database dedupe (an ambiguous commit counts 14 instead of 7; recommend adding it with the real adapter), M02 licence expiry in the snapshot, M05 exact in-tx `rule_evaluations`, M06 rule mappings and the 95-key catalogue, M07 metric list, N01 EMF metric names and dimensions, N02 scope (these are follow-up U88); M04 `apperr` cannot import `entitlements` (import cycle): recommend a low-level typed error recognised by `apperr` instead of a 500 when no `Renderer` is set (follow-up U89). Docs to settle after the decisions: F25 8.3 and 06 13.7.",
    "size": "M",
    "parallel_with": "U17,U19",
-   "source": "features/F00-platform-kit.md:1230",
+   "source": "features/F00-platform-kit.md:1236",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -805,7 +805,7 @@
    "acceptance": "numbers and headers equal 12 section 8; estimate > 10,000 rejected; leaky math property test; two-instance accuracy bound test; fail-open rule; api_usage_hourly rows; plan multipliers **Batch 5 (merged, PR #36, `5854a00`, two review rounds):** as built in 2.2 `platform/ratelimit`. Additive frozen-signature changes (the PR body wrongly said none): `Subject.KeyID`, `Delta.Batch`, `UsageRow.Batch`, `Config.Metrics` required, `guardMW` proofs. D-F00-5 (five-minute fail-open) is superseded by RULE-47 (60 s, then 50 percent). Open (proposals awaiting owner): B02 Postgres adapter (U97), B10 bucket key against U81 M03, R2-B01 atomic reservation (`Store` interface change), oauth app id on `reqctx.Actor` (U09), client plus IP for `POST /v1/oauth/token`, the 2,500 per hour aggregate (UNVERIFIED).",
    "size": "L",
    "parallel_with": "U17,U20",
-   "source": "features/F00-platform-kit.md:1231",
+   "source": "features/F00-platform-kit.md:1237",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -851,7 +851,7 @@
    "acceptance": "RULE-18/19 tests on the 03 registry examples; one-query cache; lock behaviour; `setting.updated` with `old/new`; registry upsert idempotent; `DeleteScope` hook **Batch 5 finding:** needs the tables `setting_defs` and `settings` of data-model 03 (3.30, section F), which no merged migration creates; new unit U96 creates them first.",
    "size": "L",
    "parallel_with": "U21",
-   "source": "features/F00-platform-kit.md:1232",
+   "source": "features/F00-platform-kit.md:1238",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -896,7 +896,7 @@
    "acceptance": "03 4.4 steps pass with a fake `Domain`; base-version conflict -> `conflicted`; three-way rebase conflicts by pointer; `DirectPublish` for Free/Pro; atomic rollback; epoch bump and events; prune keeps 50 / 12 months",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F00-platform-kit.md:1233",
+   "source": "features/F00-platform-kit.md:1239",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -940,7 +940,7 @@
    "acceptance": "JSON log fields (8.16) present; EMF output valid; level reload within 60 s (fake clock); redaction tests; no-op tracing below Full allocates nothing (benchmark) **Merged batch 3** (`draqen-api` #17, `447c30a`). As built: an **allow-list log policy** (`log_policy.go`), not a deny-list: keys are lower-snake only, string values survive only under allow-listed keys (enums, ids, templates), sensitive and customer-text keys and groups are omitted, a foreign error is reduced to `type[:code]`, cookie and authorization header lines, `dq_`/`dqo_`/`dqr_` keys, URL fragments and nested JSON text are redacted; a new key is added to `safeKeys` on purpose. The same key-aware policy covers span names and attributes (string and string-slice) and metric names and dimensions. Trusted fields (trace_id) bypass redaction at every level; a caller key that collides with a reserved root key (also through `With`/`WithGroup`) is renamed `attr_<key>`; `cost` is read live from `Meta.Cost.Total()` (U18 and U19 must put the Meta in ctx). Metric dimensions are an allow-list, ids are properties only, route ids collapse to `{id}`. **Default level is Minimal** (OBS_LEVEL; `DefaultLevel = Minimal`); Minimal and Standard emit INFO, Full adds DEBUG (F27 12.1). Access logs and DEBUG sampling remain with U18 and U19; U23 wires the provider and reloader. **PROPOSALS awaiting owner:** M03 per-metric dimension schemas with U53 and F27 I10 (recommended) versus one global list; M06 F00 core metric set versus the F27 six-core budget; email hash is unsalted, use a keyed HMAC; span provider injection versus a global one; the remaining unapproved exports (`Source` etc.) need a spec-quote pass.",
    "size": "M",
    "parallel_with": "U18,U19",
-   "source": "features/F00-platform-kit.md:1234",
+   "source": "features/F00-platform-kit.md:1240",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -980,7 +980,7 @@
    "acceptance": "`Build(Profile{API})` assembles App with only permitted pools; env table 8.12 parsed with errors listing every missing var; module `Register` failures list module name; SSM resolution cached per cold start",
    "size": "M",
    "parallel_with": "U24",
-   "source": "features/F00-platform-kit.md:1235",
+   "source": "features/F00-platform-kit.md:1241",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -1044,7 +1044,7 @@
    "acceptance": "each starts with a fake config; `cmd/lambda` zip <= 25 MB, `worker` <= 20 MB (CI check); SIGTERM graceful flush; cold start (no DB dial) < 100 ms measured on arm64 Floci",
    "size": "M",
    "parallel_with": "U25",
-   "source": "features/F00-platform-kit.md:1236",
+   "source": "features/F00-platform-kit.md:1242",
    "slice": "",
    "deps": [
     "F00:U15",
@@ -1087,7 +1087,7 @@
    "acceptance": "each lint has positive and negative fixtures under `testdata/`; smallfiles rules of 8.14; visibilitylint uses `entities.yaml`; CI wiring documented; running on this repo yields zero violations **Merged batch 2** (`draqen-api` #12, `1da004a`). Rules as built (README of `tools/lint`): `handler-no-authz` (a `handler_*.go` needs a non-dropped `Require` or `Can` call, or `//authz:public <reason>`), `decision-forge`, `atom-const` (literal or const atoms only), `result-dropped`; visibilitylint also reads sqlc `db/queries/**/*.sql` (needs a `visible_*` predicate or `-- visibility:exempt <reason>`); `entities.yaml` is `version: 1` plus `entities: [{entity, atom, tables}]` (unknown field, duplicate table, non-dotted atom: exit 2; empty registry is an error; `-require-registry` joins CI when U11 lands); rawsqllint sink rule applies to platform code too (exempt `platform/{db,migrate,sqlb}`); flaglint exempts the four F00 section 13 keys only and fails closed on unparseable seeds, runtime keys and `flag-gates-security`; allow-list rows need reason, owner, existing path, known lint, `findings: N`. **PROPOSALS awaiting owner (outside the card):** the shared `tools/lint/lintkit` package, `allow.baseline` and the baseline raise 1 to 4 (rows for `testkit/cacheboundary.go`, `testkit/fanoutfakes.go` and `db/open.go` jitter; to be burned down by U79), more operational flag keys",
    "size": "M",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1237",
+   "source": "features/F00-platform-kit.md:1243",
    "slice": "",
    "deps": [
     "F00:U01"
@@ -1127,7 +1127,7 @@
    "acceptance": "`dq dev` brings up stack and serves `GET /v1/health` in < 60 s on a clean machine (docker); `dq up` deploys `dev-local` to Floci and passes smoke; `dq gen --check` fails on drift",
    "size": "M",
    "parallel_with": "U27",
-   "source": "features/F00-platform-kit.md:1238",
+   "source": "features/F00-platform-kit.md:1244",
    "slice": "",
    "deps": [
     "F00:U06",
@@ -1166,7 +1166,7 @@
    "acceptance": "for every route of the merged contract the harness runs the example request and validates the response with kin-openapi; error bodies validated against `Problem`; header assertions (X-Request-Id, X-RateLimit-*)",
    "size": "M",
    "parallel_with": "U28",
-   "source": "features/F00-platform-kit.md:1239",
+   "source": "features/F00-platform-kit.md:1245",
    "slice": "",
    "deps": [
     "F00:U04",
@@ -1205,7 +1205,7 @@
    "acceptance": "seed hooks let modules register generators; deterministic output (same seed => same sha256 of dump); mock server serves examples from `contract/*.yaml`",
    "size": "S",
    "parallel_with": "U27",
-   "source": "features/F00-platform-kit.md:1240",
+   "source": "features/F00-platform-kit.md:1246",
    "slice": "",
    "deps": [
     "F00:U07"
@@ -1238,10 +1238,10 @@
     "internal/platform/testkit/security/injection_test.go"
    ],
    "deps_raw": "U07,U10,U11,U12",
-   "acceptance": "every RLS table: no-context errors, cross-tenant read/write denied, `WITH CHECK` blocks foreign inserts; IDOR matrix on a sample module; SQL-injection corpus on filter/cursor/sort; fails build if a new tenant table is not covered **Batch 5: NOT merged (PR #34 open, branch `feat/f00-u29-security-suite` untouched on origin).** After two review rounds the suite is behavioural: three row shapes per table (required columns only, every nullable column NULL, every column filled, plus mixed layouts), per-position expected outcomes, executed TRUNCATE and COPY TO as tenant B, every parent routes one row per tenant into every partition, FK, definer-function, view, matview and foreign-table inventories fail closed through allow-lists that need an `approvals` record (owner, expiry), exempt tables pin their column list, CODEOWNERS guards `allow_test.go`. Honest coverage on the schema it was built against: 91 relations, 87 tenant (81 partitions, default-denied, policy-less), 4 exempt, 4 tables fully behaviour-tested, 2 with skipped row shapes. After rebase on the merged U81 it fails closed with **43 failures**: tenant tables not seedable through the app role (`api_usage_hourly`, `usage_counters`, `jobs` (23514), `daily_job_runs`, `rate_limit_buckets`, `rate_limit_overrides`, `workspace_plans`, `workspace_entitlement_overrides`, `feature_flags` (42501)) and five tables without `workspace_id` that need an `exempt` entry with approval (`feature_registry`, `instance_config`, `job_kinds`, `plan_entitlements`, `plans`). That needs reviewed policies or exemptions with owner and expiry: **owner decision (proposal: decide per table after the roles migration U58, then rebase, rerun and merge)**. Still NOT DONE: the IDOR matrix on the U11 fixture (M04), partition attach and detach, the real roles (M08), and `template_grants.sql` partition grants (a 5-line test-only edit of U07's file, the rebase conflict there was resolved but never pushed).",
+   "acceptance": "every RLS table: no-context errors, cross-tenant read/write denied, `WITH CHECK` blocks foreign inserts; IDOR matrix on a sample module; SQL-injection corpus on filter/cursor/sort; fails build if a new tenant table is not covered **Merged** (`draqen-api` #34, `b093f51`, Dec 2 2026, five review rounds, after batch 6 and the U58 follow-up #51, so it ran on the real roles; the original row names were not used): as built in 2.2 (paragraph \"batch 6 follow-up, U29\"): role-aware policy pins, owner-confirmed behavioural attacks, strict seeding through the app role, named definer functions or the owner, 10 exemptions and the pinned definer and view allow-lists each with owner, reason, hard expiry and removal test, and the U97 marker file `internal/platform/ratelimit/.u97-pgstore-landed` that ends the two `rate_limit_buckets` exemptions. **Not done:** partition attach and detach (U67); which of the 17 table decisions the owner approved before the merge is UNVERIFIED.",
    "size": "M",
    "parallel_with": "U30",
-   "source": "features/F00-platform-kit.md:1241",
+   "source": "features/F00-platform-kit.md:1247",
    "slice": "",
    "deps": [
     "F00:U07",
@@ -1284,7 +1284,7 @@
    "acceptance": "on `dq up`: API Gateway -> `api` Lambda returns health; outbox event travels to SQS and `worker-events` consumes it once; EventBridge tick runs; migrations run via custom resource; records any Floci gap with fallback; gaps recorded as documented skips (Spike patch (Nov 19), S1 gaps matrix): Lambda authorizer result cache not implemented, 6 MB payload limit not enforced, Function URL client abort not propagated and Go `lambdaurl` helper unusable locally, SES inbound inert (feed raw MIME to the `email-in` handler through the local SMTP/inbound test harness), CodeDeploy canary and hooks not emulated, Scheduler flexible window/DST not emulated, `MaximumConcurrency` ignored, RDS Proxy control-plane only",
    "size": "M",
    "parallel_with": "U29",
-   "source": "features/F00-platform-kit.md:1242",
+   "source": "features/F00-platform-kit.md:1248",
    "slice": "",
    "deps": [
     "F00:U15",
@@ -1325,7 +1325,7 @@
    "acceptance": "benchmarks and thresholds of section 11; CI nightly publishes numbers; regression > 20 % fails",
    "size": "S",
    "parallel_with": "U30",
-   "source": "features/F00-platform-kit.md:1243",
+   "source": "features/F00-platform-kit.md:1249",
    "slice": "",
    "deps": [
     "F00:U10",
@@ -1365,7 +1365,7 @@
    "acceptance": "runbooks list commands and alarms; \"new module\" checklist produces a compiling empty module",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1244",
+   "source": "features/F00-platform-kit.md:1250",
    "slice": "",
    "deps": [
     "F00:U06",
@@ -1402,7 +1402,7 @@
    "acceptance": "`events.EmitDetached(ctx context.Context, db db.DB, ev Event) error` opens its own short transaction (`db.WithTx`), writes outbox (and change_log if `ev.Change` set) with the same validation as `Unit.Emit`, never blocks the caller (timeout 500 ms), failure is logged and counted (`events_detached_failed_total`); optional `ev.DedupeKey` + TTL 10 s suppresses repeats (used by F06 `gate.failed`). Test: caller tx rolled back, event still stored once **Merged batch 4** (`draqen-api` #22, `b4ab88d`). As built: best effort and **per-process**. Dedupe state is a bounded set keyed by `tenantcache.Key(ws, \"events.dedupe\", type, ik)` held behind an atomic pointer (`dedupeSets()`, no package-level map: `tenantctxlint` flagged the first version), with pending versus committed entries: a repeat waits for the outcome of the pending emit (bounded 500 ms) and retries on failure; an entry is committed only after the transaction commits; a repeat counts as a duplicate only when its request fingerprint equals the committed one, otherwise it takes the full `Unit.Emit` validation path; an event with no workspace is not deduped. The returned error is code-only (`safeError`; `errors.Is` kept for package sentinels only). **OPEN, proposals awaiting owner:** M02 the frozen `Event` has no `DedupeKey` (A: additive field, recommended; B: keep the IK), M03 per-process dedupe (A: PG claim table after U80, recommended; B: document), M04 behaviour at dedupe capacity (A: refuse with an error, recommended; B: shared store), M05 non-cooperative DB hostile assumption (document the contract, bound workers, copy the Event), M06 `events_detached_failed_total` drops at Minimal and its `code` dimension is not in `dimKeys` (cross-PR to obs, U22/U53), M07 sinks are unbounded (async observability) (all follow-up U94).",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F00-platform-kit.md:1245",
+   "source": "features/F00-platform-kit.md:1251",
    "slice": "",
    "deps": [
     "F00:U12"
@@ -1442,7 +1442,7 @@
    "acceptance": "Each feature owns its own files `internal/<module>/registry/{permissions,settings,events}.yaml` (no shared registry or barrel file is edited by feature units); the generator merges them into `internal/gen/registries_gen.go`; duplicate key across modules fails; output sorted and deterministic; `dq gen --check` fails on drift; UI side aggregation is F26-U09 **Merged batch 2** (`draqen-api` #9, `5b44e9d`). Added by review: only `.yaml`/`.yml` files are registry files (Go sources in `registry/` are ignored, F18 owns them); an extra YAML document, a missing root and unreadable directories are errors; setting schemas are compiled and defaults validated with `santhosh-tekuri/jsonschema/v6` (external `$ref` unresolved); **`emit_i18n.go` is dropped** (F00 gives no output or key pattern; key parity belongs to the apperr/i18n-keys test and F26-U09); with `DRAQEN_CATALOGS` set the tests also run `eventcat` and `permcat` on the same catalogue. CI must generate, then `-check`, and run `eventcat`/`permcat` first against a pinned docs revision (generated Go is not committed). **PROPOSAL awaiting owner:** extract a shared decoder from U03 (follow-up U76)",
    "size": "M",
    "parallel_with": "U04",
-   "source": "features/F00-platform-kit.md:1246",
+   "source": "features/F00-platform-kit.md:1252",
    "slice": "",
    "deps": [
     "F00:U03"
@@ -1481,7 +1481,7 @@
    "acceptance": "`go build ./...` passes; every signature of section 16.2 for tenancy, the db router (`TxOptions.Placement`, `TxOptions.ReadOnlyHint`, `Config.Router`), tenantkms, admission and fleet compiles (`fanout` and `tenantcache` are frozen by U72 and U73); fakes satisfy every interface; doc comments quote `multi-company-deployment.md` sections; no signature may change later without a PR to F00 owners",
    "size": "S",
    "parallel_with": "U05",
-   "source": "features/F00-platform-kit.md:1247",
+   "source": "features/F00-platform-kit.md:1253",
    "slice": "",
    "deps": [
     "F00:U00"
@@ -1517,7 +1517,7 @@
    "acceptance": "`Resolve` by id and slug; TTL cache with jitter and singleflight; negative cache 5 s; fail-static `staleIfError`, unknown tenant fails closed; epoch compare triggers refetch; limits cached 15 s; fake clock tests for all 9 status behaviours of section 4.5 of the guide; no DB access outside `control_store.go`",
    "size": "M",
    "parallel_with": "U44, U48",
-   "source": "features/F00-platform-kit.md:1248",
+   "source": "features/F00-platform-kit.md:1254",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -1556,7 +1556,7 @@
    "acceptance": "LRU of pools keyed by `database_ref`, `MaxPools` and `MaxConnsTotal` honoured (property test with 50 fake databases), idle eviction closes connections, per-pool `PoolMax`, mode per database (`rds`, `rds-proxy`, `neon`), DSN resolved from the secret reference once per cold start, no DSN in logs (grep test), `Open` and `For` never dial until first query, `schema` tier sets `search_path` and `SET LOCAL ROLE` inside the transaction only",
    "size": "L",
    "parallel_with": "U43, U45, U48",
-   "source": "features/F00-platform-kit.md:1249",
+   "source": "features/F00-platform-kit.md:1255",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -1594,7 +1594,7 @@
    "acceptance": "`app.assert_fence` raises `DQ001` for missing, wrong-epoch, `moved`, `deleted` fences and for writes on `read_only`; Go maps `DQ001` to cache evict plus one retry then 503 `placement_changing`; `fence_optional` refused by `dq doctor` in prod profile; the extended `app.set_context` stays one statement and one round trip; test with two databases simulating a move",
    "size": "M",
    "parallel_with": "U46, U47",
-   "source": "features/F00-platform-kit.md:1250",
+   "source": "features/F00-platform-kit.md:1256",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -1636,7 +1636,7 @@
    "acceptance": "plan orders by ring then database; parallelism cap; one DDL stream per database; item failure halts only the ring and marks the placement `failed` while others finish; resume at the failed item; version-skew gate computed from `schema_head` versus `min_schema`; per-workspace `requires.schema.N` flag; new placement replays chain from empty; contract gate reads the fleet table; dry-run output lists items",
    "size": "L",
    "parallel_with": "U47, U49",
-   "source": "features/F00-platform-kit.md:1251",
+   "source": "features/F00-platform-kit.md:1257",
    "slice": "",
    "deps": [
     "F00:U06",
@@ -1679,7 +1679,7 @@
    "acceptance": "per-company token bucket and in-flight cap, strict mode with shared counter and lease TTL, share cap of reserved concurrency, `429` or `503 tenant_busy` with `Retry-After`; kill switches enforced by middleware and consumers; weighted dispatch with per-company batch share cap 0.5; noisy-neighbour test: company A saturates, company B p95 within 1.5x baseline",
    "size": "L",
    "parallel_with": "U46, U49",
-   "source": "features/F00-platform-kit.md:1252",
+   "source": "features/F00-platform-kit.md:1258",
    "slice": "",
    "deps": [
     "F00:U19",
@@ -1719,7 +1719,7 @@
    "acceptance": "data key per company with encryption context `{workspace_id,purpose,v}`; decrypt with another company's context fails (KMS fake and real in nightly); rotation re-wraps without re-encrypting content; shred zeroes wrapped keys and refuses later decrypts; `tenantcache.Key` is the only constructor, includes workspace id, rejects empty id **Merged batch 3** (`draqen-api` #16, `04439b5`; fix `75a8733`). As built: every key use validates ctx, placement and KEK, then re-reads the shared Store (fail closed on error). `Config.Revalidate` defaults to 0 = check on every use, so a completed `Shred` in any process stops opens at once; a positive value (at most 5 min) is a bounded window and the residual exposure equals it; `Store.Load` must be linearizable (06d key-store contract) and an operation that passed the check before Shred completed linearizes before it. A per-workspace **fence token** in the cache stops a load that began before a wipe (shred or rotate) from publishing; Shred on a fenced load returns `ErrShredded` and the key is zeroed. Dependency errors become a fresh `ports.Error` (kind only, cause never printed, including typed wrapped errors). A background sweeper (`SweepInterval`, default 10 s, `Close()`) enforces TTL+sweep <= 5 min; rotation wipes the cache; the KEK is part of the cache key. Unapproved extras are marked in code (`New`, `Config`, `Service`, `Store`, `MemStore`, `Snapshot`, ...). **PROPOSALS awaiting owner:** M04 GCM nonce budget (random 96-bit nonces; no repro, about 2^32 seals per key): (a) per-message subkey via HKDF(DEK, random salt), recommended, changes the ciphertext format, (b) durable per-DEK counter with block leases and forced rotation, (c) accept and rely on rotation policy; the placement-DB Store adapter and CAS/tombstone, context purpose and version versus 06d (`workspace-data`, v=1), backup erasure and the global semaphore that serializes Load and Save are open.",
    "size": "M",
    "parallel_with": "U43, U44",
-   "source": "features/F00-platform-kit.md:1253",
+   "source": "features/F00-platform-kit.md:1259",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -1761,7 +1761,7 @@
    "acceptance": "relay and every W-class tick iterate placements with bounded parallelism and per-placement timeout and breaker; idle placements skipped by activity hint; queue attributes `workspace_id`, `placement_epoch`, `tier`, `ring` set and validated by consumers (mismatch to DLQ plus security alert); 200 fake placements finish a tick within the budget of section 16.4",
    "size": "L",
    "parallel_with": "U47, U50",
-   "source": "features/F00-platform-kit.md:1254",
+   "source": "features/F00-platform-kit.md:1260",
    "slice": "",
    "deps": [
     "F00:U13",
@@ -1810,7 +1810,7 @@
    "acceptance": "registry lists every table with `workspace_id` in FK order from migrations; build fails when a tenant table is missing from the registry; `extract` copies one company into a staging schema; `verify` compares row counts and keyset checksums; `rows_restore` refuses foreign `workspace_id` and runs under FORCE RLS; replication helpers create publication with row filters on a PG16 container",
    "size": "L",
    "parallel_with": "U49, U51",
-   "source": "features/F00-platform-kit.md:1255",
+   "source": "features/F00-platform-kit.md:1261",
    "slice": "",
    "deps": [
     "F00:U06",
@@ -1858,7 +1858,7 @@
    "acceptance": "all fourteen tests of guide section 7.1 run against three fake placements (pooled, schema, silo containers); suite is a release blocker and fails when a new route is not covered by the IDOR matrix",
    "size": "L",
    "parallel_with": "U50, U52",
-   "source": "features/F00-platform-kit.md:1256",
+   "source": "features/F00-platform-kit.md:1262",
    "slice": "",
    "deps": [
     "F00:U29",
@@ -1906,7 +1906,7 @@
    "acceptance": "tenantctxlint flags mutable package-level variables and `init()` writes holding request or tenant data; cachekeylint rejects cache keys not built by `tenantcache.Key`; positive and negative fixtures; zero violations on the repo **Merged batch 4** (`draqen-api` #28, `c7a3bb7`). As built: **recognition is structural, not name-based**: new `tools/lint/typedkit` (go/types) classifies writes: mutated package maps under any name, `sync.Map`, module types with a write verb (promoted, generic and method values rejected), receiver-mutation analysis of module methods, aliases, accessors, cross-package vars and mutating helpers; read-only tables, `go:embed` vars and ctx-fed lifecycle writes pass. `cachekeylint` accepts only keys built by `tenantcache.Key`/`MustKey` (exact module import path via types; fakes and same-suffix packages rejected; alias and dot imports ok): a Key result needs a dominating refusal (`Guard`/`IsErrorKey`, early return, error variable, if-init), a parameter key needs every caller (whole program) to pass a tenantcache key (no callers, used as a value or an interface = finding), only the keys of a cache map are keys, tier means `tenancy.Tier` or `Placement.Tier`. Start-up code is `init`, `main` and the functions only they call directly; name-prefix exemptions are gone. `typedkit.ReviewedStartup` lists 4 reviewed rows (`apperr.RegisterConstraint`, `obs.Configure`, `obs.SetTracerProvider`, `events.Configure`: init or boot-only, no in-tree caller yet; remove when real callers exist). The lints skip `internal/platform/testkit` and `internal/testkit`. Both lints exit 0 on the merged tree. Evidence: reviewer script 20 of 33 failed on the old head, 2 of 33 after (see deviation); own mutation script 27 of 27 killed. **OPEN, proposals awaiting owner:** B08 non-string keys are rejected unless `uuid.UUID` or a struct or array led by one (recommend keep), the reviewer's expectation that `cache[tc.Key(id,\"valid\")]` is clean contradicts B02 (ws may be uuid.Nil; relaxation: accept a constant non-empty kind), `ReviewedStartup` approval, M04 add both lints to `make lint` with a failing-fixture CI job (extend U77, not a new unit); residuals: calls through interface-typed caches and dispatch via interfaces are not traced.",
    "size": "S",
    "parallel_with": "U51, U53",
-   "source": "features/F00-platform-kit.md:1257",
+   "source": "features/F00-platform-kit.md:1263",
    "slice": "",
    "deps": [
     "F00:U25",
@@ -1943,7 +1943,7 @@
    "acceptance": "every log line carries `workspace_id`, `tier`, `placement_hash`, `ring`; EMF uses `workspace_id` as property, dimensions only tier, ring and database; PII guard test with seeded strings; pool and fence metrics (`db_pool_evictions`, `placement_stale_total`, `tenant_busy_total`)",
    "size": "S",
    "parallel_with": "U52, U54",
-   "source": "features/F00-platform-kit.md:1258",
+   "source": "features/F00-platform-kit.md:1264",
    "slice": "",
    "deps": [
     "F00:U22",
@@ -1979,7 +1979,7 @@
    "acceptance": "commands, alarms, rollback of a failed ring, how to add a database, how to read PoolSet metrics",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1259",
+   "source": "features/F00-platform-kit.md:1265",
    "slice": "",
    "deps": [
     "F00:U44",
@@ -2016,7 +2016,7 @@
    "acceptance": "`_base.yaml` holds `info`, `servers`, `bearerAuth`; `common.yaml` holds `Problem` (open string `code`), `PageInfo`, parameters `First`, `After`, `Last`, `Before`, `OrderBy`, `Filter`, `Include`, `Fields`, `IdempotencyKey` (header, 1..255), `WorkspaceHeader`, responses `Unauthorized`, `Forbidden`, `NotFound`, `Conflict`, `RateLimited`, `GateFailed`, `ValidationFailed`, `EntitlementRequired`, schema `Id`; every fragment `$ref`s these instead of redefining; `README.md` states the role of `_base`, `common` and the module files and one naming rule (`<module>.yaml`, kebab-case, one owner per file; legacy names `f21-data.yaml`, `f22-*.yaml` are renamed); lint passes on the merged file **Merged batch 2** (`draqen-api` #10, `f91215d`). As built: components `FieldError`, `Problem` (open string `code`, `extensions` required in the second `allOf`), `GateFailed`, `PageInfo`, `MutationResult`; ten responses (`Unauthorized`, `Forbidden`, `NotFound`, `ValidationFailed`, `Conflict` with `Retry-After`, `GateFailed`, `EntitlementRequired`, `Gone`, `Internal`, `RateLimited` with the endpoint headers), every one carrying the nine convention headers (tests in `contract/errors_headers_test.go`); `setting_disabled` (403) is in `common.yaml` and in 12-api-conventions section 7. Open: renames of `f21-data.yaml` and `f22-*.yaml` not applied (owner confirm); the 31 duplicate components in `platform.yaml` are removed by follow-up U75; spectral on `contract/*.yaml`: 0 errors, 141 warnings (baseline follow-up U78)",
    "size": "S",
    "parallel_with": "F28-U01, F28-U39",
-   "source": "features/F00-platform-kit.md:1260",
+   "source": "features/F00-platform-kit.md:1266",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -2052,7 +2052,7 @@
    "acceptance": "one shared harness that, for every registered endpoint, issues a request for a hidden id and for a nonexistent id and asserts byte-identical status and body and the same size class (latency is the same class, not a hard gate); F04, F07, F19 and F28 register their endpoints (F04-U36 wires the first set); a fixture adds a hidden issue and checks that counts, group counts, sort order, cursors and `moved_to` do not change; fails closed when an endpoint is registered without a hidden fixture",
    "size": "M",
    "parallel_with": "F04-U36",
-   "source": "features/F00-platform-kit.md:1261",
+   "source": "features/F00-platform-kit.md:1267",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -2091,7 +2091,7 @@
    "acceptance": "wake retry only before the first statement, jittered, counted; whole-tx retry list; `AssertRoles` rejects `rolbypassrls`/`neon_superuser` for `draqen_app`; `neonlint` rejects session `SET`, `LISTEN`, non-xact `pg_advisory_lock` in request-path code and Neon-only SQL in migrations; the role script `deploy/sql/neon_roles.sql` (owned by F27-I71) is exercised by the test; pgbouncer 1.22 testcontainer suite green **Batch 5 (merged, PR #32, `d6a28c4`, two review rounds):** as built in 2.2 `platform/db`. Open (proposals awaiting owner): M05 real `app.set_context` suite and M07 real `db.begin` and retry counter (U98), the SQL parser dependency, the constants-anywhere policy, `pgx` `Prepare`, PgBouncer image provenance (build upstream in CI instead of a digest pin), the reviewed `spikes` endpoint id; the smoke never ran live.",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F00-platform-kit.md:1262",
+   "source": "features/F00-platform-kit.md:1268",
    "slice": "",
    "deps": [
     "F00:U05"
@@ -2123,10 +2123,10 @@
     "internal/platform/testkit/sql/template_grants.sql"
    ],
    "deps_raw": "U05, U55",
-   "acceptance": "roles of `data-model/01` 4.5 exist (`draqen_app` NOBYPASSRLS, `draqen_worker`, `draqen_system` NOINHERIT with column grants, `draqen_authn`, `draqen_reporting`, `draqen_public`, `draqen_definer`, the NOLOGIN privileged-mode roles) and creation is idempotent (roles are cluster objects); no `BYPASSRLS` role (`pg_roles` query empty) and `draqen_app` cannot DDL; the grants matrix of DEC-1 on every table of U80 and U81, partitions get the grants of their parent; `app.set_context(...)` (no merged migration creates it) validates its arguments and returns the epoch pair `roles_epoch`, `authz_epoch`; every `SECURITY DEFINER` function is inventoried with `SET search_path` and `REVOKE ALL ... FROM PUBLIC`, executable only by its named roles (`ops.system_job_payload(uuid, text)`, `ops.next_sync_id` for `draqen_app`; an unlisted definer function fails the test); policies for NULL-workspace system rows: `feature_flags` (U81 M01: recommend a narrow read-only view or function of instance defaults with tenant precedence, no lint exception), `jobs` for the system role (U81 M02), `rate_limit_buckets` and `daily_job_runs` nil rows reachable only through a system-role path with no tenant policy (U81 M03); the queue role contract: the test calls `queue.CheckRoleContract` on the real roles (a skipped test fails CI) and the 12 grant mutations of U14 are each caught; the testkit grants are proved by a conformance test (every testkit grant exists in the migration, `draqen_app` keeps refusing privileged membership); `db.AssertRoles` passes on the real roles; bare-session policy form `nullif(current_setting(.., true), '')` on every tenant table; **closes** U81 M01 to M03, U14 B02, U62 M02 (end-to-end EXECUTE), U55 M05, U29 M08 and U80 M06, M07 (as built: M01 to M03, B02, M02 and M05 closed; U29 M08 stays open until PR #34 is re-run, see U29); the file name `20260101000000_roles.sql` of F27-I02 collides with U06's schema file, so the next free timestamp is used; **proposal awaiting owner:** size L (scope grew from M), and how tables created by later migrations get their grants (F27-I02 and 01 4.5 name `ALTER DEFAULT PRIVILEGES` for `draqen_migrate`; recommend an explicit grant block in each migration, checked by `migrationlint`, not default privileges) **Merged batch 6** (`draqen-api` #47, `41cc0fe`, Nov 25, three review rounds, 22 finding rows, 8 Blockers, size stayed L): as built in 2.2 `platform/db` (roles script `deploy/sql/draqen_roles.sql`, `ops.role_report` and `ops.check_roles`, `app.set_context` returning the (0, 0) sentinel, `db.AssertRoleGraph`, restrictive nil-only system policies, two instance-only definer functions, two views, column grants) and the table of grants in `data-model/01` 4.5 (as built). `migrationlint` gained the grant-block rule (exact object and schema, exact function signature with `REVOKE ... FROM PUBLIC`, `GRANT ... TO PUBLIC` refused, `set_config` only inside the pinned `app.set_context`). Owner decisions still open: tenant relay loader and inbox claim (W1B6-4), `rate_limit_buckets` interface (W1B6-3), partition grants, the U88 flush role, other `system.*` alert types, managed-service (Neon) behaviour of the role script (UNVERIFIED), the grants of an erasure `redact` job (no unit yet).",
+   "acceptance": "roles of `data-model/01` 4.5 exist (`draqen_app` NOBYPASSRLS, `draqen_worker`, `draqen_system` NOINHERIT with column grants, `draqen_authn`, `draqen_reporting`, `draqen_public`, `draqen_definer`, the NOLOGIN privileged-mode roles) and creation is idempotent (roles are cluster objects); no `BYPASSRLS` role (`pg_roles` query empty) and `draqen_app` cannot DDL; the grants matrix of DEC-1 on every table of U80 and U81, partitions get the grants of their parent; `app.set_context(...)` (no merged migration creates it) validates its arguments and returns the epoch pair `roles_epoch`, `authz_epoch`; every `SECURITY DEFINER` function is inventoried with `SET search_path` and `REVOKE ALL ... FROM PUBLIC`, executable only by its named roles (`ops.system_job_payload(uuid, text)`, `ops.next_sync_id` for `draqen_app`; an unlisted definer function fails the test); policies for NULL-workspace system rows: `feature_flags` (U81 M01: recommend a narrow read-only view or function of instance defaults with tenant precedence, no lint exception), `jobs` for the system role (U81 M02), `rate_limit_buckets` and `daily_job_runs` nil rows reachable only through a system-role path with no tenant policy (U81 M03); the queue role contract: the test calls `queue.CheckRoleContract` on the real roles (a skipped test fails CI) and the 12 grant mutations of U14 are each caught; the testkit grants are proved by a conformance test (every testkit grant exists in the migration, `draqen_app` keeps refusing privileged membership); `db.AssertRoles` passes on the real roles; bare-session policy form `nullif(current_setting(.., true), '')` on every tenant table; **closes** U81 M01 to M03, U14 B02, U62 M02 (end-to-end EXECUTE), U55 M05, U29 M08 and U80 M06, M07 (as built: M01 to M03, B02, M02 and M05 closed; U29 M08 closed by the merge of PR #34, see U29); the file name `20260101000000_roles.sql` of F27-I02 collides with U06's schema file, so the next free timestamp is used; **proposal awaiting owner:** size L (scope grew from M), and how tables created by later migrations get their grants (F27-I02 and 01 4.5 name `ALTER DEFAULT PRIVILEGES` for `draqen_migrate`; recommend an explicit grant block in each migration, checked by `migrationlint`, not default privileges) **Merged batch 6** (`draqen-api` #47, `41cc0fe`, Nov 25, three review rounds, 22 finding rows, 8 Blockers, size stayed L): as built in 2.2 `platform/db` (roles script `deploy/sql/draqen_roles.sql`, `ops.role_report` and `ops.check_roles`, `app.set_context` returning the (0, 0) sentinel, `db.AssertRoleGraph`, restrictive nil-only system policies, two instance-only definer functions, two views, column grants) and the table of grants in `data-model/01` 4.5 (as built). `migrationlint` gained the grant-block rule (exact object and schema, exact function signature with `REVOKE ... FROM PUBLIC`, `GRANT ... TO PUBLIC` refused, `set_config` only inside the pinned `app.set_context`). **Follow-up merged:** PR #51 (`8e544e5`, Dec 1) closed the relay loader and inbox claim (W1B6-4) and the `rate_limit_buckets` interface (W1B6-3), see the follow-up paragraph in 2.2. Owner decisions still open: the U88 flush role, other `system.*` alert types, managed-service (Neon) behaviour of the role script (UNVERIFIED), the grants of an erasure `redact` job (no unit yet).",
    "size": "L",
    "parallel_with": "U59",
-   "source": "features/F00-platform-kit.md:1263",
+   "source": "features/F00-platform-kit.md:1269",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -2159,10 +2159,10 @@
     "tools/lint/definerlint/testdata/*.sql"
    ],
    "deps_raw": "U58",
-   "acceptance": "CI fails a `SECURITY DEFINER` function that is not in `data-model/01` 3.0.3, lacks `SET search_path`, is executable by PUBLIC, or takes the workspace as an argument outside the PRE list",
+   "acceptance": "CI fails a `SECURITY DEFINER` function that is not in `data-model/01` 3.0.3, lacks `SET search_path`, is executable by PUBLIC, or takes the workspace as an argument outside the PRE list; after PR #51 the inventory includes the four follow-up functions and the lint (or a test beside it) should also assert that a new partition gets FORCE RLS and its parent's grants",
    "size": "S",
    "parallel_with": "U58",
-   "source": "features/F00-platform-kit.md:1264",
+   "source": "features/F00-platform-kit.md:1270",
    "slice": "",
    "deps": [
     "F00:U58"
@@ -2197,7 +2197,7 @@
    "acceptance": "a claimed job runs its handler as `draqen_app` with `app.set_context`; lint rejects a tenant table access in a function that runs as `draqen_system`; works through the Neon pooler (S4 step 12 measurement recorded, fallback two pools)",
    "size": "M",
    "parallel_with": "U59",
-   "source": "features/F00-platform-kit.md:1265",
+   "source": "features/F00-platform-kit.md:1271",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -2233,7 +2233,7 @@
    "acceptance": "a bare session as `draqen_app` sees 0 rows and writes 0 rows in every table of `schema.json` with `scope=tenant`; `draqen_system` cannot `SELECT *` from a tenant table; every definer function has `proconfig search_path`",
    "size": "S",
    "parallel_with": "U59, U60",
-   "source": "features/F00-platform-kit.md:1266",
+   "source": "features/F00-platform-kit.md:1272",
    "slice": "",
    "deps": [
     "F00:U57",
@@ -2270,7 +2270,7 @@
    "acceptance": "`ops.next_sync_id` reads `ws` from the GUC; one id per chunk; lint rejects `NextSyncID` before `audit.write`, a `team_counters` or issue-row statement, or an epoch bump in the same function (`data-model/02` 3.1 table) **Batch 5 (merged, PR #35, `a16289b`, two review rounds):** as built in 2.2 `platform/pgtx`. Open: M06 `MaxRange` and the export surface (proposals awaiting owner); `lockorderlint` is wired into `make lint-platform` by the merger (U77 merge), but the failing-fixture job covers only `tenantctxlint` and `cachekeylint` (U99).",
    "size": "M",
    "parallel_with": "U63, U64",
-   "source": "features/F00-platform-kit.md:1267",
+   "source": "features/F00-platform-kit.md:1273",
    "slice": "",
    "deps": [
     "F00:U05"
@@ -2304,7 +2304,7 @@
    "acceptance": "pairs of create, move, bulk status change, comment, access change and publish run concurrently under `lock_timeout = 2s` for 60 s with no deadlock and no timeout **Merged batch 6** (`draqen-api` #44, `771a9ee`, Nov 25, 9 finding rows, 3 Blockers): runs on the real roles (the `draqen_app` EXECUTE on `ops.next_sync_id` exists since U58; U62 M02 is closed end to end). All 21 pairs run concurrently for the whole interval, each pair and lane in its own workspace on a 200-connection pool; a wait counts only when the peer's `pg_blocking_pids` contains this side's pid; `lock_timeout` is read back in every transaction; for every shape and lockable resource a holder blocks the shape and the rows it holds are probed with `FOR UPDATE NOWAIT` against the hard-coded spec order, so a reversed order fails; all 10 mutations of two scripts fail the suite. After the rebase onto U58 `draqen_app` has only SELECT on `workspace_sync`, so the suite probes the sync row through a test definer function `lo_probe_sync`. Stand-in schema (comment inserts issue 1, no outbox or `change_log` rows, no workflow rows) stays approximate until those tables are used (owner decision M03).",
    "size": "M",
    "parallel_with": "U62",
-   "source": "features/F00-platform-kit.md:1268",
+   "source": "features/F00-platform-kit.md:1274",
    "slice": "",
    "deps": [
     "F00:U62"
@@ -2340,7 +2340,7 @@
    "acceptance": "`audit.write` inserts an unsealed row and a payload row; the hourly sealer assigns `workspace_seq`, `prev_hash`, `row_hash`, `sealed_at` in batches of 5,000; the anchor covers sealed rows only; verification passes after a payload is erased; only the NULL to value update is allowed",
    "size": "L",
    "parallel_with": "U62",
-   "source": "features/F00-platform-kit.md:1269",
+   "source": "features/F00-platform-kit.md:1275",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -2377,7 +2377,7 @@
    "acceptance": "read, unread and snooze changes write a per-user cursor row and never allocate a `sync_id`; a sync client sees them through its own cursor",
    "size": "M",
    "parallel_with": "U62",
-   "source": "features/F00-platform-kit.md:1270",
+   "source": "features/F00-platform-kit.md:1276",
    "slice": "",
    "deps": [
     "F00:U05"
@@ -2412,7 +2412,7 @@
    "acceptance": "`app.set_context` returns both epochs in the same round trip; a group change bumps member epochs in one ascending batch; a role change bumps only `roles_epoch`; snapshot key is the pair; **the pair lives in `db.TxInfo`, read from each transaction's own `app.set_context` (not on `reqctx.Actor`): a revocation committed between two transactions of one request is effective in the second; `authz` outside a transaction returns `ErrNoTxContext`**",
    "size": "M",
    "parallel_with": "U62",
-   "source": "features/F00-platform-kit.md:1271",
+   "source": "features/F00-platform-kit.md:1277",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -2450,7 +2450,7 @@
    "acceptance": "`partition_registry.class` set for every managed table; every PART table has a `DEFAULT` partition; a row in a default partition raises the alert and flips the write gate, clearing when moved; PART-D pre-created 30 days **Batch 4:** `partition_registry` already exists (created by U80, which owns it): reuse it, do not recreate it; every partition this job creates must `ENABLE` and `FORCE` RLS (testdb refuses a partition without it); rows outside the bootstrap window sit in the DEFAULT partitions, whose gate this job reports.",
    "size": "M",
    "parallel_with": "U68",
-   "source": "features/F00-platform-kit.md:1272",
+   "source": "features/F00-platform-kit.md:1278",
    "slice": "",
    "deps": [
     "F00:U05"
@@ -2485,7 +2485,7 @@
    "acceptance": "a partition with rows of a held workspace is copied to `<table>_held` and then dropped in one transaction; other tenants' rows are not pinned; `keep` notifications land in `notification_keeps`; release removes the copy",
    "size": "L",
    "parallel_with": "U67",
-   "source": "features/F00-platform-kit.md:1273",
+   "source": "features/F00-platform-kit.md:1279",
    "slice": "",
    "deps": [
     "F00:U67"
@@ -2520,7 +2520,7 @@
    "acceptance": "personal fields are written to `audit_payloads` only; the class table of `data-model/06` 14.1 equals the seeded `retention_targets`; per-workspace knobs exist only for `notifications_read` and `audit_log`",
    "size": "M",
    "parallel_with": "U68",
-   "source": "features/F00-platform-kit.md:1274",
+   "source": "features/F00-platform-kit.md:1280",
    "slice": "",
    "deps": [
     "F00:U64"
@@ -2556,7 +2556,7 @@
    "acceptance": "every plaintext store of 06 14.5 is registered; the job redacts by subject and by entity id (F19 RULE-13), skips held workspaces until release, writes one audit row; a test fails when a new column named in a payload catalogue is not registered",
    "size": "L",
    "parallel_with": "U69",
-   "source": "features/F00-platform-kit.md:1275",
+   "source": "features/F00-platform-kit.md:1281",
    "slice": "",
    "deps": [
     "F00:U69"
@@ -2590,7 +2590,7 @@
    "acceptance": "CI applies `docs/db/ddl/*.sql` after the tables of `schema.json` to an empty PostgreSQL 16 with 0 errors; every table appears exactly once in `docs/db/migrations-order.md` and every FK target is created in the same or an earlier migration",
    "size": "S",
    "parallel_with": "none",
-   "source": "features/F00-platform-kit.md:1276",
+   "source": "features/F00-platform-kit.md:1282",
    "slice": "",
    "deps": [
     "F00:U58"
@@ -2624,7 +2624,7 @@
    "acceptance": "`go build ./...` passes; every `fanout` signature of section 16.2 (`ForEach`, `Options`, `Result`) compiles and is documented with section 16.3; the fake runs `fn` per placement with bounded parallelism and collects per-placement errors; `Result` fields frozen (placement, error, duration, skipped reason); no signature may change later without a PR to F00 owners (follow-up of the U42 review, resolves M01) **Merged batch 2** (`draqen-api` #8, `2eaf306`; fix `4d6c981`). As built: `DefaultParallel = 8`, `DefaultPlacementTimeout = 30 s` (never unbounded; the shorter of the parent deadline and the timeout wins; `PlacementContext`), `Result{Placement, Err, Duration, Skipped}` with `Failed()` (an unknown `SkipReason` is a failure), `SkipReason` closed set `\"\"`, `idle`, `breaker_open`, `canceled` (`canceled` only for placements that never started; a started `fn` reports its own ctx error in `Err`; `SkipNone` means not skipped, read `Err`); an empty list is an empty success, so startup must not use `ForEach` as an availability probe. **PROPOSALS awaiting owner:** the 30 s value, the `Result`/`SkipReason` shapes and `SkipCanceled`. U49 tests `Options{}` with a blocked placement",
    "size": "S",
    "parallel_with": "U49",
-   "source": "features/F00-platform-kit.md:1277",
+   "source": "features/F00-platform-kit.md:1283",
    "slice": "",
    "deps": [
     "F00:U42"
@@ -2657,7 +2657,7 @@
    "acceptance": "`Key(ws, kind, parts...)` signature frozen; decision recorded in the doc comment: nil workspace or empty kind panics in tests and returns a recognisable error key in production (never a shared key); key format `t:<ws>:<kind>:<p1>:<p2>`; `go build ./...` passes; compile-time assertion test; no signature may change without a PR to F00 owners (follow-up of the U42 review, resolves M01) **Merged batch 2** (`draqen-api` #7, `7604a38`; fix `0b1c7b7`). As built: two functions, `MustKey` (panics on nil workspace or empty kind; tests and start-up) and `Key` (production, never panics; an invalid input returns an error key `t:!:empty_kind:<ws>:<rand>` that keeps a valid workspace); a string key can never guarantee a miss, so the cache boundary (U48, U52) **must** reject error keys on reads and writes (`testkit.AssertRejectsErrorKeys`); `IsErrorKey`, `Prefix` and `ErrorMarker` are unapproved extras. **PROPOSALS awaiting owner:** bless `MustKey` in the spec (16.2, U52, U48) and the boundary rule; keep or remove the extras",
    "size": "S",
    "parallel_with": "U48, U52",
-   "source": "features/F00-platform-kit.md:1278",
+   "source": "features/F00-platform-kit.md:1284",
    "slice": "",
    "deps": [
     "F00:U42"
@@ -2692,7 +2692,7 @@
    "acceptance": "the routes generator resolves external response `$ref` (`common.yaml#/components/responses/...`) when merging fragments, with a merge fixture; the U04-owned platform contract file (edited here with U04's owner's consent) drops its 31 duplicate components and refs `common.yaml` (its local `RateLimited` becomes the shared ref); `routes -check` stays at 2 operations and 0 warnings; F28 RULE-3/8.2 (shared only in common) holds; PROPOSAL awaiting owner (batch 2 review U56) **Merged batch 3** (`draqen-api` #15, `8c2eb93`; fixes `8edea0a`). As built: `$ref` is resolved only as a **sibling** file: one plain file name in the fragment directory (no `..`, `./`, subdirectory, backslash; a symlink escape is refused); a non-string or empty `$ref` value fails closed on the operation and on every alias hop; the platform contract drops its duplicate components and the unused `Last`, `Before`, `RequestIdHeader` parameters. An unexplained one-off `go test -race` failure on the first run was not reproduced (4 reruns clean).",
    "size": "M",
    "parallel_with": "F28-U01",
-   "source": "features/F00-platform-kit.md:1279",
+   "source": "features/F00-platform-kit.md:1285",
    "slice": "",
    "deps": [
     "F00:U04",
@@ -2727,7 +2727,7 @@
    "acceptance": "the U03 vocabulary and catalogue decoding lives in one importable package used by `eventcat`, `permcat` and `registries` (their main files change to import it only); a catalogue with an unknown section fails the same way in all three (the divergence test of U41 passes); PROPOSAL awaiting owner **Batch 5 (merged, PR #31, `8b00aee`):** decoding is shared, **validation is not** (the earlier `doc.go` text was wrong): a catalogue with `member_types: []` is rejected by `permcat` but accepted by `registries` and `eventcat`, so the U03 gate (`eventcat` and `permcat` before `registries`) is mandatory; a duplicate `catalog_version` is now rejected by all three; real-catalogue test counts come from the snapshot via `DRAQEN_CATALOGS`. Open (proposals awaiting owner): G01 the U82 docs mention an override-file option that exists neither on main nor in the PR (recommend correcting the U82 docs; the alternative is a reviewed loader, see U91), and moving the U82 validation into `vocab`.",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1280",
+   "source": "features/F00-platform-kit.md:1286",
    "slice": "",
    "deps": [
     "F00:U03",
@@ -2762,7 +2762,7 @@
    "acceptance": "CI checks out the docs at a pinned revision, runs `eventcat`/`permcat`, then `registries`, `routes` and the other generators to generate and only then `-check` (generated Go is not committed, so `-check` on a bare checkout reports drift); the six `tools/lint` commands run in stage 1 (`-require-registry` after U11); the Makefile uses `smallfiles` instead of `tools/lint-lines`; `-catalog` points at the docs checkout; PROPOSAL awaiting owner **Batch 3 evidence:** on a fresh clone of main the `eventcat`, `permcat` and `registries` `-check` runs report drift (missing generated files) until generated; `eventcat` with `DRAQEN_CATALOGS` passes the real catalogue (825 events); the permcat adapter (U82) joins the same step. **Batch 4 additions (proposal awaiting owner):** `make lint` also runs `tenantctxlint` and `cachekeylint` (U52 M04) with a CI job that must fail on the bad fixtures; batch 4 evidence: on main the three generators' `-check` still reports only \"generated file is missing\" (825 events, 438 atoms generate and then pass), `lint-lines` of the Makefile is unchanged (U07 gap). **Batch 5 (merged, PR #30, `bb3ce00`):** no token and no docs checkout: `catalogs-snapshot/` holds the whole `docs/catalogs` (merged YAML, Markdown sources, addenda, `tools/merge.py`) with `MANIFEST.json` (docs commit and a SHA-256 per file); `make catalog-sync DOCS=<docs checkout>` refreshes it (refuses uncommitted changes under `docs/catalogs`) and `make catalog-check` fails only when manifest and files disagree, never when docs moves ahead (the earlier text \"checks out the docs at a pinned revision\" is superseded; `ci-cd.md` section 3). `tools/ci/lint-fixtures.sh` builds the lints and needs exit 1 plus the expected rule on a bad fixture and exit 0 on a clean one (covers `tenantctxlint` and `cachekeylint` only); `continue-on-error` removed from the `dbtest` job; `testkit/dockerreq.Unavailable` makes all five dbtest helpers fail instead of skip when `DRAQEN_TEST_REQUIRE_DOCKER=1`; CI runs `-tags eventcat` for events; `make lint-platform` also runs `lockorderlint` and `neonlint`; `make test-db` uses `-p 2` and tags `dbtest,eventcat`; `DRAQEN_CATALOGS` must be absolute. `tools/ci/docker-clean.sh` removes every `dq-*` container and must not run on a shared daemon (a hotfix PR is in progress). Not verified: a real GitHub run and branch protection (owner action: require the `dbtest` check). Open (proposals awaiting owner): M04 docs-side job that opens the sync PR (needs a cross-repo credential; recommend manual), m02 drop `lint-lines` once `smallfiles` covers handlers, required checks.",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1281",
+   "source": "features/F00-platform-kit.md:1287",
    "slice": "",
    "deps": [
     "F00:U25",
@@ -2797,7 +2797,7 @@
    "acceptance": "measured on the merged file (batch 2: 141 warnings: `oas3-unused-component` 49, `info-contact` 31, `oas3-api-servers` 30, `info-description` 30, 1 `unrecognized-format`); `oas3-unused-component` overridden for `common.yaml` only; any new warning code fails with `--fail-severity=warn`; PROPOSAL awaiting owner",
    "size": "S",
    "parallel_with": "F28-U39",
-   "source": "features/F00-platform-kit.md:1282",
+   "source": "features/F00-platform-kit.md:1288",
    "slice": "",
    "deps": [
     "F28:U01"
@@ -2831,7 +2831,7 @@
    "acceptance": "the three `clocklint` rows (`uuid.New` in `cacheboundary.go`, `time.Now` in `fanoutfakes.go`, `math/rand/v2` jitter in `db/open.go`) are removed (a one-line edit in the db open file and the fan-out fakes, with the consent of the U05 and U72 owners) by using `ids.New` and `clock` (the jitter behind a clock-package helper); `allow.baseline` for `lint.allow` drops from 4 toward 1; PROPOSAL awaiting owner **Merged batch 6** (`draqen-api` #41, `9839f34`, Nov 25, 6 finding rows): the `lint.allow` baseline went from 4 to 1; the three rows were removed (the `db/open.go` jitter is `clock.Jitter`), the one row left is `clocklint` for `Fleet.Plan` in `testkit/tenancyfakes_fleet.go` (outside the card, expires 2027-03-31). **As built:** rows are finding-scoped (`site:` function, `id:` finding id, `count`, all fields mandatory including `expires`, judged against the UTC day of `internal/platform/clock`); a changed finding under an unchanged row is reported; `typedkit.ComputeStartup` admits a reviewed root only while the row is valid, unexpired and the function has no caller and no value use; `flaglint` and `visibilitylint` are rejected as row names. Open (proposal awaiting owner): an upper bound of `expires` (recommend one year ahead).",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1283",
+   "source": "features/F00-platform-kit.md:1289",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -2870,7 +2870,7 @@
    "acceptance": "one expand file creates `outbox`, `outbox_relay_state`, `change_log`, `workspace_sync`, `consumer_inbox`, `audit_log` and the function `audit.write()` from data-model 06 (the generated DDL under `db/ddl/` is the source); `migrationlint -base origin/main` and `migrate.Load` pass; the U12 `dbtest` suite (with the `eventcat` tag) runs against the migrations instead of a stand-in schema and passes; RLS, FORCE and composite FKs where a table carries `workspace_id`; PROPOSAL awaiting owner (U12 M02); file names use the runner's timestamp form, so the `0006_`-style names of U58 to U70 need the same rename (owner question) **Merged batch 4** (`draqen-api` #24, `326ab6a`). As built: the five time-keyed tables are RANGE-partitioned (`outbox` and `consumer_inbox` daily, `change_log`, `audit_log` and `audit_payloads` monthly) with a DEFAULT partition each, a bootstrap window (daily 2026-11-22 for 31 days, monthly 2026-11 to 2027-02) and a row per partition in `partition_registry` (06 14.3; **U80 owns it**, U67 reuses it and creates later partitions; rows outside the window land in DEFAULT). Postgres refuses a unique constraint without the partition key, so the tenant unique is `unique (workspace_id, id, <partition key>)` (the same form 06 section 5 uses for `rule_runs`); `migrationlint` rule `tenant-unique` accepts the pair, or on a partitioned table exactly the pair plus the partition key columns (U06 edit made here, minimal, with negative fixtures), and `to_tsvector` is a safe call. `audit.check_metadata` is an allow-list (`v`, `via`, `reason`, `category`, `level_id`, `import_job_id`, `restricted`; flat; anything else 22023); personal fields go only to `audit_payloads`; `payload_hash` is sha256 of the persisted row through `audit.payload_canonical` (golden vector); rows with before/after are refused until the U64 RFC 8785 encoder exists; the seal guard needs `seq >= 1`, `sealed_at`, 32-byte `row_hash`, 32-byte `prev_hash` (NULL only for seq 1), reseal refused; `next_sync_id(n)` rejects n < 1, NULL and n > 100000; no `Down` section (`Runner.Down` answers `ErrNoDown`); `search_path` narrowed to `pg_catalog, ops|audit`. Interaction fix with U07: migration `20260101000200_partition_force_rls.sql` ENABLEs and FORCEs RLS on every bootstrap partition (the merged U80 file cannot be edited; **every partition the U67 job creates must also ENABLE and FORCE RLS**). **OPEN, proposals awaiting owner:** M01 `consumer_inbox` cannot dedupe across days (PK per partition; recommend a claim function with `pg_advisory_xact_lock(hash(consumer,event_id))` and a lookup of the current and previous day, follow-up U85), M04 `change_log.change_group_id` (follow-up U86), M05 actor attribution contract with U12, M06 and M07 roles migration (ownership by `draqen_definer`, system policies, no app access to `consumer_inbox`/`outbox`; prerequisite of U58 or F27-I02), M08 `workspace_sync -> workspaces` FK in the identity migration, N01 surrogate `id` on natural-key tables (recommend dropping them with a lint natural-key rule), N02 `outbox_relay_state` defaults, retention days (DEC-3 inbox 2 d versus 06 9.7 3 d), Go `MaxRange` 1<<20 versus SQL 100000 (recommend Go = 100000).",
    "size": "M",
    "parallel_with": "U07, U14, U17, U58",
-   "source": "features/F00-platform-kit.md:1284",
+   "source": "features/F00-platform-kit.md:1290",
    "slice": "",
    "deps": [
     "F00:U06",
@@ -2905,7 +2905,7 @@
    "acceptance": "one expand file creates `jobs`, `job_kinds`, `idempotency_keys`, `usage_counters`, `rate_limit_buckets`, `rate_limit_overrides`, `api_usage_hourly`, `feature_flags`, `instance_config`, `plans`, `feature_registry`, `plan_entitlements`, `workspace_plans`, `workspace_entitlement_overrides`, `daily_job_runs` per data-model 06 (`partition_registry` is not created here: U80 owns it since batch 4; `idempotency_keys` carries the `applied` column and the random generation token that U17 needs; the file name follows the runner's timestamp form and comes after `20260101000200_partition_force_rls.sql`) (the 06 section names the tables, F00 owns the Go access code); same lint gates as U80; the `dbtest` suites of U14, U17 and U18 pass against it; PROPOSAL awaiting owner (alternative: each unit adds its own migration under `db/migrations/platform/` in its PR) **Batch 5 (merged, PR #33, `ebdde52`, after review):** 15 relations (see 06 section 13 and 9): `job_kinds`, `jobs`, `daily_job_runs`, `idempotency_keys`, `plans`, `feature_registry`, `plan_entitlements`, `workspace_plans`, `workspace_entitlement_overrides`, `usage_counters`, `rate_limit_buckets`, `rate_limit_overrides`, `api_usage_hourly`, `feature_flags`, `instance_config`; tenant tables have ENABLE and FORCE RLS and `UNIQUE (workspace_id, id)`, instance tables have no `workspace_id` and no RLS. Seeds are a second migration `20260101000310_platform_seeds.sql` (idempotent, `ON CONFLICT DO NOTHING`, run by the migration role): **248 job kinds** (the document names 260; the difference is in-process kinds and kinds named only in prose), **120 feature keys** (06 section 25 plus `archive_tiering`), **600 plan x key rows** (section 25 values verbatim incl. `*` proposals) and **17 non-secret `instance_config` keys**; `feature_flags` has no rows (absent = off). Gaps: `enforced_in` (`{api}`) and `owner_domain` (`06`) are placeholders for every key, `schedule_slot`, `retention_key`, per-kind timeouts are not in the sources read, `instance_config` keys not stated or secret are not seeded (06 17.2). `api_usage_hourly.hour` is UTC-fixed in any session time zone. **No grants and no system policies** (the testkit grants are test-only): the roles migration U58 owns them. Surrogate `id` plus `UNIQUE (workspace_id, id)` was added to tenant tables that 06 keys naturally (`idempotency_keys`, `usage_counters`, `rate_limit_buckets`, `api_usage_hourly`, `daily_job_runs`, `workspace_plans`) because `migrationlint` demands it: data-model convention decision proposal (06 and 98). Open (proposals awaiting owner): M01 to M03 (U58), M05 U18 database suite (U88), N01 `rings` type (06d `text[]`, catalogue `text`; recommend `text[] NULL`), 06 section 25 should state `enforced_in` and `owner_domain` per key.",
    "size": "M",
    "parallel_with": "U14, U17, U18, U19",
-   "source": "features/F00-platform-kit.md:1285",
+   "source": "features/F00-platform-kit.md:1291",
    "slice": "",
    "deps": [
     "F00:U06"
@@ -2939,7 +2939,7 @@
    "acceptance": "the generated registry implements `authz.Catalog` (`Info`) with entitlement, setting gate, audit, baseline, instance, protected, member types and `api_scope` for every one of the 438 atoms; U10's decision table and oracle run on it; a row with missing member types or scope fails the generator with file:line; `-check` stable; PROPOSAL awaiting owner **Merged batch 4** (`draqen-api` #23, `c64d323`; fix `281d1b3`). As built: the generated registry implements `authz.Catalog` and the **derived security metadata fails closed**: `apiScope` classifies as admin every security-audited non-read, instance, sensitive-verb (override, publish, approve, lock, raise, import_export) and unknown action; only the reviewed `scopeOverride` table lowers a scope (`me.*.manage` write, `search.*` read; `rule.manage.team` stays admin); `is_protected` follows the protected list (unchanged: owner decision pending on `role.publish`, `workspace.owner.transfer`, `workspace.support_access.manage`) and an override file; `validateCatalog` requires the `instance` flag to equal \"scopes include instance\" both ways; `requiredGates` (`rule.manage.team` -> `rules.leads_can_manage`) must be present or generation fails; `-out` equal to the catalogue output is rejected before any write. Tests: `TestAPIScopeFailClosed`, `TestRealCatalogueScopes` (no security-audited atom is write; the 9 named atoms admin), `TestInstanceFlagMustMatchScopes`, `TestRequiredGateMustBePresent`, `TestOutCollision`. Generated Go is still not committed; with it generated main builds, vets and `-check` passes (825 events, 438 atoms). **OPEN, proposals awaiting owner:** B02 `security.level.override` has no gate in the merged catalogue and the frozen `AtomInfo` has no conditional gate or Owner exception (recommend (a) extend `AtomInfo` additively with a conditional gate and an Owner exception, cross-PR to U10, follow-up U90; (b) enforce in the U11 composer only); M02 the 516-case table was not re-run (needs persona fixtures): disagreements guest/`issue.update` ceiling versus no_grant, and `write` key versus `issue.delete` and `rule.manage.team` now admin scope (`credential_scope`) versus fixture `no_grant`; the owner decides whether delete is write-scope, then the oracle is reconciled (follow-up U91); **the 438 classifications need owner review** (recommend `issue.delete` and `rule.manage.team` stay admin-scope); the catalogue needs a `setting_gate` column schema for all gated atoms (only 1 exists today; follow-up U91).",
    "size": "M",
    "parallel_with": "U11, U19, U23",
-   "source": "features/F00-platform-kit.md:1286",
+   "source": "features/F00-platform-kit.md:1292",
    "slice": "",
    "deps": [
     "F00:U03",
@@ -2975,7 +2975,7 @@
    "acceptance": "`reqctx.Credential` carries `ExpiresAt` (zero = none); the plan cache entry expires at the earliest of 60 s, membership, assignment and credential expiry; an expired credential denies on a cache hit; additive edit of a frozen type listed in the PR; PROPOSAL awaiting owner (share-level clamp B04 waits for the same decision)",
    "size": "S",
    "parallel_with": "U09, U19",
-   "source": "features/F00-platform-kit.md:1287",
+   "source": "features/F00-platform-kit.md:1293",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -3012,7 +3012,7 @@
    "acceptance": "a `Batch.Queue` call is flagged outside the approved sink; I/O between `NextSyncID` allocation and commit is flagged (positive and bypass fixtures: alias import, helper call, goroutine); zero findings on the repo; PROPOSAL awaiting owner",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1288",
+   "source": "features/F00-platform-kit.md:1294",
    "slice": "",
    "deps": [
     "F00:U12",
@@ -3039,15 +3039,16 @@
    "num": 85,
    "title": "Consumer-inbox claim function (follow-up of U80 M01)",
    "side": "api",
-   "files_raw": "`db/migrations/platform/20260101000400_consumer_inbox_claim.sql`",
+   "files_raw": "`db/migrations/platform/20260101000550_consumer_inbox_claim.sql` (if any is left; `...000520` is the follow-up)",
    "paths": [
-    "db/migrations/platform/20260101000400_consumer_inbox_claim.sql"
+    "db/migrations/platform/20260101000550_consumer_inbox_claim.sql",
+    "db/migrations/platform/...000520"
    ],
    "deps_raw": "U80",
-   "acceptance": "PROPOSAL awaiting owner: a claim function takes `pg_advisory_xact_lock(hash(consumer,event_id))` and looks up the current and the previous day partition before `INSERT`, so a redelivery across the day boundary is a duplicate (the PK `(consumer,event_id,processed_at)` cannot dedupe across days); two-connection test with a crash between claim and handler; the retention days (2 versus 3) are decided first",
+   "acceptance": "**Partly built by PR #51 (Dec 1):** `ops.claim_consumer_inbox(consumer, event_id)` takes `pg_advisory_xact_lock(hashtextextended('inbox:'||consumer||':'||event_id, 0))` and inserts only when no claim of the last 24 hours exists for the context workspace (it reads the parent, so every partition within the window, which covers the day boundary); the row's own migration name `...000400` is not used and `...000520` is taken. What remains of this unit is UNVERIFIED and is decided at card time: the retention days (2 versus 3 against the 24 hour window), the two-connection crash test between claim and handler, and the `events/inbox.go` edit; it may be dropped. Original proposal awaiting owner: a claim function takes `pg_advisory_xact_lock(hash(consumer,event_id))` and looks up the current and the previous day partition before `INSERT`, so a redelivery across the day boundary is a duplicate (the PK `(consumer,event_id,processed_at)` cannot dedupe across days); two-connection test with a crash between claim and handler; the retention days (2 versus 3) are decided first",
    "size": "S",
    "parallel_with": "U13",
-   "source": "features/F00-platform-kit.md:1289",
+   "source": "features/F00-platform-kit.md:1295",
    "slice": "",
    "deps": [
     "F00:U80"
@@ -3081,7 +3082,7 @@
    "acceptance": "PROPOSAL awaiting owner (recommended option (a)): additive column `change_log.change_group_id uuid` plus index written by `events` with each chunk (U12 propagation); `Complete` derives `LastSyncID` as the max `sync_id` of the request's group; test with a 3-chunk batch killed after chunk 2",
    "size": "S",
    "parallel_with": "U19",
-   "source": "features/F00-platform-kit.md:1290",
+   "source": "features/F00-platform-kit.md:1296",
    "slice": "",
    "deps": [
     "F00:U12",
@@ -3118,7 +3119,7 @@
    "acceptance": "PROPOSAL awaiting owner: boot fails when an `Idempotent` route is not covered by `IdempotencyMW` and when an `Idempotent` operation has no mode; negative fixture for each; recommend startup failure **Merged batch 6** (`draqen-api` #40, `55d8633`, Nov 25, 8 finding rows, 3 Blockers): as built in 2.2 `platform/router`. Open (proposals awaiting owner): generated write-envelope mode reaching the router (M02: `Mode func(op)` at U23 wiring, recommended), which operations require a key (M03, `RequireKey` hook exists), the database prerequisites check (tables, `claimed_until`, fence path, app grants), which no unit owns yet.",
    "size": "S",
    "parallel_with": "U23",
-   "source": "features/F00-platform-kit.md:1291",
+   "source": "features/F00-platform-kit.md:1297",
    "slice": "",
    "deps": [
     "F00:U08",
@@ -3154,7 +3155,7 @@
    "acceptance": "PROPOSAL awaiting owner: Postgres `Sink` with a batch id in `Upsert` and database dedupe (an ambiguous commit counts once), crash-durable atomic upsert plus threshold crossing plus outbox in one tx, exact in-tx `rule_evaluations`, licence expiry in the snapshot, the 95-key catalogue and rule mappings; decision on an error channel for `Meter.Used` first; `dbtest` for crash between flush and commit **Batch 5 additions (proposal):** the U18 database suite (plan resolution, overrides, counter flush on the real roles; U81 M05) belongs here; the flush writes run as the system role, whose grants come from U58. **Merged batch 6** (`draqen-api` #45, `f4bbe35`, Nov 26, two review rounds, 27 finding rows, 14 Blockers): as built in 2.2 `platform/entitlements`, `platform/usage`; contrary to this card the flush runs as `draqen_app` per workspace under `app.set_context` (open owner decision, proposal awaiting owner: keep that and amend the card, or a column-limited system aggregate interface). Migrations `20260101000505_usage_events_licenses.sql` and `20260101000510_usage_events_grants.sql`.",
    "size": "M",
    "parallel_with": "U19, U20",
-   "source": "features/F00-platform-kit.md:1292",
+   "source": "features/F00-platform-kit.md:1298",
    "slice": "",
    "deps": [
     "F00:U18",
@@ -3191,7 +3192,7 @@
    "acceptance": "PROPOSAL awaiting owner: a low-level typed error recognised by `apperr` replaces the 500 when `entitlements` has no `Renderer` (`TestReviewMissingRenderer`); no import cycle",
    "size": "S",
    "parallel_with": "U19",
-   "source": "features/F00-platform-kit.md:1293",
+   "source": "features/F00-platform-kit.md:1299",
    "slice": "",
    "deps": [
     "F00:U18"
@@ -3225,7 +3226,7 @@
    "acceptance": "PROPOSAL awaiting owner (recommended option (a)): `AtomInfo` gains an additive conditional gate and Owner exception; `security.level.override` gets its gate (`security.admins_see_all` for Admin, Owner always); the 300-case table and the U11 oracle cover both signs; every `AtomInfo` implementation that lacks the field denies",
    "size": "M",
    "parallel_with": "U57",
-   "source": "features/F00-platform-kit.md:1294",
+   "source": "features/F00-platform-kit.md:1300",
    "slice": "",
    "deps": [
     "F00:U10",
@@ -3263,7 +3264,7 @@
    "acceptance": "PROPOSAL awaiting owner: a `setting_gate` column schema for every gated atom (only `rule.manage.team` exists today); owner review of the 438 `api_scope` classifications (recommend `issue.delete` and `rule.manage.team` stay admin-scope); the 516-case persona table is reconciled against the generated registry",
    "size": "S",
    "parallel_with": "U57",
-   "source": "features/F00-platform-kit.md:1295",
+   "source": "features/F00-platform-kit.md:1301",
    "slice": "",
    "deps": [
     "F00:U82"
@@ -3296,7 +3297,7 @@
    "acceptance": "PROPOSAL awaiting owner (recommended option (a)): the snapshot carries an owner flag so the override stays available to an Owner when `security.admins_see_all` is off; test: Owner sees, Admin does not; every snapshot loader without the flag denies the exception",
    "size": "S",
    "parallel_with": "U57",
-   "source": "features/F00-platform-kit.md:1296",
+   "source": "features/F00-platform-kit.md:1302",
    "slice": "",
    "deps": [
     "F00:U10",
@@ -3331,7 +3332,7 @@
    "acceptance": "the `Terms()` L3 clause over-hides rows of the actor's own customer; `TestNoLeakWhenTheActorHasNoCustomer` (181 diffs) goes green in both directions (no leak, no over-hide); PROPOSAL awaiting owner",
    "size": "S",
    "parallel_with": "U57",
-   "source": "features/F00-platform-kit.md:1297",
+   "source": "features/F00-platform-kit.md:1303",
    "slice": "",
    "deps": [
     "F00:U10",
@@ -3367,7 +3368,7 @@
    "acceptance": "PROPOSAL awaiting owner: additive `Event.DedupeKey` (recommended A), a PG claim table for a shared dedupe window (A), refusal at dedupe capacity (A), copy of the Event, bounded async sinks, and the `code` dimension of `events_detached_failed_total` in `dimKeys` so it survives Minimal",
    "size": "S",
    "parallel_with": "F06",
-   "source": "features/F00-platform-kit.md:1298",
+   "source": "features/F00-platform-kit.md:1304",
    "slice": "",
    "deps": [
     "F00:U22",
@@ -3406,7 +3407,7 @@
    "acceptance": "`TestQueueKeepsOtherQueuesAndDeliversLivePublishes` waits for the ack (360 reruns pass, `-race -count=20`); reaper handles pid reuse (start time check) and has a test with a second process; `TestParallelClones` proves isolation by asserting distinct row sets; pgvector image hook documented (U07 N01 decision pending); test containers start with `--rm` and are removed with `docker rm -fv`, and the reaper removes the anonymous volumes of killed runs (batch 4: about 1,100 orphaned volumes filled the docker disk) **Batch 5 additions:** the Docker incident of batch 5 (an agent ran an unfiltered `docker rm` and leaked 1,017 anonymous volumes, 39 GB, which filled the disk): test code and scripts remove only containers that carry their own prefix or label, never `docker rm` by an id list or a `docker ps -q` list piped to `xargs`, never `docker volume prune` or `docker system prune` on the shared daemon, and the reaper removes only what it started; the flaky claims of batch 5 were caused by container removals of another agent (`testdb: clone failed`, `conn closed`, `unexpected EOF` did not reproduce). **Merged batch 6** (`draqen-api` #42, `52acb9d`, Nov 25, 8 finding rows, 3 Blockers; with the hotfix PR #39 `c76f7b6` that landed first): a volume is removed only when the reaped container mounts it, the container carries the testkit label and `docker volume inspect` shows the anonymous-volume label (never a name pattern; a 64-hex named volume survives); the process start time is recorded in the label `draqen-testkit-start` and compared with a later `ps` reading of the same host (no daemon clock; unknown start means alive); `TestParallelClones` compares the exact row set of every clone; every reaper subprocess has a 20 s timeout. Open (proposals awaiting owner): hostname identity versus a per-machine random id (B02), Windows liveness (M04, recommend unix only).",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1299",
+   "source": "features/F00-platform-kit.md:1305",
    "slice": "",
    "deps": [
     "F00:U07",
@@ -3441,7 +3442,7 @@
    "acceptance": "creates `setting_defs` (instance-only, no `workspace_id`, read-only to tenants) and `settings` as data-model 03 3.30 and section F define them, with ENABLE and FORCE RLS and `UNIQUE (workspace_id, id)` on `settings`; no grants (U58 owns them); module per `db/migrations/modules.yaml`; same lint gates as U81; PROPOSAL awaiting owner (alternative: U20 adds its own migration)",
    "size": "S",
    "parallel_with": "U20",
-   "source": "features/F00-platform-kit.md:1300",
+   "source": "features/F00-platform-kit.md:1306",
    "slice": "",
    "deps": [
     "F00:U06"
@@ -3472,10 +3473,10 @@
     "internal/platform/ratelimit/pg_store_dbtest_test.go"
    ],
    "deps_raw": "U19, U81",
-   "acceptance": "PROPOSAL awaiting owner: a `Store` on the system pool over `rate_limit_buckets` and `api_usage_hourly` that passes `storetest.Run` and every item of `storetest.Pending` (RLS and the system-only access path, concurrent merges, durable receipts so a replayed `Batch` counts once, integer limits, cancellation, the lease read, global subjects with a NULL workspace, the UTC hourly usage upsert); first decisions: the bucket key (U19 B10 workspace-inclusive key against U81 M03 global key with a system-only path) and the atomic slice reservation, which needs a `Store` interface change (R2-B01); `dbtest` on the real roles after U58",
+   "acceptance": "PROPOSAL awaiting owner: a `Store` on the system pool that reaches `rate_limit_buckets` ONLY through `ops.limiter_merge_bucket` and `ops.limiter_read_bucket` (PR #51; `draqen_system` has no table privilege any more) and `api_usage_hourly`, and that passes `storetest.Run` and every item of `storetest.Pending` (RLS and the system-only access path, concurrent merges, durable receipts so a replayed `Batch` counts once, integer limits, cancellation, the lease read, global subjects with a NULL workspace, the UTC hourly usage upsert); first decisions: the bucket key (U19 B10 workspace-inclusive key against U81 M03 global key with a system-only path) and the atomic slice reservation, which needs a `Store` interface change (R2-B01); `dbtest` on the real roles after U58; **acceptance criteria added by the U29 merge:** the PR creates the marker file `internal/platform/ratelimit/.u97-pgstore-landed`, removes the `rate_limit_buckets` seed-plan exemption and the `system_buckets` policy exemption of the security suite (it fails otherwise), and a contract migration drops the inert `system_buckets` policy",
    "size": "M",
    "parallel_with": "U88, U20",
-   "source": "features/F00-platform-kit.md:1301",
+   "source": "features/F00-platform-kit.md:1307",
    "slice": "",
    "deps": [
     "F00:U19",
@@ -3510,7 +3511,7 @@
    "acceptance": "PROPOSAL awaiting owner: the PgBouncer suite uses the real `app.set_context` and the real roles instead of a test-set GUC; a real `db.begin`, `set_context` and retry-counter test with a counted injected wake failure; the opt-in smoke on the `spikes` branch only after the owner adds the reviewed endpoint id to `deploy/neon/spikes_endpoints.txt`",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1302",
+   "source": "features/F00-platform-kit.md:1308",
    "slice": "",
    "deps": [
     "F00:U55",
@@ -3547,7 +3548,7 @@
    "acceptance": "PROPOSAL awaiting owner: CI generates `internal/gen/*` before the lints, so the two `unanalysed.allow` rows (`[eventcat]`, `[dbtest+eventcat]`) and the `pending.go` exception for ungenerated imports are removed; `lint-fixtures.sh` also fails when the bad fixtures of `lockorderlint` and `neonlint` are accepted; branch protection requires the `dbtest` check (owner action, listed; the workflow file itself belongs to F27-I25)",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1303",
+   "source": "features/F00-platform-kit.md:1309",
    "slice": "",
    "deps": [
     "F00:U52",

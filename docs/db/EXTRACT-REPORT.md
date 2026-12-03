@@ -1,6 +1,6 @@
 # Extract report
 
-Generated 2026-12-03T06:54:29Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
+Generated 2026-12-03T09:41:40Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
 
 ## Counts
 
@@ -71,7 +71,7 @@ Total numbered headings that name a table: 397 (some headings define two tables,
 - Dangling FK targets (FK parsed but target table not defined anywhere): **1**
   - `oauth_auth_requests(instance_client_id)` -> `oauth_instance_clients`
 - Tables with no columns parsed: **0** table(s) emitted with 0 columns, plus 6 heading candidates that are not tables (functions, roles, blueprint names) and were skipped
-  - `reassign_user` heading at `01-identity-access.md:2059` (11. `reassign_user` contract and User reference columns (R21)): no column definition found; not emitted as a table
+  - `reassign_user` heading at `01-identity-access.md:2064` (11. `reassign_user` contract and User reference columns (R21)): no column definition found; not emitted as a table
   - `support` heading at `03-workflow-fields-config.md:1537` (7.2 Blueprint `support` (Support / service desk)): no column definition found; not emitted as a table
   - `blank` heading at `03-workflow-fields-config.md:1649` (7.3 Blueprint `blank`): no column definition found; not emitted as a table
   - `draqen_auth` heading at `04-planning-views-content.md:2616` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
@@ -116,8 +116,8 @@ Total numbered headings that name a table: 397 (some headings define two tables,
 
 ### Patch columns added
 
-- access_review_items.created_at (01:2359, ALTER TABLE ADD COLUMN)
-- view_as_sessions.created_at (01:2360, ALTER TABLE ADD COLUMN)
+- access_review_items.created_at (01:2364, ALTER TABLE ADD COLUMN)
+- view_as_sessions.created_at (01:2365, ALTER TABLE ADD COLUMN)
 - attachments.created_at (02:1708, ALTER TABLE ADD COLUMN)
 - checklist_items.created_at (02:1709, ALTER TABLE ADD COLUMN)
 - components.created_at (02:1710, ALTER TABLE ADD COLUMN)
@@ -203,8 +203,8 @@ Total numbered headings that name a table: 397 (some headings define two tables,
 - "Requests to other domains" tables are NOT applied as column patches (accept/reject status lives in other sections). Only `ALTER TABLE .. ADD COLUMN` blocks and "gains/adds `table.col type`" lines are applied.
 - Dynamic/system objects (SQL functions, GUCs, roles, registries stored as seeds) are not tables and are not extracted.
 - Orphan column tables with no table name in scope: 3
-  - 01:2192 [orphan columns table] (P3. Instance superadmin bootstrap, rotation, MFA, break-glas)
-  - 01:2204 [orphan columns table] (P3. Instance superadmin bootstrap, rotation, MFA, break-glas)
+  - 01:2197 [orphan columns table] (P3. Instance superadmin bootstrap, rotation, MFA, break-glas)
+  - 01:2209 [orphan columns table] (P3. Instance superadmin bootstrap, rotation, MFA, break-glas)
   - 05:9 [orphan columns table] (0. Reading guide and shared column rules)
 
 ### Tables mentioned in FKs/ERDs but not defined

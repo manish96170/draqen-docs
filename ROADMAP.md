@@ -18,29 +18,28 @@ What is built, what is planned, in what order. Companion files: `HANDOFF.md` (st
 | 4 | Nov 23 | #24 U80 platform events, sync and audit tables; #25 U07 testkit; #29 U11 visibility composer; #27 U17 idempotency store and middleware; #26 U18 entitlements, usage meter, flags; #22 U40 detached event emission; #28 U52 tenancy lints; #23 U82 permcat adapter | `c7a3bb7` |
 | 5 | Nov 24 | #33 U81 platform queue, idempotency, entitlement and limit tables; #31 U76 shared registry decoder; #35 U62 lock-order lint; #32 U55 Neon DB mode specifics; #36 U19 rate limit and cost accounting; #38 U14 queue interface and Postgres adapter; #30 U77 CI wiring; fix #37 lint performance | `bb3ce00`; U29 (#34) parked (43 failures on the new tables) |
 | 6 | Nov 25 to Dec 1 | #42 U95 testkit hardening; #40 U87 idempotency boot checks; #41 U79 allow-list burn-down; #44 U63 lock-order concurrency test; #47 U58 roles, grants and RLS migration; #45 U88 usage and entitlement database adapters; #46 U13 relay, consumer runtime, inbox; #43 U16 scheduler; fixes #39 Docker volume leak, #48 flaky generator tests, #49 scheduler grants, #50 CI repair | `a840573`; 121 finding rows in 8 unit PRs, 45 Blockers |
-| 6 follow-up | Dec 1 to 2 | #51 U58 follow-up: limiter and relay definer interfaces (`8e544e5`); **#34 U29 tenant-isolation and RLS security suite** (`b093f51`, five review rounds) | `b093f51`; **docs not yet synced** |
+| 6 follow-up | Dec 1 to 2 | #51 U58 follow-up: limiter and relay definer interfaces (`8e544e5`); **#34 U29 tenant-isolation and RLS security suite** (`b093f51`, five review rounds) | `b093f51`; docs synced Dec 3 (batch 38a) |
 
 PR numbers are creation order, not merge order. The merge SHAs recorded in `features/DECISIONS-ANSWERED.md` batches 24, 25, 29, 30 and 32 are the authority for the main after each batch.
 
 **Not yet merged in the kit:** U99, U96, U66, U97, U98, U59, U85, U64 (batch 7), then U15, U20, U21, U23, U24, U30, U60, U61, U65, U67 to U70, F27-I02, U57, U71, U78, U83 and others (`docs/build/WAVE1-BATCH7.md` section 2 gives the reason each is held back).
 
 ### 2.1 Batch 7 plan (`docs/build/WAVE1-BATCH7.md`, proposal awaiting owner)
-Theme: finish the roles work and complete the platform kit. Baseline text in the file is `a840573`; gate G0 (the limiter and relay follow-up) and U29 have since merged (TODO 1.2).
+Theme: finish the roles work and complete the platform kit. Baseline `b093f51`; gate G0 (the limiter and relay follow-up, #51) and U29 (#34) are merged and the file was refreshed in the docs sync (batch 38a). Order below is the merge order.
 
 | Order | Unit | Size | Note |
 |---|---|---|---|
 | 1 | F00-U99 CI follow-ups (generated code in lints, failing fixtures for `lockorderlint` and `neonlint`) | S | merges first, edits `Makefile` and `tools/ci/*` |
-| 2 | F00-U85 consumer-inbox claim function | S | may be absorbed by the merged follow-up; migration name proposal `...000520` is taken by the follow-up, rename |
-| 3 | F00-U66 segmented authorization epochs | M | replaces the (0, 0) sentinel in `app.set_context`; second review round mandatory |
-| 4 | F00-U64 async audit sealer and verifier | L | integrity; second round mandatory |
-| 5 | F00-U96 settings tables (opens U20) | S | |
+| 2 | F00-U96 settings tables (opens U20) | S | migration `...000600` |
+| 3 | F00-U66 segmented authorization epochs | M | replaces the (0, 0) sentinel in `app.set_context`; second review round mandatory; migration proposal `...000610` |
+| 4 | F00-U85 consumer-inbox claim function | S | shrunk by the merged follow-up (the claim function exists); may be dropped; the follow-up took `...000520`, proposal `...000620` |
+| 5 | F00-U64 async audit sealer and verifier | L | integrity; second round mandatory; migration proposal `...000630` |
 | 6 | F00-U98 Neon pooler and role suites on real roles | S | tests only |
 | 7 | F00-U59 definer-function inventory lint | S | after the merged follow-up |
 | 8 | F00-U97 Postgres store for the rate limiter | M | **adds the marker file `internal/platform/ratelimit/.u97-pgstore-landed`, which makes the U29 suite require removal of the `rate_limit_buckets` exemptions and the inert `system_buckets` policy (contract migration)**; second round mandatory |
-| 9 | F00-U29 rework | - | **done differently: #34 merged Dec 2**; remaining exemption removals ride U97 |
 | fill-ins | U89, U93, U84, U28, U27 (M), F28-U01 (M) | 4.0 days | when a worker is free |
 
-About 7.5 session-days, 9 PRs, about 5 calendar days with parallel workers. Process: implementers in own worktrees, one PR per unit, independent review (read-only, evidence-first), fixer per PR, one merger with a progress file, fresh-clone verification, docs sync.
+About 6.5 session-days, 8 PRs, about 5 calendar days with parallel workers. Process: implementers in own worktrees, one PR per unit, independent review (read-only, evidence-first), fixer per PR, one merger with a progress file, fresh-clone verification, docs sync.
 
 ### 2.2 After batch 7 (proposal)
 - Batch 8: U20 settings framework (L), U21 config engine, U23 bootstrap, U69 (after U64), U65 and U67 if their migration names are approved; hygiene unit for `golangci-lint` zero baseline (not numbered, would change counts); required checks on `main`.

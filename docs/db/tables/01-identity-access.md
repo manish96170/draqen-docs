@@ -1809,7 +1809,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#328-ins
 ### `organization_grants`
 
 domain `identity-access` · scope **tenant**  
-Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#p1-organization_grants-and-the-l1c-visibility-extension-d-f10-3) (line 2144)
+Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#p1-organization_grants-and-the-l1c-visibility-extension-d-f10-3) (line 2149)
 
 **Purpose.** in `cross_company` mode company A authorises company B to see A's items at issue, team or project level; company C sees nothing.
 
