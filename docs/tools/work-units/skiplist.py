@@ -69,6 +69,10 @@ GROUPS = {
                          "Owner-approved Dec 3 2026 (W1B7-O7): status, priority, labels and saved views of initiatives are in the first release; lead team and private initiatives follow it because they need visibility and security tests (owner-approved in principle, W1B7-O8). Undo of a resolve, label groups, initiative ids `I-n` and initiative resources are REQUIRED parity items scheduled after the first release; their timing and shape are proposals awaiting owner (W1B7-O9, W1B7-P7).",
                          "U-F10-36, U-F10-48, U-F10-49 and U-F10-38 merged and released; the visibility function of F10 section 6 reused; owner confirms the lead team and `team` visibility shape (F10 RULE-78).",
                          "owner confirmation of the shape; no spike"),
+    "initiative-attach-later": ("Issue labels attached to an initiative, delete with Convert to a label, computed Initiative filter, Promote to initiative (batch 38, Dec 3 2026)",
+                                "Owner wishes of Dec 3 2026 (set semantics and the `initiative.edit` permission owner-approved, the delete-flow concept owner-approved); the table, the computed rollup, the timing and the conversion subset are proposals awaiting owner (ADR-015 13.10). Not a Linear parity feature (verified in Linear's public GraphQL schema), so it follows the first release.",
+                                "U-F10-36, U-F10-49, U-F10-53, U-F10-38 and U-F10-39 merged and released; F07-U04 and F08-U19 merged; F00-U14 queue available; the owner adopts the proposal (the table then makes 380).",
+                                "owner adoption of ADR-015 13.10; a measurement of the rollup at 100,000 issues (proposal: p95 under 300 ms) before any cache"),
     "F30": ("F30 archive tiering (18 units, table kept in the doc, not counted)",
             "Batch 17 D1 (after the first release); R3B-A1 measure first; R3B-R1 bounded copies; R3B-A2 auto-unarchive.",
             "F30 section 1.5: spike S12 run with bytes per table on a 100k-issue seed, at least 80 percent of bytes in the heavy history tables (proposal), counsel sign-off on the 30 and 35 day numbers, D-F30-6 confirmed, plan gate error 402 or 422 answered (X5), `tiered` tombstone reason, single `Problem` schema.",
@@ -165,12 +169,17 @@ B27_LATER = {"F03:F03-36", "F11:F11-32", "F11:F11-33", "F17:F17-U46", "F17:F17-U
 INITIATIVE_LATER = {"F10:U-F10-%d" % n for n in list(range(64, 69)) + list(range(72, 81))}
 
 
+INITIATIVE_ATTACH_LATER = {"F10:U-F10-%d" % n for n in range(81, 92)}
+
+
 MENU_LATER = {"F08:F08-U42", "F08:F08-U43", "F07:F07-U34", "F10:U-F10-45", "F10:U-F10-46", "F26:F26-U58"}
 
 
 def group_of(u):
     if u["id"] in MENU_LATER:
         return "menu-later"
+    if u["id"] in INITIATIVE_ATTACH_LATER:
+        return "initiative-attach-later"
     if u["id"] in INITIATIVE_LATER:
         return "initiative-later"
     if u["id"] in TIERS_LATER:

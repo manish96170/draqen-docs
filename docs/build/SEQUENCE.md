@@ -50,7 +50,7 @@ Dependency levels (level 0 = no dependency; a unit can start once every unit of 
 | 14 | 6 | 7.0 |
 | 15 | 2 | 1.0 |
 
-Not on the timeline (after first release): 92 units, 100.0 days (see `SKIP-LIST.md` section 1).
+Not on the timeline (after first release): 103 units, 110.5 days (see `SKIP-LIST.md` section 1).
 <!-- END GENERATED: timeline -->
 
 ## 2. Waves and batches in order (maintained by hand)

@@ -105,6 +105,15 @@ Proposal W1B7-I1: tier **Plus** (entitlement `view_insights`, flag `features.iss
 - **Events:** none (read only); saving is `view.updated`. **Cost:** one live aggregate per refresh; the client does not poll (manual Refresh, and refresh on view filter change, debounced 500 ms).
 - **After-first-release dependency:** F07 views service, F08 query compiler; no dependency of any first-release unit on these units.
 
+## 6a. Initiative filter and column on issues (proposal awaiting owner, batch 38, Dec 3 2026; after the first release; F10 RULE-86, U-F10-84, U-F10-86)
+
+An issue has no initiative of its own; it reaches initiatives through its project and through issue labels attached to an initiative (ADR-015 13.10). So the issue screens get a **computed** field, not a stored one:
+- **Filter:** `Initiative` in the filter builder (is, is any of, is not), hidden while `planning.initiatives_enabled` is off or for guests and customers. `initiative = X` includes the descendants of X and matches an issue once, whether it matches through the project, through an attached label or both. The query language has `initiative:"Q3 Goals"`.
+- **Column and chip:** an `Initiatives` display property (off by default): the first initiative and `+N`, hover lists all the viewer may read; computed for the visible page only (one lookup per page).
+- **Group by Initiative:** after the first release only if the owner asks (an issue in two initiatives would appear in both groups; not proposed now).
+- **See issues** on an initiative page opens the issue list with this chip applied; the **Label** slice and the **Initiative** slice of the insights panel (section 6) use the same predicate.
+- **Not created:** labels named after an initiative or a project (they would go stale on rename and duplicate the link data).
+
 ## 7. Saved-view menus and details panel
 
 Observed Linear (custom view page): breadcrumb `<team> > <view name>` with a favorite star and a `...` **Issue view options** menu: **Edit...**, **Duplicate...**, **Owner** (member picker), **Move to** (scope: Personal, Workspace, each team), **Subscribe** (view subscription, F07), **Configure custom view Slack notifications...** (F20, entitlement `chat_integrations`), **Copy link**, **Export issues as CSV**, **Delete**. The right-hand **view details** panel has the icon chooser, name, favorite toggle, description, Visibility, Owner, tabs (Assignees, Labels, Projects, Teams) with counts, and its own shorter `...` menu: **Edit...**, **Copy link**, **Export issues as CSV**, **Delete**.
