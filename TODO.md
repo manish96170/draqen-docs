@@ -1,0 +1,129 @@
+# Draqen TODO (written Dec 3 2026)
+
+Prioritised checklist of everything open. **Who:** `A` = assistant (a session), `O` = owner. `[ ]` open. Companion: `HANDOFF.md` (state and rules), `ROADMAP.md` (phases and order). Every recommendation below is the assistant's proposal awaiting owner unless the line says owner-approved. Record each answer as the next numbered batch (39, ...) in `docs/features/DECISIONS-ANSWERED.md`, then patch the docs it touches.
+
+## 1. Immediate next actions (in order)
+### 1.1 Verify state (A)
+- [ ] Run the commands of `HANDOFF.md` section 10; confirm `draqen-api` main is `b093f51` (or note what moved), no open pull requests in any of the four repositories, docs main contains this branch once the owner merged it.
+- [ ] Confirm Docker (`colima start` after a reboot), disk space and the owner's containers are untouched; confirm the GitHub account rule in the local handoff.
+### 1.2 Docs sync for what merged without a sync (A)
+- [ ] Record PR #51 (limiter and relay definer follow-up, `8e544e5`, Dec 1) and PR #34 (F00-U29 security suite, `b093f51`, Dec 2) as a numbered batch: results, review rounds, as-built notes (F00 unit rows and 2.2, `data-model/01` 4.5 and `06` 13, `testing-strategy.md` 26a), the exemptions that remain until U97 lands and the marker file.
+- [ ] Refresh the `WAVE1-BATCH7.md` baseline (main `b093f51`, gate G0 merged, U29 merged), reorder the plan, rename the U85 migration (the follow-up used `...000520`), re-check the `skiplist.py` output.
+- [ ] Find out which of the 17 U29 table decisions (`review/wave1-batch6/U29-TABLE-DECISIONS.md`) the owner approved before the merge; UNVERIFIED today.
+### 1.3 Ask the owner (A asks, O answers)
+- [ ] Section 7 questions, five at a time, starting with 7.1 (batch 38) and 7.2 (batch 7 plan).
+
+## 2. API repo work (`draqen-api`)
+- [ ] **Batch 7** per `ROADMAP.md` 2.1: U99 (first), U85, U66, U64, U96, U98, U59, U97, fill-ins U89, U93, U84, U28, U27, F28-U01. Process: 6 to 9 implementers in own worktrees, one PR per unit, independent review (model choices in the local handoff), fixer per PR, second round for U64, U66, U97 and any lint, suite, role or policy PR, one merger with a progress file, fresh-clone verification, docs sync. (A, after owner answers 7.2.)
+- [ ] **U97 marker file:** U97 must add `internal/platform/ratelimit/.u97-pgstore-landed`; the U29 suite then fails until the `rate_limit_buckets` seed-plan exemption and the inert `system_buckets` policy exemption are removed (A, with U97).
+- [ ] **`system_buckets` contract migration:** the expand migration `...000520` keeps the policy because it may not DROP it; a later contract migration drops `system_buckets` on `rate_limit_buckets` once U97 lands, with the tests updated (A, with U97).
+- [ ] **golangci zero-baseline hygiene unit:** fix the 101 legacy findings, re-enable the linter with no baseline file; needs a number (changes unit counts) and owner approval 7.2 (A). Also required checks on `main` (`platform-checks`, `dbtest`, `smallfiles`) is an owner GitHub setting (O).
+- [ ] Batch 8 candidates: U20, U21, U23, U69, U65, U67, U15, U24, U30, F27-I02 (the last four need Floci or AWS), U60, U61, U57, U71, U78, U83 and the other owner-decision units (A, proposals in `WAVE1-BATCH7.md` section 2).
+- [ ] Open code questions carried from batches 5 and 6 (`DECISIONS-ANSWERED.md` W1B5-2, W1B6-10): see 7.4.
+- [ ] After the platform kit: F01 and F02 identity modules, then the order of `ROADMAP.md` section 3 (A, owner questions 7.2 item 5).
+- [ ] Contract fragments in `draqen-api/contract` are placeholders until the paste check (F00-U56, F04-U01, F19-01, F28-U01, F28-U39) (A).
+
+## 3. Mock and UI work (`draqen-mock-ui`, docs rows in `docs/review/ui-design/MOCK-TODO.md`)
+- [ ] Re-run `npm run check`, `npm run size`, the smoke scripts and record real numbers (A).
+- [ ] Rename the user-facing strings to the Linear-first names of batch 28 where still old (MOCK-TODO row 16 and the NAM rows) (A, after 7.5).
+- [ ] Issue menu pass: M-KEY-1..3, M-MENU-1..22 (A, after the owner answers 7.3).
+- [ ] Initiatives: M-INIT-1..7 (multiple parents tree, project Initiatives property, status, priority, labels, lead team and private, resolve dialog, removed-links toast, Initiative labels page), roadmap group-by initiative, per-team project status override (A).
+- [ ] Proposals of batch 38, only after the owner answers: M-INIT-8..10 (Labels section, delete and convert dialog, Initiative filter and Promote) (A).
+- [ ] MOCK-TODO items 6 to 9, 12, 15 (chart palette) still open (A).
+- [ ] `draqen-ui`: scaffold only; run `npm install` and the tooling once the owner approves UI coding (A, O approval).
+
+## 4. Docs work
+- [ ] Docs sync items of 1.2 (A).
+- [ ] `docs/spikes/README.md` sandbox section still describes a dedicated account and IAM JSON; adapt to the existing IAM user before the AWS spikes (A).
+- [ ] Known small gaps: some ADR status lines disagree; S8 brief and report H14 wording, `data-model/00` role names (`draqen_migrate` versus `draqen_owner`), `diagrams/A02`, `portability.md`, `testing-strategy.md` arms table not aligned to Neon default; `PLAN-FOR-REVIEW.md` and the Goldfish prompt quote old line counts (A).
+- [ ] Apply the owner answers of 7.1 to the docs: if the owner adopts batch 38, generate the table `initiative_issue_labels` (380 tables), atoms and events remain unchanged; if not, remove or park the units (A).
+- [ ] Re-run `build.py`, `skiplist.py`, `merge.py`, `db/build.sh`, `db/audit.py`, `naming-check.py` after every docs change and record the new totals in `HANDOFF.md` section 3.2 (A).
+- [ ] S11 brief (fleet and PoolSet, schema-per-company limits) (A).
+- [ ] Write the manual-check test cases (keyboard layouts, iPhone, VoiceOver, colour filters) into the test plan: owner moved them to the build and test phase, not launch blockers (A).
+
+## 5. Spikes and infrastructure
+- [ ] **AWS spikes S4, S6, S9, S10 (and S2, S2b confirmations):** write the CDK app and harness first (no cost), show `cdk diff` and the cost estimate, get the ceiling approved (7.6 item 1), run per `HANDOFF.md` section 6, destroy, prove an empty tag query (A, O approves).
+- [ ] **Neon arms:** S4 remainder, S8 H14, S9 optional on the existing spike project; the owner exports the keys in the session environment only (O).
+- [ ] **S12, S13** (briefs written, not run); **S11** (not written).
+- [ ] **Evidence-ledger spikes S14 to S21:** run S14, S20, S15, S16 first (about 7 days) if the owner says yes (7.3 item 5; A).
+- [ ] F27-I02 AWS bootstrap, U15, U24, U30: need the Floci or AWS spike plan (A).
+- [ ] Rollup budget measurement for the batch 38 proposal (p95 at 100,000 issues) if adopted (A).
+
+## 6. Owner actions (not decisions)
+- [ ] Review and merge this docs branch (O). Merge the earlier docs branches if any are still open: none were open on Dec 3.
+- [ ] Approve the AWS ceiling (USD 98 proposal) after `cdk diff` and the estimate (O).
+- [ ] Neon: keys as environment variables of the session only; spending notification and consumption limit (O).
+- [ ] Legal and counsel reviews: ban text, trial-abuse matching, licence, OCI terms (O).
+- [ ] Run the Goldfish (EGM) review sessions: the plan review (pending), the `draqen-api` and `draqen-ui` re-review before later waves, one fresh round before going public (O).
+- [ ] Manual checks listed in `docs/spikes/MANUAL-CHECKS.md` at build and test time (O).
+- [ ] GitHub repository settings: required checks on `main` (O).
+
+## 7. Owner decisions waiting (deduplicated, each with the recommended answer)
+Answered items are not repeated. "Rec" is the recommended answer.
+
+### 7.1 Batch 38 (issue labels on initiatives, delete with Convert, conversions)
+1. Mechanism for the owner's five-minute idea. **Rec: computed rollup, one link row, detach instant** (not moving or copying issues).
+2. Timing. **Rec: after the first release** (not a Linear parity feature; +10.5 session-days, +1 table if pulled forward).
+3. Conversions. **Rec: Initiative to label only through the delete flow, Promote to initiative for projects, nothing else**; Initiative to project (b) would cost one more M unit; generic switching not recommended.
+4. Name labels. **Rec: computed `Initiative` filter and column, no auto-created labels**; the evidence that would justify auto-labels is listed in batch 38 row B38-8.
+5. History and limits. **Rec: deleted initiative history follows the 30-day trash then purge, Archive offered in the dialog; progress plus overdue count for labelled issues, health stays project-based; 20 labels per initiative, 5,000 projects per conversion.**
+6. Confirmations (batch 37 and 38): the table name and adoption (380 tables) **rec yes if 1 to 5 are accepted**; team-scoped issue labels attachable **rec yes**; convert job atoms `initiative.delete` plus `label.create` plus `label.assign` **rec yes**; resolve request shape (body object with exact `link_ids`, 100-link cap) **rec accept**; timing and shape of label groups, `I-n` ids, initiative resources and undo of a resolve (U-F10-72 to U-F10-80, after the release) **rec accept**; keep the table name `project_labels` **rec keep**; private initiatives visible to several teams would need `initiative_teams` **rec no, keep lead team only**; one shared label set (decided by the assistant on delegation) **rec confirm**.
+
+### 7.2 Batch 7 plan (`docs/build/WAVE1-BATCH7.md` section 9)
+1. Batch size and U29. **Rec: approve the 8 units (U99, U85, U66, U64, U96, U98, U59, U97); the U29 rework is replaced by the merged suite; confirm who signs the approvals record (the owner).**
+2. Migration names. **Rec: approve the proposed names with the rule that the merger renames a file merged out of order** (U85 needs a new name now).
+3. U64 now (L, integrity) and U66 replacing the body of `app.set_context` through `SET LOCAL ROLE draqen_definer` with an additive `db.TxInfo` field. **Rec: yes to both, second review round mandatory.**
+4. CI hygiene unit and required checks on `main`. **Rec: yes, number the unit, accept the count change.**
+5. After the platform kit: Floci spike session first or F01 and F02 database-only parts first. **Rec: start F01 and F02 database-only parts once U20, U21 and U23 merge, and run the Floci spike in parallel.**
+
+### 7.3 Batches 33 and 34 (issue menu, hierarchy picks, ledger)
+1. Remind me key `Shift+H` (keep `H` for inbox, triage, reviews). **Rec: (a).**
+2. Make a copy in the first release train as fast-follow with every optional part off. **Rec: (a).**
+3. Convert to project after the first release, original issue archived not deleted; Recurring issue stays unplanned until D14. **Rec: (a).**
+4. View insights: Plus tier, after the first release, live queries with caps. **Rec: (a).**
+5. Favorites folders, Drafts page, the `Y` copy chord, row chip defaults in the first release. **Rec: (a) accept all four.**
+6. Hierarchy picks W1B7-H1 to H8 (depth counting with both ends, rollup rule, delete and restore behaviour, atoms and events, no plan gate on sub-initiatives, API shapes, importer, housekeeping fix). **Rec: accept all.**
+7. Ledger: classification of a second push transport, a second collaboration profile and the `apiShape` option. **Rec: product features (owner decisions), so they stay INELIGIBLE.** Spikes: **rec run S14, S20, S15, S16 first.**
+8. Other batch 33 items: Open in, reminder atom and bounds, estimate menu, saved-view menus, new atoms `me.reminders.manage`, `issue.clone`, `issue.convert`, plan key `view_insights`. **Rec: accept as written.**
+
+### 7.4 Batches 29 to 32 (roles, platform kit, CI)
+Recorded in `DECISIONS-ANSWERED.md` W1B5-2 and W1B6-10; recommended answer for each is the one in the RESOLUTION files under `review/wave1-batch5` and `batch6`, summarised here:
+1. Roles and grants: tenant relay envelope loader and inbox claim boundary; partition grants (keep parity); U88 flush role (**rec keep `draqen_app` and amend the card**); extra `system.*` alert types in the outbox allow-list; relay checks id, type and workspace of lag alerts; `audit_payloads` redaction grant; Neon behaviour of the roles script (UNVERIFIED, test at S4). **Rec: accept the RESOLUTION recommendations.**
+2. U13 and U15: F19 `eventproj` and the webhook consumer, S3 payload resolver wiring, `PublishFenced` implemented by U15. **Rec accept.**
+3. U16: keep `New` plus methods, at-least-once ticks deduped by `jobs.id`, capacity per scheduler, hard wall bound in U24. **Rec accept.**
+4. U63 `TestRolesMigrationGrant` fails by default (**rec yes**); U79 upper bound for `expires` (**rec one year**); U87 `Mode func(op)` and the list of operations that need a key; U88 licence verifier system path (F25), buffer loss on crash (**rec accept for the buffered path**), `lockorderlint` budget at 2.8 of 3 million steps (**rec raise deliberately when needed**), `usage_events` retention purge grant; U95 per-machine id file (**rec yes**), Windows liveness (**rec unix only**); #48 guard design (**rec keep as a leak detector plus a CI check**).
+5. CI: golangci hygiene unit, required checks, `lint-lines` beside `smallfiles` (**rec keep both for now**), catalogue sync policy (**rec the owner syncs `catalogs-snapshot` at each batch**).
+6. Data-model convention D-conv-1 (surrogate `id` plus `UNIQUE (workspace_id, id)` versus natural keys): **rec surrogate keys**. U19: store adapter and atomic reservation, `Subject.KeyID`, the 2,500 per hour workspace limit (UNVERIFIED), oauth/token limits per client and IP. API conventions X5 (402 or 403 for entitlement_required, **rec 403**), X6, X8. M04 gate schema, U03 Topics derivation, `authz.Plan` terms, `Deps.Middleware`, lintkit and allow-baseline approvals. **Rec accept the defaults recorded in the batch rows.**
+
+### 7.5 Batches 26 to 28 (settings parity, hierarchy refinements, names)
+1. Settings parity picks PAR-1 to PAR-9 (batch 26). **Rec accept.**
+2. Hierarchy refinements: copy-once project, same-team rule, move carries children, epics off by default; Project lead and member sizing; page shapes; Pulse; release pipelines; team permission defaults (batch 27). **Rec accept; Pulse, release pipelines and team permission defaults stay after the first release.**
+3. Exact new names NAM-2, NAM-7, NAM-8 (Release as the one name for Jira Version and Linear Release, Download apps, Asks overview, SLAs, Views, others). **Rec accept; `es` and `fr` names need a native reviewer (O).**
+
+### 7.6 Older open lists
+1. AWS sandbox ceiling USD 98 and the spike schedule (section 6). **Rec approve after `cdk diff` and the estimate.**
+2. D-MC-1..16 multi-company defaults (schema tier timing, who may choose a silo, control-plane location, move pause 30 s target versus 5 s goal, max schemas per database needs S11). **Rec accept the defaults except D-MC-12 until S11.**
+3. D-PRC-2..12 pricing defaults (Pro 8, Plus 16, Enterprise from 24, poll floors, idle-aware tick, Neon Scale for pooled production, PrivateLink). **Rec accept; re-verify prices at S4.**
+4. ADR-008, ADR-013 and ADR-014 from Proposed to Accepted. **Rec accept 008 now; 013 after S9 and S10.**
+5. S1 adoption-rule override ("proposed, owner to confirm"). **Rec confirm.**
+6. F04-U31 split recommendation. **Rec accept the split when F04 is scheduled.**
+7. API conventions X5, X6, X8 (see 7.4 item 6) and API contract numbers marked UNVERIFIED (mint limit, MCP workspace cap, limiter capacities) need the S8 re-run. **Rec re-run S8.**
+8. Goldfish findings (`docs/review-findings.md`) once delivered: ask the decision column of each finding (A).
+9. Licence: lawyer review, contact and governing-law placeholders (O).
+10. Initiative rename of the label table or other renames: none requested.
+
+## 8. Public-readiness pass (before anything is public; owner decides when)
+- [ ] Sanitising scan of `review/` (paths, ids, names) and commit it (A, then O reviews).
+- [ ] Repository-wide scan for secrets, company names, account ids, absolute paths; dependency licence audit refresh; `THIRD-PARTY-NOTICES.md` current; lawyer-reviewed `LICENSE` (A, O).
+- [ ] Outside review packs (owner runs them), one fresh Goldfish round, then the visibility decision (O).
+
+## 9. Housekeeping
+- [ ] **Back up `spikes-work/` (about 1.5 GB, untracked, no remote)** without `node_modules` and without the Neon environment file, to a private repository (A, O creates it if needed).
+- [ ] **Commit `review/` evidence** after the sanitising scan (A).
+- [ ] **`.gitignore` change** in the owner's checkout (two lines for the local handoff files) is uncommitted: commit it in a docs branch or keep it local (A or O).
+- [ ] **The owner's local docs clone is behind `origin/main`:** fast-forward it after confirming that nothing local conflicts (O or A with approval).
+- [ ] **Stale worktrees** under the system temp opencode folder (docs and mock worktrees, `u29-resume`, scratch scripts and screenshots): list with `git worktree list`, remove the finished ones with `git worktree remove`; they are wiped on reboot, branches are on GitHub (A).
+- [ ] **Docker:** after a reboot run `colima start`; before any cleanup follow the shared-daemon rules in the local handoff (A).
+- [ ] **Remote branches** of `draqen-api` (`review-pr*`, `pr33`, `pr34`, merged feature branches): list and delete the merged ones with the owner's approval (A, O).
+- [ ] **Old prompts:** `NEXT-SESSION-PROMPT.md` and `SL-SPIKES-PROMPT.md` at the repository root are historic; keep, move to `docs/` or delete (O).
+- [ ] **UNVERIFIED items to confirm:** mock numbers (189 tests, 159.3 KB), whether the U29 round-six decisions were owner-approved, Linear UI behaviour not in the public schema.
