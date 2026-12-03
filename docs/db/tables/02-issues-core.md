@@ -471,7 +471,7 @@ Source: [`02-issues-core.md`](../../data-model/02-issues-core.md#38-labels) (lin
 - Events: `label.created`, `label.updated`, `label.archived`, `label.deleted`
 - Permission atoms: `label.read`, `label.create`, `label.edit`, `label.delete`, `label.system.manage`
 - JSONB columns: `name_i18n`
-- Referenced by (3): `customers`, `issue_labels`, `labels`
+- Referenced by (4): `customers`, `initiative_issue_labels`, `issue_labels`, `labels`
 - Diagram: [Issues, types, counters, assignees, labels, relations](../er/02-issues-core-issue-core.md)
 
 ### `issue_labels`

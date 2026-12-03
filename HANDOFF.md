@@ -1,6 +1,6 @@
 # Draqen HANDOFF (rewritten Dec 3 2026 for a fresh session with zero context)
 
-**Read order:** this file, then `ROADMAP.md` (phases, built versus planned), `TODO.md` (every open item, prioritised, with owner or assistant), `docs/features/DECISIONS-ANSWERED.md` batches 31 to 38 and 38a (the newest decisions and open questions; 38a is the docs sync of PRs #51 and #34, batch 39 is reserved for the owner's next answers), `docs/build/WAVE1-BATCH7.md` (next code batch, baseline `b093f51`, refreshed in batch 38a), `docs/review/simplification-evidence-ledger.md` (rule D-B and the proposed spikes S14 to S21). A fresh session started in the repository root also has three local, gitignored files next to this one (`LOCAL-HANDOFF.md` rules learned and local state, `LOCAL-PRIVATE.md` account and database ids, `NEXT-SESSION-PROMPT-LOCAL.md` the start prompt); they are never committed.
+**Read order:** this file, then `ROADMAP.md` (phases, built versus planned), `TODO.md` (every open item, prioritised, with owner or assistant), `docs/features/DECISIONS-ANSWERED.md` batches 31 to 38, 38a and 39 (the newest decisions and open questions; 38a is the docs sync of PRs #51 and #34, **39 records the owner's answers of Dec 3 2026**: batch 38 adopted, batch 7 plan approved; batch 40 is reserved for the next answers), `docs/build/WAVE1-BATCH7.md` (next code batch, **approved**, baseline `b093f51`, 9 units), `docs/review/simplification-evidence-ledger.md` (rule D-B and the proposed spikes S14 to S21). A fresh session started in the repository root also has three local, gitignored files next to this one (`LOCAL-HANDOFF.md` rules learned and local state, `LOCAL-PRIVATE.md` account and database ids, `NEXT-SESSION-PROMPT-LOCAL.md` the start prompt); they are never committed.
 
 Every number below was re-run or re-read on Dec 3 2026 unless marked UNVERIFIED. Nothing is "in flight": there are no open pull requests in any repository.
 
@@ -11,7 +11,7 @@ Draqen is a self-hostable issue and project tracker that combines Linear's speed
 | What | Path or URL |
 |---|---|
 | Start the mock and hub | `cd draqen-mock-ui && npm run dev:all` (hub sync, catalogue embed, vite); hub http://localhost:5173/#/hub, mock http://localhost:5173/ (`?persona=support_agent&plan=Pro`), diagrams `#/diagrams` |
-| DB explorer (379 tables, offline) | `docs/db/explorer/index.html` (also http://localhost:5173/db/explorer/); deep links `#table=issues` |
+| DB explorer (380 tables, offline) | `docs/db/explorer/index.html` (also http://localhost:5173/db/explorer/); deep links `#table=issues` |
 | Browser DB explorer | `docs/browser-db/index.html` |
 | Plan summary, reviewer pack, docs index | `docs/PLAN-FOR-REVIEW.md`, `docs/REVIEW-PACK.md`, `docs/README-docs-index.md` |
 | Binding owner decisions | `docs/features/DECISIONS-ANSWERED.md` (batches 1 to 38 and 38a), `docs/14-discovery-questions.md`, `docs/features/DECISIONS-FDOCS.md` |
@@ -19,7 +19,7 @@ Draqen is a self-hostable issue and project tracker that combines Linear's speed
 | Data model | `docs/data-model/00..06`, `96/98/99`; generated reference `docs/db/` (`build.sh`, `audit.py`, `EXTRACT-REPORT.md`, `DATA-MODEL-FIX-LIST.md`); browser database `docs/browser-database.md`, `docs/browser-db/` |
 | Catalogues | `docs/catalogs/` (permissions, events; addenda in `catalogs/addenda/`, merged by `catalogs/tools/merge.py`) |
 | Features | `docs/features/F00..F30` (+ `F06b`, `S1`, `F29-mock-coverage.md`, `INTEGRATION-REPORT.md`); UI specs `docs/ui/*.md` (the issue menu is `ui/issue-context-menu.md` and `ui/issue-list-surfaces.md`, planning is `ui/planning.md`) |
-| Build order, units, skip list | `docs/19-build-order.md`, `docs/tools/work-units/` (`build.py`, `skiplist.py`), `docs/build/SKIP-LIST.md`, `docs/build/SEQUENCE.md`, batch plans `docs/build/WAVE1-BATCH1..7.md` (1 to 6 merged, 7 is a proposal) |
+| Build order, units, skip list | `docs/19-build-order.md`, `docs/tools/work-units/` (`build.py`, `skiplist.py`), `docs/build/SKIP-LIST.md`, `docs/build/SEQUENCE.md`, batch plans `docs/build/WAVE1-BATCH1..7.md` (1 to 6 merged, 7 is approved and not started) |
 | Review evidence | `review/` at the repository root (per-PR reviews, resolutions and merge reports of Wave 1, UI and API review rounds, Linear observations). **Untracked until a sanitising scan is done** (TODO housekeeping); sanitised copies of what matters are in `docs/review/` |
 | Spikes | `docs/spikes/` (briefs S1 to S13, SL1 to SL3b, reports, `PATCH-LOG.md`, README with go/no-go table); scratch code `spikes-work/` (untracked, large, not backed up yet) |
 | Other docs | `jobs-and-schedulers.md`, `design-system.md`, `testing-strategy.md`, `ci-cd.md`, `i18n-keys.md`, `reuse-architecture.md`, `15-performance-budget.md`, `16-editions-and-plans.md`, `glossary.md` (Linear names first) |
@@ -34,10 +34,10 @@ Draqen is a self-hostable issue and project tracker that combines Linear's speed
 - Code facts that bind new work: migrations are timestamp-ordered (`migrationlint` refuses a lower timestamp than main; last applied name `20260101000520_limiter_relay_grants.sql`; U29 added no migration; check main); roles and grants are in U58 (`draqen_app`, `draqen_system`, `draqen_definer`; only RESTRICTIVE policies narrow); `app.set_context` is definer-owned, so U66 must change it through the reviewed definer path.
 
 ### 3.2 Docs: numbers (run the commands of section 10)
-- `python3 tools/work-units/build.py` (from `docs/`): **1,226 counted units, 0 problems, 1,432.5 session-days, critical path 22.0 days (15 units)**; 83 units and 86.0 session-days are tagged `after` (after the first release, not counted); `skiplist.py` skip list **103 units, 110.5 days**.
+- `python3 tools/work-units/build.py` (from `docs/`): **1,227 counted units, 0 problems, 1,433.5 session-days, critical path 22.0 days (15 units)**; 83 units and 86.0 session-days are tagged `after` (after the first release, not counted); `skiplist.py` skip list **103 units, 110.5 days**.
 - `python3 catalogs/tools/merge.py`: **452 permission atoms, 854 events, 96 plan keys, 0 conflicts**.
-- `bash db/build.sh --no-validate`: **379 tables, 5,383 columns, 611 explicit FKs, 876 edges, 837 indexes, 294 CHECK**; `python3 db/audit.py`: tenant tables 343, polymorphic 95, `fk_no_index` 4. The full validation (Mermaid and Playwright, 29/29) was last run Nov 22; the DDL applies to an empty PostgreSQL 16 with 0 errors. The proposal table `initiative_issue_labels` is deliberately NOT in the model (380 if the owner adopts it).
-- Docs written, by owner-answer batch (details in `features/DECISIONS-ANSWERED.md`): batches 26 to 28 settings parity, hierarchy and names; 31 and 32 Wave 1 batch 6; **33 issue menu pass** (all proposals awaiting owner); **34 initiatives with multiple parents (owner-approved) and the evidence rule D-B**; **35 a project may belong to several initiatives**; **36 and 37 initiative parity (status, priority, labels, saved views, server-side resolve of hierarchy conflicts, shared label set, lead team and private initiatives after the release)**; **38 issue labels attached to an initiative, delete with Convert to a label, conversions (proposals awaiting owner; owner-approved: the delete flow concept, once-per-initiative counting, `initiative.edit` permission)**.
+- `bash db/build.sh --no-validate`: **380 tables, 5,390 columns, 613 explicit FKs, 878 edges, 838 indexes, 294 CHECK**; `python3 db/audit.py`: tenant tables 344, polymorphic 96, `fk_no_index` 4. The full validation (Mermaid and Playwright, 29/29) was last run Nov 22; the DDL applies to an empty PostgreSQL 16 with 0 errors. The table `initiative_issue_labels` (batch 38, owner-adopted in batch 39) is in the model as 5.18 (the 380th table); it is built after the first release.
+- Docs written, by owner-answer batch (details in `features/DECISIONS-ANSWERED.md`): batches 26 to 28 settings parity, hierarchy and names; 31 and 32 Wave 1 batch 6; **33 issue menu pass** (all proposals awaiting owner); **34 initiatives with multiple parents (owner-approved) and the evidence rule D-B**; **35 a project may belong to several initiatives**; **36 and 37 initiative parity (status, priority, labels, saved views, server-side resolve of hierarchy conflicts, shared label set, lead team and private initiatives after the release)**; **38 issue labels attached to an initiative, delete with Convert to a label, conversions (proposals, ALL ADOPTED by the owner in batch 39)**; **39 owner answers of Dec 3 2026: batch 38 adopted (380 tables), batch 7 plan approved with the CI hygiene unit F00-U100**.
 - **Rule D-B (owner-approved Dec 2 2026):** no simplification of plan or schema without evidence; no feature is removed, weakened or deferred to simplify; all Linear functionality stays required. Evidence ledger: 91 rows, 0 adopted; proposed spikes S14 to S21 (none run).
 - Open owner decisions: see `TODO.md` section 7 (all open questions of batches 31 to 38, deduplicated, each with a recommended answer).
 
@@ -51,7 +51,7 @@ Draqen is a self-hostable issue and project tracker that combines Linear's speed
 - **Not run:** S4 (rest), S6, S9, S10, S12, S13 (briefs written); S11 not written; S14 to S21 (ledger proposals); real-AWS confirmations of S2 and S2b. The AWS ceiling (USD 98) is not approved; no AWS resource has been created.
 
 ### 3.5 Open threads the last sessions left
-- **Docs sync for #51 and #34: done in batch 38a** (branch `docs/sync-pr51-pr34`, awaiting the owner's merge), including the refreshed `WAVE1-BATCH7.md`. UNVERIFIED which of the 17 U29 table decisions the owner approved before the merge (question 1 of batch 38a).
+- **Docs sync for #51 and #34: done in batch 38a** (branch `docs/sync-pr51-pr34`, awaiting the owner's merge), including the refreshed `WAVE1-BATCH7.md`; batch 39 (same branch) records the owner's answers. **STILL UNVERIFIED which of the 17 U29 table decisions the owner approved before the merge** (question 1 of batch 38a; the owner replied only "Recommended: tell me"; the owner must state it).
 - Uncommitted local work in the owner's checkout: `review/` evidence folders, a `.gitignore` change (two lines for the local files), the old local clone of the docs repository is behind `origin/main` (do not edit it; fast-forward it after confirming no conflict).
 - Stale temporary worktrees under the system temp `opencode` folder (they vanish on reboot; their branches are on GitHub or merged).
 
@@ -84,7 +84,7 @@ The first block is the long-standing set (batches 1 to 16, re-verified in the No
 **Added Nov 21 to Dec 3 2026 (binding):**
 - **Rule D-B (Dec 2):** no simplification without evidence; no feature cut to simplify (`docs/review/simplification-evidence-ledger.md`).
 - **Work hierarchy (ADR-015):** Initiative > Project > Epic > Issue > Sub-issue, no Company layer; initiatives may have several parents (up to five levels, cycle-safe); a project may belong to several initiatives but never to an initiative and one of its ancestors or descendants; the only storage is the join table `initiative_projects` (no `projects.initiative_id` column); rollups count each project once per initiative; a hierarchy conflict is rejected by default with an opt-in server-side `resolve` (exact link ids, one transaction); initiative statuses Proposed, Planned, Active, Completed, Canceled (default Planned); initiative priority, labels (one shared label set with `applies_to`) and saved views in the first release; lead team and private initiatives after it (owner-approved in principle).
-- **Delete flow (Dec 3, batch 38):** deleting an initiative always offers Convert to a label (concept approved); an issue is counted once per initiative; initiative editors (`initiative.edit`) attach and detach issue labels. All mechanics are proposals awaiting owner.
+- **Delete flow (Dec 3, batch 38):** deleting an initiative always offers Convert to a label (concept approved); an issue is counted once per initiative; initiative editors (`initiative.edit`) attach and detach issue labels. Adopted by the owner Dec 3 2026 (batch 39: computed rollup, after the first release, conversions subset, limits of 20 labels and 5,000 projects); the endpoint and dialog details are the assistant's design under those answers.
 - **Process rules:** Linear names win in user-facing text (batch 28); a person in two workspaces is one seat in each; manual checks are build-phase test cases; repos are private on GitHub under the owner account; the Goldfish re-review precedes later waves.
 
 ## 5. Open decisions
@@ -110,7 +110,7 @@ Owner authorisation: use the default dev AWS account (its id is in the local pri
 - `golangci-lint` zero-baseline unit not numbered; `system_buckets` contract migration and the U97 marker file are open housekeeping (`TODO.md` section 9).
 
 ## 8. Next steps in order
-See `ROADMAP.md` (waves, order of feature modules, spikes) and `TODO.md` (checklist). In short: (1) verify state (section 10; the docs sync of #51 and #34 is batch 38a); (2) ask the owner the open decisions in batches of five; (3) execute batch 7 (U99 first, then U96, U66, U97 and the rest per `WAVE1-BATCH7.md`) with the implementer, reviewer, fixer and one-merger process; (4) mock and docs items; (5) AWS and Neon spikes after the owner approves the ceiling; (6) public-readiness pass and the Goldfish round before anything becomes public.
+See `ROADMAP.md` (waves, order of feature modules, spikes) and `TODO.md` (checklist). In short: (1) verify state (section 10; the docs sync of #51 and #34 is batch 38a); (2) ask the owner the open decisions in batches of five; (3) execute batch 7, approved Dec 3 2026 (U99 first, then U96, U66, U85, U64, U98, U59, U97 and last U100 per `WAVE1-BATCH7.md`) with the implementer, reviewer, fixer and one-merger process; (4) mock and docs items; (5) AWS and Neon spikes after the owner approves the ceiling; (6) public-readiness pass and the Goldfish round before anything becomes public.
 
 ## 9. Working rules
 - Docs and mock work is free; code goes only through reviewed PRs in `draqen-api` (one PR per unit, never merged by its author, ONE merger agent per batch with a progress file). No code in `draqen-ui` before the owner says so.
@@ -124,11 +124,11 @@ See `ROADMAP.md` (waves, order of feature modules, spikes) and `TODO.md` (checkl
 ## 10. How to verify the state quickly
 ```
 cd <DRAQEN_ROOT>/docs
-python3 tools/work-units/build.py | head -4         # units=1226 problems=0, 1432.5 days, after=83 units 86.0 days, critical path 22.0
+python3 tools/work-units/build.py | head -4         # units=1227 problems=0, 1433.5 days, after=83 units 86.0 days, critical path 22.0
 python3 tools/work-units/skiplist.py --check         # skipped_units=103 skipped_days=110.5 ... unchanged
 python3 catalogs/tools/merge.py | tail -1            # atoms=452 events=854 conflicts=0
 python3 tools/naming-check.py | tail -1              # naming-check: clean
-bash db/build.sh --no-validate | tail -4             # 379 tables; the full run (bash db/build.sh) takes longer and starts a browser
+bash db/build.sh --no-validate | tail -4             # 380 tables; the full run (bash db/build.sh) takes longer and starts a browser
 python3 db/audit.py | tail -8
 node browser-db/test_explorer.js | tail -3
 cd ../draqen-mock-ui && npm run check | tail -6      # lint + tests; npm run size; npm run build; the smoke scripts one at a time

@@ -1,6 +1,6 @@
 # Draqen TODO (written Dec 3 2026)
 
-Prioritised checklist of everything open. **Who:** `A` = assistant (a session), `O` = owner. `[ ]` open. Companion: `HANDOFF.md` (state and rules), `ROADMAP.md` (phases and order). Every recommendation below is the assistant's proposal awaiting owner unless the line says owner-approved. Record each answer as the next numbered batch (39, ...) in `docs/features/DECISIONS-ANSWERED.md`, then patch the docs it touches.
+Prioritised checklist of everything open. **Who:** `A` = assistant (a session), `O` = owner. `[ ]` open. Companion: `HANDOFF.md` (state and rules), `ROADMAP.md` (phases and order). Every recommendation below is the assistant's proposal awaiting owner unless the line says owner-approved. Record each answer as the next numbered batch (40, ...; batch 39 recorded the answers to 7.1 and 7.2) in `docs/features/DECISIONS-ANSWERED.md`, then patch the docs it touches.
 
 ## 1. Immediate next actions (in order)
 ### 1.1 Verify state (A)
@@ -9,18 +9,18 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 ### 1.2 Docs sync for what merged without a sync (A): done in batch 38a (branch `docs/sync-pr51-pr34`)
 - [x] Record PR #51 (limiter and relay definer follow-up, `8e544e5`, Dec 1) and PR #34 (F00-U29 security suite, `b093f51`, Dec 2) as a numbered batch: results, review rounds, as-built notes (F00 unit rows and 2.2, `data-model/01` 4.5 and `06` 13, `testing-strategy.md` 26a), the exemptions that remain until U97 lands and the marker file.
 - [x] Refresh the `WAVE1-BATCH7.md` baseline (main `b093f51`, gate G0 merged, U29 merged), reorder the plan, rename the U85 migration (the follow-up used `...000520`), re-check the `skiplist.py` output (done; U85 proposal is now `...000620`, the other proposals renumbered to the merge order).
-- [ ] Find out which of the 17 U29 table decisions (`review/wave1-batch6/U29-TABLE-DECISIONS.md`) the owner approved before the merge; UNVERIFIED today (open: question 1 of batch 38a, added to 7.2).
+- [ ] **UNVERIFIED, owner to state:** find out which of the 17 U29 table decisions (`review/wave1-batch6/U29-TABLE-DECISIONS.md`) the owner approved before the merge; UNVERIFIED today (open: question 1 of batch 38a; the owner replied only "Recommended: tell me" on Dec 3 2026, which does not state it; recorded as B39-12, ask again with the assistant's recommendation: accept the merged exemptions, each has an expiry and a removal test).
 ### 1.3 Ask the owner (A asks, O answers)
-- [ ] Section 7 questions, five at a time, starting with 7.1 (batch 38) and 7.2 (batch 7 plan).
+- [x] 7.1 (batch 38) and 7.2 (batch 7 plan) answered Dec 3 2026 (batch 39), every recommended answer; the U29 question (1.2) and 2a stay open. [ ] Next: 7.3 to 7.6, five at a time.
 
 ## 2. API repo work (`draqen-api`)
-- [ ] **Batch 7** per `ROADMAP.md` 2.1: U99 (first), U96, U66, U85 (shrunk, may drop), U64, U98, U59, U97, fill-ins U89, U93, U84, U28, U27, F28-U01. Process: 6 to 9 implementers in own worktrees, one PR per unit, independent review (model choices in the local handoff), fixer per PR, second round for U64, U66, U97 and any lint, suite, role or policy PR, one merger with a progress file, fresh-clone verification, docs sync. (A, after owner answers 7.2.)
+- [ ] **Batch 7 (APPROVED Dec 3 2026, batch 39)** per `ROADMAP.md` 2.1: U99 (first), U96, U66, U85 (shrunk, may drop), U64, U98, U59, U97, then **F00-U100** (CI hygiene, last), fill-ins U89, U93, U84, U28, U27, F28-U01. Migration names approved: U96 `...000600`, U66 `...000610`, U85 `...000620`, U64 `...000630`; the merger renames a file merged out of order. U66 replaces `app.set_context` through `SET LOCAL ROLE draqen_definer` with an additive `db.TxInfo` field. Process: 6 to 9 implementers in own worktrees, one PR per unit, independent review (model choices in the local handoff), fixer per PR, second round for U64, U66, U97 and any lint, suite, role or policy PR, one merger with a progress file, fresh-clone verification, docs sync. (A, may start; the owner signs the U29 approvals record.)
 - [ ] **U97 marker file:** U97 must add `internal/platform/ratelimit/.u97-pgstore-landed`; the U29 suite then fails until the `rate_limit_buckets` seed-plan exemption and the inert `system_buckets` policy exemption are removed (A, with U97).
 - [ ] **`system_buckets` contract migration:** the expand migration `...000520` keeps the policy because it may not DROP it; a later contract migration drops `system_buckets` on `rate_limit_buckets` once U97 lands, with the tests updated (A, with U97).
-- [ ] **golangci zero-baseline hygiene unit:** fix the 101 legacy findings, re-enable the linter with no baseline file; needs a number (changes unit counts) and owner approval 7.2 (A). Also required checks on `main` (`platform-checks`, `dbtest`, `smallfiles`) is an owner GitHub setting (O).
+- [ ] **golangci zero-baseline hygiene unit: numbered F00-U100 (M, 1.0 d), approved Dec 3 2026**; last unit of batch 7: fix the legacy findings (101 at batch 5, re-count), re-enable the linter with no baseline file (A). Also required checks on `main` (`platform-checks`, `dbtest`, `smallfiles`) is an owner GitHub setting (O).
 - [ ] Batch 8 candidates: U20, U21, U23, U69, U65, U67, U15, U24, U30, F27-I02 (the last four need Floci or AWS), U60, U61, U57, U71, U78, U83 and the other owner-decision units (A, proposals in `WAVE1-BATCH7.md` section 2).
 - [ ] Open code questions carried from batches 5 and 6 (`DECISIONS-ANSWERED.md` W1B5-2, W1B6-10): see 7.4.
-- [ ] After the platform kit: F01 and F02 identity modules, then the order of `ROADMAP.md` section 3 (A, owner questions 7.2 item 5).
+- [ ] After the platform kit: F01 and F02 database-only parts start once U20, U21 and U23 have merged (approved Dec 3 2026), the Floci spike runs in parallel; then the order of `ROADMAP.md` section 3 (A).
 - [ ] Contract fragments in `draqen-api/contract` are placeholders until the paste check (F00-U56, F04-U01, F19-01, F28-U01, F28-U39) (A).
 
 ## 3. Mock and UI work (`draqen-mock-ui`, docs rows in `docs/review/ui-design/MOCK-TODO.md`)
@@ -28,7 +28,7 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 - [ ] Rename the user-facing strings to the Linear-first names of batch 28 where still old (MOCK-TODO row 16 and the NAM rows) (A, after 7.5).
 - [ ] Issue menu pass: M-KEY-1..3, M-MENU-1..22 (A, after the owner answers 7.3).
 - [ ] Initiatives: M-INIT-1..7 (multiple parents tree, project Initiatives property, status, priority, labels, lead team and private, resolve dialog, removed-links toast, Initiative labels page), roadmap group-by initiative, per-team project status override (A).
-- [ ] Proposals of batch 38, only after the owner answers: M-INIT-8..10 (Labels section, delete and convert dialog, Initiative filter and Promote) (A).
+- [ ] Batch 38 items, owner-adopted Dec 3 2026 (batch 39), built after the first release: M-INIT-8..10 (Labels section, delete and convert dialog, Initiative filter and Promote) (A).
 - [ ] MOCK-TODO items 6 to 9, 12, 15 (chart palette) still open (A).
 - [ ] `draqen-ui`: scaffold only; run `npm install` and the tooling once the owner approves UI coding (A, O approval).
 
@@ -36,7 +36,7 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 - [ ] Docs sync items of 1.2 (A).
 - [ ] `docs/spikes/README.md` sandbox section still describes a dedicated account and IAM JSON; adapt to the existing IAM user before the AWS spikes (A).
 - [ ] Known small gaps: some ADR status lines disagree; S8 brief and report H14 wording, `data-model/00` role names (`draqen_migrate` versus `draqen_owner`), `diagrams/A02`, `portability.md`, `testing-strategy.md` arms table not aligned to Neon default; `PLAN-FOR-REVIEW.md` and the Goldfish prompt quote old line counts (A).
-- [ ] Apply the owner answers of 7.1 to the docs: if the owner adopts batch 38, generate the table `initiative_issue_labels` (380 tables), atoms and events remain unchanged; if not, remove or park the units (A).
+- [x] Apply the owner answers of 7.1 to the docs: done in batch 39 (table `initiative_issue_labels` generated, 380 tables; atoms and events unchanged; units U-F10-81 to U-F10-91 stay after the first release).
 - [ ] Re-run `build.py`, `skiplist.py`, `merge.py`, `db/build.sh`, `db/audit.py`, `naming-check.py` after every docs change and record the new totals in `HANDOFF.md` section 3.2 (A).
 - [ ] S11 brief (fleet and PoolSet, schema-per-company limits) (A).
 - [ ] Write the manual-check test cases (keyboard layouts, iPhone, VoiceOver, colour filters) into the test plan: owner moved them to the build and test phase, not launch blockers (A).
@@ -47,7 +47,7 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 - [ ] **S12, S13** (briefs written, not run); **S11** (not written).
 - [ ] **Evidence-ledger spikes S14 to S21:** run S14, S20, S15, S16 first (about 7 days) if the owner says yes (7.3 item 5; A).
 - [ ] F27-I02 AWS bootstrap, U15, U24, U30: need the Floci or AWS spike plan (A).
-- [ ] Rollup budget measurement for the batch 38 proposal (p95 at 100,000 issues) if adopted (A).
+- [ ] Rollup budget measurement for the adopted batch 38 mechanism (p95 under 300 ms at 100,000 issues) before any counter or cache (A, when the feature is built).
 
 ## 6. Owner actions (not decisions)
 - [ ] Review and merge this docs branch (O). Merge the earlier docs branches if any are still open: none were open on Dec 3.
@@ -56,12 +56,12 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 - [ ] Legal and counsel reviews: ban text, trial-abuse matching, licence, OCI terms (O).
 - [ ] Run the Goldfish (EGM) review sessions: the plan review (pending), the `draqen-api` and `draqen-ui` re-review before later waves, one fresh round before going public (O).
 - [ ] Manual checks listed in `docs/spikes/MANUAL-CHECKS.md` at build and test time (O).
-- [ ] GitHub repository settings: required checks on `main` (O).
+- [ ] GitHub repository settings: required checks on `main` (`platform-checks`, `dbtest`, `smallfiles`) (O; stays an owner setting, not a unit).
 
 ## 7. Owner decisions waiting (deduplicated, each with the recommended answer)
 Answered items are not repeated. "Rec" is the recommended answer.
 
-### 7.1 Batch 38 (issue labels on initiatives, delete with Convert, conversions)
+### 7.1 Batch 38 (issue labels on initiatives, delete with Convert, conversions): ANSWERED Dec 3 2026, all recommended (batch 39, B39-1 to B39-6)
 1. Mechanism for the owner's five-minute idea. **Rec: computed rollup, one link row, detach instant** (not moving or copying issues).
 2. Timing. **Rec: after the first release** (not a Linear parity feature; +10.5 session-days, +1 table if pulled forward).
 3. Conversions. **Rec: Initiative to label only through the delete flow, Promote to initiative for projects, nothing else**; Initiative to project (b) would cost one more M unit; generic switching not recommended.
@@ -69,7 +69,8 @@ Answered items are not repeated. "Rec" is the recommended answer.
 5. History and limits. **Rec: deleted initiative history follows the 30-day trash then purge, Archive offered in the dialog; progress plus overdue count for labelled issues, health stays project-based; 20 labels per initiative, 5,000 projects per conversion.**
 6. Confirmations (batch 37 and 38): the table name and adoption (380 tables) **rec yes if 1 to 5 are accepted**; team-scoped issue labels attachable **rec yes**; convert job atoms `initiative.delete` plus `label.create` plus `label.assign` **rec yes**; resolve request shape (body object with exact `link_ids`, 100-link cap) **rec accept**; timing and shape of label groups, `I-n` ids, initiative resources and undo of a resolve (U-F10-72 to U-F10-80, after the release) **rec accept**; keep the table name `project_labels` **rec keep**; private initiatives visible to several teams would need `initiative_teams` **rec no, keep lead team only**; one shared label set (decided by the assistant on delegation) **rec confirm**.
 
-### 7.2 Batch 7 plan (`docs/build/WAVE1-BATCH7.md` section 9)
+### 7.2 Batch 7 plan (`docs/build/WAVE1-BATCH7.md` section 9): ANSWERED Dec 3 2026, all recommended except the U29 point (batch 39, B39-7 to B39-12)
+Items 1 to 5 below were approved as recommended; item 1's U29 sub-question and item 2a remain open.
 1. Batch size and U29. **Rec: approve the 8 units (U99, U96, U66, U85, U64, U98, U59, U97; 6.5 days); the U29 rework is replaced by the merged suite; say which of the 17 table decisions you approved before #34 merged (batch 38a question 1) and who signs the approvals record (the owner).**
 2. Migration names. **Rec: approve the renumbered proposals U96 `...000600`, U66 `...000610`, U85 `...000620` (only if SQL remains), U64 `...000630` with the rule that the merger renames a file merged out of order** (the follow-up took `...000520`).
 2a. Authenticated tenant binding of `ops.read_outbox_envelope` and `ops.claim_consumer_inbox` (batch 38a question 2). **Rec: keep the context setting as a bug guard now, revisit with the AWS and Neon spikes.**

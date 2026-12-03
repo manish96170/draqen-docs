@@ -1,13 +1,13 @@
-# Wave 1, Batch 7 proposal
+# Wave 1, Batch 7 plan (approved Dec 3 2026, batch 39)
 
-Status: **proposal awaiting owner**, nothing here is approved. Planning only, no code written. Every selection, size, order and file name below is a proposal awaiting owner.
+Status: **APPROVED by the owner Dec 3 2026 (batch 39, every recommended answer)**: the 8 units U99, U85, U66, U64, U96, U98, U59, U97, the renumbered migration names, U64 now and the U66 definer-function edit, the CI hygiene unit (numbered **F00-U100**, unit 9 of this batch, last in the order) and the plan after the platform kit (section 9). Planning only, no code written; no batch 7 branch or PR exists yet. The owner signs the approvals record of the U29 exemptions; **which of the 17 U29 table decisions the owner approved before #34 merged is STILL UNVERIFIED (the owner replied only "Recommended: tell me" and has not stated it; do not assume)**. Sizes, per-unit file names and the order below follow the plan the owner approved; details may be refined at card time.
 Revised Dec 3 2026 (docs sync of PR #51 and PR #34, `features/DECISIONS-ANSWERED.md` batch 38a): the baseline, the order and the migration names below follow main `b093f51`. Gate G0 (the limiter and relay follow-up, #51 `8e544e5`, Dec 1) and F00-U29 (#34 `b093f51`, Dec 2, five review rounds) are merged; the exemptions that remain end when U97 adds the marker `internal/platform/ratelimit/.u97-pgstore-landed`.
 Baseline: `draqen-api` main `b093f51` (U00 plus 46 units merged: batches 1 to 5 as in `WAVE1-BATCH6.md`; batch 6: F00-U95, U87, U79, U63, U58, U88, U13, U16; then the U58 follow-up #51 (limiter and relay definer interfaces, W1B6-3 and W1B6-4, owner-approved) and F00-U29 #34; fix PRs #37, #39, #30, #48, #49, #50). No batch 7 branch or PR exists yet. Docs synced Dec 3 (batch 38a). Neon spike project `draqen-spikes` exists (connection data only in the untracked `LOCAL-PRIVATE.md`).
-Source of units: `python3 tools/work-units/build.py` (1,226 counted units, 1,432.5 session-days, 0 problems at this revision; the PR #51 and #34 sync added no unit).
+Source of units: `python3 tools/work-units/build.py` (1,227 counted units, 1,433.5 session-days, 0 problems at this revision; the PR #51 and #34 sync added no unit; batch 39 added F00-U100).
 Rule (as in batches 2 to 6): every dependency in the unit row is a merged unit. Units whose dependency is free text, units that need real AWS, CDK, Floci or the Neon spike arms, units that edit CI files owned by someone else, and the `after` units are left out. Fill-ins in the order U89, U93, U84, U28, U27, F28-U01 when a worker is free. The generated candidate list (all dependencies merged, no external service) had 54 units at the original baseline (not re-counted after #51 and #34, UNVERIFIED); most are the contract-and-mock units of F02 to F25 (free-text coupling, `F28-U01` first) and the F27 adapters, which stay out.
 Theme: **finish the roles work and complete the platform kit.** The follow-up PR (#51) closed the two role gaps (limiter buckets, relay envelopes and inbox); U97, U85 and U59 build on its definer functions; U66 replaces the (0, 0) epoch sentinel; U96 opens U20 (batch 8); U29 is merged and its remaining exemptions are removed by U97.
 
-## 1. Selection (proposal awaiting owner)
+## 1. Selection (approved Dec 3 2026, batch 39)
 
 Gate G0 is **met**: the follow-up PR `wave1/f00-u58b-limiter-relay-grants` merged as #51 (`8e544e5`, Dec 1; migration `20260101000520_limiter_relay_grants.sql`). U97, U85 and U59 build on its four definer functions. F00-U29 (#34) merged on Dec 2 and is no longer a row of this batch.
 
@@ -21,8 +21,9 @@ Gate G0 is **met**: the follow-up PR `wave1/f00-u58b-limiter-relay-grants` merge
 | F00-U98 Neon pooler and role suites on the real roles | - | S | 0.5 | U55, U58 | The PgBouncer suite uses the real `app.set_context` and roles; the opt-in smoke stays off until the owner adds the endpoint id |
 | F00-U59 Definer-function inventory lint | - | S | 0.5 | U58, #51 | The inventory of `data-model/01` 3.0.3 already includes the follow-up functions; also asserts that a new partition gets FORCE RLS and its parent's grants; a lint over migrations, fails closed with accounting |
 | F00-U97 Postgres store for the rate limiter | - | M | 1.0 | U19, U81, #51 | Passes `storetest.Run` and `storetest.Pending` on the real roles through `ops.limiter_merge_bucket` and `ops.limiter_read_bucket` (no direct access to `rate_limit_buckets`); decides the bucket key (U19 B10 against U81 M03; the PK has no workspace) and the atomic reservation (R2-B01) first; **acceptance includes the marker file `internal/platform/ratelimit/.u97-pgstore-landed`, removal of the two U29 exemptions (the `rate_limit_buckets` seed plan and the inert `system_buckets` policy) and a contract migration that drops the `system_buckets` policy** |
+| F00-U100 golangci-lint zero-baseline hygiene (**new, approved batch 39**) | - | M | 1.0 | U99 | Fixes the 101 legacy findings and re-enables the linter with no baseline file; runs LAST so it rebases on every other PR; the Makefile and workflow lines it touches are edited only after U99 has merged and are listed in its PR; required checks on `main` stay an owner GitHub setting |
 
-Total: 8 PRs (8 units), 6.5 session-days (U64 2.0; U66 and U97 1.0 each; U96, U98, U99, U59, U85 0.5 each; U85 may shrink or drop). Sizes: one L, two M, five S. The row order is the merge order. Optional fill-ins (4.0 days): F00-U89 (S 0.5), U93 (S 0.5), U84 (S 0.5), U28 (S 0.5), U27 (M 1.0), F28-U01 (M 1.0).
+Total: 9 PRs (9 units), 7.5 session-days (U64 2.0; U66, U97 and U100 1.0 each; U96, U98, U99, U59, U85 0.5 each; U85 may shrink or drop): the owner-approved 8 units are 6.5 days, U100 adds 1.0. Sizes: one L, three M, five S. The row order is the merge order (U100 last). Optional fill-ins (4.0 days): F00-U89 (S 0.5), U93 (S 0.5), U84 (S 0.5), U28 (S 0.5), U27 (M 1.0), F28-U01 (M 1.0).
 Critical path of the plan stays 22.0 days (15 units in the generated path). With 8 workers the longest unit is U64 at 2.0 days.
 
 ## 2. Held back, with reasons (proposal awaiting owner)
@@ -41,7 +42,7 @@ Critical path of the plan stays 22.0 days (15 units in the generated path). With
 | F01 and F02 identity feature modules | Start once the platform kit is complete: U20, U21, U23, U15 and U24 merged (batch 8 and later); F01 and F02 units name free-text dependencies today and are not counted as unblocked |
 | Contract and mock units of F02 to F25, F27 adapters (I49 to I58) | Free-text coupling or contract naming rule; F28-U01 runs first as a fill-in |
 | Spike arms and spikes | S4, S6, S9, S10, S8 H14 and the live Neon smoke stay out; the AWS ceiling is not approved |
-| A golangci zero-baseline hygiene unit | Not numbered; a new unit would change the counts (question 4) |
+| (none) | The golangci hygiene unit is now F00-U100 and part of this batch (batch 39) |
 
 ## 3. File ownership (disjoint check)
 
@@ -53,6 +54,7 @@ Critical path of the plan stays 22.0 days (15 units in the generated path). With
 | F00-U97 | `internal/platform/ratelimit/pg_store*.go` and tests, the marker `internal/platform/ratelimit/.u97-pgstore-landed`, the exemption rows of `internal/platform/testkit/security/{allow,approvals,seedplan}_test.go` (edit, listed; CODEOWNERS applies), a contract migration for `system_buckets` |
 | F00-U98 | `internal/platform/db/neon_realroles_dbtest_test.go` |
 | F00-U59 | `tools/lint/definerlint/main.go`, `tools/lint/definerlint/testdata/*.sql` |
+| F00-U100 | `.golangci.yml`, `tools/ci/golangci.sh`, the lines the linter reports (rebased last); `Makefile` and workflow lines only after U99 merged, listed in the PR |
 | F00-U85 | `db/migrations/platform/20260101000620_consumer_inbox_claim.sql` (only if SQL is still needed), `internal/platform/events/inbox.go` (edit, listed) |
 | F00-U64 | `internal/platform/audit/{seal,verify,anchor}.go`, `db/migrations/platform/20260101000630_audit_sealing.sql` |
 | Fill-ins | U89 `internal/platform/apperr/typed_missing.go`; U93 `internal/platform/authz/terms_customer.go`; U84 `tools/lint/eventlint/*`; U28 `testkit/seedhooks_default.go`, `testdata/platform/*`, `testkit/mockserver/main.go`; U27 `testkit/conformance/*`; F28-U01 `tools/contract/*` |
@@ -91,6 +93,11 @@ Common rules for every implementer (also in the prompt of section 6): repository
 ### F00-U59 Definer-function inventory lint (S, 0.5 d)
 - Acceptance: CI fails a `SECURITY DEFINER` function that is not in `data-model/01` 3.0.3, lacks `SET search_path`, is executable by PUBLIC, or takes the workspace as an argument outside the PRE list; fails closed with accounting (counts of files and functions analysed; an unparsable migration is exit 2); failing fixtures for each rule.
 - Risks: the migration lint of U58 already refuses PUBLIC grants; this lint covers inventory and arguments, not a second copy of that rule.
+
+### F00-U100 golangci-lint zero-baseline hygiene (M, 1.0 d; new, approved Dec 3 2026, batch 39)
+- Acceptance: the golangci-lint findings of the tree (101 at batch 5; re-counted on the final tree, UNVERIFIED today) are fixed, the linter runs in the PR job again with NO baseline file and no `nolint` without a written reason, CI fails when a finding appears, the set of linters is the one in `ci-cd.md`.
+- Tests: a fixture with a known finding makes the job fail; the job passes on the rebased tree; `go build`, `go vet` and `go test -race ./...` unchanged.
+- Risks: it touches many files, so it merges LAST and rebases on every other PR; fixes change only the reported lines (no refactor); the required checks on `main` (`platform-checks`, `dbtest`, `smallfiles`) are an owner GitHub setting, not part of the PR.
 
 ### F00-U85 Consumer-inbox claim function (S, 0.5 d)
 - Acceptance: a claim function takes `pg_advisory_xact_lock(hash(consumer, event_id))` and looks up the current and the previous day partition before `INSERT`; retention days (2 versus 3) decided first; two-connection test with a crash between claim and handler; EXECUTE only for `draqen_app` as in #51; no direct app access to `consumer_inbox`.
@@ -164,6 +171,7 @@ Order (proposal awaiting owner; gate G0 and U29 are already merged):
 6. F00-U98 (tests only)
 7. F00-U59 (reads every definer function on the final tree)
 8. F00-U97 (last of the database units: marker file, removal of the two U29 exemptions, contract migration for `system_buckets`)
+9. F00-U100 (CI hygiene; last, so it rebases on everything; approved batch 39)
 Fill-ins when a worker is free: U89, U93, U84, U28, U27, F28-U01.
 Rules unchanged: one merger agent per merge job; `MERGE-PROGRESS.md` is the lock; all PRs rebase onto the current main (force-with-lease); after each merge fetch and confirm the merge SHA equals the tested tree.
 
@@ -171,13 +179,14 @@ Rules unchanged: one merger agent per merge job; `MERGE-PROGRESS.md` is the lock
 
 - Review protocol as batch 6: one independent review per PR (`bedrock-india/global.openai.gpt-6.1-terra`), evidence-first fixes, a **second round mandatory for U64 (integrity), U66 (changes a definer function and the authorization cache key) and U97 (limiter on the real roles)**, and for any PR whose first round has a Blocker in a lint, suite, role or policy; owner decisions recorded as proposals; coordinator cross-PR check on a throwaway branch (the lints, the U29 suite (`go test -race -tags=dbtest ./internal/platform/testkit/security`, about 313 s) as rebased, the role contract and `roles_conform_test.go` on the combined tree). Reviewers receive the Docker rules and run only with their own prefix.
 - CI: only the owner or U99 touches CI files; open (owner): required checks on `main`, the golangci hygiene unit, the catalogue sync policy.
-- Capacity: 8 PRs, review capacity 3 a day (U64, U66 and U97 need second rounds): about 4 review days. Implementation: with 8 workers the longest unit is 2.0 days, elapsed about 2 days; with one worker 6.5 session-days. Add about 1 day of batch overhead: about 5 days in parallel, about 8 days single worker. Batch 6 for comparison: 7.0 days of work, 8 PRs plus 4 fix PRs, 121 finding rows, merged in 7 calendar days (Nov 25 to Dec 1) with the CI repair.
+- Capacity: 9 PRs (8 approved units plus U100), review capacity 3 a day (U64, U66 and U97 need second rounds): about 4 review days. Implementation: with 8 workers the longest unit is 2.0 days, elapsed about 2 days; with one worker 7.5 session-days (6.5 without U100). Add about 1 day of batch overhead: about 5 days in parallel, about 8 days single worker. Batch 6 for comparison: 7.0 days of work, 8 PRs plus 4 fix PRs, 121 finding rows, merged in 7 calendar days (Nov 25 to Dec 1) with the CI repair.
 - If the owner states less review capacity, drop in this order: the fill-ins, U98, U59, U85, U96, U97, U66 (dropping U97 leaves the two U29 exemptions and the whole-table `system_buckets` policy in place); do not drop U99 (it removes the acknowledged lint rows) or U64 without dropping U66 first. The wave 1 critical path stays at 22.0 days; this batch opens U20 (after U96), U69 (after U64) and the platform-kit completion for F01 and F02.
 
-## 9. Owner questions (proposals awaiting owner; at most five)
+## 9. Owner decisions (ANSWERED Dec 3 2026, batch 39: every recommended answer)
 
-1. **Batch size and U29 approvals.** Approve the 8 units (about 6.5 days), or drop to 6 (without U59 and U85)? And say which of the 17 per-table decisions of the U29 review the owner approved before PR #34 merged (UNVERIFIED today; the suite records its exemptions with owner, reason, hard expiry and removal test, and who signs the approvals record)?
-2. **Migration names.** Approve `...000600_settings.sql` (U96), `...000610_authz_epochs.sql` (U66), `...000620_consumer_inbox_claim.sql` (U85, only if SQL is still needed), `...000630_audit_sealing.sql` (U64) (the follow-up took `...000520`) and, if U65 and U67 join, `...000700_user_cursor.sql`, `...000800_partition_classes.sql`, with the rule that the merger renames a file merged out of order?
-3. **U64 now or later, and the definer-function edit.** Include the audit sealer (L, integrity claim, second round) in this batch, and allow U66 to replace the body of `app.set_context` through `SET LOCAL ROLE draqen_definer` plus an additive `db.TxInfo` field (listed in its PR)?
-4. **CI hygiene.** Add a numbered unit that fixes the 101 `golangci-lint` findings and re-enables the linter with no baseline file (it would change the unit counts), and make `platform-checks`, `dbtest` and `smallfiles` required checks on `main`?
-5. **After the platform kit.** U15, U24, U30 and F27-I02 need Floci or AWS: schedule a Floci spike session (ceiling of the AWS plan unchanged) before the F01 and F02 identity modules, or start F01 and F02 on the database-only parts once U20, U21 and U23 are merged?
+1. **Batch size and U29: approved.** The 8 units U99, U85, U66, U64, U96, U98, U59, U97 (6.5 days); the U29 rework is replaced by the merged suite; the owner signs the approvals record of the exemptions. **Which of the 17 per-table decisions the owner approved before #34 merged: STILL UNVERIFIED** (the owner replied only "Recommended: tell me"; the owner must state it; recorded as unverified, not guessed).
+2. **Migration names: approved** with the renumbering: U96 `20260101000600_settings.sql`, U66 `20260101000610_authz_epochs.sql`, U85 `20260101000620_consumer_inbox_claim.sql` (only if SQL remains), U64 `20260101000630_audit_sealing.sql`; the rule that the merger renames a file merged out of order. The names of U65 and U67 (`...000700`, `...000800`) are not part of this batch and stay proposals until those units are chosen.
+3. **U64 now and the U66 definer-function edit: approved.** U66 replaces the body of `app.set_context` through `SET LOCAL ROLE draqen_definer` with an additive `db.TxInfo` field (listed in its PR); a second review round is mandatory for U64, U66 and U97.
+4. **CI hygiene: approved, numbered F00-U100** (M, 1.0 d, unit 9 of this batch, last in the order); the unit counts changed (1,226 to 1,227 units, 1,432.5 to 1,433.5 session-days). Making `platform-checks`, `dbtest` and `smallfiles` required checks on `main` is an owner GitHub setting (not a unit).
+5. **After the platform kit: approved.** Start the database-only parts of F01 and F02 once U20, U21 and U23 have merged, and run the Floci spike in parallel (ceiling of the AWS plan unchanged; the spike plan itself still needs `cdk diff` and the cost estimate).
+6. Open and carried (not part of this answer): authenticated tenant binding of the two tenant definer functions (batch 38a question 2, TODO 7.2 item 2a).

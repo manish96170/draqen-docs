@@ -1,12 +1,12 @@
 {
  "meta": {
-  "generated": "2026-12-03T09:41:40Z",
-  "tables": 379,
-  "columns": 5383,
-  "edges": 876,
-  "explicit_fks": 611,
-  "tenant_fks": 473,
-  "indexes": 837,
+  "generated": "2026-12-03T11:28:10Z",
+  "tables": 380,
+  "columns": 5390,
+  "edges": 878,
+  "explicit_fks": 613,
+  "tenant_fks": 475,
+  "indexes": 838,
   "domains": [
    {
     "num": "01",
@@ -34763,8 +34763,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 123,
-    "heading_line": 123,
+    "line": 125,
+    "heading_line": 125,
     "anchor": "51-projects",
     "heading": "5.1 `projects`",
     "section": "5.1",
@@ -35733,8 +35733,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 188,
-    "heading_line": 188,
+    "line": 190,
+    "heading_line": 190,
     "anchor": "52-project_teams",
     "heading": "5.2 `project_teams`",
     "section": "5.2",
@@ -35912,8 +35912,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 212,
-    "heading_line": 212,
+    "line": 214,
+    "heading_line": 214,
     "anchor": "53-project_members",
     "heading": "5.3 `project_members`",
     "section": "5.3",
@@ -36093,8 +36093,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 239,
-    "heading_line": 236,
+    "line": 241,
+    "heading_line": 238,
     "anchor": "54-project_labels-and-project_label_assignments",
     "heading": "5.4 `project_labels` and `project_label_assignments`",
     "section": "5.4",
@@ -36288,8 +36288,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 240,
-    "heading_line": 236,
+    "line": 242,
+    "heading_line": 238,
     "anchor": "54-project_labels-and-project_label_assignments",
     "heading": "5.4 `project_labels` and `project_label_assignments`",
     "section": "5.4",
@@ -36441,8 +36441,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 286,
-    "heading_line": 286,
+    "line": 288,
+    "heading_line": 288,
     "anchor": "55-project_updates",
     "heading": "5.5 `project_updates`",
     "section": "5.5",
@@ -36797,8 +36797,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 327,
-    "heading_line": 327,
+    "line": 329,
+    "heading_line": 329,
     "anchor": "56-project_dependencies",
     "heading": "5.6 `project_dependencies`",
     "section": "5.6",
@@ -37053,8 +37053,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 359,
-    "heading_line": 359,
+    "line": 361,
+    "heading_line": 361,
     "anchor": "57-project_resources",
     "heading": "5.7 `project_resources`",
     "section": "5.7",
@@ -37332,8 +37332,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 391,
-    "heading_line": 391,
+    "line": 393,
+    "heading_line": 393,
     "anchor": "58-project_templates",
     "heading": "5.8 `project_templates`",
     "section": "5.8",
@@ -37648,8 +37648,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 438,
-    "heading_line": 438,
+    "line": 440,
+    "heading_line": 440,
     "anchor": "59-project_subscribers",
     "heading": "5.9 `project_subscribers`",
     "section": "5.9",
@@ -37806,8 +37806,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 461,
-    "heading_line": 461,
+    "line": 463,
+    "heading_line": 463,
     "anchor": "510-project_snapshots",
     "heading": "5.10 `project_snapshots`",
     "section": "5.10",
@@ -38028,8 +38028,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 489,
-    "heading_line": 489,
+    "line": 491,
+    "heading_line": 491,
     "anchor": "511-milestones",
     "heading": "5.11 `milestones`",
     "section": "5.11",
@@ -38394,8 +38394,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 530,
-    "heading_line": 530,
+    "line": 532,
+    "heading_line": 532,
     "anchor": "512-project_statuses",
     "heading": "5.12 `project_statuses`",
     "section": "5.12",
@@ -38768,8 +38768,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 554,
-    "heading_line": 554,
+    "line": 556,
+    "heading_line": 556,
     "anchor": "513-initiatives",
     "heading": "5.13 `initiatives`",
     "section": "5.13",
@@ -39419,8 +39419,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 590,
-    "heading_line": 590,
+    "line": 592,
+    "heading_line": 592,
     "anchor": "514-initiative_updates",
     "heading": "5.14 `initiative_updates`",
     "section": "5.14",
@@ -39787,8 +39787,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 614,
-    "heading_line": 614,
+    "line": 616,
+    "heading_line": 616,
     "anchor": "515-initiative_relations",
     "heading": "5.15 `initiative_relations`",
     "section": "5.15",
@@ -40049,8 +40049,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 680,
-    "heading_line": 680,
+    "line": 682,
+    "heading_line": 682,
     "anchor": "516-initiative_projects",
     "heading": "5.16 `initiative_projects`",
     "section": "5.16",
@@ -40320,8 +40320,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 733,
-    "heading_line": 733,
+    "line": 735,
+    "heading_line": 735,
     "anchor": "517-initiative_label_assignments",
     "heading": "5.17 `initiative_label_assignments`",
     "section": "5.17",
@@ -40329,7 +40329,7 @@
    },
    "ref_only": false,
    "owner_hint": null,
-   "purpose": "the labels of an initiative (first release; including initiative labels is owner-approved Dec 3 2026, W1B7-O7; **the mechanism was decided by the assistant on the owner's delegation Dec 3 2026 (W1B7-P9), the owner may overturn**: ONE shared label set, the rows of `project_labels` (5.4) with `applies_to` containing `initiative`, plus this join table, the only new table).",
+   "purpose": "the labels of an initiative (first release; including initiative labels is owner-approved Dec 3 2026, W1B7-O7; **the mechanism was decided by the assistant on the owner's delegation Dec 3 2026 (W1B7-P9), confirmed by the owner Dec 3 2026 (batch 39)**: ONE shared label set, the rows of `project_labels` (5.4) with `applies_to` containing `initiative`, plus this join table, the only new table).",
    "columns": [
     {
      "name": "id",
@@ -40515,7 +40515,214 @@
    },
    "partitioning": [],
    "retention": [
-    "Retention: follows the initiative."
+    "Retention: follows the initiative"
+   ],
+   "jsonb": [],
+   "tags": [],
+   "has_workspace_id": true,
+   "owner": "planning-views-content",
+   "scope": "tenant"
+  },
+  {
+   "name": "initiative_issue_labels",
+   "domain": "planning-views-content",
+   "domain_num": "04",
+   "source": {
+    "file": "04-planning-views-content.md",
+    "line": 767,
+    "heading_line": 767,
+    "anchor": "518-initiative_issue_labels",
+    "heading": "5.18 `initiative_issue_labels`",
+    "section": "5.18",
+    "link": "../../data-model/04-planning-views-content.md#518-initiative_issue_labels"
+   },
+   "ref_only": false,
+   "owner_hint": null,
+   "purpose": "attaches an ordinary ISSUE label (`labels`, `02` 3.8) to ONE initiative so that the issues carrying the label roll into the initiative's progress and overdue count (ADR-015 13.10, F10 4.3, RULE-82 to RULE-86). **Owner-adopted Dec 3 2026 (batch 39), after the first release** (units U-F10-81 to U-F10-91; not in the first migration).",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null,
+     "notes": "PK; standard column",
+     "is_pk": true,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    },
+    {
+     "name": "workspace_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null,
+     "notes": "standard column",
+     "is_pk": false,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    },
+    {
+     "name": "initiative_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null,
+     "notes": "FK initiatives (5.13)",
+     "is_pk": false,
+     "is_fk": true,
+     "ref_table": "initiatives",
+     "ref_column": "id",
+     "source": "table"
+    },
+    {
+     "name": "label_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null,
+     "notes": "FK labels (`02` 3.8, the issue label table)",
+     "is_pk": false,
+     "is_fk": true,
+     "ref_table": "labels",
+     "ref_column": "id",
+     "source": "table"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()",
+     "notes": "standard column",
+     "is_pk": false,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    },
+    {
+     "name": "created_by_type",
+     "type": "text",
+     "nullable": false,
+     "default": "'user'",
+     "notes": "standard column",
+     "is_pk": false,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    },
+    {
+     "name": "created_by_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null,
+     "notes": "standard column",
+     "is_pk": false,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    }
+   ],
+   "flags": [],
+   "tier": "GA",
+   "also_defined_in": [],
+   "pk_inferred": false,
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    {
+     "columns": [
+      "workspace_id",
+      "id"
+     ],
+     "predicate": null
+    },
+    {
+     "columns": [
+      "workspace_id",
+      "label_id"
+     ],
+     "predicate": null
+    }
+   ],
+   "checks": [],
+   "fks": [
+    {
+     "columns": [
+      "workspace_id",
+      "initiative_id"
+     ],
+     "target": "initiatives",
+     "ref_columns": [
+      "workspace_id",
+      "id"
+     ],
+     "explicit": true,
+     "on_delete": "CASCADE",
+     "by_convention": null,
+     "composite": true,
+     "tenant": true,
+     "kind": "tenant",
+     "nullable": false,
+     "one_to_one": false
+    },
+    {
+     "columns": [
+      "workspace_id",
+      "label_id"
+     ],
+     "target": "labels",
+     "ref_columns": [
+      "workspace_id",
+      "id"
+     ],
+     "explicit": true,
+     "on_delete": "RESTRICT",
+     "by_convention": null,
+     "composite": true,
+     "tenant": true,
+     "kind": "tenant",
+     "nullable": false,
+     "one_to_one": true
+    }
+   ],
+   "polymorphic": [
+    {
+     "type_column": "created_by_type",
+     "id_column": "created_by_id",
+     "values": [],
+     "note": "standard column",
+     "targets": []
+    }
+   ],
+   "indexes": [
+    {
+     "name": null,
+     "columns": [
+      "workspace_id",
+      "initiative_id",
+      "label_id"
+     ],
+     "predicate": null,
+     "unique": false,
+     "method": null,
+     "purpose": "list the labels of an initiative, FK support"
+    }
+   ],
+   "events": [
+    "initiative.updated"
+   ],
+   "atoms": [],
+   "rls": {
+    "mode": "tenant",
+    "note": "RLS standard"
+   },
+   "partitioning": [],
+   "retention": [
+    "Retention: deleting an initiative removes its rows (a restore does not re-attach; the convert job removes them in its finalise step, F10 4.4); the delete flow, history and the 30-day trash window are in ADR-015 13.10."
    ],
    "jsonb": [],
    "tags": [],
@@ -40529,8 +40736,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 767,
-    "heading_line": 767,
+    "line": 799,
+    "heading_line": 799,
     "anchor": "61-cycles",
     "heading": "6.1 `cycles`",
     "section": "6.1",
@@ -41151,8 +41358,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 801,
-    "heading_line": 801,
+    "line": 833,
+    "heading_line": 833,
     "anchor": "62-cycle_snapshots",
     "heading": "6.2 `cycle_snapshots`",
     "section": "6.2",
@@ -41466,8 +41673,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 838,
-    "heading_line": 838,
+    "line": 870,
+    "heading_line": 870,
     "anchor": "63-member_capacity",
     "heading": "6.3 `member_capacity`",
     "section": "6.3",
@@ -41773,8 +41980,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 875,
-    "heading_line": 872,
+    "line": 907,
+    "heading_line": 904,
     "anchor": "64-cycle_completions-and-cycle_completion_items",
     "heading": "6.4 `cycle_completions` and `cycle_completion_items`",
     "section": "6.4",
@@ -42088,8 +42295,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 876,
-    "heading_line": 872,
+    "line": 908,
+    "heading_line": 904,
     "anchor": "64-cycle_completions-and-cycle_completion_items",
     "heading": "6.4 `cycle_completions` and `cycle_completion_items`",
     "section": "6.4",
@@ -42375,8 +42582,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 937,
-    "heading_line": 937,
+    "line": 969,
+    "heading_line": 969,
     "anchor": "71-versions",
     "heading": "7.1 `versions`",
     "section": "7.1",
@@ -42932,8 +43139,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 989,
-    "heading_line": 989,
+    "line": 1021,
+    "heading_line": 1021,
     "anchor": "72-issue_versions",
     "heading": "7.2 `issue_versions`",
     "section": "7.2",
@@ -43137,8 +43344,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1015,
-    "heading_line": 1015,
+    "line": 1047,
+    "heading_line": 1047,
     "anchor": "73-releases",
     "heading": "7.3 `releases`",
     "section": "7.3",
@@ -43557,8 +43764,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1060,
-    "heading_line": 1060,
+    "line": 1092,
+    "heading_line": 1092,
     "anchor": "74-release_pipelines",
     "heading": "7.4 `release_pipelines`",
     "section": "7.4",
@@ -43915,8 +44122,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1082,
-    "heading_line": 1082,
+    "line": 1114,
+    "heading_line": 1114,
     "anchor": "81-share_links",
     "heading": "8.1 `share_links`",
     "section": "8.1",
@@ -44420,8 +44627,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1117,
-    "heading_line": 1117,
+    "line": 1149,
+    "heading_line": 1149,
     "anchor": "91-saved_views",
     "heading": "9.1 `saved_views`",
     "section": "9.1",
@@ -44991,8 +45198,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1153,
-    "heading_line": 1153,
+    "line": 1185,
+    "heading_line": 1185,
     "anchor": "92-saved_view_versions",
     "heading": "9.2 `saved_view_versions`",
     "section": "9.2",
@@ -45237,8 +45444,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1181,
-    "heading_line": 1181,
+    "line": 1213,
+    "heading_line": 1213,
     "anchor": "93-saved_view_shares",
     "heading": "9.3 `saved_view_shares`",
     "section": "9.3",
@@ -45514,8 +45721,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1213,
-    "heading_line": 1213,
+    "line": 1245,
+    "heading_line": 1245,
     "anchor": "94-saved_view_subscriptions",
     "heading": "9.4 `saved_view_subscriptions`",
     "section": "9.4",
@@ -45831,8 +46038,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1250,
-    "heading_line": 1250,
+    "line": 1282,
+    "heading_line": 1282,
     "anchor": "95-saved_view_subscription_seen",
     "heading": "9.5 `saved_view_subscription_seen`",
     "section": "9.5",
@@ -45982,8 +46189,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1274,
-    "heading_line": 1274,
+    "line": 1306,
+    "heading_line": 1306,
     "anchor": "96-saved_view_pins",
     "heading": "9.6 `saved_view_pins`",
     "section": "9.6",
@@ -46240,8 +46447,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1369,
-    "heading_line": 1369,
+    "line": 1401,
+    "heading_line": 1401,
     "anchor": "99-saved_view_user_state-f08-r-f08-1",
     "heading": "9.9 `saved_view_user_state` (F08 R-F08-1)",
     "section": "9.9",
@@ -46463,8 +46670,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1398,
-    "heading_line": 1398,
+    "line": 1430,
+    "heading_line": 1430,
     "anchor": "101-favorites",
     "heading": "10.1 `favorites`",
     "section": "10.1",
@@ -46745,8 +46952,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1430,
-    "heading_line": 1430,
+    "line": 1462,
+    "heading_line": 1462,
     "anchor": "101b-favorite_folders",
     "heading": "10.1b `favorite_folders`",
     "section": "10.1b",
@@ -46930,8 +47137,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1455,
-    "heading_line": 1455,
+    "line": 1487,
+    "heading_line": 1487,
     "anchor": "102-recent_items",
     "heading": "10.2 `recent_items`",
     "section": "10.2",
@@ -47095,8 +47302,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1479,
-    "heading_line": 1479,
+    "line": 1511,
+    "heading_line": 1511,
     "anchor": "103-recent_searches",
     "heading": "10.3 `recent_searches`",
     "section": "10.3",
@@ -47295,8 +47502,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1507,
-    "heading_line": 1507,
+    "line": 1539,
+    "heading_line": 1539,
     "anchor": "111-dashboards",
     "heading": "11.1 `dashboards`",
     "section": "11.1",
@@ -47797,8 +48004,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1535,
-    "heading_line": 1535,
+    "line": 1567,
+    "heading_line": 1567,
     "anchor": "112-dashboard_widgets",
     "heading": "11.2 `dashboard_widgets`",
     "section": "11.2",
@@ -48101,8 +48308,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1570,
-    "heading_line": 1570,
+    "line": 1602,
+    "heading_line": 1602,
     "anchor": "113-dashboard_shares",
     "heading": "11.3 `dashboard_shares`",
     "section": "11.3",
@@ -48351,8 +48558,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1603,
-    "heading_line": 1600,
+    "line": 1635,
+    "heading_line": 1632,
     "anchor": "114-dashboard_schedules-and-dashboard_schedule_runs",
     "heading": "11.4 `dashboard_schedules` and `dashboard_schedule_runs`",
     "section": "11.4",
@@ -48774,8 +48981,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1604,
-    "heading_line": 1600,
+    "line": 1636,
+    "heading_line": 1632,
     "anchor": "114-dashboard_schedules-and-dashboard_schedule_runs",
     "heading": "11.4 `dashboard_schedules` and `dashboard_schedule_runs`",
     "section": "11.4",
@@ -49041,8 +49248,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1706,
-    "heading_line": 1706,
+    "line": 1738,
+    "heading_line": 1738,
     "anchor": "117-dashboard_role_templates",
     "heading": "11.7 `dashboard_role_templates`",
     "section": "11.7",
@@ -49274,8 +49481,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1737,
-    "heading_line": 1737,
+    "line": 1769,
+    "heading_line": 1769,
     "anchor": "118-bi_credentials-f23-r-f23-1",
     "heading": "11.8 `bi_credentials` (F23 R-F23-1)",
     "section": "11.8",
@@ -49562,8 +49769,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1778,
-    "heading_line": 1778,
+    "line": 1810,
+    "heading_line": 1810,
     "anchor": "121-daily_issue_stats-l0-full-grain",
     "heading": "12.1 `daily_issue_stats` (L0, full grain)",
     "section": "12.1",
@@ -49967,8 +50174,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1803,
-    "heading_line": 1803,
+    "line": 1835,
+    "heading_line": 1835,
     "anchor": "122-daily_issue_stats_team-l1-coarse",
     "heading": "12.2 `daily_issue_stats_team` (L1, coarse)",
     "section": "12.2",
@@ -50279,8 +50486,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1838,
-    "heading_line": 1838,
+    "line": 1870,
+    "heading_line": 1870,
     "anchor": "123-daily_issue_stats_by_label",
     "heading": "12.3 `daily_issue_stats_by_label`",
     "section": "12.3",
@@ -50508,8 +50715,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1867,
-    "heading_line": 1867,
+    "line": 1899,
+    "heading_line": 1899,
     "anchor": "124-daily_issue_stats_by_customer",
     "heading": "12.4 `daily_issue_stats_by_customer`",
     "section": "12.4",
@@ -50773,8 +50980,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1899,
-    "heading_line": 1899,
+    "line": 1931,
+    "heading_line": 1931,
     "anchor": "125-sla_stats_daily-sla-rollup-owned-here-s1",
     "heading": "12.5 `sla_stats_daily` (SLA rollup, owned here, S1)",
     "section": "12.5",
@@ -51176,8 +51383,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1950,
-    "heading_line": 1950,
+    "line": 1982,
+    "heading_line": 1982,
     "anchor": "126-daily_time_stats-time-rollups",
     "heading": "12.6 `daily_time_stats` (time rollups)",
     "section": "12.6",
@@ -51468,8 +51675,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1980,
-    "heading_line": 1980,
+    "line": 2012,
+    "heading_line": 2012,
     "anchor": "127-analytics_watermarks",
     "heading": "12.7 `analytics_watermarks`",
     "section": "12.7",
@@ -51643,8 +51850,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2023,
-    "heading_line": 2023,
+    "line": 2055,
+    "heading_line": 2055,
     "anchor": "129-analytics_cache-and-the-analytics-interface-contract",
     "heading": "12.9 `analytics_cache` and the `Analytics` interface contract",
     "section": "12.9",
@@ -51815,8 +52022,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2078,
-    "heading_line": 2078,
+    "line": 2110,
+    "heading_line": 2110,
     "anchor": "1210-security-levels-in-analytics-daily_issue_level_counts-sql-strategy-and-result-envelope-s1-p041",
     "heading": "12.10 Security levels in analytics: `daily_issue_level_counts`, SQL strategy and result envelope (S1, P04.1)",
     "section": "12.10",
@@ -52064,8 +52271,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2169,
-    "heading_line": 2169,
+    "line": 2201,
+    "heading_line": 2201,
     "anchor": "131-documents",
     "heading": "13.1 `documents`",
     "section": "13.1",
@@ -52937,8 +53144,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2212,
-    "heading_line": 2212,
+    "line": 2244,
+    "heading_line": 2244,
     "anchor": "132-document_versions",
     "heading": "13.2 `document_versions`",
     "section": "13.2",
@@ -53224,8 +53431,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2245,
-    "heading_line": 2245,
+    "line": 2277,
+    "heading_line": 2277,
     "anchor": "133-document_comments",
     "heading": "13.3 `document_comments`",
     "section": "13.3",
@@ -53655,8 +53862,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2287,
-    "heading_line": 2287,
+    "line": 2319,
+    "heading_line": 2319,
     "anchor": "134-document_templates",
     "heading": "13.4 `document_templates`",
     "section": "13.4",
@@ -53999,8 +54206,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2324,
-    "heading_line": 2324,
+    "line": 2356,
+    "heading_line": 2356,
     "anchor": "135-document_links",
     "heading": "13.5 `document_links`",
     "section": "13.5",
@@ -54249,8 +54456,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2355,
-    "heading_line": 2355,
+    "line": 2387,
+    "heading_line": 2387,
     "anchor": "136-doc_updates-yjs-update-log",
     "heading": "13.6 `doc_updates` (Yjs update log)",
     "section": "13.6",
@@ -54482,8 +54689,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2374,
-    "heading_line": 2374,
+    "line": 2406,
+    "heading_line": 2406,
     "anchor": "137-doc_snapshots-compaction",
     "heading": "13.7 `doc_snapshots` (compaction)",
     "section": "13.7",
@@ -54670,8 +54877,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2398,
-    "heading_line": 2398,
+    "line": 2430,
+    "heading_line": 2430,
     "anchor": "138-doc_rooms",
     "heading": "13.8 `doc_rooms`",
     "section": "13.8",
@@ -54892,8 +55099,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2429,
-    "heading_line": 2429,
+    "line": 2461,
+    "heading_line": 2461,
     "anchor": "139-collab_connections-unlogged-and-presence",
     "heading": "13.9 `collab_connections` (UNLOGGED) and presence",
     "section": "13.9",
@@ -55182,8 +55389,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2476,
-    "heading_line": 2476,
+    "line": 2508,
+    "heading_line": 2508,
     "anchor": "1310-collab_tickets_used-unlogged-f12-r-f12-3",
     "heading": "13.10 `collab_tickets_used` (UNLOGGED, F12 R-F12-3)",
     "section": "13.10",
@@ -55265,8 +55472,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2494,
-    "heading_line": 2494,
+    "line": 2526,
+    "heading_line": 2526,
     "anchor": "1311-collab_chunks-unlogged-f12-r-f12-4",
     "heading": "13.11 `collab_chunks` (UNLOGGED, F12 R-F12-4)",
     "section": "13.11",
@@ -55471,8 +55678,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2520,
-    "heading_line": 2520,
+    "line": 2552,
+    "heading_line": 2552,
     "anchor": "1312-lock-mode-sweeper-index-and-takeover-requests-doc_edit_requests-f12-r-f12-13-r-f12-14-r-f12-19-spike-s2b",
     "heading": "13.12 Lock mode: sweeper index and takeover requests `doc_edit_requests` (F12 R-F12-13, R-F12-14, R-F12-19; spike S2b)",
     "section": "13.12",
@@ -55769,8 +55976,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2555,
-    "heading_line": 2555,
+    "line": 2587,
+    "heading_line": 2587,
     "anchor": "1313-doc_drafts-server-drafts-f12-r-f12-15-s2b-d-1",
     "heading": "13.13 `doc_drafts` (server drafts, F12 R-F12-15; S2b D-1)",
     "section": "13.13",
@@ -56075,8 +56282,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2592,
-    "heading_line": 2592,
+    "line": 2624,
+    "heading_line": 2624,
     "anchor": "1314-doc_draft_deltas-f12-r-f12-19-s2b-condition-1",
     "heading": "13.14 `doc_draft_deltas` (F12 R-F12-19; S2b condition 1)",
     "section": "13.14",
@@ -56231,8 +56438,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2625,
-    "heading_line": 2625,
+    "line": 2657,
+    "heading_line": 2657,
     "anchor": "142-kb_sites",
     "heading": "14.2 `kb_sites`",
     "section": "14.2",
@@ -56566,8 +56773,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2661,
-    "heading_line": 2661,
+    "line": 2693,
+    "heading_line": 2693,
     "anchor": "143-kb_categories",
     "heading": "14.3 `kb_categories`",
     "section": "14.3",
@@ -56931,8 +57138,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2699,
-    "heading_line": 2699,
+    "line": 2731,
+    "heading_line": 2731,
     "anchor": "144-kb_translation_groups",
     "heading": "14.4 `kb_translation_groups`",
     "section": "14.4",
@@ -57076,8 +57283,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2723,
-    "heading_line": 2723,
+    "line": 2755,
+    "heading_line": 2755,
     "anchor": "145-kb_articles",
     "heading": "14.5 `kb_articles`",
     "section": "14.5",
@@ -57799,8 +58006,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2760,
-    "heading_line": 2760,
+    "line": 2792,
+    "heading_line": 2792,
     "anchor": "146-kb_article_versions",
     "heading": "14.6 `kb_article_versions`",
     "section": "14.6",
@@ -58306,8 +58513,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2806,
-    "heading_line": 2806,
+    "line": 2838,
+    "heading_line": 2838,
     "anchor": "147-kb_audience_scopes",
     "heading": "14.7 `kb_audience_scopes`",
     "section": "14.7",
@@ -58523,8 +58730,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2833,
-    "heading_line": 2833,
+    "line": 2865,
+    "heading_line": 2865,
     "anchor": "148-kb_feedback",
     "heading": "14.8 `kb_feedback`",
     "section": "14.8",
@@ -58851,8 +59058,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2868,
-    "heading_line": 2868,
+    "line": 2900,
+    "heading_line": 2900,
     "anchor": "149-kb_search_log",
     "heading": "14.9 `kb_search_log`",
     "section": "14.9",
@@ -59072,8 +59279,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2896,
-    "heading_line": 2896,
+    "line": 2928,
+    "heading_line": 2928,
     "anchor": "1410-kb_deflections",
     "heading": "14.10 `kb_deflections`",
     "section": "14.10",
@@ -59375,8 +59582,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2932,
-    "heading_line": 2929,
+    "line": 2964,
+    "heading_line": 2961,
     "anchor": "1411-kb_article_stats_daily-and-kb_daily_stats",
     "heading": "14.11 `kb_article_stats_daily` and `kb_daily_stats`",
     "section": "14.11",
@@ -59598,8 +59805,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2932,
-    "heading_line": 2929,
+    "line": 2964,
+    "heading_line": 2961,
     "anchor": "1411-kb_article_stats_daily-and-kb_daily_stats",
     "heading": "14.11 `kb_article_stats_daily` and `kb_daily_stats`",
     "section": "14.11",
@@ -59780,8 +59987,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2982,
-    "heading_line": 2982,
+    "line": 3014,
+    "heading_line": 3014,
     "anchor": "1412-kb_slug_redirects-f13-r-3",
     "heading": "14.12 `kb_slug_redirects` (F13 R-3)",
     "section": "14.12",
@@ -59913,8 +60120,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 3003,
-    "heading_line": 3003,
+    "line": 3035,
+    "heading_line": 3035,
     "anchor": "1413-kb_event_buffer-unlogged-f13-r-4",
     "heading": "14.13 `kb_event_buffer` (UNLOGGED, F13 R-4)",
     "section": "14.13",
@@ -60067,8 +60274,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 3028,
-    "heading_line": 3028,
+    "line": 3060,
+    "heading_line": 3060,
     "anchor": "14a-domain-history-planning_events",
     "heading": "14a. Domain history: `planning_events`",
     "section": "14a",
@@ -119560,6 +119767,44 @@
    "id": "e299"
   },
   {
+   "from": "initiative_issue_labels",
+   "to": "initiatives",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "initiative_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": "CASCADE",
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e300"
+  },
+  {
+   "from": "initiative_issue_labels",
+   "to": "labels",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "label_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": "RESTRICT",
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": true,
+   "source": "table",
+   "id": "e301"
+  },
+  {
    "from": "cycles",
    "to": "import_jobs",
    "kind": "tenant",
@@ -119576,7 +119821,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e300"
+   "id": "e302"
   },
   {
    "from": "cycles",
@@ -119595,7 +119840,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e301"
+   "id": "e303"
   },
   {
    "from": "cycles",
@@ -119614,7 +119859,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e302"
+   "id": "e304"
   },
   {
    "from": "cycle_snapshots",
@@ -119633,7 +119878,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e303"
+   "id": "e305"
   },
   {
    "from": "member_capacity",
@@ -119652,7 +119897,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e304"
+   "id": "e306"
   },
   {
    "from": "member_capacity",
@@ -119671,7 +119916,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e305"
+   "id": "e307"
   },
   {
    "from": "member_capacity",
@@ -119690,7 +119935,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e306"
+   "id": "e308"
   },
   {
    "from": "member_capacity",
@@ -119707,7 +119952,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e307"
+   "id": "e309"
   },
   {
    "from": "cycle_completions",
@@ -119726,7 +119971,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e308"
+   "id": "e310"
   },
   {
    "from": "cycle_completions",
@@ -119745,7 +119990,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e309"
+   "id": "e311"
   },
   {
    "from": "cycle_completions",
@@ -119764,7 +120009,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e310"
+   "id": "e312"
   },
   {
    "from": "cycle_completions",
@@ -119783,7 +120028,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e311"
+   "id": "e313"
   },
   {
    "from": "cycle_completion_items",
@@ -119802,7 +120047,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e312"
+   "id": "e314"
   },
   {
    "from": "cycle_completion_items",
@@ -119821,7 +120066,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e313"
+   "id": "e315"
   },
   {
    "from": "cycle_completion_items",
@@ -119840,7 +120085,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e314"
+   "id": "e316"
   },
   {
    "from": "cycle_completion_items",
@@ -119859,7 +120104,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e315"
+   "id": "e317"
   },
   {
    "from": "cycle_completion_items",
@@ -119878,7 +120123,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e316"
+   "id": "e318"
   },
   {
    "from": "versions",
@@ -119897,7 +120142,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e317"
+   "id": "e319"
   },
   {
    "from": "versions",
@@ -119916,7 +120161,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e318"
+   "id": "e320"
   },
   {
    "from": "versions",
@@ -119935,7 +120180,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e319"
+   "id": "e321"
   },
   {
    "from": "versions",
@@ -119954,7 +120199,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e320"
+   "id": "e322"
   },
   {
    "from": "issue_versions",
@@ -119973,7 +120218,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e321"
+   "id": "e323"
   },
   {
    "from": "issue_versions",
@@ -119992,7 +120237,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e322"
+   "id": "e324"
   },
   {
    "from": "issue_versions",
@@ -120011,7 +120256,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e323"
+   "id": "e325"
   },
   {
    "from": "releases",
@@ -120030,7 +120275,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e324"
+   "id": "e326"
   },
   {
    "from": "releases",
@@ -120049,7 +120294,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e325"
+   "id": "e327"
   },
   {
    "from": "release_pipelines",
@@ -120068,7 +120313,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e326"
+   "id": "e328"
   },
   {
    "from": "release_pipelines",
@@ -120087,7 +120332,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e327"
+   "id": "e329"
   },
   {
    "from": "share_links",
@@ -120106,7 +120351,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e328"
+   "id": "e330"
   },
   {
    "from": "share_links",
@@ -120125,7 +120370,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e329"
+   "id": "e331"
   },
   {
    "from": "share_links",
@@ -120142,7 +120387,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e330"
+   "id": "e332"
   },
   {
    "from": "saved_views",
@@ -120161,7 +120406,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e331"
+   "id": "e333"
   },
   {
    "from": "saved_views",
@@ -120178,7 +120423,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e332"
+   "id": "e334"
   },
   {
    "from": "saved_view_versions",
@@ -120197,7 +120442,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e333"
+   "id": "e335"
   },
   {
    "from": "saved_view_versions",
@@ -120216,7 +120461,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e334"
+   "id": "e336"
   },
   {
    "from": "saved_view_shares",
@@ -120235,7 +120480,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e335"
+   "id": "e337"
   },
   {
    "from": "saved_view_subscriptions",
@@ -120254,7 +120499,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e336"
+   "id": "e338"
   },
   {
    "from": "saved_view_subscriptions",
@@ -120273,7 +120518,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e337"
+   "id": "e339"
   },
   {
    "from": "saved_view_subscriptions",
@@ -120290,7 +120535,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e338"
+   "id": "e340"
   },
   {
    "from": "saved_view_subscription_seen",
@@ -120309,7 +120554,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e339"
+   "id": "e341"
   },
   {
    "from": "saved_view_pins",
@@ -120328,7 +120573,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e340"
+   "id": "e342"
   },
   {
    "from": "saved_view_pins",
@@ -120347,7 +120592,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e341"
+   "id": "e343"
   },
   {
    "from": "saved_view_pins",
@@ -120366,7 +120611,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e342"
+   "id": "e344"
   },
   {
    "from": "saved_view_user_state",
@@ -120385,7 +120630,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e343"
+   "id": "e345"
   },
   {
    "from": "saved_view_user_state",
@@ -120404,48 +120649,10 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e344"
-  },
-  {
-   "from": "favorites",
-   "to": "workspace_members",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "user_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "user_id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e345"
-  },
-  {
-   "from": "favorites",
-   "to": "favorite_folders",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "folder_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": "SET NULL",
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
    "id": "e346"
   },
   {
-   "from": "favorite_folders",
+   "from": "favorites",
    "to": "workspace_members",
    "kind": "tenant",
    "columns": [
@@ -120464,26 +120671,26 @@
    "id": "e347"
   },
   {
-   "from": "recent_items",
-   "to": "workspace_members",
+   "from": "favorites",
+   "to": "favorite_folders",
    "kind": "tenant",
    "columns": [
     "workspace_id",
-    "user_id"
+    "folder_id"
    ],
    "ref_columns": [
     "workspace_id",
-    "user_id"
+    "id"
    ],
-   "on_delete": null,
+   "on_delete": "SET NULL",
    "inferred": false,
-   "nullable": false,
+   "nullable": true,
    "one_to_one": false,
    "source": "table",
    "id": "e348"
   },
   {
-   "from": "recent_searches",
+   "from": "favorite_folders",
    "to": "workspace_members",
    "kind": "tenant",
    "columns": [
@@ -120502,6 +120709,44 @@
    "id": "e349"
   },
   {
+   "from": "recent_items",
+   "to": "workspace_members",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "user_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "user_id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e350"
+  },
+  {
+   "from": "recent_searches",
+   "to": "workspace_members",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "user_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "user_id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e351"
+  },
+  {
    "from": "recent_searches",
    "to": "users",
    "kind": "fk",
@@ -120516,7 +120761,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e350"
+   "id": "e352"
   },
   {
    "from": "dashboards",
@@ -120535,7 +120780,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e351"
+   "id": "e353"
   },
   {
    "from": "dashboards",
@@ -120554,7 +120799,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e352"
+   "id": "e354"
   },
   {
    "from": "dashboards",
@@ -120571,7 +120816,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e353"
+   "id": "e355"
   },
   {
    "from": "dashboard_widgets",
@@ -120590,7 +120835,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e354"
+   "id": "e356"
   },
   {
    "from": "dashboard_shares",
@@ -120609,7 +120854,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e355"
+   "id": "e357"
   },
   {
    "from": "dashboard_schedules",
@@ -120628,7 +120873,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e356"
+   "id": "e358"
   },
   {
    "from": "dashboard_schedules",
@@ -120647,7 +120892,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e357"
+   "id": "e359"
   },
   {
    "from": "dashboard_schedule_runs",
@@ -120666,7 +120911,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e358"
+   "id": "e360"
   },
   {
    "from": "dashboard_schedule_runs",
@@ -120685,7 +120930,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e359"
+   "id": "e361"
   },
   {
    "from": "dashboard_role_templates",
@@ -120704,7 +120949,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e360"
+   "id": "e362"
   },
   {
    "from": "dashboard_role_templates",
@@ -120723,7 +120968,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e361"
+   "id": "e363"
   },
   {
    "from": "bi_credentials",
@@ -120742,7 +120987,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e362"
+   "id": "e364"
   },
   {
    "from": "bi_credentials",
@@ -120761,7 +121006,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e363"
+   "id": "e365"
   },
   {
    "from": "documents",
@@ -120780,7 +121025,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e364"
+   "id": "e366"
   },
   {
    "from": "documents",
@@ -120799,7 +121044,7 @@
    "nullable": true,
    "one_to_one": true,
    "source": "table",
-   "id": "e365"
+   "id": "e367"
   },
   {
    "from": "documents",
@@ -120818,7 +121063,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e366"
+   "id": "e368"
   },
   {
    "from": "documents",
@@ -120837,7 +121082,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e367"
+   "id": "e369"
   },
   {
    "from": "documents",
@@ -120856,7 +121101,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e368"
+   "id": "e370"
   },
   {
    "from": "documents",
@@ -120875,7 +121120,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e369"
+   "id": "e371"
   },
   {
    "from": "documents",
@@ -120892,7 +121137,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e370"
+   "id": "e372"
   },
   {
    "from": "documents",
@@ -120909,7 +121154,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e371"
+   "id": "e373"
   },
   {
    "from": "document_versions",
@@ -120928,7 +121173,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e372"
+   "id": "e374"
   },
   {
    "from": "document_comments",
@@ -120947,7 +121192,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e373"
+   "id": "e375"
   },
   {
    "from": "document_comments",
@@ -120966,7 +121211,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e374"
+   "id": "e376"
   },
   {
    "from": "document_comments",
@@ -120985,7 +121230,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e375"
+   "id": "e377"
   },
   {
    "from": "document_comments",
@@ -121004,7 +121249,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e376"
+   "id": "e378"
   },
   {
    "from": "document_templates",
@@ -121023,7 +121268,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e377"
+   "id": "e379"
   },
   {
    "from": "document_links",
@@ -121042,7 +121287,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e378"
+   "id": "e380"
   },
   {
    "from": "doc_updates",
@@ -121061,7 +121306,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e379"
+   "id": "e381"
   },
   {
    "from": "doc_snapshots",
@@ -121080,7 +121325,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e380"
+   "id": "e382"
   },
   {
    "from": "doc_rooms",
@@ -121099,7 +121344,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e381"
+   "id": "e383"
   },
   {
    "from": "collab_connections",
@@ -121118,7 +121363,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e382"
+   "id": "e384"
   },
   {
    "from": "collab_connections",
@@ -121137,7 +121382,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e383"
+   "id": "e385"
   },
   {
    "from": "collab_connections",
@@ -121154,48 +121399,10 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e384"
-  },
-  {
-   "from": "collab_chunks",
-   "to": "documents",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "document_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e385"
-  },
-  {
-   "from": "collab_chunks",
-   "to": "workspace_members",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "user_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "user_id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
    "id": "e386"
   },
   {
-   "from": "doc_edit_requests",
+   "from": "collab_chunks",
    "to": "documents",
    "kind": "tenant",
    "columns": [
@@ -121214,6 +121421,44 @@
    "id": "e387"
   },
   {
+   "from": "collab_chunks",
+   "to": "workspace_members",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "user_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "user_id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e388"
+  },
+  {
+   "from": "doc_edit_requests",
+   "to": "documents",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "document_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e389"
+  },
+  {
    "from": "doc_edit_requests",
    "to": "workspace_members",
    "kind": "tenant",
@@ -121230,7 +121475,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e388"
+   "id": "e390"
   },
   {
    "from": "doc_edit_requests",
@@ -121249,7 +121494,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e389"
+   "id": "e391"
   },
   {
    "from": "doc_drafts",
@@ -121268,7 +121513,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e390"
+   "id": "e392"
   },
   {
    "from": "doc_drafts",
@@ -121287,7 +121532,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e391"
+   "id": "e393"
   },
   {
    "from": "doc_draft_deltas",
@@ -121308,7 +121553,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e392"
+   "id": "e394"
   },
   {
    "from": "kb_categories",
@@ -121327,7 +121572,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e393"
+   "id": "e395"
   },
   {
    "from": "kb_categories",
@@ -121346,7 +121591,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e394"
+   "id": "e396"
   },
   {
    "from": "kb_articles",
@@ -121365,7 +121610,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e395"
+   "id": "e397"
   },
   {
    "from": "kb_articles",
@@ -121384,7 +121629,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e396"
+   "id": "e398"
   },
   {
    "from": "kb_articles",
@@ -121403,7 +121648,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e397"
+   "id": "e399"
   },
   {
    "from": "kb_articles",
@@ -121422,7 +121667,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e398"
+   "id": "e400"
   },
   {
    "from": "kb_articles",
@@ -121439,7 +121684,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e399"
+   "id": "e401"
   },
   {
    "from": "kb_article_versions",
@@ -121458,7 +121703,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e400"
+   "id": "e402"
   },
   {
    "from": "kb_article_versions",
@@ -121477,7 +121722,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e401"
+   "id": "e403"
   },
   {
    "from": "kb_article_versions",
@@ -121496,7 +121741,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e402"
+   "id": "e404"
   },
   {
    "from": "kb_article_versions",
@@ -121515,7 +121760,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e403"
+   "id": "e405"
   },
   {
    "from": "kb_article_versions",
@@ -121534,7 +121779,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e404"
+   "id": "e406"
   },
   {
    "from": "kb_article_versions",
@@ -121553,7 +121798,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e405"
+   "id": "e407"
   },
   {
    "from": "kb_feedback",
@@ -121572,7 +121817,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e406"
+   "id": "e408"
   },
   {
    "from": "kb_feedback",
@@ -121591,7 +121836,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e407"
+   "id": "e409"
   },
   {
    "from": "kb_feedback",
@@ -121610,7 +121855,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e408"
+   "id": "e410"
   },
   {
    "from": "kb_deflections",
@@ -121629,7 +121874,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e409"
+   "id": "e411"
   },
   {
    "from": "kb_deflections",
@@ -121648,7 +121893,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e410"
+   "id": "e412"
   },
   {
    "from": "kb_deflections",
@@ -121667,7 +121912,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e411"
+   "id": "e413"
   },
   {
    "from": "kb_article_stats_daily",
@@ -121686,7 +121931,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e412"
+   "id": "e414"
   },
   {
    "from": "customer_tiers",
@@ -121705,7 +121950,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e413"
+   "id": "e415"
   },
   {
    "from": "customer_tiers",
@@ -121724,7 +121969,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e414"
+   "id": "e416"
   },
   {
    "from": "customers",
@@ -121743,7 +121988,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e415"
+   "id": "e417"
   },
   {
    "from": "customers",
@@ -121762,7 +122007,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e416"
+   "id": "e418"
   },
   {
    "from": "customers",
@@ -121781,7 +122026,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e417"
+   "id": "e419"
   },
   {
    "from": "customers",
@@ -121800,7 +122045,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e418"
+   "id": "e420"
   },
   {
    "from": "customers",
@@ -121819,7 +122064,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e419"
+   "id": "e421"
   },
   {
    "from": "customers",
@@ -121838,7 +122083,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e420"
+   "id": "e422"
   },
   {
    "from": "customers",
@@ -121857,7 +122102,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e421"
+   "id": "e423"
   },
   {
    "from": "customers",
@@ -121874,46 +122119,10 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e422"
-  },
-  {
-   "from": "customer_domains",
-   "to": "customers",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "customer_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e423"
-  },
-  {
-   "from": "customer_domains",
-   "to": "users",
-   "kind": "fk",
-   "columns": [
-    "verified_by_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
    "id": "e424"
   },
   {
-   "from": "customer_contacts",
+   "from": "customer_domains",
    "to": "customers",
    "kind": "tenant",
    "columns": [
@@ -121932,6 +122141,42 @@
    "id": "e425"
   },
   {
+   "from": "customer_domains",
+   "to": "users",
+   "kind": "fk",
+   "columns": [
+    "verified_by_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e426"
+  },
+  {
+   "from": "customer_contacts",
+   "to": "customers",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "customer_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e427"
+  },
+  {
    "from": "customer_contacts",
    "to": "users",
    "kind": "fk",
@@ -121946,7 +122191,7 @@
    "nullable": true,
    "one_to_one": true,
    "source": "table",
-   "id": "e426"
+   "id": "e428"
   },
   {
    "from": "customer_contacts",
@@ -121963,7 +122208,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e427"
+   "id": "e429"
   },
   {
    "from": "customer_requests",
@@ -121982,48 +122227,10 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e428"
-  },
-  {
-   "from": "customer_requests",
-   "to": "customers",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "customer_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e429"
-  },
-  {
-   "from": "customer_requests",
-   "to": "email_messages",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "source_email_message_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
    "id": "e430"
   },
   {
-   "from": "customer_request_issues",
+   "from": "customer_requests",
    "to": "customers",
    "kind": "tenant",
    "columns": [
@@ -122042,6 +122249,44 @@
    "id": "e431"
   },
   {
+   "from": "customer_requests",
+   "to": "email_messages",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "source_email_message_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e432"
+  },
+  {
+   "from": "customer_request_issues",
+   "to": "customers",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "customer_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e433"
+  },
+  {
    "from": "customer_request_issues",
    "to": "issues",
    "kind": "tenant",
@@ -122058,7 +122303,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e432"
+   "id": "e434"
   },
   {
    "from": "customer_request_issues",
@@ -122077,7 +122322,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e433"
+   "id": "e435"
   },
   {
    "from": "customer_request_issues",
@@ -122094,7 +122339,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e434"
+   "id": "e436"
   },
   {
    "from": "customer_notes",
@@ -122113,7 +122358,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e435"
+   "id": "e437"
   },
   {
    "from": "customer_merges",
@@ -122132,7 +122377,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e436"
+   "id": "e438"
   },
   {
    "from": "customer_merges",
@@ -122151,7 +122396,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e437"
+   "id": "e439"
   },
   {
    "from": "customer_merges",
@@ -122168,7 +122413,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e438"
+   "id": "e440"
   },
   {
    "from": "customer_merges",
@@ -122185,7 +122430,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e439"
+   "id": "e441"
   },
   {
    "from": "customer_projects",
@@ -122204,7 +122449,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e440"
+   "id": "e442"
   },
   {
    "from": "customer_projects",
@@ -122223,7 +122468,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e441"
+   "id": "e443"
   },
   {
    "from": "customer_projects",
@@ -122240,7 +122485,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e442"
+   "id": "e444"
   },
   {
    "from": "calendar_hours",
@@ -122259,7 +122504,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e443"
+   "id": "e445"
   },
   {
    "from": "holidays",
@@ -122278,7 +122523,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e444"
+   "id": "e446"
   },
   {
    "from": "sla_calendar_assignments",
@@ -122297,48 +122542,10 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e445"
-  },
-  {
-   "from": "sla_calendar_assignments",
-   "to": "teams",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "team_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": true,
-   "source": "table",
-   "id": "e446"
-  },
-  {
-   "from": "sla_policies",
-   "to": "sla_policy_versions",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "current_version_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
    "id": "e447"
   },
   {
-   "from": "sla_policies",
+   "from": "sla_calendar_assignments",
    "to": "teams",
    "kind": "tenant",
    "columns": [
@@ -122357,6 +122564,44 @@
    "id": "e448"
   },
   {
+   "from": "sla_policies",
+   "to": "sla_policy_versions",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "current_version_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e449"
+  },
+  {
+   "from": "sla_policies",
+   "to": "teams",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "team_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": true,
+   "one_to_one": true,
+   "source": "table",
+   "id": "e450"
+  },
+  {
    "from": "sla_policy_versions",
    "to": "sla_policies",
    "kind": "tenant",
@@ -122373,7 +122618,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e449"
+   "id": "e451"
   },
   {
    "from": "sla_policy_versions",
@@ -122390,7 +122635,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e450"
+   "id": "e452"
   },
   {
    "from": "sla_targets",
@@ -122409,7 +122654,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e451"
+   "id": "e453"
   },
   {
    "from": "sla_targets",
@@ -122428,7 +122673,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e452"
+   "id": "e454"
   },
   {
    "from": "sla_applicability_rules",
@@ -122447,7 +122692,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e453"
+   "id": "e455"
   },
   {
    "from": "sla_applicability_rules",
@@ -122466,7 +122711,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e454"
+   "id": "e456"
   },
   {
    "from": "sla_pause_rules",
@@ -122485,7 +122730,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e455"
+   "id": "e457"
   },
   {
    "from": "sla_pause_rules",
@@ -122504,7 +122749,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e456"
+   "id": "e458"
   },
   {
    "from": "issue_sla",
@@ -122523,7 +122768,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e457"
+   "id": "e459"
   },
   {
    "from": "issue_sla",
@@ -122542,7 +122787,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e458"
+   "id": "e460"
   },
   {
    "from": "issue_sla",
@@ -122561,7 +122806,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e459"
+   "id": "e461"
   },
   {
    "from": "issue_sla",
@@ -122580,7 +122825,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e460"
+   "id": "e462"
   },
   {
    "from": "issue_sla_pauses",
@@ -122599,7 +122844,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e461"
+   "id": "e463"
   },
   {
    "from": "issue_sla_pauses",
@@ -122618,7 +122863,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e462"
+   "id": "e464"
   },
   {
    "from": "issue_sla_pauses",
@@ -122637,7 +122882,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e463"
+   "id": "e465"
   },
   {
    "from": "sla_overrides",
@@ -122656,48 +122901,10 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e464"
-  },
-  {
-   "from": "canned_response_categories",
-   "to": "teams",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "team_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e465"
-  },
-  {
-   "from": "canned_responses",
-   "to": "canned_response_categories",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "category_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
    "id": "e466"
   },
   {
-   "from": "canned_responses",
+   "from": "canned_response_categories",
    "to": "teams",
    "kind": "tenant",
    "columns": [
@@ -122717,6 +122924,44 @@
   },
   {
    "from": "canned_responses",
+   "to": "canned_response_categories",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "category_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e468"
+  },
+  {
+   "from": "canned_responses",
+   "to": "teams",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "team_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e469"
+  },
+  {
+   "from": "canned_responses",
    "to": "languages",
    "kind": "fk",
    "columns": [
@@ -122730,7 +122975,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e468"
+   "id": "e470"
   },
   {
    "from": "canned_response_translations",
@@ -122747,7 +122992,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e469"
+   "id": "e471"
   },
   {
    "from": "canned_response_translations",
@@ -122764,7 +123009,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e470"
+   "id": "e472"
   },
   {
    "from": "macros",
@@ -122783,7 +123028,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e471"
+   "id": "e473"
   },
   {
    "from": "csat_survey_templates",
@@ -122802,7 +123047,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e472"
+   "id": "e474"
   },
   {
    "from": "csat_surveys",
@@ -122821,7 +123066,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e473"
+   "id": "e475"
   },
   {
    "from": "csat_surveys",
@@ -122840,7 +123085,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e474"
+   "id": "e476"
   },
   {
    "from": "csat_surveys",
@@ -122859,7 +123104,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e475"
+   "id": "e477"
   },
   {
    "from": "csat_surveys",
@@ -122876,7 +123121,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e476"
+   "id": "e478"
   },
   {
    "from": "csat_surveys",
@@ -122895,7 +123140,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e477"
+   "id": "e479"
   },
   {
    "from": "csat_surveys",
@@ -122912,7 +123157,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e478"
+   "id": "e480"
   },
   {
    "from": "csat_responses",
@@ -122929,7 +123174,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e479"
+   "id": "e481"
   },
   {
    "from": "csat_responses",
@@ -122948,7 +123193,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e480"
+   "id": "e482"
   },
   {
    "from": "csat_responses",
@@ -122967,7 +123212,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e481"
+   "id": "e483"
   },
   {
    "from": "csat_responses",
@@ -122986,7 +123231,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e482"
+   "id": "e484"
   },
   {
    "from": "email_domains",
@@ -123005,7 +123250,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e483"
+   "id": "e485"
   },
   {
    "from": "intake_sources",
@@ -123024,7 +123269,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e484"
+   "id": "e486"
   },
   {
    "from": "intake_sources",
@@ -123043,7 +123288,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e485"
+   "id": "e487"
   },
   {
    "from": "intake_sources",
@@ -123062,7 +123307,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e486"
+   "id": "e488"
   },
   {
    "from": "intake_sources",
@@ -123081,7 +123326,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e487"
+   "id": "e489"
   },
   {
    "from": "email_addresses",
@@ -123100,7 +123345,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e488"
+   "id": "e490"
   },
   {
    "from": "email_addresses",
@@ -123119,7 +123364,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e489"
+   "id": "e491"
   },
   {
    "from": "email_addresses",
@@ -123138,7 +123383,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e490"
+   "id": "e492"
   },
   {
    "from": "email_addresses",
@@ -123157,7 +123402,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e491"
+   "id": "e493"
   },
   {
    "from": "email_messages",
@@ -123176,7 +123421,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e492"
+   "id": "e494"
   },
   {
    "from": "email_messages",
@@ -123195,7 +123440,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e493"
+   "id": "e495"
   },
   {
    "from": "email_messages",
@@ -123214,7 +123459,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e494"
+   "id": "e496"
   },
   {
    "from": "email_messages",
@@ -123231,7 +123476,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e495"
+   "id": "e497"
   },
   {
    "from": "email_message_attachments",
@@ -123250,7 +123495,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e496"
+   "id": "e498"
   },
   {
    "from": "email_message_attachments",
@@ -123269,7 +123514,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e497"
+   "id": "e499"
   },
   {
    "from": "email_message_attachments",
@@ -123288,7 +123533,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e498"
+   "id": "e500"
   },
   {
    "from": "issue_email_participants",
@@ -123307,7 +123552,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e499"
+   "id": "e501"
   },
   {
    "from": "issue_email_participants",
@@ -123326,7 +123571,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e500"
+   "id": "e502"
   },
   {
    "from": "issue_email_participants",
@@ -123345,7 +123590,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e501"
+   "id": "e503"
   },
   {
    "from": "issue_email_participants",
@@ -123362,7 +123607,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e502"
+   "id": "e504"
   },
   {
    "from": "email_suppressions",
@@ -123381,7 +123626,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e503"
+   "id": "e505"
   },
   {
    "from": "email_suppressions",
@@ -123400,7 +123645,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e504"
+   "id": "e506"
   },
   {
    "from": "email_suppressions",
@@ -123417,7 +123662,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e505"
+   "id": "e507"
   },
   {
    "from": "presence",
@@ -123436,7 +123681,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e506"
+   "id": "e508"
   },
   {
    "from": "presence",
@@ -123453,7 +123698,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e507"
+   "id": "e509"
   },
   {
    "from": "email_templates",
@@ -123472,7 +123717,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e508"
+   "id": "e510"
   },
   {
    "from": "email_templates",
@@ -123489,7 +123734,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e509"
+   "id": "e511"
   },
   {
    "from": "queue_rr_state",
@@ -123506,7 +123751,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e510"
+   "id": "e512"
   },
   {
    "from": "queue_rr_state",
@@ -123525,7 +123770,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e511"
+   "id": "e513"
   },
   {
    "from": "rules",
@@ -123544,7 +123789,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e512"
+   "id": "e514"
   },
   {
    "from": "rules",
@@ -123563,7 +123808,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e513"
+   "id": "e515"
   },
   {
    "from": "rules",
@@ -123580,7 +123825,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e514"
+   "id": "e516"
   },
   {
    "from": "rule_scope_items",
@@ -123599,7 +123844,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e515"
+   "id": "e517"
   },
   {
    "from": "rule_references",
@@ -123618,7 +123863,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e516"
+   "id": "e518"
   },
   {
    "from": "rule_schedules",
@@ -123637,7 +123882,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e517"
+   "id": "e519"
   },
   {
    "from": "rule_run_actions",
@@ -123658,7 +123903,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e518"
+   "id": "e520"
   },
   {
    "from": "rule_delays",
@@ -123677,7 +123922,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e519"
+   "id": "e521"
   },
   {
    "from": "rule_chain_visits",
@@ -123696,7 +123941,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e520"
+   "id": "e522"
   },
   {
    "from": "webhooks",
@@ -123715,7 +123960,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e521"
+   "id": "e523"
   },
   {
    "from": "webhooks",
@@ -123732,7 +123977,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e522"
+   "id": "e524"
   },
   {
    "from": "webhooks",
@@ -123749,7 +123994,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e523"
+   "id": "e525"
   },
   {
    "from": "webhook_teams",
@@ -123768,7 +124013,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e524"
+   "id": "e526"
   },
   {
    "from": "webhook_teams",
@@ -123787,7 +124032,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e525"
+   "id": "e527"
   },
   {
    "from": "incoming_webhook_endpoints",
@@ -123806,7 +124051,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e526"
+   "id": "e528"
   },
   {
    "from": "integrations",
@@ -123825,7 +124070,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e527"
+   "id": "e529"
   },
   {
    "from": "integrations",
@@ -123842,7 +124087,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e528"
+   "id": "e530"
   },
   {
    "from": "user_integration_accounts",
@@ -123861,7 +124106,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e529"
+   "id": "e531"
   },
   {
    "from": "user_integration_accounts",
@@ -123878,7 +124123,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e530"
+   "id": "e532"
   },
   {
    "from": "managed_secrets",
@@ -123897,7 +124142,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e531"
+   "id": "e533"
   },
   {
    "from": "managed_secrets",
@@ -123916,7 +124161,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e532"
+   "id": "e534"
   },
   {
    "from": "managed_secrets",
@@ -123935,7 +124180,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e533"
+   "id": "e535"
   },
   {
    "from": "managed_secret_versions",
@@ -123954,7 +124199,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e534"
+   "id": "e536"
   },
   {
    "from": "mcp_settings",
@@ -123971,7 +124216,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e535"
+   "id": "e537"
   },
   {
    "from": "git_repo_links",
@@ -123990,48 +124235,10 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e536"
-  },
-  {
-   "from": "git_repo_links",
-   "to": "teams",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "team_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e537"
-  },
-  {
-   "from": "git_status_mappings",
-   "to": "rules",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "rule_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
    "id": "e538"
   },
   {
-   "from": "git_status_mappings",
+   "from": "git_repo_links",
    "to": "teams",
    "kind": "tenant",
    "columns": [
@@ -124051,6 +124258,44 @@
   },
   {
    "from": "git_status_mappings",
+   "to": "rules",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "rule_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e540"
+  },
+  {
+   "from": "git_status_mappings",
+   "to": "teams",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "team_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e541"
+  },
+  {
+   "from": "git_status_mappings",
    "to": "statuses",
    "kind": "tenant",
    "columns": [
@@ -124066,7 +124311,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e540"
+   "id": "e542"
   },
   {
    "from": "git_links",
@@ -124083,48 +124328,10 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e541"
-  },
-  {
-   "from": "git_links",
-   "to": "integrations",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "integration_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e542"
-  },
-  {
-   "from": "git_links",
-   "to": "issues",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "issue_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
    "id": "e543"
   },
   {
-   "from": "chat_thread_links",
+   "from": "git_links",
    "to": "integrations",
    "kind": "tenant",
    "columns": [
@@ -124143,7 +124350,7 @@
    "id": "e544"
   },
   {
-   "from": "chat_thread_links",
+   "from": "git_links",
    "to": "issues",
    "kind": "tenant",
    "columns": [
@@ -124162,6 +124369,44 @@
    "id": "e545"
   },
   {
+   "from": "chat_thread_links",
+   "to": "integrations",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "integration_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e546"
+  },
+  {
+   "from": "chat_thread_links",
+   "to": "issues",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "issue_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e547"
+  },
+  {
    "from": "chat_thread_messages",
    "to": "comments",
    "kind": "tenant",
@@ -124178,7 +124423,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e546"
+   "id": "e548"
   },
   {
    "from": "chat_thread_messages",
@@ -124197,7 +124442,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e547"
+   "id": "e549"
   },
   {
    "from": "chat_conversation_refs",
@@ -124216,7 +124461,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e548"
+   "id": "e550"
   },
   {
    "from": "channel_routes",
@@ -124235,7 +124480,7 @@
    "nullable": true,
    "one_to_one": true,
    "source": "table",
-   "id": "e549"
+   "id": "e551"
   },
   {
    "from": "channel_route_targets",
@@ -124254,7 +124499,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e550"
+   "id": "e552"
   },
   {
    "from": "channel_route_posts",
@@ -124273,7 +124518,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e551"
+   "id": "e553"
   },
   {
    "from": "notifications",
@@ -124290,7 +124535,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e552"
+   "id": "e554"
   },
   {
    "from": "notifications",
@@ -124307,7 +124552,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e553"
+   "id": "e555"
   },
   {
    "from": "notifications",
@@ -124324,7 +124569,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e554"
+   "id": "e556"
   },
   {
    "from": "notification_deliveries",
@@ -124343,7 +124588,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e555"
+   "id": "e557"
   },
   {
    "from": "notification_deliveries",
@@ -124364,7 +124609,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e556"
+   "id": "e558"
   },
   {
    "from": "notification_prefs",
@@ -124381,7 +124626,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e557"
+   "id": "e559"
   },
   {
    "from": "notification_user_settings",
@@ -124398,7 +124643,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e558"
+   "id": "e560"
   },
   {
    "from": "notification_digests",
@@ -124417,7 +124662,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e559"
+   "id": "e561"
   },
   {
    "from": "notification_digests",
@@ -124434,7 +124679,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e560"
+   "id": "e562"
   },
   {
    "from": "inbox_counters",
@@ -124451,7 +124696,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e561"
+   "id": "e563"
   },
   {
    "from": "push_subscriptions",
@@ -124468,7 +124713,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e562"
+   "id": "e564"
   },
   {
    "from": "reminders",
@@ -124487,7 +124732,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e563"
+   "id": "e565"
   },
   {
    "from": "reminders",
@@ -124504,7 +124749,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e564"
+   "id": "e566"
   },
   {
    "from": "jobs",
@@ -124521,7 +124766,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e565"
+   "id": "e567"
   },
   {
    "from": "jobs",
@@ -124538,7 +124783,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e566"
+   "id": "e568"
   },
   {
    "from": "import_jobs",
@@ -124557,7 +124802,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e567"
+   "id": "e569"
   },
   {
    "from": "import_jobs",
@@ -124576,7 +124821,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e568"
+   "id": "e570"
   },
   {
    "from": "import_jobs",
@@ -124595,7 +124840,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e569"
+   "id": "e571"
   },
   {
    "from": "import_jobs",
@@ -124614,7 +124859,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e570"
+   "id": "e572"
   },
   {
    "from": "import_jobs",
@@ -124633,7 +124878,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e571"
+   "id": "e573"
   },
   {
    "from": "import_jobs",
@@ -124650,7 +124895,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e572"
+   "id": "e574"
   },
   {
    "from": "import_jobs",
@@ -124667,7 +124912,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e573"
+   "id": "e575"
   },
   {
    "from": "import_errors",
@@ -124686,7 +124931,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e574"
+   "id": "e576"
   },
   {
    "from": "import_mapping_presets",
@@ -124703,46 +124948,10 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e575"
-  },
-  {
-   "from": "import_created_entities",
-   "to": "import_jobs",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "import_job_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e576"
-  },
-  {
-   "from": "import_placeholder_users",
-   "to": "users",
-   "kind": "fk",
-   "columns": [
-    "claimed_by_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
    "id": "e577"
   },
   {
-   "from": "import_placeholder_users",
+   "from": "import_created_entities",
    "to": "import_jobs",
    "kind": "tenant",
    "columns": [
@@ -124765,6 +124974,42 @@
    "to": "users",
    "kind": "fk",
    "columns": [
+    "claimed_by_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e579"
+  },
+  {
+   "from": "import_placeholder_users",
+   "to": "import_jobs",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "import_job_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e580"
+  },
+  {
+   "from": "import_placeholder_users",
+   "to": "users",
+   "kind": "fk",
+   "columns": [
     "user_id"
    ],
    "ref_columns": [
@@ -124775,7 +125020,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e579"
+   "id": "e581"
   },
   {
    "from": "import_bypass_grants",
@@ -124794,7 +125039,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e580"
+   "id": "e582"
   },
   {
    "from": "import_bypass_grants",
@@ -124811,7 +125056,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e581"
+   "id": "e583"
   },
   {
    "from": "import_bypass_grants",
@@ -124828,7 +125073,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e582"
+   "id": "e584"
   },
   {
    "from": "import_bypass_grant_teams",
@@ -124847,7 +125092,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e583"
+   "id": "e585"
   },
   {
    "from": "import_bypass_grant_teams",
@@ -124866,7 +125111,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e584"
+   "id": "e586"
   },
   {
    "from": "sync_connectors",
@@ -124885,7 +125130,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e585"
+   "id": "e587"
   },
   {
    "from": "sync_connectors",
@@ -124902,7 +125147,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e586"
+   "id": "e588"
   },
   {
    "from": "sync_conflicts",
@@ -124919,7 +125164,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e587"
+   "id": "e589"
   },
   {
    "from": "export_jobs",
@@ -124938,7 +125183,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e588"
+   "id": "e590"
   },
   {
    "from": "export_jobs",
@@ -124957,7 +125202,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e589"
+   "id": "e591"
   },
   {
    "from": "export_jobs",
@@ -124976,7 +125221,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e590"
+   "id": "e592"
   },
   {
    "from": "export_jobs",
@@ -124993,7 +125238,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e591"
+   "id": "e593"
   },
   {
    "from": "export_schedules",
@@ -125012,7 +125257,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e592"
+   "id": "e594"
   },
   {
    "from": "export_allowed_recipients",
@@ -125029,7 +125274,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e593"
+   "id": "e595"
   },
   {
    "from": "audit_verifications",
@@ -125046,7 +125291,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e594"
+   "id": "e596"
   },
   {
    "from": "plan_entitlements",
@@ -125063,7 +125308,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e595"
+   "id": "e597"
   },
   {
    "from": "plan_entitlements",
@@ -125080,7 +125325,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e596"
+   "id": "e598"
   },
   {
    "from": "workspace_plans",
@@ -125097,7 +125342,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e597"
+   "id": "e599"
   },
   {
    "from": "workspace_plans",
@@ -125114,7 +125359,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e598"
+   "id": "e600"
   },
   {
    "from": "workspace_plans",
@@ -125131,7 +125376,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e599"
+   "id": "e601"
   },
   {
    "from": "workspace_entitlement_overrides",
@@ -125148,7 +125393,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e600"
+   "id": "e602"
   },
   {
    "from": "workspace_addons",
@@ -125165,7 +125410,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e601"
+   "id": "e603"
   },
   {
    "from": "workspace_addons",
@@ -125182,7 +125427,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e602"
+   "id": "e604"
   },
   {
    "from": "licenses",
@@ -125199,7 +125444,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e603"
+   "id": "e605"
   },
   {
    "from": "vouchers",
@@ -125216,7 +125461,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e604"
+   "id": "e606"
   },
   {
    "from": "voucher_redemptions",
@@ -125233,7 +125478,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e605"
+   "id": "e607"
   },
   {
    "from": "voucher_redemptions",
@@ -125250,7 +125495,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e606"
+   "id": "e608"
   },
   {
    "from": "voucher_redemptions",
@@ -125269,7 +125514,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e607"
+   "id": "e609"
   },
   {
    "from": "workspace_discounts",
@@ -125288,7 +125533,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e608"
+   "id": "e610"
   },
   {
    "from": "subscriptions",
@@ -125305,7 +125550,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e609"
+   "id": "e611"
   },
   {
    "from": "invoices",
@@ -125324,7 +125569,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e610"
+   "id": "e612"
   },
   {
    "from": "retention_targets",
@@ -125341,7 +125586,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e611"
+   "id": "e613"
   },
   {
    "from": "retention_policies",
@@ -125360,7 +125605,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e612"
+   "id": "e614"
   },
   {
    "from": "retention_policies",
@@ -125377,7 +125622,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e613"
+   "id": "e615"
   },
   {
    "from": "retention_policies",
@@ -125394,7 +125639,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e614"
+   "id": "e616"
   },
   {
    "from": "purge_runs",
@@ -125413,7 +125658,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e615"
+   "id": "e617"
   },
   {
    "from": "purge_runs",
@@ -125430,7 +125675,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e616"
+   "id": "e618"
   },
   {
    "from": "notification_keeps",
@@ -125449,7 +125694,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e617"
+   "id": "e619"
   },
   {
    "from": "notification_keeps",
@@ -125466,7 +125711,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e618"
+   "id": "e620"
   },
   {
    "from": "notification_keeps",
@@ -125483,7 +125728,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e619"
+   "id": "e621"
   },
   {
    "from": "glossaries",
@@ -125502,7 +125747,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e620"
+   "id": "e622"
   },
   {
    "from": "glossaries",
@@ -125521,7 +125766,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e621"
+   "id": "e623"
   },
   {
    "from": "glossary_entries",
@@ -125540,7 +125785,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e622"
+   "id": "e624"
   },
   {
    "from": "feature_flags",
@@ -125557,7 +125802,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e623"
+   "id": "e625"
   },
   {
    "from": "instance_config",
@@ -125574,7 +125819,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e624"
+   "id": "e626"
   },
   {
    "from": "deployment_licences",
@@ -125591,7 +125836,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e625"
+   "id": "e627"
   },
   {
    "from": "workspace_account_state",
@@ -125608,7 +125853,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e626"
+   "id": "e628"
   },
   {
    "from": "workspace_account_state",
@@ -125625,7 +125870,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e627"
+   "id": "e629"
   },
   {
    "from": "workspace_account_state",
@@ -125642,7 +125887,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e628"
+   "id": "e630"
   },
   {
    "from": "ban_events",
@@ -125659,7 +125904,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e629"
+   "id": "e631"
   },
   {
    "from": "ban_events",
@@ -125676,7 +125921,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e630"
+   "id": "e632"
   },
   {
    "from": "instance_alerts",
@@ -125693,7 +125938,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e631"
+   "id": "e633"
   },
   {
    "from": "git_pull_requests",
@@ -125710,7 +125955,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e632"
+   "id": "e634"
   },
   {
    "from": "git_pull_requests",
@@ -125729,7 +125974,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e633"
+   "id": "e635"
   },
   {
    "from": "git_pull_requests",
@@ -125748,7 +125993,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e634"
+   "id": "e636"
   },
   {
    "from": "git_pull_requests",
@@ -125767,7 +126012,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e635"
+   "id": "e637"
   },
   {
    "from": "git_pull_requests",
@@ -125786,7 +126031,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e636"
+   "id": "e638"
   },
   {
    "from": "git_pr_reviewers",
@@ -125803,7 +126048,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e637"
+   "id": "e639"
   },
   {
    "from": "review_user_state",
@@ -125820,7 +126065,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e638"
+   "id": "e640"
   },
   {
    "from": "review_preferences",
@@ -125837,7 +126082,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e639"
+   "id": "e641"
   },
   {
    "from": "repo_review_settings",
@@ -125854,7 +126099,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e640"
+   "id": "e642"
   },
   {
    "from": "review_guides",
@@ -125871,7 +126116,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e641"
+   "id": "e643"
   },
   {
    "from": "control.tenant_placements",
@@ -125888,44 +126133,10 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e642"
-  },
-  {
-   "from": "control.tenant_limits",
-   "to": "control.tenant_placements",
-   "kind": "fk",
-   "columns": [
-    "workspace_id"
-   ],
-   "ref_columns": [
-    "workspace_id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e643"
-  },
-  {
-   "from": "control.tenant_limits",
-   "to": "users",
-   "kind": "fk",
-   "columns": [
-    "updated_by_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
    "id": "e644"
   },
   {
-   "from": "control.tenant_moves",
+   "from": "control.tenant_limits",
    "to": "control.tenant_placements",
    "kind": "fk",
    "columns": [
@@ -125942,6 +126153,40 @@
    "id": "e645"
   },
   {
+   "from": "control.tenant_limits",
+   "to": "users",
+   "kind": "fk",
+   "columns": [
+    "updated_by_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e646"
+  },
+  {
+   "from": "control.tenant_moves",
+   "to": "control.tenant_placements",
+   "kind": "fk",
+   "columns": [
+    "workspace_id"
+   ],
+   "ref_columns": [
+    "workspace_id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e647"
+  },
+  {
    "from": "control.tenant_moves",
    "to": "control.tenant_databases",
    "kind": "fk",
@@ -125956,7 +126201,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e646"
+   "id": "e648"
   },
   {
    "from": "control.tenant_moves",
@@ -125973,7 +126218,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e647"
+   "id": "e649"
   },
   {
    "from": "control.tenant_moves",
@@ -125990,7 +126235,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e648"
+   "id": "e650"
   },
   {
    "from": "control.fleet_migration_items",
@@ -126007,7 +126252,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e649"
+   "id": "e651"
   },
   {
    "from": "control.fleet_migration_items",
@@ -126024,7 +126269,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e650"
+   "id": "e652"
   },
   {
    "from": "control.tenant_realm_index",
@@ -126041,7 +126286,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e651"
+   "id": "e653"
   },
   {
    "from": "control.tenant_member_index",
@@ -126058,7 +126303,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e652"
+   "id": "e654"
   },
   {
    "from": "control.tenant_summary",
@@ -126075,7 +126320,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e653"
+   "id": "e655"
   },
   {
    "from": "control.tenant_usage_rollup",
@@ -126092,7 +126337,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e654"
+   "id": "e656"
   },
   {
    "from": "support_access_grants",
@@ -126109,7 +126354,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e655"
+   "id": "e657"
   },
   {
    "from": "support_access_grants",
@@ -126126,7 +126371,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e656"
+   "id": "e658"
   },
   {
    "from": "support_access_grants",
@@ -126143,7 +126388,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e657"
+   "id": "e659"
   },
   {
    "from": "support_access_grants",
@@ -126160,7 +126405,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e658"
+   "id": "e660"
   },
   {
    "from": "support_access_grants",
@@ -126177,7 +126422,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e659"
+   "id": "e661"
   },
   {
    "from": "instance_operator_scopes",
@@ -126194,7 +126439,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e660"
+   "id": "e662"
   },
   {
    "from": "instance_operator_scopes",
@@ -126211,7 +126456,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e661"
+   "id": "e663"
   },
   {
    "from": "archive_tombstones",
@@ -126228,7 +126473,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e662"
+   "id": "e664"
   },
   {
    "from": "archive_tombstones",
@@ -126245,7 +126490,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e663"
+   "id": "e665"
   },
   {
    "from": "issue_external_ids",
@@ -126264,7 +126509,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e664"
+   "id": "e666"
   },
   {
    "from": "issue_external_ids",
@@ -126283,7 +126528,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e665"
+   "id": "e667"
   },
   {
    "from": "issue_external_ids",
@@ -126300,7 +126545,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e666"
+   "id": "e668"
   },
   {
    "from": "issue_archive_search",
@@ -126319,7 +126564,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e667"
+   "id": "e669"
   },
   {
    "from": "browser_store_keys",
@@ -126338,7 +126583,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e668"
+   "id": "e670"
   },
   {
    "from": "browser_store_keys",
@@ -126357,7 +126602,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e669"
+   "id": "e671"
   },
   {
    "from": "browser_store_keys",
@@ -126374,47 +126619,11 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e670"
-  },
-  {
-   "from": "access_requests",
-   "to": "teams",
-   "kind": "polymorphic",
-   "columns": [
-    "resource_type",
-    "resource_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
-   "id": "e671"
-  },
-  {
-   "from": "access_requests",
-   "to": "projects",
-   "kind": "polymorphic",
-   "columns": [
-    "resource_type",
-    "resource_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e672"
   },
   {
    "from": "access_requests",
-   "to": "issues",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "resource_type",
@@ -126432,7 +126641,7 @@
   },
   {
    "from": "access_requests",
-   "to": "customers",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "resource_type",
@@ -126450,7 +126659,7 @@
   },
   {
    "from": "access_requests",
-   "to": "roles",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "resource_type",
@@ -126465,6 +126674,42 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e675"
+  },
+  {
+   "from": "access_requests",
+   "to": "customers",
+   "kind": "polymorphic",
+   "columns": [
+    "resource_type",
+    "resource_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e676"
+  },
+  {
+   "from": "access_requests",
+   "to": "roles",
+   "kind": "polymorphic",
+   "columns": [
+    "resource_type",
+    "resource_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e677"
   },
   {
    "from": "comments",
@@ -126482,7 +126727,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e676"
+   "id": "e678"
   },
   {
    "from": "comments",
@@ -126500,7 +126745,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e677"
+   "id": "e679"
   },
   {
    "from": "comments",
@@ -126518,47 +126763,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e678"
-  },
-  {
-   "from": "reactions",
-   "to": "issues",
-   "kind": "polymorphic",
-   "columns": [
-    "target_type",
-    "target_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
-   "id": "e679"
-  },
-  {
-   "from": "reactions",
-   "to": "comments",
-   "kind": "polymorphic",
-   "columns": [
-    "target_type",
-    "target_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e680"
   },
   {
    "from": "reactions",
-   "to": "document_comments",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -126576,7 +126785,7 @@
   },
   {
    "from": "reactions",
-   "to": "project_updates",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -126593,12 +126802,12 @@
    "id": "e682"
   },
   {
-   "from": "mentions",
-   "to": "comments",
+   "from": "reactions",
+   "to": "document_comments",
    "kind": "polymorphic",
    "columns": [
-    "entity_type",
-    "entity_id"
+    "target_type",
+    "target_id"
    ],
    "ref_columns": [
     "id"
@@ -126611,12 +126820,12 @@
    "id": "e683"
   },
   {
-   "from": "mentions",
-   "to": "documents",
+   "from": "reactions",
+   "to": "project_updates",
    "kind": "polymorphic",
    "columns": [
-    "entity_type",
-    "entity_id"
+    "target_type",
+    "target_id"
    ],
    "ref_columns": [
     "id"
@@ -126630,7 +126839,7 @@
   },
   {
    "from": "mentions",
-   "to": "document_comments",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126648,7 +126857,7 @@
   },
   {
    "from": "mentions",
-   "to": "project_updates",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126666,7 +126875,7 @@
   },
   {
    "from": "mentions",
-   "to": "kb_articles",
+   "to": "document_comments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126681,6 +126890,42 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e687"
+  },
+  {
+   "from": "mentions",
+   "to": "project_updates",
+   "kind": "polymorphic",
+   "columns": [
+    "entity_type",
+    "entity_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e688"
+  },
+  {
+   "from": "mentions",
+   "to": "kb_articles",
+   "kind": "polymorphic",
+   "columns": [
+    "entity_type",
+    "entity_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e689"
   },
   {
    "from": "rich_text_file_refs",
@@ -126698,47 +126943,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e688"
-  },
-  {
-   "from": "issue_events",
-   "to": "users",
-   "kind": "polymorphic",
-   "columns": [
-    "actor_type",
-    "actor_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
-   "id": "e689"
-  },
-  {
-   "from": "issue_events",
-   "to": "api_keys",
-   "kind": "polymorphic",
-   "columns": [
-    "actor_type",
-    "actor_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e690"
   },
   {
    "from": "issue_events",
-   "to": "rules",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "actor_type",
@@ -126756,7 +126965,7 @@
   },
   {
    "from": "issue_events",
-   "to": "integrations",
+   "to": "api_keys",
    "kind": "polymorphic",
    "columns": [
     "actor_type",
@@ -126774,7 +126983,7 @@
   },
   {
    "from": "issue_events",
-   "to": "share_links",
+   "to": "rules",
    "kind": "polymorphic",
    "columns": [
     "actor_type",
@@ -126791,12 +127000,12 @@
    "id": "e693"
   },
   {
-   "from": "external_refs",
-   "to": "issues",
+   "from": "issue_events",
+   "to": "integrations",
    "kind": "polymorphic",
    "columns": [
-    "entity_type",
-    "entity_id"
+    "actor_type",
+    "actor_id"
    ],
    "ref_columns": [
     "id"
@@ -126809,12 +127018,12 @@
    "id": "e694"
   },
   {
-   "from": "external_refs",
-   "to": "comments",
+   "from": "issue_events",
+   "to": "share_links",
    "kind": "polymorphic",
    "columns": [
-    "entity_type",
-    "entity_id"
+    "actor_type",
+    "actor_id"
    ],
    "ref_columns": [
     "id"
@@ -126828,7 +127037,7 @@
   },
   {
    "from": "external_refs",
-   "to": "attachments",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126846,7 +127055,7 @@
   },
   {
    "from": "external_refs",
-   "to": "worklogs",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126864,7 +127073,7 @@
   },
   {
    "from": "external_refs",
-   "to": "labels",
+   "to": "attachments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126882,7 +127091,7 @@
   },
   {
    "from": "external_refs",
-   "to": "components",
+   "to": "worklogs",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126900,7 +127109,7 @@
   },
   {
    "from": "external_refs",
-   "to": "issue_types",
+   "to": "labels",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126918,7 +127127,7 @@
   },
   {
    "from": "external_refs",
-   "to": "projects",
+   "to": "components",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126936,7 +127145,7 @@
   },
   {
    "from": "external_refs",
-   "to": "milestones",
+   "to": "issue_types",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126954,7 +127163,7 @@
   },
   {
    "from": "external_refs",
-   "to": "cycles",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126972,7 +127181,7 @@
   },
   {
    "from": "external_refs",
-   "to": "customers",
+   "to": "milestones",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126990,7 +127199,7 @@
   },
   {
    "from": "external_refs",
-   "to": "customer_contacts",
+   "to": "cycles",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127008,7 +127217,7 @@
   },
   {
    "from": "external_refs",
-   "to": "customer_requests",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127026,7 +127235,7 @@
   },
   {
    "from": "external_refs",
-   "to": "users",
+   "to": "customer_contacts",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127044,7 +127253,7 @@
   },
   {
    "from": "external_refs",
-   "to": "releases",
+   "to": "customer_requests",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127062,7 +127271,7 @@
   },
   {
    "from": "external_refs",
-   "to": "documents",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127080,7 +127289,7 @@
   },
   {
    "from": "external_refs",
-   "to": "kb_articles",
+   "to": "releases",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127097,12 +127306,12 @@
    "id": "e710"
   },
   {
-   "from": "config_references",
-   "to": "rules",
+   "from": "external_refs",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
-    "referrer_type",
-    "referrer_id"
+    "entity_type",
+    "entity_id"
    ],
    "ref_columns": [
     "id"
@@ -127115,12 +127324,12 @@
    "id": "e711"
   },
   {
-   "from": "config_references",
-   "to": "saved_views",
+   "from": "external_refs",
+   "to": "kb_articles",
    "kind": "polymorphic",
    "columns": [
-    "referrer_type",
-    "referrer_id"
+    "entity_type",
+    "entity_id"
    ],
    "ref_columns": [
     "id"
@@ -127134,7 +127343,7 @@
   },
   {
    "from": "config_references",
-   "to": "dashboard_widgets",
+   "to": "rules",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127152,7 +127361,7 @@
   },
   {
    "from": "config_references",
-   "to": "webhooks",
+   "to": "saved_views",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127170,7 +127379,7 @@
   },
   {
    "from": "config_references",
-   "to": "issue_templates",
+   "to": "dashboard_widgets",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127188,7 +127397,7 @@
   },
   {
    "from": "config_references",
-   "to": "workflow_gates",
+   "to": "webhooks",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127206,7 +127415,7 @@
   },
   {
    "from": "config_references",
-   "to": "field_configs",
+   "to": "issue_templates",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127224,7 +127433,7 @@
   },
   {
    "from": "config_references",
-   "to": "sla_policies",
+   "to": "workflow_gates",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127242,7 +127451,7 @@
   },
   {
    "from": "config_references",
-   "to": "team_issue_types",
+   "to": "field_configs",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127260,7 +127469,7 @@
   },
   {
    "from": "config_references",
-   "to": "macros",
+   "to": "sla_policies",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127278,7 +127487,7 @@
   },
   {
    "from": "config_references",
-   "to": "channel_routes",
+   "to": "team_issue_types",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127296,7 +127505,7 @@
   },
   {
    "from": "config_references",
-   "to": "blueprints",
+   "to": "macros",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127314,11 +127523,11 @@
   },
   {
    "from": "config_references",
-   "to": "statuses",
+   "to": "channel_routes",
    "kind": "polymorphic",
    "columns": [
-    "target_type",
-    "target_id"
+    "referrer_type",
+    "referrer_id"
    ],
    "ref_columns": [
     "id"
@@ -127332,11 +127541,11 @@
   },
   {
    "from": "config_references",
-   "to": "workflows",
+   "to": "blueprints",
    "kind": "polymorphic",
    "columns": [
-    "target_type",
-    "target_id"
+    "referrer_type",
+    "referrer_id"
    ],
    "ref_columns": [
     "id"
@@ -127350,7 +127559,7 @@
   },
   {
    "from": "config_references",
-   "to": "issue_types",
+   "to": "statuses",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127368,7 +127577,7 @@
   },
   {
    "from": "config_references",
-   "to": "labels",
+   "to": "workflows",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127385,12 +127594,12 @@
    "id": "e726"
   },
   {
-   "from": "settings",
-   "to": "workspaces",
+   "from": "config_references",
+   "to": "issue_types",
    "kind": "polymorphic",
    "columns": [
-    "scope_type",
-    "scope_id"
+    "target_type",
+    "target_id"
    ],
    "ref_columns": [
     "id"
@@ -127403,12 +127612,12 @@
    "id": "e727"
   },
   {
-   "from": "settings",
-   "to": "teams",
+   "from": "config_references",
+   "to": "labels",
    "kind": "polymorphic",
    "columns": [
-    "scope_type",
-    "scope_id"
+    "target_type",
+    "target_id"
    ],
    "ref_columns": [
     "id"
@@ -127422,7 +127631,7 @@
   },
   {
    "from": "settings",
-   "to": "projects",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -127440,7 +127649,7 @@
   },
   {
    "from": "settings",
-   "to": "roles",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -127458,7 +127667,7 @@
   },
   {
    "from": "settings",
-   "to": "users",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -127473,6 +127682,42 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e731"
+  },
+  {
+   "from": "settings",
+   "to": "roles",
+   "kind": "polymorphic",
+   "columns": [
+    "scope_type",
+    "scope_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e732"
+  },
+  {
+   "from": "settings",
+   "to": "users",
+   "kind": "polymorphic",
+   "columns": [
+    "scope_type",
+    "scope_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e733"
   },
   {
    "from": "initiative_projects",
@@ -127490,47 +127735,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e732"
-  },
-  {
-   "from": "share_links",
-   "to": "dashboards",
-   "kind": "polymorphic",
-   "columns": [
-    "target_type",
-    "target_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
-   "id": "e733"
-  },
-  {
-   "from": "share_links",
-   "to": "documents",
-   "kind": "polymorphic",
-   "columns": [
-    "target_type",
-    "target_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e734"
   },
   {
    "from": "share_links",
-   "to": "issues",
+   "to": "dashboards",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127548,7 +127757,7 @@
   },
   {
    "from": "share_links",
-   "to": "issue_shares",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127565,8 +127774,8 @@
    "id": "e736"
   },
   {
-   "from": "saved_view_shares",
-   "to": "users",
+   "from": "share_links",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127583,8 +127792,8 @@
    "id": "e737"
   },
   {
-   "from": "saved_view_shares",
-   "to": "groups",
+   "from": "share_links",
+   "to": "issue_shares",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127602,7 +127811,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "roles",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127620,7 +127829,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "teams",
+   "to": "groups",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127638,7 +127847,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "customers",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127656,7 +127865,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "workspaces",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127673,8 +127882,8 @@
    "id": "e742"
   },
   {
-   "from": "favorites",
-   "to": "issues",
+   "from": "saved_view_shares",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127691,8 +127900,8 @@
    "id": "e743"
   },
   {
-   "from": "favorites",
-   "to": "projects",
+   "from": "saved_view_shares",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127710,7 +127919,7 @@
   },
   {
    "from": "favorites",
-   "to": "dashboards",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127728,7 +127937,7 @@
   },
   {
    "from": "favorites",
-   "to": "documents",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127746,7 +127955,7 @@
   },
   {
    "from": "favorites",
-   "to": "cycles",
+   "to": "dashboards",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127764,7 +127973,7 @@
   },
   {
    "from": "favorites",
-   "to": "teams",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127782,7 +127991,7 @@
   },
   {
    "from": "favorites",
-   "to": "kb_articles",
+   "to": "cycles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127800,7 +128009,7 @@
   },
   {
    "from": "favorites",
-   "to": "customers",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127817,8 +128026,8 @@
    "id": "e750"
   },
   {
-   "from": "dashboard_shares",
-   "to": "users",
+   "from": "favorites",
+   "to": "kb_articles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127835,8 +128044,8 @@
    "id": "e751"
   },
   {
-   "from": "dashboard_shares",
-   "to": "groups",
+   "from": "favorites",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127854,7 +128063,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "roles",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127872,7 +128081,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "teams",
+   "to": "groups",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127890,7 +128099,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "workspaces",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127908,7 +128117,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "customers",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127925,8 +128134,8 @@
    "id": "e756"
   },
   {
-   "from": "document_links",
-   "to": "issues",
+   "from": "dashboard_shares",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127943,8 +128152,8 @@
    "id": "e757"
   },
   {
-   "from": "document_links",
-   "to": "projects",
+   "from": "dashboard_shares",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127962,7 +128171,7 @@
   },
   {
    "from": "document_links",
-   "to": "documents",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127980,7 +128189,7 @@
   },
   {
    "from": "document_links",
-   "to": "dashboards",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127998,7 +128207,7 @@
   },
   {
    "from": "document_links",
-   "to": "customers",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128016,7 +128225,7 @@
   },
   {
    "from": "document_links",
-   "to": "users",
+   "to": "dashboards",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128034,7 +128243,7 @@
   },
   {
    "from": "document_links",
-   "to": "kb_articles",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128052,7 +128261,7 @@
   },
   {
    "from": "document_links",
-   "to": "saved_views",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128067,6 +128276,42 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e764"
+  },
+  {
+   "from": "document_links",
+   "to": "kb_articles",
+   "kind": "polymorphic",
+   "columns": [
+    "target_type",
+    "target_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e765"
+  },
+  {
+   "from": "document_links",
+   "to": "saved_views",
+   "kind": "polymorphic",
+   "columns": [
+    "target_type",
+    "target_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e766"
   },
   {
    "from": "kb_audience_scopes",
@@ -128084,7 +128329,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e765"
+   "id": "e767"
   },
   {
    "from": "customer_requests",
@@ -128102,7 +128347,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e766"
+   "id": "e768"
   },
   {
    "from": "customer_requests",
@@ -128120,7 +128365,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e767"
+   "id": "e769"
   },
   {
    "from": "customer_merge_items",
@@ -128138,7 +128383,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e768"
+   "id": "e770"
   },
   {
    "from": "customer_merge_items",
@@ -128156,7 +128401,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e769"
+   "id": "e771"
   },
   {
    "from": "customer_merge_items",
@@ -128174,7 +128419,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e770"
+   "id": "e772"
   },
   {
    "from": "customer_merge_items",
@@ -128192,7 +128437,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e771"
+   "id": "e773"
   },
   {
    "from": "customer_merge_items",
@@ -128210,7 +128455,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e772"
+   "id": "e774"
   },
   {
    "from": "customer_merge_items",
@@ -128228,7 +128473,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e773"
+   "id": "e775"
   },
   {
    "from": "template_usage_daily",
@@ -128246,7 +128491,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e774"
+   "id": "e776"
   },
   {
    "from": "template_usage_daily",
@@ -128264,7 +128509,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e775"
+   "id": "e777"
   },
   {
    "from": "email_messages",
@@ -128282,7 +128527,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e776"
+   "id": "e778"
   },
   {
    "from": "email_messages",
@@ -128300,7 +128545,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e777"
+   "id": "e779"
   },
   {
    "from": "rules",
@@ -128318,7 +128563,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e778"
+   "id": "e780"
   },
   {
    "from": "rules",
@@ -128336,7 +128581,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e779"
+   "id": "e781"
   },
   {
    "from": "rules",
@@ -128354,47 +128599,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e780"
-  },
-  {
-   "from": "rule_scope_items",
-   "to": "teams",
-   "kind": "polymorphic",
-   "columns": [
-    "scope_type",
-    "scope_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
-   "id": "e781"
-  },
-  {
-   "from": "rule_scope_items",
-   "to": "issue_types",
-   "kind": "polymorphic",
-   "columns": [
-    "scope_type",
-    "scope_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e782"
   },
   {
    "from": "rule_scope_items",
-   "to": "projects",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128412,7 +128621,7 @@
   },
   {
    "from": "rule_scope_items",
-   "to": "rule_references",
+   "to": "issue_types",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128427,6 +128636,42 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e784"
+  },
+  {
+   "from": "rule_scope_items",
+   "to": "projects",
+   "kind": "polymorphic",
+   "columns": [
+    "scope_type",
+    "scope_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e785"
+  },
+  {
+   "from": "rule_scope_items",
+   "to": "rule_references",
+   "kind": "polymorphic",
+   "columns": [
+    "scope_type",
+    "scope_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e786"
   },
   {
    "from": "rule_references",
@@ -128444,47 +128689,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e785"
-  },
-  {
-   "from": "rule_references",
-   "to": "labels",
-   "kind": "polymorphic",
-   "columns": [
-    "ref_type",
-    "ref_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
-   "id": "e786"
-  },
-  {
-   "from": "rule_references",
-   "to": "teams",
-   "kind": "polymorphic",
-   "columns": [
-    "ref_type",
-    "ref_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e787"
   },
   {
    "from": "rule_references",
-   "to": "users",
+   "to": "labels",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128502,7 +128711,7 @@
   },
   {
    "from": "rule_references",
-   "to": "groups",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128520,7 +128729,7 @@
   },
   {
    "from": "rule_references",
-   "to": "roles",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128538,7 +128747,7 @@
   },
   {
    "from": "rule_references",
-   "to": "issue_types",
+   "to": "groups",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128556,7 +128765,7 @@
   },
   {
    "from": "rule_references",
-   "to": "projects",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128574,7 +128783,7 @@
   },
   {
    "from": "rule_references",
-   "to": "integrations",
+   "to": "issue_types",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128592,7 +128801,7 @@
   },
   {
    "from": "rule_references",
-   "to": "webhooks",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128609,12 +128818,12 @@
    "id": "e794"
   },
   {
-   "from": "rule_runs",
-   "to": "issues",
+   "from": "rule_references",
+   "to": "integrations",
    "kind": "polymorphic",
    "columns": [
-    "subject_type",
-    "subject_id"
+    "ref_type",
+    "ref_id"
    ],
    "ref_columns": [
     "id"
@@ -128627,12 +128836,12 @@
    "id": "e795"
   },
   {
-   "from": "rule_runs",
-   "to": "comments",
+   "from": "rule_references",
+   "to": "webhooks",
    "kind": "polymorphic",
    "columns": [
-    "subject_type",
-    "subject_id"
+    "ref_type",
+    "ref_id"
    ],
    "ref_columns": [
     "id"
@@ -128646,7 +128855,7 @@
   },
   {
    "from": "rule_runs",
-   "to": "projects",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "subject_type",
@@ -128664,7 +128873,7 @@
   },
   {
    "from": "rule_runs",
-   "to": "cycles",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "subject_type",
@@ -128682,6 +128891,42 @@
   },
   {
    "from": "rule_runs",
+   "to": "projects",
+   "kind": "polymorphic",
+   "columns": [
+    "subject_type",
+    "subject_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e799"
+  },
+  {
+   "from": "rule_runs",
+   "to": "cycles",
+   "kind": "polymorphic",
+   "columns": [
+    "subject_type",
+    "subject_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e800"
+  },
+  {
+   "from": "rule_runs",
    "to": "rules",
    "kind": "polymorphic",
    "columns": [
@@ -128696,7 +128941,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e799"
+   "id": "e801"
   },
   {
    "from": "notification_prefs",
@@ -128714,7 +128959,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e800"
+   "id": "e802"
   },
   {
    "from": "notification_prefs",
@@ -128732,7 +128977,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e801"
+   "id": "e803"
   },
   {
    "from": "notification_prefs",
@@ -128750,47 +128995,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e802"
-  },
-  {
-   "from": "import_created_entities",
-   "to": "issues",
-   "kind": "polymorphic",
-   "columns": [
-    "entity_type",
-    "entity_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
-   "id": "e803"
-  },
-  {
-   "from": "import_created_entities",
-   "to": "comments",
-   "kind": "polymorphic",
-   "columns": [
-    "entity_type",
-    "entity_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e804"
   },
   {
    "from": "import_created_entities",
-   "to": "attachments",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128808,7 +129017,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "labels",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128826,7 +129035,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "projects",
+   "to": "attachments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128844,7 +129053,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "cycles",
+   "to": "labels",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128862,7 +129071,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "components",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128880,7 +129089,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "versions",
+   "to": "cycles",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128898,7 +129107,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "customers",
+   "to": "components",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128913,6 +129122,42 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e811"
+  },
+  {
+   "from": "import_created_entities",
+   "to": "versions",
+   "kind": "polymorphic",
+   "columns": [
+    "entity_type",
+    "entity_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e812"
+  },
+  {
+   "from": "import_created_entities",
+   "to": "customers",
+   "kind": "polymorphic",
+   "columns": [
+    "entity_type",
+    "entity_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e813"
   },
   {
    "from": "import_bypass_grants",
@@ -128930,47 +129175,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e812"
-  },
-  {
-   "from": "embeddings",
-   "to": "issues",
-   "kind": "polymorphic",
-   "columns": [
-    "entity_type",
-    "entity_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
-   "id": "e813"
-  },
-  {
-   "from": "embeddings",
-   "to": "documents",
-   "kind": "polymorphic",
-   "columns": [
-    "entity_type",
-    "entity_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e814"
   },
   {
    "from": "embeddings",
-   "to": "kb_articles",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128988,7 +129197,7 @@
   },
   {
    "from": "embeddings",
-   "to": "customer_requests",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129006,7 +129215,7 @@
   },
   {
    "from": "embeddings",
-   "to": "comments",
+   "to": "kb_articles",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129023,12 +129232,12 @@
    "id": "e817"
   },
   {
-   "from": "workspace_account_state",
-   "to": "workspaces",
+   "from": "embeddings",
+   "to": "customer_requests",
    "kind": "polymorphic",
    "columns": [
-    "scope_type",
-    "scope_id"
+    "entity_type",
+    "entity_id"
    ],
    "ref_columns": [
     "id"
@@ -129041,12 +129250,12 @@
    "id": "e818"
   },
   {
-   "from": "workspace_account_state",
-   "to": "teams",
+   "from": "embeddings",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
-    "scope_type",
-    "scope_id"
+    "entity_type",
+    "entity_id"
    ],
    "ref_columns": [
     "id"
@@ -129060,7 +129269,7 @@
   },
   {
    "from": "workspace_account_state",
-   "to": "projects",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -129078,7 +129287,7 @@
   },
   {
    "from": "workspace_account_state",
-   "to": "settings",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -129095,37 +129304,43 @@
    "id": "e821"
   },
   {
-   "from": "workspace_members",
-   "to": "workspaces",
-   "kind": "fk",
-   "columns": [],
-   "ref_columns": null,
+   "from": "workspace_account_state",
+   "to": "projects",
+   "kind": "polymorphic",
+   "columns": [
+    "scope_type",
+    "scope_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
    "on_delete": null,
    "inferred": true,
-   "nullable": null,
+   "nullable": true,
    "one_to_one": false,
-   "source": "erd",
-   "label": "has",
-   "erd": "01:61",
+   "source": "polymorphic",
    "id": "e822"
   },
   {
-   "from": "auth_realms",
-   "to": "workspaces",
-   "kind": "fk",
-   "columns": [],
-   "ref_columns": null,
+   "from": "workspace_account_state",
+   "to": "settings",
+   "kind": "polymorphic",
+   "columns": [
+    "scope_type",
+    "scope_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
    "on_delete": null,
    "inferred": true,
-   "nullable": null,
+   "nullable": true,
    "one_to_one": false,
-   "source": "erd",
-   "label": "defines",
-   "erd": "01:61",
+   "source": "polymorphic",
    "id": "e823"
   },
   {
-   "from": "domain_join_rules",
+   "from": "workspace_members",
    "to": "workspaces",
    "kind": "fk",
    "columns": [],
@@ -129140,6 +129355,36 @@
    "id": "e824"
   },
   {
+   "from": "auth_realms",
+   "to": "workspaces",
+   "kind": "fk",
+   "columns": [],
+   "ref_columns": null,
+   "on_delete": null,
+   "inferred": true,
+   "nullable": null,
+   "one_to_one": false,
+   "source": "erd",
+   "label": "defines",
+   "erd": "01:61",
+   "id": "e825"
+  },
+  {
+   "from": "domain_join_rules",
+   "to": "workspaces",
+   "kind": "fk",
+   "columns": [],
+   "ref_columns": null,
+   "on_delete": null,
+   "inferred": true,
+   "nullable": null,
+   "one_to_one": false,
+   "source": "erd",
+   "label": "has",
+   "erd": "01:61",
+   "id": "e826"
+  },
+  {
    "from": "invitations",
    "to": "workspaces",
    "kind": "fk",
@@ -129152,7 +129397,7 @@
    "source": "erd",
    "label": "issues",
    "erd": "01:61",
-   "id": "e825"
+   "id": "e827"
   },
   {
    "from": "teams",
@@ -129167,7 +129412,7 @@
    "source": "erd",
    "label": "owns",
    "erd": "01:61",
-   "id": "e826"
+   "id": "e828"
   },
   {
    "from": "roles",
@@ -129182,7 +129427,7 @@
    "source": "erd",
    "label": "has",
    "erd": "01:61",
-   "id": "e827"
+   "id": "e829"
   },
   {
    "from": "role_assignments",
@@ -129197,7 +129442,7 @@
    "source": "erd",
    "label": "materialises",
    "erd": "01:61",
-   "id": "e828"
+   "id": "e830"
   },
   {
    "from": "workspace_organizations",
@@ -129212,7 +129457,7 @@
    "source": "erd",
    "label": "hosts",
    "erd": "01:61",
-   "id": "e829"
+   "id": "e831"
   },
   {
    "from": "workspace_members",
@@ -129227,7 +129472,7 @@
    "source": "erd",
    "label": "employs",
    "erd": "01:61",
-   "id": "e830"
+   "id": "e832"
   },
   {
    "from": "access_reviews",
@@ -129242,7 +129487,7 @@
    "source": "erd",
    "label": "runs",
    "erd": "01:61",
-   "id": "e831"
+   "id": "e833"
   },
   {
    "from": "issue_events",
@@ -129257,7 +129502,7 @@
    "source": "erd",
    "label": "logs",
    "erd": "02:62",
-   "id": "e832"
+   "id": "e834"
   },
   {
    "from": "issue_undo_entries",
@@ -129272,7 +129517,7 @@
    "source": "erd",
    "label": "undo",
    "erd": "02:62",
-   "id": "e833"
+   "id": "e835"
   },
   {
    "from": "external_refs",
@@ -129287,7 +129532,7 @@
    "source": "erd",
    "label": "ids elsewhere",
    "erd": "02:62",
-   "id": "e834"
+   "id": "e836"
   },
   {
    "from": "reactions",
@@ -129302,7 +129547,7 @@
    "source": "erd",
    "label": "react",
    "erd": "02:62",
-   "id": "e835"
+   "id": "e837"
   },
   {
    "from": "mentions",
@@ -129317,7 +129562,7 @@
    "source": "erd",
    "label": "mention",
    "erd": "02:62",
-   "id": "e836"
+   "id": "e838"
   },
   {
    "from": "workflows",
@@ -129332,7 +129577,7 @@
    "source": "erd",
    "label": "owns",
    "erd": "03:34",
-   "id": "e837"
+   "id": "e839"
   },
   {
    "from": "settings",
@@ -129347,7 +129592,7 @@
    "source": "erd",
    "label": "scope team",
    "erd": "03:34",
-   "id": "e838"
+   "id": "e840"
   },
   {
    "from": "field_configs",
@@ -129362,7 +129607,7 @@
    "source": "erd",
    "label": "folded into",
    "erd": "03:34",
-   "id": "e839"
+   "id": "e841"
   },
   {
    "from": "branding",
@@ -129377,7 +129622,7 @@
    "source": "erd",
    "label": "overrides",
    "erd": "03:34",
-   "id": "e840"
+   "id": "e842"
   },
   {
    "from": "custom_domains",
@@ -129392,7 +129637,7 @@
    "source": "erd",
    "label": "verifies",
    "erd": "03:34",
-   "id": "e841"
+   "id": "e843"
   },
   {
    "from": "workspace_regional",
@@ -129407,7 +129652,7 @@
    "source": "erd",
    "label": "has",
    "erd": "03:34",
-   "id": "e842"
+   "id": "e844"
   },
   {
    "from": "config_epochs",
@@ -129422,7 +129667,7 @@
    "source": "erd",
    "label": "tracks",
    "erd": "03:34",
-   "id": "e843"
+   "id": "e845"
   },
   {
    "from": "user_prefs",
@@ -129437,7 +129682,7 @@
    "source": "erd",
    "label": "has",
    "erd": "03:34",
-   "id": "e844"
+   "id": "e846"
   },
   {
    "from": "terminology",
@@ -129452,7 +129697,7 @@
    "source": "erd",
    "label": "renames",
    "erd": "03:34",
-   "id": "e845"
+   "id": "e847"
   },
   {
    "from": "projects",
@@ -129467,7 +129712,7 @@
    "source": "erd",
    "label": "tagged",
    "erd": "04:36",
-   "id": "e846"
+   "id": "e848"
   },
   {
    "from": "share_links",
@@ -129482,7 +129727,7 @@
    "source": "erd",
    "label": "link",
    "erd": "04:36",
-   "id": "e847"
+   "id": "e849"
   },
   {
    "from": "share_links",
@@ -129497,7 +129742,7 @@
    "source": "erd",
    "label": "link_tv",
    "erd": "04:36",
-   "id": "e848"
+   "id": "e850"
   },
   {
    "from": "collab_connections",
@@ -129512,7 +129757,7 @@
    "source": "erd",
    "label": "connections",
    "erd": "04:36",
-   "id": "e849"
+   "id": "e851"
   },
   {
    "from": "kb_categories",
@@ -129527,7 +129772,7 @@
    "source": "erd",
    "label": "has",
    "erd": "04:36",
-   "id": "e850"
+   "id": "e852"
   },
   {
    "from": "kb_audience_scopes",
@@ -129542,7 +129787,7 @@
    "source": "erd",
    "label": "restricted",
    "erd": "04:36",
-   "id": "e851"
+   "id": "e853"
   },
   {
    "from": "customer_merge_items",
@@ -129557,7 +129802,7 @@
    "source": "erd",
    "label": "lists",
    "erd": "05:55",
-   "id": "e852"
+   "id": "e854"
   },
   {
    "from": "sla_escalation_steps",
@@ -129572,7 +129817,7 @@
    "source": "erd",
    "label": "has",
    "erd": "05:55",
-   "id": "e853"
+   "id": "e855"
   },
   {
    "from": "sla_overrides",
@@ -129587,7 +129832,7 @@
    "source": "erd",
    "label": "overridden",
    "erd": "05:55",
-   "id": "e854"
+   "id": "e856"
   },
   {
    "from": "csat_surveys",
@@ -129602,7 +129847,7 @@
    "source": "erd",
    "label": "used",
    "erd": "05:55",
-   "id": "e855"
+   "id": "e857"
   },
   {
    "from": "csat_responses",
@@ -129617,7 +129862,7 @@
    "source": "erd",
    "label": "answered",
    "erd": "05:55",
-   "id": "e856"
+   "id": "e858"
   },
   {
    "from": "rule_runs",
@@ -129632,7 +129877,7 @@
    "source": "erd",
    "label": "executes",
    "erd": "06:70",
-   "id": "e857"
+   "id": "e859"
   },
   {
    "from": "rule_stats_daily",
@@ -129647,7 +129892,7 @@
    "source": "erd",
    "label": "counted",
    "erd": "06:70",
-   "id": "e858"
+   "id": "e860"
   },
   {
    "from": "webhook_deliveries",
@@ -129662,7 +129907,7 @@
    "source": "erd",
    "label": "sends",
    "erd": "06:70",
-   "id": "e859"
+   "id": "e861"
   },
   {
    "from": "git_status_mappings",
@@ -129677,7 +129922,7 @@
    "source": "erd",
    "label": "maps",
    "erd": "06:70",
-   "id": "e860"
+   "id": "e862"
   },
   {
    "from": "git_links",
@@ -129692,7 +129937,7 @@
    "source": "erd",
    "label": "produces",
    "erd": "06:70",
-   "id": "e861"
+   "id": "e863"
   },
   {
    "from": "channel_route_targets",
@@ -129707,7 +129952,7 @@
    "source": "erd",
    "label": "has",
    "erd": "06:70",
-   "id": "e862"
+   "id": "e864"
   },
   {
    "from": "channel_route_posts",
@@ -129722,7 +129967,7 @@
    "source": "erd",
    "label": "dedupes",
    "erd": "06:70",
-   "id": "e863"
+   "id": "e865"
   },
   {
    "from": "notification_prefs",
@@ -129737,7 +129982,7 @@
    "source": "erd",
    "label": "for",
    "erd": "06:70",
-   "id": "e864"
+   "id": "e866"
   },
   {
    "from": "sync_field_sets",
@@ -129752,7 +129997,7 @@
    "source": "erd",
    "label": "fields",
    "erd": "06:70",
-   "id": "e865"
+   "id": "e867"
   },
   {
    "from": "sync_errors",
@@ -129767,7 +130012,7 @@
    "source": "erd",
    "label": "queue",
    "erd": "06:70",
-   "id": "e866"
+   "id": "e868"
   },
   {
    "from": "sync_conflicts",
@@ -129782,7 +130027,7 @@
    "source": "erd",
    "label": "review",
    "erd": "06:70",
-   "id": "e867"
+   "id": "e869"
   },
   {
    "from": "export_jobs",
@@ -129797,7 +130042,7 @@
    "source": "erd",
    "label": "runs",
    "erd": "06:70",
-   "id": "e868"
+   "id": "e870"
   },
   {
    "from": "audit_log",
@@ -129812,7 +130057,7 @@
    "source": "erd",
    "label": "chains",
    "erd": "06:70",
-   "id": "e869"
+   "id": "e871"
   },
   {
    "from": "audit_log",
@@ -129827,7 +130072,7 @@
    "source": "erd",
    "label": "anchored",
    "erd": "06:70",
-   "id": "e870"
+   "id": "e872"
   },
   {
    "from": "purge_runs",
@@ -129842,7 +130087,7 @@
    "source": "erd",
    "label": "runs",
    "erd": "06:70",
-   "id": "e871"
+   "id": "e873"
   },
   {
    "from": "workspace_entitlement_overrides",
@@ -129857,7 +130102,7 @@
    "source": "erd",
    "label": "overridden",
    "erd": "06:70",
-   "id": "e872"
+   "id": "e874"
   },
   {
    "from": "translation_usage",
@@ -129872,7 +130117,7 @@
    "source": "erd",
    "label": "metered",
    "erd": "06:70",
-   "id": "e873"
+   "id": "e875"
   },
   {
    "from": "change_log",
@@ -129887,7 +130132,7 @@
    "source": "erd",
    "label": "numbers",
    "erd": "06:70",
-   "id": "e874"
+   "id": "e876"
   },
   {
    "from": "outbox",
@@ -129902,7 +130147,7 @@
    "source": "erd",
    "label": "numbers",
    "erd": "06:70",
-   "id": "e875"
+   "id": "e877"
   }
  ]
 }

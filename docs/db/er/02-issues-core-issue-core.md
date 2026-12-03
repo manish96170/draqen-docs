@@ -288,7 +288,7 @@ erDiagram
 | [`issue_support`](../tables/02-issues-core.md#issue_support) | 12 | `issue_id` | 2 | 0 | - |
 | [`issue_stats`](../tables/02-issues-core.md#issue_stats) | 14 | `issue_id` | 1 | 0 | - |
 | [`issue_assignees`](../tables/02-issues-core.md#issue_assignees) | 7 | `issue_id`, `user_id` | 2 | 0 | - |
-| [`labels`](../tables/02-issues-core.md#labels) | 16 | `id` | 2 | 3 | - |
+| [`labels`](../tables/02-issues-core.md#labels) | 16 | `id` | 2 | 4 | - |
 | [`issue_labels`](../tables/02-issues-core.md#issue_labels) | 6 | `issue_id`, `label_id` | 2 | 0 | - |
 | [`components`](../tables/02-issues-core.md#components) | 11 | `id` | 2 | 1 | - |
 | [`issue_components`](../tables/02-issues-core.md#issue_components) | 4 | `issue_id`, `component_id` | 2 | 0 | - |

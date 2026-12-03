@@ -9,7 +9,7 @@ flowchart LR
   identity_access["01 Identity and access<br/>45 tables"]
   issues_core["02 Issues core<br/>34 tables"]
   workflow_fields_config["03 Workflow fields config<br/>34 tables"]
-  planning_views_content["04 Planning views content<br/>83 tables"]
+  planning_views_content["04 Planning views content<br/>84 tables"]
   service_desk["05 Service desk<br/>43 tables"]
   automation_integrations_platform["06 Automation integrations platform<br/>140 tables"]
   automation_integrations_platform -->|"44"| identity_access
@@ -27,7 +27,7 @@ flowchart LR
   issues_core -->|"1"| workflow_fields_config
   planning_views_content -->|"4"| automation_integrations_platform
   planning_views_content -->|"57"| identity_access
-  planning_views_content -->|"7"| issues_core
+  planning_views_content -->|"8"| issues_core
   planning_views_content -->|"2"| service_desk
   planning_views_content -->|"1"| workflow_fields_config
   service_desk -->|"6"| automation_integrations_platform
@@ -196,6 +196,11 @@ erDiagram
     uuid issue_id FK "-> issues"
     uuid comment_id FK "-> comments"
   }
+  initiatives {
+    uuid id PK
+    uuid owner_id FK "-> workspace_members"
+    uuid latest_update_id FK "-> initiative_updates"
+  }
   dashboards {
     uuid id PK
     uuid owner_id FK "-> users"
@@ -234,11 +239,6 @@ erDiagram
   }
   workflows {
     uuid id PK
-  }
-  initiatives {
-    uuid id PK
-    uuid owner_id FK "-> workspace_members"
-    uuid latest_update_id FK "-> initiative_updates"
   }
   control__tenant_placements {
     uuid workspace_id PK
@@ -358,14 +358,14 @@ erDiagram
 | 18 | `saved_views` | planning-views-content | 8 | 2 |
 | 19 | `comments` | issues-core | 6 | 5 |
 | 20 | `email_messages` | service-desk | 6 | 4 |
-| 21 | `dashboards` | planning-views-content | 6 | 3 |
-| 22 | `kb_articles` | planning-views-content | 5 | 5 |
-| 23 | `groups` | identity-access | 6 | 2 |
-| 24 | `kb_article_versions` | planning-views-content | 4 | 6 |
-| 25 | `sla_policies` | service-desk | 6 | 2 |
-| 26 | `jobs` | automation-integrations-platform | 6 | 2 |
-| 27 | `workflows` | workflow-fields-config | 6 | 1 |
-| 28 | `initiatives` | planning-views-content | 5 | 3 |
+| 21 | `initiatives` | planning-views-content | 6 | 3 |
+| 22 | `dashboards` | planning-views-content | 6 | 3 |
+| 23 | `kb_articles` | planning-views-content | 5 | 5 |
+| 24 | `groups` | identity-access | 6 | 2 |
+| 25 | `kb_article_versions` | planning-views-content | 4 | 6 |
+| 26 | `sla_policies` | service-desk | 6 | 2 |
+| 27 | `jobs` | automation-integrations-platform | 6 | 2 |
+| 28 | `workflows` | workflow-fields-config | 6 | 1 |
 | 29 | `control.tenant_placements` | automation-integrations-platform | 6 | 1 |
 | 30 | `oauth_apps` | identity-access | 5 | 2 |
 
