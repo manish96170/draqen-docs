@@ -65,8 +65,8 @@ GROUPS = {
                    "Proposals awaiting owner (batch 33, W1B7-I1, W1B7-C1, W1B7-O1): the first-release menu, folders, drafts and reminders ship counted; insights (Plus), Convert to > Project and the Open in coding tools list are later.",
                    "Owner confirms the batch 33 picks; entitlement `view_insights` and flags `features.issueInsights`, `issues.convert_project.enabled` default off; F08-U19 and F07-U14 merged; F10-U04 merged.",
                    "owner confirmation of batch 33 picks; no spike"),
-    "initiative-later": ("Initiative parity after the first release: lead team and private or team-visibility initiatives (Dec 3 2026)",
-                         "Owner-approved Dec 3 2026 (W1B7-O7): status, priority, labels and saved views of initiatives are in the first release; lead team and private initiatives follow it because they need visibility and security tests. Every detail of the shape is a proposal awaiting owner.",
+    "initiative-later": ("Initiative parity after the first release: lead team, private initiatives, undo of a resolve, label groups, initiative ids and resources (Dec 3 2026)",
+                         "Owner-approved Dec 3 2026 (W1B7-O7): status, priority, labels and saved views of initiatives are in the first release; lead team and private initiatives follow it because they need visibility and security tests (owner-approved in principle, W1B7-O8). Undo of a resolve, label groups, initiative ids `I-n` and initiative resources are REQUIRED parity items scheduled after the first release; their timing and shape are proposals awaiting owner (W1B7-O9, W1B7-P7).",
                          "U-F10-36, U-F10-48, U-F10-49 and U-F10-38 merged and released; the visibility function of F10 section 6 reused; owner confirms the lead team and `team` visibility shape (F10 RULE-78).",
                          "owner confirmation of the shape; no spike"),
     "F30": ("F30 archive tiering (18 units, table kept in the doc, not counted)",
@@ -162,7 +162,7 @@ TIERS_LATER = {"F02:F02-19", "F02:F02-22", "F02:F02-39", "F02:F02-40", "F02:F02-
 B27_LATER = {"F03:F03-36", "F11:F11-32", "F11:F11-33", "F17:F17-U46", "F17:F17-U47"}
 
 
-INITIATIVE_LATER = {"F10:U-F10-%d" % n for n in range(64, 69)}
+INITIATIVE_LATER = {"F10:U-F10-%d" % n for n in list(range(64, 69)) + list(range(72, 81))}
 
 
 MENU_LATER = {"F08:F08-U42", "F08:F08-U43", "F07:F07-U34", "F10:U-F10-45", "F10:U-F10-46", "F26:F26-U58"}

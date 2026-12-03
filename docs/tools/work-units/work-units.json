@@ -16766,7 +16766,7 @@
    "acceptance": "migration up/down passes on empty and 1M-issue seed; `EXPLAIN` of custom filter uses GIN",
    "size": "S",
    "parallel_with": "U-F10-02",
-   "source": "features/F10-projects-roadmap.md:1428",
+   "source": "features/F10-projects-roadmap.md:1455",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -16799,7 +16799,7 @@
    "acceptance": "`openapi lint` clean, template schema validates 04 5.8 example",
    "size": "S",
    "parallel_with": "U-F10-01",
-   "source": "features/F10-projects-roadmap.md:1429",
+   "source": "features/F10-projects-roadmap.md:1456",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -16833,7 +16833,7 @@
    "acceptance": "seeds 2,000 projects/10 teams/20k deps; MSW mocks satisfy contract tests",
    "size": "M",
    "parallel_with": "U-F10-04",
-   "source": "features/F10-projects-roadmap.md:1430",
+   "source": "features/F10-projects-roadmap.md:1457",
    "slice": "",
    "deps": [
     "F10:U-F10-02"
@@ -16872,7 +16872,7 @@
    "acceptance": "RULE-1..7,10,11,14 unit + integration tests green",
    "size": "L",
    "parallel_with": "U-F10-08",
-   "source": "features/F10-projects-roadmap.md:1431",
+   "source": "features/F10-projects-roadmap.md:1458",
    "slice": "",
    "deps": [
     "F10:U-F10-01"
@@ -16911,7 +16911,7 @@
    "acceptance": "contract tests; keyset p95 < 150 ms at 2k projects; expected_version conflict test",
    "size": "M",
    "parallel_with": "U-F10-06",
-   "source": "features/F10-projects-roadmap.md:1432",
+   "source": "features/F10-projects-roadmap.md:1459",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -16944,7 +16944,7 @@
    "acceptance": "RULE-38..40; filter by custom field uses GIN",
    "size": "S",
    "parallel_with": "U-F10-05",
-   "source": "features/F10-projects-roadmap.md:1433",
+   "source": "features/F10-projects-roadmap.md:1460",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -16979,7 +16979,7 @@
    "acceptance": "all comparators of ref 12 section 5 on project fields incl. `custom_fields.<key>`, `members`, `teams`, `labels`, `milestones`, `dependencies`",
    "size": "M",
    "parallel_with": "U-F10-05",
-   "source": "features/F10-projects-roadmap.md:1434",
+   "source": "features/F10-projects-roadmap.md:1461",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17018,7 +17018,7 @@
    "acceptance": "RULE-36; notifications recipients test",
    "size": "S",
    "parallel_with": "U-F10-09",
-   "source": "features/F10-projects-roadmap.md:1435",
+   "source": "features/F10-projects-roadmap.md:1462",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17056,7 +17056,7 @@
    "acceptance": "RULE-31..33",
    "size": "S",
    "parallel_with": "U-F10-08",
-   "source": "features/F10-projects-roadmap.md:1436",
+   "source": "features/F10-projects-roadmap.md:1463",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17095,7 +17095,7 @@
    "acceptance": "RULE-15,22,23,25; update post sets health atomically",
    "size": "M",
    "parallel_with": "U-F10-11",
-   "source": "features/F10-projects-roadmap.md:1437",
+   "source": "features/F10-projects-roadmap.md:1464",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17133,7 +17133,7 @@
    "acceptance": "RULE-28..30; cycle rejected with path; 402 on Free",
    "size": "M",
    "parallel_with": "U-F10-10",
-   "source": "features/F10-projects-roadmap.md:1438",
+   "source": "features/F10-projects-roadmap.md:1465",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17168,7 +17168,7 @@
    "acceptance": "RULE-34,35,37",
    "size": "M",
    "parallel_with": "U-F10-13",
-   "source": "features/F10-projects-roadmap.md:1439",
+   "source": "features/F10-projects-roadmap.md:1466",
    "slice": "",
    "deps": [
     "F10:U-F10-03",
@@ -17208,7 +17208,7 @@
    "acceptance": "RULE-43..48; atomic rollback test; disabled reminder rule created",
    "size": "L",
    "parallel_with": "U-F10-12",
-   "source": "features/F10-projects-roadmap.md:1440",
+   "source": "features/F10-projects-roadmap.md:1467",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -17250,7 +17250,7 @@
    "acceptance": "RULE-17,18,26,32; consumer idempotent; drift test",
    "size": "L",
    "parallel_with": "U-F10-15",
-   "source": "features/F10-projects-roadmap.md:1441",
+   "source": "features/F10-projects-roadmap.md:1468",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17285,7 +17285,7 @@
    "acceptance": "RULE-19,20,27; restricted-level tests from 04 12.10 (1..8)",
    "size": "M",
    "parallel_with": "U-F10-16",
-   "source": "features/F10-projects-roadmap.md:1442",
+   "source": "features/F10-projects-roadmap.md:1469",
    "slice": "",
    "deps": [
     "F10:U-F10-14"
@@ -17320,7 +17320,7 @@
    "acceptance": "RULE-16,24; table-driven tests",
    "size": "S",
    "parallel_with": "U-F10-15",
-   "source": "features/F10-projects-roadmap.md:1443",
+   "source": "features/F10-projects-roadmap.md:1470",
    "slice": "",
    "deps": [
     "F10:U-F10-10",
@@ -17357,7 +17357,7 @@
    "acceptance": "RULE-41,42; `ProjectTeams` used by authz gate 2b",
    "size": "M",
    "parallel_with": "U-F10-16",
-   "source": "features/F10-projects-roadmap.md:1444",
+   "source": "features/F10-projects-roadmap.md:1471",
    "slice": "",
    "deps": [
     "F10:U-F10-01",
@@ -17400,7 +17400,7 @@
    "acceptance": "RULE-49,52,54; p95 < 200 ms at 500 bars",
    "size": "M",
    "parallel_with": "U-F10-19",
-   "source": "features/F10-projects-roadmap.md:1445",
+   "source": "features/F10-projects-roadmap.md:1472",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -17438,7 +17438,7 @@
    "acceptance": "RULE-55..58; guest principal never sees internal/restricted; revoked 404",
    "size": "M",
    "parallel_with": "U-F10-18",
-   "source": "features/F10-projects-roadmap.md:1446",
+   "source": "features/F10-projects-roadmap.md:1473",
    "slice": "",
    "deps": [
     "F10:U-F10-18"
@@ -17480,7 +17480,7 @@
    "acceptance": "virtualised 2k rows 60 fps; optimistic edits roll back; a11y axe clean",
    "size": "L",
    "parallel_with": "U-F10-21",
-   "source": "features/F10-projects-roadmap.md:1447",
+   "source": "features/F10-projects-roadmap.md:1474",
    "slice": "",
    "deps": [
     "F10:U-F10-03"
@@ -17519,7 +17519,7 @@
    "acceptance": "`Mod+I`, custom fields render from defs; autosave",
    "size": "L",
    "parallel_with": "U-F10-22",
-   "source": "features/F10-projects-roadmap.md:1448",
+   "source": "features/F10-projects-roadmap.md:1475",
    "slice": "",
    "deps": [
     "F10:U-F10-20"
@@ -17555,7 +17555,7 @@
    "acceptance": "update posts optimistic; suggestion chip; upsell state",
    "size": "M",
    "parallel_with": "U-F10-21",
-   "source": "features/F10-projects-roadmap.md:1449",
+   "source": "features/F10-projects-roadmap.md:1476",
    "slice": "",
    "deps": [
     "F10:U-F10-20"
@@ -17590,7 +17590,7 @@
    "acceptance": "lazy chunk < 80 KB gz; table toggle; hidden count note",
    "size": "M",
    "parallel_with": "U-F10-24",
-   "source": "features/F10-projects-roadmap.md:1450",
+   "source": "features/F10-projects-roadmap.md:1477",
    "slice": "",
    "deps": [
     "F10:U-F10-15"
@@ -17629,7 +17629,7 @@
    "acceptance": "drag 60 fps, keyboard nudge, zoom, today, conflicts",
    "size": "L",
    "parallel_with": "U-F10-23",
-   "source": "features/F10-projects-roadmap.md:1451",
+   "source": "features/F10-projects-roadmap.md:1478",
    "slice": "",
    "deps": [
     "F10:U-F10-03"
@@ -17665,7 +17665,7 @@
    "acceptance": "token once, copy, revoke; shared view bundle < 40 KB gz",
    "size": "M",
    "parallel_with": "U-F10-23",
-   "source": "features/F10-projects-roadmap.md:1452",
+   "source": "features/F10-projects-roadmap.md:1479",
    "slice": "",
    "deps": [
     "F10:U-F10-19",
@@ -17701,7 +17701,7 @@
    "acceptance": "schema-driven form, reminder off by default",
    "size": "S",
    "parallel_with": "U-F10-25",
-   "source": "features/F10-projects-roadmap.md:1453",
+   "source": "features/F10-projects-roadmap.md:1480",
    "slice": "",
    "deps": [
     "F10:U-F10-13"
@@ -17735,7 +17735,7 @@
    "acceptance": "all operations conform; error codes asserted",
    "size": "M",
    "parallel_with": "U-F10-28",
-   "source": "features/F10-projects-roadmap.md:1454",
+   "source": "features/F10-projects-roadmap.md:1481",
    "slice": "",
    "deps": [
     "F10:U-F10-02",
@@ -17774,7 +17774,7 @@
    "acceptance": "flows in section 11 pass on Chromium+WebKit",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1455",
+   "source": "features/F10-projects-roadmap.md:1482",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -17854,7 +17854,7 @@
    "acceptance": "Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for Project, Milestone and ProjectUpdate with `authz.SQL` / S1 projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms",
    "size": "M",
    "parallel_with": "F17-U14",
-   "source": "features/F10-projects-roadmap.md:1456",
+   "source": "features/F10-projects-roadmap.md:1483",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -17894,7 +17894,7 @@
    "acceptance": "RULE-56: restricted share lists only linked projects; empty links -> empty roadmap; link/unlink event refreshes ETag; share without restriction unchanged; creation warning flag `no_linked_projects` in the response",
    "size": "S",
    "parallel_with": "U-F10-31",
-   "source": "features/F10-projects-roadmap.md:1457",
+   "source": "features/F10-projects-roadmap.md:1484",
    "slice": "",
    "deps": [
     "F10:U-F10-19",
@@ -17930,7 +17930,7 @@
    "acceptance": "up/down on empty and 1M-issue seed; backfill maps `backlog,planned,started,completed,canceled` to the seeded rows and `paused` to the Paused status in `started`; every project has a non-null `status_id`; initiative checks reject any other status and priority outside 0..4; RLS test per table",
    "size": "M",
    "parallel_with": "U-F10-35",
-   "source": "features/F10-projects-roadmap.md:1461",
+   "source": "features/F10-projects-roadmap.md:1488",
    "slice": "",
    "deps": [
     "F10:U-F10-01"
@@ -17971,7 +17971,7 @@
    "acceptance": "at least one active status per category; status in use cannot be deleted, replace re-points projects in one job with one `project.status_changed` each; category immutable; `managed_by_source` rows locked; status machine of RULE-1 works on categories",
    "size": "M",
    "parallel_with": "U-F10-36",
-   "source": "features/F10-projects-roadmap.md:1462",
+   "source": "features/F10-projects-roadmap.md:1489",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -18009,7 +18009,7 @@
    "acceptance": "flag off returns `404 feature_disabled` on every route; no single-membership assumption anywhere (a project belongs to several initiatives, W1B7-Q1 adopted Dec 3 2026; the link service is U-F10-53); only projects the viewer may read are listed, counts viewer-computed, no hidden count; guests and customers get 404; no aggregate percentage; delete above 250 projects is a job; delete and restore keep the hierarchy links (RULE-66; amended Dec 2 2026: the service exposes `Initiatives.Ancestors/Descendants` for U-F10-48/49)",
    "size": "L",
    "parallel_with": "U-F10-35",
-   "source": "features/F10-projects-roadmap.md:1463",
+   "source": "features/F10-projects-roadmap.md:1490",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -18046,7 +18046,7 @@
    "acceptance": "one service parameterised by entity kind; post sets `initiatives.health` atomically; reminder per `planning.initiative_update_schedule` goes to the owner; Slack post only when `planning.updates_slack_route_id` is set and at least one project is in a non-private team",
    "size": "M",
    "parallel_with": "U-F10-38",
-   "source": "features/F10-projects-roadmap.md:1464",
+   "source": "features/F10-projects-roadmap.md:1491",
    "slice": "",
    "deps": [
     "F10:U-F10-10",
@@ -18086,7 +18086,7 @@
    "acceptance": "`Initiative`, `InitiativeUpdate`, `InitiativeRelation` and `InitiativeProject` (rows only for projects the viewer can read, `access_revoked` tombstone otherwise) registered in the F26 registry with `authz.SQL` projection; leak matrix (guest, customer, flag off, link with one unreadable end); tombstone on link removal; Hydrate(500 ids) p95 < 120 ms",
    "size": "M",
    "parallel_with": "U-F10-37",
-   "source": "features/F10-projects-roadmap.md:1465",
+   "source": "features/F10-projects-roadmap.md:1492",
    "slice": "",
    "deps": [
     "F10:U-F10-36",
@@ -18134,7 +18134,7 @@
    "acceptance": "spec `ui/planning.md` 4a; page hidden when the flag is off; update composer reuses the project composer; keyboard and axe 0 serious; projects shown with their own progress, no aggregate; list and detail are hierarchy-aware (parent chips, sub-initiatives section, rollup block from U-F10-49; the tree itself is U-F10-50)",
    "size": "L",
    "parallel_with": "U-F10-40",
-   "source": "features/F10-projects-roadmap.md:1466",
+   "source": "features/F10-projects-roadmap.md:1493",
    "slice": "",
    "deps": [
     "F10:U-F10-20",
@@ -18172,7 +18172,7 @@
    "acceptance": "roadmap group-by option appears only when the flag is on; an initiative row spans the earliest start to the latest target of its visible projects (RULE-67, 69: a child initiative with several parents appears under each, marked \"also under N others\"); setting page enables the flag and sets schedule and Slack route",
    "size": "M",
    "parallel_with": "U-F10-39",
-   "source": "features/F10-projects-roadmap.md:1467",
+   "source": "features/F10-projects-roadmap.md:1494",
    "slice": "",
    "deps": [
     "F10:U-F10-24",
@@ -18214,7 +18214,7 @@
    "acceptance": "spec `ui/admin-workspace.md` 3c to 3e; drag order inside a category; replace-on-delete dialog shows the project count; import-managed rows read-only; axe clean",
    "size": "M",
    "parallel_with": "U-F10-39",
-   "source": "features/F10-projects-roadmap.md:1468",
+   "source": "features/F10-projects-roadmap.md:1495",
    "slice": "",
    "deps": [
     "F10:U-F10-12",
@@ -18254,7 +18254,7 @@
    "acceptance": "assignments at `scope_type='project'` through the existing engine, escalation check applies; setting the lead creates the Project lead assignment; roles only widen project access, never override security levels; no per-project permission matrix",
    "size": "M",
    "parallel_with": "U-F10-43",
-   "source": "features/F10-projects-roadmap.md:1469",
+   "source": "features/F10-projects-roadmap.md:1496",
    "slice": "",
    "deps": [
     "F02:F02-13",
@@ -18291,7 +18291,7 @@
    "acceptance": "restricted-level, guest and customer matrices; deleting an initiative detaches projects (removes its project links, RULE-71) and keeps the hierarchy links (the hierarchy suite is U-F10-51); replace-status job idempotent; project role escalation refused",
    "size": "M",
    "parallel_with": "U-F10-44",
-   "source": "features/F10-projects-roadmap.md:1470",
+   "source": "features/F10-projects-roadmap.md:1497",
    "slice": "",
    "deps": [
     "F10:U-F10-35",
@@ -18331,7 +18331,7 @@
    "acceptance": "up/down on empty seed; composite FKs and RLS test (workspace B cannot link or read workspace A rows, missing GUC fails closed); trigger rejects self link, cycle and depth 6 chains in SQL tests (diamond accepted, chain of 5 accepted); soft-deleted endpoints still counted by the walk; `migrationlint` clean",
    "size": "S",
    "parallel_with": "U-F10-36",
-   "source": "features/F10-projects-roadmap.md:1473",
+   "source": "features/F10-projects-roadmap.md:1500",
    "slice": "",
    "deps": [
     "F10:U-F10-34"
@@ -18357,7 +18357,7 @@
    "feature": "F10",
    "local_id": "U-F10-48",
    "num": 48,
-   "title": "Initiative hierarchy service + handlers (add parent, remove, reorder, list; advisory lock; cycle, depth and project-link conflict checks (RULE-73); events `initiative.parent_added/removed`; atom `initiative.relation.manage`; idempotency)",
+   "title": "Initiative hierarchy service + handlers (add parent, remove, reorder, list; advisory lock; cycle, depth and project-link conflict checks (RULE-73, default `422 initiative_project_conflict` with the 4.2a body; the `resolve` path is U-F10-69); events `initiative.parent_added/removed`; atom `initiative.relation.manage`; idempotency)",
    "side": "api",
    "files_raw": "`internal/planning/initiatives/relations/{service,repo,walk,lock,project_conflict,handler_list,handler_create,handler_patch,handler_delete}.go`",
    "paths": [
@@ -18375,7 +18375,7 @@
    "acceptance": "RULE-63..66, 70, 73 (an edge that would put a linked project under an initiative and its ancestor is `422 initiative_project_conflict`, same lock); two concurrent requests that would close a cycle: exactly one succeeds (race test, 200 iterations); depth 5 accepted and 6 rejected through any parent (diamond); archived or deleted end `initiative_not_linkable`; flag off `404 feature_disabled`; guest and customer 404; replay with the same `Idempotency-Key` returns the same `201`; reorder touches only the sort key; one outbox event and two history rows per mutation",
    "size": "M",
    "parallel_with": "U-F10-49",
-   "source": "features/F10-projects-roadmap.md:1474",
+   "source": "features/F10-projects-roadmap.md:1501",
    "slice": "",
    "deps": [
     "F10:U-F10-36",
@@ -18415,7 +18415,7 @@
    "acceptance": "RULE-67..69, 74 (joins `initiative_projects`); DISTINCT project set per initiative (a project under two children counts once; under two parents counts once in each); `direct` vs `all`; counts use the shared visibility function (restricted-team project and guest matrices); nothing stored; p95 < 150 ms with 500 initiatives, 5,000 projects and depth 5",
    "size": "M",
    "parallel_with": "U-F10-50",
-   "source": "features/F10-projects-roadmap.md:1475",
+   "source": "features/F10-projects-roadmap.md:1502",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -18458,7 +18458,7 @@
    "acceptance": "spec `ui/planning.md` 4a.4; the same child shown under each parent with an \\\"also under N others\\\" chip; the picker excludes the initiative itself and its descendants and shows the resulting depth; `422 initiative_cycle` and `initiative_depth_exceeded` shown as inline errors naming only readable initiatives; collapse with `T` (own view only); keyboard alternative to Alt-drag nesting; optimistic add with rollback; axe 0 serious",
    "size": "M",
    "parallel_with": "U-F10-51",
-   "source": "features/F10-projects-roadmap.md:1476",
+   "source": "features/F10-projects-roadmap.md:1503",
    "slice": "",
    "deps": [
     "F10:U-F10-39",
@@ -18497,7 +18497,7 @@
    "acceptance": "(project-link conflicts and multi-initiative rollups have their own suite, U-F10-57) cycle and depth race suites; diamond rollup counts a shared project once per parent and once in the common ancestor; guest and customer 404; restricted-team project never counted for an outsider; delete then restore brings links back; a link with a deleted end cannot be used to close a cycle after restore; sync leak matrix; flows of `ui/planning.md` 4a.4 pass on Chromium and WebKit",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1477",
+   "source": "features/F10-projects-roadmap.md:1504",
    "slice": "",
    "deps": [
     "F10:U-F10-38",
@@ -18536,7 +18536,7 @@
    "acceptance": "up/down on empty seed; composite FKs and RLS test (workspace B cannot link or read workspace A rows, missing GUC fails closed); triggers reject a project linked to an initiative and its ancestor or descendant, and a hierarchy edge that would create that state, in SQL tests that bypass the service (diamond with the project under two parents accepted); soft-deleted and archived ends still counted by the walks; `projects` has no `initiative_id` column; `migrationlint` clean",
    "size": "S",
    "parallel_with": "U-F10-53",
-   "source": "features/F10-projects-roadmap.md:1478",
+   "source": "features/F10-projects-roadmap.md:1505",
    "slice": "",
    "deps": [
     "F10:U-F10-34",
@@ -18580,10 +18580,10 @@
     "{F10}/catalogs/addenda/F10c-*.md"
    ],
    "deps_raw": "U-F10-52, U-F10-36, U-F10-48",
-   "acceptance": "RULE-71, 72, 74, section 4.2; project in two unrelated initiatives accepted, in an initiative and its ancestor or descendant (any depth) `422 initiative_project_conflict` naming only readable items and `extensions.unlink_from_initiative_id`; two concurrent requests (one link, one hierarchy edge) that would together create a conflict: exactly one succeeds (race test, 200 iterations); replay with the same `Idempotency-Key` returns the same `201`; flag off `404 feature_disabled`; guest and customer 404; deleting an initiative removes its links (job above 250); the server never removes links by itself; one outbox event and two history rows per mutation; `initiative` filter on projects matches descendants and unions several values",
+   "acceptance": "RULE-71, 72, 74, section 4.2; project in two unrelated initiatives accepted, in an initiative and its ancestor or descendant (any depth) `422 initiative_project_conflict` with the 4.2a `extensions` (readable items only); the opt-in `resolve` is U-F10-69; two concurrent requests (one link, one hierarchy edge) that would together create a conflict: exactly one succeeds (race test, 200 iterations); replay with the same `Idempotency-Key` returns the same `201`; flag off `404 feature_disabled`; guest and customer 404; deleting an initiative removes its links (job above 250); without the opt-in the server never removes links; one outbox event and two history rows per mutation; `initiative` filter on projects matches descendants and unions several values",
    "size": "L",
    "parallel_with": "U-F10-55",
-   "source": "features/F10-projects-roadmap.md:1479",
+   "source": "features/F10-projects-roadmap.md:1506",
    "slice": "",
    "deps": [
     "F10:U-F10-36",
@@ -18610,22 +18610,21 @@
    "feature": "F10",
    "local_id": "U-F10-55",
    "num": 55,
-   "title": "UI: project Initiatives property (multi-select checklist with type-to-filter, add and remove, ancestor-conflict error state with the guided resolve), project breadcrumb with several initiatives, `Project.initiatives[]` in list rows",
+   "title": "UI: project Initiatives property (multi-select checklist with type-to-filter, add and remove, ancestor-conflict error state that opens the resolve dialog of U-F10-70), project breadcrumb with several initiatives, `Project.initiatives[]` in list rows",
    "side": "ui",
-   "files_raw": "`src/features/projects/properties/InitiativesProperty.tsx`, `src/features/initiatives/{InitiativeMultiPicker,useProjectInitiatives,ConflictError,useGuidedResolve}.tsx`, `src/features/projects/ProjectBreadcrumb.tsx`",
+   "files_raw": "`src/features/projects/properties/InitiativesProperty.tsx`, `src/features/initiatives/{InitiativeMultiPicker,useProjectInitiatives,ConflictError}.tsx`, `src/features/projects/ProjectBreadcrumb.tsx`",
    "paths": [
     "src/features/projects/properties/InitiativesProperty.tsx",
     "src/features/initiatives/InitiativeMultiPicker.tsx",
     "src/features/initiatives/useProjectInitiatives.tsx",
     "src/features/initiatives/ConflictError.tsx",
-    "src/features/initiatives/useGuidedResolve.tsx",
     "src/features/projects/ProjectBreadcrumb.tsx"
    ],
    "deps_raw": "U-F10-21, U-F10-53",
-   "acceptance": "spec `ui/planning.md` 4a.1; the picker lists every readable initiative with the linked ones checked and stays open for several choices (Linear behaviour, `review/linear-menu-audit/LINEAR-INITIATIVES-OBSERVED.md`); `422 initiative_project_conflict` shown inline naming only readable initiatives; guided resolve (proposal awaiting owner, W1B7-P7): explicit confirm \"Remove these projects from <initiative> and continue\" runs the unlink calls then retries, cancel changes nothing; optimistic toggle with rollback; breadcrumb shows the first initiative and a \"+N\" popover when several; hidden while the flag is off; keyboard and axe 0 serious",
+   "acceptance": "spec `ui/planning.md` 4a.1; the picker lists every readable initiative with the linked ones checked and stays open for several choices (Linear behaviour, `review/linear-menu-audit/LINEAR-INITIATIVES-OBSERVED.md`); `422 initiative_project_conflict` shown inline naming only readable initiatives; the \"Resolve...\" action opens the dialog of U-F10-70 (owner-approved W1B7-P7); optimistic toggle with rollback; breadcrumb shows the first initiative and a \"+N\" popover when several; hidden while the flag is off; keyboard and axe 0 serious",
    "size": "M",
    "parallel_with": "U-F10-56",
-   "source": "features/F10-projects-roadmap.md:1480",
+   "source": "features/F10-projects-roadmap.md:1507",
    "slice": "",
    "deps": [
     "F10:U-F10-21",
@@ -18661,7 +18660,7 @@
    "acceptance": "spec `ui/planning.md` 4a.1; picker excludes projects that would conflict (linked to an ancestor or descendant) and says why; `scope=all` toggle shows the distinct set without duplicates; drag and keyboard reorder; axe 0 serious",
    "size": "S",
    "parallel_with": "U-F10-57",
-   "source": "features/F10-projects-roadmap.md:1481",
+   "source": "features/F10-projects-roadmap.md:1508",
    "slice": "",
    "deps": [
     "F10:U-F10-39",
@@ -18686,7 +18685,7 @@
    "feature": "F10",
    "local_id": "U-F10-57",
    "num": 57,
-   "title": "Tests: project-initiative links (ancestor and descendant conflict at any depth, diamond, edge-add re-check, rollup no double count, guided resolve, tenant, visibility, sync) and E2E",
+   "title": "Tests: project-initiative links (ancestor and descendant conflict at any depth, diamond, edge-add re-check, resolve option, rollup no double count, tenant, visibility, sync) and E2E",
    "side": "infra",
    "files_raw": "`tests/planning/initiative_projects_test.go`, `tests/planning/initiative_projects_rollup_test.go`, `e2e/initiative-projects.spec.ts`",
    "paths": [
@@ -18694,11 +18693,11 @@
     "tests/planning/initiative_projects_rollup_test.go",
     "e2e/initiative-projects.spec.ts"
    ],
-   "deps_raw": "U-F10-52, U-F10-53, U-F10-55, U-F10-56, U-F10-49, U-F10-38",
-   "acceptance": "a project in a diamond counts once per initiative and once in the common ancestor (never summed); a project linked to two siblings counts once in the parent; edge add that would sit a project under an initiative and its ancestor rejected with the project ids and the initiative to unlink from, edge add without such project accepted; guided resolve unlinks then retries, cancel leaves every link unchanged, the server never removes a link on its own; delete then restore of an initiative leaves no conflict; guest and customer 404; restricted-team project never counted for an outsider; sync leak matrix for `InitiativeProject`; flows of `ui/planning.md` 4a.1 pass on Chromium and WebKit",
+   "deps_raw": "U-F10-52, U-F10-53, U-F10-55, U-F10-56, U-F10-49, U-F10-38, U-F10-69, U-F10-70",
+   "acceptance": "a project in a diamond counts once per initiative and once in the common ancestor (never summed); a project linked to two siblings counts once in the parent; edge add that would sit a project under an initiative and its ancestor rejected with the project ids and the initiative to unlink from, edge add without such project accepted; resolve removes exactly the listed links in one transaction (race and stale tests are in U-F10-69), the dialog and toast flows pass, cancel leaves every link unchanged, without the opt-in the server never removes a link; delete then restore of an initiative leaves no conflict; guest and customer 404; restricted-team project never counted for an outsider; sync leak matrix for `InitiativeProject`; flows of `ui/planning.md` 4a.1 pass on Chromium and WebKit",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1482",
+   "source": "features/F10-projects-roadmap.md:1509",
    "slice": "",
    "deps": [
     "F10:U-F10-38",
@@ -18706,7 +18705,9 @@
     "F10:U-F10-52",
     "F10:U-F10-53",
     "F10:U-F10-55",
-    "F10:U-F10-56"
+    "F10:U-F10-56",
+    "F10:U-F10-69",
+    "F10:U-F10-70"
    ],
    "soft_deps": [],
    "external": [],
@@ -18718,12 +18719,14 @@
     "F10:U-F10-52",
     "F10:U-F10-53",
     "F10:U-F10-55",
-    "F10:U-F10-56"
+    "F10:U-F10-56",
+    "F10:U-F10-69",
+    "F10:U-F10-70"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 9,
+   "level_after_spikes": 9,
    "duration_days": 1.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 11.5,
    "on_critical_path": false
   },
   {
@@ -18731,17 +18734,17 @@
    "feature": "F10",
    "local_id": "U-F10-58",
    "num": 58,
-   "title": "Migration: `initiative_label_assignments` (+ index, RLS) and the `saved_views.entity_type` check extended with `initiative` (Dec 3 2026, first release; decision owner-approved W1B7-O7, mechanism a proposal awaiting owner)",
+   "title": "Migration: `project_labels.applies_to` (+ check, default `{project}`), `initiative_label_assignments` (+ index, RLS, scope guard trigger) and the `saved_views.entity_type` check extended with `initiative` (Dec 3 2026, first release; decision owner-approved W1B7-O7, one shared label set decided by the assistant on the owner's delegation, W1B7-P9)",
    "side": "infra",
    "files_raw": "`db/migrations/planning/<ts>_initiative_parity.sql`",
    "paths": [
     "db/migrations/planning/<ts>_initiative_parity.sql"
    ],
    "deps_raw": "U-F10-34, 04 5.17 and 9.1",
-   "acceptance": "up/down on empty seed; composite FKs and RLS test (workspace B cannot assign or read workspace A rows, missing GUC fails closed); unique pair; an `initiative` saved view row is accepted and any other unknown type rejected; `migrationlint` clean (expand only)",
+   "acceptance": "up/down on empty seed; composite FKs and RLS test (workspace B cannot assign or read workspace A rows, missing GUC fails closed); unique pair; `applies_to` check rejects an empty array and unknown values, existing labels backfill to `{project}`; the guard trigger rejects an initiative assignment of a label without `initiative` in `applies_to` (and the project side symmetrically); an `initiative` saved view row is accepted and any other unknown type rejected; `migrationlint` clean (expand only)",
    "size": "S",
    "parallel_with": "U-F10-59",
-   "source": "features/F10-projects-roadmap.md:1483",
+   "source": "features/F10-projects-roadmap.md:1510",
    "slice": "",
    "deps": [
     "F10:U-F10-09",
@@ -18769,9 +18772,9 @@
    "feature": "F10",
    "local_id": "U-F10-59",
    "num": 59,
-   "title": "API: initiative status, priority and labels (PATCH fields, label assignment set, filters `status`, `priority`, `label_id`, sort and group by priority, events through `initiative.updated` and `initiative.status_changed`)",
+   "title": "API: initiative status, priority and labels (PATCH fields, label assignment set, label `applies_to` on label CRUD and `merge_into`, filters `status`, `priority`, `label_id`, sort and group by priority, events through `initiative.updated` and `initiative.status_changed`)",
    "side": "api",
-   "files_raw": "`internal/planning/initiatives/{properties,status,priority}.go`, `internal/planning/initiatives/labels/{service,repo,handler_set}.go`, `internal/planning/initiatives/filter_properties.go`",
+   "files_raw": "`internal/planning/initiatives/{properties,status,priority}.go`, `internal/planning/initiatives/labels/{service,repo,handler_set}.go`, `internal/planning/labelscope/scope.go`, `internal/planning/initiatives/filter_properties.go`",
    "paths": [
     "internal/planning/initiatives/properties.go",
     "internal/planning/initiatives/status.go",
@@ -18779,13 +18782,14 @@
     "internal/planning/initiatives/labels/service.go",
     "internal/planning/initiatives/labels/repo.go",
     "internal/planning/initiatives/labels/handler_set.go",
+    "internal/planning/labelscope/scope.go",
     "internal/planning/initiatives/filter_properties.go"
    ],
    "deps_raw": "U-F10-58, U-F10-36, U-F10-12",
-   "acceptance": "RULE-75, 76, section 4.1a; unknown, archived or unreadable label `422 label_not_found`; set replace is idempotent; more than 20 labels `422 too_many_labels`; `started_at`, `completed_at`, `canceled_at` follow the status; no new atom or event; flag off `404 feature_disabled`; guest and customer 404",
+   "acceptance": "RULE-75, 76, section 4.1a; unknown, archived, unreadable or `applies_to`-mismatched label `422 label_not_found`; removing a scope in use `409 label_scope_in_use`; `merge_into` refused when the target scope is narrower; set replace is idempotent; more than 20 labels `422 too_many_labels`; `started_at`, `completed_at`, `canceled_at` follow the status; no new atom or event; flag off `404 feature_disabled`; guest and customer 404",
    "size": "M",
    "parallel_with": "U-F10-60",
-   "source": "features/F10-projects-roadmap.md:1484",
+   "source": "features/F10-projects-roadmap.md:1511",
    "slice": "",
    "deps": [
     "F10:U-F10-12",
@@ -18824,7 +18828,7 @@
    "acceptance": "RULE-77; every filter key of section 4.1a compiles and the Go evaluator equals SQL on the initiative fixtures; the three system views are seeded idempotently on `system_key`; a view returns only initiatives the caller can read; a view cannot be created while the flag is off",
    "size": "M",
    "parallel_with": "U-F10-61",
-   "source": "features/F10-projects-roadmap.md:1485",
+   "source": "features/F10-projects-roadmap.md:1512",
    "slice": "",
    "deps": [
     "F07:F07-U02",
@@ -18868,7 +18872,7 @@
    "acceptance": "spec `ui/planning.md` 4a.1; the five statuses with icons, priority as for projects, label picker reuses the project label chips; optimistic edit with rollback; keyboard and axe 0 serious; hidden while the flag is off",
    "size": "M",
    "parallel_with": "U-F10-62",
-   "source": "features/F10-projects-roadmap.md:1486",
+   "source": "features/F10-projects-roadmap.md:1513",
    "slice": "",
    "deps": [
     "F10:U-F10-39",
@@ -18904,7 +18908,7 @@
    "acceptance": "spec `ui/planning.md` 4a.1; the three built-in tabs always first; custom views reuse the F07 save dialog; tab counts are viewer-computed; axe 0 serious",
    "size": "S",
    "parallel_with": "U-F10-63",
-   "source": "features/F10-projects-roadmap.md:1487",
+   "source": "features/F10-projects-roadmap.md:1514",
    "slice": "",
    "deps": [
     "F07:F07-U21",
@@ -18931,7 +18935,7 @@
    "feature": "F10",
    "local_id": "U-F10-63",
    "num": 63,
-   "title": "Tests: initiative parity (status set, priority sort, label union filter, view tabs, tenant, visibility, sync) and E2E",
+   "title": "Tests: initiative parity (status set, priority sort, label union filter and `applies_to` scope, view tabs, tenant, visibility, sync) and E2E",
    "side": "infra",
    "files_raw": "`tests/planning/initiative_properties_test.go`, `tests/planning/initiative_views_test.go`, `e2e/initiative-properties.spec.ts`",
    "paths": [
@@ -18939,18 +18943,19 @@
     "tests/planning/initiative_views_test.go",
     "e2e/initiative-properties.spec.ts"
    ],
-   "deps_raw": "U-F10-59, U-F10-60, U-F10-61, U-F10-62, U-F10-38",
+   "deps_raw": "U-F10-59, U-F10-60, U-F10-61, U-F10-62, U-F10-71, U-F10-38",
    "acceptance": "any status change allowed and timestamps correct; priority None sorts last; `label_id` union without duplicates; the three tabs return the expected sets; an unreadable initiative never appears in a view or count; guest and customer 404; sync of the new fields; flows of `ui/planning.md` 4a.1 pass on Chromium and WebKit",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1488",
+   "source": "features/F10-projects-roadmap.md:1515",
    "slice": "",
    "deps": [
     "F10:U-F10-38",
     "F10:U-F10-59",
     "F10:U-F10-60",
     "F10:U-F10-61",
-    "F10:U-F10-62"
+    "F10:U-F10-62",
+    "F10:U-F10-71"
    ],
    "soft_deps": [],
    "external": [],
@@ -18961,12 +18966,130 @@
     "F10:U-F10-59",
     "F10:U-F10-60",
     "F10:U-F10-61",
-    "F10:U-F10-62"
+    "F10:U-F10-62",
+    "F10:U-F10-71"
+   ],
+   "level": 12,
+   "level_after_spikes": 12,
+   "duration_days": 1.0,
+   "earliest_finish_days": 16.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F10:U-F10-69",
+   "feature": "F10",
+   "local_id": "U-F10-69",
+   "num": 69,
+   "title": "API: resolve option for hierarchy and link conflicts (body object `resolve {strategy, link_ids}` on `POST /v1/initiative-relations`, `POST /v1/initiatives/{id}/projects`, `POST /v1/projects/{id}/initiatives/{initiative_id}`; conflict set, exact `link_ids` check, same transaction and advisory lock, `initiative.project_removed` with `reason=hierarchy_resolve`, audit entry `initiative.hierarchy_resolved`, `removed_project_links[]`) (Dec 3 2026, owner-approved W1B7-P7)",
+   "side": "api",
+   "files_raw": "`internal/planning/initiatives/resolve/{plan,apply,audit,errors}.go`, `internal/planning/initiatives/relations/handler_create_resolve.go`, `internal/planning/initiatives/projects/handler_add_resolve.go`, (the `reason` value `hierarchy_resolve` is documented in `F10c-events.md`, owned by U-F10-53)",
+   "paths": [
+    "internal/planning/initiatives/resolve/plan.go",
+    "internal/planning/initiatives/resolve/apply.go",
+    "internal/planning/initiatives/resolve/audit.go",
+    "internal/planning/initiatives/resolve/errors.go",
+    "internal/planning/initiatives/relations/handler_create_resolve.go",
+    "internal/planning/initiatives/projects/handler_add_resolve.go",
+    "internal/planning/initiatives/projects/F10c-events.md"
+   ],
+   "deps_raw": "U-F10-48, U-F10-53",
+   "acceptance": "RULE-72, 73, section 4.2a; without `resolve` nothing is removed; `resolve` with a `link_ids` list that differs from the recomputed set is `409 resolve_stale` and changes nothing; removal, edge or link insert, events and audit entry are one transaction (a failure after the delete rolls everything back); two concurrent resolves and a concurrent link write: exactly one set of removals (race test, 200 iterations); an unreadable conflicting project or initiative makes `resolve_available` false and the request `422` without naming it; missing atom `403`; relation resolve needs both atoms, link resolve needs `initiative.project.manage`; more than 100 links `422` with `resolve_available=false`; replay with the same `Idempotency-Key` returns the same `201` and `removed_project_links[]`, a body with and without `resolve` never share a replay; `resolve` with no conflict is an ordinary create with an empty list; one `initiative.project_removed` per removed link with `change_group_id` equal to the main event; guest and customer 404; flag off `404 feature_disabled`",
+   "size": "M",
+   "parallel_with": "U-F10-55",
+   "source": "features/F10-projects-roadmap.md:1521",
+   "slice": "",
+   "deps": [
+    "F10:U-F10-48",
+    "F10:U-F10-53"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F10:U-F10-48",
+    "F10:U-F10-53"
+   ],
+   "level": 7,
+   "level_after_spikes": 7,
+   "duration_days": 1.0,
+   "earliest_finish_days": 9.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F10:U-F10-70",
+   "feature": "F10",
+   "local_id": "U-F10-70",
+   "num": 70,
+   "title": "UI: conflict resolve dialog and removed-links toast (dialog shows the conflict and the projects that will be removed; toast names how many links were removed; no Undo in the first release) (Dec 3 2026, owner-approved W1B7-P7; layout a proposal awaiting owner)",
+   "side": "ui",
+   "files_raw": "`src/features/initiatives/resolve/{ResolveConflictDialog,ConflictProjectList,RemovedLinksToast,useResolveConflict}.tsx`",
+   "paths": [
+    "src/features/initiatives/resolve/ResolveConflictDialog.tsx",
+    "src/features/initiatives/resolve/ConflictProjectList.tsx",
+    "src/features/initiatives/resolve/RemovedLinksToast.tsx",
+    "src/features/initiatives/resolve/useResolveConflict.tsx"
+   ],
+   "deps_raw": "U-F10-69, U-F10-55, U-F10-50",
+   "acceptance": "spec `ui/planning.md` 4a.1; the dialog opens from the inline conflict error of the add-parent picker and of the project Initiatives property and reads `extensions.conflicts[]` and `resolve`; text \"N projects will be removed from <initiative> to keep <A> as parent of <B>\" (link case: \"N links of <project> will be removed to add it to <X>\"), list of at most 10 projects with a \"+N more\" line, Cancel changes nothing and is the default focus, the confirm button is labelled with the count; hidden when `resolve_available` is false and the plain error stays; after success a toast \"N projects removed from <initiative>\" (no Undo, a Details popover lists the projects); focus returns to the invoking control; keyboard and axe 0 serious; Chromium and WebKit",
+   "size": "M",
+   "parallel_with": "U-F10-57",
+   "source": "features/F10-projects-roadmap.md:1522",
+   "slice": "",
+   "deps": [
+    "F10:U-F10-50",
+    "F10:U-F10-55",
+    "F10:U-F10-69"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F10:U-F10-50",
+    "F10:U-F10-55",
+    "F10:U-F10-69"
+   ],
+   "level": 8,
+   "level_after_spikes": 8,
+   "duration_days": 1.0,
+   "earliest_finish_days": 10.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F10:U-F10-71",
+   "feature": "F10",
+   "local_id": "U-F10-71",
+   "num": 71,
+   "title": "UI: Settings > Initiative labels page (a view of the shared label table filtered by `applies_to`, scope toggle \"Also usable on projects\", create defaults to initiative, rename, recolour, archive, merge) (Dec 3 2026, decided by the assistant on the owner's delegation W1B7-P9)",
+   "side": "ui",
+   "files_raw": "`src/features/admin-workspace/initiatives/{InitiativeLabelsPage,LabelScopeToggle}.tsx`",
+   "paths": [
+    "src/features/admin-workspace/initiatives/InitiativeLabelsPage.tsx",
+    "src/features/admin-workspace/initiatives/LabelScopeToggle.tsx"
+   ],
+   "deps_raw": "U-F10-41, U-F10-59",
+   "acceptance": "spec `ui/admin-workspace.md` 3d; route `/admin/initiative-labels`, atom `project.label.manage`, hidden while the flag is off; shows only labels whose `applies_to` contains `initiative`; removing a scope in use shows the count and the 409; a label used by both shows a \"Projects and initiatives\" chip and a delete confirmation naming both counts; axe 0 serious",
+   "size": "S",
+   "parallel_with": "U-F10-63",
+   "source": "features/F10-projects-roadmap.md:1523",
+   "slice": "",
+   "deps": [
+    "F10:U-F10-41",
+    "F10:U-F10-59"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F10:U-F10-41",
+    "F10:U-F10-59"
    ],
    "level": 11,
    "level_after_spikes": 11,
-   "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "duration_days": 0.5,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -18985,7 +19108,7 @@
    "acceptance": "flows of `ui/planning.md` 4a pass on Chromium and WebKit (hierarchy flows are in U-F10-51, project-link flows in U-F10-57); flag off hides every entry point",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1494",
+   "source": "features/F10-projects-roadmap.md:1533",
    "slice": "",
    "deps": [
     "F10:U-F10-39",
@@ -47935,9 +48058,9 @@
  ],
  "critical_path_days": 22.0,
  "simulation_days": {
-  "5": 287.0,
-  "10": 144.0,
-  "20": 72.5,
+  "5": 287.5,
+  "10": 144.5,
+  "20": 73.0,
   "40": 37.0,
   "80": 22.0
  }

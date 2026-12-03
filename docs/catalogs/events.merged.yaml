@@ -12125,9 +12125,9 @@ events:
   - type: "initiative.project_removed"
     section: "Added by addenda (no base section for the entity)"
     emitter_inferred: false
-    trigger: "`DELETE` of either route succeeded, or the initiative was deleted (`reason` `initiative_deleted`)"
+    trigger: "`DELETE` of either route succeeded, the initiative was deleted (`reason` `initiative_deleted`), or a hierarchy or link request with the opt-in `resolve` removed it (`reason` `hierarchy_resolve`, same `change_group_id` as the `initiative.parent_added` or `initiative.project_added` of that request; owner-approved Dec 3 2026, W1B7-P7)"
     emitter: "planning"
-    payload: "`link_id, initiative_id, project_id, reason` (`user` or `initiative_deleted`)"
+    payload: "`link_id, initiative_id, project_id, reason` (`user`, `initiative_deleted` or `hierarchy_resolve`)"
     updated_from: null
     visibility: "I"
     webhook: "InitiativeProject/remove"
@@ -12139,6 +12139,40 @@ events:
     retention: "`planning_events` [initiative] (IK `initiative.project_removed:{link_id}`)"
     enum_extensions: []
     sources: ["addenda/F10c-events.md"]
+  - type: "initiative.resource_added"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "link or file added under Resources of an initiative"
+    emitter: "planning"
+    payload: "`resource {id, kind enum(link,file), title, url?, file_id?}`"
+    updated_from: null
+    visibility: "I"
+    webhook: "Initiative/update"
+    notify_rule: "—"
+    consumers_other: "—"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10d-events.md"]
+  - type: "initiative.resource_removed"
+    section: "Added by addenda (no base section for the entity)"
+    emitter_inferred: false
+    trigger: "link or file removed from the Resources of an initiative"
+    emitter: "planning"
+    payload: "`resource_id, kind, title`"
+    updated_from: null
+    visibility: "I"
+    webhook: "Initiative/update"
+    notify_rule: "—"
+    consumers_other: "—"
+    idempotency: "V"
+    ordering: "P"
+    store: "`planning_events` [initiative]"
+    retention: "`planning_events` [initiative]"
+    enum_extensions: []
+    sources: ["addenda/F10d-events.md"]
   - type: "kb_article.publish_failed"
     section: "3.11 Document and knowledge base"
     emitter_inferred: true
