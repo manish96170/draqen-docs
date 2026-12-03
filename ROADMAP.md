@@ -25,6 +25,8 @@ PR numbers are creation order, not merge order. The merge SHAs recorded in `feat
 **Not yet merged in the kit:** U99, U96, U66, U97, U98, U59, U85, U64 and U100 (batch 7, approved Dec 3 2026), then U15, U20, U21, U23, U24, U30, U60, U61, U65, U67 to U70, F27-I02, U57, U71, U78, U83 and others (`docs/build/WAVE1-BATCH7.md` section 2 gives the reason each is held back).
 
 ### 2.1 Batch 7 plan (`docs/build/WAVE1-BATCH7.md`, **approved by the owner Dec 3 2026, batch 39**)
+
+**Status Dec 3 to 4 2026:** implemented as PRs #52 to #59 on `draqen-api` (base `b093f51`), **none merged**, a proposal awaiting owner answers; U85 dropped as a code PR (may be dropped, 0.5 d, counts unchanged). Details: `WAVE1-BATCH7.md` section 10.
 Theme: finish the roles work and complete the platform kit. Baseline `b093f51`; gate G0 (the limiter and relay follow-up, #51) and U29 (#34) are merged and the file was refreshed in the docs sync (batch 38a). Order below is the merge order.
 
 | Order | Unit | Size | Note |

@@ -190,3 +190,27 @@ Rules unchanged: one merger agent per merge job; `MERGE-PROGRESS.md` is the lock
 4. **CI hygiene: approved, numbered F00-U100** (M, 1.0 d, unit 9 of this batch, last in the order); the unit counts changed (1,226 to 1,227 units, 1,432.5 to 1,433.5 session-days). Making `platform-checks`, `dbtest` and `smallfiles` required checks on `main` is an owner GitHub setting (not a unit).
 5. **After the platform kit: approved.** Start the database-only parts of F01 and F02 once U20, U21 and U23 have merged, and run the Floci spike in parallel (ceiling of the AWS plan unchanged; the spike plan itself still needs `cdk diff` and the cost estimate).
 6. Open and carried (not part of this answer): authenticated tenant binding of the two tenant definer functions (batch 38a question 2, TODO 7.2 item 2a).
+
+## 10. Execution status Dec 3 to 4 2026 (proposal awaiting the owner; NOTHING merged)
+
+All PRs are on `manish96170/draqen-api`, base `main` at `b093f51`, none merged, none approved by the owner. Everything below is a proposal until the owner answers.
+
+| Unit | PR | Head | Review rounds | Notes |
+|---|---|---|---|---|
+| F00-U98 | #52 | `76a543b` | 2, findings fixed | none open |
+| F00-U99 | #53 | `8736e37` | 2 | **Owner question:** approve the scope expansion beyond the four listed files (`scripts/fixtures/pending_test.go`; the `load.go` accumulated-errors issue lies outside the unit's ownership) |
+| F00-U59 | #54 | `368da04` | 4 | the lint is structurally fail-closed (an unrecognised statement form exits 2); a Postgres model-comparison dbtest was added. **Owner questions:** the grammar criterion; a shared machine-readable inventory contract; making the dbtest a required check for migration PRs. Residual risk: it is a text scanner |
+| F00-U100 | #55 | `c9fd6e9` | 2 | the real golangci count is **242, not 101**; the PR adds a pinned `golangci-lint` v2.15.0 step to `.github/workflows/ci.yml` (**owner to confirm**, CI files are owner territory); one proposal on receiver identity for `visibilitylint` |
+| F00-U66 | #56 | `a28e449` | 3 | storage is one table `authz_epochs` with `bumped_mark`; `db.TxInfo` gained `Writes`, `Simulated`, `Cacheable`; writing transactions bypass the shared caches (**owner proposal**); the forged-GUC +1 bump is a residual (**owner decision**). Edits outside the owned files: `migrationlint`, `lockorderlint`, `tests/lockorder`, the testkit fake and template grants, the authz and visibility bypass |
+| F00-U97 | #57 | `f011baa` | 3 | **Owner decisions:** R2-01 the seed-plan exemption cannot be deleted (the app role has no INSERT on `rate_limit_buckets`); proposal is to keep it as a plain reviewed plan expiring 2027-06-30 versus seeding through the definer; one inbox receipt row per bucket per flush; UUIDv7-only batch ids; skew applied and counted; U85 retention must stay at least 24 h |
+| F00-U96 | #58 | `ed804ee` | 2 | non-workspace scopes are refused with SQLSTATE `0A000` until the team, role and member tables exist (deferred acceptance); mismatch F00 8.7 versus data-model 4.5 on the `draqen_system` registry write; no `created_at`/`updated_at` per 3.30 |
+| F00-U64 | #59 | `7b78564` | 2, third round pending | **Owner Q1:** `draqen_system` may read 11 hash-input columns of `audit_log` (including `metadata`) and two new tables; hourly wiring waits for U23 and U24 (gate test added); the delete-marker evidence gap needs a version-aware inventory or an external journal; erasure is not authenticated; companion edits to the security suite, `tests/roles` and testkit grants are in the PR |
+
+**F00-U85: DROPPED as a code PR (may be dropped, 0.5 d; unit counts left unchanged).** `ops.claim_consumer_inbox` from migration `...000520` already holds the advisory lock and the crash test passes without change. The one real gap: the claim looks back 24 hours while data-model/06 DEC-3 gives `consumer_inbox` 2 days retention, so a redelivery between 24 and 48 h after the first claim runs twice. Proposal: widen the window to 48 h through a definer redefinition once U66's approach is merged. **Owner question:** 2 or 3 days.
+
+**Process findings.**
+- The shared Docker daemon ran out of network address pools because bouncer containers of the U55 helper (`dq-u55-*`) leaked (27 networks).
+- The testkit, the security suite and the visibility harness hard-code container names and a stale-container reaper and ignore `DRAQEN_TEST_CONTAINER_PREFIX`. Proposal: make them honour the prefix.
+- Every PR needed 2 to 4 review rounds; findings per PR 5 to 13; Blockers in 5 of 8.
+
+**Merge status: NOT merged.** Suggested order: U99, U96, U66, U64, U98, U59, U97, U100, with merger renames per the timestamp rule (U97 contract migration `...000640`). Merging needs: the owner's go-ahead; answers to the open owner questions above (especially U64 Q1 and the U97 seed-plan decision); a combined-tree check on a throwaway branch; the fresh-clone verification of section 7.
