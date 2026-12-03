@@ -1,13 +1,13 @@
 # Extract report
 
-Generated 2026-12-03T05:37:03Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
+Generated 2026-12-03T06:30:56Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
 
 ## Counts
 
 | Metric | Count |
 |---|---|
 | Tables parsed | 379 |
-| Columns | 5382 |
+| Columns | 5383 |
 | Edges total (FK + polymorphic + ERD-only + inferred) | 876 |
 | Explicit FKs from table text/columns | 611 |
 | of which composite tenant FKs `(workspace_id, x_id) -> x(workspace_id, id)` | 473 |
@@ -16,7 +16,7 @@ Generated 2026-12-03T05:37:03Z by `db/extract.py` from `docs/data-model/0[1-6]-*
 | Relationships only found in the ERD blocks | 54 |
 | Indexes | 837 |
 | Unique constraints | 395 |
-| CHECK constraints | 293 |
+| CHECK constraints | 294 |
 | JSONB columns | 270 |
 | Tables with events | 241 |
 | Tables with permission atoms | 221 |
@@ -29,7 +29,7 @@ Generated 2026-12-03T05:37:03Z by `db/extract.py` from `docs/data-model/0[1-6]-*
 | 01 identity-access | 45 | 47 | 602 | 107 | 95 | 45 (line 14) |
 | 02 issues-core | 34 | 38 | 460 | 89 | 139 | 34 (line 25) |
 | 03 workflow-fields-config | 34 | 38 | 438 | 67 | 65 | 35 (line 3) |
-| 04 planning-views-content | 83 | 85 | 1176 | 150 | 210 | 78 (line 7) |
+| 04 planning-views-content | 83 | 85 | 1177 | 150 | 210 | 78 (line 7) |
 | 05 service-desk | 43 | 46 | 621 | 99 | 117 | none |
 | 06 automation-integrations-platform | 140 | 143 | 2085 | 159 | 211 | none |
 
@@ -70,8 +70,8 @@ Total numbered headings that name a table: 397 (some headings define two tables,
   - `reassign_user` heading at `01-identity-access.md:2059` (11. `reassign_user` contract and User reference columns (R21)): no column definition found; not emitted as a table
   - `support` heading at `03-workflow-fields-config.md:1537` (7.2 Blueprint `support` (Support / service desk)): no column definition found; not emitted as a table
   - `blank` heading at `03-workflow-fields-config.md:1649` (7.3 Blueprint `blank`): no column definition found; not emitted as a table
-  - `draqen_auth` heading at `04-planning-views-content.md:2609` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
-  - `draqen_public` heading at `04-planning-views-content.md:2609` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
+  - `draqen_auth` heading at `04-planning-views-content.md:2613` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
+  - `draqen_public` heading at `04-planning-views-content.md:2613` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
   - `default_support_policy` heading at `05-service-desk.md:1412` (9.2 Mapping of the 03 blueprint preset `default_support_policy`): no column definition found; not emitted as a table
 - Duplicate definitions (more than one non-reference-only definition): **0**
 - Reference-only copies (marked `reference only` / `not defined here` in the heading, one canonical definition): **4**
@@ -93,7 +93,7 @@ Total numbered headings that name a table: 397 (some headings define two tables,
 | Metric | Before | After |
 |---|---|---|
 | Tables | 360 | 379 |
-| Columns | 4966 | 5382 |
+| Columns | 4966 | 5383 |
 | Edges (all kinds) | 796 | 876 |
 | Explicit FKs | 314 | 611 |
 | Composite tenant FKs | 125 | 473 |

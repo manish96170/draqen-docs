@@ -64,6 +64,7 @@ erDiagram
     uuid workspace_id
     text name
     text color
+    text_array applies_to
     text description "null"
     text sort_key
     timestamptz archived_at "null"
@@ -353,7 +354,7 @@ erDiagram
 | [`projects`](../tables/04-planning-views-content.md#projects) | 49 | `id` | 7 | 19 | - |
 | [`project_teams`](../tables/04-planning-views-content.md#project_teams) | 5 | `project_id`, `team_id` | 2 | 0 | - |
 | [`project_members`](../tables/04-planning-views-content.md#project_members) | 5 | `project_id`, `user_id` | 3 | 0 | - |
-| [`project_labels`](../tables/04-planning-views-content.md#project_labels) | 9 | `id` | 0 | 3 | - |
+| [`project_labels`](../tables/04-planning-views-content.md#project_labels) | 10 | `id` | 0 | 3 | - |
 | [`project_label_assignments`](../tables/04-planning-views-content.md#project_label_assignments) | 4 | `project_id`, `label_id` | 2 | 0 | - |
 | [`project_updates`](../tables/04-planning-views-content.md#project_updates) | 16 | `id` | 2 | 1 | - |
 | [`project_dependencies`](../tables/04-planning-views-content.md#project_dependencies) | 10 | `id` | 2 | 0 | - |
