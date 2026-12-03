@@ -44,7 +44,10 @@ Route `/admin/templates`; permission `issue.template.manage`; tier GA; unit F04-
 Route `/admin/project-statuses`; permission `project.status.manage`; unit U-F10-41. Five category groups in fixed order; inside each, a draggable list of statuses (name, description, colour, project count). Add status per category; edit; set default (one row); archive or delete opens **Replace status** dialog when projects use it (choose the replacement in the same category or another, shows the project count, runs as a job above 250). A category must keep one active status. Rows owned by an import or sync show "managed by <source>" and are read-only.
 
 ### 3d. Project labels (Settings > Projects > Labels)
-Route `/admin/project-labels`; permission `project.label.manage`; list with new, group is not supported; rename, recolour, archive, merge (`project_label.*` events).
+Route `/admin/project-labels`; permission `project.label.manage`; lists the label rows whose `applies_to` contains `project`; new, rename, recolour, archive, merge (`project_label.*` events); label groups are required parity after the first release (F10 RULE-79, U-F10-73 to U-F10-75).
+
+### 3d-1. Initiative labels (Settings > Initiative labels)
+Route `/admin/initiative-labels` (hidden while `planning.initiatives_enabled` is off); permission `project.label.manage`; unit U-F10-71. A second view of the SAME table as 3d (one shared label set, decided by the assistant on the owner's delegation Dec 3 2026, W1B7-P9; owner may overturn): it lists rows whose `applies_to` contains `initiative`. New labels default to initiative-only; a toggle "Also usable on projects" adds or removes `project` from `applies_to`; removing a scope that still has assignments shows the count and the `409 label_scope_in_use`; a label used by both shows a "Projects and initiatives" chip and its delete or merge confirmation names both counts.
 
 ### 3e. Project and initiative updates (Settings > Projects > Updates)
 Route `/admin/project-updates`: schedule select (none, weekly, biweekly, monthly plus weekday) for projects, the same for initiatives when enabled, and the Slack route picker (`channel_routes`). Default "No expectation for updates".
