@@ -1,12 +1,12 @@
 {
  "meta": {
-  "generated": "2026-12-02T15:47:44Z",
-  "tables": 378,
-  "columns": 5374,
-  "edges": 875,
-  "explicit_fks": 610,
-  "tenant_fks": 472,
-  "indexes": 836,
+  "generated": "2026-12-03T05:37:03Z",
+  "tables": 379,
+  "columns": 5382,
+  "edges": 876,
+  "explicit_fks": 611,
+  "tenant_fks": 473,
+  "indexes": 837,
   "domains": [
    {
     "num": "01",
@@ -34763,8 +34763,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 119,
-    "heading_line": 119,
+    "line": 122,
+    "heading_line": 122,
     "anchor": "51-projects",
     "heading": "5.1 `projects`",
     "section": "5.1",
@@ -34880,18 +34880,6 @@
      "is_fk": false,
      "ref_table": null,
      "ref_column": null,
-     "source": "table"
-    },
-    {
-     "name": "initiative_id",
-     "type": "uuid",
-     "nullable": true,
-     "default": null,
-     "notes": "**LEGACY, being removed (owner-approved Dec 3 2026, W1B7-Q1: a project may belong to several initiatives, join table `initiative_projects` 5.16).** Migration 3b: backfilled into the join table; during the dual-write release it mirrors the earliest link of the project (null when none); the next release makes it read-only (a trigger rejects writes, no reader uses it); a later contract migration drops the column and its index. No new code reads it. FK `initiatives` (5.13) until dropped",
-     "is_pk": false,
-     "is_fk": true,
-     "ref_table": "initiatives",
-     "ref_column": "id",
      "source": "table"
     },
     {
@@ -35519,25 +35507,6 @@
      "kind": "tenant",
      "nullable": false,
      "one_to_one": false
-    },
-    {
-     "columns": [
-      "workspace_id",
-      "initiative_id"
-     ],
-     "target": "initiatives",
-     "ref_columns": [
-      "workspace_id",
-      "id"
-     ],
-     "explicit": true,
-     "on_delete": null,
-     "by_convention": null,
-     "composite": true,
-     "tenant": true,
-     "kind": "tenant",
-     "nullable": true,
-     "one_to_one": false
     }
    ],
    "polymorphic": [
@@ -35563,19 +35532,6 @@
      "unique": false,
      "method": null,
      "purpose": "projects list default order and sidebar"
-    },
-    {
-     "name": null,
-     "columns": [
-      "workspace_id",
-      "initiative_id",
-      "sort_key",
-      "id"
-     ],
-     "predicate": "initiative_id is not null and archived_at is null and deleted_at is null",
-     "unique": false,
-     "method": null,
-     "purpose": "LEGACY (Dec 3 2026): supports the legacy FK `initiative_id` while the column exists; dropped with the column by the contract migration (3b); the initiative Projects list and the roadmap grouped by ini"
     },
     {
      "name": null,
@@ -35777,8 +35733,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 186,
-    "heading_line": 186,
+    "line": 187,
+    "heading_line": 187,
     "anchor": "52-project_teams",
     "heading": "5.2 `project_teams`",
     "section": "5.2",
@@ -35956,8 +35912,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 210,
-    "heading_line": 210,
+    "line": 211,
+    "heading_line": 211,
     "anchor": "53-project_members",
     "heading": "5.3 `project_members`",
     "section": "5.3",
@@ -36137,8 +36093,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 237,
-    "heading_line": 234,
+    "line": 238,
+    "heading_line": 235,
     "anchor": "54-project_labels-and-project_label_assignments",
     "heading": "5.4 `project_labels` and `project_label_assignments`",
     "section": "5.4",
@@ -36318,8 +36274,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 238,
-    "heading_line": 234,
+    "line": 239,
+    "heading_line": 235,
     "anchor": "54-project_labels-and-project_label_assignments",
     "heading": "5.4 `project_labels` and `project_label_assignments`",
     "section": "5.4",
@@ -36471,8 +36427,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 282,
-    "heading_line": 282,
+    "line": 283,
+    "heading_line": 283,
     "anchor": "55-project_updates",
     "heading": "5.5 `project_updates`",
     "section": "5.5",
@@ -36827,8 +36783,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 323,
-    "heading_line": 323,
+    "line": 324,
+    "heading_line": 324,
     "anchor": "56-project_dependencies",
     "heading": "5.6 `project_dependencies`",
     "section": "5.6",
@@ -37083,8 +37039,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 355,
-    "heading_line": 355,
+    "line": 356,
+    "heading_line": 356,
     "anchor": "57-project_resources",
     "heading": "5.7 `project_resources`",
     "section": "5.7",
@@ -37362,8 +37318,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 387,
-    "heading_line": 387,
+    "line": 388,
+    "heading_line": 388,
     "anchor": "58-project_templates",
     "heading": "5.8 `project_templates`",
     "section": "5.8",
@@ -37678,8 +37634,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 434,
-    "heading_line": 434,
+    "line": 435,
+    "heading_line": 435,
     "anchor": "59-project_subscribers",
     "heading": "5.9 `project_subscribers`",
     "section": "5.9",
@@ -37836,8 +37792,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 457,
-    "heading_line": 457,
+    "line": 458,
+    "heading_line": 458,
     "anchor": "510-project_snapshots",
     "heading": "5.10 `project_snapshots`",
     "section": "5.10",
@@ -38058,8 +38014,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 485,
-    "heading_line": 485,
+    "line": 486,
+    "heading_line": 486,
     "anchor": "511-milestones",
     "heading": "5.11 `milestones`",
     "section": "5.11",
@@ -38424,8 +38380,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 526,
-    "heading_line": 526,
+    "line": 527,
+    "heading_line": 527,
     "anchor": "512-project_statuses",
     "heading": "5.12 `project_statuses`",
     "section": "5.12",
@@ -38798,8 +38754,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 550,
-    "heading_line": 550,
+    "line": 551,
+    "heading_line": 551,
     "anchor": "513-initiatives",
     "heading": "5.13 `initiatives`",
     "section": "5.13",
@@ -38898,7 +38854,31 @@
      "type": "text",
      "nullable": false,
      "default": null,
-     "notes": "check in (`planned`,`started`,`completed`,`canceled`); fixed set (not customisable; autopilot pick)",
+     "notes": "check in (`proposed`,`planned`,`active`,`completed`,`canceled`); single choice, fixed set (not customisable). **Owner-approved Dec 3 2026 (W1B7-O7): initiative status is in the first release; the exact names (aligned to what Linear shows: Proposed, Planned, Active, Completed, Canceled, replacing `planned, started, completed, canceled`) are a proposal awaiting owner.** `started_at` is set when the status first becomes `active`",
+     "is_pk": false,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    },
+    {
+     "name": "priority",
+     "type": "smallint",
+     "nullable": false,
+     "default": null,
+     "notes": "check 0..4 (0 none, 1 urgent, 2 high, 3 medium, 4 low; same scale as `projects.priority`); first release (owner-approved Dec 3 2026, W1B7-O7)",
+     "is_pk": false,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    },
+    {
+     "name": "priority_sort",
+     "type": "smallint",
+     "nullable": null,
+     "default": null,
+     "notes": "None sorts last, same as projects",
      "is_pk": false,
      "is_fk": false,
      "ref_table": null,
@@ -39303,7 +39283,20 @@
      "predicate": "archived_at is null and deleted_at is null",
      "unique": false,
      "method": null,
-     "purpose": "group by status"
+     "purpose": "group by status and the Active/Planned/All tabs"
+    },
+    {
+     "name": null,
+     "columns": [
+      "workspace_id",
+      "priority_sort",
+      "sort_key",
+      "id"
+     ],
+     "predicate": "archived_at is null and deleted_at is null",
+     "unique": false,
+     "method": null,
+     "purpose": "group and sort by priority"
     },
     {
      "name": null,
@@ -39412,8 +39405,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 580,
-    "heading_line": 580,
+    "line": 587,
+    "heading_line": 587,
     "anchor": "514-initiative_updates",
     "heading": "5.14 `initiative_updates`",
     "section": "5.14",
@@ -39780,8 +39773,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 604,
-    "heading_line": 604,
+    "line": 611,
+    "heading_line": 611,
     "anchor": "515-initiative_relations",
     "heading": "5.15 `initiative_relations`",
     "section": "5.15",
@@ -40042,8 +40035,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 670,
-    "heading_line": 670,
+    "line": 677,
+    "heading_line": 677,
     "anchor": "516-initiative_projects",
     "heading": "5.16 `initiative_projects`",
     "section": "5.16",
@@ -40256,7 +40249,7 @@
      "predicate": null,
      "unique": false,
      "method": null,
-     "purpose": "projects of an initiative in order (detail Projects tab, roadmap rows, rollup join); replaces the partial index on `projects(initiative_id)`"
+     "purpose": "projects of an initiative in order (detail Projects tab, roadmap rows, rollup join)"
     },
     {
      "name": null,
@@ -40308,13 +40301,222 @@
    "scope": "tenant"
   },
   {
+   "name": "initiative_label_assignments",
+   "domain": "planning-views-content",
+   "domain_num": "04",
+   "source": {
+    "file": "04-planning-views-content.md",
+    "line": 730,
+    "heading_line": 730,
+    "anchor": "517-initiative_label_assignments",
+    "heading": "5.17 `initiative_label_assignments`",
+    "section": "5.17",
+    "link": "../../data-model/04-planning-views-content.md#517-initiative_label_assignments"
+   },
+   "ref_only": false,
+   "owner_hint": null,
+   "purpose": "the labels of an initiative (first release, owner-approved Dec 3 2026 as a decision to include initiative labels, W1B7-O7; **the mechanism is a proposal awaiting owner**: the labels are the workspace labels of `project_labels` (5.4), so no new label table; this join table is the one new table, unavoidable because `project_label_assignments` has `project_id` as part of its key and a label list in a column would have n",
+   "columns": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null,
+     "notes": "PK; standard column",
+     "is_pk": true,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    },
+    {
+     "name": "workspace_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null,
+     "notes": "standard column",
+     "is_pk": false,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    },
+    {
+     "name": "initiative_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null,
+     "notes": "FK initiatives (5.13)",
+     "is_pk": false,
+     "is_fk": true,
+     "ref_table": "initiatives",
+     "ref_column": "id",
+     "source": "table"
+    },
+    {
+     "name": "label_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null,
+     "notes": "FK project_labels (5.4)",
+     "is_pk": false,
+     "is_fk": true,
+     "ref_table": "project_labels",
+     "ref_column": "id",
+     "source": "table"
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "nullable": false,
+     "default": "now()",
+     "notes": "standard column",
+     "is_pk": false,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    },
+    {
+     "name": "created_by_type",
+     "type": "text",
+     "nullable": false,
+     "default": "'user'",
+     "notes": "standard column",
+     "is_pk": false,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    },
+    {
+     "name": "created_by_id",
+     "type": "uuid",
+     "nullable": true,
+     "default": null,
+     "notes": "standard column",
+     "is_pk": false,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    }
+   ],
+   "flags": [],
+   "tier": "GA",
+   "also_defined_in": [],
+   "pk_inferred": false,
+   "pk": [
+    "id"
+   ],
+   "unique": [
+    {
+     "columns": [
+      "workspace_id",
+      "id"
+     ],
+     "predicate": null
+    },
+    {
+     "columns": [
+      "workspace_id",
+      "initiative_id",
+      "label_id"
+     ],
+     "predicate": null
+    }
+   ],
+   "checks": [],
+   "fks": [
+    {
+     "columns": [
+      "workspace_id",
+      "initiative_id"
+     ],
+     "target": "initiatives",
+     "ref_columns": [
+      "workspace_id",
+      "id"
+     ],
+     "explicit": true,
+     "on_delete": "CASCADE",
+     "by_convention": null,
+     "composite": true,
+     "tenant": true,
+     "kind": "tenant",
+     "nullable": false,
+     "one_to_one": false
+    },
+    {
+     "columns": [
+      "workspace_id",
+      "label_id"
+     ],
+     "target": "project_labels",
+     "ref_columns": [
+      "workspace_id",
+      "id"
+     ],
+     "explicit": true,
+     "on_delete": "CASCADE",
+     "by_convention": null,
+     "composite": true,
+     "tenant": true,
+     "kind": "tenant",
+     "nullable": false,
+     "one_to_one": false
+    }
+   ],
+   "polymorphic": [
+    {
+     "type_column": "created_by_type",
+     "id_column": "created_by_id",
+     "values": [],
+     "note": "standard column",
+     "targets": []
+    }
+   ],
+   "indexes": [
+    {
+     "name": null,
+     "columns": [
+      "workspace_id",
+      "label_id",
+      "initiative_id"
+     ],
+     "predicate": null,
+     "unique": false,
+     "method": null,
+     "purpose": "filter initiatives by label, FK support"
+    }
+   ],
+   "events": [],
+   "atoms": [
+    "initiative.edit",
+    "project.label.manage"
+   ],
+   "rls": {
+    "mode": "tenant",
+    "note": "RLS standard"
+   },
+   "partitioning": [],
+   "retention": [
+    "Retention: follows the initiative."
+   ],
+   "jsonb": [],
+   "tags": [],
+   "has_workspace_id": true,
+   "owner": "planning-views-content",
+   "scope": "tenant"
+  },
+  {
    "name": "cycles",
    "domain": "planning-views-content",
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 725,
-    "heading_line": 725,
+    "line": 760,
+    "heading_line": 760,
     "anchor": "61-cycles",
     "heading": "6.1 `cycles`",
     "section": "6.1",
@@ -40935,8 +41137,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 759,
-    "heading_line": 759,
+    "line": 794,
+    "heading_line": 794,
     "anchor": "62-cycle_snapshots",
     "heading": "6.2 `cycle_snapshots`",
     "section": "6.2",
@@ -41250,8 +41452,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 796,
-    "heading_line": 796,
+    "line": 831,
+    "heading_line": 831,
     "anchor": "63-member_capacity",
     "heading": "6.3 `member_capacity`",
     "section": "6.3",
@@ -41557,8 +41759,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 833,
-    "heading_line": 830,
+    "line": 868,
+    "heading_line": 865,
     "anchor": "64-cycle_completions-and-cycle_completion_items",
     "heading": "6.4 `cycle_completions` and `cycle_completion_items`",
     "section": "6.4",
@@ -41872,8 +42074,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 834,
-    "heading_line": 830,
+    "line": 869,
+    "heading_line": 865,
     "anchor": "64-cycle_completions-and-cycle_completion_items",
     "heading": "6.4 `cycle_completions` and `cycle_completion_items`",
     "section": "6.4",
@@ -42159,8 +42361,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 895,
-    "heading_line": 895,
+    "line": 930,
+    "heading_line": 930,
     "anchor": "71-versions",
     "heading": "7.1 `versions`",
     "section": "7.1",
@@ -42716,8 +42918,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 947,
-    "heading_line": 947,
+    "line": 982,
+    "heading_line": 982,
     "anchor": "72-issue_versions",
     "heading": "7.2 `issue_versions`",
     "section": "7.2",
@@ -42921,8 +43123,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 973,
-    "heading_line": 973,
+    "line": 1008,
+    "heading_line": 1008,
     "anchor": "73-releases",
     "heading": "7.3 `releases`",
     "section": "7.3",
@@ -43341,8 +43543,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1018,
-    "heading_line": 1018,
+    "line": 1053,
+    "heading_line": 1053,
     "anchor": "74-release_pipelines",
     "heading": "7.4 `release_pipelines`",
     "section": "7.4",
@@ -43699,8 +43901,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1040,
-    "heading_line": 1040,
+    "line": 1075,
+    "heading_line": 1075,
     "anchor": "81-share_links",
     "heading": "8.1 `share_links`",
     "section": "8.1",
@@ -44204,8 +44406,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1075,
-    "heading_line": 1075,
+    "line": 1110,
+    "heading_line": 1110,
     "anchor": "91-saved_views",
     "heading": "9.1 `saved_views`",
     "section": "9.1",
@@ -44244,7 +44446,7 @@
      "type": "text",
      "nullable": false,
      "default": null,
-     "notes": "check in (`issue`,`project`,`customer`) (extensible by migration). Singular on purpose: it matches `view.created.entity_type` in `catalogs/events.md` and `favorites.target_type`; 05's request R-7 wrote `customers` and is accepted with this spelling (see 17a)",
+     "notes": "check in (`issue`,`project`,`customer`,`initiative`) (`initiative` added Dec 3 2026, first release, W1B7-O7; extensible by migration). Singular on purpose: it matches `view.created.entity_type` in `catalogs/events.md` and `favorites.target_type`; 05's request R-7 wrote `customers` and is accepted with this spelling (see 17a)",
      "is_pk": false,
      "is_fk": false,
      "ref_table": null,
@@ -44775,8 +44977,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1111,
-    "heading_line": 1111,
+    "line": 1146,
+    "heading_line": 1146,
     "anchor": "92-saved_view_versions",
     "heading": "9.2 `saved_view_versions`",
     "section": "9.2",
@@ -45021,8 +45223,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1139,
-    "heading_line": 1139,
+    "line": 1174,
+    "heading_line": 1174,
     "anchor": "93-saved_view_shares",
     "heading": "9.3 `saved_view_shares`",
     "section": "9.3",
@@ -45298,8 +45500,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1171,
-    "heading_line": 1171,
+    "line": 1206,
+    "heading_line": 1206,
     "anchor": "94-saved_view_subscriptions",
     "heading": "9.4 `saved_view_subscriptions`",
     "section": "9.4",
@@ -45615,8 +45817,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1208,
-    "heading_line": 1208,
+    "line": 1243,
+    "heading_line": 1243,
     "anchor": "95-saved_view_subscription_seen",
     "heading": "9.5 `saved_view_subscription_seen`",
     "section": "9.5",
@@ -45766,8 +45968,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1232,
-    "heading_line": 1232,
+    "line": 1267,
+    "heading_line": 1267,
     "anchor": "96-saved_view_pins",
     "heading": "9.6 `saved_view_pins`",
     "section": "9.6",
@@ -46024,8 +46226,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1327,
-    "heading_line": 1327,
+    "line": 1362,
+    "heading_line": 1362,
     "anchor": "99-saved_view_user_state-f08-r-f08-1",
     "heading": "9.9 `saved_view_user_state` (F08 R-F08-1)",
     "section": "9.9",
@@ -46247,8 +46449,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1356,
-    "heading_line": 1356,
+    "line": 1391,
+    "heading_line": 1391,
     "anchor": "101-favorites",
     "heading": "10.1 `favorites`",
     "section": "10.1",
@@ -46529,8 +46731,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1388,
-    "heading_line": 1388,
+    "line": 1423,
+    "heading_line": 1423,
     "anchor": "101b-favorite_folders",
     "heading": "10.1b `favorite_folders`",
     "section": "10.1b",
@@ -46714,8 +46916,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1413,
-    "heading_line": 1413,
+    "line": 1448,
+    "heading_line": 1448,
     "anchor": "102-recent_items",
     "heading": "10.2 `recent_items`",
     "section": "10.2",
@@ -46879,8 +47081,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1437,
-    "heading_line": 1437,
+    "line": 1472,
+    "heading_line": 1472,
     "anchor": "103-recent_searches",
     "heading": "10.3 `recent_searches`",
     "section": "10.3",
@@ -47079,8 +47281,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1465,
-    "heading_line": 1465,
+    "line": 1500,
+    "heading_line": 1500,
     "anchor": "111-dashboards",
     "heading": "11.1 `dashboards`",
     "section": "11.1",
@@ -47581,8 +47783,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1493,
-    "heading_line": 1493,
+    "line": 1528,
+    "heading_line": 1528,
     "anchor": "112-dashboard_widgets",
     "heading": "11.2 `dashboard_widgets`",
     "section": "11.2",
@@ -47885,8 +48087,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1528,
-    "heading_line": 1528,
+    "line": 1563,
+    "heading_line": 1563,
     "anchor": "113-dashboard_shares",
     "heading": "11.3 `dashboard_shares`",
     "section": "11.3",
@@ -48135,8 +48337,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1561,
-    "heading_line": 1558,
+    "line": 1596,
+    "heading_line": 1593,
     "anchor": "114-dashboard_schedules-and-dashboard_schedule_runs",
     "heading": "11.4 `dashboard_schedules` and `dashboard_schedule_runs`",
     "section": "11.4",
@@ -48558,8 +48760,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1562,
-    "heading_line": 1558,
+    "line": 1597,
+    "heading_line": 1593,
     "anchor": "114-dashboard_schedules-and-dashboard_schedule_runs",
     "heading": "11.4 `dashboard_schedules` and `dashboard_schedule_runs`",
     "section": "11.4",
@@ -48825,8 +49027,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1664,
-    "heading_line": 1664,
+    "line": 1699,
+    "heading_line": 1699,
     "anchor": "117-dashboard_role_templates",
     "heading": "11.7 `dashboard_role_templates`",
     "section": "11.7",
@@ -49058,8 +49260,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1695,
-    "heading_line": 1695,
+    "line": 1730,
+    "heading_line": 1730,
     "anchor": "118-bi_credentials-f23-r-f23-1",
     "heading": "11.8 `bi_credentials` (F23 R-F23-1)",
     "section": "11.8",
@@ -49346,8 +49548,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1736,
-    "heading_line": 1736,
+    "line": 1771,
+    "heading_line": 1771,
     "anchor": "121-daily_issue_stats-l0-full-grain",
     "heading": "12.1 `daily_issue_stats` (L0, full grain)",
     "section": "12.1",
@@ -49751,8 +49953,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1761,
-    "heading_line": 1761,
+    "line": 1796,
+    "heading_line": 1796,
     "anchor": "122-daily_issue_stats_team-l1-coarse",
     "heading": "12.2 `daily_issue_stats_team` (L1, coarse)",
     "section": "12.2",
@@ -50063,8 +50265,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1796,
-    "heading_line": 1796,
+    "line": 1831,
+    "heading_line": 1831,
     "anchor": "123-daily_issue_stats_by_label",
     "heading": "12.3 `daily_issue_stats_by_label`",
     "section": "12.3",
@@ -50292,8 +50494,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1825,
-    "heading_line": 1825,
+    "line": 1860,
+    "heading_line": 1860,
     "anchor": "124-daily_issue_stats_by_customer",
     "heading": "12.4 `daily_issue_stats_by_customer`",
     "section": "12.4",
@@ -50557,8 +50759,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1857,
-    "heading_line": 1857,
+    "line": 1892,
+    "heading_line": 1892,
     "anchor": "125-sla_stats_daily-sla-rollup-owned-here-s1",
     "heading": "12.5 `sla_stats_daily` (SLA rollup, owned here, S1)",
     "section": "12.5",
@@ -50960,8 +51162,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1908,
-    "heading_line": 1908,
+    "line": 1943,
+    "heading_line": 1943,
     "anchor": "126-daily_time_stats-time-rollups",
     "heading": "12.6 `daily_time_stats` (time rollups)",
     "section": "12.6",
@@ -51252,8 +51454,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1938,
-    "heading_line": 1938,
+    "line": 1973,
+    "heading_line": 1973,
     "anchor": "127-analytics_watermarks",
     "heading": "12.7 `analytics_watermarks`",
     "section": "12.7",
@@ -51427,8 +51629,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 1981,
-    "heading_line": 1981,
+    "line": 2016,
+    "heading_line": 2016,
     "anchor": "129-analytics_cache-and-the-analytics-interface-contract",
     "heading": "12.9 `analytics_cache` and the `Analytics` interface contract",
     "section": "12.9",
@@ -51599,8 +51801,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2036,
-    "heading_line": 2036,
+    "line": 2071,
+    "heading_line": 2071,
     "anchor": "1210-security-levels-in-analytics-daily_issue_level_counts-sql-strategy-and-result-envelope-s1-p041",
     "heading": "12.10 Security levels in analytics: `daily_issue_level_counts`, SQL strategy and result envelope (S1, P04.1)",
     "section": "12.10",
@@ -51848,8 +52050,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2127,
-    "heading_line": 2127,
+    "line": 2162,
+    "heading_line": 2162,
     "anchor": "131-documents",
     "heading": "13.1 `documents`",
     "section": "13.1",
@@ -52721,8 +52923,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2170,
-    "heading_line": 2170,
+    "line": 2205,
+    "heading_line": 2205,
     "anchor": "132-document_versions",
     "heading": "13.2 `document_versions`",
     "section": "13.2",
@@ -53008,8 +53210,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2203,
-    "heading_line": 2203,
+    "line": 2238,
+    "heading_line": 2238,
     "anchor": "133-document_comments",
     "heading": "13.3 `document_comments`",
     "section": "13.3",
@@ -53439,8 +53641,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2245,
-    "heading_line": 2245,
+    "line": 2280,
+    "heading_line": 2280,
     "anchor": "134-document_templates",
     "heading": "13.4 `document_templates`",
     "section": "13.4",
@@ -53783,8 +53985,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2282,
-    "heading_line": 2282,
+    "line": 2317,
+    "heading_line": 2317,
     "anchor": "135-document_links",
     "heading": "13.5 `document_links`",
     "section": "13.5",
@@ -54033,8 +54235,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2313,
-    "heading_line": 2313,
+    "line": 2348,
+    "heading_line": 2348,
     "anchor": "136-doc_updates-yjs-update-log",
     "heading": "13.6 `doc_updates` (Yjs update log)",
     "section": "13.6",
@@ -54266,8 +54468,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2332,
-    "heading_line": 2332,
+    "line": 2367,
+    "heading_line": 2367,
     "anchor": "137-doc_snapshots-compaction",
     "heading": "13.7 `doc_snapshots` (compaction)",
     "section": "13.7",
@@ -54454,8 +54656,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2356,
-    "heading_line": 2356,
+    "line": 2391,
+    "heading_line": 2391,
     "anchor": "138-doc_rooms",
     "heading": "13.8 `doc_rooms`",
     "section": "13.8",
@@ -54676,8 +54878,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2387,
-    "heading_line": 2387,
+    "line": 2422,
+    "heading_line": 2422,
     "anchor": "139-collab_connections-unlogged-and-presence",
     "heading": "13.9 `collab_connections` (UNLOGGED) and presence",
     "section": "13.9",
@@ -54966,8 +55168,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2434,
-    "heading_line": 2434,
+    "line": 2469,
+    "heading_line": 2469,
     "anchor": "1310-collab_tickets_used-unlogged-f12-r-f12-3",
     "heading": "13.10 `collab_tickets_used` (UNLOGGED, F12 R-F12-3)",
     "section": "13.10",
@@ -55049,8 +55251,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2452,
-    "heading_line": 2452,
+    "line": 2487,
+    "heading_line": 2487,
     "anchor": "1311-collab_chunks-unlogged-f12-r-f12-4",
     "heading": "13.11 `collab_chunks` (UNLOGGED, F12 R-F12-4)",
     "section": "13.11",
@@ -55255,8 +55457,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2478,
-    "heading_line": 2478,
+    "line": 2513,
+    "heading_line": 2513,
     "anchor": "1312-lock-mode-sweeper-index-and-takeover-requests-doc_edit_requests-f12-r-f12-13-r-f12-14-r-f12-19-spike-s2b",
     "heading": "13.12 Lock mode: sweeper index and takeover requests `doc_edit_requests` (F12 R-F12-13, R-F12-14, R-F12-19; spike S2b)",
     "section": "13.12",
@@ -55553,8 +55755,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2513,
-    "heading_line": 2513,
+    "line": 2548,
+    "heading_line": 2548,
     "anchor": "1313-doc_drafts-server-drafts-f12-r-f12-15-s2b-d-1",
     "heading": "13.13 `doc_drafts` (server drafts, F12 R-F12-15; S2b D-1)",
     "section": "13.13",
@@ -55859,8 +56061,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2550,
-    "heading_line": 2550,
+    "line": 2585,
+    "heading_line": 2585,
     "anchor": "1314-doc_draft_deltas-f12-r-f12-19-s2b-condition-1",
     "heading": "13.14 `doc_draft_deltas` (F12 R-F12-19; S2b condition 1)",
     "section": "13.14",
@@ -56015,8 +56217,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2583,
-    "heading_line": 2583,
+    "line": 2618,
+    "heading_line": 2618,
     "anchor": "142-kb_sites",
     "heading": "14.2 `kb_sites`",
     "section": "14.2",
@@ -56350,8 +56552,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2619,
-    "heading_line": 2619,
+    "line": 2654,
+    "heading_line": 2654,
     "anchor": "143-kb_categories",
     "heading": "14.3 `kb_categories`",
     "section": "14.3",
@@ -56715,8 +56917,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2657,
-    "heading_line": 2657,
+    "line": 2692,
+    "heading_line": 2692,
     "anchor": "144-kb_translation_groups",
     "heading": "14.4 `kb_translation_groups`",
     "section": "14.4",
@@ -56860,8 +57062,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2681,
-    "heading_line": 2681,
+    "line": 2716,
+    "heading_line": 2716,
     "anchor": "145-kb_articles",
     "heading": "14.5 `kb_articles`",
     "section": "14.5",
@@ -57583,8 +57785,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2718,
-    "heading_line": 2718,
+    "line": 2753,
+    "heading_line": 2753,
     "anchor": "146-kb_article_versions",
     "heading": "14.6 `kb_article_versions`",
     "section": "14.6",
@@ -58090,8 +58292,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2764,
-    "heading_line": 2764,
+    "line": 2799,
+    "heading_line": 2799,
     "anchor": "147-kb_audience_scopes",
     "heading": "14.7 `kb_audience_scopes`",
     "section": "14.7",
@@ -58307,8 +58509,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2791,
-    "heading_line": 2791,
+    "line": 2826,
+    "heading_line": 2826,
     "anchor": "148-kb_feedback",
     "heading": "14.8 `kb_feedback`",
     "section": "14.8",
@@ -58635,8 +58837,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2826,
-    "heading_line": 2826,
+    "line": 2861,
+    "heading_line": 2861,
     "anchor": "149-kb_search_log",
     "heading": "14.9 `kb_search_log`",
     "section": "14.9",
@@ -58856,8 +59058,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2854,
-    "heading_line": 2854,
+    "line": 2889,
+    "heading_line": 2889,
     "anchor": "1410-kb_deflections",
     "heading": "14.10 `kb_deflections`",
     "section": "14.10",
@@ -59159,8 +59361,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2890,
-    "heading_line": 2887,
+    "line": 2925,
+    "heading_line": 2922,
     "anchor": "1411-kb_article_stats_daily-and-kb_daily_stats",
     "heading": "14.11 `kb_article_stats_daily` and `kb_daily_stats`",
     "section": "14.11",
@@ -59382,8 +59584,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2890,
-    "heading_line": 2887,
+    "line": 2925,
+    "heading_line": 2922,
     "anchor": "1411-kb_article_stats_daily-and-kb_daily_stats",
     "heading": "14.11 `kb_article_stats_daily` and `kb_daily_stats`",
     "section": "14.11",
@@ -59564,8 +59766,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2940,
-    "heading_line": 2940,
+    "line": 2975,
+    "heading_line": 2975,
     "anchor": "1412-kb_slug_redirects-f13-r-3",
     "heading": "14.12 `kb_slug_redirects` (F13 R-3)",
     "section": "14.12",
@@ -59697,8 +59899,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2961,
-    "heading_line": 2961,
+    "line": 2996,
+    "heading_line": 2996,
     "anchor": "1413-kb_event_buffer-unlogged-f13-r-4",
     "heading": "14.13 `kb_event_buffer` (UNLOGGED, F13 R-4)",
     "section": "14.13",
@@ -59851,8 +60053,8 @@
    "domain_num": "04",
    "source": {
     "file": "04-planning-views-content.md",
-    "line": 2986,
-    "heading_line": 2986,
+    "line": 3021,
+    "heading_line": 3021,
     "anchor": "14a-domain-history-planning_events",
     "heading": "14a. Domain history: `planning_events`",
     "section": "14a",
@@ -118761,25 +118963,6 @@
    "id": "e268"
   },
   {
-   "from": "projects",
-   "to": "initiatives",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "initiative_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e269"
-  },
-  {
    "from": "project_teams",
    "to": "projects",
    "kind": "tenant",
@@ -118796,7 +118979,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e270"
+   "id": "e269"
   },
   {
    "from": "project_teams",
@@ -118815,7 +118998,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e271"
+   "id": "e270"
   },
   {
    "from": "project_members",
@@ -118834,7 +119017,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e272"
+   "id": "e271"
   },
   {
    "from": "project_members",
@@ -118853,7 +119036,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e273"
+   "id": "e272"
   },
   {
    "from": "project_members",
@@ -118872,7 +119055,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e274"
+   "id": "e273"
   },
   {
    "from": "project_label_assignments",
@@ -118891,7 +119074,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e275"
+   "id": "e274"
   },
   {
    "from": "project_label_assignments",
@@ -118910,7 +119093,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e276"
+   "id": "e275"
   },
   {
    "from": "project_updates",
@@ -118929,7 +119112,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e277"
+   "id": "e276"
   },
   {
    "from": "project_updates",
@@ -118948,7 +119131,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e278"
+   "id": "e277"
   },
   {
    "from": "project_dependencies",
@@ -118967,7 +119150,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e279"
+   "id": "e278"
   },
   {
    "from": "project_dependencies",
@@ -118986,7 +119169,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e280"
+   "id": "e279"
   },
   {
    "from": "project_resources",
@@ -119005,7 +119188,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e281"
+   "id": "e280"
   },
   {
    "from": "project_resources",
@@ -119024,7 +119207,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e282"
+   "id": "e281"
   },
   {
    "from": "project_templates",
@@ -119043,7 +119226,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e283"
+   "id": "e282"
   },
   {
    "from": "project_subscribers",
@@ -119062,7 +119245,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e284"
+   "id": "e283"
   },
   {
    "from": "project_subscribers",
@@ -119081,7 +119264,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e285"
+   "id": "e284"
   },
   {
    "from": "project_snapshots",
@@ -119100,7 +119283,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e286"
+   "id": "e285"
   },
   {
    "from": "milestones",
@@ -119119,7 +119302,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e287"
+   "id": "e286"
   },
   {
    "from": "project_statuses",
@@ -119136,7 +119319,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e288"
+   "id": "e287"
   },
   {
    "from": "initiatives",
@@ -119155,7 +119338,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e289"
+   "id": "e288"
   },
   {
    "from": "initiatives",
@@ -119174,7 +119357,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e290"
+   "id": "e289"
   },
   {
    "from": "initiatives",
@@ -119191,7 +119374,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e291"
+   "id": "e290"
   },
   {
    "from": "initiative_updates",
@@ -119210,7 +119393,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e292"
+   "id": "e291"
   },
   {
    "from": "initiative_updates",
@@ -119229,7 +119412,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e293"
+   "id": "e292"
   },
   {
    "from": "initiative_updates",
@@ -119246,7 +119429,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e294"
+   "id": "e293"
   },
   {
    "from": "initiative_relations",
@@ -119265,7 +119448,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e295"
+   "id": "e294"
   },
   {
    "from": "initiative_relations",
@@ -119284,7 +119467,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e296"
+   "id": "e295"
   },
   {
    "from": "initiative_projects",
@@ -119303,7 +119486,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e297"
+   "id": "e296"
   },
   {
    "from": "initiative_projects",
@@ -119322,7 +119505,45 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
+   "id": "e297"
+  },
+  {
+   "from": "initiative_label_assignments",
+   "to": "initiatives",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "initiative_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": "CASCADE",
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
    "id": "e298"
+  },
+  {
+   "from": "initiative_label_assignments",
+   "to": "project_labels",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "label_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": "CASCADE",
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e299"
   },
   {
    "from": "cycles",
@@ -119341,7 +119562,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e299"
+   "id": "e300"
   },
   {
    "from": "cycles",
@@ -119360,7 +119581,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e300"
+   "id": "e301"
   },
   {
    "from": "cycles",
@@ -119379,29 +119600,10 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e301"
-  },
-  {
-   "from": "cycle_snapshots",
-   "to": "cycles",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "cycle_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
    "id": "e302"
   },
   {
-   "from": "member_capacity",
+   "from": "cycle_snapshots",
    "to": "cycles",
    "kind": "tenant",
    "columns": [
@@ -119421,6 +119623,25 @@
   },
   {
    "from": "member_capacity",
+   "to": "cycles",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "cycle_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e304"
+  },
+  {
+   "from": "member_capacity",
    "to": "workspace_members",
    "kind": "tenant",
    "columns": [
@@ -119436,7 +119657,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e304"
+   "id": "e305"
   },
   {
    "from": "member_capacity",
@@ -119455,7 +119676,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e305"
+   "id": "e306"
   },
   {
    "from": "member_capacity",
@@ -119472,7 +119693,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e306"
+   "id": "e307"
   },
   {
    "from": "cycle_completions",
@@ -119491,7 +119712,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e307"
+   "id": "e308"
   },
   {
    "from": "cycle_completions",
@@ -119510,7 +119731,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e308"
+   "id": "e309"
   },
   {
    "from": "cycle_completions",
@@ -119529,7 +119750,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e309"
+   "id": "e310"
   },
   {
    "from": "cycle_completions",
@@ -119548,7 +119769,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e310"
+   "id": "e311"
   },
   {
    "from": "cycle_completion_items",
@@ -119567,7 +119788,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e311"
+   "id": "e312"
   },
   {
    "from": "cycle_completion_items",
@@ -119586,7 +119807,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e312"
+   "id": "e313"
   },
   {
    "from": "cycle_completion_items",
@@ -119605,7 +119826,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e313"
+   "id": "e314"
   },
   {
    "from": "cycle_completion_items",
@@ -119624,7 +119845,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e314"
+   "id": "e315"
   },
   {
    "from": "cycle_completion_items",
@@ -119643,7 +119864,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e315"
+   "id": "e316"
   },
   {
    "from": "versions",
@@ -119662,7 +119883,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e316"
+   "id": "e317"
   },
   {
    "from": "versions",
@@ -119681,7 +119902,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e317"
+   "id": "e318"
   },
   {
    "from": "versions",
@@ -119700,7 +119921,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e318"
+   "id": "e319"
   },
   {
    "from": "versions",
@@ -119719,7 +119940,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e319"
+   "id": "e320"
   },
   {
    "from": "issue_versions",
@@ -119738,7 +119959,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e320"
+   "id": "e321"
   },
   {
    "from": "issue_versions",
@@ -119757,7 +119978,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e321"
+   "id": "e322"
   },
   {
    "from": "issue_versions",
@@ -119776,7 +119997,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e322"
+   "id": "e323"
   },
   {
    "from": "releases",
@@ -119795,7 +120016,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e323"
+   "id": "e324"
   },
   {
    "from": "releases",
@@ -119814,7 +120035,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e324"
+   "id": "e325"
   },
   {
    "from": "release_pipelines",
@@ -119833,7 +120054,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e325"
+   "id": "e326"
   },
   {
    "from": "release_pipelines",
@@ -119852,7 +120073,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e326"
+   "id": "e327"
   },
   {
    "from": "share_links",
@@ -119871,7 +120092,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e327"
+   "id": "e328"
   },
   {
    "from": "share_links",
@@ -119890,7 +120111,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e328"
+   "id": "e329"
   },
   {
    "from": "share_links",
@@ -119907,7 +120128,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e329"
+   "id": "e330"
   },
   {
    "from": "saved_views",
@@ -119926,7 +120147,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e330"
+   "id": "e331"
   },
   {
    "from": "saved_views",
@@ -119943,7 +120164,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e331"
+   "id": "e332"
   },
   {
    "from": "saved_view_versions",
@@ -119962,7 +120183,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e332"
+   "id": "e333"
   },
   {
    "from": "saved_view_versions",
@@ -119981,29 +120202,10 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e333"
-  },
-  {
-   "from": "saved_view_shares",
-   "to": "saved_views",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "saved_view_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
    "id": "e334"
   },
   {
-   "from": "saved_view_subscriptions",
+   "from": "saved_view_shares",
    "to": "saved_views",
    "kind": "tenant",
    "columns": [
@@ -120023,6 +120225,25 @@
   },
   {
    "from": "saved_view_subscriptions",
+   "to": "saved_views",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "saved_view_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e336"
+  },
+  {
+   "from": "saved_view_subscriptions",
    "to": "workspace_members",
    "kind": "tenant",
    "columns": [
@@ -120038,7 +120259,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e336"
+   "id": "e337"
   },
   {
    "from": "saved_view_subscriptions",
@@ -120055,7 +120276,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e337"
+   "id": "e338"
   },
   {
    "from": "saved_view_subscription_seen",
@@ -120074,7 +120295,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e338"
+   "id": "e339"
   },
   {
    "from": "saved_view_pins",
@@ -120093,7 +120314,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e339"
+   "id": "e340"
   },
   {
    "from": "saved_view_pins",
@@ -120112,7 +120333,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e340"
+   "id": "e341"
   },
   {
    "from": "saved_view_pins",
@@ -120131,7 +120352,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e341"
+   "id": "e342"
   },
   {
    "from": "saved_view_user_state",
@@ -120150,29 +120371,10 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e342"
-  },
-  {
-   "from": "saved_view_user_state",
-   "to": "workspace_members",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "user_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "user_id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
    "id": "e343"
   },
   {
-   "from": "favorites",
+   "from": "saved_view_user_state",
    "to": "workspace_members",
    "kind": "tenant",
    "columns": [
@@ -120192,6 +120394,25 @@
   },
   {
    "from": "favorites",
+   "to": "workspace_members",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "user_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "user_id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e345"
+  },
+  {
+   "from": "favorites",
    "to": "favorite_folders",
    "kind": "tenant",
    "columns": [
@@ -120207,7 +120428,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e345"
+   "id": "e346"
   },
   {
    "from": "favorite_folders",
@@ -120226,29 +120447,10 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e346"
-  },
-  {
-   "from": "recent_items",
-   "to": "workspace_members",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "user_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "user_id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
    "id": "e347"
   },
   {
-   "from": "recent_searches",
+   "from": "recent_items",
    "to": "workspace_members",
    "kind": "tenant",
    "columns": [
@@ -120268,6 +120470,25 @@
   },
   {
    "from": "recent_searches",
+   "to": "workspace_members",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "user_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "user_id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e349"
+  },
+  {
+   "from": "recent_searches",
    "to": "users",
    "kind": "fk",
    "columns": [
@@ -120281,7 +120502,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e349"
+   "id": "e350"
   },
   {
    "from": "dashboards",
@@ -120300,7 +120521,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e350"
+   "id": "e351"
   },
   {
    "from": "dashboards",
@@ -120319,7 +120540,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e351"
+   "id": "e352"
   },
   {
    "from": "dashboards",
@@ -120336,7 +120557,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e352"
+   "id": "e353"
   },
   {
    "from": "dashboard_widgets",
@@ -120355,7 +120576,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e353"
+   "id": "e354"
   },
   {
    "from": "dashboard_shares",
@@ -120374,7 +120595,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e354"
+   "id": "e355"
   },
   {
    "from": "dashboard_schedules",
@@ -120393,7 +120614,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e355"
+   "id": "e356"
   },
   {
    "from": "dashboard_schedules",
@@ -120412,7 +120633,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e356"
+   "id": "e357"
   },
   {
    "from": "dashboard_schedule_runs",
@@ -120431,7 +120652,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e357"
+   "id": "e358"
   },
   {
    "from": "dashboard_schedule_runs",
@@ -120450,7 +120671,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e358"
+   "id": "e359"
   },
   {
    "from": "dashboard_role_templates",
@@ -120469,7 +120690,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e359"
+   "id": "e360"
   },
   {
    "from": "dashboard_role_templates",
@@ -120488,7 +120709,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e360"
+   "id": "e361"
   },
   {
    "from": "bi_credentials",
@@ -120507,7 +120728,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e361"
+   "id": "e362"
   },
   {
    "from": "bi_credentials",
@@ -120526,7 +120747,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e362"
+   "id": "e363"
   },
   {
    "from": "documents",
@@ -120545,7 +120766,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e363"
+   "id": "e364"
   },
   {
    "from": "documents",
@@ -120564,7 +120785,7 @@
    "nullable": true,
    "one_to_one": true,
    "source": "table",
-   "id": "e364"
+   "id": "e365"
   },
   {
    "from": "documents",
@@ -120583,7 +120804,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e365"
+   "id": "e366"
   },
   {
    "from": "documents",
@@ -120602,7 +120823,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e366"
+   "id": "e367"
   },
   {
    "from": "documents",
@@ -120621,7 +120842,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e367"
+   "id": "e368"
   },
   {
    "from": "documents",
@@ -120640,7 +120861,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e368"
+   "id": "e369"
   },
   {
    "from": "documents",
@@ -120657,7 +120878,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e369"
+   "id": "e370"
   },
   {
    "from": "documents",
@@ -120674,7 +120895,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e370"
+   "id": "e371"
   },
   {
    "from": "document_versions",
@@ -120693,7 +120914,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e371"
+   "id": "e372"
   },
   {
    "from": "document_comments",
@@ -120712,7 +120933,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e372"
+   "id": "e373"
   },
   {
    "from": "document_comments",
@@ -120731,7 +120952,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e373"
+   "id": "e374"
   },
   {
    "from": "document_comments",
@@ -120750,7 +120971,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e374"
+   "id": "e375"
   },
   {
    "from": "document_comments",
@@ -120769,7 +120990,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e375"
+   "id": "e376"
   },
   {
    "from": "document_templates",
@@ -120788,7 +121009,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e376"
+   "id": "e377"
   },
   {
    "from": "document_links",
@@ -120807,7 +121028,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e377"
+   "id": "e378"
   },
   {
    "from": "doc_updates",
@@ -120826,7 +121047,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e378"
+   "id": "e379"
   },
   {
    "from": "doc_snapshots",
@@ -120845,7 +121066,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e379"
+   "id": "e380"
   },
   {
    "from": "doc_rooms",
@@ -120864,7 +121085,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e380"
+   "id": "e381"
   },
   {
    "from": "collab_connections",
@@ -120883,7 +121104,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e381"
+   "id": "e382"
   },
   {
    "from": "collab_connections",
@@ -120902,7 +121123,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e382"
+   "id": "e383"
   },
   {
    "from": "collab_connections",
@@ -120919,7 +121140,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e383"
+   "id": "e384"
   },
   {
    "from": "collab_chunks",
@@ -120938,7 +121159,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e384"
+   "id": "e385"
   },
   {
    "from": "collab_chunks",
@@ -120957,7 +121178,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e385"
+   "id": "e386"
   },
   {
    "from": "doc_edit_requests",
@@ -120976,7 +121197,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e386"
+   "id": "e387"
   },
   {
    "from": "doc_edit_requests",
@@ -120995,7 +121216,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e387"
+   "id": "e388"
   },
   {
    "from": "doc_edit_requests",
@@ -121014,7 +121235,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e388"
+   "id": "e389"
   },
   {
    "from": "doc_drafts",
@@ -121033,7 +121254,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e389"
+   "id": "e390"
   },
   {
    "from": "doc_drafts",
@@ -121052,7 +121273,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e390"
+   "id": "e391"
   },
   {
    "from": "doc_draft_deltas",
@@ -121073,7 +121294,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e391"
+   "id": "e392"
   },
   {
    "from": "kb_categories",
@@ -121092,7 +121313,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e392"
+   "id": "e393"
   },
   {
    "from": "kb_categories",
@@ -121111,7 +121332,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e393"
+   "id": "e394"
   },
   {
    "from": "kb_articles",
@@ -121120,25 +121341,6 @@
    "columns": [
     "workspace_id",
     "category_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e394"
-  },
-  {
-   "from": "kb_articles",
-   "to": "kb_article_versions",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "draft_version_id"
    ],
    "ref_columns": [
     "workspace_id",
@@ -121157,7 +121359,7 @@
    "kind": "tenant",
    "columns": [
     "workspace_id",
-    "published_version_id"
+    "draft_version_id"
    ],
    "ref_columns": [
     "workspace_id",
@@ -121169,6 +121371,25 @@
    "one_to_one": false,
    "source": "table",
    "id": "e396"
+  },
+  {
+   "from": "kb_articles",
+   "to": "kb_article_versions",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "published_version_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e397"
   },
   {
    "from": "kb_articles",
@@ -121187,7 +121408,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e397"
+   "id": "e398"
   },
   {
    "from": "kb_articles",
@@ -121204,7 +121425,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e398"
+   "id": "e399"
   },
   {
    "from": "kb_article_versions",
@@ -121223,7 +121444,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e399"
+   "id": "e400"
   },
   {
    "from": "kb_article_versions",
@@ -121242,7 +121463,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e400"
+   "id": "e401"
   },
   {
    "from": "kb_article_versions",
@@ -121261,7 +121482,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e401"
+   "id": "e402"
   },
   {
    "from": "kb_article_versions",
@@ -121280,7 +121501,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e402"
+   "id": "e403"
   },
   {
    "from": "kb_article_versions",
@@ -121299,7 +121520,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e403"
+   "id": "e404"
   },
   {
    "from": "kb_article_versions",
@@ -121318,7 +121539,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e404"
+   "id": "e405"
   },
   {
    "from": "kb_feedback",
@@ -121337,7 +121558,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e405"
+   "id": "e406"
   },
   {
    "from": "kb_feedback",
@@ -121356,7 +121577,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e406"
+   "id": "e407"
   },
   {
    "from": "kb_feedback",
@@ -121375,7 +121596,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e407"
+   "id": "e408"
   },
   {
    "from": "kb_deflections",
@@ -121394,7 +121615,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e408"
+   "id": "e409"
   },
   {
    "from": "kb_deflections",
@@ -121413,7 +121634,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e409"
+   "id": "e410"
   },
   {
    "from": "kb_deflections",
@@ -121432,7 +121653,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e410"
+   "id": "e411"
   },
   {
    "from": "kb_article_stats_daily",
@@ -121451,7 +121672,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e411"
+   "id": "e412"
   },
   {
    "from": "customer_tiers",
@@ -121470,7 +121691,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e412"
+   "id": "e413"
   },
   {
    "from": "customer_tiers",
@@ -121489,7 +121710,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e413"
+   "id": "e414"
   },
   {
    "from": "customers",
@@ -121508,7 +121729,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e414"
+   "id": "e415"
   },
   {
    "from": "customers",
@@ -121527,7 +121748,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e415"
+   "id": "e416"
   },
   {
    "from": "customers",
@@ -121546,7 +121767,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e416"
+   "id": "e417"
   },
   {
    "from": "customers",
@@ -121565,7 +121786,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e417"
+   "id": "e418"
   },
   {
    "from": "customers",
@@ -121584,7 +121805,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e418"
+   "id": "e419"
   },
   {
    "from": "customers",
@@ -121603,7 +121824,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e419"
+   "id": "e420"
   },
   {
    "from": "customers",
@@ -121622,7 +121843,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e420"
+   "id": "e421"
   },
   {
    "from": "customers",
@@ -121639,7 +121860,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e421"
+   "id": "e422"
   },
   {
    "from": "customer_domains",
@@ -121658,7 +121879,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e422"
+   "id": "e423"
   },
   {
    "from": "customer_domains",
@@ -121675,7 +121896,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e423"
+   "id": "e424"
   },
   {
    "from": "customer_contacts",
@@ -121694,7 +121915,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e424"
+   "id": "e425"
   },
   {
    "from": "customer_contacts",
@@ -121711,7 +121932,7 @@
    "nullable": true,
    "one_to_one": true,
    "source": "table",
-   "id": "e425"
+   "id": "e426"
   },
   {
    "from": "customer_contacts",
@@ -121728,7 +121949,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e426"
+   "id": "e427"
   },
   {
    "from": "customer_requests",
@@ -121747,7 +121968,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e427"
+   "id": "e428"
   },
   {
    "from": "customer_requests",
@@ -121766,7 +121987,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e428"
+   "id": "e429"
   },
   {
    "from": "customer_requests",
@@ -121785,7 +122006,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e429"
+   "id": "e430"
   },
   {
    "from": "customer_request_issues",
@@ -121804,7 +122025,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e430"
+   "id": "e431"
   },
   {
    "from": "customer_request_issues",
@@ -121823,7 +122044,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e431"
+   "id": "e432"
   },
   {
    "from": "customer_request_issues",
@@ -121842,7 +122063,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e432"
+   "id": "e433"
   },
   {
    "from": "customer_request_issues",
@@ -121859,7 +122080,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e433"
+   "id": "e434"
   },
   {
    "from": "customer_notes",
@@ -121878,7 +122099,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e434"
+   "id": "e435"
   },
   {
    "from": "customer_merges",
@@ -121897,7 +122118,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e435"
+   "id": "e436"
   },
   {
    "from": "customer_merges",
@@ -121916,7 +122137,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e436"
+   "id": "e437"
   },
   {
    "from": "customer_merges",
@@ -121933,7 +122154,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e437"
+   "id": "e438"
   },
   {
    "from": "customer_merges",
@@ -121950,7 +122171,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e438"
+   "id": "e439"
   },
   {
    "from": "customer_projects",
@@ -121969,7 +122190,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e439"
+   "id": "e440"
   },
   {
    "from": "customer_projects",
@@ -121988,7 +122209,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e440"
+   "id": "e441"
   },
   {
    "from": "customer_projects",
@@ -122005,7 +122226,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e441"
+   "id": "e442"
   },
   {
    "from": "calendar_hours",
@@ -122024,7 +122245,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e442"
+   "id": "e443"
   },
   {
    "from": "holidays",
@@ -122043,7 +122264,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e443"
+   "id": "e444"
   },
   {
    "from": "sla_calendar_assignments",
@@ -122062,7 +122283,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e444"
+   "id": "e445"
   },
   {
    "from": "sla_calendar_assignments",
@@ -122081,7 +122302,7 @@
    "nullable": true,
    "one_to_one": true,
    "source": "table",
-   "id": "e445"
+   "id": "e446"
   },
   {
    "from": "sla_policies",
@@ -122100,7 +122321,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e446"
+   "id": "e447"
   },
   {
    "from": "sla_policies",
@@ -122119,7 +122340,7 @@
    "nullable": true,
    "one_to_one": true,
    "source": "table",
-   "id": "e447"
+   "id": "e448"
   },
   {
    "from": "sla_policy_versions",
@@ -122138,7 +122359,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e448"
+   "id": "e449"
   },
   {
    "from": "sla_policy_versions",
@@ -122155,7 +122376,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e449"
+   "id": "e450"
   },
   {
    "from": "sla_targets",
@@ -122174,7 +122395,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e450"
+   "id": "e451"
   },
   {
    "from": "sla_targets",
@@ -122193,7 +122414,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e451"
+   "id": "e452"
   },
   {
    "from": "sla_applicability_rules",
@@ -122212,7 +122433,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e452"
+   "id": "e453"
   },
   {
    "from": "sla_applicability_rules",
@@ -122231,7 +122452,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e453"
+   "id": "e454"
   },
   {
    "from": "sla_pause_rules",
@@ -122250,7 +122471,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e454"
+   "id": "e455"
   },
   {
    "from": "sla_pause_rules",
@@ -122269,7 +122490,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e455"
+   "id": "e456"
   },
   {
    "from": "issue_sla",
@@ -122288,7 +122509,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e456"
+   "id": "e457"
   },
   {
    "from": "issue_sla",
@@ -122307,7 +122528,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e457"
+   "id": "e458"
   },
   {
    "from": "issue_sla",
@@ -122326,7 +122547,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e458"
+   "id": "e459"
   },
   {
    "from": "issue_sla",
@@ -122345,7 +122566,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e459"
+   "id": "e460"
   },
   {
    "from": "issue_sla_pauses",
@@ -122364,7 +122585,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e460"
+   "id": "e461"
   },
   {
    "from": "issue_sla_pauses",
@@ -122383,7 +122604,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e461"
+   "id": "e462"
   },
   {
    "from": "issue_sla_pauses",
@@ -122402,7 +122623,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e462"
+   "id": "e463"
   },
   {
    "from": "sla_overrides",
@@ -122421,7 +122642,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e463"
+   "id": "e464"
   },
   {
    "from": "canned_response_categories",
@@ -122440,7 +122661,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e464"
+   "id": "e465"
   },
   {
    "from": "canned_responses",
@@ -122459,7 +122680,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e465"
+   "id": "e466"
   },
   {
    "from": "canned_responses",
@@ -122478,7 +122699,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e466"
+   "id": "e467"
   },
   {
    "from": "canned_responses",
@@ -122495,7 +122716,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e467"
+   "id": "e468"
   },
   {
    "from": "canned_response_translations",
@@ -122512,7 +122733,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e468"
+   "id": "e469"
   },
   {
    "from": "canned_response_translations",
@@ -122529,7 +122750,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e469"
+   "id": "e470"
   },
   {
    "from": "macros",
@@ -122548,7 +122769,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e470"
+   "id": "e471"
   },
   {
    "from": "csat_survey_templates",
@@ -122567,7 +122788,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e471"
+   "id": "e472"
   },
   {
    "from": "csat_surveys",
@@ -122586,7 +122807,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e472"
+   "id": "e473"
   },
   {
    "from": "csat_surveys",
@@ -122605,7 +122826,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e473"
+   "id": "e474"
   },
   {
    "from": "csat_surveys",
@@ -122624,7 +122845,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e474"
+   "id": "e475"
   },
   {
    "from": "csat_surveys",
@@ -122641,7 +122862,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e475"
+   "id": "e476"
   },
   {
    "from": "csat_surveys",
@@ -122660,7 +122881,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e476"
+   "id": "e477"
   },
   {
    "from": "csat_surveys",
@@ -122677,7 +122898,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e477"
+   "id": "e478"
   },
   {
    "from": "csat_responses",
@@ -122694,7 +122915,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e478"
+   "id": "e479"
   },
   {
    "from": "csat_responses",
@@ -122713,7 +122934,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e479"
+   "id": "e480"
   },
   {
    "from": "csat_responses",
@@ -122732,7 +122953,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e480"
+   "id": "e481"
   },
   {
    "from": "csat_responses",
@@ -122751,29 +122972,10 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e481"
-  },
-  {
-   "from": "email_domains",
-   "to": "integrations",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "integration_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
    "id": "e482"
   },
   {
-   "from": "intake_sources",
+   "from": "email_domains",
    "to": "integrations",
    "kind": "tenant",
    "columns": [
@@ -122793,6 +122995,25 @@
   },
   {
    "from": "intake_sources",
+   "to": "integrations",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "integration_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e484"
+  },
+  {
+   "from": "intake_sources",
    "to": "issue_types",
    "kind": "tenant",
    "columns": [
@@ -122808,7 +123029,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e484"
+   "id": "e485"
   },
   {
    "from": "intake_sources",
@@ -122827,7 +123048,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e485"
+   "id": "e486"
   },
   {
    "from": "intake_sources",
@@ -122846,7 +123067,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e486"
+   "id": "e487"
   },
   {
    "from": "email_addresses",
@@ -122865,7 +123086,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e487"
+   "id": "e488"
   },
   {
    "from": "email_addresses",
@@ -122884,7 +123105,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e488"
+   "id": "e489"
   },
   {
    "from": "email_addresses",
@@ -122903,7 +123124,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e489"
+   "id": "e490"
   },
   {
    "from": "email_addresses",
@@ -122922,7 +123143,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e490"
+   "id": "e491"
   },
   {
    "from": "email_messages",
@@ -122941,7 +123162,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e491"
+   "id": "e492"
   },
   {
    "from": "email_messages",
@@ -122960,7 +123181,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e492"
+   "id": "e493"
   },
   {
    "from": "email_messages",
@@ -122979,7 +123200,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e493"
+   "id": "e494"
   },
   {
    "from": "email_messages",
@@ -122996,7 +123217,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e494"
+   "id": "e495"
   },
   {
    "from": "email_message_attachments",
@@ -123015,7 +123236,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e495"
+   "id": "e496"
   },
   {
    "from": "email_message_attachments",
@@ -123034,7 +123255,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e496"
+   "id": "e497"
   },
   {
    "from": "email_message_attachments",
@@ -123053,7 +123274,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e497"
+   "id": "e498"
   },
   {
    "from": "issue_email_participants",
@@ -123072,7 +123293,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e498"
+   "id": "e499"
   },
   {
    "from": "issue_email_participants",
@@ -123091,7 +123312,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e499"
+   "id": "e500"
   },
   {
    "from": "issue_email_participants",
@@ -123110,7 +123331,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e500"
+   "id": "e501"
   },
   {
    "from": "issue_email_participants",
@@ -123127,7 +123348,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e501"
+   "id": "e502"
   },
   {
    "from": "email_suppressions",
@@ -123146,7 +123367,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e502"
+   "id": "e503"
   },
   {
    "from": "email_suppressions",
@@ -123165,7 +123386,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e503"
+   "id": "e504"
   },
   {
    "from": "email_suppressions",
@@ -123182,7 +123403,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e504"
+   "id": "e505"
   },
   {
    "from": "presence",
@@ -123201,7 +123422,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e505"
+   "id": "e506"
   },
   {
    "from": "presence",
@@ -123218,7 +123439,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e506"
+   "id": "e507"
   },
   {
    "from": "email_templates",
@@ -123237,7 +123458,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e507"
+   "id": "e508"
   },
   {
    "from": "email_templates",
@@ -123254,7 +123475,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e508"
+   "id": "e509"
   },
   {
    "from": "queue_rr_state",
@@ -123271,7 +123492,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e509"
+   "id": "e510"
   },
   {
    "from": "queue_rr_state",
@@ -123290,7 +123511,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e510"
+   "id": "e511"
   },
   {
    "from": "rules",
@@ -123309,7 +123530,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e511"
+   "id": "e512"
   },
   {
    "from": "rules",
@@ -123328,7 +123549,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e512"
+   "id": "e513"
   },
   {
    "from": "rules",
@@ -123345,7 +123566,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e513"
+   "id": "e514"
   },
   {
    "from": "rule_scope_items",
@@ -123364,7 +123585,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e514"
+   "id": "e515"
   },
   {
    "from": "rule_references",
@@ -123383,7 +123604,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e515"
+   "id": "e516"
   },
   {
    "from": "rule_schedules",
@@ -123402,7 +123623,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e516"
+   "id": "e517"
   },
   {
    "from": "rule_run_actions",
@@ -123423,7 +123644,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e517"
+   "id": "e518"
   },
   {
    "from": "rule_delays",
@@ -123442,7 +123663,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e518"
+   "id": "e519"
   },
   {
    "from": "rule_chain_visits",
@@ -123461,7 +123682,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e519"
+   "id": "e520"
   },
   {
    "from": "webhooks",
@@ -123480,7 +123701,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e520"
+   "id": "e521"
   },
   {
    "from": "webhooks",
@@ -123497,7 +123718,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e521"
+   "id": "e522"
   },
   {
    "from": "webhooks",
@@ -123514,7 +123735,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e522"
+   "id": "e523"
   },
   {
    "from": "webhook_teams",
@@ -123533,7 +123754,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e523"
+   "id": "e524"
   },
   {
    "from": "webhook_teams",
@@ -123552,7 +123773,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e524"
+   "id": "e525"
   },
   {
    "from": "incoming_webhook_endpoints",
@@ -123571,7 +123792,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e525"
+   "id": "e526"
   },
   {
    "from": "integrations",
@@ -123590,7 +123811,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e526"
+   "id": "e527"
   },
   {
    "from": "integrations",
@@ -123607,7 +123828,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e527"
+   "id": "e528"
   },
   {
    "from": "user_integration_accounts",
@@ -123626,7 +123847,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e528"
+   "id": "e529"
   },
   {
    "from": "user_integration_accounts",
@@ -123643,7 +123864,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e529"
+   "id": "e530"
   },
   {
    "from": "managed_secrets",
@@ -123662,7 +123883,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e530"
+   "id": "e531"
   },
   {
    "from": "managed_secrets",
@@ -123681,7 +123902,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e531"
+   "id": "e532"
   },
   {
    "from": "managed_secrets",
@@ -123700,7 +123921,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e532"
+   "id": "e533"
   },
   {
    "from": "managed_secret_versions",
@@ -123719,7 +123940,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e533"
+   "id": "e534"
   },
   {
    "from": "mcp_settings",
@@ -123736,7 +123957,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e534"
+   "id": "e535"
   },
   {
    "from": "git_repo_links",
@@ -123755,7 +123976,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e535"
+   "id": "e536"
   },
   {
    "from": "git_repo_links",
@@ -123774,7 +123995,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e536"
+   "id": "e537"
   },
   {
    "from": "git_status_mappings",
@@ -123793,7 +124014,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e537"
+   "id": "e538"
   },
   {
    "from": "git_status_mappings",
@@ -123812,7 +124033,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e538"
+   "id": "e539"
   },
   {
    "from": "git_status_mappings",
@@ -123831,7 +124052,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e539"
+   "id": "e540"
   },
   {
    "from": "git_links",
@@ -123848,7 +124069,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e540"
+   "id": "e541"
   },
   {
    "from": "git_links",
@@ -123857,25 +124078,6 @@
    "columns": [
     "workspace_id",
     "integration_id"
-   ],
-   "ref_columns": [
-    "workspace_id",
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": false,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e541"
-  },
-  {
-   "from": "git_links",
-   "to": "issues",
-   "kind": "tenant",
-   "columns": [
-    "workspace_id",
-    "issue_id"
    ],
    "ref_columns": [
     "workspace_id",
@@ -123889,12 +124091,12 @@
    "id": "e542"
   },
   {
-   "from": "chat_thread_links",
-   "to": "integrations",
+   "from": "git_links",
+   "to": "issues",
    "kind": "tenant",
    "columns": [
     "workspace_id",
-    "integration_id"
+    "issue_id"
    ],
    "ref_columns": [
     "workspace_id",
@@ -123909,6 +124111,25 @@
   },
   {
    "from": "chat_thread_links",
+   "to": "integrations",
+   "kind": "tenant",
+   "columns": [
+    "workspace_id",
+    "integration_id"
+   ],
+   "ref_columns": [
+    "workspace_id",
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": false,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e544"
+  },
+  {
+   "from": "chat_thread_links",
    "to": "issues",
    "kind": "tenant",
    "columns": [
@@ -123924,7 +124145,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e544"
+   "id": "e545"
   },
   {
    "from": "chat_thread_messages",
@@ -123943,7 +124164,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e545"
+   "id": "e546"
   },
   {
    "from": "chat_thread_messages",
@@ -123962,7 +124183,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e546"
+   "id": "e547"
   },
   {
    "from": "chat_conversation_refs",
@@ -123981,7 +124202,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e547"
+   "id": "e548"
   },
   {
    "from": "channel_routes",
@@ -124000,7 +124221,7 @@
    "nullable": true,
    "one_to_one": true,
    "source": "table",
-   "id": "e548"
+   "id": "e549"
   },
   {
    "from": "channel_route_targets",
@@ -124019,7 +124240,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e549"
+   "id": "e550"
   },
   {
    "from": "channel_route_posts",
@@ -124038,7 +124259,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e550"
+   "id": "e551"
   },
   {
    "from": "notifications",
@@ -124055,7 +124276,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e551"
+   "id": "e552"
   },
   {
    "from": "notifications",
@@ -124072,7 +124293,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e552"
+   "id": "e553"
   },
   {
    "from": "notifications",
@@ -124089,7 +124310,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e553"
+   "id": "e554"
   },
   {
    "from": "notification_deliveries",
@@ -124108,7 +124329,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e554"
+   "id": "e555"
   },
   {
    "from": "notification_deliveries",
@@ -124129,7 +124350,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e555"
+   "id": "e556"
   },
   {
    "from": "notification_prefs",
@@ -124146,7 +124367,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e556"
+   "id": "e557"
   },
   {
    "from": "notification_user_settings",
@@ -124163,7 +124384,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e557"
+   "id": "e558"
   },
   {
    "from": "notification_digests",
@@ -124182,7 +124403,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e558"
+   "id": "e559"
   },
   {
    "from": "notification_digests",
@@ -124199,7 +124420,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e559"
+   "id": "e560"
   },
   {
    "from": "inbox_counters",
@@ -124216,7 +124437,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e560"
+   "id": "e561"
   },
   {
    "from": "push_subscriptions",
@@ -124233,7 +124454,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e561"
+   "id": "e562"
   },
   {
    "from": "reminders",
@@ -124252,7 +124473,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e562"
+   "id": "e563"
   },
   {
    "from": "reminders",
@@ -124269,7 +124490,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e563"
+   "id": "e564"
   },
   {
    "from": "jobs",
@@ -124286,7 +124507,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e564"
+   "id": "e565"
   },
   {
    "from": "jobs",
@@ -124303,7 +124524,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e565"
+   "id": "e566"
   },
   {
    "from": "import_jobs",
@@ -124322,7 +124543,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e566"
+   "id": "e567"
   },
   {
    "from": "import_jobs",
@@ -124341,7 +124562,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e567"
+   "id": "e568"
   },
   {
    "from": "import_jobs",
@@ -124360,7 +124581,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e568"
+   "id": "e569"
   },
   {
    "from": "import_jobs",
@@ -124379,7 +124600,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e569"
+   "id": "e570"
   },
   {
    "from": "import_jobs",
@@ -124398,7 +124619,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e570"
+   "id": "e571"
   },
   {
    "from": "import_jobs",
@@ -124415,7 +124636,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e571"
+   "id": "e572"
   },
   {
    "from": "import_jobs",
@@ -124432,7 +124653,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e572"
+   "id": "e573"
   },
   {
    "from": "import_errors",
@@ -124451,7 +124672,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e573"
+   "id": "e574"
   },
   {
    "from": "import_mapping_presets",
@@ -124468,7 +124689,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e574"
+   "id": "e575"
   },
   {
    "from": "import_created_entities",
@@ -124487,7 +124708,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e575"
+   "id": "e576"
   },
   {
    "from": "import_placeholder_users",
@@ -124504,7 +124725,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e576"
+   "id": "e577"
   },
   {
    "from": "import_placeholder_users",
@@ -124523,7 +124744,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e577"
+   "id": "e578"
   },
   {
    "from": "import_placeholder_users",
@@ -124540,7 +124761,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e578"
+   "id": "e579"
   },
   {
    "from": "import_bypass_grants",
@@ -124559,7 +124780,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e579"
+   "id": "e580"
   },
   {
    "from": "import_bypass_grants",
@@ -124576,7 +124797,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e580"
+   "id": "e581"
   },
   {
    "from": "import_bypass_grants",
@@ -124593,7 +124814,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e581"
+   "id": "e582"
   },
   {
    "from": "import_bypass_grant_teams",
@@ -124612,7 +124833,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e582"
+   "id": "e583"
   },
   {
    "from": "import_bypass_grant_teams",
@@ -124631,7 +124852,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e583"
+   "id": "e584"
   },
   {
    "from": "sync_connectors",
@@ -124650,7 +124871,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e584"
+   "id": "e585"
   },
   {
    "from": "sync_connectors",
@@ -124667,7 +124888,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e585"
+   "id": "e586"
   },
   {
    "from": "sync_conflicts",
@@ -124684,7 +124905,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e586"
+   "id": "e587"
   },
   {
    "from": "export_jobs",
@@ -124703,7 +124924,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e587"
+   "id": "e588"
   },
   {
    "from": "export_jobs",
@@ -124722,7 +124943,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e588"
+   "id": "e589"
   },
   {
    "from": "export_jobs",
@@ -124741,7 +124962,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e589"
+   "id": "e590"
   },
   {
    "from": "export_jobs",
@@ -124758,7 +124979,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e590"
+   "id": "e591"
   },
   {
    "from": "export_schedules",
@@ -124777,7 +124998,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e591"
+   "id": "e592"
   },
   {
    "from": "export_allowed_recipients",
@@ -124794,7 +125015,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e592"
+   "id": "e593"
   },
   {
    "from": "audit_verifications",
@@ -124811,7 +125032,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e593"
+   "id": "e594"
   },
   {
    "from": "plan_entitlements",
@@ -124828,7 +125049,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e594"
+   "id": "e595"
   },
   {
    "from": "plan_entitlements",
@@ -124845,7 +125066,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e595"
+   "id": "e596"
   },
   {
    "from": "workspace_plans",
@@ -124862,7 +125083,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e596"
+   "id": "e597"
   },
   {
    "from": "workspace_plans",
@@ -124879,7 +125100,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e597"
+   "id": "e598"
   },
   {
    "from": "workspace_plans",
@@ -124896,7 +125117,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e598"
+   "id": "e599"
   },
   {
    "from": "workspace_entitlement_overrides",
@@ -124913,7 +125134,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e599"
+   "id": "e600"
   },
   {
    "from": "workspace_addons",
@@ -124930,7 +125151,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e600"
+   "id": "e601"
   },
   {
    "from": "workspace_addons",
@@ -124947,7 +125168,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e601"
+   "id": "e602"
   },
   {
    "from": "licenses",
@@ -124964,7 +125185,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e602"
+   "id": "e603"
   },
   {
    "from": "vouchers",
@@ -124981,7 +125202,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e603"
+   "id": "e604"
   },
   {
    "from": "voucher_redemptions",
@@ -124998,7 +125219,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e604"
+   "id": "e605"
   },
   {
    "from": "voucher_redemptions",
@@ -125015,7 +125236,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e605"
+   "id": "e606"
   },
   {
    "from": "voucher_redemptions",
@@ -125034,7 +125255,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e606"
+   "id": "e607"
   },
   {
    "from": "workspace_discounts",
@@ -125053,7 +125274,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e607"
+   "id": "e608"
   },
   {
    "from": "subscriptions",
@@ -125070,7 +125291,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e608"
+   "id": "e609"
   },
   {
    "from": "invoices",
@@ -125089,7 +125310,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e609"
+   "id": "e610"
   },
   {
    "from": "retention_targets",
@@ -125106,7 +125327,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e610"
+   "id": "e611"
   },
   {
    "from": "retention_policies",
@@ -125125,7 +125346,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e611"
+   "id": "e612"
   },
   {
    "from": "retention_policies",
@@ -125142,7 +125363,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e612"
+   "id": "e613"
   },
   {
    "from": "retention_policies",
@@ -125159,7 +125380,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e613"
+   "id": "e614"
   },
   {
    "from": "purge_runs",
@@ -125178,7 +125399,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e614"
+   "id": "e615"
   },
   {
    "from": "purge_runs",
@@ -125195,7 +125416,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e615"
+   "id": "e616"
   },
   {
    "from": "notification_keeps",
@@ -125214,7 +125435,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e616"
+   "id": "e617"
   },
   {
    "from": "notification_keeps",
@@ -125231,7 +125452,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e617"
+   "id": "e618"
   },
   {
    "from": "notification_keeps",
@@ -125248,7 +125469,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e618"
+   "id": "e619"
   },
   {
    "from": "glossaries",
@@ -125267,7 +125488,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e619"
+   "id": "e620"
   },
   {
    "from": "glossaries",
@@ -125286,7 +125507,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e620"
+   "id": "e621"
   },
   {
    "from": "glossary_entries",
@@ -125305,7 +125526,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e621"
+   "id": "e622"
   },
   {
    "from": "feature_flags",
@@ -125322,7 +125543,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e622"
+   "id": "e623"
   },
   {
    "from": "instance_config",
@@ -125339,7 +125560,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e623"
+   "id": "e624"
   },
   {
    "from": "deployment_licences",
@@ -125356,7 +125577,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e624"
+   "id": "e625"
   },
   {
    "from": "workspace_account_state",
@@ -125364,23 +125585,6 @@
    "kind": "fk",
    "columns": [
     "deployment_licence_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e625"
-  },
-  {
-   "from": "workspace_account_state",
-   "to": "users",
-   "kind": "fk",
-   "columns": [
-    "granted_by_id"
    ],
    "ref_columns": [
     "id"
@@ -125397,7 +125601,7 @@
    "to": "users",
    "kind": "fk",
    "columns": [
-    "revoked_by_id"
+    "granted_by_id"
    ],
    "ref_columns": [
     "id"
@@ -125408,6 +125612,23 @@
    "one_to_one": false,
    "source": "table",
    "id": "e627"
+  },
+  {
+   "from": "workspace_account_state",
+   "to": "users",
+   "kind": "fk",
+   "columns": [
+    "revoked_by_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e628"
   },
   {
    "from": "ban_events",
@@ -125424,7 +125645,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e628"
+   "id": "e629"
   },
   {
    "from": "ban_events",
@@ -125441,7 +125662,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e629"
+   "id": "e630"
   },
   {
    "from": "instance_alerts",
@@ -125458,7 +125679,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e630"
+   "id": "e631"
   },
   {
    "from": "git_pull_requests",
@@ -125475,7 +125696,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e631"
+   "id": "e632"
   },
   {
    "from": "git_pull_requests",
@@ -125494,7 +125715,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e632"
+   "id": "e633"
   },
   {
    "from": "git_pull_requests",
@@ -125513,7 +125734,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e633"
+   "id": "e634"
   },
   {
    "from": "git_pull_requests",
@@ -125532,7 +125753,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e634"
+   "id": "e635"
   },
   {
    "from": "git_pull_requests",
@@ -125551,7 +125772,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e635"
+   "id": "e636"
   },
   {
    "from": "git_pr_reviewers",
@@ -125568,7 +125789,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e636"
+   "id": "e637"
   },
   {
    "from": "review_user_state",
@@ -125585,7 +125806,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e637"
+   "id": "e638"
   },
   {
    "from": "review_preferences",
@@ -125602,7 +125823,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e638"
+   "id": "e639"
   },
   {
    "from": "repo_review_settings",
@@ -125619,7 +125840,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e639"
+   "id": "e640"
   },
   {
    "from": "review_guides",
@@ -125636,7 +125857,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e640"
+   "id": "e641"
   },
   {
    "from": "control.tenant_placements",
@@ -125653,7 +125874,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e641"
+   "id": "e642"
   },
   {
    "from": "control.tenant_limits",
@@ -125670,7 +125891,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e642"
+   "id": "e643"
   },
   {
    "from": "control.tenant_limits",
@@ -125687,7 +125908,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e643"
+   "id": "e644"
   },
   {
    "from": "control.tenant_moves",
@@ -125704,7 +125925,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e644"
+   "id": "e645"
   },
   {
    "from": "control.tenant_moves",
@@ -125721,7 +125942,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e645"
+   "id": "e646"
   },
   {
    "from": "control.tenant_moves",
@@ -125738,7 +125959,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e646"
+   "id": "e647"
   },
   {
    "from": "control.tenant_moves",
@@ -125755,7 +125976,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e647"
+   "id": "e648"
   },
   {
    "from": "control.fleet_migration_items",
@@ -125772,7 +125993,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e648"
+   "id": "e649"
   },
   {
    "from": "control.fleet_migration_items",
@@ -125789,7 +126010,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e649"
+   "id": "e650"
   },
   {
    "from": "control.tenant_realm_index",
@@ -125806,7 +126027,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e650"
+   "id": "e651"
   },
   {
    "from": "control.tenant_member_index",
@@ -125823,7 +126044,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e651"
+   "id": "e652"
   },
   {
    "from": "control.tenant_summary",
@@ -125840,7 +126061,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e652"
+   "id": "e653"
   },
   {
    "from": "control.tenant_usage_rollup",
@@ -125857,7 +126078,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e653"
+   "id": "e654"
   },
   {
    "from": "support_access_grants",
@@ -125874,7 +126095,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e654"
+   "id": "e655"
   },
   {
    "from": "support_access_grants",
@@ -125891,7 +126112,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e655"
+   "id": "e656"
   },
   {
    "from": "support_access_grants",
@@ -125908,7 +126129,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e656"
+   "id": "e657"
   },
   {
    "from": "support_access_grants",
@@ -125925,7 +126146,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e657"
+   "id": "e658"
   },
   {
    "from": "support_access_grants",
@@ -125942,7 +126163,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e658"
+   "id": "e659"
   },
   {
    "from": "instance_operator_scopes",
@@ -125959,7 +126180,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e659"
+   "id": "e660"
   },
   {
    "from": "instance_operator_scopes",
@@ -125976,7 +126197,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e660"
+   "id": "e661"
   },
   {
    "from": "archive_tombstones",
@@ -125993,7 +126214,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e661"
+   "id": "e662"
   },
   {
    "from": "archive_tombstones",
@@ -126010,7 +126231,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e662"
+   "id": "e663"
   },
   {
    "from": "issue_external_ids",
@@ -126029,7 +126250,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e663"
+   "id": "e664"
   },
   {
    "from": "issue_external_ids",
@@ -126048,7 +126269,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e664"
+   "id": "e665"
   },
   {
    "from": "issue_external_ids",
@@ -126065,7 +126286,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e665"
+   "id": "e666"
   },
   {
    "from": "issue_archive_search",
@@ -126084,7 +126305,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e666"
+   "id": "e667"
   },
   {
    "from": "browser_store_keys",
@@ -126103,7 +126324,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e667"
+   "id": "e668"
   },
   {
    "from": "browser_store_keys",
@@ -126122,7 +126343,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e668"
+   "id": "e669"
   },
   {
    "from": "browser_store_keys",
@@ -126139,29 +126360,11 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e669"
-  },
-  {
-   "from": "access_requests",
-   "to": "teams",
-   "kind": "polymorphic",
-   "columns": [
-    "resource_type",
-    "resource_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e670"
   },
   {
    "from": "access_requests",
-   "to": "projects",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "resource_type",
@@ -126179,7 +126382,7 @@
   },
   {
    "from": "access_requests",
-   "to": "issues",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "resource_type",
@@ -126197,7 +126400,7 @@
   },
   {
    "from": "access_requests",
-   "to": "customers",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "resource_type",
@@ -126215,7 +126418,7 @@
   },
   {
    "from": "access_requests",
-   "to": "roles",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "resource_type",
@@ -126232,12 +126435,12 @@
    "id": "e674"
   },
   {
-   "from": "comments",
-   "to": "customers",
+   "from": "access_requests",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
-    "author_type",
-    "author_id"
+    "resource_type",
+    "resource_id"
    ],
    "ref_columns": [
     "id"
@@ -126251,7 +126454,7 @@
   },
   {
    "from": "comments",
-   "to": "users",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "author_type",
@@ -126269,7 +126472,7 @@
   },
   {
    "from": "comments",
-   "to": "workspace_members",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "author_type",
@@ -126286,12 +126489,12 @@
    "id": "e677"
   },
   {
-   "from": "reactions",
-   "to": "issues",
+   "from": "comments",
+   "to": "workspace_members",
    "kind": "polymorphic",
    "columns": [
-    "target_type",
-    "target_id"
+    "author_type",
+    "author_id"
    ],
    "ref_columns": [
     "id"
@@ -126305,7 +126508,7 @@
   },
   {
    "from": "reactions",
-   "to": "comments",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -126323,7 +126526,7 @@
   },
   {
    "from": "reactions",
-   "to": "document_comments",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -126341,7 +126544,7 @@
   },
   {
    "from": "reactions",
-   "to": "project_updates",
+   "to": "document_comments",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -126358,12 +126561,12 @@
    "id": "e681"
   },
   {
-   "from": "mentions",
-   "to": "comments",
+   "from": "reactions",
+   "to": "project_updates",
    "kind": "polymorphic",
    "columns": [
-    "entity_type",
-    "entity_id"
+    "target_type",
+    "target_id"
    ],
    "ref_columns": [
     "id"
@@ -126377,7 +126580,7 @@
   },
   {
    "from": "mentions",
-   "to": "documents",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126395,7 +126598,7 @@
   },
   {
    "from": "mentions",
-   "to": "document_comments",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126413,7 +126616,7 @@
   },
   {
    "from": "mentions",
-   "to": "project_updates",
+   "to": "document_comments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126431,7 +126634,7 @@
   },
   {
    "from": "mentions",
-   "to": "kb_articles",
+   "to": "project_updates",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126446,6 +126649,24 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e686"
+  },
+  {
+   "from": "mentions",
+   "to": "kb_articles",
+   "kind": "polymorphic",
+   "columns": [
+    "entity_type",
+    "entity_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e687"
   },
   {
    "from": "rich_text_file_refs",
@@ -126463,29 +126684,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e687"
-  },
-  {
-   "from": "issue_events",
-   "to": "users",
-   "kind": "polymorphic",
-   "columns": [
-    "actor_type",
-    "actor_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e688"
   },
   {
    "from": "issue_events",
-   "to": "api_keys",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "actor_type",
@@ -126503,7 +126706,7 @@
   },
   {
    "from": "issue_events",
-   "to": "rules",
+   "to": "api_keys",
    "kind": "polymorphic",
    "columns": [
     "actor_type",
@@ -126521,7 +126724,7 @@
   },
   {
    "from": "issue_events",
-   "to": "integrations",
+   "to": "rules",
    "kind": "polymorphic",
    "columns": [
     "actor_type",
@@ -126539,7 +126742,7 @@
   },
   {
    "from": "issue_events",
-   "to": "share_links",
+   "to": "integrations",
    "kind": "polymorphic",
    "columns": [
     "actor_type",
@@ -126556,12 +126759,12 @@
    "id": "e692"
   },
   {
-   "from": "external_refs",
-   "to": "issues",
+   "from": "issue_events",
+   "to": "share_links",
    "kind": "polymorphic",
    "columns": [
-    "entity_type",
-    "entity_id"
+    "actor_type",
+    "actor_id"
    ],
    "ref_columns": [
     "id"
@@ -126575,7 +126778,7 @@
   },
   {
    "from": "external_refs",
-   "to": "comments",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126593,7 +126796,7 @@
   },
   {
    "from": "external_refs",
-   "to": "attachments",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126611,7 +126814,7 @@
   },
   {
    "from": "external_refs",
-   "to": "worklogs",
+   "to": "attachments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126629,7 +126832,7 @@
   },
   {
    "from": "external_refs",
-   "to": "labels",
+   "to": "worklogs",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126647,7 +126850,7 @@
   },
   {
    "from": "external_refs",
-   "to": "components",
+   "to": "labels",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126665,7 +126868,7 @@
   },
   {
    "from": "external_refs",
-   "to": "issue_types",
+   "to": "components",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126683,7 +126886,7 @@
   },
   {
    "from": "external_refs",
-   "to": "projects",
+   "to": "issue_types",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126701,7 +126904,7 @@
   },
   {
    "from": "external_refs",
-   "to": "milestones",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126719,7 +126922,7 @@
   },
   {
    "from": "external_refs",
-   "to": "cycles",
+   "to": "milestones",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126737,7 +126940,7 @@
   },
   {
    "from": "external_refs",
-   "to": "customers",
+   "to": "cycles",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126755,7 +126958,7 @@
   },
   {
    "from": "external_refs",
-   "to": "customer_contacts",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126773,7 +126976,7 @@
   },
   {
    "from": "external_refs",
-   "to": "customer_requests",
+   "to": "customer_contacts",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126791,7 +126994,7 @@
   },
   {
    "from": "external_refs",
-   "to": "users",
+   "to": "customer_requests",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126809,7 +127012,7 @@
   },
   {
    "from": "external_refs",
-   "to": "releases",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126827,7 +127030,7 @@
   },
   {
    "from": "external_refs",
-   "to": "documents",
+   "to": "releases",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126845,7 +127048,7 @@
   },
   {
    "from": "external_refs",
-   "to": "kb_articles",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126862,12 +127065,12 @@
    "id": "e709"
   },
   {
-   "from": "config_references",
-   "to": "rules",
+   "from": "external_refs",
+   "to": "kb_articles",
    "kind": "polymorphic",
    "columns": [
-    "referrer_type",
-    "referrer_id"
+    "entity_type",
+    "entity_id"
    ],
    "ref_columns": [
     "id"
@@ -126881,7 +127084,7 @@
   },
   {
    "from": "config_references",
-   "to": "saved_views",
+   "to": "rules",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -126899,7 +127102,7 @@
   },
   {
    "from": "config_references",
-   "to": "dashboard_widgets",
+   "to": "saved_views",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -126917,7 +127120,7 @@
   },
   {
    "from": "config_references",
-   "to": "webhooks",
+   "to": "dashboard_widgets",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -126935,7 +127138,7 @@
   },
   {
    "from": "config_references",
-   "to": "issue_templates",
+   "to": "webhooks",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -126953,7 +127156,7 @@
   },
   {
    "from": "config_references",
-   "to": "workflow_gates",
+   "to": "issue_templates",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -126971,7 +127174,7 @@
   },
   {
    "from": "config_references",
-   "to": "field_configs",
+   "to": "workflow_gates",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -126989,7 +127192,7 @@
   },
   {
    "from": "config_references",
-   "to": "sla_policies",
+   "to": "field_configs",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127007,7 +127210,7 @@
   },
   {
    "from": "config_references",
-   "to": "team_issue_types",
+   "to": "sla_policies",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127025,7 +127228,7 @@
   },
   {
    "from": "config_references",
-   "to": "macros",
+   "to": "team_issue_types",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127043,7 +127246,7 @@
   },
   {
    "from": "config_references",
-   "to": "channel_routes",
+   "to": "macros",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127061,7 +127264,7 @@
   },
   {
    "from": "config_references",
-   "to": "blueprints",
+   "to": "channel_routes",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127079,11 +127282,11 @@
   },
   {
    "from": "config_references",
-   "to": "statuses",
+   "to": "blueprints",
    "kind": "polymorphic",
    "columns": [
-    "target_type",
-    "target_id"
+    "referrer_type",
+    "referrer_id"
    ],
    "ref_columns": [
     "id"
@@ -127097,7 +127300,7 @@
   },
   {
    "from": "config_references",
-   "to": "workflows",
+   "to": "statuses",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127115,7 +127318,7 @@
   },
   {
    "from": "config_references",
-   "to": "issue_types",
+   "to": "workflows",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127133,7 +127336,7 @@
   },
   {
    "from": "config_references",
-   "to": "labels",
+   "to": "issue_types",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127150,12 +127353,12 @@
    "id": "e725"
   },
   {
-   "from": "settings",
-   "to": "workspaces",
+   "from": "config_references",
+   "to": "labels",
    "kind": "polymorphic",
    "columns": [
-    "scope_type",
-    "scope_id"
+    "target_type",
+    "target_id"
    ],
    "ref_columns": [
     "id"
@@ -127169,7 +127372,7 @@
   },
   {
    "from": "settings",
-   "to": "teams",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -127187,7 +127390,7 @@
   },
   {
    "from": "settings",
-   "to": "projects",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -127205,7 +127408,7 @@
   },
   {
    "from": "settings",
-   "to": "roles",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -127223,7 +127426,7 @@
   },
   {
    "from": "settings",
-   "to": "users",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -127238,6 +127441,24 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e730"
+  },
+  {
+   "from": "settings",
+   "to": "users",
+   "kind": "polymorphic",
+   "columns": [
+    "scope_type",
+    "scope_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e731"
   },
   {
    "from": "initiative_projects",
@@ -127255,29 +127476,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e731"
-  },
-  {
-   "from": "share_links",
-   "to": "dashboards",
-   "kind": "polymorphic",
-   "columns": [
-    "target_type",
-    "target_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e732"
   },
   {
    "from": "share_links",
-   "to": "documents",
+   "to": "dashboards",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127295,7 +127498,7 @@
   },
   {
    "from": "share_links",
-   "to": "issues",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127313,7 +127516,7 @@
   },
   {
    "from": "share_links",
-   "to": "issue_shares",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127330,8 +127533,8 @@
    "id": "e735"
   },
   {
-   "from": "saved_view_shares",
-   "to": "users",
+   "from": "share_links",
+   "to": "issue_shares",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127349,7 +127552,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "groups",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127367,7 +127570,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "roles",
+   "to": "groups",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127385,7 +127588,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "teams",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127403,7 +127606,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "customers",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127421,7 +127624,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "workspaces",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127438,8 +127641,8 @@
    "id": "e741"
   },
   {
-   "from": "favorites",
-   "to": "issues",
+   "from": "saved_view_shares",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127457,7 +127660,7 @@
   },
   {
    "from": "favorites",
-   "to": "projects",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127475,7 +127678,7 @@
   },
   {
    "from": "favorites",
-   "to": "dashboards",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127493,7 +127696,7 @@
   },
   {
    "from": "favorites",
-   "to": "documents",
+   "to": "dashboards",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127511,7 +127714,7 @@
   },
   {
    "from": "favorites",
-   "to": "cycles",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127529,7 +127732,7 @@
   },
   {
    "from": "favorites",
-   "to": "teams",
+   "to": "cycles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127547,7 +127750,7 @@
   },
   {
    "from": "favorites",
-   "to": "kb_articles",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127565,7 +127768,7 @@
   },
   {
    "from": "favorites",
-   "to": "customers",
+   "to": "kb_articles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127582,8 +127785,8 @@
    "id": "e749"
   },
   {
-   "from": "dashboard_shares",
-   "to": "users",
+   "from": "favorites",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127601,7 +127804,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "groups",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127619,7 +127822,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "roles",
+   "to": "groups",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127637,7 +127840,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "teams",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127655,7 +127858,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "workspaces",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127673,7 +127876,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "customers",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127690,8 +127893,8 @@
    "id": "e755"
   },
   {
-   "from": "document_links",
-   "to": "issues",
+   "from": "dashboard_shares",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127709,7 +127912,7 @@
   },
   {
    "from": "document_links",
-   "to": "projects",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127727,7 +127930,7 @@
   },
   {
    "from": "document_links",
-   "to": "documents",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127745,7 +127948,7 @@
   },
   {
    "from": "document_links",
-   "to": "dashboards",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127763,7 +127966,7 @@
   },
   {
    "from": "document_links",
-   "to": "customers",
+   "to": "dashboards",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127781,7 +127984,7 @@
   },
   {
    "from": "document_links",
-   "to": "users",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127799,7 +128002,7 @@
   },
   {
    "from": "document_links",
-   "to": "kb_articles",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127817,7 +128020,7 @@
   },
   {
    "from": "document_links",
-   "to": "saved_views",
+   "to": "kb_articles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127832,6 +128035,24 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e763"
+  },
+  {
+   "from": "document_links",
+   "to": "saved_views",
+   "kind": "polymorphic",
+   "columns": [
+    "target_type",
+    "target_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e764"
   },
   {
    "from": "kb_audience_scopes",
@@ -127849,7 +128070,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e764"
+   "id": "e765"
   },
   {
    "from": "customer_requests",
@@ -127867,7 +128088,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e765"
+   "id": "e766"
   },
   {
    "from": "customer_requests",
@@ -127885,7 +128106,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e766"
+   "id": "e767"
   },
   {
    "from": "customer_merge_items",
@@ -127903,7 +128124,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e767"
+   "id": "e768"
   },
   {
    "from": "customer_merge_items",
@@ -127921,7 +128142,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e768"
+   "id": "e769"
   },
   {
    "from": "customer_merge_items",
@@ -127939,29 +128160,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e769"
-  },
-  {
-   "from": "customer_merge_items",
-   "to": "csat_surveys",
-   "kind": "polymorphic",
-   "columns": [
-    "entity_type",
-    "entity_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e770"
   },
   {
    "from": "customer_merge_items",
-   "to": "external_refs",
+   "to": "csat_surveys",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127979,7 +128182,7 @@
   },
   {
    "from": "customer_merge_items",
-   "to": "csat_responses",
+   "to": "external_refs",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127996,8 +128199,8 @@
    "id": "e772"
   },
   {
-   "from": "template_usage_daily",
-   "to": "canned_responses",
+   "from": "customer_merge_items",
+   "to": "csat_responses",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128015,7 +128218,7 @@
   },
   {
    "from": "template_usage_daily",
-   "to": "macros",
+   "to": "canned_responses",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128030,6 +128233,24 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e774"
+  },
+  {
+   "from": "template_usage_daily",
+   "to": "macros",
+   "kind": "polymorphic",
+   "columns": [
+    "entity_type",
+    "entity_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e775"
   },
   {
    "from": "email_messages",
@@ -128047,7 +128268,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e775"
+   "id": "e776"
   },
   {
    "from": "email_messages",
@@ -128065,29 +128286,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e776"
-  },
-  {
-   "from": "rules",
-   "to": "channel_routes",
-   "kind": "polymorphic",
-   "columns": [
-    "managed_by_type",
-    "managed_by_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e777"
   },
   {
    "from": "rules",
-   "to": "git_status_mappings",
+   "to": "channel_routes",
    "kind": "polymorphic",
    "columns": [
     "managed_by_type",
@@ -128105,7 +128308,7 @@
   },
   {
    "from": "rules",
-   "to": "blueprints",
+   "to": "git_status_mappings",
    "kind": "polymorphic",
    "columns": [
     "managed_by_type",
@@ -128122,12 +128325,12 @@
    "id": "e779"
   },
   {
-   "from": "rule_scope_items",
-   "to": "teams",
+   "from": "rules",
+   "to": "blueprints",
    "kind": "polymorphic",
    "columns": [
-    "scope_type",
-    "scope_id"
+    "managed_by_type",
+    "managed_by_id"
    ],
    "ref_columns": [
     "id"
@@ -128141,7 +128344,7 @@
   },
   {
    "from": "rule_scope_items",
-   "to": "issue_types",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128159,7 +128362,7 @@
   },
   {
    "from": "rule_scope_items",
-   "to": "projects",
+   "to": "issue_types",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128177,7 +128380,7 @@
   },
   {
    "from": "rule_scope_items",
-   "to": "rule_references",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128192,6 +128395,24 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e783"
+  },
+  {
+   "from": "rule_scope_items",
+   "to": "rule_references",
+   "kind": "polymorphic",
+   "columns": [
+    "scope_type",
+    "scope_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e784"
   },
   {
    "from": "rule_references",
@@ -128209,29 +128430,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e784"
-  },
-  {
-   "from": "rule_references",
-   "to": "labels",
-   "kind": "polymorphic",
-   "columns": [
-    "ref_type",
-    "ref_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e785"
   },
   {
    "from": "rule_references",
-   "to": "teams",
+   "to": "labels",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128249,7 +128452,7 @@
   },
   {
    "from": "rule_references",
-   "to": "users",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128267,7 +128470,7 @@
   },
   {
    "from": "rule_references",
-   "to": "groups",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128285,7 +128488,7 @@
   },
   {
    "from": "rule_references",
-   "to": "roles",
+   "to": "groups",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128303,7 +128506,7 @@
   },
   {
    "from": "rule_references",
-   "to": "issue_types",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128321,7 +128524,7 @@
   },
   {
    "from": "rule_references",
-   "to": "projects",
+   "to": "issue_types",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128339,7 +128542,7 @@
   },
   {
    "from": "rule_references",
-   "to": "integrations",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128357,7 +128560,7 @@
   },
   {
    "from": "rule_references",
-   "to": "webhooks",
+   "to": "integrations",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128374,12 +128577,12 @@
    "id": "e793"
   },
   {
-   "from": "rule_runs",
-   "to": "issues",
+   "from": "rule_references",
+   "to": "webhooks",
    "kind": "polymorphic",
    "columns": [
-    "subject_type",
-    "subject_id"
+    "ref_type",
+    "ref_id"
    ],
    "ref_columns": [
     "id"
@@ -128393,7 +128596,7 @@
   },
   {
    "from": "rule_runs",
-   "to": "comments",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "subject_type",
@@ -128411,7 +128614,7 @@
   },
   {
    "from": "rule_runs",
-   "to": "projects",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "subject_type",
@@ -128429,7 +128632,7 @@
   },
   {
    "from": "rule_runs",
-   "to": "cycles",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "subject_type",
@@ -128447,6 +128650,24 @@
   },
   {
    "from": "rule_runs",
+   "to": "cycles",
+   "kind": "polymorphic",
+   "columns": [
+    "subject_type",
+    "subject_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e798"
+  },
+  {
+   "from": "rule_runs",
    "to": "rules",
    "kind": "polymorphic",
    "columns": [
@@ -128461,29 +128682,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e798"
-  },
-  {
-   "from": "notification_prefs",
-   "to": "workspaces",
-   "kind": "polymorphic",
-   "columns": [
-    "scope_type",
-    "scope_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e799"
   },
   {
    "from": "notification_prefs",
-   "to": "teams",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128501,7 +128704,7 @@
   },
   {
    "from": "notification_prefs",
-   "to": "users",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128518,12 +128721,12 @@
    "id": "e801"
   },
   {
-   "from": "import_created_entities",
-   "to": "issues",
+   "from": "notification_prefs",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
-    "entity_type",
-    "entity_id"
+    "scope_type",
+    "scope_id"
    ],
    "ref_columns": [
     "id"
@@ -128537,7 +128740,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "comments",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128555,7 +128758,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "attachments",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128573,7 +128776,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "labels",
+   "to": "attachments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128591,7 +128794,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "projects",
+   "to": "labels",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128609,7 +128812,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "cycles",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128627,7 +128830,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "components",
+   "to": "cycles",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128645,7 +128848,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "versions",
+   "to": "components",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128663,7 +128866,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "customers",
+   "to": "versions",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128678,6 +128881,24 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e810"
+  },
+  {
+   "from": "import_created_entities",
+   "to": "customers",
+   "kind": "polymorphic",
+   "columns": [
+    "entity_type",
+    "entity_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e811"
   },
   {
    "from": "import_bypass_grants",
@@ -128695,29 +128916,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e811"
-  },
-  {
-   "from": "embeddings",
-   "to": "issues",
-   "kind": "polymorphic",
-   "columns": [
-    "entity_type",
-    "entity_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e812"
   },
   {
    "from": "embeddings",
-   "to": "documents",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128735,7 +128938,7 @@
   },
   {
    "from": "embeddings",
-   "to": "kb_articles",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128753,7 +128956,7 @@
   },
   {
    "from": "embeddings",
-   "to": "customer_requests",
+   "to": "kb_articles",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128771,7 +128974,7 @@
   },
   {
    "from": "embeddings",
-   "to": "comments",
+   "to": "customer_requests",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128788,12 +128991,12 @@
    "id": "e816"
   },
   {
-   "from": "workspace_account_state",
-   "to": "workspaces",
+   "from": "embeddings",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
-    "scope_type",
-    "scope_id"
+    "entity_type",
+    "entity_id"
    ],
    "ref_columns": [
     "id"
@@ -128807,7 +129010,7 @@
   },
   {
    "from": "workspace_account_state",
-   "to": "teams",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128825,7 +129028,7 @@
   },
   {
    "from": "workspace_account_state",
-   "to": "projects",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128843,7 +129046,7 @@
   },
   {
    "from": "workspace_account_state",
-   "to": "settings",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128860,6 +129063,24 @@
    "id": "e820"
   },
   {
+   "from": "workspace_account_state",
+   "to": "settings",
+   "kind": "polymorphic",
+   "columns": [
+    "scope_type",
+    "scope_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e821"
+  },
+  {
    "from": "workspace_members",
    "to": "workspaces",
    "kind": "fk",
@@ -128872,7 +129093,7 @@
    "source": "erd",
    "label": "has",
    "erd": "01:61",
-   "id": "e821"
+   "id": "e822"
   },
   {
    "from": "auth_realms",
@@ -128887,7 +129108,7 @@
    "source": "erd",
    "label": "defines",
    "erd": "01:61",
-   "id": "e822"
+   "id": "e823"
   },
   {
    "from": "domain_join_rules",
@@ -128902,7 +129123,7 @@
    "source": "erd",
    "label": "has",
    "erd": "01:61",
-   "id": "e823"
+   "id": "e824"
   },
   {
    "from": "invitations",
@@ -128917,7 +129138,7 @@
    "source": "erd",
    "label": "issues",
    "erd": "01:61",
-   "id": "e824"
+   "id": "e825"
   },
   {
    "from": "teams",
@@ -128932,7 +129153,7 @@
    "source": "erd",
    "label": "owns",
    "erd": "01:61",
-   "id": "e825"
+   "id": "e826"
   },
   {
    "from": "roles",
@@ -128947,7 +129168,7 @@
    "source": "erd",
    "label": "has",
    "erd": "01:61",
-   "id": "e826"
+   "id": "e827"
   },
   {
    "from": "role_assignments",
@@ -128962,7 +129183,7 @@
    "source": "erd",
    "label": "materialises",
    "erd": "01:61",
-   "id": "e827"
+   "id": "e828"
   },
   {
    "from": "workspace_organizations",
@@ -128977,7 +129198,7 @@
    "source": "erd",
    "label": "hosts",
    "erd": "01:61",
-   "id": "e828"
+   "id": "e829"
   },
   {
    "from": "workspace_members",
@@ -128992,7 +129213,7 @@
    "source": "erd",
    "label": "employs",
    "erd": "01:61",
-   "id": "e829"
+   "id": "e830"
   },
   {
    "from": "access_reviews",
@@ -129007,7 +129228,7 @@
    "source": "erd",
    "label": "runs",
    "erd": "01:61",
-   "id": "e830"
+   "id": "e831"
   },
   {
    "from": "issue_events",
@@ -129022,7 +129243,7 @@
    "source": "erd",
    "label": "logs",
    "erd": "02:62",
-   "id": "e831"
+   "id": "e832"
   },
   {
    "from": "issue_undo_entries",
@@ -129037,7 +129258,7 @@
    "source": "erd",
    "label": "undo",
    "erd": "02:62",
-   "id": "e832"
+   "id": "e833"
   },
   {
    "from": "external_refs",
@@ -129052,7 +129273,7 @@
    "source": "erd",
    "label": "ids elsewhere",
    "erd": "02:62",
-   "id": "e833"
+   "id": "e834"
   },
   {
    "from": "reactions",
@@ -129067,7 +129288,7 @@
    "source": "erd",
    "label": "react",
    "erd": "02:62",
-   "id": "e834"
+   "id": "e835"
   },
   {
    "from": "mentions",
@@ -129082,7 +129303,7 @@
    "source": "erd",
    "label": "mention",
    "erd": "02:62",
-   "id": "e835"
+   "id": "e836"
   },
   {
    "from": "workflows",
@@ -129097,7 +129318,7 @@
    "source": "erd",
    "label": "owns",
    "erd": "03:34",
-   "id": "e836"
+   "id": "e837"
   },
   {
    "from": "settings",
@@ -129112,7 +129333,7 @@
    "source": "erd",
    "label": "scope team",
    "erd": "03:34",
-   "id": "e837"
+   "id": "e838"
   },
   {
    "from": "field_configs",
@@ -129127,7 +129348,7 @@
    "source": "erd",
    "label": "folded into",
    "erd": "03:34",
-   "id": "e838"
+   "id": "e839"
   },
   {
    "from": "branding",
@@ -129142,7 +129363,7 @@
    "source": "erd",
    "label": "overrides",
    "erd": "03:34",
-   "id": "e839"
+   "id": "e840"
   },
   {
    "from": "custom_domains",
@@ -129157,7 +129378,7 @@
    "source": "erd",
    "label": "verifies",
    "erd": "03:34",
-   "id": "e840"
+   "id": "e841"
   },
   {
    "from": "workspace_regional",
@@ -129172,7 +129393,7 @@
    "source": "erd",
    "label": "has",
    "erd": "03:34",
-   "id": "e841"
+   "id": "e842"
   },
   {
    "from": "config_epochs",
@@ -129187,7 +129408,7 @@
    "source": "erd",
    "label": "tracks",
    "erd": "03:34",
-   "id": "e842"
+   "id": "e843"
   },
   {
    "from": "user_prefs",
@@ -129202,7 +129423,7 @@
    "source": "erd",
    "label": "has",
    "erd": "03:34",
-   "id": "e843"
+   "id": "e844"
   },
   {
    "from": "terminology",
@@ -129217,7 +129438,7 @@
    "source": "erd",
    "label": "renames",
    "erd": "03:34",
-   "id": "e844"
+   "id": "e845"
   },
   {
    "from": "projects",
@@ -129231,8 +129452,8 @@
    "one_to_one": false,
    "source": "erd",
    "label": "tagged",
-   "erd": "04:34",
-   "id": "e845"
+   "erd": "04:35",
+   "id": "e846"
   },
   {
    "from": "share_links",
@@ -129246,8 +129467,8 @@
    "one_to_one": false,
    "source": "erd",
    "label": "link",
-   "erd": "04:34",
-   "id": "e846"
+   "erd": "04:35",
+   "id": "e847"
   },
   {
    "from": "share_links",
@@ -129261,8 +129482,8 @@
    "one_to_one": false,
    "source": "erd",
    "label": "link_tv",
-   "erd": "04:34",
-   "id": "e847"
+   "erd": "04:35",
+   "id": "e848"
   },
   {
    "from": "collab_connections",
@@ -129276,8 +129497,8 @@
    "one_to_one": false,
    "source": "erd",
    "label": "connections",
-   "erd": "04:34",
-   "id": "e848"
+   "erd": "04:35",
+   "id": "e849"
   },
   {
    "from": "kb_categories",
@@ -129291,8 +129512,8 @@
    "one_to_one": false,
    "source": "erd",
    "label": "has",
-   "erd": "04:34",
-   "id": "e849"
+   "erd": "04:35",
+   "id": "e850"
   },
   {
    "from": "kb_audience_scopes",
@@ -129306,8 +129527,8 @@
    "one_to_one": false,
    "source": "erd",
    "label": "restricted",
-   "erd": "04:34",
-   "id": "e850"
+   "erd": "04:35",
+   "id": "e851"
   },
   {
    "from": "customer_merge_items",
@@ -129322,7 +129543,7 @@
    "source": "erd",
    "label": "lists",
    "erd": "05:55",
-   "id": "e851"
+   "id": "e852"
   },
   {
    "from": "sla_escalation_steps",
@@ -129337,7 +129558,7 @@
    "source": "erd",
    "label": "has",
    "erd": "05:55",
-   "id": "e852"
+   "id": "e853"
   },
   {
    "from": "sla_overrides",
@@ -129352,7 +129573,7 @@
    "source": "erd",
    "label": "overridden",
    "erd": "05:55",
-   "id": "e853"
+   "id": "e854"
   },
   {
    "from": "csat_surveys",
@@ -129367,7 +129588,7 @@
    "source": "erd",
    "label": "used",
    "erd": "05:55",
-   "id": "e854"
+   "id": "e855"
   },
   {
    "from": "csat_responses",
@@ -129382,7 +129603,7 @@
    "source": "erd",
    "label": "answered",
    "erd": "05:55",
-   "id": "e855"
+   "id": "e856"
   },
   {
    "from": "rule_runs",
@@ -129397,7 +129618,7 @@
    "source": "erd",
    "label": "executes",
    "erd": "06:70",
-   "id": "e856"
+   "id": "e857"
   },
   {
    "from": "rule_stats_daily",
@@ -129412,7 +129633,7 @@
    "source": "erd",
    "label": "counted",
    "erd": "06:70",
-   "id": "e857"
+   "id": "e858"
   },
   {
    "from": "webhook_deliveries",
@@ -129427,7 +129648,7 @@
    "source": "erd",
    "label": "sends",
    "erd": "06:70",
-   "id": "e858"
+   "id": "e859"
   },
   {
    "from": "git_status_mappings",
@@ -129442,7 +129663,7 @@
    "source": "erd",
    "label": "maps",
    "erd": "06:70",
-   "id": "e859"
+   "id": "e860"
   },
   {
    "from": "git_links",
@@ -129457,7 +129678,7 @@
    "source": "erd",
    "label": "produces",
    "erd": "06:70",
-   "id": "e860"
+   "id": "e861"
   },
   {
    "from": "channel_route_targets",
@@ -129472,7 +129693,7 @@
    "source": "erd",
    "label": "has",
    "erd": "06:70",
-   "id": "e861"
+   "id": "e862"
   },
   {
    "from": "channel_route_posts",
@@ -129487,7 +129708,7 @@
    "source": "erd",
    "label": "dedupes",
    "erd": "06:70",
-   "id": "e862"
+   "id": "e863"
   },
   {
    "from": "notification_prefs",
@@ -129502,7 +129723,7 @@
    "source": "erd",
    "label": "for",
    "erd": "06:70",
-   "id": "e863"
+   "id": "e864"
   },
   {
    "from": "sync_field_sets",
@@ -129517,7 +129738,7 @@
    "source": "erd",
    "label": "fields",
    "erd": "06:70",
-   "id": "e864"
+   "id": "e865"
   },
   {
    "from": "sync_errors",
@@ -129532,7 +129753,7 @@
    "source": "erd",
    "label": "queue",
    "erd": "06:70",
-   "id": "e865"
+   "id": "e866"
   },
   {
    "from": "sync_conflicts",
@@ -129547,7 +129768,7 @@
    "source": "erd",
    "label": "review",
    "erd": "06:70",
-   "id": "e866"
+   "id": "e867"
   },
   {
    "from": "export_jobs",
@@ -129562,7 +129783,7 @@
    "source": "erd",
    "label": "runs",
    "erd": "06:70",
-   "id": "e867"
+   "id": "e868"
   },
   {
    "from": "audit_log",
@@ -129577,7 +129798,7 @@
    "source": "erd",
    "label": "chains",
    "erd": "06:70",
-   "id": "e868"
+   "id": "e869"
   },
   {
    "from": "audit_log",
@@ -129592,7 +129813,7 @@
    "source": "erd",
    "label": "anchored",
    "erd": "06:70",
-   "id": "e869"
+   "id": "e870"
   },
   {
    "from": "purge_runs",
@@ -129607,7 +129828,7 @@
    "source": "erd",
    "label": "runs",
    "erd": "06:70",
-   "id": "e870"
+   "id": "e871"
   },
   {
    "from": "workspace_entitlement_overrides",
@@ -129622,7 +129843,7 @@
    "source": "erd",
    "label": "overridden",
    "erd": "06:70",
-   "id": "e871"
+   "id": "e872"
   },
   {
    "from": "translation_usage",
@@ -129637,7 +129858,7 @@
    "source": "erd",
    "label": "metered",
    "erd": "06:70",
-   "id": "e872"
+   "id": "e873"
   },
   {
    "from": "change_log",
@@ -129652,7 +129873,7 @@
    "source": "erd",
    "label": "numbers",
    "erd": "06:70",
-   "id": "e873"
+   "id": "e874"
   },
   {
    "from": "outbox",
@@ -129667,7 +129888,7 @@
    "source": "erd",
    "label": "numbers",
    "erd": "06:70",
-   "id": "e874"
+   "id": "e875"
   }
  ]
 }

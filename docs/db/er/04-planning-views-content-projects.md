@@ -1,6 +1,6 @@
 # Planning, views, content: Projects
 
-Domain `planning-views-content` (data-model file `04-planning-views-content.md`). 17 tables, 37 relationships drawn, 6 stub entities for tables of other subsystems.
+Domain `planning-views-content` (data-model file `04-planning-views-content.md`). 18 tables, 38 relationships drawn, 6 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -16,7 +16,6 @@ erDiagram
     text description_text "null"
     uuid status_id FK "-> project_statuses"
     text status_category
-    uuid initiative_id FK "-> initiatives"
     uuid converted_from_issue_id FK "-> issues"
     text health "null"
     text health_source
@@ -41,9 +40,10 @@ erDiagram
     int canceled_count
     numeric scope_estimate
     numeric completed_estimate
+    numeric progress_pct
     uuid latest_update_id FK "-> project_updates"
     uuid import_job_id FK "-> import_jobs"
-    text more_columns "+14 more, see tables doc"
+    text more_columns "+13 more, see tables doc"
   }
   project_teams {
     uuid workspace_id
@@ -213,6 +213,8 @@ erDiagram
     jsonb description_json "null"
     text description_text "null"
     text status
+    smallint priority
+    smallint priority_sort
     text health "null"
     uuid owner_id FK "-> workspace_members"
     date start_date "null"
@@ -277,6 +279,15 @@ erDiagram
     text created_by_type
     uuid created_by_id "null"
   }
+  initiative_label_assignments {
+    uuid id PK
+    uuid workspace_id
+    uuid initiative_id FK "-> initiatives"
+    uuid label_id FK "-> project_labels"
+    timestamptz created_at
+    text created_by_type
+    uuid created_by_id "null"
+  }
   issues {
     uuid id PK
   }
@@ -301,7 +312,6 @@ erDiagram
   workspace_members |o--o{ projects : "lead_id (tenant)"
   project_templates |o--o{ projects : "template_id (tenant)"
   project_statuses ||--o{ projects : "status_id (tenant)"
-  initiatives |o--o{ projects : "initiative_id (tenant)"
   projects ||--o{ project_teams : "project_id (tenant)"
   teams ||--o{ project_teams : "team_id (tenant)"
   projects ||--o{ project_members : "project_id (tenant)"
@@ -331,6 +341,8 @@ erDiagram
   initiatives ||--o{ initiative_relations : "child_initiative_id (tenant)"
   initiatives ||--o{ initiative_projects : "initiative_id (tenant)"
   projects ||--o{ initiative_projects : "project_id (tenant)"
+  initiatives ||--o{ initiative_label_assignments : "initiative_id (tenant)"
+  project_labels ||--o{ initiative_label_assignments : "label_id (tenant)"
   project_labels ||..o{ projects : "tagged (erd)"
 ```
 
@@ -338,10 +350,10 @@ erDiagram
 
 | Table | Columns | PK | Outgoing FKs | Incoming FKs | Tags |
 |---|---|---|---|---|---|
-| [`projects`](../tables/04-planning-views-content.md#projects) | 50 | `id` | 8 | 19 | - |
+| [`projects`](../tables/04-planning-views-content.md#projects) | 49 | `id` | 7 | 19 | - |
 | [`project_teams`](../tables/04-planning-views-content.md#project_teams) | 5 | `project_id`, `team_id` | 2 | 0 | - |
 | [`project_members`](../tables/04-planning-views-content.md#project_members) | 5 | `project_id`, `user_id` | 3 | 0 | - |
-| [`project_labels`](../tables/04-planning-views-content.md#project_labels) | 9 | `id` | 0 | 2 | - |
+| [`project_labels`](../tables/04-planning-views-content.md#project_labels) | 9 | `id` | 0 | 3 | - |
 | [`project_label_assignments`](../tables/04-planning-views-content.md#project_label_assignments) | 4 | `project_id`, `label_id` | 2 | 0 | - |
 | [`project_updates`](../tables/04-planning-views-content.md#project_updates) | 16 | `id` | 2 | 1 | - |
 | [`project_dependencies`](../tables/04-planning-views-content.md#project_dependencies) | 10 | `id` | 2 | 0 | - |
@@ -351,9 +363,10 @@ erDiagram
 | [`project_snapshots`](../tables/04-planning-views-content.md#project_snapshots) | 12 | `project_id`, `snapshot_date`, `security_level_id` | 1 | 0 | - |
 | [`milestones`](../tables/04-planning-views-content.md#milestones) | 20 | `id` | 1 | 1 | - |
 | [`project_statuses`](../tables/04-planning-views-content.md#project_statuses) | 21 | `id` | 1 | 1 | - |
-| [`initiatives`](../tables/04-planning-views-content.md#initiatives) | 31 | `id` | 3 | 5 | - |
+| [`initiatives`](../tables/04-planning-views-content.md#initiatives) | 33 | `id` | 3 | 5 | - |
 | [`initiative_updates`](../tables/04-planning-views-content.md#initiative_updates) | 16 | `id` | 3 | 1 | - |
 | [`initiative_relations`](../tables/04-planning-views-content.md#initiative_relations) | 9 | `id` | 2 | 0 | - |
 | [`initiative_projects`](../tables/04-planning-views-content.md#initiative_projects) | 9 | `id` | 2 | 0 | - |
+| [`initiative_label_assignments`](../tables/04-planning-views-content.md#initiative_label_assignments) | 7 | `id` | 2 | 0 | - |
 
 Back to [index](../README.md) · [overview](00-overview.md) · [relationships](../relationships.md)

@@ -70,7 +70,6 @@ ALTER TABLE initiatives ADD CONSTRAINT uq_initiatives_workspace_id_id UNIQUE (wo
 ALTER TABLE initiative_updates ADD CONSTRAINT uq_initiative_updates_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
 ALTER TABLE release_pipelines ADD CONSTRAINT uq_release_pipelines_workspace_id_id UNIQUE (workspace_id, id); -- target of composite tenant FKs
 ALTER TABLE projects ADD CONSTRAINT fk_projects_status_id FOREIGN KEY (workspace_id, status_id) REFERENCES project_statuses (workspace_id, id); -- composite tenant FK (batch 27)
-ALTER TABLE projects ADD CONSTRAINT fk_projects_initiative_id FOREIGN KEY (workspace_id, initiative_id) REFERENCES initiatives (workspace_id, id); -- composite tenant FK (batch 27)
 ALTER TABLE initiatives ADD CONSTRAINT fk_initiatives_owner_id FOREIGN KEY (workspace_id, owner_id) REFERENCES workspace_members (workspace_id, user_id); -- user reference to the member row (04 composite-FK convention)
 ALTER TABLE initiatives ADD CONSTRAINT fk_initiatives_latest_update_id FOREIGN KEY (workspace_id, latest_update_id) REFERENCES initiative_updates (workspace_id, id); -- composite tenant FK
 ALTER TABLE initiative_updates ADD CONSTRAINT fk_initiative_updates_initiative_id FOREIGN KEY (workspace_id, initiative_id) REFERENCES initiatives (workspace_id, id); -- composite tenant FK

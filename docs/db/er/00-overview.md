@@ -9,7 +9,7 @@ flowchart LR
   identity_access["01 Identity and access<br/>45 tables"]
   issues_core["02 Issues core<br/>34 tables"]
   workflow_fields_config["03 Workflow fields config<br/>34 tables"]
-  planning_views_content["04 Planning views content<br/>82 tables"]
+  planning_views_content["04 Planning views content<br/>83 tables"]
   service_desk["05 Service desk<br/>43 tables"]
   automation_integrations_platform["06 Automation integrations platform<br/>140 tables"]
   automation_integrations_platform -->|"44"| identity_access
@@ -112,7 +112,6 @@ erDiagram
   projects {
     uuid id PK
     uuid status_id FK "-> project_statuses"
-    uuid initiative_id FK "-> initiatives"
     uuid converted_from_issue_id FK "-> issues"
     uuid lead_id FK "-> workspace_members"
     uuid template_id FK "-> project_templates"
@@ -290,7 +289,6 @@ erDiagram
   issues |o--o{ projects : "converted_from_issue_id (tenant)"
   import_jobs |o--o{ projects : "import_job_id (tenant)"
   workspace_members |o--o{ projects : "lead_id (tenant)"
-  initiatives |o--o{ projects : "initiative_id (tenant)"
   workspace_members |o--o{ initiatives : "owner_id (tenant)"
   import_jobs |o..o{ initiatives : "import_job_id"
   import_jobs |o--o{ cycles : "import_job_id (tenant)"
@@ -345,7 +343,7 @@ erDiagram
 | 3 | `issues` | issues-core | 48 | 20 |
 | 4 | `teams` | identity-access | 53 | 5 |
 | 5 | `customers` | service-desk | 21 | 8 |
-| 6 | `projects` | planning-views-content | 19 | 8 |
+| 6 | `projects` | planning-views-content | 19 | 7 |
 | 7 | `import_jobs` | automation-integrations-platform | 18 | 7 |
 | 8 | `documents` | planning-views-content | 12 | 8 |
 | 9 | `roles` | identity-access | 14 | 2 |
