@@ -1,9 +1,9 @@
 {
  "meta": {
-  "generated": "2026-12-04T05:13:02Z",
-  "tables": 380,
-  "columns": 5390,
-  "edges": 878,
+  "generated": "2026-12-04T07:28:10Z",
+  "tables": 381,
+  "columns": 5394,
+  "edges": 879,
   "explicit_fks": 613,
   "tenant_fks": 475,
   "indexes": 838,
@@ -88503,12 +88503,9 @@
    },
    "partitioning": [
     "PART-D: range-partitioned by day on created_at; partitions pre-created 7 days ahead (06 section 0, 14.3)",
-    "partitions dropped after 3 days (DEC-3 retention class S says 2 days: **owner decision**, proposal: 3, because the claim looks back one day). **As built (batch 4, U80):** the table is partitioned daily with a DEFAULT partition; the primary key cannot dedupe across days, so two claims on different days both succeed",
     "partitioned daily with a DEFAULT partition; the primary key cannot dedupe across days, so two claims on different days both succeed"
    ],
-   "retention": [
-    "Retention: partitions dropped after 3 days (DEC-3 retention class S says 2 days: **owner decision**, proposal: 3, because the claim looks back one day). **As built (batch 4, U80):** the table is partitioned daily with a DEFAULT partition; the primary key cannot dedupe across days, so two claims on different days both succeed"
-   ],
+   "retention": [],
    "jsonb": [],
    "tags": [
     "partitioned",
@@ -88520,13 +88517,124 @@
    "scope": "system"
   },
   {
-   "name": "job_kinds",
+   "name": "user_cursors",
    "domain": "automation-integrations-platform",
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
     "line": 1396,
     "heading_line": 1396,
+    "anchor": "97a-user_cursors-r7b-as-built-by-u65-dec-4-2026",
+    "heading": "9.7a `user_cursors` (R7b; as built by U65, Dec 4 2026)",
+    "section": "9.7a",
+    "link": "../../data-model/06-automation-integrations-platform.md#97a-user_cursors-r7b-as-built-by-u65-dec-4-2026"
+   },
+   "ref_only": false,
+   "owner_hint": null,
+   "purpose": "the per-user cursor of user-private state (read, unread, snooze; 02 3.1).",
+   "columns": [
+    {
+     "name": "workspace_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null,
+     "notes": "part of the PK; FK `workspaces(id)` is not declared in the migration (UNVERIFIED whether the identity migration adds it)",
+     "is_pk": true,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    },
+    {
+     "name": "user_id",
+     "type": "uuid",
+     "nullable": false,
+     "default": null,
+     "notes": "part of the PK; `check (user_id <> nil uuid)`",
+     "is_pk": true,
+     "is_fk": true,
+     "ref_table": "users",
+     "ref_column": "id",
+     "source": "table",
+     "fk_inferred": true
+    },
+    {
+     "name": "id",
+     "type": "uuid",
+     "nullable": false,
+     "default": "gen_random_uuid()",
+     "notes": "always chosen by the database (a trigger overwrites a caller value); `unique (workspace_id, id)`",
+     "is_pk": false,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    },
+    {
+     "name": "seq",
+     "type": "bigint",
+     "nullable": false,
+     "default": "1",
+     "notes": "`check (seq > 0)`",
+     "is_pk": false,
+     "is_fk": false,
+     "ref_table": null,
+     "ref_column": null,
+     "source": "table"
+    }
+   ],
+   "flags": [],
+   "tier": "launch",
+   "also_defined_in": [],
+   "pk_inferred": false,
+   "pk": [
+    "workspace_id",
+    "user_id"
+   ],
+   "unique": [],
+   "checks": [],
+   "fks": [
+    {
+     "columns": [
+      "user_id"
+     ],
+     "target": "users",
+     "ref_columns": [
+      "id"
+     ],
+     "on_delete": null,
+     "inferred": true,
+     "composite": false,
+     "tenant": false,
+     "kind": "fk",
+     "nullable": false,
+     "one_to_one": true
+    }
+   ],
+   "polymorphic": [],
+   "indexes": [],
+   "events": [],
+   "atoms": [],
+   "rls": {
+    "mode": "tenant",
+    "note": null
+   },
+   "partitioning": [],
+   "retention": [],
+   "jsonb": [],
+   "tags": [],
+   "has_workspace_id": true,
+   "owner": "automation-integrations-platform",
+   "scope": "tenant"
+  },
+  {
+   "name": "job_kinds",
+   "domain": "automation-integrations-platform",
+   "domain_num": "06",
+   "source": {
+    "file": "06-automation-integrations-platform.md",
+    "line": 1409,
+    "heading_line": 1409,
     "anchor": "98-job_kinds-inst-ro",
     "heading": "9.8 `job_kinds` (INST-RO)",
     "section": "9.8",
@@ -88739,8 +88847,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1417,
-    "heading_line": 1417,
+    "line": 1430,
+    "heading_line": 1430,
     "anchor": "98a-job_schedules-sys-only-28134",
     "heading": "9.8a `job_schedules` (SYS-ONLY, 28.13.4)",
     "section": "9.8a",
@@ -88895,7 +89003,7 @@
      "source": "patch",
      "patch": {
       "file": "06-automation-integrations-platform.md",
-      "line": 3887
+      "line": 3900
      }
     }
    ],
@@ -88946,8 +89054,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1436,
-    "heading_line": 1436,
+    "line": 1449,
+    "heading_line": 1449,
     "anchor": "99-daily_job_runs",
     "heading": "9.9 `daily_job_runs`",
     "section": "9.9",
@@ -89042,8 +89150,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1457,
-    "heading_line": 1457,
+    "line": 1470,
+    "heading_line": 1470,
     "anchor": "101-import_jobs",
     "heading": "10.1 `import_jobs`",
     "section": "10.1",
@@ -89794,7 +89902,7 @@
      "docs": [
       {
        "heading": "10.1.1 `scope` and `mapping` (`v:1`)",
-       "line": 1498,
+       "line": 1511,
        "anchor": "1011-scope-and-mapping-v1",
        "text": "{ \"scope\": { \"v\": 1, \"teams\": [{ \"source_key\": \"ENG\", \"draqen_team_id\": \"0194c0de-...a001\" }],\n             \"date_range\": { \"from\": \"2024-01-01\", \"to\": null }, \"open_only\": false, \"include_archived\": false },\n  \"mapping\": { \"v\": 1,\n    \"users\": { \"match\": \"email\", \"unmapped\": \"placeholder\", \"overrides\": { \"jira:5b10\": \"0194c0de-...u123\" } },\n    \"statuses\": { \"Backlog\": { \"status_id\": \"0194c0de-...s01\" }, \"Done\": { \"category_fallback\": \"completed\" } },\n    \"priorities\": { \"Highest\": 1, \"High\": 2, \"Medium\": 3, \"Low\": 4, \"Lowest\": 4 },\n    \"issue_types\": { \"Bug\": { \"issue_type_id\": \"...\" }, \"Story\": { \"create\": true, \"name\": \"Story\", \"level\": 1 } },\n    \"labels\": { \"mode\": \"merge_by_name\" },\n ",
        "example": "{ \"scope\": { \"v\": 1, \"teams\": [{ \"source_key\": \"ENG\", \"draqen_team_id\": \"0194c0de-...a001\" }],\n             \"date_range\": { \"from\": \"2024-01-01\", \"to\": null }, \"open_only\": false, \"include_archived\": false },\n  \"mapping\": { \"v\": 1,\n    \"users\": { \"match\": \"email\", \"unmapped\": \"placeholder\", \"overrides\": { \"jira:5b10\": \"0194c0de-...u123\" } },\n    \"statuses\": { \"Backlog\": { \"status_id\": \"0194c0de-...s01\" }, \"Done\": { \"category_fallback\": \"completed\" } },\n    \"priorities\": { \"Highest\": 1, \"High\": 2, \"Medium\": 3, \"Low\": 4, \"Lowest\": 4 },\n    \"issue_types\": { \"Bug\": { \"issue_type_id\": \"...\" }, \"Story\": { \"create\": true, \"name\": \"Story\", \"level\": 1 } },\n    \"labels\": { \"mode\": \"merge_by_name\" },\n    \"custom_fields\": { \"customfield_10020\": { \"to\": \"custom:environment\", \"create\": { \"type\": \"select\" } } },\n    \"components\": { \"mode\": \"create_missing\" },\n    \"versions\": { \"mode\": \"create_missing\" },\n    \"comments\": { \"default_visibility\": \"internal\", \"external_when\": { \"author_is_customer\": true } } } }"
@@ -89851,8 +89959,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1514,
-    "heading_line": 1514,
+    "line": 1527,
+    "heading_line": 1527,
     "anchor": "102-import_errors",
     "heading": "10.2 `import_errors`",
     "section": "10.2",
@@ -90117,8 +90225,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1533,
-    "heading_line": 1533,
+    "line": 1546,
+    "heading_line": 1546,
     "anchor": "103-import_mapping_presets",
     "heading": "10.3 `import_mapping_presets`",
     "section": "10.3",
@@ -90308,8 +90416,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1547,
-    "heading_line": 1547,
+    "line": 1560,
+    "heading_line": 1560,
     "anchor": "104-import_created_entities-rollback-records",
     "heading": "10.4 `import_created_entities` (rollback records)",
     "section": "10.4",
@@ -90546,8 +90654,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1563,
-    "heading_line": 1563,
+    "line": 1576,
+    "heading_line": 1576,
     "anchor": "105-import_placeholder_users",
     "heading": "10.5 `import_placeholder_users`",
     "section": "10.5",
@@ -90844,8 +90952,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1582,
-    "heading_line": 1582,
+    "line": 1595,
+    "heading_line": 1595,
     "anchor": "106-import_bypass_grants",
     "heading": "10.6 `import_bypass_grants`",
     "section": "10.6",
@@ -91323,8 +91431,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1611,
-    "heading_line": 1611,
+    "line": 1624,
+    "heading_line": 1624,
     "anchor": "107-import_bypass_grant_teams",
     "heading": "10.7 `import_bypass_grant_teams`",
     "section": "10.7",
@@ -91465,8 +91573,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1626,
-    "heading_line": 1626,
+    "line": 1639,
+    "heading_line": 1639,
     "anchor": "111-sync_connectors",
     "heading": "11.1 `sync_connectors`",
     "section": "11.1",
@@ -91923,7 +92031,7 @@
      "docs": [
       {
        "heading": "11.1.1 `config` (`v:1`), full example (Jira two-way for support team)",
-       "line": 1655,
+       "line": 1668,
        "anchor": "1111-config-v1-full-example-jira-two-way-for-support-team",
        "text": "{ \"v\": 1,\n  \"scope\": { \"teams\": [ { \"draqen_team_id\": \"0194c0de-0000-7000-8000-00000000a002\", \"external\": { \"project_key\": \"SUP\", \"board_id\": 12 } } ],\n             \"issue_types\": [\"Bug\", \"Task\", \"Support Request\"], \"jql_extra\": \"labels != internal\" },\n  \"inbound\": { \"webhooks\": true, \"polling_fallback\": true, \"attachments\": true, \"comments_visibility_default\": \"external\" },\n  \"outbound\": { \"create\": true, \"update\": true, \"comment\": true, \"only_when_label\": null },\n  \"mappings\": {\n    \"status\": { \"To Do\": \"backlog_status_id\", \"In Progress\": \"started_status_id\", \"Done\": \"completed_status_id\" },\n    \"priority\": { \"Highest\": 1, \"High\": 2, \"Medium\": 3, \"Low\": 4 },\n    \"users\": { \"match\": \"email\"",
        "example": "{ \"v\": 1,\n  \"scope\": { \"teams\": [ { \"draqen_team_id\": \"0194c0de-0000-7000-8000-00000000a002\", \"external\": { \"project_key\": \"SUP\", \"board_id\": 12 } } ],\n             \"issue_types\": [\"Bug\", \"Task\", \"Support Request\"], \"jql_extra\": \"labels != internal\" },\n  \"inbound\": { \"webhooks\": true, \"polling_fallback\": true, \"attachments\": true, \"comments_visibility_default\": \"external\" },\n  \"outbound\": { \"create\": true, \"update\": true, \"comment\": true, \"only_when_label\": null },\n  \"mappings\": {\n    \"status\": { \"To Do\": \"backlog_status_id\", \"In Progress\": \"started_status_id\", \"Done\": \"completed_status_id\" },\n    \"priority\": { \"Highest\": 1, \"High\": 2, \"Medium\": 3, \"Low\": 4 },\n    \"users\": { \"match\": \"email\", \"unmapped\": \"placeholder\" },\n    \"issue_type\": { \"Bug\": \"bug_type_id\", \"Task\": \"task_type_id\" }\n  },\n  \"link_policy\": { \"apply_migrated_label\": true, \"unlink_removes_label\": false },\n  \"limits\": { \"max_rps\": 4, \"batch_size\": 50 }\n}"
@@ -91959,8 +92067,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1675,
-    "heading_line": 1675,
+    "line": 1688,
+    "heading_line": 1688,
     "anchor": "112-sync_field_sets",
     "heading": "11.2 `sync_field_sets`",
     "section": "11.2",
@@ -92165,8 +92273,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1693,
-    "heading_line": 1693,
+    "line": 1706,
+    "heading_line": 1706,
     "anchor": "113-sync_errors",
     "heading": "11.3 `sync_errors`",
     "section": "11.3",
@@ -92448,8 +92556,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1714,
-    "heading_line": 1714,
+    "line": 1727,
+    "heading_line": 1727,
     "anchor": "114-sync_conflicts",
     "heading": "11.4 `sync_conflicts`",
     "section": "11.4",
@@ -92768,8 +92876,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1731,
-    "heading_line": 1731,
+    "line": 1744,
+    "heading_line": 1744,
     "anchor": "114a-sync_log-part-m",
     "heading": "11.4a `sync_log` (PART-M)",
     "section": "11.4a",
@@ -93017,8 +93125,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1752,
-    "heading_line": 1752,
+    "line": 1765,
+    "heading_line": 1765,
     "anchor": "115-export_jobs",
     "heading": "11.5 `export_jobs`",
     "section": "11.5",
@@ -93573,8 +93681,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1784,
-    "heading_line": 1784,
+    "line": 1797,
+    "heading_line": 1797,
     "anchor": "116-export_schedules",
     "heading": "11.6 `export_schedules`",
     "section": "11.6",
@@ -93950,8 +94058,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1810,
-    "heading_line": 1810,
+    "line": 1823,
+    "heading_line": 1823,
     "anchor": "117-export_allowed_recipients",
     "heading": "11.7 `export_allowed_recipients`",
     "section": "11.7",
@@ -94111,8 +94219,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1824,
-    "heading_line": 1824,
+    "line": 1837,
+    "heading_line": 1837,
     "anchor": "121-audit_chain_heads",
     "heading": "12.1 `audit_chain_heads`",
     "section": "12.1",
@@ -94207,8 +94315,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1839,
-    "heading_line": 1839,
+    "line": 1852,
+    "heading_line": 1852,
     "anchor": "122-audit_log-part-m",
     "heading": "12.2 `audit_log` (PART-M)",
     "section": "12.2",
@@ -94655,8 +94763,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1900,
-    "heading_line": 1900,
+    "line": 1913,
+    "heading_line": 1913,
     "anchor": "122a-audit_payloads-part-m-dec-3",
     "heading": "12.2a `audit_payloads` (PART-M, DEC-3)",
     "section": "12.2a",
@@ -94863,8 +94971,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1919,
-    "heading_line": 1919,
+    "line": 1932,
+    "heading_line": 1932,
     "anchor": "123-audit_anchors",
     "heading": "12.3 `audit_anchors`",
     "section": "12.3",
@@ -95078,8 +95186,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1940,
-    "heading_line": 1940,
+    "line": 1953,
+    "heading_line": 1953,
     "anchor": "124-audit_verifications",
     "heading": "12.4 `audit_verifications`",
     "section": "12.4",
@@ -95312,8 +95420,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1957,
-    "heading_line": 1957,
+    "line": 1970,
+    "heading_line": 1970,
     "anchor": "125-audit_sinks-enterprise-siem-stream",
     "heading": "12.5 `audit_sinks` (Enterprise SIEM stream)",
     "section": "12.5",
@@ -95603,8 +95711,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1983,
-    "heading_line": 1983,
+    "line": 1996,
+    "heading_line": 1996,
     "anchor": "131-plans-inst-ro",
     "heading": "13.1 `plans` (INST-RO)",
     "section": "13.1",
@@ -95716,8 +95824,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1994,
-    "heading_line": 1994,
+    "line": 2007,
+    "heading_line": 2007,
     "anchor": "132-feature_registry-inst-ro",
     "heading": "13.2 `feature_registry` (INST-RO)",
     "section": "13.2",
@@ -95901,8 +96009,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2011,
-    "heading_line": 2011,
+    "line": 2024,
+    "heading_line": 2024,
     "anchor": "133-plan_entitlements-inst-ro",
     "heading": "13.3 `plan_entitlements` (INST-RO)",
     "section": "13.3",
@@ -96037,8 +96145,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2033,
-    "heading_line": 2033,
+    "line": 2046,
+    "heading_line": 2046,
     "anchor": "134-workspace_plans",
     "heading": "13.4 `workspace_plans`",
     "section": "13.4",
@@ -96278,7 +96386,7 @@
      "source": "patch",
      "patch": {
       "file": "06-automation-integrations-platform.md",
-      "line": 3890
+      "line": 3903
      }
     }
    ],
@@ -96382,8 +96490,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2059,
-    "heading_line": 2059,
+    "line": 2072,
+    "heading_line": 2072,
     "anchor": "135-workspace_entitlement_overrides",
     "heading": "13.5 `workspace_entitlement_overrides`",
     "section": "13.5",
@@ -96583,8 +96691,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2075,
-    "heading_line": 2075,
+    "line": 2088,
+    "heading_line": 2088,
     "anchor": "135a-workspace_addons-nov-19-add-ons-enabled-per-workspace-by-the-instance-superadmin",
     "heading": "13.5a `workspace_addons` (Nov 19, add-ons enabled per workspace by the instance superadmin)",
     "section": "13.5a",
@@ -96742,7 +96850,7 @@
      "source": "patch",
      "patch": {
       "file": "06-automation-integrations-platform.md",
-      "line": 3888
+      "line": 3901
      }
     },
     {
@@ -96758,7 +96866,7 @@
      "source": "patch",
      "patch": {
       "file": "06-automation-integrations-platform.md",
-      "line": 3889
+      "line": 3902
      }
     }
    ],
@@ -96853,8 +96961,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2110,
-    "heading_line": 2110,
+    "line": 2123,
+    "heading_line": 2123,
     "anchor": "136-licenses-inst-on-prem",
     "heading": "13.6 `licenses` (INST, on-prem)",
     "section": "13.6",
@@ -97084,8 +97192,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2132,
-    "heading_line": 2132,
+    "line": 2145,
+    "heading_line": 2145,
     "anchor": "137-usage_counters",
     "heading": "13.7 `usage_counters`",
     "section": "13.7",
@@ -97285,8 +97393,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2153,
-    "heading_line": 2153,
+    "line": 2166,
+    "heading_line": 2166,
     "anchor": "138-rate_limit_buckets-unlogged-sys-only",
     "heading": "13.8 `rate_limit_buckets` (UNLOGGED, SYS-ONLY)",
     "section": "13.8",
@@ -97443,8 +97551,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2173,
-    "heading_line": 2173,
+    "line": 2186,
+    "heading_line": 2186,
     "anchor": "139-rate_limit_overrides",
     "heading": "13.9 `rate_limit_overrides`",
     "section": "13.9",
@@ -97653,8 +97761,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2189,
-    "heading_line": 2189,
+    "line": 2202,
+    "heading_line": 2202,
     "anchor": "139a-usage_events",
     "heading": "13.9a `usage_events`",
     "section": "13.9a",
@@ -97835,8 +97943,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2217,
-    "heading_line": 2217,
+    "line": 2230,
+    "heading_line": 2230,
     "anchor": "1310-api_usage_hourly",
     "heading": "13.10 `api_usage_hourly`",
     "section": "13.10",
@@ -98053,8 +98161,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2238,
-    "heading_line": 2238,
+    "line": 2251,
+    "heading_line": 2251,
     "anchor": "1311-vouchers-inst-writable-only-by-instance-admins",
     "heading": "13.11 `vouchers` (INST, writable only by instance admins)",
     "section": "13.11",
@@ -98387,8 +98495,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2264,
-    "heading_line": 2264,
+    "line": 2277,
+    "heading_line": 2277,
     "anchor": "1312-voucher_redemptions",
     "heading": "13.12 `voucher_redemptions`",
     "section": "13.12",
@@ -98663,8 +98771,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2297,
-    "heading_line": 2297,
+    "line": 2310,
+    "heading_line": 2310,
     "anchor": "1313-workspace_discounts",
     "heading": "13.13 `workspace_discounts`",
     "section": "13.13",
@@ -98984,8 +99092,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2335,
-    "heading_line": 2335,
+    "line": 2348,
+    "heading_line": 2348,
     "anchor": "1314-seat_snapshots",
     "heading": "13.14 `seat_snapshots`",
     "section": "13.14",
@@ -99181,8 +99289,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2353,
-    "heading_line": 2353,
+    "line": 2366,
+    "heading_line": 2366,
     "anchor": "1315-billing_events-append-only",
     "heading": "13.15 `billing_events` (append-only)",
     "section": "13.15",
@@ -99504,8 +99612,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2379,
-    "heading_line": 2379,
+    "line": 2392,
+    "heading_line": 2392,
     "anchor": "1316-subscriptions-provider-mirror",
     "heading": "13.16 `subscriptions` (provider mirror)",
     "section": "13.16",
@@ -99837,8 +99945,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2418,
-    "heading_line": 2418,
+    "line": 2431,
+    "heading_line": 2431,
     "anchor": "1317-invoices-read-only-mirror",
     "heading": "13.17 `invoices` (read-only mirror)",
     "section": "13.17",
@@ -100214,8 +100322,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2466,
-    "heading_line": 2466,
+    "line": 2479,
+    "heading_line": 2479,
     "anchor": "140-retention_targets-inst-ro",
     "heading": "14.0 `retention_targets` (INST-RO)",
     "section": "14.0",
@@ -100422,8 +100530,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2495,
-    "heading_line": 2495,
+    "line": 2508,
+    "heading_line": 2508,
     "anchor": "141-retention_policies",
     "heading": "14.1 `retention_policies`",
     "section": "14.1",
@@ -100695,8 +100803,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2535,
-    "heading_line": 2535,
+    "line": 2548,
+    "heading_line": 2548,
     "anchor": "142-purge_runs",
     "heading": "14.2 `purge_runs`",
     "section": "14.2",
@@ -101083,8 +101191,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2571,
-    "heading_line": 2571,
+    "line": 2584,
+    "heading_line": 2584,
     "anchor": "143-partition_registry-sys-only",
     "heading": "14.3 `partition_registry` (SYS-ONLY)",
     "section": "14.3",
@@ -101290,8 +101398,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2595,
-    "heading_line": 2590,
+    "line": 2608,
+    "heading_line": 2603,
     "anchor": "145-erasure-registry-keep-copies-and-plaintext-stores-dec-3",
     "heading": "14.5 Erasure registry, keep copies and plaintext stores (DEC-3)",
     "section": "14.5",
@@ -101418,8 +101526,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2608,
-    "heading_line": 2590,
+    "line": 2621,
+    "heading_line": 2603,
     "anchor": "145-erasure-registry-keep-copies-and-plaintext-stores-dec-3",
     "heading": "14.5 Erasure registry, keep copies and plaintext stores (DEC-3)",
     "section": "14.5",
@@ -101678,8 +101786,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2626,
-    "heading_line": 2626,
+    "line": 2639,
+    "heading_line": 2639,
     "anchor": "151-glossaries",
     "heading": "15.1 `glossaries`",
     "section": "15.1",
@@ -101919,8 +102027,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2642,
-    "heading_line": 2642,
+    "line": 2655,
+    "heading_line": 2655,
     "anchor": "152-glossary_entries",
     "heading": "15.2 `glossary_entries`",
     "section": "15.2",
@@ -102199,8 +102307,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2661,
-    "heading_line": 2661,
+    "line": 2674,
+    "heading_line": 2674,
     "anchor": "153-translation_providers",
     "heading": "15.3 `translation_providers`",
     "section": "15.3",
@@ -102479,8 +102587,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2683,
-    "heading_line": 2683,
+    "line": 2696,
+    "heading_line": 2696,
     "anchor": "154-translation_settings",
     "heading": "15.4 `translation_settings`",
     "section": "15.4",
@@ -102620,8 +102728,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2705,
-    "heading_line": 2705,
+    "line": 2718,
+    "heading_line": 2718,
     "anchor": "155-translation_cache",
     "heading": "15.5 `translation_cache`",
     "section": "15.5",
@@ -102870,8 +102978,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2726,
-    "heading_line": 2726,
+    "line": 2739,
+    "heading_line": 2739,
     "anchor": "156-translation_usage",
     "heading": "15.6 `translation_usage`",
     "section": "15.6",
@@ -103036,8 +103144,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2745,
-    "heading_line": 2745,
+    "line": 2758,
+    "heading_line": 2758,
     "anchor": "161-ai_providers",
     "heading": "16.1 `ai_providers`",
     "section": "16.1",
@@ -103393,8 +103501,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2772,
-    "heading_line": 2772,
+    "line": 2785,
+    "heading_line": 2785,
     "anchor": "162-embeddings",
     "heading": "16.2 `embeddings`",
     "section": "16.2",
@@ -103693,8 +103801,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2795,
-    "heading_line": 2795,
+    "line": 2808,
+    "heading_line": 2808,
     "anchor": "171-feature_flags",
     "heading": "17.1 `feature_flags`",
     "section": "17.1",
@@ -103926,8 +104034,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2813,
-    "heading_line": 2813,
+    "line": 2826,
+    "heading_line": 2826,
     "anchor": "172-instance_config",
     "heading": "17.2 `instance_config`",
     "section": "17.2",
@@ -124786,6 +124894,23 @@
    "id": "e568"
   },
   {
+   "from": "user_cursors",
+   "to": "users",
+   "kind": "fk",
+   "columns": [
+    "user_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": false,
+   "one_to_one": true,
+   "source": "table",
+   "id": "e569"
+  },
+  {
    "from": "import_jobs",
    "to": "integrations",
    "kind": "tenant",
@@ -124802,7 +124927,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e569"
+   "id": "e570"
   },
   {
    "from": "import_jobs",
@@ -124821,7 +124946,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e570"
+   "id": "e571"
   },
   {
    "from": "import_jobs",
@@ -124840,7 +124965,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e571"
+   "id": "e572"
   },
   {
    "from": "import_jobs",
@@ -124859,7 +124984,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e572"
+   "id": "e573"
   },
   {
    "from": "import_jobs",
@@ -124878,7 +125003,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e573"
+   "id": "e574"
   },
   {
    "from": "import_jobs",
@@ -124895,7 +125020,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e574"
+   "id": "e575"
   },
   {
    "from": "import_jobs",
@@ -124912,7 +125037,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e575"
+   "id": "e576"
   },
   {
    "from": "import_errors",
@@ -124931,7 +125056,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e576"
+   "id": "e577"
   },
   {
    "from": "import_mapping_presets",
@@ -124948,7 +125073,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e577"
+   "id": "e578"
   },
   {
    "from": "import_created_entities",
@@ -124967,7 +125092,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e578"
+   "id": "e579"
   },
   {
    "from": "import_placeholder_users",
@@ -124984,7 +125109,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e579"
+   "id": "e580"
   },
   {
    "from": "import_placeholder_users",
@@ -125003,7 +125128,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e580"
+   "id": "e581"
   },
   {
    "from": "import_placeholder_users",
@@ -125020,7 +125145,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e581"
+   "id": "e582"
   },
   {
    "from": "import_bypass_grants",
@@ -125039,7 +125164,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e582"
+   "id": "e583"
   },
   {
    "from": "import_bypass_grants",
@@ -125056,7 +125181,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e583"
+   "id": "e584"
   },
   {
    "from": "import_bypass_grants",
@@ -125073,7 +125198,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e584"
+   "id": "e585"
   },
   {
    "from": "import_bypass_grant_teams",
@@ -125092,7 +125217,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e585"
+   "id": "e586"
   },
   {
    "from": "import_bypass_grant_teams",
@@ -125111,7 +125236,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e586"
+   "id": "e587"
   },
   {
    "from": "sync_connectors",
@@ -125130,7 +125255,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e587"
+   "id": "e588"
   },
   {
    "from": "sync_connectors",
@@ -125147,7 +125272,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e588"
+   "id": "e589"
   },
   {
    "from": "sync_conflicts",
@@ -125164,7 +125289,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e589"
+   "id": "e590"
   },
   {
    "from": "export_jobs",
@@ -125183,7 +125308,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e590"
+   "id": "e591"
   },
   {
    "from": "export_jobs",
@@ -125202,7 +125327,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e591"
+   "id": "e592"
   },
   {
    "from": "export_jobs",
@@ -125221,7 +125346,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e592"
+   "id": "e593"
   },
   {
    "from": "export_jobs",
@@ -125238,7 +125363,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e593"
+   "id": "e594"
   },
   {
    "from": "export_schedules",
@@ -125257,7 +125382,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e594"
+   "id": "e595"
   },
   {
    "from": "export_allowed_recipients",
@@ -125274,7 +125399,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e595"
+   "id": "e596"
   },
   {
    "from": "audit_verifications",
@@ -125291,7 +125416,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e596"
+   "id": "e597"
   },
   {
    "from": "plan_entitlements",
@@ -125308,7 +125433,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e597"
+   "id": "e598"
   },
   {
    "from": "plan_entitlements",
@@ -125325,7 +125450,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e598"
+   "id": "e599"
   },
   {
    "from": "workspace_plans",
@@ -125342,7 +125467,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e599"
+   "id": "e600"
   },
   {
    "from": "workspace_plans",
@@ -125359,7 +125484,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e600"
+   "id": "e601"
   },
   {
    "from": "workspace_plans",
@@ -125376,7 +125501,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e601"
+   "id": "e602"
   },
   {
    "from": "workspace_entitlement_overrides",
@@ -125393,7 +125518,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e602"
+   "id": "e603"
   },
   {
    "from": "workspace_addons",
@@ -125410,7 +125535,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e603"
+   "id": "e604"
   },
   {
    "from": "workspace_addons",
@@ -125427,7 +125552,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e604"
+   "id": "e605"
   },
   {
    "from": "licenses",
@@ -125444,7 +125569,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e605"
+   "id": "e606"
   },
   {
    "from": "vouchers",
@@ -125461,7 +125586,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e606"
+   "id": "e607"
   },
   {
    "from": "voucher_redemptions",
@@ -125478,7 +125603,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e607"
+   "id": "e608"
   },
   {
    "from": "voucher_redemptions",
@@ -125495,7 +125620,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e608"
+   "id": "e609"
   },
   {
    "from": "voucher_redemptions",
@@ -125514,7 +125639,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e609"
+   "id": "e610"
   },
   {
    "from": "workspace_discounts",
@@ -125533,7 +125658,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e610"
+   "id": "e611"
   },
   {
    "from": "subscriptions",
@@ -125550,7 +125675,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e611"
+   "id": "e612"
   },
   {
    "from": "invoices",
@@ -125569,7 +125694,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e612"
+   "id": "e613"
   },
   {
    "from": "retention_targets",
@@ -125586,7 +125711,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e613"
+   "id": "e614"
   },
   {
    "from": "retention_policies",
@@ -125605,7 +125730,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e614"
+   "id": "e615"
   },
   {
    "from": "retention_policies",
@@ -125622,7 +125747,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e615"
+   "id": "e616"
   },
   {
    "from": "retention_policies",
@@ -125639,7 +125764,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e616"
+   "id": "e617"
   },
   {
    "from": "purge_runs",
@@ -125658,7 +125783,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e617"
+   "id": "e618"
   },
   {
    "from": "purge_runs",
@@ -125675,7 +125800,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e618"
+   "id": "e619"
   },
   {
    "from": "notification_keeps",
@@ -125694,7 +125819,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e619"
+   "id": "e620"
   },
   {
    "from": "notification_keeps",
@@ -125711,7 +125836,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e620"
+   "id": "e621"
   },
   {
    "from": "notification_keeps",
@@ -125728,7 +125853,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e621"
+   "id": "e622"
   },
   {
    "from": "glossaries",
@@ -125747,7 +125872,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e622"
+   "id": "e623"
   },
   {
    "from": "glossaries",
@@ -125766,7 +125891,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e623"
+   "id": "e624"
   },
   {
    "from": "glossary_entries",
@@ -125785,7 +125910,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e624"
+   "id": "e625"
   },
   {
    "from": "feature_flags",
@@ -125802,7 +125927,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e625"
+   "id": "e626"
   },
   {
    "from": "instance_config",
@@ -125819,7 +125944,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e626"
+   "id": "e627"
   },
   {
    "from": "deployment_licences",
@@ -125836,7 +125961,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e627"
+   "id": "e628"
   },
   {
    "from": "workspace_account_state",
@@ -125844,23 +125969,6 @@
    "kind": "fk",
    "columns": [
     "deployment_licence_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": false,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "table",
-   "id": "e628"
-  },
-  {
-   "from": "workspace_account_state",
-   "to": "users",
-   "kind": "fk",
-   "columns": [
-    "granted_by_id"
    ],
    "ref_columns": [
     "id"
@@ -125877,7 +125985,7 @@
    "to": "users",
    "kind": "fk",
    "columns": [
-    "revoked_by_id"
+    "granted_by_id"
    ],
    "ref_columns": [
     "id"
@@ -125888,6 +125996,23 @@
    "one_to_one": false,
    "source": "table",
    "id": "e630"
+  },
+  {
+   "from": "workspace_account_state",
+   "to": "users",
+   "kind": "fk",
+   "columns": [
+    "revoked_by_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": false,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "table",
+   "id": "e631"
   },
   {
    "from": "ban_events",
@@ -125904,7 +126029,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e631"
+   "id": "e632"
   },
   {
    "from": "ban_events",
@@ -125921,7 +126046,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e632"
+   "id": "e633"
   },
   {
    "from": "instance_alerts",
@@ -125938,7 +126063,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e633"
+   "id": "e634"
   },
   {
    "from": "git_pull_requests",
@@ -125955,7 +126080,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e634"
+   "id": "e635"
   },
   {
    "from": "git_pull_requests",
@@ -125974,7 +126099,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e635"
+   "id": "e636"
   },
   {
    "from": "git_pull_requests",
@@ -125993,7 +126118,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e636"
+   "id": "e637"
   },
   {
    "from": "git_pull_requests",
@@ -126012,7 +126137,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e637"
+   "id": "e638"
   },
   {
    "from": "git_pull_requests",
@@ -126031,7 +126156,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e638"
+   "id": "e639"
   },
   {
    "from": "git_pr_reviewers",
@@ -126048,7 +126173,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e639"
+   "id": "e640"
   },
   {
    "from": "review_user_state",
@@ -126065,7 +126190,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e640"
+   "id": "e641"
   },
   {
    "from": "review_preferences",
@@ -126082,7 +126207,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e641"
+   "id": "e642"
   },
   {
    "from": "repo_review_settings",
@@ -126099,7 +126224,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e642"
+   "id": "e643"
   },
   {
    "from": "review_guides",
@@ -126116,7 +126241,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e643"
+   "id": "e644"
   },
   {
    "from": "control.tenant_placements",
@@ -126133,7 +126258,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e644"
+   "id": "e645"
   },
   {
    "from": "control.tenant_limits",
@@ -126150,7 +126275,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e645"
+   "id": "e646"
   },
   {
    "from": "control.tenant_limits",
@@ -126167,7 +126292,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e646"
+   "id": "e647"
   },
   {
    "from": "control.tenant_moves",
@@ -126184,7 +126309,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e647"
+   "id": "e648"
   },
   {
    "from": "control.tenant_moves",
@@ -126201,7 +126326,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e648"
+   "id": "e649"
   },
   {
    "from": "control.tenant_moves",
@@ -126218,7 +126343,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e649"
+   "id": "e650"
   },
   {
    "from": "control.tenant_moves",
@@ -126235,7 +126360,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e650"
+   "id": "e651"
   },
   {
    "from": "control.fleet_migration_items",
@@ -126252,7 +126377,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e651"
+   "id": "e652"
   },
   {
    "from": "control.fleet_migration_items",
@@ -126269,7 +126394,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e652"
+   "id": "e653"
   },
   {
    "from": "control.tenant_realm_index",
@@ -126286,7 +126411,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e653"
+   "id": "e654"
   },
   {
    "from": "control.tenant_member_index",
@@ -126303,7 +126428,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e654"
+   "id": "e655"
   },
   {
    "from": "control.tenant_summary",
@@ -126320,7 +126445,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e655"
+   "id": "e656"
   },
   {
    "from": "control.tenant_usage_rollup",
@@ -126337,7 +126462,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e656"
+   "id": "e657"
   },
   {
    "from": "support_access_grants",
@@ -126354,7 +126479,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e657"
+   "id": "e658"
   },
   {
    "from": "support_access_grants",
@@ -126371,7 +126496,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e658"
+   "id": "e659"
   },
   {
    "from": "support_access_grants",
@@ -126388,7 +126513,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e659"
+   "id": "e660"
   },
   {
    "from": "support_access_grants",
@@ -126405,7 +126530,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e660"
+   "id": "e661"
   },
   {
    "from": "support_access_grants",
@@ -126422,7 +126547,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e661"
+   "id": "e662"
   },
   {
    "from": "instance_operator_scopes",
@@ -126439,7 +126564,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e662"
+   "id": "e663"
   },
   {
    "from": "instance_operator_scopes",
@@ -126456,7 +126581,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e663"
+   "id": "e664"
   },
   {
    "from": "archive_tombstones",
@@ -126473,7 +126598,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e664"
+   "id": "e665"
   },
   {
    "from": "archive_tombstones",
@@ -126490,7 +126615,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e665"
+   "id": "e666"
   },
   {
    "from": "issue_external_ids",
@@ -126509,7 +126634,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e666"
+   "id": "e667"
   },
   {
    "from": "issue_external_ids",
@@ -126528,7 +126653,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e667"
+   "id": "e668"
   },
   {
    "from": "issue_external_ids",
@@ -126545,7 +126670,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e668"
+   "id": "e669"
   },
   {
    "from": "issue_archive_search",
@@ -126564,7 +126689,7 @@
    "nullable": false,
    "one_to_one": true,
    "source": "table",
-   "id": "e669"
+   "id": "e670"
   },
   {
    "from": "browser_store_keys",
@@ -126583,7 +126708,7 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e670"
+   "id": "e671"
   },
   {
    "from": "browser_store_keys",
@@ -126602,7 +126727,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "table",
-   "id": "e671"
+   "id": "e672"
   },
   {
    "from": "browser_store_keys",
@@ -126619,29 +126744,11 @@
    "nullable": false,
    "one_to_one": false,
    "source": "table",
-   "id": "e672"
-  },
-  {
-   "from": "access_requests",
-   "to": "teams",
-   "kind": "polymorphic",
-   "columns": [
-    "resource_type",
-    "resource_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e673"
   },
   {
    "from": "access_requests",
-   "to": "projects",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "resource_type",
@@ -126659,7 +126766,7 @@
   },
   {
    "from": "access_requests",
-   "to": "issues",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "resource_type",
@@ -126677,7 +126784,7 @@
   },
   {
    "from": "access_requests",
-   "to": "customers",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "resource_type",
@@ -126695,7 +126802,7 @@
   },
   {
    "from": "access_requests",
-   "to": "roles",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "resource_type",
@@ -126712,12 +126819,12 @@
    "id": "e677"
   },
   {
-   "from": "comments",
-   "to": "customers",
+   "from": "access_requests",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
-    "author_type",
-    "author_id"
+    "resource_type",
+    "resource_id"
    ],
    "ref_columns": [
     "id"
@@ -126731,7 +126838,7 @@
   },
   {
    "from": "comments",
-   "to": "users",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "author_type",
@@ -126749,7 +126856,7 @@
   },
   {
    "from": "comments",
-   "to": "workspace_members",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "author_type",
@@ -126766,12 +126873,12 @@
    "id": "e680"
   },
   {
-   "from": "reactions",
-   "to": "issues",
+   "from": "comments",
+   "to": "workspace_members",
    "kind": "polymorphic",
    "columns": [
-    "target_type",
-    "target_id"
+    "author_type",
+    "author_id"
    ],
    "ref_columns": [
     "id"
@@ -126785,7 +126892,7 @@
   },
   {
    "from": "reactions",
-   "to": "comments",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -126803,7 +126910,7 @@
   },
   {
    "from": "reactions",
-   "to": "document_comments",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -126821,7 +126928,7 @@
   },
   {
    "from": "reactions",
-   "to": "project_updates",
+   "to": "document_comments",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -126838,12 +126945,12 @@
    "id": "e684"
   },
   {
-   "from": "mentions",
-   "to": "comments",
+   "from": "reactions",
+   "to": "project_updates",
    "kind": "polymorphic",
    "columns": [
-    "entity_type",
-    "entity_id"
+    "target_type",
+    "target_id"
    ],
    "ref_columns": [
     "id"
@@ -126857,7 +126964,7 @@
   },
   {
    "from": "mentions",
-   "to": "documents",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126875,7 +126982,7 @@
   },
   {
    "from": "mentions",
-   "to": "document_comments",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126893,7 +127000,7 @@
   },
   {
    "from": "mentions",
-   "to": "project_updates",
+   "to": "document_comments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126911,7 +127018,7 @@
   },
   {
    "from": "mentions",
-   "to": "kb_articles",
+   "to": "project_updates",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -126926,6 +127033,24 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e689"
+  },
+  {
+   "from": "mentions",
+   "to": "kb_articles",
+   "kind": "polymorphic",
+   "columns": [
+    "entity_type",
+    "entity_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e690"
   },
   {
    "from": "rich_text_file_refs",
@@ -126943,29 +127068,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e690"
-  },
-  {
-   "from": "issue_events",
-   "to": "users",
-   "kind": "polymorphic",
-   "columns": [
-    "actor_type",
-    "actor_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e691"
   },
   {
    "from": "issue_events",
-   "to": "api_keys",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "actor_type",
@@ -126983,7 +127090,7 @@
   },
   {
    "from": "issue_events",
-   "to": "rules",
+   "to": "api_keys",
    "kind": "polymorphic",
    "columns": [
     "actor_type",
@@ -127001,7 +127108,7 @@
   },
   {
    "from": "issue_events",
-   "to": "integrations",
+   "to": "rules",
    "kind": "polymorphic",
    "columns": [
     "actor_type",
@@ -127019,7 +127126,7 @@
   },
   {
    "from": "issue_events",
-   "to": "share_links",
+   "to": "integrations",
    "kind": "polymorphic",
    "columns": [
     "actor_type",
@@ -127036,12 +127143,12 @@
    "id": "e695"
   },
   {
-   "from": "external_refs",
-   "to": "issues",
+   "from": "issue_events",
+   "to": "share_links",
    "kind": "polymorphic",
    "columns": [
-    "entity_type",
-    "entity_id"
+    "actor_type",
+    "actor_id"
    ],
    "ref_columns": [
     "id"
@@ -127055,7 +127162,7 @@
   },
   {
    "from": "external_refs",
-   "to": "comments",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127073,7 +127180,7 @@
   },
   {
    "from": "external_refs",
-   "to": "attachments",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127091,7 +127198,7 @@
   },
   {
    "from": "external_refs",
-   "to": "worklogs",
+   "to": "attachments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127109,7 +127216,7 @@
   },
   {
    "from": "external_refs",
-   "to": "labels",
+   "to": "worklogs",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127127,7 +127234,7 @@
   },
   {
    "from": "external_refs",
-   "to": "components",
+   "to": "labels",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127145,7 +127252,7 @@
   },
   {
    "from": "external_refs",
-   "to": "issue_types",
+   "to": "components",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127163,7 +127270,7 @@
   },
   {
    "from": "external_refs",
-   "to": "projects",
+   "to": "issue_types",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127181,7 +127288,7 @@
   },
   {
    "from": "external_refs",
-   "to": "milestones",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127199,7 +127306,7 @@
   },
   {
    "from": "external_refs",
-   "to": "cycles",
+   "to": "milestones",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127217,7 +127324,7 @@
   },
   {
    "from": "external_refs",
-   "to": "customers",
+   "to": "cycles",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127235,7 +127342,7 @@
   },
   {
    "from": "external_refs",
-   "to": "customer_contacts",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127253,7 +127360,7 @@
   },
   {
    "from": "external_refs",
-   "to": "customer_requests",
+   "to": "customer_contacts",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127271,7 +127378,7 @@
   },
   {
    "from": "external_refs",
-   "to": "users",
+   "to": "customer_requests",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127289,7 +127396,7 @@
   },
   {
    "from": "external_refs",
-   "to": "releases",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127307,7 +127414,7 @@
   },
   {
    "from": "external_refs",
-   "to": "documents",
+   "to": "releases",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127325,7 +127432,7 @@
   },
   {
    "from": "external_refs",
-   "to": "kb_articles",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -127342,12 +127449,12 @@
    "id": "e712"
   },
   {
-   "from": "config_references",
-   "to": "rules",
+   "from": "external_refs",
+   "to": "kb_articles",
    "kind": "polymorphic",
    "columns": [
-    "referrer_type",
-    "referrer_id"
+    "entity_type",
+    "entity_id"
    ],
    "ref_columns": [
     "id"
@@ -127361,7 +127468,7 @@
   },
   {
    "from": "config_references",
-   "to": "saved_views",
+   "to": "rules",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127379,7 +127486,7 @@
   },
   {
    "from": "config_references",
-   "to": "dashboard_widgets",
+   "to": "saved_views",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127397,7 +127504,7 @@
   },
   {
    "from": "config_references",
-   "to": "webhooks",
+   "to": "dashboard_widgets",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127415,7 +127522,7 @@
   },
   {
    "from": "config_references",
-   "to": "issue_templates",
+   "to": "webhooks",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127433,7 +127540,7 @@
   },
   {
    "from": "config_references",
-   "to": "workflow_gates",
+   "to": "issue_templates",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127451,7 +127558,7 @@
   },
   {
    "from": "config_references",
-   "to": "field_configs",
+   "to": "workflow_gates",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127469,7 +127576,7 @@
   },
   {
    "from": "config_references",
-   "to": "sla_policies",
+   "to": "field_configs",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127487,7 +127594,7 @@
   },
   {
    "from": "config_references",
-   "to": "team_issue_types",
+   "to": "sla_policies",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127505,7 +127612,7 @@
   },
   {
    "from": "config_references",
-   "to": "macros",
+   "to": "team_issue_types",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127523,7 +127630,7 @@
   },
   {
    "from": "config_references",
-   "to": "channel_routes",
+   "to": "macros",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127541,7 +127648,7 @@
   },
   {
    "from": "config_references",
-   "to": "blueprints",
+   "to": "channel_routes",
    "kind": "polymorphic",
    "columns": [
     "referrer_type",
@@ -127559,11 +127666,11 @@
   },
   {
    "from": "config_references",
-   "to": "statuses",
+   "to": "blueprints",
    "kind": "polymorphic",
    "columns": [
-    "target_type",
-    "target_id"
+    "referrer_type",
+    "referrer_id"
    ],
    "ref_columns": [
     "id"
@@ -127577,7 +127684,7 @@
   },
   {
    "from": "config_references",
-   "to": "workflows",
+   "to": "statuses",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127595,7 +127702,7 @@
   },
   {
    "from": "config_references",
-   "to": "issue_types",
+   "to": "workflows",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127613,7 +127720,7 @@
   },
   {
    "from": "config_references",
-   "to": "labels",
+   "to": "issue_types",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127630,12 +127737,12 @@
    "id": "e728"
   },
   {
-   "from": "settings",
-   "to": "workspaces",
+   "from": "config_references",
+   "to": "labels",
    "kind": "polymorphic",
    "columns": [
-    "scope_type",
-    "scope_id"
+    "target_type",
+    "target_id"
    ],
    "ref_columns": [
     "id"
@@ -127649,7 +127756,7 @@
   },
   {
    "from": "settings",
-   "to": "teams",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -127667,7 +127774,7 @@
   },
   {
    "from": "settings",
-   "to": "projects",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -127685,7 +127792,7 @@
   },
   {
    "from": "settings",
-   "to": "roles",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -127703,7 +127810,7 @@
   },
   {
    "from": "settings",
-   "to": "users",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -127718,6 +127825,24 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e733"
+  },
+  {
+   "from": "settings",
+   "to": "users",
+   "kind": "polymorphic",
+   "columns": [
+    "scope_type",
+    "scope_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e734"
   },
   {
    "from": "initiative_projects",
@@ -127735,29 +127860,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e734"
-  },
-  {
-   "from": "share_links",
-   "to": "dashboards",
-   "kind": "polymorphic",
-   "columns": [
-    "target_type",
-    "target_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e735"
   },
   {
    "from": "share_links",
-   "to": "documents",
+   "to": "dashboards",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127775,7 +127882,7 @@
   },
   {
    "from": "share_links",
-   "to": "issues",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127793,7 +127900,7 @@
   },
   {
    "from": "share_links",
-   "to": "issue_shares",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127810,8 +127917,8 @@
    "id": "e738"
   },
   {
-   "from": "saved_view_shares",
-   "to": "users",
+   "from": "share_links",
+   "to": "issue_shares",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127829,7 +127936,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "groups",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127847,7 +127954,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "roles",
+   "to": "groups",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127865,7 +127972,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "teams",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127883,7 +127990,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "customers",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127901,7 +128008,7 @@
   },
   {
    "from": "saved_view_shares",
-   "to": "workspaces",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127918,8 +128025,8 @@
    "id": "e744"
   },
   {
-   "from": "favorites",
-   "to": "issues",
+   "from": "saved_view_shares",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127937,7 +128044,7 @@
   },
   {
    "from": "favorites",
-   "to": "projects",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127955,7 +128062,7 @@
   },
   {
    "from": "favorites",
-   "to": "dashboards",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127973,7 +128080,7 @@
   },
   {
    "from": "favorites",
-   "to": "documents",
+   "to": "dashboards",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -127991,7 +128098,7 @@
   },
   {
    "from": "favorites",
-   "to": "cycles",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128009,7 +128116,7 @@
   },
   {
    "from": "favorites",
-   "to": "teams",
+   "to": "cycles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128027,7 +128134,7 @@
   },
   {
    "from": "favorites",
-   "to": "kb_articles",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128045,7 +128152,7 @@
   },
   {
    "from": "favorites",
-   "to": "customers",
+   "to": "kb_articles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128062,8 +128169,8 @@
    "id": "e752"
   },
   {
-   "from": "dashboard_shares",
-   "to": "users",
+   "from": "favorites",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128081,7 +128188,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "groups",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128099,7 +128206,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "roles",
+   "to": "groups",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128117,7 +128224,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "teams",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128135,7 +128242,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "workspaces",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128153,7 +128260,7 @@
   },
   {
    "from": "dashboard_shares",
-   "to": "customers",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128170,8 +128277,8 @@
    "id": "e758"
   },
   {
-   "from": "document_links",
-   "to": "issues",
+   "from": "dashboard_shares",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128189,7 +128296,7 @@
   },
   {
    "from": "document_links",
-   "to": "projects",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128207,7 +128314,7 @@
   },
   {
    "from": "document_links",
-   "to": "documents",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128225,7 +128332,7 @@
   },
   {
    "from": "document_links",
-   "to": "dashboards",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128243,7 +128350,7 @@
   },
   {
    "from": "document_links",
-   "to": "customers",
+   "to": "dashboards",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128261,7 +128368,7 @@
   },
   {
    "from": "document_links",
-   "to": "users",
+   "to": "customers",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128279,7 +128386,7 @@
   },
   {
    "from": "document_links",
-   "to": "kb_articles",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128297,7 +128404,7 @@
   },
   {
    "from": "document_links",
-   "to": "saved_views",
+   "to": "kb_articles",
    "kind": "polymorphic",
    "columns": [
     "target_type",
@@ -128312,6 +128419,24 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e766"
+  },
+  {
+   "from": "document_links",
+   "to": "saved_views",
+   "kind": "polymorphic",
+   "columns": [
+    "target_type",
+    "target_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e767"
   },
   {
    "from": "kb_audience_scopes",
@@ -128329,7 +128454,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e767"
+   "id": "e768"
   },
   {
    "from": "customer_requests",
@@ -128347,7 +128472,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e768"
+   "id": "e769"
   },
   {
    "from": "customer_requests",
@@ -128365,7 +128490,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e769"
+   "id": "e770"
   },
   {
    "from": "customer_merge_items",
@@ -128383,7 +128508,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e770"
+   "id": "e771"
   },
   {
    "from": "customer_merge_items",
@@ -128401,7 +128526,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e771"
+   "id": "e772"
   },
   {
    "from": "customer_merge_items",
@@ -128419,29 +128544,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e772"
-  },
-  {
-   "from": "customer_merge_items",
-   "to": "csat_surveys",
-   "kind": "polymorphic",
-   "columns": [
-    "entity_type",
-    "entity_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e773"
   },
   {
    "from": "customer_merge_items",
-   "to": "external_refs",
+   "to": "csat_surveys",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128459,7 +128566,7 @@
   },
   {
    "from": "customer_merge_items",
-   "to": "csat_responses",
+   "to": "external_refs",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128476,8 +128583,8 @@
    "id": "e775"
   },
   {
-   "from": "template_usage_daily",
-   "to": "canned_responses",
+   "from": "customer_merge_items",
+   "to": "csat_responses",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128495,7 +128602,7 @@
   },
   {
    "from": "template_usage_daily",
-   "to": "macros",
+   "to": "canned_responses",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -128510,6 +128617,24 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e777"
+  },
+  {
+   "from": "template_usage_daily",
+   "to": "macros",
+   "kind": "polymorphic",
+   "columns": [
+    "entity_type",
+    "entity_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e778"
   },
   {
    "from": "email_messages",
@@ -128527,7 +128652,7 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e778"
+   "id": "e779"
   },
   {
    "from": "email_messages",
@@ -128545,29 +128670,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e779"
-  },
-  {
-   "from": "rules",
-   "to": "channel_routes",
-   "kind": "polymorphic",
-   "columns": [
-    "managed_by_type",
-    "managed_by_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e780"
   },
   {
    "from": "rules",
-   "to": "git_status_mappings",
+   "to": "channel_routes",
    "kind": "polymorphic",
    "columns": [
     "managed_by_type",
@@ -128585,7 +128692,7 @@
   },
   {
    "from": "rules",
-   "to": "blueprints",
+   "to": "git_status_mappings",
    "kind": "polymorphic",
    "columns": [
     "managed_by_type",
@@ -128602,12 +128709,12 @@
    "id": "e782"
   },
   {
-   "from": "rule_scope_items",
-   "to": "teams",
+   "from": "rules",
+   "to": "blueprints",
    "kind": "polymorphic",
    "columns": [
-    "scope_type",
-    "scope_id"
+    "managed_by_type",
+    "managed_by_id"
    ],
    "ref_columns": [
     "id"
@@ -128621,7 +128728,7 @@
   },
   {
    "from": "rule_scope_items",
-   "to": "issue_types",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128639,7 +128746,7 @@
   },
   {
    "from": "rule_scope_items",
-   "to": "projects",
+   "to": "issue_types",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128657,7 +128764,7 @@
   },
   {
    "from": "rule_scope_items",
-   "to": "rule_references",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128672,6 +128779,24 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e786"
+  },
+  {
+   "from": "rule_scope_items",
+   "to": "rule_references",
+   "kind": "polymorphic",
+   "columns": [
+    "scope_type",
+    "scope_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e787"
   },
   {
    "from": "rule_references",
@@ -128689,29 +128814,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e787"
-  },
-  {
-   "from": "rule_references",
-   "to": "labels",
-   "kind": "polymorphic",
-   "columns": [
-    "ref_type",
-    "ref_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e788"
   },
   {
    "from": "rule_references",
-   "to": "teams",
+   "to": "labels",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128729,7 +128836,7 @@
   },
   {
    "from": "rule_references",
-   "to": "users",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128747,7 +128854,7 @@
   },
   {
    "from": "rule_references",
-   "to": "groups",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128765,7 +128872,7 @@
   },
   {
    "from": "rule_references",
-   "to": "roles",
+   "to": "groups",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128783,7 +128890,7 @@
   },
   {
    "from": "rule_references",
-   "to": "issue_types",
+   "to": "roles",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128801,7 +128908,7 @@
   },
   {
    "from": "rule_references",
-   "to": "projects",
+   "to": "issue_types",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128819,7 +128926,7 @@
   },
   {
    "from": "rule_references",
-   "to": "integrations",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128837,7 +128944,7 @@
   },
   {
    "from": "rule_references",
-   "to": "webhooks",
+   "to": "integrations",
    "kind": "polymorphic",
    "columns": [
     "ref_type",
@@ -128854,12 +128961,12 @@
    "id": "e796"
   },
   {
-   "from": "rule_runs",
-   "to": "issues",
+   "from": "rule_references",
+   "to": "webhooks",
    "kind": "polymorphic",
    "columns": [
-    "subject_type",
-    "subject_id"
+    "ref_type",
+    "ref_id"
    ],
    "ref_columns": [
     "id"
@@ -128873,7 +128980,7 @@
   },
   {
    "from": "rule_runs",
-   "to": "comments",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "subject_type",
@@ -128891,7 +128998,7 @@
   },
   {
    "from": "rule_runs",
-   "to": "projects",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "subject_type",
@@ -128909,7 +129016,7 @@
   },
   {
    "from": "rule_runs",
-   "to": "cycles",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "subject_type",
@@ -128927,6 +129034,24 @@
   },
   {
    "from": "rule_runs",
+   "to": "cycles",
+   "kind": "polymorphic",
+   "columns": [
+    "subject_type",
+    "subject_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e801"
+  },
+  {
+   "from": "rule_runs",
    "to": "rules",
    "kind": "polymorphic",
    "columns": [
@@ -128941,29 +129066,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e801"
-  },
-  {
-   "from": "notification_prefs",
-   "to": "workspaces",
-   "kind": "polymorphic",
-   "columns": [
-    "scope_type",
-    "scope_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e802"
   },
   {
    "from": "notification_prefs",
-   "to": "teams",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128981,7 +129088,7 @@
   },
   {
    "from": "notification_prefs",
-   "to": "users",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -128998,12 +129105,12 @@
    "id": "e804"
   },
   {
-   "from": "import_created_entities",
-   "to": "issues",
+   "from": "notification_prefs",
+   "to": "users",
    "kind": "polymorphic",
    "columns": [
-    "entity_type",
-    "entity_id"
+    "scope_type",
+    "scope_id"
    ],
    "ref_columns": [
     "id"
@@ -129017,7 +129124,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "comments",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129035,7 +129142,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "attachments",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129053,7 +129160,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "labels",
+   "to": "attachments",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129071,7 +129178,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "projects",
+   "to": "labels",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129089,7 +129196,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "cycles",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129107,7 +129214,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "components",
+   "to": "cycles",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129125,7 +129232,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "versions",
+   "to": "components",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129143,7 +129250,7 @@
   },
   {
    "from": "import_created_entities",
-   "to": "customers",
+   "to": "versions",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129158,6 +129265,24 @@
    "one_to_one": false,
    "source": "polymorphic",
    "id": "e813"
+  },
+  {
+   "from": "import_created_entities",
+   "to": "customers",
+   "kind": "polymorphic",
+   "columns": [
+    "entity_type",
+    "entity_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e814"
   },
   {
    "from": "import_bypass_grants",
@@ -129175,29 +129300,11 @@
    "nullable": true,
    "one_to_one": false,
    "source": "polymorphic",
-   "id": "e814"
-  },
-  {
-   "from": "embeddings",
-   "to": "issues",
-   "kind": "polymorphic",
-   "columns": [
-    "entity_type",
-    "entity_id"
-   ],
-   "ref_columns": [
-    "id"
-   ],
-   "on_delete": null,
-   "inferred": true,
-   "nullable": true,
-   "one_to_one": false,
-   "source": "polymorphic",
    "id": "e815"
   },
   {
    "from": "embeddings",
-   "to": "documents",
+   "to": "issues",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129215,7 +129322,7 @@
   },
   {
    "from": "embeddings",
-   "to": "kb_articles",
+   "to": "documents",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129233,7 +129340,7 @@
   },
   {
    "from": "embeddings",
-   "to": "customer_requests",
+   "to": "kb_articles",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129251,7 +129358,7 @@
   },
   {
    "from": "embeddings",
-   "to": "comments",
+   "to": "customer_requests",
    "kind": "polymorphic",
    "columns": [
     "entity_type",
@@ -129268,12 +129375,12 @@
    "id": "e819"
   },
   {
-   "from": "workspace_account_state",
-   "to": "workspaces",
+   "from": "embeddings",
+   "to": "comments",
    "kind": "polymorphic",
    "columns": [
-    "scope_type",
-    "scope_id"
+    "entity_type",
+    "entity_id"
    ],
    "ref_columns": [
     "id"
@@ -129287,7 +129394,7 @@
   },
   {
    "from": "workspace_account_state",
-   "to": "teams",
+   "to": "workspaces",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -129305,7 +129412,7 @@
   },
   {
    "from": "workspace_account_state",
-   "to": "projects",
+   "to": "teams",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -129323,7 +129430,7 @@
   },
   {
    "from": "workspace_account_state",
-   "to": "settings",
+   "to": "projects",
    "kind": "polymorphic",
    "columns": [
     "scope_type",
@@ -129340,6 +129447,24 @@
    "id": "e823"
   },
   {
+   "from": "workspace_account_state",
+   "to": "settings",
+   "kind": "polymorphic",
+   "columns": [
+    "scope_type",
+    "scope_id"
+   ],
+   "ref_columns": [
+    "id"
+   ],
+   "on_delete": null,
+   "inferred": true,
+   "nullable": true,
+   "one_to_one": false,
+   "source": "polymorphic",
+   "id": "e824"
+  },
+  {
    "from": "workspace_members",
    "to": "workspaces",
    "kind": "fk",
@@ -129352,7 +129477,7 @@
    "source": "erd",
    "label": "has",
    "erd": "01:61",
-   "id": "e824"
+   "id": "e825"
   },
   {
    "from": "auth_realms",
@@ -129367,7 +129492,7 @@
    "source": "erd",
    "label": "defines",
    "erd": "01:61",
-   "id": "e825"
+   "id": "e826"
   },
   {
    "from": "domain_join_rules",
@@ -129382,7 +129507,7 @@
    "source": "erd",
    "label": "has",
    "erd": "01:61",
-   "id": "e826"
+   "id": "e827"
   },
   {
    "from": "invitations",
@@ -129397,7 +129522,7 @@
    "source": "erd",
    "label": "issues",
    "erd": "01:61",
-   "id": "e827"
+   "id": "e828"
   },
   {
    "from": "teams",
@@ -129412,7 +129537,7 @@
    "source": "erd",
    "label": "owns",
    "erd": "01:61",
-   "id": "e828"
+   "id": "e829"
   },
   {
    "from": "roles",
@@ -129427,7 +129552,7 @@
    "source": "erd",
    "label": "has",
    "erd": "01:61",
-   "id": "e829"
+   "id": "e830"
   },
   {
    "from": "role_assignments",
@@ -129442,7 +129567,7 @@
    "source": "erd",
    "label": "materialises",
    "erd": "01:61",
-   "id": "e830"
+   "id": "e831"
   },
   {
    "from": "workspace_organizations",
@@ -129457,7 +129582,7 @@
    "source": "erd",
    "label": "hosts",
    "erd": "01:61",
-   "id": "e831"
+   "id": "e832"
   },
   {
    "from": "workspace_members",
@@ -129472,7 +129597,7 @@
    "source": "erd",
    "label": "employs",
    "erd": "01:61",
-   "id": "e832"
+   "id": "e833"
   },
   {
    "from": "access_reviews",
@@ -129487,7 +129612,7 @@
    "source": "erd",
    "label": "runs",
    "erd": "01:61",
-   "id": "e833"
+   "id": "e834"
   },
   {
    "from": "issue_events",
@@ -129502,7 +129627,7 @@
    "source": "erd",
    "label": "logs",
    "erd": "02:62",
-   "id": "e834"
+   "id": "e835"
   },
   {
    "from": "issue_undo_entries",
@@ -129517,7 +129642,7 @@
    "source": "erd",
    "label": "undo",
    "erd": "02:62",
-   "id": "e835"
+   "id": "e836"
   },
   {
    "from": "external_refs",
@@ -129532,7 +129657,7 @@
    "source": "erd",
    "label": "ids elsewhere",
    "erd": "02:62",
-   "id": "e836"
+   "id": "e837"
   },
   {
    "from": "reactions",
@@ -129547,7 +129672,7 @@
    "source": "erd",
    "label": "react",
    "erd": "02:62",
-   "id": "e837"
+   "id": "e838"
   },
   {
    "from": "mentions",
@@ -129562,7 +129687,7 @@
    "source": "erd",
    "label": "mention",
    "erd": "02:62",
-   "id": "e838"
+   "id": "e839"
   },
   {
    "from": "workflows",
@@ -129577,7 +129702,7 @@
    "source": "erd",
    "label": "owns",
    "erd": "03:34",
-   "id": "e839"
+   "id": "e840"
   },
   {
    "from": "settings",
@@ -129592,7 +129717,7 @@
    "source": "erd",
    "label": "scope team",
    "erd": "03:34",
-   "id": "e840"
+   "id": "e841"
   },
   {
    "from": "field_configs",
@@ -129607,7 +129732,7 @@
    "source": "erd",
    "label": "folded into",
    "erd": "03:34",
-   "id": "e841"
+   "id": "e842"
   },
   {
    "from": "branding",
@@ -129622,7 +129747,7 @@
    "source": "erd",
    "label": "overrides",
    "erd": "03:34",
-   "id": "e842"
+   "id": "e843"
   },
   {
    "from": "custom_domains",
@@ -129637,7 +129762,7 @@
    "source": "erd",
    "label": "verifies",
    "erd": "03:34",
-   "id": "e843"
+   "id": "e844"
   },
   {
    "from": "workspace_regional",
@@ -129652,7 +129777,7 @@
    "source": "erd",
    "label": "has",
    "erd": "03:34",
-   "id": "e844"
+   "id": "e845"
   },
   {
    "from": "config_epochs",
@@ -129667,7 +129792,7 @@
    "source": "erd",
    "label": "tracks",
    "erd": "03:34",
-   "id": "e845"
+   "id": "e846"
   },
   {
    "from": "user_prefs",
@@ -129682,7 +129807,7 @@
    "source": "erd",
    "label": "has",
    "erd": "03:34",
-   "id": "e846"
+   "id": "e847"
   },
   {
    "from": "terminology",
@@ -129697,7 +129822,7 @@
    "source": "erd",
    "label": "renames",
    "erd": "03:34",
-   "id": "e847"
+   "id": "e848"
   },
   {
    "from": "projects",
@@ -129712,7 +129837,7 @@
    "source": "erd",
    "label": "tagged",
    "erd": "04:36",
-   "id": "e848"
+   "id": "e849"
   },
   {
    "from": "share_links",
@@ -129727,7 +129852,7 @@
    "source": "erd",
    "label": "link",
    "erd": "04:36",
-   "id": "e849"
+   "id": "e850"
   },
   {
    "from": "share_links",
@@ -129742,7 +129867,7 @@
    "source": "erd",
    "label": "link_tv",
    "erd": "04:36",
-   "id": "e850"
+   "id": "e851"
   },
   {
    "from": "collab_connections",
@@ -129757,7 +129882,7 @@
    "source": "erd",
    "label": "connections",
    "erd": "04:36",
-   "id": "e851"
+   "id": "e852"
   },
   {
    "from": "kb_categories",
@@ -129772,7 +129897,7 @@
    "source": "erd",
    "label": "has",
    "erd": "04:36",
-   "id": "e852"
+   "id": "e853"
   },
   {
    "from": "kb_audience_scopes",
@@ -129787,7 +129912,7 @@
    "source": "erd",
    "label": "restricted",
    "erd": "04:36",
-   "id": "e853"
+   "id": "e854"
   },
   {
    "from": "customer_merge_items",
@@ -129802,7 +129927,7 @@
    "source": "erd",
    "label": "lists",
    "erd": "05:55",
-   "id": "e854"
+   "id": "e855"
   },
   {
    "from": "sla_escalation_steps",
@@ -129817,7 +129942,7 @@
    "source": "erd",
    "label": "has",
    "erd": "05:55",
-   "id": "e855"
+   "id": "e856"
   },
   {
    "from": "sla_overrides",
@@ -129832,7 +129957,7 @@
    "source": "erd",
    "label": "overridden",
    "erd": "05:55",
-   "id": "e856"
+   "id": "e857"
   },
   {
    "from": "csat_surveys",
@@ -129847,7 +129972,7 @@
    "source": "erd",
    "label": "used",
    "erd": "05:55",
-   "id": "e857"
+   "id": "e858"
   },
   {
    "from": "csat_responses",
@@ -129862,7 +129987,7 @@
    "source": "erd",
    "label": "answered",
    "erd": "05:55",
-   "id": "e858"
+   "id": "e859"
   },
   {
    "from": "rule_runs",
@@ -129877,7 +130002,7 @@
    "source": "erd",
    "label": "executes",
    "erd": "06:70",
-   "id": "e859"
+   "id": "e860"
   },
   {
    "from": "rule_stats_daily",
@@ -129892,7 +130017,7 @@
    "source": "erd",
    "label": "counted",
    "erd": "06:70",
-   "id": "e860"
+   "id": "e861"
   },
   {
    "from": "webhook_deliveries",
@@ -129907,7 +130032,7 @@
    "source": "erd",
    "label": "sends",
    "erd": "06:70",
-   "id": "e861"
+   "id": "e862"
   },
   {
    "from": "git_status_mappings",
@@ -129922,7 +130047,7 @@
    "source": "erd",
    "label": "maps",
    "erd": "06:70",
-   "id": "e862"
+   "id": "e863"
   },
   {
    "from": "git_links",
@@ -129937,7 +130062,7 @@
    "source": "erd",
    "label": "produces",
    "erd": "06:70",
-   "id": "e863"
+   "id": "e864"
   },
   {
    "from": "channel_route_targets",
@@ -129952,7 +130077,7 @@
    "source": "erd",
    "label": "has",
    "erd": "06:70",
-   "id": "e864"
+   "id": "e865"
   },
   {
    "from": "channel_route_posts",
@@ -129967,7 +130092,7 @@
    "source": "erd",
    "label": "dedupes",
    "erd": "06:70",
-   "id": "e865"
+   "id": "e866"
   },
   {
    "from": "notification_prefs",
@@ -129982,7 +130107,7 @@
    "source": "erd",
    "label": "for",
    "erd": "06:70",
-   "id": "e866"
+   "id": "e867"
   },
   {
    "from": "sync_field_sets",
@@ -129997,7 +130122,7 @@
    "source": "erd",
    "label": "fields",
    "erd": "06:70",
-   "id": "e867"
+   "id": "e868"
   },
   {
    "from": "sync_errors",
@@ -130012,7 +130137,7 @@
    "source": "erd",
    "label": "queue",
    "erd": "06:70",
-   "id": "e868"
+   "id": "e869"
   },
   {
    "from": "sync_conflicts",
@@ -130027,7 +130152,7 @@
    "source": "erd",
    "label": "review",
    "erd": "06:70",
-   "id": "e869"
+   "id": "e870"
   },
   {
    "from": "export_jobs",
@@ -130042,7 +130167,7 @@
    "source": "erd",
    "label": "runs",
    "erd": "06:70",
-   "id": "e870"
+   "id": "e871"
   },
   {
    "from": "audit_log",
@@ -130057,7 +130182,7 @@
    "source": "erd",
    "label": "chains",
    "erd": "06:70",
-   "id": "e871"
+   "id": "e872"
   },
   {
    "from": "audit_log",
@@ -130072,7 +130197,7 @@
    "source": "erd",
    "label": "anchored",
    "erd": "06:70",
-   "id": "e872"
+   "id": "e873"
   },
   {
    "from": "purge_runs",
@@ -130087,7 +130212,7 @@
    "source": "erd",
    "label": "runs",
    "erd": "06:70",
-   "id": "e873"
+   "id": "e874"
   },
   {
    "from": "workspace_entitlement_overrides",
@@ -130102,7 +130227,7 @@
    "source": "erd",
    "label": "overridden",
    "erd": "06:70",
-   "id": "e874"
+   "id": "e875"
   },
   {
    "from": "translation_usage",
@@ -130117,7 +130242,7 @@
    "source": "erd",
    "label": "metered",
    "erd": "06:70",
-   "id": "e875"
+   "id": "e876"
   },
   {
    "from": "change_log",
@@ -130132,7 +130257,7 @@
    "source": "erd",
    "label": "numbers",
    "erd": "06:70",
-   "id": "e876"
+   "id": "e877"
   },
   {
    "from": "outbox",
@@ -130147,7 +130272,7 @@
    "source": "erd",
    "label": "numbers",
    "erd": "06:70",
-   "id": "e877"
+   "id": "e878"
   }
  ]
 }

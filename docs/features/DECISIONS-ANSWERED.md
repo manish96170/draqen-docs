@@ -787,3 +787,21 @@ Inputs: the owner answered on Dec 4 2026, **every one with the recommended answe
 - Batch 38a question 1 (the 17 U29 table decisions, B39-12, UNVERIFIED) and question 2 (authenticated tenant binding).
 - TODO 7.3 to 7.6.
 
+## Batch 41 (Dec 4 2026, owner decisions): public repositories and branch protection (docs only; branch `docs/batch8-and-public`)
+Inputs: the owner decided on Dec 4 2026 after the readiness scans (no secrets, identifiers or employer names found; `draqen-api` history 316 commits, 22 branches, 73 PR refs; the docs, ui and mock repositories 0 Blockers). Outputs: `build/WAVE1-BATCH8.md` section 10, the F00 rows U20, U57, U65, U83, U85, U102, U103, `data-model/06` 9.7 and 9.7a, `testing-strategy.md` 26a lessons 22 to 25, HANDOFF, ROADMAP, TODO. Row ids: `B41-n`.
+
+| ID | Decision | Status | Applied in |
+|---|---|---|---|
+| B41-1 | **All four repositories (`draqen-api`, `draqen-docs`, `draqen-ui`, `draqen-mock-ui`) are public.** Preparation PRs merged: `draqen-api` #67 (binary removed, `SECURITY.md`, CONTRIBUTING note, CODEOWNERS to the owner, actions pinned by SHA, deploy guard, README status), docs #2, ui #1, mock-ui #1 | **owner-approved Dec 4 2026** | HANDOFF 3.6; TODO 2 |
+| B41-2 | **The DRAFT banner of the licence stays** until the lawyer review | **owner-approved** | `LICENSE` |
+| B41-3 | **`main` is protected so only the owner merges:** a pull request is required (0 approvals), no force push, no deletion, administrators not enforced; the owner is the only collaborator; secret scanning with push protection, private vulnerability reporting, dependency alerts, read-only default workflow token, approval for fork pull requests from every external contributor | **owner-approved, applied** | HANDOFF 3.6 |
+| B41-4 | **Environment `dev` needs the owner's approval** (required reviewer, deployment branch `main` only): the `deploy-dev` job of `ci` waits on every push to `main` | applied | TODO 2 |
+| B41-5 | **Numbers (computed, not a decision):** 381 tables (`user_cursors` is documented), no unit count change | computed | `build.py`, `merge.py`, `db/build.sh` |
+
+### Still open after batch 41 (owner)
+- Restrict the AWS role trust policy to repository `manish96170/draqen-api`, ref `main`, environment `dev` (O).
+- Approve a `deploy-dev` run only when a deploy is intended.
+- `GITLEAKS_LICENSE` secret unset; domain `draqen.dev` ownership unverified; `THIRD-PARTY-NOTICES` not re-audited (dependency licences UNVERIFIED).
+- One history commit of `draqen-api` still contains the removed binary (it exposes only a local user name path).
+- Batch 8: U85 deploy gate against a `claim_consumer_inbox_v2` function; proposed unit F00-U104; approval of the companion test files (#61 nine, #62 thirteen, #64 testkit owner helper); U29 per-table decisions (B39-12, UNVERIFIED); Floci and AWS spike ceiling.
+- Snapshot-cache inconsistency of U20 with repeatable-read readers (proposal).

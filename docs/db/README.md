@@ -1,6 +1,6 @@
 # Draqen database: diagrams and explorer
 
-Everything here is **generated** from the six domain files in [`../data-model/`](../data-model/) (`01`..`06`); those files stay the source of truth. Snapshot: **380 tables, 5390 columns, 727 FK edges (475 tenant composite), 838 indexes** (generated 2026-12-04T05:13:02Z).
+Everything here is **generated** from the six domain files in [`../data-model/`](../data-model/) (`01`..`06`); those files stay the source of truth. Snapshot: **381 tables, 5394 columns, 728 FK edges (475 tenant composite), 838 indexes** (generated 2026-12-04T07:28:10Z).
 
 ## Start here
 
@@ -19,7 +19,7 @@ flowchart LR
   workflow_fields_config["03 Workflow fields config<br/>34 tables"]
   planning_views_content["04 Planning views content<br/>84 tables"]
   service_desk["05 Service desk<br/>43 tables"]
-  automation_integrations_platform["06 Automation integrations platform<br/>140 tables"]
+  automation_integrations_platform["06 Automation integrations platform<br/>141 tables"]
   automation_integrations_platform -->|"44"| identity_access
   automation_integrations_platform -->|"9"| issues_core
   automation_integrations_platform -->|"4"| planning_views_content
@@ -63,7 +63,7 @@ flowchart LR
 | 03 Workflow, fields, config | 34 | 438 | [Workflow engine](er/03-workflow-fields-config-workflow-engine.md)<br/>[Custom fields and field configuration](er/03-workflow-fields-config-custom-fields.md)<br/>[Terminology, blueprints, branding, regional](er/03-workflow-fields-config-blueprints-branding.md)<br/>[Settings, drafts, versions, preferences](er/03-workflow-fields-config-settings-config.md) | [tables](tables/03-workflow-fields-config.md) |
 | 04 Planning, views, content | 84 | 1184 | [Projects](er/04-planning-views-content-projects.md)<br/>[Cycles, releases, share links](er/04-planning-views-content-cycles-releases.md)<br/>[Saved views, favorites, recents](er/04-planning-views-content-views-favorites.md)<br/>[Dashboards](er/04-planning-views-content-dashboards.md)<br/>[Analytics rollups](er/04-planning-views-content-analytics.md)<br/>[Documents and collaboration](er/04-planning-views-content-documents.md)<br/>[Knowledge base and planning history](er/04-planning-views-content-knowledge-base.md) | [tables](tables/04-planning-views-content.md) |
 | 05 Service desk | 43 | 621 | [Customers, contacts, requests](er/05-service-desk-customers.md)<br/>[SLA policies, calendars, timers](er/05-service-desk-sla.md)<br/>[Canned responses, macros, CSAT](er/05-service-desk-templates-csat.md)<br/>[Email channel, intake, presence](er/05-service-desk-email-intake.md) | [tables](tables/05-service-desk.md) |
-| 06 Automation, integrations, platform | 140 | 2085 | [Rules engine and webhooks](er/06-automation-integrations-platform-rules-webhooks.md)<br/>[Integrations and Git](er/06-automation-integrations-platform-integrations-git.md)<br/>[Channel routing and notifications](er/06-automation-integrations-platform-routing-notifications.md)<br/>[Queue, outbox, sync id, idempotency](er/06-automation-integrations-platform-queue-outbox.md)<br/>[Import, sync connectors, export](er/06-automation-integrations-platform-import-sync-export.md)<br/>[Audit, retention, translation, AI, flags](er/06-automation-integrations-platform-audit-retention-platform.md)<br/>[Plans, entitlements, usage, billing](er/06-automation-integrations-platform-plans-billing.md)<br/>[Licences, abuse state, code reviews](er/06-automation-integrations-platform-licensing-code-reviews.md)<br/>[Multi-company control plane](er/06-automation-integrations-platform-control-plane.md) | [tables](tables/06-automation-integrations-platform.md) |
+| 06 Automation, integrations, platform | 141 | 2089 | [Rules engine and webhooks](er/06-automation-integrations-platform-rules-webhooks.md)<br/>[Integrations and Git](er/06-automation-integrations-platform-integrations-git.md)<br/>[Channel routing and notifications](er/06-automation-integrations-platform-routing-notifications.md)<br/>[Queue, outbox, sync id, idempotency](er/06-automation-integrations-platform-queue-outbox.md)<br/>[Import, sync connectors, export](er/06-automation-integrations-platform-import-sync-export.md)<br/>[Audit, retention, translation, AI, flags](er/06-automation-integrations-platform-audit-retention-platform.md)<br/>[Plans, entitlements, usage, billing](er/06-automation-integrations-platform-plans-billing.md)<br/>[Licences, abuse state, code reviews](er/06-automation-integrations-platform-licensing-code-reviews.md)<br/>[Multi-company control plane](er/06-automation-integrations-platform-control-plane.md) | [tables](tables/06-automation-integrations-platform.md) |
 
 ## How to read the diagrams
 
@@ -117,7 +117,7 @@ Diagram files are split by subsystem so that each stays under ~25 tables and ins
 | [er/06-automation-integrations-platform-rules-webhooks.md](er/06-automation-integrations-platform-rules-webhooks.md) | 17 | 18 | 5 | 8573 |
 | [er/06-automation-integrations-platform-integrations-git.md](er/06-automation-integrations-platform-integrations-git.md) | 13 | 24 | 7 | 7551 |
 | [er/06-automation-integrations-platform-routing-notifications.md](er/06-automation-integrations-platform-routing-notifications.md) | 12 | 19 | 5 | 5448 |
-| [er/06-automation-integrations-platform-queue-outbox.md](er/06-automation-integrations-platform-queue-outbox.md) | 10 | 4 | 1 | 3434 |
+| [er/06-automation-integrations-platform-queue-outbox.md](er/06-automation-integrations-platform-queue-outbox.md) | 11 | 5 | 1 | 3581 |
 | [er/06-automation-integrations-platform-import-sync-export.md](er/06-automation-integrations-platform-import-sync-export.md) | 15 | 31 | 6 | 8780 |
 | [er/06-automation-integrations-platform-audit-retention-platform.md](er/06-automation-integrations-platform-audit-retention-platform.md) | 22 | 19 | 7 | 8930 |
 | [er/06-automation-integrations-platform-plans-billing.md](er/06-automation-integrations-platform-plans-billing.md) | 19 | 17 | 1 | 7599 |

@@ -19,7 +19,7 @@ Cross-domain FKs only (a != b): 267; same-domain FKs: 346.
 
 | # | Table | Domain | Incoming FKs | Distinct child tables |
 |---|---|---|---|---|
-| 1 | `users` | identity-access | 141 | 113 |
+| 1 | `users` | identity-access | 142 | 114 |
 | 2 | `workspace_members` | identity-access | 72 | 57 |
 | 3 | `teams` | identity-access | 53 | 52 |
 | 4 | `issues` | issues-core | 48 | 44 |
@@ -50,7 +50,7 @@ FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id)
 -- plus RLS: USING (workspace_id = current_setting('app.workspace_id')::uuid)
 ```
 
-This extraction found **475** composite tenant FKs out of 727 FK edges in total; the rest are plain FKs to global or instance-level tables (`users`, `plans`, `languages`), inferred FKs, or logical references on partitioned log tables.
+This extraction found **475** composite tenant FKs out of 728 FK edges in total; the rest are plain FKs to global or instance-level tables (`users`, `plans`, `languages`), inferred FKs, or logical references on partitioned log tables.
 
 Parents that receive the most tenant composite FKs:
 

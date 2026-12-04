@@ -16,7 +16,7 @@ Status of decisions: `docs/adr/`. Everything marked **Proposed** is open for dis
 `00` vision, `01` benchmarks, `02` feature catalog, `03` architecture, `04` phases, `05` parallel work, `06` competitor analysis, `07` Linear deep dive, `08` keyboard shortcuts, `09` Rules and Loops, `11` data model, `12` API conventions, `14` discovery log, `15` performance, `16` plans, `adr/001-010`, `features/`, `research/plane-lab.md`.
 
 ---
-Part of Draqen (planning docs repo `draqen-docs`). Status: planning, private.
+Part of Draqen (planning docs repo `draqen-docs`). Status: planning, public (source-visible, proprietary draft licence).
 Licence: proprietary, see the Licence section below.
 
 ## Status and licence

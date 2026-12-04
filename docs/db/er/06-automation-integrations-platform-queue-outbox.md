@@ -1,6 +1,6 @@
 # Automation, integrations, platform: Queue, outbox, sync id, idempotency
 
-Domain `automation-integrations-platform` (data-model file `06-automation-integrations-platform.md`). 10 tables, 4 relationships drawn, 1 stub entities for tables of other subsystems.
+Domain `automation-integrations-platform` (data-model file `06-automation-integrations-platform.md`). 11 tables, 5 relationships drawn, 1 stub entities for tables of other subsystems.
 
 **Legend.** `PK` primary key, `FK` foreign key (comment shows the target table), `UK` single-column unique. Solid line = FK stated in the data-model doc; dotted line = inferred from the `<x>_id` column name or taken only from the doc ERD. Crow-foot: `||` exactly one parent, `|o` optional parent (nullable FK), `o{` many children, `o|` at most one child. Edge label = FK column(s); `(tenant)` = composite tenant FK `(workspace_id, x_id) -> x(workspace_id, id)`. Entities drawn with only their PK are **stubs**: tables defined in another subsystem or domain. Every tenant table also carries `workspace_id` (FK to `workspaces`, omitted from the lines to keep them readable).
 
@@ -109,6 +109,12 @@ erDiagram
     uuid workspace_id "null"
     timestamptz processed_at PK
   }
+  user_cursors {
+    uuid workspace_id PK
+    uuid user_id PK,FK "-> users"
+    uuid id
+    bigint seq
+  }
   job_kinds {
     text key PK
     text queue
@@ -150,6 +156,7 @@ erDiagram
   }
   job_kinds ||--o{ jobs : "kind"
   users |o..o{ jobs : "requested_by_id"
+  users ||..o| user_cursors : "user_id"
   workspace_sync ||..o{ change_log : "numbers (erd)"
   workspace_sync ||..o{ outbox : "numbers (erd)"
 ```
@@ -165,6 +172,7 @@ erDiagram
 | [`workspace_sync`](../tables/06-automation-integrations-platform.md#workspace_sync) | 3 | `workspace_id` | 0 | 2 | - |
 | [`change_log`](../tables/06-automation-integrations-platform.md#change_log) | 11 | `workspace_id`, `sync_id`, `seq`, `created_at` | 1 | 0 | audit, partitioned |
 | [`consumer_inbox`](../tables/06-automation-integrations-platform.md#consumer_inbox) | 4 | `consumer`, `event_id`, `processed_at` | 0 | 0 | partitioned, system |
+| [`user_cursors`](../tables/06-automation-integrations-platform.md#user_cursors) | 4 | `workspace_id`, `user_id` | 1 | 0 | - |
 | [`job_kinds`](../tables/06-automation-integrations-platform.md#job_kinds) | 14 | `key` | 0 | 1 | instance-level |
 | [`job_schedules`](../tables/06-automation-integrations-platform.md#job_schedules) | 12 | `workspace_id` | 0 | 0 | system |
 | [`daily_job_runs`](../tables/06-automation-integrations-platform.md#daily_job_runs) | 4 | `job`, `day`, `workspace_id` | 0 | 0 | - |

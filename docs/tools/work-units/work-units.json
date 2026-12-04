@@ -848,7 +848,7 @@
     "internal/platform/settings/registry_sync.go"
    ],
    "deps_raw": "U05,U12,U18",
-   "acceptance": "RULE-18/19 tests on the 03 registry examples; one-query cache; lock behaviour; `setting.updated` with `old/new`; registry upsert idempotent; `DeleteScope` hook **Batch 5 finding:** needs the tables `setting_defs` and `settings` of data-model 03 (3.30, section F), which no merged migration creates; new unit U96 creates them first.",
+   "acceptance": "RULE-18/19 tests on the 03 registry examples; one-query cache; lock behaviour; `setting.updated` with `old/new`; registry upsert idempotent; `DeleteScope` hook **Batch 5 finding:** needs the tables `setting_defs` and `settings` of data-model 03 (3.30, section F), which no merged migration creates; new unit U96 creates them first. **MERGED Dec 4 2026 (batch 8, `draqen-api` #64, merge `242a7abb`). As built:** registry, load, resolve, set, lock, scope, cache, typed and alias as listed; `SyncAs` takes a caller-supplied privileged querier because `draqen_system` has no grant on `setting_defs` (the U96 mismatch stays open); the key `shell.layout` is excluded from the sync because its `$ref` is undefined; exact numbers use `big.Rat` and are bounded; workspace overrides only (U96 refuses other scopes with `0A000`). OPEN (proposal awaiting owner): the snapshot cache can disagree with repeatable-read readers; a companion testkit owner helper was added (approval question).",
    "size": "L",
    "parallel_with": "U21",
    "source": "features/F00-platform-kit.md:1250",
@@ -2049,7 +2049,7 @@
     "tests/oracle/oracle_suite_test.go"
    ],
    "deps_raw": "U05, U56",
-   "acceptance": "one shared harness that, for every registered endpoint, issues a request for a hidden id and for a nonexistent id and asserts byte-identical status and body and the same size class (latency is the same class, not a hard gate); F04, F07, F19 and F28 register their endpoints (F04-U36 wires the first set); a fixture adds a hidden issue and checks that counts, group counts, sort order, cursors and `moved_to` do not change; fails closed when an endpoint is registered without a hidden fixture",
+   "acceptance": "one shared harness that, for every registered endpoint, issues a request for a hidden id and for a nonexistent id and asserts byte-identical status and body and the same size class (latency is the same class, not a hard gate); F04, F07, F19 and F28 register their endpoints (F04-U36 wires the first set); a fixture adds a hidden issue and checks that counts, group counts, sort order, cursors and `moved_to` do not change; fails closed when an endpoint is registered without a hidden fixture **MERGED Dec 4 2026 (batch 8, `draqen-api` #62, merge `a57e88fe`). As built:** the harness, compare and report packages with a synthetic self-test endpoint only; `RequireReal` is turned on by F04-U36 when the first real endpoints register. Thirteen companion test files are an owner approval question.",
    "size": "M",
    "parallel_with": "F04-U36",
    "source": "features/F00-platform-kit.md:1279",
@@ -2367,14 +2367,14 @@
    "num": 65,
    "title": "Per-user cursor for user-private state",
    "side": "api",
-   "files_raw": "`internal/platform/usercursor/{cursor,store}.go`, `db/migrations/platform/0008_user_cursor.sql`",
+   "files_raw": "`internal/platform/usercursor/{cursor,store}.go`, `db/migrations/platform/20260101000700_user_cursor.sql`",
    "paths": [
     "internal/platform/usercursor/cursor.go",
     "internal/platform/usercursor/store.go",
-    "db/migrations/platform/0008_user_cursor.sql"
+    "db/migrations/platform/20260101000700_user_cursor.sql"
    ],
    "deps_raw": "U05",
-   "acceptance": "read, unread and snooze changes write a per-user cursor row and never allocate a `sync_id`; a sync client sees them through its own cursor",
+   "acceptance": "read, unread and snooze changes write a per-user cursor row and never allocate a `sync_id`; a sync client sees them through its own cursor **MERGED Dec 4 2026 (batch 8, `draqen-api` #66, merge `7952149c`). As built:** migration `20260101000700_user_cursor.sql` creates `user_cursors` (data-model 06 9.7a; PK `(workspace_id, user_id)`, `seq` grows by exactly 1, RLS plus a restrictive `user_only` policy, columns grants for `draqen_app` only); the name `0008_user_cursor.sql` of the card is replaced. OPEN (one Minor): the liveness probe can mask `ErrBadCursor`; the aborted-transaction end-to-end case is UNPROVEN; worker jobs (snooze wake-up) and the workspace purge need their own grant or definer function.",
    "size": "M",
    "parallel_with": "U62",
    "source": "features/F00-platform-kit.md:1288",
@@ -2972,7 +2972,7 @@
     "internal/platform/authz/credential_expiry.go"
    ],
    "deps_raw": "U02, U10",
-   "acceptance": "`reqctx.Credential` carries `ExpiresAt` (zero = none); the plan cache entry expires at the earliest of 60 s, membership, assignment and credential expiry; an expired credential denies on a cache hit; additive edit of a frozen type listed in the PR; PROPOSAL awaiting owner (share-level clamp B04 waits for the same decision)",
+   "acceptance": "`reqctx.Credential` carries `ExpiresAt` (zero = none); the plan cache entry expires at the earliest of 60 s, membership, assignment and credential expiry; an expired credential denies on a cache hit; additive edit of a frozen type listed in the PR; PROPOSAL awaiting owner (share-level clamp B04 waits for the same decision) **MERGED Dec 4 2026 (batch 8, `draqen-api` #60, merge `2e7bebb5`). As built:** `ExpiresAt` on the frozen `reqctx.Credential`; the plan cache key includes the expiry; a denied expired credential carries the reason `credential_scope`; `Can` outside a transaction now returns `ErrNoTxContext` for instance atoms. The share-level clamp B04 stays a follow-up.",
    "size": "S",
    "parallel_with": "U09, U19",
    "source": "features/F00-platform-kit.md:1305",
@@ -3037,14 +3037,14 @@
    "feature": "F00",
    "local_id": "U85",
    "num": 85,
-   "title": "**NOT merged: batch 8, PR #65 (fix pending)** Consumer-inbox claim window to 48 hours (follow-up of U80 M01; rescoped Dec 4 2026 after the owner dropped the original code PR)",
+   "title": "Consumer-inbox claim window to 48 hours (follow-up of U80 M01; rescoped Dec 4 2026 after the owner dropped the original code PR)",
    "side": "api",
    "files_raw": "`db/migrations/platform/20260101000650_consumer_inbox_window.sql`",
    "paths": [
     "db/migrations/platform/20260101000650_consumer_inbox_window.sql"
    ],
    "deps_raw": "U80, U66, U97",
-   "acceptance": "**Partly built by PR #51 (Dec 1):** `ops.claim_consumer_inbox(consumer, event_id)` takes the advisory lock and inserts only when no claim of the last 24 hours exists; the two-connection crash test passes without change and the row's own `...000400` and `...000550` names are not used. **Owner decision Dec 4 2026:** retention is 2 days (data-model/06 DEC-3), so the window widens from 24 to 48 hours through a definer redefinition of the function using the approach that U66 merged (`SET LOCAL ROLE draqen_definer`; the migration role cannot redefine a definer-owned function directly), keeping the signature, `SET search_path`, the exact-signature `REVOKE ... FROM PUBLIC` and `EXECUTE` for `draqen_app` only; test: a claim at 47 hours is a duplicate, at 49 hours is new, `ops.role_report` unchanged; U97 requires at least 24 hours, so the change is compatible",
+   "acceptance": "**Partly built by PR #51 (Dec 1):** `ops.claim_consumer_inbox(consumer, event_id)` takes the advisory lock and inserts only when no claim of the last 24 hours exists; the two-connection crash test passes without change and the row's own `...000400` and `...000550` names are not used. **Owner decision Dec 4 2026:** retention is 2 days (data-model/06 DEC-3), so the window widens from 24 to 48 hours through a definer redefinition of the function using the approach that U66 merged (`SET LOCAL ROLE draqen_definer`; the migration role cannot redefine a definer-owned function directly), keeping the signature, `SET search_path`, the exact-signature `REVOKE ... FROM PUBLIC` and `EXECUTE` for `draqen_app` only; test: a claim at 47 hours is a duplicate, at 49 hours is new, `ops.role_report` unchanged; U97 requires at least 24 hours, so the change is compatible **MERGED Dec 4 2026 (batch 8, `draqen-api` #65, merge `18ec32db`). As built:** the claim window is 48 hours; the relay contract pins only the new function body. **Deploy gate:** release the binary that pins the new body before migration `...000650`; no rollback below it. A partition drop must go by upper bound with retention of at least 48 hours (prerequisite for U67). OWNER QUESTION: a `claim_consumer_inbox_v2` function instead of redefining the old one.",
    "size": "S",
    "parallel_with": "U13",
    "source": "features/F00-platform-kit.md:1307",
@@ -3661,7 +3661,7 @@
     "internal/platform/db/neon_bouncer_ext_dbtest_test.go"
    ],
    "deps_raw": "U55, U98",
-   "acceptance": "the bouncer container and the bridge network created by the helper are removed on every exit path (test failure, panic, `t.Fatal`, signal), proven by a test that fails the suite on purpose and then asserts through `docker ps -a` and `docker network ls` filtered by the unit's own prefix that no container and no network remains (27 `dq-u55-*` networks leaked and exhausted the address pools of the shared daemon); the name uses the shared prefix of U101 when set",
+   "acceptance": "the bouncer container and the bridge network created by the helper are removed on every exit path (test failure, panic, `t.Fatal`, signal), proven by a test that fails the suite on purpose and then asserts through `docker ps -a` and `docker network ls` filtered by the unit's own prefix that no container and no network remains (27 `dq-u55-*` networks leaked and exhausted the address pools of the shared daemon); the name uses the shared prefix of U101 when set **OPEN Dec 4 2026 (batch 8, `draqen-api` #61, not merged).** CI found a `WaitGroup` reuse panic in `dbtest` that local runs missed; the fix is in progress. Nine companion test files are an owner approval question.",
    "size": "S",
    "parallel_with": "none",
    "source": "features/F00-platform-kit.md:1324",
@@ -3699,7 +3699,7 @@
     "tools/lint/typedkit/testdata/*"
    ],
    "deps_raw": "U99, U77",
-   "acceptance": "the loaders return every type error they collected (today the `errs` map is returned next to a nil error and an incomplete `types.Info` can hide a call), each lint exits 2 with the full list, and a failing fixture with two independent type errors proves both are reported; accounting (packages loaded, errors kept) is printed; no new allow-list row",
+   "acceptance": "the loaders return every type error they collected (today the `errs` map is returned next to a nil error and an incomplete `types.Info` can hide a call), each lint exits 2 with the full list, and a failing fixture with two independent type errors proves both are reported; accounting (packages loaded, errors kept) is printed; no new allow-list row **MERGED Dec 4 2026 (batch 8, `draqen-api` #63, merge `090d523d`). As built:** both loaders return every collected type error and each lint exits 2 with the full list. Deferred (proposed unit F00-U104, owner question): pre-existing `tenantctxlint` false negatives with build variants and swallowed redeclarations.",
    "size": "S",
    "parallel_with": "none",
    "source": "features/F00-platform-kit.md:1325",
