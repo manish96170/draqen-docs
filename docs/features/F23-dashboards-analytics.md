@@ -1245,6 +1245,8 @@ Registry entry (Go): `type Widget interface { Type() string; Schema() []byte; So
 | **time** `logged_by_user` | `daily_time_stats` | `SELECT user_id, sum(logged_s) FROM daily_time_stats WHERE workspace_id=$ws AND stat_date BETWEEN $from AND $to AND team_id = ANY($teams) AND security_level_id = ANY($vis) AND F GROUP BY user_id ORDER BY 2 DESC LIMIT $limit` | |
 | **time** `by_project` / `billable_split` | `daily_time_stats` | group by `project_id` (index `(ws, project_id, stat_date) WHERE project_id <> NIL`) / by `is_billable`; hours = `logged_s/3600.0` | |
 
+Pointer (Stage 1 follow-up, Dec 4 2026): the time widgets report logged hours (per project, per person, billable split) from `daily_time_stats`: Layer 1 reporting of the owner-confirmed five-layer time tracking direction (`features/F05-issue-detail-collaboration.md` section 1.2). Timesheet, approved-time, cost and rate-based, budget and utilization reports (L3 to L5) are Missing specification; no widget or rollup for them is decided here.
+
 Drill-down fragments (`registry.Drill`): `status_category=x` -> `{"state":{"type":{"eq":x}}}`; `team` -> `{"team":{"id":{"eq":id}}}`; `priority`, `issue_type`, `project`, `assignee`, `label`, `customer` -> analogous; created bucket -> `{"created_at":{"gte":start,"lt":end}}`; completed bucket -> `{"completed_at":...}`; canceled -> `canceled_at`; open at date (past) -> current open filter (rule 31); burndown point -> `{"cycle":{"id":{"eq":cycle}}}` + state; velocity bar -> cycle id + `completed`; SLA breached bucket -> `{"sla_breached_at":{...}}` + policy/priority; time bar -> `{"worklog":{"user":{"id":{"eq":u}},"started_on":{...}}}`.
 
 ### 8.5 Global filters mapping

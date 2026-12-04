@@ -6,6 +6,8 @@ Depends on: F18 (rules engine), S1 (security levels), identity (01), issues core
 
 ## 1. Summary and scope
 
+**ITSM boundary note (Owner-approved, Dec 4 2026, CAP-ITSM-1).** The Slack intake channel (RULE-27) can create issues from messages for internal or external audiences; it is the closest specified item to the Linear Asks equivalent (internal workplace and IT requests, a distinct concept from external customer tickets). Not specified in this feature (Missing specification): private-request (direct message) intake, request templates in Slack and Asks-style custom fields, and connections to external on-call providers (PagerDuty, OpsGenie, Rootly, incident.io) to drive triage responsibility rotation (F09). No unit id exists for them. Separate native ITSM modules and an enterprise on-call or alerting platform are an Explicit non-goal at this stage (owner may revisit; recorded Dec 4 2026).
+
 **In scope (launch):**
 1. **Provider adapter framework**: registry, `Adapter` interfaces, envelope-encrypted credentials (`integrations.config_enc`), rotation (webhook secrets with overlap, tokens, KEK rewrap), health state machine, SSRF-safe outbound HTTP, inbound event edge (verify, dedupe, enqueue).
 2. **Git**: GitHub (cloud + Enterprise Server), GitLab (cloud + self-managed), Bitbucket (cloud + Server/Data Center). OAuth app per workspace or access token; custom CA; webhook auto-register or manual URL+secret; signature verification; repo links to teams; branch naming; issue key linking; PR/MR + checks state; create branch from issue; status mapping (generated `git_mapping` rules); `pr_merged` gate data.

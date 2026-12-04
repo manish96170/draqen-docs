@@ -2,6 +2,8 @@
 
 Status: draft for review. Conventions: `features/_CONVENTIONS-v2.md`. Owners of data: `data-model/05-service-desk.md` section 4 (all `sla_*`, `calendars`, `holidays`, `issue_sla*`), `data-model/04-planning-views-content.md` 12.5 (`sla_stats_daily`). Event addendum: `catalogs/addenda/F15-events.md`. No new permission atoms.
 
+Boundary note (Owner-approved, Dec 4 2026, CAP-ITSM-1): SLA policies, calendars and escalations here serve **external customer support tickets**. SLA escalations (notify, set priority, reassign, run a rule) are not an on-call or paging platform; an enterprise on-call or alerting platform is an Explicit non-goal at this stage (owner may revisit; recorded Dec 4 2026). Whether internal workplace and IT requests (the Linear Asks equivalent) use SLA is not specified: Missing specification (owner question).
+
 ## 1. Summary and scope
 
 F15 delivers the SLA subsystem end to end: admin configuration (policies, targets, applicability, pause rules, escalations, calendars, holidays), the **clock engine** (event-driven recompute into `issue_sla`, scheduler tick, business-hours arithmetic with DST), ticket-level display and overrides, triage SLA, reports, webhooks, and the customer-facing due-time setting.

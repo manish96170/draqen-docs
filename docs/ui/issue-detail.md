@@ -65,6 +65,8 @@ All pickers open with the same single-key shortcuts as in lists (`S`, `P`, `A`, 
 | Worklog | Time entries, add time `W` (proposal), totals, customer-visible flag |
 | Links | All linked objects: relations, git, attachments summary, external issue (Linear/Jira sync) |
 
+Pointer (Stage 1 follow-up, Dec 4 2026): the Worklog tab and the `W` dialog are Layer 1 (worklog foundation) of the owner-confirmed five-layer time tracking direction (`features/F05-issue-detail-collaboration.md` section 1.2). Timer controls and recovery (L2), the timesheet and approval pages (L3), rate and budget screens (L4) and capacity, leave and utilization views (L5) have no UI specification: Missing specification.
+
 ## 6. Comments (decided)
 Features: internal/external toggle, threaded replies, reactions, edit/delete (shows "edited"), resolve thread, canned responses picker, translate button per comment (O2), inline comments anchored to description text. **Every feature can be disabled by admin** at workspace or team level (`comment_settings`: allow_threads, allow_reactions, allow_edit_window_minutes, allow_delete, allow_resolve, allow_canned, allow_translate, allow_inline).
 - Composer: visible toggle **Internal | External** with distinct colour and lock icon; default external for customer members, last-used for staff with confirmation when switching to external; warning if mentioning a customer-hidden user in external comment.

@@ -10012,7 +10012,7 @@
    "acceptance": "all RULE-2 codes covered by tests; canonical output stable (fuzz: normalise twice = same); 1 MiB/depth limits",
    "size": "M",
    "parallel_with": "U02, U08",
-   "source": "features/F05-issue-detail-collaboration.md:1216",
+   "source": "features/F05-issue-detail-collaboration.md:1259",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -10044,7 +10044,7 @@
    "acceptance": "40 golden doc->md cases; HTML passes sanitiser tests; no raw HTML survives",
    "size": "M",
    "parallel_with": "U01 tail, U08",
-   "source": "features/F05-issue-detail-collaboration.md:1217",
+   "source": "features/F05-issue-detail-collaboration.md:1260",
    "slice": "a",
    "deps": [
     "F05:F05-U01"
@@ -10078,7 +10078,7 @@
    "acceptance": "RLS and composite FK tests; diff replace",
    "size": "S",
    "parallel_with": "U01",
-   "source": "features/F05-issue-detail-collaboration.md:1218",
+   "source": "features/F05-issue-detail-collaboration.md:1261",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -10115,7 +10115,7 @@
    "acceptance": "etag conflict, equal etag returns 200 without event or `sync_id`, coalescing per `(actor, field)` (2 min or blur), `FOR NO KEY UPDATE`, `ApplyTx` for every caller, mention diff, orphan anchors tests (anchor half is after first release, F05-U32); event emitted once",
    "size": "L",
    "parallel_with": "U05",
-   "source": "features/F05-issue-detail-collaboration.md:1219",
+   "source": "features/F05-issue-detail-collaboration.md:1262",
    "slice": "a",
    "deps": [
     "F05:F05-U01",
@@ -10150,7 +10150,7 @@
    "acceptance": "limits, sniff, checksum, customer scan rules (`files.scan.enabled` cannot be off while `customers` is on), `uploaded_by_id` binding, `complete` by the uploader only, download auth matrix",
    "size": "L",
    "parallel_with": "U04",
-   "source": "features/F05-issue-detail-collaboration.md:1220",
+   "source": "features/F05-issue-detail-collaboration.md:1263",
    "slice": "a",
    "deps": [
     "F05:F05-U03"
@@ -10185,7 +10185,7 @@
    "acceptance": "first-reference binding (unattached and uploaded by caller), IDOR tests per endpoint, visibility trigger interplay, counters on `issue_stats`, link attach, soft delete",
    "size": "M",
    "parallel_with": "U07",
-   "source": "features/F05-issue-detail-collaboration.md:1221",
+   "source": "features/F05-issue-detail-collaboration.md:1264",
    "slice": "a",
    "deps": [
     "F05:F05-U05"
@@ -10230,7 +10230,7 @@
    "acceptance": "RULE-10..19,22 tests; window logic; hidden-mention; exposure lock; send-and-set-status atomic",
    "size": "L",
    "parallel_with": "U06",
-   "source": "features/F05-issue-detail-collaboration.md:1222",
+   "source": "features/F05-issue-detail-collaboration.md:1265",
    "slice": "a",
    "deps": [
     "F05:F05-U01"
@@ -10265,7 +10265,7 @@
    "acceptance": "capabilities per role matrix; epoch cache invalidation",
    "size": "M",
    "parallel_with": "U01",
-   "source": "features/F05-issue-detail-collaboration.md:1223",
+   "source": "features/F05-issue-detail-collaboration.md:1266",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -10297,7 +10297,7 @@
    "acceptance": "RULE-40..42; convert atomic",
    "size": "M",
    "parallel_with": "U10",
-   "source": "features/F05-issue-detail-collaboration.md:1224",
+   "source": "features/F05-issue-detail-collaboration.md:1267",
    "slice": "b",
    "deps": [],
    "soft_deps": [],
@@ -10330,7 +10330,7 @@
    "acceptance": "RULE-50..53; rollups; auto/manual remaining",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F05-issue-detail-collaboration.md:1225",
+   "source": "features/F05-issue-detail-collaboration.md:1268",
    "slice": "b",
    "deps": [],
    "soft_deps": [],
@@ -10363,7 +10363,7 @@
    "acceptance": "RULE-60..65; cycle; behavior matrix",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F05-issue-detail-collaboration.md:1226",
+   "source": "features/F05-issue-detail-collaboration.md:1269",
    "slice": "a",
    "deps": [],
    "soft_deps": [],
@@ -10394,7 +10394,7 @@
    "acceptance": "keyset, filters, customer projection, group completion",
    "size": "M",
    "parallel_with": "U13",
-   "source": "features/F05-issue-detail-collaboration.md:1227",
+   "source": "features/F05-issue-detail-collaboration.md:1270",
    "slice": "a",
    "deps": [
     "F05:F05-U06",
@@ -10437,7 +10437,7 @@
    "acceptance": "assignee display modes (also on `Comment.author`, `resolved_by_id`, every `ActorRef`), relations to hidden issues omitted, mention and link labels resolved per viewer, `sample_user_ids` removed for customers and guests, section hiding; fuzz test no internal leak",
    "size": "M",
    "parallel_with": "U12",
-   "source": "features/F05-issue-detail-collaboration.md:1228",
+   "source": "features/F05-issue-detail-collaboration.md:1271",
    "slice": "a",
    "deps": [
     "F05:F05-U12"
@@ -10472,7 +10472,7 @@
    "acceptance": "spec valid; every response validated; mock used by UI",
    "size": "M",
    "parallel_with": "start day 1",
-   "source": "features/F05-issue-detail-collaboration.md:1229",
+   "source": "features/F05-issue-detail-collaboration.md:1272",
    "slice": "a",
    "deps": [
     "F05:F05-U01",
@@ -10532,7 +10532,7 @@
    "acceptance": "issues with 500 comments, 200 attachments, customer/guest users, restricted level",
    "size": "S",
    "parallel_with": "U14",
-   "source": "features/F05-issue-detail-collaboration.md:1230",
+   "source": "features/F05-issue-detail-collaboration.md:1273",
    "slice": "a",
    "deps": [
     "F05:F05-U01"
@@ -10565,7 +10565,7 @@
    "acceptance": "schema fixtures parity with Go; paste image; mention menu; read renderer without TipTap; `injectCSS:false` + adopted `pm-base.css`, open root only, popovers in the layer root (9.9, Spike patch (Nov 19), S3); editor chunk <= 160 KB gz (143 KB measured) and tables chunk <= 16 KB",
    "size": "L",
    "parallel_with": "U17",
-   "source": "features/F05-issue-detail-collaboration.md:1231",
+   "source": "features/F05-issue-detail-collaboration.md:1274",
    "slice": "a",
    "deps": [
     "F05:F05-U14"
@@ -10605,7 +10605,7 @@
    "acceptance": "peek < 100 ms from cache; read-only banners; routing `?peek=`",
    "size": "L",
    "parallel_with": "U16",
-   "source": "features/F05-issue-detail-collaboration.md:1232",
+   "source": "features/F05-issue-detail-collaboration.md:1275",
    "slice": "b",
    "deps": [
     "F05:F05-U14"
@@ -10639,7 +10639,7 @@
    "acceptance": "autosave states (debounce 2 s, 10 s max-wait), conflict flow",
    "size": "L",
    "parallel_with": "U19",
-   "source": "features/F05-issue-detail-collaboration.md:1233",
+   "source": "features/F05-issue-detail-collaboration.md:1276",
    "slice": "a",
    "deps": [
     "F05:F05-U16",
@@ -10674,7 +10674,7 @@
    "acceptance": "all switches honoured; optimistic rollback; internal/external guard",
    "size": "L",
    "parallel_with": "U18",
-   "source": "features/F05-issue-detail-collaboration.md:1234",
+   "source": "features/F05-issue-detail-collaboration.md:1277",
    "slice": "a",
    "deps": [
     "F05:F05-U16",
@@ -10709,7 +10709,7 @@
    "acceptance": "progress, cancel, paste, visibility, scan badges",
    "size": "M",
    "parallel_with": "U21",
-   "source": "features/F05-issue-detail-collaboration.md:1235",
+   "source": "features/F05-issue-detail-collaboration.md:1278",
    "slice": "a",
    "deps": [
     "F05:F05-U17"
@@ -10744,7 +10744,7 @@
    "acceptance": "`W`, duplicate dialog, convert",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F05-issue-detail-collaboration.md:1236",
+   "source": "features/F05-issue-detail-collaboration.md:1279",
    "slice": "b",
    "deps": [
     "F05:F05-U17"
@@ -10779,7 +10779,7 @@
    "acceptance": "grouped history; blocks hidden w/o atom",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F05-issue-detail-collaboration.md:1237",
+   "source": "features/F05-issue-detail-collaboration.md:1280",
    "slice": "b",
    "deps": [
     "F05:F05-U17"
@@ -10817,7 +10817,7 @@
    "acceptance": "axe 0 serious; pseudo-locale no overflow; shadow DOM harness passes",
    "size": "M",
    "parallel_with": "-",
-   "source": "features/F05-issue-detail-collaboration.md:1238",
+   "source": "features/F05-issue-detail-collaboration.md:1281",
    "slice": "a",
    "deps": [
     "F05:F05-U17",
@@ -10862,7 +10862,7 @@
    "acceptance": "scenarios in section 11 green; one contract test per `ApplyTx` caller; per-surface leak tests (S1 leak matrix rows L04 to L12)",
    "size": "L",
    "parallel_with": "-",
-   "source": "features/F05-issue-detail-collaboration.md:1239",
+   "source": "features/F05-issue-detail-collaboration.md:1282",
    "slice": "a",
    "deps": [
     "F05:F05-U01",
@@ -10940,7 +10940,7 @@
    "acceptance": "runbook for scanner, orphan jobs",
    "size": "S",
    "parallel_with": "-",
-   "source": "features/F05-issue-detail-collaboration.md:1240",
+   "source": "features/F05-issue-detail-collaboration.md:1283",
    "slice": "a",
    "deps": [
     "F05:F05-U01",
@@ -11022,7 +11022,7 @@
    "acceptance": "`InsertComments(ctx, tx, []CommentIn, BulkOptions) error` (source import or sync), `InsertWorklogs`, `InsertAttachments` (rows for already uploaded files); one outbox row per event with `envelope.suppress`; 10k-row batch inserts in one tx; rollback leaves no rows",
    "size": "M",
    "parallel_with": "F21-U10",
-   "source": "features/F05-issue-detail-collaboration.md:1241",
+   "source": "features/F05-issue-detail-collaboration.md:1284",
    "slice": "a",
    "deps": [
     "F05:F05-U06",
@@ -11059,7 +11059,7 @@
    "acceptance": "`CreateTx(ctx, tx, actor, issueID, in CreateInput) (*Comment, []Warning, error)` joins the caller transaction; `CreateInput.Source` in (ui, api, email, macro, canned, slack, teams, rule), `EmailMessageID`, `OriginalBodyJSON`, `OriginTag`. Test: rollback of caller removes the comment and its mentions/refs",
    "size": "S",
    "parallel_with": "F16-U05, F18, F20",
-   "source": "features/F05-issue-detail-collaboration.md:1242",
+   "source": "features/F05-issue-detail-collaboration.md:1285",
    "slice": "a",
    "deps": [
     "F05:F05-U07"
@@ -11096,7 +11096,7 @@
    "acceptance": "Registers `syncapi.Provider{Type, Bootstrap(ctx, a, sc, cur, limit) (Page, error), Hydrate(ctx, a, ids) (Hydrated, error), Coarse(a, alias) (frag, args)}` for Comment, Attachment, ChecklistItem, Worklog, Reaction with `authz.SQL` / S1 / customer projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms",
    "size": "M",
    "parallel_with": "F05-U17",
-   "source": "features/F05-issue-detail-collaboration.md:1243",
+   "source": "features/F05-issue-detail-collaboration.md:1286",
    "slice": "a",
    "deps": [
     "F05:F05-U07",
@@ -11137,7 +11137,7 @@
    "acceptance": "P0 cases (typing/Enter/Backspace/arrows, selection, IME, undo after composition, clipboard incl. image via `composedPath()`, marks/nodes, slash+mention popovers, bubble toolbar with transformed host, Tab/Esc, hostile host CSS) pass on Chromium, Firefox, WebKit with an open root; `injectCSS:false` check (0 `document.head` mutations); mount/unmount x10: listeners and heap flat; axe 0 violations; closed root is rejected by a lint rule; documents the manual cells (real Safari/IME)",
    "size": "M",
    "parallel_with": "U24",
-   "source": "features/F05-issue-detail-collaboration.md:1244",
+   "source": "features/F05-issue-detail-collaboration.md:1287",
    "slice": "a",
    "deps": [
     "F05:F05-U16",
@@ -11174,7 +11174,7 @@
    "acceptance": "comments, descriptions, peek and Mermaid/markdown blocks render only through the JSON renderer or `platform/sanitize` (no raw `dangerouslySetInnerHTML`); XSS corpus (`javascript:` href, `data:` image, SVG with handlers, mermaid labels with HTML, nested depth 25) yields inert output; server email HTML golden tests also pass the same corpus",
    "size": "M",
    "parallel_with": "F05-U29",
-   "source": "features/F05-issue-detail-collaboration.md:1245",
+   "source": "features/F05-issue-detail-collaboration.md:1288",
    "slice": "a",
    "deps": [
     "F05:F05-U02",
@@ -11211,7 +11211,7 @@
    "acceptance": "Same registry as the list menu (no second definition); property pickers omitted on the page; page-only items omitted when their feature is off; Remove lists only relation kinds present; keyboard parity with the list; axe 0 serious",
    "size": "M",
    "parallel_with": "F05-U37",
-   "source": "features/F05-issue-detail-collaboration.md:1251",
+   "source": "features/F05-issue-detail-collaboration.md:1294",
    "slice": "b",
    "deps": [
     "F05:F05-U17",
@@ -11249,7 +11249,7 @@
    "acceptance": "Visibility: internal comments only with `comment.read.internal`; 200 KB cap and `too_large`; same output for restricted viewers as for the detail (no hidden comments, no hidden sub-issues); contract test; cost 5",
    "size": "S",
    "parallel_with": "F05-U36",
-   "source": "features/F05-issue-detail-collaboration.md:1252",
+   "source": "features/F05-issue-detail-collaboration.md:1295",
    "slice": "a",
    "deps": [
     "F05:F05-U02",
@@ -15689,7 +15689,7 @@
    "acceptance": "spec lints; mock server serves every path with examples; `IssueSummary` refs resolve",
    "size": "M",
    "parallel_with": "all",
-   "source": "features/F09-triage-my-issues-home.md:1202",
+   "source": "features/F09-triage-my-issues-home.md:1204",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -15723,7 +15723,7 @@
    "acceptance": "migrations apply forward on 1M-row fixture; `EXPLAIN` uses new indexes",
    "size": "S",
    "parallel_with": "01",
-   "source": "features/F09-triage-my-issues-home.md:1203",
+   "source": "features/F09-triage-my-issues-home.md:1205",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -15761,7 +15761,7 @@
    "acceptance": "RULE-1,2,18; p95 < 150 ms on 1M issues with 5,000 pending; visibility predicate present",
    "size": "M",
    "parallel_with": "04",
-   "source": "features/F09-triage-my-issues-home.md:1204",
+   "source": "features/F09-triage-my-issues-home.md:1206",
    "slice": "",
    "deps": [
     "F09:F09-02"
@@ -15795,7 +15795,7 @@
    "acceptance": "RULE-7,10,15 table tests across blueprints (Software, Support, Blank)",
    "size": "S",
    "parallel_with": "03",
-   "source": "features/F09-triage-my-issues-home.md:1205",
+   "source": "features/F09-triage-my-issues-home.md:1207",
    "slice": "",
    "deps": [
     "F09:F09-02"
@@ -15830,7 +15830,7 @@
    "acceptance": "RULE-3..9, 34; gate_failed returns nothing persisted; events with one `change_group_id`",
    "size": "L",
    "parallel_with": "06,07",
-   "source": "features/F09-triage-my-issues-home.md:1206",
+   "source": "features/F09-triage-my-issues-home.md:1208",
    "slice": "",
    "deps": [
     "F09:F09-03",
@@ -15869,7 +15869,7 @@
    "acceptance": "RULE-10,11,14; external comment created; skipped warning; locales en + pseudo",
    "size": "M",
    "parallel_with": "05,07",
-   "source": "features/F09-triage-my-issues-home.md:1207",
+   "source": "features/F09-triage-my-issues-home.md:1209",
    "slice": "",
    "deps": [
     "F09:F09-03",
@@ -15909,7 +15909,7 @@
    "acceptance": "RULE-12,13,15; snooze presets by timezone; reopen emits `issue.triage_entered`",
    "size": "M",
    "parallel_with": "05,06",
-   "source": "features/F09-triage-my-issues-home.md:1208",
+   "source": "features/F09-triage-my-issues-home.md:1210",
    "slice": "",
    "deps": [
     "F09:F09-03",
@@ -15944,7 +15944,7 @@
    "acceptance": "RULE-17; 100 items partial failure; cost 5n",
    "size": "S",
    "parallel_with": "09",
-   "source": "features/F09-triage-my-issues-home.md:1209",
+   "source": "features/F09-triage-my-issues-home.md:1211",
    "slice": "",
    "deps": [
     "F09:F09-05",
@@ -15983,7 +15983,7 @@
    "acceptance": "RULE-16; job handles 10k due rows in batches without lock waits; skip-locked test",
    "size": "M",
    "parallel_with": "08",
-   "source": "features/F09-triage-my-issues-home.md:1210",
+   "source": "features/F09-triage-my-issues-home.md:1212",
    "slice": "",
    "deps": [
     "F09:F09-03",
@@ -16019,7 +16019,7 @@
    "acceptance": "trigger fires after commit; no-op when not pending; entitlement `triage_rules`; chain depth respected",
    "size": "M",
    "parallel_with": "11",
-   "source": "features/F09-triage-my-issues-home.md:1211",
+   "source": "features/F09-triage-my-issues-home.md:1213",
    "slice": "",
    "deps": [
     "F09:F09-05"
@@ -16054,7 +16054,7 @@
    "acceptance": "RULE-20..23; each tab p95 < 150 ms at 1M issues, 5k assigned, 20k subscribed; customers restricted",
    "size": "L",
    "parallel_with": "10,12",
-   "source": "features/F09-triage-my-issues-home.md:1212",
+   "source": "features/F09-triage-my-issues-home.md:1214",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -16093,7 +16093,7 @@
    "acceptance": "RULE-24..26; 200 cap; write throttle 60 s; cleanup on delete",
    "size": "M",
    "parallel_with": "11",
-   "source": "features/F09-triage-my-issues-home.md:1213",
+   "source": "features/F09-triage-my-issues-home.md:1215",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -16131,7 +16131,7 @@
    "acceptance": "RULE-27,28; `navigation` p95 < 100 ms with 40 teams; ETag 304; no item without permission",
    "size": "L",
    "parallel_with": "14",
-   "source": "features/F09-triage-my-issues-home.md:1214",
+   "source": "features/F09-triage-my-issues-home.md:1216",
    "slice": "",
    "deps": [
     "F09:F09-12"
@@ -16167,7 +16167,7 @@
    "acceptance": "RULE-27,29; locks enforced; `ignored_locked`; audit log",
    "size": "M",
    "parallel_with": "15",
-   "source": "features/F09-triage-my-issues-home.md:1215",
+   "source": "features/F09-triage-my-issues-home.md:1217",
    "slice": "",
    "deps": [
     "F09:F09-13"
@@ -16202,7 +16202,7 @@
    "acceptance": "RULE-30,31; 8 widgets; widget timeout isolation; `review_requests` unavailable without git",
    "size": "L",
    "parallel_with": "16",
-   "source": "features/F09-triage-my-issues-home.md:1216",
+   "source": "features/F09-triage-my-issues-home.md:1218",
    "slice": "",
    "deps": [
     "F09:F09-11",
@@ -16244,7 +16244,7 @@
    "acceptance": "list 5,000 rows 60 fps; `1/2/3/H`; optimistic removal + rollback; a11y live region",
    "size": "L",
    "parallel_with": "17,18",
-   "source": "features/F09-triage-my-issues-home.md:1217",
+   "source": "features/F09-triage-my-issues-home.md:1219",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -16281,7 +16281,7 @@
    "acceptance": "gate_failed inline retry; decline preview; duplicate search excludes self",
    "size": "L",
    "parallel_with": "16,18",
-   "source": "features/F09-triage-my-issues-home.md:1218",
+   "source": "features/F09-triage-my-issues-home.md:1220",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -16314,7 +16314,7 @@
    "acceptance": "writes the 3.6 keys; disabled states by plan",
    "size": "S",
    "parallel_with": "16,17",
-   "source": "features/F09-triage-my-issues-home.md:1219",
+   "source": "features/F09-triage-my-issues-home.md:1221",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -16347,7 +16347,7 @@
    "acceptance": "tabs, counts, tab state persistence, customer variant",
    "size": "M",
    "parallel_with": "20",
-   "source": "features/F09-triage-my-issues-home.md:1220",
+   "source": "features/F09-triage-my-issues-home.md:1222",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -16380,7 +16380,7 @@
    "acceptance": "widget cards, edit mode, reset, default picker",
    "size": "L",
    "parallel_with": "19",
-   "source": "features/F09-triage-my-issues-home.md:1221",
+   "source": "features/F09-triage-my-issues-home.md:1223",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -16419,7 +16419,7 @@
    "acceptance": "optimistic favorites; `Shift+F`; `O I`; locked items; reset",
    "size": "L",
    "parallel_with": "19,20",
-   "source": "features/F09-triage-my-issues-home.md:1222",
+   "source": "features/F09-triage-my-issues-home.md:1224",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -16453,7 +16453,7 @@
    "acceptance": "role selector, lock toggles, preview",
    "size": "M",
    "parallel_with": "21",
-   "source": "features/F09-triage-my-issues-home.md:1223",
+   "source": "features/F09-triage-my-issues-home.md:1225",
    "slice": "",
    "deps": [
     "F09:F09-14",
@@ -16491,7 +16491,7 @@
    "acceptance": "seeds deterministic; reused by perf and e2e",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F09-triage-my-issues-home.md:1224",
+   "source": "features/F09-triage-my-issues-home.md:1226",
    "slice": "",
    "deps": [
     "F09:F09-02"
@@ -16527,7 +16527,7 @@
    "acceptance": "every operation validated against `triage-home.yaml` (status, schema, error codes)",
    "size": "M",
    "parallel_with": "after handlers",
-   "source": "features/F09-triage-my-issues-home.md:1225",
+   "source": "features/F09-triage-my-issues-home.md:1227",
    "slice": "",
    "deps": [
     "F09:F09-01"
@@ -16563,7 +16563,7 @@
    "acceptance": "scenarios in section 11 pass on Floci + docker",
    "size": "M",
    "parallel_with": "last",
-   "source": "features/F09-triage-my-issues-home.md:1226",
+   "source": "features/F09-triage-my-issues-home.md:1228",
    "slice": "",
    "deps": [
     "F09:F09-02",
@@ -16639,7 +16639,7 @@
    "acceptance": "doc links resolve",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F09-triage-my-issues-home.md:1227",
+   "source": "features/F09-triage-my-issues-home.md:1229",
    "slice": "",
    "deps": [
     "F09:F09-01",
@@ -16723,7 +16723,7 @@
    "acceptance": "One level, limits 50 and 200, idempotent create, delete moves items to the root, move with `folder_id` and relative ids, tree order, unreadable targets hidden, RLS and own-rows tests, events `favorite_folder.*`",
    "size": "M",
    "parallel_with": "F09-28",
-   "source": "features/F09-triage-my-issues-home.md:1228",
+   "source": "features/F09-triage-my-issues-home.md:1230",
    "slice": "",
    "deps": [
     "F09:F09-12"
@@ -16760,7 +16760,7 @@
    "acceptance": "Linear-style menus (Copy URL, Move to, Remove favorite; Copy URLs, Rename, Remove folder); drag and keyboard reorder with announcements; optimistic moves with rollback on `limit_reached`; open state in `shell_layout.favorites_open`; axe 0 serious",
    "size": "M",
    "parallel_with": "F09-27",
-   "source": "features/F09-triage-my-issues-home.md:1229",
+   "source": "features/F09-triage-my-issues-home.md:1231",
    "slice": "",
    "deps": [
     "F09:F09-21",
@@ -16797,7 +16797,7 @@
    "acceptance": "Lists server drafts newest first; Resume opens the composer with the draft; Delete with undo toast; hidden for customers; badge hidden at zero; empty state",
    "size": "M",
    "parallel_with": "F09-30",
-   "source": "features/F09-triage-my-issues-home.md:1230",
+   "source": "features/F09-triage-my-issues-home.md:1232",
    "slice": "",
    "deps": [
     "F04:F04-U24",
@@ -16837,7 +16837,7 @@
    "acceptance": "Badge from `inbox_counters` realtime, capped at 99+; `shell_layout.inbox_badge` persisted; Mark all as read calls F17 `all_read`; locked items cannot be hidden (RULE-27); menu entries omitted without their atom",
    "size": "S",
    "parallel_with": "F09-29",
-   "source": "features/F09-triage-my-issues-home.md:1231",
+   "source": "features/F09-triage-my-issues-home.md:1233",
    "slice": "",
    "deps": [
     "F09:F09-21",
@@ -16877,7 +16877,7 @@
    "acceptance": "Limits, idempotency, tenant isolation (RLS), cross-user isolation, folder delete keeps items, order after concurrent moves, drafts count equals list, badge updates on realtime",
    "size": "S",
    "parallel_with": "",
-   "source": "features/F09-triage-my-issues-home.md:1232",
+   "source": "features/F09-triage-my-issues-home.md:1234",
    "slice": "",
    "deps": [
     "F09:F09-27",
@@ -25270,7 +25270,7 @@
    "acceptance": "up/down apply on empty and populated DB; indexes created `CONCURRENTLY`; `claim_due_sla` only executable by `draqen_system`; RLS unchanged",
    "size": "S",
    "parallel_with": "U02, U18",
-   "source": "features/F15-sla-calendars.md:1883",
+   "source": "features/F15-sla-calendars.md:1885",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -25308,7 +25308,7 @@
    "acceptance": "V17-V21 pass; gap/overlap rules; cache evicts on version change",
    "size": "M",
    "parallel_with": "U01, U03*",
-   "source": "features/F15-sla-calendars.md:1884",
+   "source": "features/F15-sla-calendars.md:1886",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -25342,7 +25342,7 @@
    "acceptance": "V1-V24 and P1-P6 pass; Advance p99 < 50 us typical (benchmark)",
    "size": "M",
    "parallel_with": "U04",
-   "source": "features/F15-sla-calendars.md:1885",
+   "source": "features/F15-sla-calendars.md:1887",
    "slice": "",
    "deps": [
     "F15:U02"
@@ -25376,7 +25376,7 @@
    "acceptance": "CRUD with RLS tests; composite FK errors mapped; keyset lists",
    "size": "M",
    "parallel_with": "U03, U05",
-   "source": "features/F15-sla-calendars.md:1886",
+   "source": "features/F15-sla-calendars.md:1888",
    "slice": "",
    "deps": [
     "F15:U01"
@@ -25409,7 +25409,7 @@
    "acceptance": "precedence table tests incl. disabled/team mismatch; trace complete; cache probe",
    "size": "M",
    "parallel_with": "U03",
-   "source": "features/F15-sla-calendars.md:1887",
+   "source": "features/F15-sla-calendars.md:1889",
    "slice": "",
    "deps": [
     "F15:U04"
@@ -25450,7 +25450,7 @@
    "acceptance": "S1, S2, S6; RULE-1..20; `issue_support.sla_*` written per 8.7; no-op writes skipped",
    "size": "L",
    "parallel_with": "U10, U14",
-   "source": "features/F15-sla-calendars.md:1888",
+   "source": "features/F15-sla-calendars.md:1890",
    "slice": "",
    "deps": [
     "F15:U03",
@@ -25491,7 +25491,7 @@
    "acceptance": "S3, S4, S5, S7, S11, S12; RULE-8, 15, 16, 31",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F15-sla-calendars.md:1889",
+   "source": "features/F15-sla-calendars.md:1891",
    "slice": "",
    "deps": [
     "F15:U06"
@@ -25526,7 +25526,7 @@
    "acceptance": "in-tx hook invoked by issues/comments; async consumer idempotent (double delivery test); payloads match addendum",
    "size": "M",
    "parallel_with": "U09, U10",
-   "source": "features/F15-sla-calendars.md:1890",
+   "source": "features/F15-sla-calendars.md:1892",
    "slice": "",
    "deps": [
     "F15:U06"
@@ -25560,7 +25560,7 @@
    "acceptance": "S8, S9, S10; duplicate messages fire once; catch-up; imminent delayed messages",
    "size": "M",
    "parallel_with": "U10",
-   "source": "features/F15-sla-calendars.md:1891",
+   "source": "features/F15-sla-calendars.md:1893",
    "slice": "",
    "deps": [
     "F15:U07",
@@ -25598,7 +25598,7 @@
    "acceptance": "RULE-38..42; 409/422 paths; audit security row; idempotency",
    "size": "M",
    "parallel_with": "U11, U14",
-   "source": "features/F15-sla-calendars.md:1892",
+   "source": "features/F15-sla-calendars.md:1894",
    "slice": "",
    "deps": [
     "F15:U06"
@@ -25634,7 +25634,7 @@
    "acceptance": "RULE-43, 46; section diff permissions; limits; contract tests",
    "size": "L",
    "parallel_with": "U12, U13",
-   "source": "features/F15-sla-calendars.md:1893",
+   "source": "features/F15-sla-calendars.md:1895",
    "slice": "",
    "deps": [
     "F15:U04"
@@ -25669,7 +25669,7 @@
    "acceptance": "RULE-47; etag conflicts; trace output",
    "size": "S",
    "parallel_with": "U11, U13",
-   "source": "features/F15-sla-calendars.md:1894",
+   "source": "features/F15-sla-calendars.md:1896",
    "slice": "",
    "deps": [
     "F15:U05"
@@ -25705,7 +25705,7 @@
    "acceptance": "RULE-18..22; 03 publish tx integration test; job resumable",
    "size": "M",
    "parallel_with": "U11, U12",
-   "source": "features/F15-sla-calendars.md:1895",
+   "source": "features/F15-sla-calendars.md:1897",
    "slice": "",
    "deps": [
     "F15:U06"
@@ -25744,7 +25744,7 @@
    "acceptance": "RULE-32..37; ICS fixtures (RRULE, all-day, invalid); preview segments match vectors; limits",
    "size": "L",
    "parallel_with": "U10, U11",
-   "source": "features/F15-sla-calendars.md:1896",
+   "source": "features/F15-sla-calendars.md:1898",
    "slice": "",
    "deps": [
     "F15:U03",
@@ -25785,7 +25785,7 @@
    "acceptance": "RULE-44, 45, 48, 52; resumable batches; dry-run equals job outcome on fixture",
    "size": "M",
    "parallel_with": "U16",
-   "source": "features/F15-sla-calendars.md:1897",
+   "source": "features/F15-sla-calendars.md:1899",
    "slice": "",
    "deps": [
     "F15:U07",
@@ -25823,7 +25823,7 @@
    "acceptance": "compliance/percentile vectors; team scope intersection; restricted_hidden; CSV export",
    "size": "M",
    "parallel_with": "U15, U17",
-   "source": "features/F15-sla-calendars.md:1898",
+   "source": "features/F15-sla-calendars.md:1900",
    "slice": "",
    "deps": [
     "F15:U04"
@@ -25859,7 +25859,7 @@
    "acceptance": "RULE-49, 50; no key when setting off; customers get 403 on `/sla`",
    "size": "S",
    "parallel_with": "U16",
-   "source": "features/F15-sla-calendars.md:1899",
+   "source": "features/F15-sla-calendars.md:1901",
    "slice": "",
    "deps": [
     "F15:U04"
@@ -25893,7 +25893,7 @@
    "acceptance": "spec lints; every handler response validates against schema; problem codes covered",
    "size": "M",
    "parallel_with": "U01",
-   "source": "features/F15-sla-calendars.md:1900",
+   "source": "features/F15-sla-calendars.md:1902",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -25925,7 +25925,7 @@
    "acceptance": "fixtures for 3 calendars, 2 policies, 20 issues; MSW handlers for every path; fake clock helper",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F15-sla-calendars.md:1901",
+   "source": "features/F15-sla-calendars.md:1903",
    "slice": "",
    "deps": [
     "F15:U18"
@@ -25964,7 +25964,7 @@
    "acceptance": "countdown text vectors; one shared interval; sort/filter local evaluation; a11y labels",
    "size": "M",
    "parallel_with": "U19",
-   "source": "features/F15-sla-calendars.md:1902",
+   "source": "features/F15-sla-calendars.md:1904",
    "slice": "",
    "deps": [
     "F15:U18"
@@ -26000,7 +26000,7 @@
    "acceptance": "states loading/empty/error/forbidden/offline; 409 flow keeps reason; focus management",
    "size": "M",
    "parallel_with": "U22",
-   "source": "features/F15-sla-calendars.md:1903",
+   "source": "features/F15-sla-calendars.md:1905",
    "slice": "",
    "deps": [
     "F15:U10",
@@ -26035,7 +26035,7 @@
    "acceptance": "matrix keyboard nav; validation; draft persistence; publish request body matches contract",
    "size": "L",
    "parallel_with": "U23, U24",
-   "source": "features/F15-sla-calendars.md:1904",
+   "source": "features/F15-sla-calendars.md:1906",
    "slice": "",
    "deps": [
     "F15:U11",
@@ -26071,7 +26071,7 @@
    "acceptance": "ladder interactions; one high-risk warning; 403 forbidden_section handling",
    "size": "M",
    "parallel_with": "U24, U25",
-   "source": "features/F15-sla-calendars.md:1905",
+   "source": "features/F15-sla-calendars.md:1907",
    "slice": "",
    "deps": [
     "F15:U22"
@@ -26104,7 +26104,7 @@
    "acceptance": "weekly grid edit; ICS dropzone; preview debounce/cancel; recalculation banner",
    "size": "L",
    "parallel_with": "U23, U25",
-   "source": "features/F15-sla-calendars.md:1906",
+   "source": "features/F15-sla-calendars.md:1908",
    "slice": "",
    "deps": [
     "F15:U14",
@@ -26139,7 +26139,7 @@
    "acceptance": "drag + keyboard reorder; trace render; etag conflict dialog",
    "size": "M",
    "parallel_with": "U23, U24",
-   "source": "features/F15-sla-calendars.md:1907",
+   "source": "features/F15-sla-calendars.md:1909",
    "slice": "",
    "deps": [
     "F15:U12",
@@ -26174,7 +26174,7 @@
    "acceptance": "KPI/trend/table/at-risk/overrides; table alternative for chart; export flow; freshness chip",
    "size": "L",
    "parallel_with": "U25",
-   "source": "features/F15-sla-calendars.md:1908",
+   "source": "features/F15-sla-calendars.md:1910",
    "slice": "",
    "deps": [
     "F15:U16",
@@ -26209,7 +26209,7 @@
    "acceptance": "dry-run counts, samples, extrapolation notice; confirm enqueues once",
    "size": "M",
    "parallel_with": "U26",
-   "source": "features/F15-sla-calendars.md:1909",
+   "source": "features/F15-sla-calendars.md:1911",
    "slice": "",
    "deps": [
     "F15:U15",
@@ -26244,7 +26244,7 @@
    "acceptance": "scenarios in section 11.5 green",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F15-sla-calendars.md:1910",
+   "source": "features/F15-sla-calendars.md:1912",
    "slice": "",
    "deps": [
     "F15:U09",
@@ -26285,7 +26285,7 @@
    "acceptance": "metrics exist, alarms test-fire, runbook covers tick lag and horizon fallback",
    "size": "S",
    "parallel_with": "U28",
-   "source": "features/F15-sla-calendars.md:1911",
+   "source": "features/F15-sla-calendars.md:1913",
    "slice": "",
    "deps": [
     "F15:U09"
@@ -26318,7 +26318,7 @@
    "acceptance": "`sla.Service.AttachPolicy(ctx, tx, issueID, policyID uuid.UUID) error` writes an explicit applicability override for the issue (`sla_overrides` action `change_policy`, audited), rejects with `sla_policy_not_allowed` when the actor lacks `sla.policy.manage`, then `Recompute(CauseTriage)`. Test: allowed and forbidden actor paths, audit row written",
    "size": "S",
    "parallel_with": "F09",
-   "source": "features/F15-sla-calendars.md:1912",
+   "source": "features/F15-sla-calendars.md:1914",
    "slice": "",
    "deps": [
     "F15:U05"
@@ -26354,7 +26354,7 @@
    "acceptance": "RULE-56: default excludes cancelled; setting true includes them as on-time hits; `compliance_includes_canceled` in response and CSV header; team override beats workspace; vectors with zero denominator; timers/escalations unchanged by toggling",
    "size": "S",
    "parallel_with": "U32",
-   "source": "features/F15-sla-calendars.md:1913",
+   "source": "features/F15-sla-calendars.md:1915",
    "slice": "",
    "deps": [
     "F15:U16"
@@ -26388,7 +26388,7 @@
    "acceptance": "toggle with explanation and before/after hint; report KPI tile shows the label \"includes cancelled tickets\" when on; a11y; en + de strings",
    "size": "S",
    "parallel_with": "U31",
-   "source": "features/F15-sla-calendars.md:1914",
+   "source": "features/F15-sla-calendars.md:1916",
    "slice": "",
    "deps": [
     "F15:U24",
@@ -31534,7 +31534,7 @@
    "acceptance": "spectral lint passes; schemas generate DTOs; examples validate",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F20-integrations-git-slack-teams.md:1187",
+   "source": "features/F20-integrations-git-slack-teams.md:1189",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -31570,7 +31570,7 @@
    "acceptance": "mocks serve OAuth, repos, branch, webhook payloads (>= 6 per provider incl. signatures); used by every integration test",
    "size": "M",
    "parallel_with": "U03-U06",
-   "source": "features/F20-integrations-git-slack-teams.md:1188",
+   "source": "features/F20-integrations-git-slack-teams.md:1190",
    "slice": "",
    "deps": [
     "F20:F20-U01"
@@ -31603,7 +31603,7 @@
    "acceptance": "register/lookup; descriptor drives UI capability flags; contract test for interface fakes",
    "size": "S",
    "parallel_with": "U04 U05 U06",
-   "source": "features/F20-integrations-git-slack-teams.md:1189",
+   "source": "features/F20-integrations-git-slack-teams.md:1191",
    "slice": "",
    "deps": [
     "F20:F20-U01"
@@ -31636,7 +31636,7 @@
    "acceptance": "seal/open round-trip with wrong AAD failing; no secret in logs (static + runtime test); rewrap idempotent; local KEK mode",
    "size": "M",
    "parallel_with": "U03 U05 U06",
-   "source": "features/F20-integrations-git-slack-teams.md:1190",
+   "source": "features/F20-integrations-git-slack-teams.md:1192",
    "slice": "",
    "deps": [
     "F20:F20-U01"
@@ -31669,7 +31669,7 @@
    "acceptance": "blocks metadata IP, rebinding test, redirect to private blocked, custom CA works, allow-list CIDR honoured",
    "size": "M",
    "parallel_with": "U03 U04 U06",
-   "source": "features/F20-integrations-git-slack-teams.md:1191",
+   "source": "features/F20-integrations-git-slack-teams.md:1193",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -31702,7 +31702,7 @@
    "acceptance": "transitions per RULE-4 table-driven; single event per transition; backoff schedule",
    "size": "M",
    "parallel_with": "U05",
-   "source": "features/F20-integrations-git-slack-teams.md:1192",
+   "source": "features/F20-integrations-git-slack-teams.md:1194",
    "slice": "",
    "deps": [
     "F20:F20-U03",
@@ -31737,7 +31737,7 @@
    "acceptance": "endpoints per contract; limit 402; state single-use; idempotent connect; audit events",
    "size": "L",
    "parallel_with": "U08",
-   "source": "features/F20-integrations-git-slack-teams.md:1193",
+   "source": "features/F20-integrations-git-slack-teams.md:1195",
    "slice": "",
    "deps": [
     "F20:F20-U03",
@@ -31775,7 +31775,7 @@
    "acceptance": "signature reject before parse; 413; duplicate -> 200; unknown integration indistinguishable; receipts written",
    "size": "M",
    "parallel_with": "U07",
-   "source": "features/F20-integrations-git-slack-teams.md:1194",
+   "source": "features/F20-integrations-git-slack-teams.md:1196",
    "slice": "",
    "deps": [
     "F20:F20-U03",
@@ -31810,7 +31810,7 @@
    "acceptance": "all `GitAdapter` methods vs mock; Enterprise base URL; hook register; checks aggregation",
    "size": "L",
    "parallel_with": "U10 U11",
-   "source": "features/F20-integrations-git-slack-teams.md:1195",
+   "source": "features/F20-integrations-git-slack-teams.md:1197",
    "slice": "",
    "deps": [
     "F20:F20-U03",
@@ -31847,7 +31847,7 @@
    "acceptance": "MR hook, pipeline hook, approvals; self-managed with CA",
    "size": "L",
    "parallel_with": "U09 U11",
-   "source": "features/F20-integrations-git-slack-teams.md:1196",
+   "source": "features/F20-integrations-git-slack-teams.md:1198",
    "slice": "",
    "deps": [
     "F20:F20-U03",
@@ -31886,7 +31886,7 @@
    "acceptance": "PR events, commit statuses, Server polling",
    "size": "L",
    "parallel_with": "U09 U10",
-   "source": "features/F20-integrations-git-slack-teams.md:1197",
+   "source": "features/F20-integrations-git-slack-teams.md:1199",
    "slice": "",
    "deps": [
     "F20:F20-U03",
@@ -31924,7 +31924,7 @@
    "acceptance": "RULE-10..14, 16 vectors (>= 60); stale event drop; tombstone; reader used by gate test",
    "size": "M",
    "parallel_with": "U13",
-   "source": "features/F20-integrations-git-slack-teams.md:1198",
+   "source": "features/F20-integrations-git-slack-teams.md:1200",
    "slice": "",
    "deps": [
     "F20:F20-U08"
@@ -31959,7 +31959,7 @@
    "acceptance": "link/unlink/verify per contract; `hook_status` events; auto vs manual",
    "size": "M",
    "parallel_with": "U12",
-   "source": "features/F20-integrations-git-slack-teams.md:1199",
+   "source": "features/F20-integrations-git-slack-teams.md:1201",
    "slice": "",
    "deps": [
     "F20:F20-U09",
@@ -31994,7 +31994,7 @@
    "acceptance": "PUT replaces atomically; never-backwards, require_all_merged, gate-blocked outcome tested end to end",
    "size": "M",
    "parallel_with": "U15",
-   "source": "features/F20-integrations-git-slack-teams.md:1200",
+   "source": "features/F20-integrations-git-slack-teams.md:1202",
    "slice": "",
    "deps": [
     "F20:F20-U12"
@@ -32033,7 +32033,7 @@
    "acceptance": "name vectors; ambiguity 409; idempotent existing branch; manual URL parser for 3 providers",
    "size": "M",
    "parallel_with": "U14",
-   "source": "features/F20-integrations-git-slack-teams.md:1201",
+   "source": "features/F20-integrations-git-slack-teams.md:1203",
    "slice": "",
    "deps": [
     "F20:F20-U09",
@@ -32072,7 +32072,7 @@
    "acceptance": "golden JSON for Block Kit and Adaptive Card; external variant has no buttons",
    "size": "M",
    "parallel_with": "U17 U18",
-   "source": "features/F20-integrations-git-slack-teams.md:1202",
+   "source": "features/F20-integrations-git-slack-teams.md:1204",
    "slice": "",
    "deps": [
     "F20:F20-U03"
@@ -32105,7 +32105,7 @@
    "acceptance": "signature v0 +-5 min; url_verification; channel list pickers; Connect detection",
    "size": "L",
    "parallel_with": "U18 U19",
-   "source": "features/F20-integrations-git-slack-teams.md:1203",
+   "source": "features/F20-integrations-git-slack-teams.md:1205",
    "slice": "",
    "deps": [
     "F20:F20-U03",
@@ -32144,7 +32144,7 @@
    "acceptance": "JWT validation incl. `serviceUrl`; proactive post; message extension",
    "size": "L",
    "parallel_with": "U17",
-   "source": "features/F20-integrations-git-slack-teams.md:1204",
+   "source": "features/F20-integrations-git-slack-teams.md:1206",
    "slice": "",
    "deps": [
     "F20:F20-U03",
@@ -32183,7 +32183,7 @@
    "acceptance": "RULE-28..30 table tests; recheck before post; level binding",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F20-integrations-git-slack-teams.md:1205",
+   "source": "features/F20-integrations-git-slack-teams.md:1207",
    "slice": "",
    "deps": [
     "F20:F20-U17",
@@ -32218,7 +32218,7 @@
    "acceptance": "link flows; tenant membership check; `Sender` contract with dispatcher",
    "size": "M",
    "parallel_with": "U19",
-   "source": "features/F20-integrations-git-slack-teams.md:1206",
+   "source": "features/F20-integrations-git-slack-teams.md:1208",
    "slice": "",
    "deps": [
     "F20:F20-U17",
@@ -32254,7 +32254,7 @@
    "acceptance": "3 s ack; create as linked user; idempotent per message; unlinked prompt",
    "size": "L",
    "parallel_with": "U22",
-   "source": "features/F20-integrations-git-slack-teams.md:1207",
+   "source": "features/F20-integrations-git-slack-teams.md:1209",
    "slice": "",
    "deps": [
     "F20:F20-U17",
@@ -32291,7 +32291,7 @@
    "acceptance": "echo suppression; internal never to external; inbound visibility rules; edit/delete handling",
    "size": "L",
    "parallel_with": "U21",
-   "source": "features/F20-integrations-git-slack-teams.md:1208",
+   "source": "features/F20-integrations-git-slack-teams.md:1210",
    "slice": "",
    "deps": [
     "F20:F20-U19",
@@ -32328,7 +32328,7 @@
    "acceptance": "minimal unfurl rules; button authz as linked user; conflict refresh; gate message",
    "size": "M",
    "parallel_with": "U22",
-   "source": "features/F20-integrations-git-slack-teams.md:1209",
+   "source": "features/F20-integrations-git-slack-teams.md:1211",
    "slice": "",
    "deps": [
     "F20:F20-U19",
@@ -32363,7 +32363,7 @@
    "acceptance": "reaction/message/mention; stub requester; idempotent",
    "size": "M",
    "parallel_with": "U22 U23",
-   "source": "features/F20-integrations-git-slack-teams.md:1210",
+   "source": "features/F20-integrations-git-slack-teams.md:1212",
    "slice": "",
    "deps": [
     "F20:F20-U17",
@@ -32400,7 +32400,7 @@
    "acceptance": "RULE-31, 32, 33; CRUD, preview, runs per contract; exactly once with worker retry",
    "size": "L",
    "parallel_with": "U22",
-   "source": "features/F20-integrations-git-slack-teams.md:1211",
+   "source": "features/F20-integrations-git-slack-teams.md:1213",
    "slice": "",
    "deps": [
     "F20:F20-U19"
@@ -32439,7 +32439,7 @@
    "acceptance": "all states; hook badge; secret shown once; a11y axe clean",
    "size": "L",
    "parallel_with": "U27 U28",
-   "source": "features/F20-integrations-git-slack-teams.md:1212",
+   "source": "features/F20-integrations-git-slack-teams.md:1214",
    "slice": "",
    "deps": [
     "F20:F20-U07",
@@ -32477,7 +32477,7 @@
    "acceptance": "pickers, audience chips, test message",
    "size": "M",
    "parallel_with": "U26 U28",
-   "source": "features/F20-integrations-git-slack-teams.md:1213",
+   "source": "features/F20-integrations-git-slack-teams.md:1215",
    "slice": "",
    "deps": [
     "F20:F20-U07",
@@ -32516,7 +32516,7 @@
    "acceptance": "text builder keyboard flow; external-unsafe template error; preview highlighting",
    "size": "L",
    "parallel_with": "U26 U27",
-   "source": "features/F20-integrations-git-slack-teams.md:1214",
+   "source": "features/F20-integrations-git-slack-teams.md:1216",
    "slice": "",
    "deps": [
     "F20:F20-U25"
@@ -32549,7 +32549,7 @@
    "acceptance": "no spinner on local data; copy-branch shortcut; hidden when no integration",
    "size": "M",
    "parallel_with": "U26",
-   "source": "features/F20-integrations-git-slack-teams.md:1215",
+   "source": "features/F20-integrations-git-slack-teams.md:1217",
    "slice": "",
    "deps": [
     "F20:F20-U12",
@@ -32592,7 +32592,7 @@
    "acceptance": "every operation validated against `contract/integrations.yaml` incl. problem codes",
    "size": "M",
    "parallel_with": "all",
-   "source": "features/F20-integrations-git-slack-teams.md:1216",
+   "source": "features/F20-integrations-git-slack-teams.md:1218",
    "slice": "",
    "deps": [
     "F20:F20-U01"
@@ -32626,7 +32626,7 @@
    "acceptance": "scenarios of section 11 green in CI against mocks (Floci/docker)",
    "size": "L",
    "parallel_with": "none",
-   "source": "features/F20-integrations-git-slack-teams.md:1217",
+   "source": "features/F20-integrations-git-slack-teams.md:1219",
    "slice": "",
    "deps": [
     "F20:F20-U26",
@@ -32668,7 +32668,7 @@
    "acceptance": "setup guides incl. required provider scopes and self-hosted notes",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F20-integrations-git-slack-teams.md:1218",
+   "source": "features/F20-integrations-git-slack-teams.md:1220",
    "slice": "",
    "deps": [
     "F20:F20-U01",
@@ -32763,7 +32763,7 @@
    "acceptance": "Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for Integration (admins only) and ChatThreadLink (issue-scoped) with `authz.SQL` / S1 / customer projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms",
    "size": "M",
    "parallel_with": "F17-U14",
-   "source": "features/F20-integrations-git-slack-teams.md:1219",
+   "source": "features/F20-integrations-git-slack-teams.md:1221",
    "slice": "",
    "deps": [
     "F17:F17-U14",
@@ -32803,7 +32803,7 @@
    "acceptance": "RULE-24: >= 40 vectors (case variants, leading whitespace/mention, tag mid-message ignored, conflicting tags, quoted/code tag, empty after strip); external only with internal author + `issue.comment.external` + `allow_external_replies` + customer_shared issue; every failure -> internal with one notice; audit `security` row; same results as F16 composer toggle contract test",
    "size": "M",
    "parallel_with": "F20-U35",
-   "source": "features/F20-integrations-git-slack-teams.md:1220",
+   "source": "features/F20-integrations-git-slack-teams.md:1222",
    "slice": "",
    "deps": [
     "F20:F20-U20",
@@ -32840,7 +32840,7 @@
    "acceptance": "PATCH link toggles flag with audit; shared instance app is default; custom app credentials accepted only when `integrations.custom_chat_apps` true (else 403 `custom_app_disabled`), always allowed on on-prem profile; secrets via `integrations.Get` only",
    "size": "M",
    "parallel_with": "F20-U34",
-   "source": "features/F20-integrations-git-slack-teams.md:1221",
+   "source": "features/F20-integrations-git-slack-teams.md:1223",
    "slice": "",
    "deps": [
     "F20:F20-U17",
@@ -32879,7 +32879,7 @@
    "acceptance": "toggle with explanation and tag examples; custom app panel hidden unless enabled; en + de strings; axe clean",
    "size": "S",
    "parallel_with": "F20-U34",
-   "source": "features/F20-integrations-git-slack-teams.md:1222",
+   "source": "features/F20-integrations-git-slack-teams.md:1224",
    "slice": "",
    "deps": [
     "F20:F20-U27",
@@ -32917,7 +32917,7 @@
    "acceptance": "`CRMAdapter` registered via the registry; descriptor (auth `oauth_pkce`, entitlement `crm_<system>`, required scopes, capabilities pull/push/webhook) drives the UI card; shared OAuth state, vault, safehttp and health state machine reused (no copies); mock CRM OAuth server for tests; contract enum includes `salesforce`, `hubspot`",
    "size": "M",
    "parallel_with": "F20-U09",
-   "source": "features/F20-integrations-git-slack-teams.md:1223",
+   "source": "features/F20-integrations-git-slack-teams.md:1225",
    "slice": "",
    "deps": [
     "F20:F20-U03",
@@ -32955,7 +32955,7 @@
    "acceptance": "spec `ui/preferences.md` Connected accounts; link starts the OAuth or bot-consent flow; unlink keeps past attribution; rows hidden when the integration is not installed",
    "size": "S",
    "parallel_with": "none",
-   "source": "features/F20-integrations-git-slack-teams.md:1224",
+   "source": "features/F20-integrations-git-slack-teams.md:1226",
    "slice": "",
    "deps": [
     "F20:F20-U17",
@@ -35717,7 +35717,7 @@
    "acceptance": "spec lints (spectral), generated Go stubs compile, mock server serves all paths with fixtures for every widget type and every `hidden.state`",
    "size": "M",
    "parallel_with": "all",
-   "source": "features/F23-dashboards-analytics.md:1483",
+   "source": "features/F23-dashboards-analytics.md:1485",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -35753,7 +35753,7 @@
    "acceptance": "unit tests: invalid specs rejected with JSON pointers; global filter merge table-driven (6 dims x 5 sources); date preset resolution incl. week start/tz",
    "size": "M",
    "parallel_with": "U3, U7",
-   "source": "features/F23-dashboards-analytics.md:1484",
+   "source": "features/F23-dashboards-analytics.md:1486",
    "slice": "",
    "deps": [
     "F00:U00",
@@ -35787,7 +35787,7 @@
    "acceptance": "compiles Plan -> SQL per 8.4; golden SQL snapshots; runs on seeded Floci PG; per-spec `statement_timeout` honoured",
    "size": "L",
    "parallel_with": "U4",
-   "source": "features/F23-dashboards-analytics.md:1485",
+   "source": "features/F23-dashboards-analytics.md:1487",
    "slice": "",
    "deps": [
     "F23:U2"
@@ -35824,7 +35824,7 @@
    "acceptance": "rule 1-6 tests (each rule has a case); histogram percentile error <= 20% worst case on synthetic skew; cache key isolation by `visibility_hash`",
    "size": "L",
    "parallel_with": "U3",
-   "source": "features/F23-dashboards-analytics.md:1486",
+   "source": "features/F23-dashboards-analytics.md:1488",
    "slice": "",
    "deps": [
     "F23:U2"
@@ -35858,7 +35858,7 @@
    "acceptance": "the 8 acceptance tests of 04 12.10 pass; constant-shape timing test",
    "size": "M",
    "parallel_with": "U6",
-   "source": "features/F23-dashboards-analytics.md:1487",
+   "source": "features/F23-dashboards-analytics.md:1489",
    "slice": "",
    "deps": [
     "F23:U3"
@@ -35898,7 +35898,7 @@
    "acceptance": "SQL per 8.4 verified on dataset; schema validation; CSV columns; drill fragments",
    "size": "M",
    "parallel_with": "U7, U8",
-   "source": "features/F23-dashboards-analytics.md:1488",
+   "source": "features/F23-dashboards-analytics.md:1490",
    "slice": "",
    "deps": [
     "F23:U2",
@@ -35935,7 +35935,7 @@
    "acceptance": "cfd/lead/cycle/aging/throughput return expected values vs fixtures; ideal line; today live point",
    "size": "M",
    "parallel_with": "U6, U8",
-   "source": "features/F23-dashboards-analytics.md:1489",
+   "source": "features/F23-dashboards-analytics.md:1491",
    "slice": "",
    "deps": [
     "F23:U2",
@@ -35973,7 +35973,7 @@
    "acceptance": "permissions (`sla.report.read`, customer scope) enforced; live widgets use issue-list compiler; money conversion",
    "size": "M",
    "parallel_with": "U6, U7",
-   "source": "features/F23-dashboards-analytics.md:1490",
+   "source": "features/F23-dashboards-analytics.md:1492",
    "slice": "",
    "deps": [
     "F23:U2",
@@ -36013,7 +36013,7 @@
    "acceptance": "batching 15 s, dirty collapse at 5000, security events purge cache, replay-safe (idempotency test)",
    "size": "M",
    "parallel_with": "U10",
-   "source": "features/F23-dashboards-analytics.md:1491",
+   "source": "features/F23-dashboards-analytics.md:1493",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -36048,7 +36048,7 @@
    "acceptance": "SQL of 8.3; equality of rollup vs brute-force query on a 100k-issue fixture for 30 days; timezone edge (DST day)",
    "size": "L",
    "parallel_with": "U11, U12",
-   "source": "features/F23-dashboards-analytics.md:1492",
+   "source": "features/F23-dashboards-analytics.md:1494",
    "slice": "",
    "deps": [
     "F23:U9"
@@ -36084,7 +36084,7 @@
    "acceptance": "`sla_stats_daily` matches `issue_sla` brute force incl. late-met and breach-after-outage; time recompute handles edit/delete",
    "size": "L",
    "parallel_with": "U10, U12",
-   "source": "features/F23-dashboards-analytics.md:1493",
+   "source": "features/F23-dashboards-analytics.md:1495",
    "slice": "",
    "deps": [
     "F23:U9"
@@ -36119,7 +36119,7 @@
    "acceptance": "burndown snapshots equal event replay; rebuild chunked and resumable (kill mid-run); one rebuild per workspace (409)",
    "size": "L",
    "parallel_with": "U10, U11",
-   "source": "features/F23-dashboards-analytics.md:1494",
+   "source": "features/F23-dashboards-analytics.md:1496",
    "slice": "",
    "deps": [
     "F23:U9"
@@ -36160,7 +36160,7 @@
    "acceptance": "rules 1-11, 14 pass; concurrency tests (parallel create at limit 50; layout 409)",
    "size": "L",
    "parallel_with": "U14",
-   "source": "features/F23-dashboards-analytics.md:1495",
+   "source": "features/F23-dashboards-analytics.md:1497",
    "slice": "",
    "deps": [
     "F23:U1"
@@ -36202,7 +36202,7 @@
    "acceptance": "handlers bind/validate/call service/serialise only; ETag and `expected_version` per contract; permission atoms and entitlement keys enforced; handler tests with fake service",
    "size": "M",
    "parallel_with": "U14",
-   "source": "features/F23-dashboards-analytics.md:1496",
+   "source": "features/F23-dashboards-analytics.md:1498",
    "slice": "",
    "deps": [
     "F23:U13"
@@ -36239,7 +36239,7 @@
    "acceptance": "batch partial errors; ETag/304; CSV injection prefix; totals file; `use_export`",
    "size": "M",
    "parallel_with": "U15",
-   "source": "features/F23-dashboards-analytics.md:1497",
+   "source": "features/F23-dashboards-analytics.md:1499",
    "slice": "",
    "deps": [
     "F23:U4",
@@ -36286,7 +36286,7 @@
    "acceptance": "rules 26-29; guest never gets rollups; revoked token 404 within 1 s; playlist re-authorised; per-token result cache, per-widget timeout and per-token and per-IP rate limit (rule 28; load test: 1,000 guest requests/min on one token produce at most one evaluation per widget per TTL)",
    "size": "M",
    "parallel_with": "U16",
-   "source": "features/F23-dashboards-analytics.md:1498",
+   "source": "features/F23-dashboards-analytics.md:1500",
    "slice": "",
    "deps": [
     "F23:U13"
@@ -36324,7 +36324,7 @@
    "acceptance": "idempotent `ApplyPreset` x2; provisioning at limit skipped; `set_as_home` respects explicit preference; blueprint matrix of 04 section 16",
    "size": "M",
    "parallel_with": "U15",
-   "source": "features/F23-dashboards-analytics.md:1499",
+   "source": "features/F23-dashboards-analytics.md:1501",
    "slice": "",
    "deps": [
     "F23:U13"
@@ -36360,7 +36360,7 @@
    "acceptance": "rules 33-39; DST tests (gap/overlap); missed-run collapse; auto-disable after 3 failures",
    "size": "L",
    "parallel_with": "U18",
-   "source": "features/F23-dashboards-analytics.md:1500",
+   "source": "features/F23-dashboards-analytics.md:1502",
    "slice": "",
    "deps": [
     "F23:U13"
@@ -36397,7 +36397,7 @@
    "acceptance": "PNG/PDF of a fixture dashboard byte-stable within pixel tolerance; fonts for en/ar/zh; kill at 90 s; egress allow-list test; built and shipped but inert unless `reports.renderer != off` (rule 47)",
    "size": "L",
    "parallel_with": "U17",
-   "source": "features/F23-dashboards-analytics.md:1501",
+   "source": "features/F23-dashboards-analytics.md:1503",
    "slice": "",
    "deps": [
     "F23:U17"
@@ -36432,7 +36432,7 @@
    "acceptance": "create/rotate/revoke work against PG16; cross-tenant probe returns 0 rows; role cannot read base tables; limits (`statement_timeout`, read-only) verified",
    "size": "L",
    "parallel_with": "all",
-   "source": "features/F23-dashboards-analytics.md:1502",
+   "source": "features/F23-dashboards-analytics.md:1504",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -36467,7 +36467,7 @@
    "acceptance": "stale-while-revalidate paint; URL state; auto-refresh rules (rule 30) in unit tests; TV rotation",
    "size": "L",
    "parallel_with": "U21, U22",
-   "source": "features/F23-dashboards-analytics.md:1503",
+   "source": "features/F23-dashboards-analytics.md:1505",
    "slice": "",
    "deps": [
     "F23:U1"
@@ -36508,7 +36508,7 @@
    "acceptance": "each widget renders all fixtures; table fallback; caption only when shown && >0; visual regression snapshots (light/dark/RTL)",
    "size": "L",
    "parallel_with": "U20, U22",
-   "source": "features/F23-dashboards-analytics.md:1504",
+   "source": "features/F23-dashboards-analytics.md:1506",
    "slice": "",
    "deps": [
     "F23:U1"
@@ -36542,7 +36542,7 @@
    "acceptance": "gridMath property tests; keyboard move/resize; 60 fps drag trace; 409 conflict flow; schema-generated forms match capabilities snapshot",
    "size": "L",
    "parallel_with": "U20, U21",
-   "source": "features/F23-dashboards-analytics.md:1505",
+   "source": "features/F23-dashboards-analytics.md:1507",
    "slice": "",
    "deps": [
     "F23:U1"
@@ -36575,7 +36575,7 @@
    "acceptance": "token URL shown once; cron next-5 preview; run-as warning acknowledged; error mapping",
    "size": "M",
    "parallel_with": "U24",
-   "source": "features/F23-dashboards-analytics.md:1506",
+   "source": "features/F23-dashboards-analytics.md:1508",
    "slice": "",
    "deps": [
     "F23:U1"
@@ -36608,7 +36608,7 @@
    "acceptance": "rebuild confirm; one-time password reveal; plan-locked states",
    "size": "M",
    "parallel_with": "U23",
-   "source": "features/F23-dashboards-analytics.md:1507",
+   "source": "features/F23-dashboards-analytics.md:1509",
    "slice": "",
    "deps": [
     "F23:U1"
@@ -36641,7 +36641,7 @@
    "acceptance": "generates 1M issues + 800 days of events + rollups in < 20 min; deterministic seed",
    "size": "M",
    "parallel_with": "U3+",
-   "source": "features/F23-dashboards-analytics.md:1508",
+   "source": "features/F23-dashboards-analytics.md:1510",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -36673,7 +36673,7 @@
    "acceptance": "every path/status/schema validated against `contract/dashboards.yaml` (Schemathesis + examples)",
    "size": "M",
    "parallel_with": "U27",
-   "source": "features/F23-dashboards-analytics.md:1509",
+   "source": "features/F23-dashboards-analytics.md:1511",
    "slice": "",
    "deps": [
     "F23:U1",
@@ -36722,7 +36722,7 @@
    "acceptance": "rule 47: with `reports.renderer=off` png/pdf create returns 422 `renderer_unavailable(instance_off)`, without entitlement `not_entitled`; existing png/pdf schedules `skipped` `renderer_off` without counting toward auto-disable; CSV unaffected; meter `reports.snapshot_renders` +1 per rendered file only on success; quota 429; UI shows locked option; toggling on makes next run render",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F23-dashboards-analytics.md:1510",
+   "source": "features/F23-dashboards-analytics.md:1512",
    "slice": "",
    "deps": [
     "F23:U17",
@@ -36763,7 +36763,7 @@
    "acceptance": "section 11 scenarios green on Floci CI; budgets met; time logged per person visible to every viewer with `analytics.query` on the team (D-F23-9), 403 without",
    "size": "L",
    "parallel_with": "-",
-   "source": "features/F23-dashboards-analytics.md:1511",
+   "source": "features/F23-dashboards-analytics.md:1513",
    "slice": "",
    "deps": [
     "F23:U13",

@@ -43,7 +43,7 @@ One page for the short codes used across the docs (round 3, T11). Codes are ids 
 | Projects | Closest to an Epic (cross-team deliverable with lead, dates, health, updates) | `projects` | ADR-015. Jira "project" (a container of issues) is a **Team** in Draqen |
 | Epic (kept) | Epic | issue type, level 2 | Owner keeps the name: no Linear equivalent as an issue type |
 | Customer requests | JSM customers and organisations; Jira Product Discovery insights; retired settings page name "Customers and organisations" | `/customers/requests`, `/admin/customers` | The settings page is "Customer requests (settings)" in lists where both appear |
-| Asks | JSM request channels (portal, email, widget, Slack) | `intake_sources`, `/portal/new`, F16, F20, F14 | Settings entry **Asks** is a read-only overview of intake sources (`ui/admin-integrations.md` 6a) (P) |
+| Asks | Linear Asks: intake of **internal** workplace and IT requests (Slack, email, web forms) that become issues in triage. The earlier comparison to JSM request channels (portal, email, widget, Slack) described the external customer channel and is not the Asks concept | `intake_sources`, `/portal/new`, F16, F20, F14, F09 | Settings entry **Asks** is a read-only overview of intake sources (`ui/admin-integrations.md` 6a) (P). Owner-approved boundary, Dec 4 2026: Asks (internal requests) and support tickets (external customers) are distinct; the object model of an internal request is Missing specification |
 | Views | Filters, saved filters; retired capitalised "Saved views" | `saved_views`, `/views` | |
 | SLAs | JSM SLAs (goals, calendars); retired page name "SLA policies" | `/admin/sla`, `sla_policies` | The object stays "SLA policy" in prose |
 | Import & export | Import external system, backup manager; retired page name "Import wizard" | `/admin/import`, `/admin/export`, component `ImportWizard` | Import and Export are two tabs of one page; the Jira words appear only in the importer (F21) |
@@ -71,6 +71,13 @@ One page for the short codes used across the docs (round 3, T11). Codes are ids 
 - Never call a configuration package a template; never call a content preset a blueprint. A blueprint may ship templates; a template never carries configuration. The applier part kind `team_template` (`F03`) is an internal identifier and means a team blueprint.
 - Importer wording (F21): a Jira **project template** (the configuration a Jira project is created from) maps to a **Blueprint**; Jira issue-description templates map to issue **Templates**.
 
+### Internal request, support ticket, triage responsibility, ITSM (ITSM boundary, Owner-approved Dec 4 2026, CAP-ITSM-1)
+
+- **Internal request** (the Linear Asks equivalent): a workplace or IT request, handled through triage in the owner-approved parity scope. Who may raise one (workspace members only, or also people without an account) and how requesters are authenticated are Missing specification. Its object model (an issue in triage, a separate object, or an issue created from a form) is Missing specification.
+- **Support ticket**: an external customer's request on the customer service desk (F14, F15, F16): customers, SLA, queue, email. Not the same concept as an internal request.
+- **Triage responsibility**: the members who receive or are automatically assigned incoming triage items (F09 `triage.responsible_mode`, RULE-16). Rotation by an external on-call schedule is Missing specification.
+- **ITSM**: no separate native ITSM product. Incident, problem and change management, CMDB, IT asset management, a full service catalogue and an enterprise on-call platform are an Explicit non-goal at this stage (owner may revisit; recorded Dec 4 2026).
+
 ### Retired user-facing names (checked by `tools/naming-check.py`)
 
 Account and security; Roles and permissions; OAuth apps; Plan and usage; Plan, usage and limits; Plan and billing; Security policy; Security levels (as a page or nav name); Customers and organisations; Labels, components, versions; Saved views; Import wizard (as a page name); Workspace settings (as a page name); General and terminology; SLA policies (as a page name); Code and reviews; AI and agents; Install app; Download desktop app (as a menu entry); Asks (intake); Releases (versions); Jira terms Sprint, Watchers, Fix version and Affects version outside the importer.
@@ -85,7 +92,7 @@ Kept for history. Jira equivalents come from product knowledge and are UNVERIFIE
 | Attached issue label | An ordinary issue label attached to ONE initiative so that the issues carrying it roll into the initiative's progress (computed, nothing moved; adopted by the owner Dec 3 2026 (batch 39), after the first release; not in Linear: verified in its GraphQL schema Dec 3 2026). Not an initiative label | table `initiative_issue_labels` (`data-model/04` 5.18) | ADR-015 13.10 |
 | Project | Closest to an Epic (cross-team deliverable with lead, dates, health, milestones, updates) | F10 Projects; Epic also exists as an issue type (level 2) |
 | Release | Version (fix version) and release notes | One Release object since batch 28 (F11) |
-| Asks | JSM request channels (portal, email, widget, Slack) | F16 + F20 + F14 intake (`ui/admin-integrations.md` 6a) |
+| Asks | Linear Asks (internal requests; distinct from external support tickets, Owner-approved boundary Dec 4 2026); the JSM channel comparison applies to the external customer channel only | F16 + F20 + F14 intake (`ui/admin-integrations.md` 6a) |
 | Loops | Jira Automation plus Rovo agents | F18 Layer 1 rules and Layer 2 Loops (after first release) |
 | Pulse | no equivalent found | after first release, F17 |
 | Applications | Manage apps, OAuth credentials | F19b, page "Applications" |
