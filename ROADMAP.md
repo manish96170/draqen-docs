@@ -49,6 +49,10 @@ About 7.5 session-days (6.5 for the 8 approved units plus 1.0 for U100), 9 PRs, 
 - Needs Floci or AWS: U15 SQS and Lambda adapters (must implement `PublishFenced`), U24 `cmd` binaries, U30 Floci e2e, F27-I02 AWS bootstrap. Schedule with the Floci or AWS spike session (TODO 7, question about batch 7 item 5).
 - Tenancy runtime U43 to U51 stays behind the AWS and Neon spikes.
 
+### 2.3 Next step after batch 8 (Dec 4 2026; **Proposed**, docs only)
+- Under the owner's delegation of Dec 4 2026 (`docs/features/DECISIONS-ANSWERED.md` batch 43; not an approval of plan details), the assistant proposes a platform-only first wave, `docs/build/WAVE1-BATCH9.md`: F20-U05, F05-U01, F18-02, F24-01 and the docs unit F22-U-27 (3.5 session-days). Seven of the twelve caveat-free class 1 units are held for a spec or ownership point, F00-U21 first (no migration creates `config_drafts`, `config_versions` and `config_epochs`). F00-U61, U67, U69, U71 and U101 stay out until PD-KIT-4 is recorded. No UI implementation and no release placement change.
+- Decisions that unblock the most work, ranked, awaiting owner: `docs/review/stage1/OWNER-DECISION-PACK.md`.
+
 ## 3. Feature modules (all docs only today), proposed order
 Order follows dependency levels in `docs/19-build-order.md` and the API slice rule decided in batch 18 (**API v1.0.0 = F04 core + F19a + F19c + F28a + MCP read tools**). It is a proposal awaiting owner.
 1. **Identity and access:** F01 (auth realms, sessions), F02 (members, roles, access, seats) once U20, U21, U23 are merged (database-only parts may start earlier, owner question).
