@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated": "2026-12-03T11:28:10Z",
+  "generated": "2026-12-04T05:13:02Z",
   "tables": 380,
   "columns": 5390,
   "edges": 878,
@@ -338,8 +338,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 241,
-    "heading_line": 241,
+    "line": 243,
+    "heading_line": 243,
     "anchor": "32-users-global",
     "heading": "3.2 `users` (global)",
     "section": "3.2",
@@ -585,8 +585,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 291,
-    "heading_line": 291,
+    "line": 293,
+    "heading_line": 293,
     "anchor": "33-auth_identities-global",
     "heading": "3.3 `auth_identities` (global)",
     "section": "3.3",
@@ -803,8 +803,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 315,
-    "heading_line": 315,
+    "line": 317,
+    "heading_line": 317,
     "anchor": "34-local_credentials-global",
     "heading": "3.4 `local_credentials` (global)",
     "section": "3.4",
@@ -1000,8 +1000,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 335,
-    "heading_line": 335,
+    "line": 337,
+    "heading_line": 337,
     "anchor": "35-auth_realms",
     "heading": "3.5 `auth_realms`",
     "section": "3.5",
@@ -1338,7 +1338,7 @@
      "docs": [
       {
        "heading": "3.5.1 `config` JSON per provider (v1)",
-       "line": 369,
+       "line": 371,
        "anchor": "351-config-json-per-provider-v1",
        "text": "// firebase\n{\"v\":1,\"project_id\":\"acme-prod\",\"tenant_id\":null,\"sign_in_methods\":[\"password\",\"google.com\"],\"mfa_claim\":\"firebase.sign_in_second_factor\"}\n// oidc\n{\"v\":1,\"jwks_uri\":\"https://idp/.well-known/jwks.json\",\"authorization_endpoint\":\"...\",\"token_endpoint\":\"...\",\"client_id\":\"...\",\"scopes\":[\"openid\",\"email\",\"profile\"],\"groups_claim\":\"groups\",\"mfa_claim\":\"amr\",\"claim_map\":{\"email\":\"email\",\"name\":\"name\"}}\n// local\n{\"v\":1,\"password_min_length\":12,\"allow_totp\":true}\n// magic_link\n{\"v\":1,\"link_ttl_s\":900,\"allow_signup\":false}\nAdditive v1 keys (F01 Q7, no column change; unknown keys are still rejected by the realm schema): any `oidc`/`firebase` realm may carry `accept_bearer` (bool, default tru",
        "example": "// firebase\n{\"v\":1,\"project_id\":\"acme-prod\",\"tenant_id\":null,\"sign_in_methods\":[\"password\",\"google.com\"],\"mfa_claim\":\"firebase.sign_in_second_factor\"}\n// oidc\n{\"v\":1,\"jwks_uri\":\"https://idp/.well-known/jwks.json\",\"authorization_endpoint\":\"...\",\"token_endpoint\":\"...\",\"client_id\":\"...\",\"scopes\":[\"openid\",\"email\",\"profile\"],\"groups_claim\":\"groups\",\"mfa_claim\":\"amr\",\"claim_map\":{\"email\":\"email\",\"name\":\"name\"}}\n// local\n{\"v\":1,\"password_min_length\":12,\"allow_totp\":true}\n// magic_link\n{\"v\":1,\"link_ttl_s\":900,\"allow_signup\":false}"
@@ -1357,8 +1357,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 387,
-    "heading_line": 382,
+    "line": 389,
+    "heading_line": 384,
     "anchor": "352-saml_realm_config-and-saml_certificates-native-saml-20-sp-d-identity-5",
     "heading": "3.5.2 `saml_realm_config` and `saml_certificates` (native SAML 2.0 SP, D-identity-5)",
     "section": "3.5.2",
@@ -1781,8 +1781,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 420,
-    "heading_line": 382,
+    "line": 422,
+    "heading_line": 384,
     "anchor": "352-saml_realm_config-and-saml_certificates-native-saml-20-sp-d-identity-5",
     "heading": "3.5.2 `saml_realm_config` and `saml_certificates` (native SAML 2.0 SP, D-identity-5)",
     "section": "3.5.2",
@@ -2081,8 +2081,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 447,
-    "heading_line": 447,
+    "line": 449,
+    "heading_line": 449,
     "anchor": "36-auth_challenges",
     "heading": "3.6 `auth_challenges`",
     "section": "3.6",
@@ -2399,8 +2399,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 472,
-    "heading_line": 472,
+    "line": 474,
+    "heading_line": 474,
     "anchor": "361-session_refresh_tokens-f01-q3",
     "heading": "3.6.1 `session_refresh_tokens` (F01 Q3)",
     "section": "3.6.1",
@@ -2619,8 +2619,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 491,
-    "heading_line": 491,
+    "line": 493,
+    "heading_line": 493,
     "anchor": "362-auth_signing_keys-instance-table-f01-q4",
     "heading": "3.6.2 `auth_signing_keys` (instance table, F01 Q4)",
     "section": "3.6.2",
@@ -2772,8 +2772,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 508,
-    "heading_line": 508,
+    "line": 510,
+    "heading_line": 510,
     "anchor": "37-user_sessions-sessions-meta",
     "heading": "3.7 `user_sessions` (sessions meta)",
     "section": "3.7",
@@ -3155,8 +3155,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 541,
-    "heading_line": 541,
+    "line": 543,
+    "heading_line": 543,
     "anchor": "38-domain_join_rules",
     "heading": "3.8 `domain_join_rules`",
     "section": "3.8",
@@ -3518,8 +3518,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 569,
-    "heading_line": 569,
+    "line": 571,
+    "heading_line": 571,
     "anchor": "39-workspace_members",
     "heading": "3.9 `workspace_members`",
     "section": "3.9",
@@ -4042,8 +4042,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 618,
-    "heading_line": 613,
+    "line": 620,
+    "heading_line": 615,
     "anchor": "310-invitations-and-invitation_teams",
     "heading": "3.10 `invitations` and `invitation_teams`",
     "section": "3.10",
@@ -4573,8 +4573,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 647,
-    "heading_line": 613,
+    "line": 649,
+    "heading_line": 615,
     "anchor": "310-invitations-and-invitation_teams",
     "heading": "3.10 `invitations` and `invitation_teams`",
     "section": "3.10",
@@ -4746,8 +4746,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 663,
-    "heading_line": 663,
+    "line": 665,
+    "heading_line": 665,
     "anchor": "3101-invitation_shares-f02-32-accepted",
     "heading": "3.10.1 `invitation_shares` (F02 3.2, accepted)",
     "section": "3.10.1",
@@ -4957,8 +4957,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 684,
-    "heading_line": 679,
+    "line": 686,
+    "heading_line": 681,
     "anchor": "311-organizations-and-workspace_organizations-cross-company-mode",
     "heading": "3.11 `organizations` and `workspace_organizations` (cross-company mode)",
     "section": "3.11",
@@ -5075,8 +5075,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 693,
-    "heading_line": 679,
+    "line": 695,
+    "heading_line": 681,
     "anchor": "311-organizations-and-workspace_organizations-cross-company-mode",
     "heading": "3.11 `organizations` and `workspace_organizations` (cross-company mode)",
     "section": "3.11",
@@ -5208,8 +5208,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 717,
-    "heading_line": 717,
+    "line": 719,
+    "heading_line": 719,
     "anchor": "312-teams",
     "heading": "3.12 `teams`",
     "section": "3.12",
@@ -5609,8 +5609,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 756,
-    "heading_line": 756,
+    "line": 758,
+    "heading_line": 758,
     "anchor": "3122-team_key_aliases-r13",
     "heading": "3.12.2 `team_key_aliases` (R13)",
     "section": "3.12.2",
@@ -5822,8 +5822,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 778,
-    "heading_line": 778,
+    "line": 780,
+    "heading_line": 780,
     "anchor": "313-team_closure",
     "heading": "3.13 `team_closure`",
     "section": "3.13",
@@ -5969,8 +5969,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 792,
-    "heading_line": 792,
+    "line": 794,
+    "heading_line": 794,
     "anchor": "314-team_members",
     "heading": "3.14 `team_members`",
     "section": "3.14",
@@ -6206,8 +6206,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 811,
-    "heading_line": 811,
+    "line": 813,
+    "heading_line": 813,
     "anchor": "315-permission_atoms-instance-level-read-only-to-tenants",
     "heading": "3.15 `permission_atoms` (instance-level, read-only to tenants)",
     "section": "3.15",
@@ -6427,8 +6427,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 836,
-    "heading_line": 836,
+    "line": 838,
+    "heading_line": 838,
     "anchor": "316-roles",
     "heading": "3.16 `roles`",
     "section": "3.16",
@@ -6786,8 +6786,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 863,
-    "heading_line": 863,
+    "line": 865,
+    "heading_line": 865,
     "anchor": "317-role_permissions",
     "heading": "3.17 `role_permissions`",
     "section": "3.17",
@@ -7111,7 +7111,7 @@
      "docs": [
       {
        "heading": "3.17.1 `condition` JSON (v1, fixed vocabulary, no code)",
-       "line": 892,
+       "line": 894,
        "anchor": "3171-condition-json-v1-fixed-vocabulary-no-code",
        "text": "Vocabulary is the one of `catalogs/permissions.md` 1.4 (codes `o`, `c`, `k`):\n{\"v\":1,\"all\":[\n  {\"op\":\"own_only\"},\n  {\"op\":\"same_customer\"},\n  {\"op\":\"status_category_in\",\"values\":[\"triage\",\"backlog\",\"unstarted\",\"started\"]}\n]}\nSemantics (all terms ANDed; absent `all` = true): `own_only` = the actor is the creator or an assignee of the issue (for comments, worklogs, attachments, views, dashboards, rules, macros the author/owner; for exports the requester); `same_customer` = resource's customer equals the actor's `workspace_members.customer_id`; `status_category_in` = the resource's current status category is in `values` (`triage, backlog, unstarted, started, completed, canceled`). v0.3 ops `own",
        "example": "{\"v\":1,\"all\":[\n  {\"op\":\"own_only\"},\n  {\"op\":\"same_customer\"},\n  {\"op\":\"status_category_in\",\"values\":[\"triage\",\"backlog\",\"unstarted\",\"started\"]}\n]}"
@@ -7130,8 +7130,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 903,
-    "heading_line": 903,
+    "line": 905,
+    "heading_line": 905,
     "anchor": "318-role_assignments",
     "heading": "3.18 `role_assignments`",
     "section": "3.18",
@@ -7596,8 +7596,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 945,
-    "heading_line": 942,
+    "line": 947,
+    "heading_line": 944,
     "anchor": "319-groups-and-group_members",
     "heading": "3.19 `groups` and `group_members`",
     "section": "3.19",
@@ -7900,8 +7900,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 961,
-    "heading_line": 942,
+    "line": 963,
+    "heading_line": 944,
     "anchor": "319-groups-and-group_members",
     "heading": "3.19 `groups` and `group_members`",
     "section": "3.19",
@@ -8083,8 +8083,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 986,
-    "heading_line": 986,
+    "line": 988,
+    "heading_line": 988,
     "anchor": "320-app_users",
     "heading": "3.20 `app_users`",
     "section": "3.20",
@@ -8335,8 +8335,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1007,
-    "heading_line": 1007,
+    "line": 1009,
+    "heading_line": 1009,
     "anchor": "321-api_keys",
     "heading": "3.21 `api_keys`",
     "section": "3.21",
@@ -8788,8 +8788,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1045,
-    "heading_line": 1041,
+    "line": 1047,
+    "heading_line": 1043,
     "anchor": "322-oauth-oauth_apps-oauth_grants-oauth_auth_codes-oauth_tokens-p2",
     "heading": "3.22 OAuth: `oauth_apps`, `oauth_grants`, `oauth_auth_codes`, `oauth_tokens` (P2)",
     "section": "3.22",
@@ -9111,8 +9111,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1066,
-    "heading_line": 1041,
+    "line": 1068,
+    "heading_line": 1043,
     "anchor": "322-oauth-oauth_apps-oauth_grants-oauth_auth_codes-oauth_tokens-p2",
     "heading": "3.22 OAuth: `oauth_apps`, `oauth_grants`, `oauth_auth_codes`, `oauth_tokens` (P2)",
     "section": "3.22",
@@ -9406,8 +9406,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1083,
-    "heading_line": 1041,
+    "line": 1085,
+    "heading_line": 1043,
     "anchor": "322-oauth-oauth_apps-oauth_grants-oauth_auth_codes-oauth_tokens-p2",
     "heading": "3.22 OAuth: `oauth_apps`, `oauth_grants`, `oauth_auth_codes`, `oauth_tokens` (P2)",
     "section": "3.22",
@@ -9654,8 +9654,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1084,
-    "heading_line": 1041,
+    "line": 1086,
+    "heading_line": 1043,
     "anchor": "322-oauth-oauth_apps-oauth_grants-oauth_auth_codes-oauth_tokens-p2",
     "heading": "3.22 OAuth: `oauth_apps`, `oauth_grants`, `oauth_auth_codes`, `oauth_tokens` (P2)",
     "section": "3.22",
@@ -9929,8 +9929,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1115,
-    "heading_line": 1115,
+    "line": 1117,
+    "heading_line": 1117,
     "anchor": "322a-oauth_auth_requests-d-01-d-04-batch-15",
     "heading": "3.22a `oauth_auth_requests` (D-01, D-04, batch 15)",
     "section": "3.22a",
@@ -10296,8 +10296,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1171,
-    "heading_line": 1171,
+    "line": 1173,
+    "heading_line": 1173,
     "anchor": "323-access_requests",
     "heading": "3.23 `access_requests`",
     "section": "3.23",
@@ -10725,8 +10725,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1201,
-    "heading_line": 1201,
+    "line": 1203,
+    "heading_line": 1203,
     "anchor": "324-elevations",
     "heading": "3.24 `elevations`",
     "section": "3.24",
@@ -11136,8 +11136,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1230,
-    "heading_line": 1230,
+    "line": 1232,
+    "heading_line": 1232,
     "anchor": "325-view_as_sessions",
     "heading": "3.25 `view_as_sessions`",
     "section": "3.25",
@@ -11340,7 +11340,7 @@
      "source": "patch",
      "patch": {
       "file": "01-identity-access.md",
-      "line": 2365
+      "line": 2369
      }
     }
    ],
@@ -11530,8 +11530,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1258,
-    "heading_line": 1258,
+    "line": 1260,
+    "heading_line": 1260,
     "anchor": "326-access_reviews",
     "heading": "3.26 `access_reviews`",
     "section": "3.26",
@@ -11786,8 +11786,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1282,
-    "heading_line": 1282,
+    "line": 1284,
+    "heading_line": 1284,
     "anchor": "3261-access_review_items-f02-32-accepted",
     "heading": "3.26.1 `access_review_items` (F02 3.2, accepted)",
     "section": "3.26.1",
@@ -11966,7 +11966,7 @@
      "source": "patch",
      "patch": {
       "file": "01-identity-access.md",
-      "line": 2364
+      "line": 2368
      }
     }
    ],
@@ -12130,8 +12130,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1304,
-    "heading_line": 1304,
+    "line": 1306,
+    "heading_line": 1306,
     "anchor": "327-issue_shares-r1-owned-here-complete",
     "heading": "3.27 `issue_shares` (R1: owned here, complete)",
     "section": "3.27",
@@ -12490,8 +12490,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1346,
-    "heading_line": 1339,
+    "line": 1348,
+    "heading_line": 1341,
     "anchor": "328-instance-super-admin-instance_admins-instance_auth_realms-p016",
     "heading": "3.28 Instance super-admin: `instance_admins`, `instance_auth_realms` (P01.6)",
     "section": "3.28",
@@ -12653,8 +12653,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1358,
-    "heading_line": 1339,
+    "line": 1360,
+    "heading_line": 1341,
     "anchor": "328-instance-super-admin-instance_admins-instance_auth_realms-p016",
     "heading": "3.28 Instance super-admin: `instance_admins`, `instance_auth_realms` (P01.6)",
     "section": "3.28",
@@ -12850,8 +12850,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 1360,
-    "heading_line": 1339,
+    "line": 1362,
+    "heading_line": 1341,
     "anchor": "328-instance-super-admin-instance_admins-instance_auth_realms-p016",
     "heading": "3.28 Instance super-admin: `instance_admins`, `instance_auth_realms` (P01.6)",
     "section": "3.28",
@@ -13099,8 +13099,8 @@
    "domain_num": "01",
    "source": {
     "file": "01-identity-access.md",
-    "line": 2149,
-    "heading_line": 2149,
+    "line": 2153,
+    "heading_line": 2153,
     "anchor": "p1-organization_grants-and-the-l1c-visibility-extension-d-f10-3",
     "heading": "P1. `organization_grants` and the L1c visibility extension (D-F10-3)",
     "section": null,
@@ -25364,7 +25364,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2107
+      "line": 2109
      }
     },
     {
@@ -25380,7 +25380,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2108
+      "line": 2110
      }
     }
    ],
@@ -25701,7 +25701,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2095
+      "line": 2097
      }
     },
     {
@@ -25717,7 +25717,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2096
+      "line": 2098
      }
     }
    ],
@@ -25996,7 +25996,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2105
+      "line": 2107
      }
     },
     {
@@ -26012,7 +26012,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2106
+      "line": 2108
      }
     }
    ],
@@ -26291,7 +26291,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2104
+      "line": 2106
      }
     }
    ],
@@ -26604,7 +26604,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2102
+      "line": 2104
      }
     },
     {
@@ -26620,7 +26620,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2103
+      "line": 2105
      }
     }
    ],
@@ -26907,7 +26907,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2094
+      "line": 2096
      }
     }
    ],
@@ -27286,7 +27286,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2093
+      "line": 2095
      }
     }
    ],
@@ -27728,7 +27728,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2085
+      "line": 2087
      }
     },
     {
@@ -27744,7 +27744,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2086
+      "line": 2088
      }
     }
    ],
@@ -28002,7 +28002,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2087
+      "line": 2089
      }
     }
    ],
@@ -28410,7 +28410,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2089
+      "line": 2091
      }
     },
     {
@@ -28426,7 +28426,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2090
+      "line": 2092
      }
     }
    ],
@@ -29078,7 +29078,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2088
+      "line": 2090
      }
     }
    ],
@@ -29743,7 +29743,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2097
+      "line": 2099
      }
     }
    ],
@@ -30259,7 +30259,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2098
+      "line": 2100
      }
     }
    ],
@@ -30488,7 +30488,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2077
+      "line": 2079
      }
     }
    ],
@@ -30762,7 +30762,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2076
+      "line": 2078
      }
     }
    ],
@@ -31180,7 +31180,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2109
+      "line": 2111
      }
     }
    ],
@@ -31598,7 +31598,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2078
+      "line": 2080
      }
     },
     {
@@ -31614,7 +31614,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2079
+      "line": 2081
      }
     }
    ],
@@ -31947,7 +31947,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2084
+      "line": 2086
      }
     }
    ],
@@ -32136,7 +32136,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2110
+      "line": 2112
      }
     },
     {
@@ -32152,7 +32152,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2111
+      "line": 2113
      }
     }
    ],
@@ -32923,7 +32923,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2091
+      "line": 2093
      }
     },
     {
@@ -32939,7 +32939,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2092
+      "line": 2094
      }
     }
    ],
@@ -33129,8 +33129,8 @@
    "domain_num": "03",
    "source": {
     "file": "03-workflow-fields-config.md",
-    "line": 1066,
-    "heading_line": 1066,
+    "line": 1068,
+    "heading_line": 1068,
     "anchor": "331-config_epochs",
     "heading": "3.31 `config_epochs`",
     "section": "3.31",
@@ -33295,8 +33295,8 @@
    "domain_num": "03",
    "source": {
     "file": "03-workflow-fields-config.md",
-    "line": 1084,
-    "heading_line": 1084,
+    "line": 1086,
+    "heading_line": 1086,
     "anchor": "332-config_drafts",
     "heading": "3.32 `config_drafts`",
     "section": "3.32",
@@ -33513,7 +33513,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2080
+      "line": 2082
      }
     },
     {
@@ -33529,7 +33529,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2081
+      "line": 2083
      }
     }
    ],
@@ -33696,8 +33696,8 @@
    "domain_num": "03",
    "source": {
     "file": "03-workflow-fields-config.md",
-    "line": 1119,
-    "heading_line": 1119,
+    "line": 1121,
+    "heading_line": 1121,
     "anchor": "333-config_versions",
     "heading": "3.33 `config_versions`",
     "section": "3.33",
@@ -33888,7 +33888,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2082
+      "line": 2084
      }
     },
     {
@@ -33904,7 +33904,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2083
+      "line": 2085
      }
     }
    ],
@@ -33997,8 +33997,8 @@
    "domain_num": "03",
    "source": {
     "file": "03-workflow-fields-config.md",
-    "line": 1146,
-    "heading_line": 1146,
+    "line": 1148,
+    "heading_line": 1148,
     "anchor": "334-user_prefs",
     "heading": "3.34 `user_prefs`",
     "section": "3.34",
@@ -34453,7 +34453,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2100
+      "line": 2102
      }
     },
     {
@@ -34469,7 +34469,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2101
+      "line": 2103
      }
     }
    ],
@@ -34593,8 +34593,8 @@
    "domain_num": "03",
    "source": {
     "file": "03-workflow-fields-config.md",
-    "line": 1196,
-    "heading_line": 1196,
+    "line": 1198,
+    "heading_line": 1198,
     "anchor": "335-ui_string_overrides-internal-use-only",
     "heading": "3.35 `ui_string_overrides` (internal use only)",
     "section": "3.35",
@@ -34690,7 +34690,7 @@
      "source": "patch",
      "patch": {
       "file": "03-workflow-fields-config.md",
-      "line": 2099
+      "line": 2101
      }
     }
    ],
@@ -88895,7 +88895,7 @@
      "source": "patch",
      "patch": {
       "file": "06-automation-integrations-platform.md",
-      "line": 3883
+      "line": 3887
      }
     }
    ],
@@ -94207,8 +94207,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1837,
-    "heading_line": 1837,
+    "line": 1839,
+    "heading_line": 1839,
     "anchor": "122-audit_log-part-m",
     "heading": "12.2 `audit_log` (PART-M)",
     "section": "12.2",
@@ -94655,8 +94655,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1898,
-    "heading_line": 1898,
+    "line": 1900,
+    "heading_line": 1900,
     "anchor": "122a-audit_payloads-part-m-dec-3",
     "heading": "12.2a `audit_payloads` (PART-M, DEC-3)",
     "section": "12.2a",
@@ -94863,8 +94863,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1917,
-    "heading_line": 1917,
+    "line": 1919,
+    "heading_line": 1919,
     "anchor": "123-audit_anchors",
     "heading": "12.3 `audit_anchors`",
     "section": "12.3",
@@ -95078,8 +95078,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1936,
-    "heading_line": 1936,
+    "line": 1940,
+    "heading_line": 1940,
     "anchor": "124-audit_verifications",
     "heading": "12.4 `audit_verifications`",
     "section": "12.4",
@@ -95312,8 +95312,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1953,
-    "heading_line": 1953,
+    "line": 1957,
+    "heading_line": 1957,
     "anchor": "125-audit_sinks-enterprise-siem-stream",
     "heading": "12.5 `audit_sinks` (Enterprise SIEM stream)",
     "section": "12.5",
@@ -95603,8 +95603,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1979,
-    "heading_line": 1979,
+    "line": 1983,
+    "heading_line": 1983,
     "anchor": "131-plans-inst-ro",
     "heading": "13.1 `plans` (INST-RO)",
     "section": "13.1",
@@ -95716,8 +95716,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 1990,
-    "heading_line": 1990,
+    "line": 1994,
+    "heading_line": 1994,
     "anchor": "132-feature_registry-inst-ro",
     "heading": "13.2 `feature_registry` (INST-RO)",
     "section": "13.2",
@@ -95901,8 +95901,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2007,
-    "heading_line": 2007,
+    "line": 2011,
+    "heading_line": 2011,
     "anchor": "133-plan_entitlements-inst-ro",
     "heading": "13.3 `plan_entitlements` (INST-RO)",
     "section": "13.3",
@@ -96037,8 +96037,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2029,
-    "heading_line": 2029,
+    "line": 2033,
+    "heading_line": 2033,
     "anchor": "134-workspace_plans",
     "heading": "13.4 `workspace_plans`",
     "section": "13.4",
@@ -96278,7 +96278,7 @@
      "source": "patch",
      "patch": {
       "file": "06-automation-integrations-platform.md",
-      "line": 3886
+      "line": 3890
      }
     }
    ],
@@ -96382,8 +96382,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2055,
-    "heading_line": 2055,
+    "line": 2059,
+    "heading_line": 2059,
     "anchor": "135-workspace_entitlement_overrides",
     "heading": "13.5 `workspace_entitlement_overrides`",
     "section": "13.5",
@@ -96583,8 +96583,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2071,
-    "heading_line": 2071,
+    "line": 2075,
+    "heading_line": 2075,
     "anchor": "135a-workspace_addons-nov-19-add-ons-enabled-per-workspace-by-the-instance-superadmin",
     "heading": "13.5a `workspace_addons` (Nov 19, add-ons enabled per workspace by the instance superadmin)",
     "section": "13.5a",
@@ -96742,7 +96742,7 @@
      "source": "patch",
      "patch": {
       "file": "06-automation-integrations-platform.md",
-      "line": 3884
+      "line": 3888
      }
     },
     {
@@ -96758,7 +96758,7 @@
      "source": "patch",
      "patch": {
       "file": "06-automation-integrations-platform.md",
-      "line": 3885
+      "line": 3889
      }
     }
    ],
@@ -96853,8 +96853,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2106,
-    "heading_line": 2106,
+    "line": 2110,
+    "heading_line": 2110,
     "anchor": "136-licenses-inst-on-prem",
     "heading": "13.6 `licenses` (INST, on-prem)",
     "section": "13.6",
@@ -97084,8 +97084,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2128,
-    "heading_line": 2128,
+    "line": 2132,
+    "heading_line": 2132,
     "anchor": "137-usage_counters",
     "heading": "13.7 `usage_counters`",
     "section": "13.7",
@@ -97285,8 +97285,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2149,
-    "heading_line": 2149,
+    "line": 2153,
+    "heading_line": 2153,
     "anchor": "138-rate_limit_buckets-unlogged-sys-only",
     "heading": "13.8 `rate_limit_buckets` (UNLOGGED, SYS-ONLY)",
     "section": "13.8",
@@ -97443,8 +97443,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2169,
-    "heading_line": 2169,
+    "line": 2173,
+    "heading_line": 2173,
     "anchor": "139-rate_limit_overrides",
     "heading": "13.9 `rate_limit_overrides`",
     "section": "13.9",
@@ -97653,8 +97653,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2185,
-    "heading_line": 2185,
+    "line": 2189,
+    "heading_line": 2189,
     "anchor": "139a-usage_events",
     "heading": "13.9a `usage_events`",
     "section": "13.9a",
@@ -97835,8 +97835,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2213,
-    "heading_line": 2213,
+    "line": 2217,
+    "heading_line": 2217,
     "anchor": "1310-api_usage_hourly",
     "heading": "13.10 `api_usage_hourly`",
     "section": "13.10",
@@ -98053,8 +98053,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2234,
-    "heading_line": 2234,
+    "line": 2238,
+    "heading_line": 2238,
     "anchor": "1311-vouchers-inst-writable-only-by-instance-admins",
     "heading": "13.11 `vouchers` (INST, writable only by instance admins)",
     "section": "13.11",
@@ -98387,8 +98387,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2260,
-    "heading_line": 2260,
+    "line": 2264,
+    "heading_line": 2264,
     "anchor": "1312-voucher_redemptions",
     "heading": "13.12 `voucher_redemptions`",
     "section": "13.12",
@@ -98663,8 +98663,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2293,
-    "heading_line": 2293,
+    "line": 2297,
+    "heading_line": 2297,
     "anchor": "1313-workspace_discounts",
     "heading": "13.13 `workspace_discounts`",
     "section": "13.13",
@@ -98984,8 +98984,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2331,
-    "heading_line": 2331,
+    "line": 2335,
+    "heading_line": 2335,
     "anchor": "1314-seat_snapshots",
     "heading": "13.14 `seat_snapshots`",
     "section": "13.14",
@@ -99181,8 +99181,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2349,
-    "heading_line": 2349,
+    "line": 2353,
+    "heading_line": 2353,
     "anchor": "1315-billing_events-append-only",
     "heading": "13.15 `billing_events` (append-only)",
     "section": "13.15",
@@ -99504,8 +99504,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2375,
-    "heading_line": 2375,
+    "line": 2379,
+    "heading_line": 2379,
     "anchor": "1316-subscriptions-provider-mirror",
     "heading": "13.16 `subscriptions` (provider mirror)",
     "section": "13.16",
@@ -99837,8 +99837,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2414,
-    "heading_line": 2414,
+    "line": 2418,
+    "heading_line": 2418,
     "anchor": "1317-invoices-read-only-mirror",
     "heading": "13.17 `invoices` (read-only mirror)",
     "section": "13.17",
@@ -100214,8 +100214,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2462,
-    "heading_line": 2462,
+    "line": 2466,
+    "heading_line": 2466,
     "anchor": "140-retention_targets-inst-ro",
     "heading": "14.0 `retention_targets` (INST-RO)",
     "section": "14.0",
@@ -100422,8 +100422,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2491,
-    "heading_line": 2491,
+    "line": 2495,
+    "heading_line": 2495,
     "anchor": "141-retention_policies",
     "heading": "14.1 `retention_policies`",
     "section": "14.1",
@@ -100695,8 +100695,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2531,
-    "heading_line": 2531,
+    "line": 2535,
+    "heading_line": 2535,
     "anchor": "142-purge_runs",
     "heading": "14.2 `purge_runs`",
     "section": "14.2",
@@ -101083,8 +101083,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2567,
-    "heading_line": 2567,
+    "line": 2571,
+    "heading_line": 2571,
     "anchor": "143-partition_registry-sys-only",
     "heading": "14.3 `partition_registry` (SYS-ONLY)",
     "section": "14.3",
@@ -101290,8 +101290,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2591,
-    "heading_line": 2586,
+    "line": 2595,
+    "heading_line": 2590,
     "anchor": "145-erasure-registry-keep-copies-and-plaintext-stores-dec-3",
     "heading": "14.5 Erasure registry, keep copies and plaintext stores (DEC-3)",
     "section": "14.5",
@@ -101418,8 +101418,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2604,
-    "heading_line": 2586,
+    "line": 2608,
+    "heading_line": 2590,
     "anchor": "145-erasure-registry-keep-copies-and-plaintext-stores-dec-3",
     "heading": "14.5 Erasure registry, keep copies and plaintext stores (DEC-3)",
     "section": "14.5",
@@ -101678,8 +101678,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2622,
-    "heading_line": 2622,
+    "line": 2626,
+    "heading_line": 2626,
     "anchor": "151-glossaries",
     "heading": "15.1 `glossaries`",
     "section": "15.1",
@@ -101919,8 +101919,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2638,
-    "heading_line": 2638,
+    "line": 2642,
+    "heading_line": 2642,
     "anchor": "152-glossary_entries",
     "heading": "15.2 `glossary_entries`",
     "section": "15.2",
@@ -102199,8 +102199,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2657,
-    "heading_line": 2657,
+    "line": 2661,
+    "heading_line": 2661,
     "anchor": "153-translation_providers",
     "heading": "15.3 `translation_providers`",
     "section": "15.3",
@@ -102479,8 +102479,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2679,
-    "heading_line": 2679,
+    "line": 2683,
+    "heading_line": 2683,
     "anchor": "154-translation_settings",
     "heading": "15.4 `translation_settings`",
     "section": "15.4",
@@ -102620,8 +102620,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2701,
-    "heading_line": 2701,
+    "line": 2705,
+    "heading_line": 2705,
     "anchor": "155-translation_cache",
     "heading": "15.5 `translation_cache`",
     "section": "15.5",
@@ -102870,8 +102870,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2722,
-    "heading_line": 2722,
+    "line": 2726,
+    "heading_line": 2726,
     "anchor": "156-translation_usage",
     "heading": "15.6 `translation_usage`",
     "section": "15.6",
@@ -103036,8 +103036,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2741,
-    "heading_line": 2741,
+    "line": 2745,
+    "heading_line": 2745,
     "anchor": "161-ai_providers",
     "heading": "16.1 `ai_providers`",
     "section": "16.1",
@@ -103393,8 +103393,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2768,
-    "heading_line": 2768,
+    "line": 2772,
+    "heading_line": 2772,
     "anchor": "162-embeddings",
     "heading": "16.2 `embeddings`",
     "section": "16.2",
@@ -103693,8 +103693,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2791,
-    "heading_line": 2791,
+    "line": 2795,
+    "heading_line": 2795,
     "anchor": "171-feature_flags",
     "heading": "17.1 `feature_flags`",
     "section": "17.1",
@@ -103926,8 +103926,8 @@
    "domain_num": "06",
    "source": {
     "file": "06-automation-integrations-platform.md",
-    "line": 2809,
-    "heading_line": 2809,
+    "line": 2813,
+    "heading_line": 2813,
     "anchor": "172-instance_config",
     "heading": "17.2 `instance_config`",
     "section": "17.2",

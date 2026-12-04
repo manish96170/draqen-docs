@@ -1,6 +1,6 @@
 # Extract report
 
-Generated 2026-12-03T11:28:10Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
+Generated 2026-12-04T05:13:02Z by `db/extract.py` from `docs/data-model/0[1-6]-*.md`. Re-run `bash db/build.sh` after any data-model change.
 
 ## Counts
 
@@ -67,15 +67,15 @@ Total numbered headings that name a table: 398 (some headings define two tables,
 - Dangling FK targets (FK parsed but target table not defined anywhere): **1**
   - `oauth_auth_requests(instance_client_id)` -> `oauth_instance_clients`
 - Tables with no columns parsed: **0** table(s) emitted with 0 columns, plus 6 heading candidates that are not tables (functions, roles, blueprint names) and were skipped
-  - `reassign_user` heading at `01-identity-access.md:2064` (11. `reassign_user` contract and User reference columns (R21)): no column definition found; not emitted as a table
-  - `support` heading at `03-workflow-fields-config.md:1537` (7.2 Blueprint `support` (Support / service desk)): no column definition found; not emitted as a table
-  - `blank` heading at `03-workflow-fields-config.md:1649` (7.3 Blueprint `blank`): no column definition found; not emitted as a table
+  - `reassign_user` heading at `01-identity-access.md:2068` (11. `reassign_user` contract and User reference columns (R21)): no column definition found; not emitted as a table
+  - `support` heading at `03-workflow-fields-config.md:1539` (7.2 Blueprint `support` (Support / service desk)): no column definition found; not emitted as a table
+  - `blank` heading at `03-workflow-fields-config.md:1651` (7.3 Blueprint `blank`): no column definition found; not emitted as a table
   - `draqen_auth` heading at `04-planning-views-content.md:2648` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
   - `draqen_public` heading at `04-planning-views-content.md:2648` (14.1 Public read path (no-auth), `draqen_auth` resolvers and `draqen_p): no column definition found; not emitted as a table
   - `default_support_policy` heading at `05-service-desk.md:1412` (9.2 Mapping of the 03 blueprint preset `default_support_policy`): no column definition found; not emitted as a table
 - Duplicate definitions (more than one non-reference-only definition): **0**
 - Reference-only copies (marked `reference only` / `not defined here` in the heading, one canonical definition): **4**
-  - definition of `issue_shares` in 01:1304, 02:593 [ref-only], 05:385 [ref-only] (kept 01:1304)
+  - definition of `issue_shares` in 01:1306, 02:593 [ref-only], 05:385 [ref-only] (kept 01:1306)
   - definition of `team_issue_types` in 02:219 [ref-only], 03:241 (kept 03:241)
   - definition of `issues` in 02:246, 06:100 (kept 02:246)
   - definition of `customer_projects` in 05:389, 05:1640 [ref-only] (kept 05:389)
@@ -112,8 +112,8 @@ Total numbered headings that name a table: 398 (some headings define two tables,
 
 ### Patch columns added
 
-- access_review_items.created_at (01:2364, ALTER TABLE ADD COLUMN)
-- view_as_sessions.created_at (01:2365, ALTER TABLE ADD COLUMN)
+- access_review_items.created_at (01:2368, ALTER TABLE ADD COLUMN)
+- view_as_sessions.created_at (01:2369, ALTER TABLE ADD COLUMN)
 - attachments.created_at (02:1708, ALTER TABLE ADD COLUMN)
 - checklist_items.created_at (02:1709, ALTER TABLE ADD COLUMN)
 - components.created_at (02:1710, ALTER TABLE ADD COLUMN)
@@ -127,49 +127,49 @@ Total numbered headings that name a table: 398 (some headings define two tables,
 - reactions.created_at (02:1718, ALTER TABLE ADD COLUMN)
 - resolutions.created_at (02:1719, ALTER TABLE ADD COLUMN)
 - worklogs.created_at (02:1720, ALTER TABLE ADD COLUMN)
-- blueprint_versions.updated_at (03:2076, ALTER TABLE ADD COLUMN)
-- blueprints.created_at (03:2077, ALTER TABLE ADD COLUMN)
-- branding.created_at (03:2078, ALTER TABLE ADD COLUMN)
-- branding.updated_at (03:2079, ALTER TABLE ADD COLUMN)
-- config_drafts.created_at (03:2080, ALTER TABLE ADD COLUMN)
-- config_drafts.updated_at (03:2081, ALTER TABLE ADD COLUMN)
-- config_versions.created_at (03:2082, ALTER TABLE ADD COLUMN)
-- config_versions.updated_at (03:2083, ALTER TABLE ADD COLUMN)
-- custom_domains.created_at (03:2084, ALTER TABLE ADD COLUMN)
-- custom_field_defs.created_at (03:2085, ALTER TABLE ADD COLUMN)
-- custom_field_defs.updated_at (03:2086, ALTER TABLE ADD COLUMN)
-- custom_field_options.created_at (03:2087, ALTER TABLE ADD COLUMN)
-- field_change_jobs.created_at (03:2088, ALTER TABLE ADD COLUMN)
-- field_configs.created_at (03:2089, ALTER TABLE ADD COLUMN)
-- field_configs.updated_at (03:2090, ALTER TABLE ADD COLUMN)
-- settings.created_at (03:2091, ALTER TABLE ADD COLUMN)
-- settings.updated_at (03:2092, ALTER TABLE ADD COLUMN)
-- status_deletion_plans.created_at (03:2093, ALTER TABLE ADD COLUMN)
-- status_visibility.created_at (03:2094, ALTER TABLE ADD COLUMN)
-- statuses.created_at (03:2095, ALTER TABLE ADD COLUMN)
-- statuses.updated_at (03:2096, ALTER TABLE ADD COLUMN)
-- team_role_defaults.created_at (03:2097, ALTER TABLE ADD COLUMN)
-- terminology.created_at (03:2098, ALTER TABLE ADD COLUMN)
-- ui_string_overrides.created_at (03:2099, ALTER TABLE ADD COLUMN)
-- user_prefs.created_at (03:2100, ALTER TABLE ADD COLUMN)
-- user_prefs.updated_at (03:2101, ALTER TABLE ADD COLUMN)
-- workflow_gates.created_at (03:2102, ALTER TABLE ADD COLUMN)
-- workflow_gates.updated_at (03:2103, ALTER TABLE ADD COLUMN)
-- workflow_transition_acl.created_at (03:2104, ALTER TABLE ADD COLUMN)
-- workflow_transitions.created_at (03:2105, ALTER TABLE ADD COLUMN)
-- workflow_transitions.updated_at (03:2106, ALTER TABLE ADD COLUMN)
-- workflows.created_at (03:2107, ALTER TABLE ADD COLUMN)
-- workflows.updated_at (03:2108, ALTER TABLE ADD COLUMN)
-- workspace_blueprint_applications.created_at (03:2109, ALTER TABLE ADD COLUMN)
-- workspace_regional.created_at (03:2110, ALTER TABLE ADD COLUMN)
-- workspace_regional.updated_at (03:2111, ALTER TABLE ADD COLUMN)
+- blueprint_versions.updated_at (03:2078, ALTER TABLE ADD COLUMN)
+- blueprints.created_at (03:2079, ALTER TABLE ADD COLUMN)
+- branding.created_at (03:2080, ALTER TABLE ADD COLUMN)
+- branding.updated_at (03:2081, ALTER TABLE ADD COLUMN)
+- config_drafts.created_at (03:2082, ALTER TABLE ADD COLUMN)
+- config_drafts.updated_at (03:2083, ALTER TABLE ADD COLUMN)
+- config_versions.created_at (03:2084, ALTER TABLE ADD COLUMN)
+- config_versions.updated_at (03:2085, ALTER TABLE ADD COLUMN)
+- custom_domains.created_at (03:2086, ALTER TABLE ADD COLUMN)
+- custom_field_defs.created_at (03:2087, ALTER TABLE ADD COLUMN)
+- custom_field_defs.updated_at (03:2088, ALTER TABLE ADD COLUMN)
+- custom_field_options.created_at (03:2089, ALTER TABLE ADD COLUMN)
+- field_change_jobs.created_at (03:2090, ALTER TABLE ADD COLUMN)
+- field_configs.created_at (03:2091, ALTER TABLE ADD COLUMN)
+- field_configs.updated_at (03:2092, ALTER TABLE ADD COLUMN)
+- settings.created_at (03:2093, ALTER TABLE ADD COLUMN)
+- settings.updated_at (03:2094, ALTER TABLE ADD COLUMN)
+- status_deletion_plans.created_at (03:2095, ALTER TABLE ADD COLUMN)
+- status_visibility.created_at (03:2096, ALTER TABLE ADD COLUMN)
+- statuses.created_at (03:2097, ALTER TABLE ADD COLUMN)
+- statuses.updated_at (03:2098, ALTER TABLE ADD COLUMN)
+- team_role_defaults.created_at (03:2099, ALTER TABLE ADD COLUMN)
+- terminology.created_at (03:2100, ALTER TABLE ADD COLUMN)
+- ui_string_overrides.created_at (03:2101, ALTER TABLE ADD COLUMN)
+- user_prefs.created_at (03:2102, ALTER TABLE ADD COLUMN)
+- user_prefs.updated_at (03:2103, ALTER TABLE ADD COLUMN)
+- workflow_gates.created_at (03:2104, ALTER TABLE ADD COLUMN)
+- workflow_gates.updated_at (03:2105, ALTER TABLE ADD COLUMN)
+- workflow_transition_acl.created_at (03:2106, ALTER TABLE ADD COLUMN)
+- workflow_transitions.created_at (03:2107, ALTER TABLE ADD COLUMN)
+- workflow_transitions.updated_at (03:2108, ALTER TABLE ADD COLUMN)
+- workflows.created_at (03:2109, ALTER TABLE ADD COLUMN)
+- workflows.updated_at (03:2110, ALTER TABLE ADD COLUMN)
+- workspace_blueprint_applications.created_at (03:2111, ALTER TABLE ADD COLUMN)
+- workspace_regional.created_at (03:2112, ALTER TABLE ADD COLUMN)
+- workspace_regional.updated_at (03:2113, ALTER TABLE ADD COLUMN)
 - issue_sla.is_cancelled (05:1648, gains)
 - email_messages.from_display_name (05:1657, gains)
 - customers.no_external_translation (05:1694, prose)
-- job_schedules.created_at (06:3883, ALTER TABLE ADD COLUMN)
-- workspace_addons.created_at (06:3884, ALTER TABLE ADD COLUMN)
-- workspace_addons.updated_at (06:3885, ALTER TABLE ADD COLUMN)
-- workspace_plans.created_at (06:3886, ALTER TABLE ADD COLUMN)
+- job_schedules.created_at (06:3887, ALTER TABLE ADD COLUMN)
+- workspace_addons.created_at (06:3888, ALTER TABLE ADD COLUMN)
+- workspace_addons.updated_at (06:3889, ALTER TABLE ADD COLUMN)
+- workspace_plans.created_at (06:3890, ALTER TABLE ADD COLUMN)
 - git_repo_links.code_access_enabled (06:274, ALTER TABLE ADD COLUMN)
 - git_repo_links.code_access_enabled_at (06:274, ALTER TABLE ADD COLUMN)
 - git_repo_links.review_enabled (06:274, ALTER TABLE ADD COLUMN)
@@ -185,7 +185,7 @@ Total numbered headings that name a table: 398 (some headings define two tables,
 
 ### Reference-only tables (defined elsewhere)
 
-- `issue_shares` kept from `01:1304`; other mentions: 02:593 ref-only, 05:385 ref-only
+- `issue_shares` kept from `01:1306`; other mentions: 02:593 ref-only, 05:385 ref-only
 - `team_issue_types` kept from `03:241`; other mentions: 02:219 ref-only
 - `issues` kept from `02:246`; other mentions: 06:100
 - `customer_projects` kept from `05:389`; other mentions: 05:1640 ref-only
@@ -199,8 +199,8 @@ Total numbered headings that name a table: 398 (some headings define two tables,
 - "Requests to other domains" tables are NOT applied as column patches (accept/reject status lives in other sections). Only `ALTER TABLE .. ADD COLUMN` blocks and "gains/adds `table.col type`" lines are applied.
 - Dynamic/system objects (SQL functions, GUCs, roles, registries stored as seeds) are not tables and are not extracted.
 - Orphan column tables with no table name in scope: 3
-  - 01:2197 [orphan columns table] (P3. Instance superadmin bootstrap, rotation, MFA, break-glas)
-  - 01:2209 [orphan columns table] (P3. Instance superadmin bootstrap, rotation, MFA, break-glas)
+  - 01:2201 [orphan columns table] (P3. Instance superadmin bootstrap, rotation, MFA, break-glas)
+  - 01:2213 [orphan columns table] (P3. Instance superadmin bootstrap, rotation, MFA, break-glas)
   - 05:9 [orphan columns table] (0. Reading guide and shared column rules)
 
 ### Tables mentioned in FKs/ERDs but not defined

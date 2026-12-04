@@ -1834,6 +1834,8 @@ Per-workspace hash chain head (D-auto-4), **written only by the async sealer** (
 
 Writer: the sealer job `audit.seal` (`draqen_system`, hourly, plus a nightly catch-up) takes the head row `FOR UPDATE` per workspace with unsealed rows, reads the unsealed rows in `(created_at, id)` order in batches of 5,000, assigns `workspace_seq`, `prev_hash`, `row_hash` and `sealed_at`, and writes the new head. **`audit.write()` only inserts the row** (in the audited transaction, so "the audit row exists at commit" still holds; only the chain link is deferred by at most the sealing interval). Sealing is the single permitted `UPDATE` of `audit_log`: the trigger accepts only `NULL -> value` on `workspace_seq`, `prev_hash`, `row_hash`, `sealed_at` and raises on anything else. RLS-STD (nil row only for `draqen_system`).
 
+**As built (batch 7, F00-U64, PR #59 `c2907b53`, Dec 4 2026):** the table exists as designed and is written only by the sealer (`draqen_system`); the hourly sealer is not wired until U23 and U24 (a gate test pins that no binary runs it). The verifier recomputes the chain, checks anchors (a pending or failed anchor is evidence) and an empty retained chain only as a retention purge.
+
 ### 12.2 `audit_log` (PART-M)
 **Tier:** launch
 
@@ -1932,6 +1934,8 @@ Hourly anchor of each workspace chain over **sealed rows only** (12.1; only when
 | status | text | no | `pending`,`written`,`failed` |
 
 Unique `(workspace_id, seq_to)`; index `(workspace_id, anchored_at desc)`. Anchor object body: `{v:1, workspace_id, seq_from, seq_to, root_hash, anchored_at, prev_anchor_hash}` (anchors chain to each other too). Anchors are never purged while chain rows they cover exist, and are kept for the Object Lock term. RLS-STD (read via `audit.verify`). Events: `audit_anchor.written`, `audit_anchor.failed` (addendum, ops alarm).
+
+**As built (batch 7, F00-U64):** `audit_anchors` exists (select-only for `draqen_system` in the testkit); one anchor per workspace and hour (spec key `<hh>.json`); the anchor writer needs a retention of at least one year or an explicit write-once sink and checks the retention on the put receipt. **Open:** a delete marker on the object store can hide an anchor (needs a version-aware inventory or an external journal); erasure of a payload is not authenticated; a rewrite before the next anchor is never detected. `audit_verifications` is not created (the verifier returns a `Report`).
 
 ### 12.4 `audit_verifications`
 **Tier:** launch

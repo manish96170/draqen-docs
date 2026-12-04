@@ -204,3 +204,20 @@ Rules unchanged: all PRs rebase onto the current main (force-with-lease); after 
 3. **Unblocking U23.** U23 needs U15, whose acceptance includes a Floci smoke. Split the Floci smoke out of U15 (to U30) so that U15 (golden tests and the SQS partial-batch response only, no AWS) and then U23 go in batch 9, with the F01 and F02 database-only parts after U23? **Recommended: yes**; no unit changes in this batch, the split is a row edit in batch 9; the Floci spike runs in parallel as already approved (the AWS ceiling is unchanged).
 4. **Scope of U57 and U83.** Ship U57 with a synthetic self-test endpoint only, and let F04-U36 register the first real set; ship U83 with the additive `ExpiresAt` field and without the share-level clamp B04? **Recommended: yes to both**; B04 becomes a follow-up unit when the owner decides it.
 5. **Optional fill-ins U71 and U60.** U71 adds a new workflow file (CI is owner territory); U60 needs the Neon measurement or a two-pool fallback. **Recommended: approve U71 as a fill-in** (a new file, no existing CI line edited), **keep U60 held** until the Neon pooler measurement is run on the spike project.
+
+## 10. Execution status Dec 4 2026
+
+Batch 7 is merged (main `draqen-api` `2893a7b7`, `WAVE1-BATCH7.md` section 10), so the baseline above is now satisfied. Implementation of batch 8 has started; the owner approved merging as a general rule on Dec 4, but **nothing of batch 8 is merged** and **CI is unavailable** (GitHub Actions stopped on Dec 4 for billing; OWNER ACTION: Billing and plans), so no PR has a check result.
+
+| Unit | PR | Head | State |
+|---|---|---|---|
+| F00-U83 Credential `expires_at` | #60 | `3f51239` | 3 review rounds done |
+| F00-U102 PgBouncer helper cleanup | #61 | not recorded | round 2 fix pending |
+| F00-U57 Visibility oracle suite | #62 | `566580d` | 3 review rounds done |
+| F00-U103 Lint loaders return accumulated errors | #63 | `78e7374` | second review pending |
+| F00-U20 Settings framework | #64 | not recorded | round 2 findings pending fix |
+| F00-U85 Consumer-inbox claim window to 48 hours | #65 | not recorded | fix pending (owner decision Dec 4: retention 2 days) |
+| F00-U65 Per-user cursor | #66 | not recorded | fix pending |
+
+No PR exists yet (UNVERIFIED) for U101, U21, U67, U69 and U61. U20 builds on U96 as merged (non-workspace scopes are refused with `0A000` until the team, role and member tables exist, so U20 can write workspace overrides only); U85 uses the approach U66 merged. The cut order of section 8 applies if review capacity stays short.
+

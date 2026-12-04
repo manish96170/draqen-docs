@@ -239,7 +239,7 @@ Heuristic: backticked dotted names whose resource prefix and last segment are kn
 
 | Kind | Name | First locations |
 |---|---|---|
-| atom | `role.assign` | data-model/01-identity-access.md:1678 |
+| atom | `role.assign` | data-model/01-identity-access.md:1682 |
 
 Draft names skipped because the doc itself maps them with `old -> new` (206 distinct): `(workspace_id, base_role_id, member_type)`, `(ws, customer_id?)`, `(ws, user_id, approve bool, decided_by_id) -> void`, `30 s`, `DQ-12`, `INSERT ... ON CONFLICT DO NOTHING RETURNING`, `access.elevate.approve|revoke`, `access.explain.any`, `access.request.decide`, `access.request.review`, `access.review.*`, `access.tools`, `access.view_as`, `access_review.*`, `admin.user_prefs.reset_layout`, `agent_first_name_from_workspace`, `ai.byo_key`, `api_key.*`, `apikey.*`, `app_user.manage`, `applied`, `audit.enabled`, `audit.siem`, `auth.realms`, `auth.resolve_realm(iss, aud, hint)`, `auth_realm.*`, `authz.explain.any`, `automation`, `banned`, `bi.read`, `blocked_*`, `blueprint_apply`, `branding.manage`, `channel_route`, `closed`, `comments`, `config.draft_publish`, `config.restore`, `contains*`, `csat`, `customer.org.read`, `customer_merges.source_snapshot`, `customers`, `cycles`, `dashboard.report`, `dashboards.advanced`, `dashboards.widget.flow|sla|customer`, `decide_pending_member`, `defaults`, `degraded`, `doc.comment`, `doc.mention`, `docs`, `docs.collab`, `docs_collab`, `documents`, `domain.manage`, `dry_run`, `elevation.grant`, `elevation.revoke` ...
 
@@ -247,37 +247,37 @@ Decided names (from the `Cited name` tables of `00-merge-fixes-*`):
 
 | Name | Decision | Target or reason | Hits in scanned docs |
 |---|---|---|---|
-| `blueprint.version_created` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1724 |
-| `comment.read` | ignore | comment.read.external | data-model/01-identity-access.md:1516 |
-| `config.draft.edit` | ignore | 03 section 9: removed, domain edit atoms apply to drafts. | data-model/03-workflow-fields-config.md:1729 |
-| `config_draft.created` | ignore | 03: drafts emit nothing. | data-model/03-workflow-fields-config.md:1724 |
-| `config_draft.updated` | ignore | 03: drafts emit nothing. | data-model/03-workflow-fields-config.md:1724 |
-| `customer.members.manage` | alias | customer.org.member.manage | data-model/01-identity-access.md:1973 |
+| `blueprint.version_created` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1726 |
+| `comment.read` | ignore | comment.read.external | data-model/01-identity-access.md:1518 |
+| `config.draft.edit` | ignore | 03 section 9: removed, domain edit atoms apply to drafts. | data-model/03-workflow-fields-config.md:1731 |
+| `config_draft.created` | ignore | 03: drafts emit nothing. | data-model/03-workflow-fields-config.md:1726 |
+| `config_draft.updated` | ignore | 03: drafts emit nothing. | data-model/03-workflow-fields-config.md:1726 |
+| `customer.members.manage` | alias | customer.org.member.manage | data-model/01-identity-access.md:1977 |
 | `cycle.ended` | alias | cycle.cooldown_started | data-model/04-planning-views-content.md:829 |
 | `document.moved` | ignore | document.moved | data-model/04-planning-views-content.md:2242 |
-| `field.edit` | alias | field.<key>.edit | data-model/01-identity-access.md:1861, data-model/06-automation-integrations-platform.md:3012 |
-| `field.read` | alias | field.<key>.view | data-model/01-identity-access.md:1861, data-model/06-automation-integrations-platform.md:3012 |
-| `field_config.recomputed` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1724 |
-| `field_config.reset` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1724 |
-| `instance.config.manage` | alias | instance.settings.manage | data-model/01-identity-access.md:1364, data-model/01-identity-access.md:1861 |
+| `field.edit` | alias | field.<key>.edit | data-model/01-identity-access.md:1865, data-model/06-automation-integrations-platform.md:3016 |
+| `field.read` | alias | field.<key>.view | data-model/01-identity-access.md:1865, data-model/06-automation-integrations-platform.md:3016 |
+| `field_config.recomputed` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1726 |
+| `field_config.reset` | ignore | 03: dropped from first draft, no longer emitted. | data-model/03-workflow-fields-config.md:1726 |
+| `instance.config.manage` | alias | instance.settings.manage | data-model/01-identity-access.md:1366, data-model/01-identity-access.md:1865 |
 | `issue.comment.internal.read` | alias | comment.read.internal | data-model/00-conventions.md:42, data-model/06-automation-integrations-platform.md:1765 |
-| `issue.removed` | ignore | issue.share_added | data-model/01-identity-access.md:1875 |
+| `issue.removed` | ignore | issue.share_added | data-model/01-identity-access.md:1879 |
 | `issue.share` | alias | issue.share.guest | data-model/99-reconciliation.md:53 |
-| `issue.share.manage` | ignore | issue.share.manage | data-model/01-identity-access.md:1875 |
+| `issue.share.manage` | ignore | issue.share.manage | data-model/01-identity-access.md:1879 |
 | `issue_sla.started` | alias | issue_sla.set | data-model/05-service-desk.md:750, data-model/05-service-desk.md:1449 |
-| `member.type_changed` | ignore | member_type | data-model/06-automation-integrations-platform.md:2347, data-model/06-automation-integrations-platform.md:2927 |
-| `release.published` | ignore | release_notes | data-model/06-automation-integrations-platform.md:3034 |
-| `rule.archived` | ignore | rules | data-model/06-automation-integrations-platform.md:163, data-model/06-automation-integrations-platform.md:3546 |
-| `setting.changed` | alias | setting.updated | data-model/03-workflow-fields-config.md:1724 |
-| `setting.reset` | alias | setting.updated | data-model/03-workflow-fields-config.md:1724 |
+| `member.type_changed` | ignore | member_type | data-model/06-automation-integrations-platform.md:2351, data-model/06-automation-integrations-platform.md:2931 |
+| `release.published` | ignore | release_notes | data-model/06-automation-integrations-platform.md:3038 |
+| `rule.archived` | ignore | rules | data-model/06-automation-integrations-platform.md:163, data-model/06-automation-integrations-platform.md:3550 |
+| `setting.changed` | alias | setting.updated | data-model/03-workflow-fields-config.md:1726 |
+| `setting.reset` | alias | setting.updated | data-model/03-workflow-fields-config.md:1726 |
 | `sla.manage` | ignore | sla.manage | data-model/05-service-desk.md:575, data-model/99-reconciliation.md:50 |
-| `status_deletion.completed` | alias | status.deleted | data-model/03-workflow-fields-config.md:1724 |
-| `status_deletion.started` | alias | status.deleted | data-model/03-workflow-fields-config.md:1724 |
-| `team.inherit.access` | ignore | Team setting key (03 registry), not an atom. | data-model/01-identity-access.md:754, data-model/01-identity-access.md:754 |
-| `user.created` | ignore | user.created | data-model/01-identity-access.md:282 |
-| `user.updated` | ignore | user.created | data-model/01-identity-access.md:282 |
-| `workflow.published` | alias | config_version.published | data-model/03-workflow-fields-config.md:304, data-model/03-workflow-fields-config.md:1724 |
-| `workflow.transition.use` | alias | workflow.transition.<from>.<to> | data-model/01-identity-access.md:1861, data-model/06-automation-integrations-platform.md:3012 |
+| `status_deletion.completed` | alias | status.deleted | data-model/03-workflow-fields-config.md:1726 |
+| `status_deletion.started` | alias | status.deleted | data-model/03-workflow-fields-config.md:1726 |
+| `team.inherit.access` | ignore | Team setting key (03 registry), not an atom. | data-model/01-identity-access.md:756, data-model/01-identity-access.md:756 |
+| `user.created` | ignore | user.created | data-model/01-identity-access.md:284 |
+| `user.updated` | ignore | user.created | data-model/01-identity-access.md:284 |
+| `workflow.published` | alias | config_version.published | data-model/03-workflow-fields-config.md:304, data-model/03-workflow-fields-config.md:1726 |
+| `workflow.transition.use` | alias | workflow.transition.<from>.<to> | data-model/01-identity-access.md:1865, data-model/06-automation-integrations-platform.md:3016 |
 
 ## 7. Addendum atoms and default grants for the 12 roles
 

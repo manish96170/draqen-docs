@@ -766,3 +766,24 @@ Inputs: the owner answered on Dec 3 2026 the open decisions TODO 7.1 (batch 38) 
 - Question 2 of batch 38a (authenticated tenant binding of the two tenant definer functions): recommended (a) keep the context setting as a bug guard now, revisit with the AWS and Neon spikes; not answered.
 - TODO 7.3 to 7.6 (batches 33 and 34, batches 29 to 32, batches 26 to 28, older lists): not answered.
 - Evidence gate, not a question: the rollup measurement for B39-1 (p95 under 300 ms at 100,000 issues) before any counter or cache.
+
+## Batch 40 (Dec 4 2026, owner answers): batch 7 merge and four decisions (docs only; branch `docs/sync-pr51-pr34`)
+Inputs: the owner answered on Dec 4 2026, **every one with the recommended answer**, the questions raised by the batch 7 PR resolutions. Outputs: `build/WAVE1-BATCH7.md` section 10 (final, as built), `build/WAVE1-BATCH8.md` section 10, `features/F00-platform-kit.md` (rows and as-built notes of U59, U64, U66, U96, U97, U98, U99, U100), `data-model/01` 3.1.2 and 4.5, `03` 3.30, `06` 12.1 and 12.3, `02` (user cursor not built), `testing-strategy.md` 26a (lessons 17 to 22), HANDOFF, ROADMAP, TODO. Row ids: `B40-n`.
+
+| ID | Decision | Status | Applied in |
+|---|---|---|---|
+| B40-1 | **Merge of the eight batch 7 PRs approved** (#53, #58, #56, #52, #54, #59, #57, #55; U85 dropped as a code PR and rescoped into batch 8). Result: main `draqen-api` `2893a7b7`, fresh-clone verification passed | **owner-approved Dec 4 2026** | `WAVE1-BATCH7.md` section 10 |
+| B40-2 | **U64: `draqen_system` may read the 11 hash-input columns of `audit_log`, including `metadata`** (and the two new tables `audit_chain_heads`, `audit_anchors`); no `session_id`, `elevation_id`, `request_id`, no `audit_payloads` | **owner-approved** (recommended) | `data-model/01` 4.5; F00 U64 note |
+| B40-3 | **U97 keeps the plain reviewed seed-plan exemption of `rate_limit_buckets`** (expiry 2027-06-30; no U97 deadline, no marker event) instead of changing the seed machinery | **owner-approved** | F00 U97 note; `testing-strategy.md` 26a lesson 20 |
+| B40-4 | **Edits outside the units' file lists are approved** (U99 scripts and fixtures, U66 `migrationlint` and `db.TxInfo`, U64 security-suite and role-test companions, U100 CI step) | **owner-approved** | `WAVE1-BATCH7.md` section 10 |
+| B40-5 | **U85 retention: 2 days** (the claim window goes from 24 to 48 hours; rescoped into batch 8, PR #65) | **owner-approved** | `WAVE1-BATCH8.md`; F00 U85 row |
+| B40-6 | **Numbers (computed, not a decision):** see the docs sync commit message and `HANDOFF.md`; batch 7 changed no unit count (U85 rescoped, row text only) | computed | `build.py`, `merge.py` |
+
+### Still open after batch 40 (owner)
+- **GitHub Actions billing** (Billing and plans); until fixed no PR check runs.
+- **Required checks on `main`** (`platform-checks`, `dbtest`, `smallfiles`).
+- U96 mismatch F00 8.7 against data-model 4.5 (`draqen_system` has no grant on `setting_defs`).
+- U64 residuals: delete-marker evidence gap, unauthenticated erasure, hourly wiring waits for U23 and U24.
+- Batch 38a question 1 (the 17 U29 table decisions, B39-12, UNVERIFIED) and question 2 (authenticated tenant binding).
+- TODO 7.3 to 7.6.
+

@@ -22,11 +22,11 @@ What is built, what is planned, in what order. Companion files: `HANDOFF.md` (st
 
 PR numbers are creation order, not merge order. The merge SHAs recorded in `features/DECISIONS-ANSWERED.md` batches 24, 25, 29, 30 and 32 are the authority for the main after each batch.
 
-**Not yet merged in the kit:** U99, U96, U66, U97, U98, U59, U85, U64 and U100 (batch 7, approved Dec 3 2026), then U15, U20, U21, U23, U24, U30, U60, U61, U65, U67 to U70, F27-I02, U57, U71, U78, U83 and others (`docs/build/WAVE1-BATCH7.md` section 2 gives the reason each is held back).
+**Merged Dec 4 2026 (batch 7):** U99, U96, U66, U97, U98, U59, U64 and U100 (main `2893a7b7`). **Not yet merged in the kit:** U85 (rescoped, batch 8 PR #65), batch 8 (U83, U102, U57, U103, U20, U65 open as PRs #60 to #66), then U15, U20, U21, U23, U24, U30, U60, U61, U65, U67 to U70, F27-I02, U57, U71, U78, U83 and others (`docs/build/WAVE1-BATCH7.md` section 2 gives the reason each is held back).
 
 ### 2.1 Batch 7 plan (`docs/build/WAVE1-BATCH7.md`, **approved by the owner Dec 3 2026, batch 39**)
 
-**Status Dec 3 to 4 2026:** implemented as PRs #52 to #59 on `draqen-api` (base `b093f51`), **none merged**, a proposal awaiting owner answers; U85 dropped as a code PR (may be dropped, 0.5 d, counts unchanged). Details: `WAVE1-BATCH7.md` section 10.
+**Status Dec 4 2026: DONE, merged as built** (PRs #53, #58, #56, #52, #54, #59, #57, #55; main `2893a7b7`; fresh-clone verification passed); U85 dropped as a code PR and rescoped into batch 8 (PR #65). The table below is the plan; the merge order as it happened and the as-built notes are in `WAVE1-BATCH7.md` section 10.
 Theme: finish the roles work and complete the platform kit. Baseline `b093f51`; gate G0 (the limiter and relay follow-up, #51) and U29 (#34) are merged and the file was refreshed in the docs sync (batch 38a). Order below is the merge order.
 
 | Order | Unit | Size | Note |
@@ -44,7 +44,7 @@ Theme: finish the roles work and complete the platform kit. Baseline `b093f51`; 
 
 About 7.5 session-days (6.5 for the 8 approved units plus 1.0 for U100), 9 PRs, about 5 calendar days with parallel workers. Process: implementers in own worktrees, one PR per unit, independent review (read-only, evidence-first), fixer per PR, one merger with a progress file, fresh-clone verification, docs sync.
 
-### 2.2 After batch 7 (platform-kit follow-up approved Dec 3 2026, batch 39; batch 8 contents still a proposal)
+### 2.2 After batch 7 (platform-kit follow-up approved Dec 3 2026, batch 39; batch 8 contents still a proposal; **Dec 4: seven batch 8 PRs open (#60 U83, #61 U102, #62 U57, #63 U103, #64 U20, #65 U85, #66 U65), none merged, CI unavailable (GitHub billing)**)
 - Batch 8: U20 settings framework (L), U21 config engine, U23 bootstrap, U69 (after U64), U65 and U67 if their migration names are approved; the `golangci-lint` hygiene unit is now F00-U100 (batch 7); required checks on `main` are an owner GitHub setting. **Approved (batch 39):** F01 and F02 database-only parts start once U20, U21 and U23 have merged, with the Floci spike run in parallel.
 - Needs Floci or AWS: U15 SQS and Lambda adapters (must implement `PublishFenced`), U24 `cmd` binaries, U30 Floci e2e, F27-I02 AWS bootstrap. Schedule with the Floci or AWS spike session (TODO 7, question about batch 7 item 5).
 - Tenancy runtime U43 to U51 stays behind the AWS and Neon spikes.
@@ -87,7 +87,7 @@ Owner-approved Dec 2 2026: no simplification without evidence, no feature cut. L
 ## 8. Milestones (proposal awaiting owner)
 | Milestone | Condition |
 |---|---|
-| M1 platform kit complete | batch 7 and batch 8 merged, U15 and U24 after the Floci spike, `golangci-lint` hygiene unit, required checks on `main` |
+| M1 platform kit complete | batch 7 merged (Dec 4 2026); batch 8 merged, U15 and U24 after the Floci spike, `golangci-lint` hygiene unit, required checks on `main` |
 | M2 API v1.0.0 | F01, F02, F03, F04 core, F19a and c, F28a and MCP read tools merged, contract paste check done |
 | M3 internal dogfood | UI spine (F26, F08, F09) plus planning (F10, F11); the owner's team can leave Linear for new work |
 | M4 service desk | F14 to F16 and F13 |
