@@ -1646,7 +1646,7 @@ Notes: role fields `developer`, `dev_lead`, `product_lead` are seeded **visible*
  }
 }
 ```
-Notes: "New" is the triage-category landing status (inbound email/portal tickets are created in the workflow's `is_default` status, which is **Open**; the email channel (05) may set `New` explicitly when team triage is on). "Waiting on customer" pauses the SLA clock through a `sla_pause_rules` row (`kind='status'`, `applies_to='resolution'`, `reason_key='waiting_on_customer'`) created by the `sla` part of this package by reference to 05 (R3); it is not a status column. CSAT stays off (R1.5).
+Notes: "New" is the triage-category landing status (inbound email/portal tickets are created in the workflow's `is_default` status, which is **Open**; the email channel (05) may set `New` explicitly when team triage is on). "Waiting on customer" pauses the SLA clock through a `sla_pause_rules` row (`kind='status'`, `applies_to='resolution'`, `reason_key='waiting_on_customer'`) created by the `sla` part of this package by reference to 05 (R3); it is not a status column. CSAT stays off (R1.5). The `incident` issue type, the "Incident report" template and `custom:environment` are an issue type and a template only: they do not by themselves implement a separate incident-management process, which is an Explicit non-goal at this stage (DR CAP-ITSM-3). They do not change the customer service desk SLA (F15) or the appropriate on-call provider integration, which are not non-goals (DR CAP-ITSM-2).
 
 ### 7.3 Blueprint `blank`
 ```json

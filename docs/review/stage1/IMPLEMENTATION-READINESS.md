@@ -2,6 +2,21 @@
 
 Status: review deliverable, documentation only (Dec 4 2026). Nothing here is an owner decision. Every item carries exactly one classification from the legend. Where this report proposes something, it says PROPOSAL and the class is "Proposed / awaiting owner approval".
 
+## Baselines and evidence dates
+
+Checked on 2026-12-04 (20:46 IST) with `git ls-remote` against the public repositories. A historical baseline is kept as the evidence of the finding that cites it; it is not replaced by the current head. Only the head commit was re-verified here: findings that were read from a tree at an earlier commit were not re-read at the current head unless stated.
+
+| Repository | Commit | Date checked | Current or historical | Evidence |
+|---|---|---|---|---|
+| `draqen-docs` | `33fc5b96` (main) | 2026-12-04 | Current head of main when this pass was made | `git ls-remote` of `refs/heads/main`; the review branch `docs/stage1-implementation-readiness-review` is based on it |
+| `draqen-docs` | `ff948c2` | review start, 2026-12-04 | Historical snapshot (head of `docs/stage1-review` when the review began) | Baseline for the `file:line` citations of the first review pass; not re-verified |
+| `draqen-api` | `45c7ddf` (`45c7ddf2`, main) | 2026-12-04 | Re-verified against current main (head unchanged); tree contents read earlier the same day | `git ls-remote` of `refs/heads/main`; tree read read-only from `origin/main` |
+| `draqen-api` | `2e7bebb5` | as quoted by `HANDOFF.md`, `ROADMAP.md`, `WAVE1-BATCH8.md` | Historical: a stale statement in the docs, quoted not re-checked | See K-12 of the readiness report |
+| `draqen-api` | `b093f51` | owner's local checkout and `HANDOFF.md` 3.1 | Historical (stale local checkout; 115 commits behind main); not used for any verdict | See K-13 of the readiness report |
+| `draqen-ui` | `baadc5ac` (main) | 2026-12-04 | Head re-verified at 21:05 IST (unchanged); scaffold-only content re-read from a fresh clone at this head by the readiness review pass (151 tracked files; 101 under `src/`) | `git ls-remote`; the owner's local checkout `fda68bf` is stale and historical |
+| `draqen-mock-ui` | `5449a71` (`5449a713`, main) | 2026-12-04 | Re-verified against current main (head unchanged); unit tests and bundle size re-run on it during the review | `git ls-remote`; smoke suites not run |
+| `draqen-mock-ui` | `2467ace` | owner's local checkout | Historical: the figures 189 tests, 159.3 KB and 91 routes belong to it and are history only | Superseded by `5449a71` |
+
 Companion files: `DECISION-REGISTER.md` in this folder (owner decisions, including batch 42; this report refers to its areas by name only and does not repeat the rows), `docs/build/*`, `docs/19-build-order.md`, `docs/features/F00..F30`, `HANDOFF.md`, `TODO.md`, `ROADMAP.md`.
 
 ## 1. Summary and legend
@@ -10,9 +25,9 @@ Companion files: `DECISION-REGISTER.md` in this folder (owner decisions, includi
 
 - **Code baseline checked:** `draqen-api` `origin/main` at `45c7ddf` (Dec 4 2026, merge of PR #61, U102). 67 pull requests exist, all merged, none open. The docs say main is `2e7bebb5` and PR #61 is open; both statements are stale (see K-12 and K-13).
 - **How code was verified:** by reading the tree of `origin/main` (read-only, no checkout change): packages under `internal/`, migrations under `db/migrations/`, test files, `Makefile`, `.github/workflows/*`, `contract/*`, `go.mod`, and the PR list. A unit is called merged only when a PR with its id (or its code) is on `main`.
-- **Size of what exists (counted on `origin/main`):** 572 non-test Go files and 696 test files; about 1,730 `func Test*` functions; 227 files with `dbtest` in the name; 16 migration files, all in `db/migrations/platform/` (last `20260101000700_user_cursor.sql`). The other 57 module directories under `db/migrations/` hold only a `.gitkeep`. Every feature module under `internal/<module>/` (F01 to F28 areas) holds exactly two files, `doc.go` and `ports.go` (a package comment and an empty interface placeholder).
-- **Script output quoted, not recomputed:** `python3 tools/work-units/build.py` (run on a scratch copy, so no tracked file changed): `units=1230 problems=0`, `session_days=1435.0`, `after_first_release_units=83 (86.0 session-days, not counted)`, `critical_path=22.0 days (15 units)`, workers 5/10/20/40/80 give 288.0/144.5/73.0/37.0/22.0 days. These match `HANDOFF.md` 3.2 and `docs/19-build-order.md`. `skiplist.py` was not re-run (it needs the spike report folder); its published value is 103 units, 110.5 days.
-- **Derived by this review, not by a script of the repository:** the merged-unit list (from PR titles), the per-feature merged counts, the "unblocked now" list in section 4.3, and the remaining critical-path days. They use `work-units.json` as input and are labelled DERIVED where used.
+- **Size of what exists (counted on `origin/main`):** 572 non-test Go files under `internal/` (754 across the whole repository excluding `testdata/`: `internal/` 572, `tools/` 174, `cmd/` 5, `contract/` 1, `tests/` 2) and 696 test files; 1,733 `func Test*` functions; 226 test files with `dbtest` in the file name (280 carry a `dbtest` build tag; re-counted on a fresh clone of `45c7ddf`, Dec 4 2026, which replaces the earlier 227); 16 migration files, all in `db/migrations/platform/` (last `20260101000700_user_cursor.sql`). The other 57 module directories under `db/migrations/` hold only a `.gitkeep`. Every feature module under `internal/<module>/` (F01 to F28 areas) holds exactly two files, `doc.go` and `ports.go` (a package comment and an empty interface placeholder).
+- **Script output quoted, not recomputed:** `python3 tools/work-units/build.py` (run on a scratch copy, so no tracked file changed): `units=1230 problems=0`, `session_days=1435.0`, `after_first_release_units=83 (86.0 session-days, not counted)`, `critical_path=22.0 days (15 units)`, workers 5/10/20/40/80 give 288.0/144.5/73.0/37.0/22.0 days. These match `HANDOFF.md` 3.2 and `docs/19-build-order.md`. `skiplist.py --check` was not run when this report was first written; it was run in the Dec 4 2026 readiness review pass (`READINESS-REVIEW-2026-12-04.md` section 10) and printed `skipped_units=103 skipped_days=110.5 counted_units=1230 critical_path=22.0 days (15 units) unchanged`.
+- **Derived by this review, not by a script of the repository:** the merged-unit list (from PR titles), the per-feature merged counts, the "dependency edges satisfied now" list in section 4.3, and the remaining critical-path days. They use `work-units.json` as input and are labelled DERIVED where used.
 
 ### 1.2 Classification legend (exactly one per finding)
 
@@ -113,13 +128,13 @@ Merged units (59 of the 96 counted F00 units), derived from PR titles #1 to #66:
 
 | ID | Unit(s) | Evidence of absence | Class | Gate or note |
 |---|---|---|---|---|
-| R-01 | U21 config drafts and versions engine | `internal/platform/config/stubs.go`: `panic("config: not implemented (F00-U21)")`; only `Bump` exists as an interface | Not implemented | Depends U20 (merged). Hard-ready now (4.3). Needed for F03 and F01/F02 gate. |
+| R-01 | U21 config drafts and versions engine | `internal/platform/config/stubs.go`: `panic("config: not implemented (F00-U21)")`; only `Bump` exists as an interface | Not implemented | Depends U20 (merged). Dependency edges satisfied now (4.3); not a readiness statement. Needed for F03 and F01/F02 gate. |
 | R-02 | U23 bootstrap and module wiring | `internal/platform/bootstrap/stubs.go`: `const stub = "bootstrap: not implemented (F00-U23)"` | Not implemented | Needs U13 to U16, U19 to U21: U15 and U21 first. |
 | R-03 | U15 SQS adapter and Lambda adapters; must implement `PublishFenced` | `internal/platform/queue/stubs.go` "not implemented (F00-U15)"; `internal/platform/adapters/doc.go` only; no AWS SDK in `go.mod` | Not implemented | Docs say needs Floci or AWS (batch 7 section 2); golden-test parts could use fakes: Missing specification of which parts can run without Floci (K-10). |
 | R-04 | U24 binaries (`server`, `lambda`, `worker`, `scheduler`) | `cmd/*/main.go` empty | Not implemented | Needs U15, U23. |
 | R-05 | U26 `dq` dev tooling, U27 conformance harness, U28 fixtures and mock server, U31 perf harness, U32 runbooks | no `devtool`, `conformance`, `mockserver`, `perf/` content (`perf/.gitkeep`) | Not implemented | U27 needs U04, U07 (ready). |
 | R-06 | U30 Floci e2e | no `e2e/platform/` | Not implemented | Needs U15, U24, U26; Floci spike S1 is GO-with-fallback. |
-| R-07 | U60 two-step claim helper, U61 zero-rows suite | no `db/claim.go`, no `zerorows.go` | Not implemented | Both hard-ready; U61 needs U57 plus U58. |
+| R-07 | U60 two-step claim helper, U61 zero-rows suite | no `db/claim.go`, no `zerorows.go` | Not implemented | Dependency edges satisfied (4.3, not readiness); U61 needs U57 plus U58. |
 | R-08 | U101 test containers prefix and reaper opt-out | proposal row only | Proposed / awaiting owner approval | Dec 4 proposal. |
 | R-09 | U67 partition job v2, U68 hold-aware drop, U69 `audit_payloads` writer and retention matrix test, U70 `erasure_targets` and `erasure.redact`, U71 PG16 apply CI step and manifest lint | `internal/platform/partition/doc.go` only; no `partitions/`, `erasure/` | Not implemented | U67 must keep the 48 h inbox retention rule (U85). U69 after U64 (merged). F00 doc rows still quote old `0007_`/`0010_` names (K-07). |
 | R-10 | U43 resolver and control store, U44 db.Router and PoolSet | no `resolver.go`, `poolset.go` | Not implemented | Held behind S9 and Neon (docs H11, H12). |
@@ -160,14 +175,14 @@ All feature modules follow the same pattern: `internal/<module>/doc.go` plus `po
 | A-23 | F23 dashboards, analytics (29, 42.0) | `internal/{dashboards,analytics,reporting}` placeholders | Not implemented | F25 entitlements soft edge. |
 | A-24 | F24 translation, glossary (30, 27.5) | `internal/translation` placeholder | Not implemented | F03 settings. |
 | A-25 | F25 billing, plans, instance admin (54, 67.0) | `internal/{billing,licensing,instance,usage}` placeholders; F00 entitlements and usage libraries exist | Not implemented | U45 to U55 gated by S9; Stripe test account. |
-| A-26 | F26 UI shell and sync engine (47, 52.5) | `draqen-ui` has 101 files under `src/`, all README or `.gitkeep`; tooling never installed (`npm install` untried per HANDOFF) | Not implemented | Owner go for UI coding; S5 PASS and S7 GO are scratch prototypes, untracked. |
+| A-26 | F26 UI shell and sync engine (47, 52.5) | `draqen-ui` has 101 tracked files under `src/` (97 README or `.gitkeep` files and 4 JavaScript stubs of one or two lines; re-counted on `baadc5a`); tooling never installed (`npm install` untried per HANDOFF) | Not implemented | Owner go for UI coding; S5 PASS and S7 GO are scratch prototypes, untracked. |
 | A-27 | F27 infra, deploy, observability (72, 83.0) | Done: I47 ports, `deploy/compose/docker-compose.yml`, `deploy/sql/*`, two workflows. `deploy/cdk/` holds `.gitkeep` files only; `deploy/helm`, `deploy/gcp` empty | Partially implemented | I02 (needs Secrets Manager and `rds_iam`), I01 to I06, I13, I70 to I72 are S4-gated. |
 | A-28 | F28 SDKs, CLI, MCP, explorer (47, 53.0) | `cmd/dq/main.go` empty; `sdk/.gitkeep`; F28-U01 (contract merge tool) not merged; `Makefile` `gen` is a placeholder | Not implemented | F28-U01 needs U56 (merged). |
 | A-29 | F29 mock coverage, code reviews, E2E (41, 61.5) | no `e2e/`; mock covers part of it | Not implemented | UI and feature units first. |
 | A-30 | F30 archive tiering (18 units, 23.0, not counted) | no code | Deferred to a later release | S12 not run; counsel review; plan-gate answer X5. |
 | A-TT-1 | Time tracking layers 2 to 5: time capture, timesheet management, cost and billing, resource planning (owner-confirmed Dec 4 2026; F05 1.2) | No specification, no unit, no placeholder; the owning documents, data-model sections, atoms, events, entitlements and UI specifications do not exist (Missing specification). Layer 1 is A-05 and T-07 | Not implemented | Owner answers Q-TT-1 to Q-TT-12 first; write the L2 to L5 specifications before any unit. |
 | A-ITSM-1 | Internal workplace and IT requests (Asks equivalent; owner-approved boundary, Dec 4 2026) | No specification beyond F09, F16 intake sources and F20 RULE-27; no units (details are Missing specification) | Not implemented | Blocked by Q-ITSM-1 (object model). Do not create units before it is answered. |
-| A-ITSM-2 | External on-call provider integration (provider, direction and use, for example triage rotation, are undecided) | No specification, no unit id (Missing specification) | Not implemented | Blocked by Q-ITSM-5; would depend on F09 and the F20 provider framework. |
+| A-ITSM-2 | External on-call provider integration (appropriate integration is in parity scope, owner-approved Dec 4 2026, CAP-ITSM-2; provider, direction, use, for example triage rotation, and release are undecided) | No specification, no unit id (Missing specification) | Not implemented | Blocked by Q-ITSM-5; would depend on F09 and the F20 provider framework. |
 | A-ITSM-3 | Separate ITSM modules (incident, problem, change, CMDB, IT asset, full catalogue, enterprise on-call platform) | None planned; code state: Not implemented | Explicit non-goal | No work units and no readiness gate (at this stage; owner may revisit; recorded Dec 4 2026). |
 
 ### 2.4 Other repositories
@@ -351,14 +366,14 @@ DERIVED: 7.0 of 22.0 days of the critical path are merged; 15.0 days remain. The
 | F26-U01 then F26-U02..U16, F08 | All UI production code | critical path |
 | F28-U01 then U78, F28-U02..U39 | SDKs, CLI, MCP | A-28 |
 
-### 4.3 Unblocked now (DERIVED from `work-units.json`; hard edges only)
+### 4.3 Dependency edges satisfied now (DERIVED from `work-units.json`; hard edges only; not readiness)
 
-Rule: a counted, non-`after` unit is hard-ready when every named hard dependency is merged (Wave 0 spike units treated as done). Result: **124 units** are hard-ready, 120 when soft edges are also required. This is a dependency statement only; the ready-unit rule of `18-parallel-build-plan.md` (reviewed doc, merged contract fragment, fixtures, CI) is not met by feature units (K-06).
+Rule: a counted unit that is not merged has every named hard dependency merged (the Wave 0 spike unit F12-U00 counts as a unit; its own dependency U00 is merged). Merged set: the 59 F00 units whose pull requests are merged on `origin/main` (read from the merge commits of `draqen-api` `45c7ddf`: U00 to U14, U16 to U20, U22, U25, U29, U40 to U42, U48, U52, U55 to U59, U62 to U66, U72, U73, U75 to U77, U79 to U83, U85, U87, U88, U95 to U100, U102, U103) plus F27-I47 (60 units, 60.5 session-days). Result, reproduced by script from `work-units.json` in review round 1 of the Dec 4 2026 readiness change: **123 units** have every named hard dependency merged (122 without F12-U00), and **119** when soft dependencies must also be merged. The earlier figures of 124 and 120 are historical and are kept only for reference; the difference of one is explained: the earlier table listed F27-I45, whose dependency F27-I22 is not merged. This is a statement about dependency edges ("dependency edges satisfied"), not about readiness: it does not say that a unit is ready to implement, and it does not apply the batch plan gates (for example the contract merge tool F28-U01 and the contract naming rule hold the contract and mock units of F02 to F25 in `WAVE1-BATCH4.md` to `WAVE1-BATCH8.md`). The ready-unit rule and the proposed definition of ready (section 7) are separate; the ready-unit rule of `18-parallel-build-plan.md` (reviewed doc, merged contract fragment, fixtures, CI) is not met by feature units (K-06). See `READINESS-REVIEW-2026-12-04.md` section 4 and Appendix A.
 
-| Feature | Hard-ready units |
+| Feature | Units with hard dependency edges satisfied |
 |---|---|
 | F00 | 21: U15, U21, U27, U28, U31, U43, U44, U60, U61, U67, U69, U71, U84, U86, U89, U90, U91, U92, U93, U94, U101 (several are proposals, or S9/AWS-gated: U15, U43, U44) |
-| F27 | 11: I01, I02, I10, I45, I49, I50, I51, I54, I56, I58, I59 |
+| F27 | 10: I01, I02, I10, I49, I50, I51, I54, I56, I58, I59 (the earlier table also listed I45; its dependency I22 is unmerged) |
 | F03 | 9 |
 | F05, F24 | 6 and 5 |
 | F22 | 5 |
@@ -367,27 +382,27 @@ Rule: a counted, non-`after` unit is hard-ready when every named hard dependency
 | F10, F11, F16, F17, F20, F25 | 2 each |
 | F01, F07, F21, F29 | 1 each |
 
-Practical reading (PROPOSAL, awaiting owner): the F00 units that need neither AWS nor an open decision are U21, U27, U28, U60, U61, U69, U71. U15, U43 and U44 wait on Floci or the S9 spike. The proposal rows (U84, U86, U89 to U94, U101) need owner approval first.
+Practical reading (PROPOSAL, awaiting owner): of the F00 units with their dependency edges satisfied, U21, U27, U28 and U31 need neither AWS nor an open decision (U27 reads the contract files that F28-U01 will merge, `WAVE1-BATCH5.md` 31, so its order against F28-U01 needs confirming). U60 is held on the Neon pooler measurement or a decided fallback; U61, U69 and U71 are in the unapproved batch 8 plan (U71 adds a CI workflow, owner territory); U67 waits on the partition-retention rule (`WAVE1-BATCH8.md` 27, 37, 202 to 206). U15, U43 and U44 wait on Floci or the S9 spike. The proposal rows (U84, U86, U89 to U94, U101) need owner approval first.
 
 | ID | Finding | Class |
 |---|---|---|
-| D-05 | 124 hard-ready units exist by the script's own edges, but only the F00 subset above has met interfaces, a test harness and a migration runner; feature units also need their contract fragment | Not verified |
+| D-05 | 123 units (the earlier 124 is historical, see 4.3) have their hard dependency edges satisfied by the script's own edges (dependency edges satisfied, not readiness), but only the F00 subset above has met interfaces, a test harness and a migration runner; feature units also need their contract fragment | Not verified |
 | D-06 | The 33 feature-level references without a named unit (soft edges) hide real dependencies (for example F02-17 to F03, F08-U05 to F26) | Missing specification |
 | D-07 | File-ownership conflicts between units: 0 exact and 0 glob (quoted from the generated `19-build-order.md` section 7; not re-derived) | Not verified |
 
 ## 5. Readiness per release train and phase
 
-"Counted first release" means the 1,230 units (1,435.0 days) of `build.py`. "After the first release" means the 83 `after` units (86.0 days, `build.py`), plus F30 (18 units, 23.0 days) and F21-U35 and F21-U36 (2 units, 1.5 days); F30 and those two F21 units are prose tables that `build.py` does not parse, so they are outside the 1,230 counted units. Together 83 + 18 + 2 = 103 units and 86.0 + 23.0 + 1.5 = 110.5 days, the figures of `build/SKIP-LIST.md` (to be re-checked with `python3 tools/work-units/skiplist.py --check`). Both remain planned (rule D-B: nothing is cut to simplify). Milestones M1 to M6 are a PROPOSAL awaiting owner (`ROADMAP.md` 8).
+"Counted first release" means the 1,230 units (1,435.0 days) of `build.py`. "After the first release" means the 83 `after` units (86.0 days, `build.py`), plus F30 (18 units, 23.0 days) and F21-U35 and F21-U36 (2 units, 1.5 days); F30 and those two F21 units are prose tables that `build.py` does not parse, so they are outside the 1,230 counted units. Together 83 + 18 + 2 = 103 units and 86.0 + 23.0 + 1.5 = 110.5 days, the figures of `build/SKIP-LIST.md` (to be re-checked with `python3 tools/work-units/skiplist.py --check`). Both remain planned (rule D-B: nothing is cut to simplify). Milestones M1 to M6 and their gates and order are a PROPOSAL awaiting owner approval (`ROADMAP.md` 8); the train rows T-01 to T-06 below use them as labels and are not owner-approved release gates.
 
 | ID | Train or capability | Must exist before it can start | State today | Class |
 |---|---|---|---|---|
-| T-01 | M1 platform kit complete (counted) | U15, U21, U23, U24, U26 to U28, U30 to U32, U60, U61, U67 to U71, tenancy runtime U43 to U54 (S9-gated) | 59 of 96 merged | Partially implemented |
+| T-01 | M1 platform kit complete (counted; milestone M1 is a proposal awaiting owner approval) | U15, U21, U23, U24, U26 to U28, U30 to U32, U60, U61, U67 to U71, tenancy runtime U43 to U54 (S9-gated) | 59 of 96 merged | Partially implemented |
 | T-02 | M2 API v1.0.0 (F04 core + F19a + F19c + F28a + MCP read tools) | F01, F02, F03, contract paste check, SDK pipeline F28-U01, a deployed environment | None of the feature units merged | Not implemented |
 | T-03 | M3 internal dogfood (UI spine F26, F08, F09 plus F10, F11) | Owner go for UI coding, F26-U01, S7 acceptance gates, F04 and F07 APIs | Mock only | Mock-only behaviour |
 | T-04 | M4 service desk (F14 to F16, F13) | F01, F02, F04, F05, F17 (poll-only), an email path (SES or SMTP) | Nothing | Not implemented |
 | T-05 | M5 enterprise and integrations (F20, F21, F22, F25, F18, F27 adapters) | S4, S9, S10 verdicts; Stripe; Slack and Teams apps | Nothing | Not implemented |
 | T-06 | M6 launch review | Goldfish re-review, external pen test, legal reviews, public-readiness pass, owner decision | Public-readiness pass done for the four repositories (batch 41); the rest open | Partially implemented |
-| T-07 | Worklogs (F05 slice b, entitlement `time_tracking`) | F04 issues and F05 detail units; duration parser (F05-U10, hard-ready); customer-visible worklogs need the setting `estimates.customer_visible_worklogs` | Counted in the first release; no code. Layer 1 only: layers 2 to 5 (timers, timesheets, cost and billing, resource planning) are Missing specification, so no readiness assessment is possible for them; none is a blocker of the first release | Not implemented |
+| T-07 | Worklogs (F05 slice b, entitlement `time_tracking`) | F04 issues and F05 detail units; duration parser (F05-U10, dependency edges satisfied); customer-visible worklogs need the setting `estimates.customer_visible_worklogs` | Counted in the first release; no code. Layer 1 only: layers 2 to 5 (timers, timesheets, cost and billing, resource planning) are Missing specification, so no readiness assessment is possible for them; they are not assumed to be first-release blockers under the current counted plan, and their placement is an owner decision (Q-TT-2) | Not implemented |
 | T-08 | Documents (F12; collaborative editing default OFF, highest plan only, lock mode default) | F05 rich text (ADR-007 converters "Proposed"), editor package F12-U17 | F12 units are counted in `19-build-order.md` and not in the skip list; counted units not started; the S2 real-AWS confirmation is still pending | Not implemented |
 | T-09 | Collaborative editing (Yjs) | Runtime enablement is a per-workspace setting that is OFF by default and gated by plan or add-on (F12 header, ADR-012; SUS-1); the F12 collab units are listed in `docs/features/F12-documents-collab-editing.md` and counted in `19-build-order.md`; S2 real-AWS confirmation; collab WebSocket stack | Spike S2 done locally (GO); default-off and plan gating are enablement defaults, not a release deferral, and no skip-list group covers F12 | Not implemented |
 | T-10 | Knowledge base (F13; Plus and above) | F07 schema, F11 soft edges | Counted units not started | Not implemented |
@@ -459,7 +474,7 @@ Practical reading (PROPOSAL, awaiting owner): the F00 units that need neither AW
 
 ## 7. Definition of ready (checklist per unit type)
 
-A unit may start only when all items of its type hold. This is a PROPOSAL awaiting owner; it extends the ready-unit rule of `18-parallel-build-plan.md` with lessons recorded in `WAVE1-BATCH8.md` (rules 56 to 60) and `testing-strategy.md` 26a.
+A unit may start only when all items of its type hold. The whole checklist DR-01 to DR-11 is a PROPOSAL awaiting owner approval and is not yet the owner's definition of ready; it extends the ready-unit rule of `18-parallel-build-plan.md` with lessons recorded in `WAVE1-BATCH8.md` (rules 56 to 60) and `testing-strategy.md` 26a.
 
 | ID | Unit type | Definition of ready | Class |
 |---|---|---|---|
@@ -482,7 +497,7 @@ All steps keep rule D-B: no feature is cut or deferred to save effort; "after th
 | Step | Proposal | Why | Class |
 |---|---|---|---|
 | O-01 | Owner actions with no code: required checks on `main`, the AWS role trust restriction, answers to TODO 7.3 to 7.6 in batches of five, statement on the 17 U29 table decisions | Unblocks governance and design questions cheaply | Proposed / awaiting owner approval |
-| O-02 | Finish kit units that need neither AWS nor an open decision: U21, then U27, U28, U60, U61, U69, U71 (and U67 after the partition-retention rule is confirmed) | Moves U23 and F03 forward; all hard-ready | Proposed / awaiting owner approval |
+| O-02 | Finish kit units that need neither AWS nor an open decision: U21, then U27 (order against F28-U01 to be confirmed) and U28. Not included: U60 (held on the Neon pooler measurement or a decided fallback), U61, U69, U71 (unapproved batch 8 plan; U71 adds a CI workflow) and U67 (partition-retention rule), each of which needs its named prerequisite first (`WAVE1-BATCH8.md` 27, 37, 202 to 206) | Moves U23 forward (U23 also needs U15, which waits on the Floci split); the units named have their dependency edges satisfied (4.3, not readiness) | Proposed / awaiting owner approval |
 | O-03 | Write the CDK app and harness (no cost), show `cdk diff` and the estimate, ask for the AWS ceiling | Starts the longest-lead item | Proposed / awaiting owner approval |
 | O-04 | Run S1-based Floci checks for U15 and U30 in parallel with F01 and F02 database-only parts once U21 and U23 merge (as approved), and split U15 into the parts testable with fakes and the Floci part (fixes K-10) | Follows owner-approved B39-11 | Proposed / awaiting owner approval |
 | O-05 | Run S4 (RDS arms first), S6, S9, S10 under the approved ceiling; write S11; run S8 re-run and Neon H14 when the key exists | Unlocks F00-U43 to U54, F25 console, `dbAccess` defaults | Proposed / awaiting owner approval |
@@ -504,5 +519,5 @@ All steps keep rule D-B: no feature is cut or deferred to save effort; "after th
 6. Dependency licences and `THIRD-PARTY-NOTICES`; domain ownership of `draqen.dev`; lawyer review of the licence.
 7. Every price, cost and latency figure in the docs that the spikes have not measured (AWS ceiling prices, limiter capacities, 2,500 per hour workspace limit, tenancy budgets of F00 16.4).
 8. The count of tables the platform migrations create (about 114 `CREATE TABLE` statements counted by text match, including partitions); not checked against the model.
-9. `skiplist.py` output was not re-run; the 103 units and 110.5 days are quoted from the docs.
+9. `skiplist.py --check` was run later in the Dec 4 2026 readiness review pass and matches the published 103 units and 110.5 days (see `READINESS-REVIEW-2026-12-04.md`).
 10. The merged-unit list is derived from PR titles and the docs; a unit merged under a PR without its id would be missed (60 unit PRs counted against 67 PRs, 6 non-unit PRs, one follow-up PR #51).

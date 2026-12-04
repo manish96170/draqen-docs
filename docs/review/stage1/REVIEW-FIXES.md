@@ -623,3 +623,95 @@ Input: an independent review of the Stage 1 follow-up (14 findings R-01 to R-14:
 | P-02 | `FEATURE-COVERAGE.md` section 13, `PRODUCT-REVIEW.md` 3.1, `REVIEW-FIXES.md` 9.2 | Counts: Owner-approved 105 to 107, Missing specification 52 to 50; row total 243 and code-state total 153 unchanged | Follows P-01 | n/a |
 
 I23 (incident and issue sync with incident.io or Rootly) is unchanged: whether it is part of the owner's "appropriate integrations" is Not verified (Q-ITSM-5), so its Missing specification class stands.
+
+## 11. Readiness review pass (Dec 4 2026)
+
+Branch `docs/stage1-implementation-readiness-review`, from `main` `33fc5b96`. Documentation only: no production code, migration, contract, work unit, build script, unit-table row or release placement was changed. Nothing here is a new owner decision. The review itself is `READINESS-REVIEW-2026-12-04.md`. Ids R-15 onward continue the R-nn review-finding numbering of section 9 (R-01 to R-14); there is no collision with C-nnn, P-nn or the R01 to R18 of section 7.2.
+
+### 11.1 Corrections
+
+| Id | File | Change | Reason | Classification |
+|---|---|---|---|---|
+| R-15 | `FEATURE-COVERAGE.md` section 11 item 3 and Q1, Q4; `IMPLEMENTATION-READINESS.md` A-ITSM-2 | Separates the approved capability scope (CAP-ITSM-2, Owner-approved) from the missing detailed design, technical choices and release placement; Q1 lists forms and templates, routing, prioritisation, assignment; I23 removed from parity scope in Q4 (Not verified, Q-ITSM-5); A-ITSM-2 says the integration is in parity scope with detail undecided | Consistency with ANS batch 42 and DR CAP-ITSM-2, Q-ITSM-5 | Owner-approved |
+| R-16 | `FEATURE-COVERAGE.md` section 4 intro | L1 keeps its specs and first-release placement; L2 to L5 sequence, entitlement and placement undecided, not in the first release by assumption; the order is a proposal (CAP-TT-9, B42-4) | Consistency with ANS batch 42 | Missing specification |
+| R-17 | `IMPLEMENTATION-READINESS.md` 4.3 heading, intro, table header, D-05, R-01, R-07, O-02, T-07 | "Hard-ready" now reads "dependency edges satisfied, not readiness" | The figure is an edge count (K-06, D-05) | Not verified |
+| R-18 | Both reports, new "Baselines and evidence dates" table; FC line 8; U13 | `ff948c2`, `2e7bebb5`, `b093f51`, `fda68bf`, `2467ace` labelled historical; `45c7ddf`, `5449a71`, `baadc5ac`, `33fc5b96` re-verified; historical values not replaced | Evidence dating | Not verified |
+| R-19 | `IMPLEMENTATION-READINESS.md` section 5 intro, T-01 | Milestones M1 to M6, gates and order labelled a proposal awaiting owner approval | `ROADMAP.md` 8 | Proposed / awaiting owner approval |
+| R-20 | `IMPLEMENTATION-READINESS.md` section 7 intro | Whole checklist DR-01 to DR-11 labelled proposed | Each row already carried the class | Proposed / awaiting owner approval |
+| R-21 | Both reports | Q-ITSM-1..8 and Q-TT-1..12 compared with batch 42 and DR: all open in both reports; no change | Consistency check | n/a |
+| R-22 | `FEATURE-COVERAGE.md` "Reading the table" | Stale 105 and 52 figures labelled as the pre-PR #5 numbers (current 107 and 50) | Stale figure | n/a |
+| R-23 | Both reports | Counts preserved: FC 243 classified rows, 153 code-state rows; recount after the edits identical | Count integrity | n/a |
+| R-24 | `FEATURE-COVERAGE.md` row T11 | F21 RULE-55 names `worklogs.ndjson` (F21:1086); the row said worklogs were not named. Now: workspace export names worklogs; view export and CSV compatibility export do not mention them. Classification Missing specification kept | Verified error | Missing specification |
+| R-25 | `FEATURE-COVERAGE.md` 1.4, draqen-ui row | "4 JavaScript files" replaced by 101 tracked files under `src/` (97 README or `.gitkeep`, 4 JavaScript stubs); 151 tracked in the repository; head re-read at 21:05 IST | Verified on a fresh clone of `baadc5a`; the two reports disagreed (IR 101, FC 4) and both were partly right | Not implemented |
+| R-26 | `IMPLEMENTATION-READINESS.md` 1.1 "Size of what exists" | 572 scoped to `internal/` (754 repository-wide excluding `testdata/`); 1,733 test functions; 226 `dbtest` files by name (227 was one too many) | Verified on a fresh clone of `45c7ddf` | Implemented |
+| R-27 | `IMPLEMENTATION-READINESS.md` 1.1 and the unverified list (item 9) | "`skiplist.py` was not re-run" replaced: it was run in this pass, `skipped_units=103 skipped_days=110.5 counted_units=1230 critical_path=22.0 days (15 units) unchanged` | Stale statement | n/a |
+| R-28 | `IMPLEMENTATION-READINESS.md` A-26 | "101 files, all README or `.gitkeep`" corrected to 97 + 4 JavaScript stubs | Verified error | Not implemented |
+| R-29 | `IMPLEMENTATION-READINESS.md` 4.3 | Recount: 123 (122 without the spike unit F12-U00; 119 with soft edges) now leads; the earlier 124 and 120 are kept as historical, difference explained (F27-I45 depends on unmerged F27-I22); revised in review round 1 (ROR-10, section 12) | Verified difference | Derived conclusion |
+| R-30 | `features/F20-integrations-git-slack-teams.md` batch 27 note (same line; no unit row, no line count changed) | Added that "covered by intake, no new unit" is an assumption of the Nov 24 batch, not an answer to Q-ITSM-1, Q-ITSM-2, Q-ITSM-4; design unchanged. Review round 1 (ROR-05): "confirmed as covered" rephrased as the historical proposed interpretation, coverage and need for further units unconfirmed, approved scope CAP-ITSM-2 stated unchanged | The boundary note at the top of the file and DR keep the object model, intake and forms open | Missing specification |
+| R-31 | `ui/admin-integrations.md` 6a "Asks = intake" bullet | Same note; review round 1 (ROR-05): "are delivered by existing features" rephrased as read, in the Nov 24 batch, as delivered (proposed interpretation, not confirmed) | As R-30 | Missing specification |
+| R-32 | `features/F19-webhooks-api-keys-oauth.md` line 30 (non-goals table) and line 1366 | SCIM is not owned by F19 and is not a product non-goal; ownership and release are open (Q-09). The row and sentence no longer list SCIM among the non-goals themselves | Catalogue A5, plan matrix, atom and data model keep SCIM; F19 line 15 already said so | Missing specification |
+| R-33 | `data-model/03-workflow-fields-config.md` 7.2 notes (same line) | The `incident` issue type, "Incident report" template and `custom:environment` are an issue type and template only, not by themselves a separate incident-management process (Explicit non-goal at this stage, CAP-ITSM-3). Corrected in review round 1 (ROR-01): the first wording also called an SLA clock and on-call routing non-goals, which they are not (F15 SLA is a specified customer service desk capability; appropriate on-call provider integration is in parity scope, CAP-ITSM-2) | Prevents misreading as an ITSM start without changing the owner boundary | Explicit non-goal (separate incident-management module only) |
+| R-34 | `READINESS-REVIEW-2026-12-04.md` (new); `_wip-tech-readiness.md`, `_wip-sequence.md`, `_wip-scope-audit.md`, `_wip-report-fixes.md` deleted | The dated report; the four working notes are consolidated into it and into rows R-15 to R-33 | Deliverable | n/a |
+| R-35 | `IMPLEMENTATION-READINESS.md` O-02 and 4.3 practical reading | Review round 1 (ROR-06): only units without a named gate are listed; the gates of U60, U61, U67, U69, U71 are stated | `WAVE1-BATCH8.md` 27, 37, 202 to 206 | Proposed / awaiting owner approval |
+
+### 11.2 Findings recorded and not corrected here (owner decision or outside this pass)
+
+Baseline statements in `HANDOFF.md`, `TODO.md` and `ROADMAP.md` agree with the review and were not edited. Not corrected because they need an owner answer: the F01/F02 gate wording (Q-29), the S4 step 12 record conflict, the `SEQUENCE.md` 3 path narrative, units marked post-launch but counted (F27-I55, F27-I57, F22-U-34, F04-U39), the F21 outbound against U32 timing (Q-11), F05-U10 against `data-model/02` 3.6b (T21), the 8 contract fragments named by units that do not exist, and the UI coding go with no register id. Details and owners: `READINESS-REVIEW-2026-12-04.md` sections 3, 9.2 and 11.
+
+### 11.3 Validation commands and actual results (run Dec 4 2026 on a scratch copy of `docs/` outside the repository, so no generated file was rewritten in the worktree; the scratch copy and the worktree were identical afterwards, `diff -rq` empty)
+
+| Check | Command | Result |
+|---|---|---|
+| Work units | `python3 tools/work-units/build.py` | `units=1230 problems=0`; `session_days=1435.0`; `after_first_release_units=83 (86.0 session-days, not counted)`; `critical_path=22.0 days (15 units)`; N=5 288.0, N=10 144.5, N=20 73.0, N=40 37.0, N=80 22.0 days (unchanged) |
+| Skip list | `python3 tools/work-units/skiplist.py --check` | `skipped_units=103 skipped_days=110.5 counted_units=1230 critical_path=22.0 days (15 units) unchanged` |
+| Catalogue merge | `python3 catalogs/tools/merge.py` | `atoms=452 events=854 conflicts=0(+0 event) resolved=7(+0) errors=0+0 cited=1+0 missing_grants=0 unresolved=1` |
+| Naming | `python3 tools/naming-check.py` | `naming-check: clean` |
+| Markdown tables and fences | script over the 8 changed `.md` files (backtick-aware column count, compared with `HEAD` for existing files) | 0 new malformed rows; every fenced block balanced |
+| Relative links | markdown inline links with a relative target in the 8 files | 0 broken |
+| Counts | row-by-row comparison of every classification cell of `FEATURE-COVERAGE.md` against `HEAD` | identical (276 rows with a class cell, same order and values); totals unchanged: 243 classified rows, 107 Owner-approved, 50 Missing specification, 153 code-state rows |
+| Hygiene | search of the added lines of `git diff origin/main` for local absolute paths, 12-digit identifiers, key and token patterns, e-mail addresses and employer terms | no hit (not an exhaustive secret scan) |
+| Scope | `git diff origin/main --name-only` | 8 files, all under `docs/`: `data-model/03-workflow-fields-config.md`, `features/F19-...`, `features/F20-...`, `ui/admin-integrations.md` and four files of `review/stage1/`; no file under `docs/tools/work-units/`, `docs/build/`, `docs/catalogs/`, `db/`, `contract/` or any code repository changed; the generated `work-units.json` and `.csv` are byte-identical after `build.py` |
+| Heads | `git ls-remote https://github.com/manish96170/<repo>.git refs/heads/main` at 21:05 IST | docs `33fc5b96`, api `45c7ddf2`, ui `baadc5ac`, mock `5449a713` (unchanged since 20:46 IST) |
+
+## 12. Review round 1 (independent review of this readiness change set)
+
+Input: `review/stage1/REVIEW-OF-READINESS.md` (local review file, not part of this change): 10 findings ROR-01 to ROR-10 (1 Blocker, 5 Major, 4 Minor). Each finding was reproduced against the sources first (`work-units.json` read only, the docs, and `draqen-api` `origin/main` `45c7ddf` merge commits); all ten were confirmed, with the nuances recorded below. Documentation only: no code repository, work unit, build script, migration, contract or release placement was changed, and no owner decision was made. Nothing here resolves an open question.
+
+| Finding | Severity | Reproduced | Resolution | Files |
+|---|---|---|---|---|
+| ROR-01 | Blocker | Yes: the `data-model/03` 7.2 note called an incident process, SLA clock and on-call routing non-goals; ANS B42-7 and B42-8 and DR CAP-ITSM-2 and CAP-ITSM-3 exclude only the separate native modules, include appropriate on-call integrations, and the data-model paragraph itself describes an SLA pause rule | Note reworded: the issue type and template do not by themselves implement a separate incident-management process (the Explicit non-goal); F15 SLA and on-call provider integration stated as not non-goals. R-33 rows corrected in this file and in the report (sections 7.1, 9.1) | `data-model/03-workflow-fields-config.md`, this file, `READINESS-REVIEW-2026-12-04.md` |
+| ROR-02 | Major | Yes: `WAVE1-BATCH4.md` 44 and `BATCH5.md` 43 hold F02-01, F03-01, F06-17, F07-U01, F08-U01, F09-01, F12-U02, F23-U1, F25-U02, F28-U40 until F28-U01 is merged and the contract naming rule is confirmed; `BATCH6.md` 44, `BATCH7.md` 43 and `BATCH8.md` 43 hold the contract and mock units of F02 to F25; `BATCH7.md` section 2 holds F01 and F02 behind the F01/F02 gate. F28-U01 is unmerged and itself waits on PD-API-1 and SKIP-LIST O11 | Class 1 recomputed by script: 36 to 16 units (27.0 to 12.0 session-days); 20 units (15.0 days) moved to class 2b and listed in report 5.2 and Appendix A; 16 units, 12 without a caveat, replace 36 and 33 everywhere (verdict, 4.2, 4.3, 5, 11 recommendation, G10, RR-08); the F01-U01 and F02-01 conditions restated from B39-11 and the batch 7 text (conflict left open, X-01). Judgement recorded: F29-U01 is a contract unit outside the batch rows' range F02 to F25 and stays in class 1 with a caveat (UV) | `READINESS-REVIEW-2026-12-04.md` |
+| ROR-03 | Major | Yes: the Part C lists and script were removed (R-34); class 1 was not reproducible from the report | Added Appendix A: inputs, merged set (read from the merge commits), the class 1 rule, a per-unit table with dependencies, gate evidence and class, and a script-verified result that reproduces the 36 units and 27.0 days. Classes 2a, 2b, 3 and 4 are marked as estimates that cannot be reproduced (2a an upper bound, 2b a lower bound; their sum 646 is exact); no tool or work unit was added | `READINESS-REVIEW-2026-12-04.md` |
+| ROR-04 | Major | Yes: `work-units.json` `F00:U23` has `deps_raw` `U05,U08,U10..U22`, both `F00:U15` and `F00:U21` in `deps`, `soft_deps` empty; neither is merged | RR-15, blocker 6, G4 and 4.4 corrected: the graph edge is hard and U23 needs both merged; whether the prose requirement should change is stated as a separate owner question, not answered | `READINESS-REVIEW-2026-12-04.md` |
+| ROR-05 | Major | Yes: F20 batch 27 note and `ui/admin-integrations.md` 6a still said Asks is "confirmed as covered" and "are delivered" | Rephrased as the historical proposed interpretation of the Nov 24 batch with coverage and further units unconfirmed; approved scope CAP-ITSM-2 stated unchanged; R-30 and R-31 rows amended | `features/F20-integrations-git-slack-teams.md`, `ui/admin-integrations.md`, this file |
+| ROR-06 | Major | Yes: IR O-02 listed U60, U61, U69, U71 as needing neither AWS nor an open decision; `WAVE1-BATCH8.md` 27, 37, 202 to 206 hold U60 (Neon measurement or decided fallback) and ask for approval of U71 and the batch | O-02 now names U21, U27 (order against F28-U01 to be confirmed) and U28, and lists the gate of each excluded unit; IR 4.3 practical reading aligned; report 5 condition 6 aligned (R-35) | `IMPLEMENTATION-READINESS.md`, `READINESS-REVIEW-2026-12-04.md` |
+| ROR-07 | Minor | Yes: T-07 said layers 2 to 5 are not first-release blockers | Reworded: not assumed to be first-release blockers under the current counted plan; placement an owner decision (Q-TT-2) | `IMPLEMENTATION-READINESS.md` |
+| ROR-08 | Minor | Yes: R-34, R-21, R-17, R-36 beside mock gaps did not match the RF log (R-17 is hard-ready wording, R-21 open-question checking, R-34 the deliverable, R-36 does not exist) | References removed; the paragraph states that the list comes from the Part D reading of the mock, is not retained, is not in `MOCK-TODO.md` and is Unverified | `READINESS-REVIEW-2026-12-04.md` |
+| ROR-09 | Minor | Yes: section 12 holds G1 to G17 | Verdict, RR-47 and the recommendation reference G1 to G17; the report states the proposal does not say which subset is the minimum for a limited start (the owner chooses) | `READINESS-REVIEW-2026-12-04.md` |
+| ROR-10 | Minor | Yes, with a finding the review did not state: the merged set read from the merge commits gives 123, 122 without F12-U00 and 119 with soft edges; the earlier 124 and 120 listed F27-I45, whose dependency F27-I22 is unmerged | IR 4.3 leads with 123, 122 and 119, states the merged set and method, keeps 124 and 120 as historical with the explained difference, corrects the F27 row (10) and D-05; report 2.4, X-12, RR-16 and R-29 aligned | `IMPLEMENTATION-READINESS.md`, `READINESS-REVIEW-2026-12-04.md`, this file |
+
+### 12.1 Counts after review round 1
+
+| Quantity | Before | After |
+|---|---|---|
+| Class 1, can start now | 36 units, 27.0 days (33 without caveats) | 16 units, 12.0 days (12 without caveats) |
+| Class 2a | 134 | 134 or fewer (upper bound, UV) |
+| Class 2b | 492 | 512 or more (lower bound, UV; 20 units, 15.0 days, moved from class 1) |
+| Class 3 and class 4 | 393 and 115 | unchanged (carried from the removed Part C script, UV) |
+| Class 2 total (2a plus 2b) | 626 | 646 (exact: 626 plus the 20 moved units) |
+| Hard edges satisfied | 124 (120 with soft edges) | 123, 122 without F12-U00 (119 with soft edges) |
+| FC totals | 107 Owner-approved, 50 Missing specification, 243 classified rows, 153 code-state rows | unchanged (no classification changed) |
+
+### 12.2 Validation after review round 1 (actual results; scripts that regenerate tracked files ran on a scratch copy of `docs/` outside the repository)
+
+| Check | Command | Result |
+|---|---|---|
+| Work units | `python3 tools/work-units/build.py` | `units=1230 problems=0`; `session_days=1435.0`; `after_first_release_units=83 (86.0 session-days, not counted)`; `critical_path=22.0 days (15 units)` |
+| Skip list | `python3 tools/work-units/skiplist.py --check` | `skipped_units=103 skipped_days=110.5 counted_units=1230 critical_path=22.0 days (15 units) unchanged` |
+| Catalogue merge | `python3 catalogs/tools/merge.py` | `atoms=452 events=854 conflicts=0(+0 event) resolved=7(+0) errors=0+0 cited=1+0 missing_grants=0 unresolved=1` |
+| Naming | `python3 tools/naming-check.py` | `naming-check: clean` |
+| Markdown | script over the 8 changed `.md` files (backtick-aware table column count, fences, relative links) and `git diff origin/main --check` | 0 problems; per-feature table column sums 1,230 / 60 / 16 / 134 / 512 / 393 / 115 / 103 |
+| Class 1 | script over `work-units.json` and the merged set read from the merge commits | 36 first-draft units all have every hard and soft dependency merged, 27.0 days; 16 remain class 1 (12.0 days), 20 moved (15.0 days); hard edges satisfied 123 / 119 |
+| Scope | `git diff origin/main --name-only` | 8 files, all under `docs/` (`data-model/`, `features/`, `ui/`, `review/stage1/`); none under `docs/tools/work-units/`, `docs/build/`, `docs/catalogs/`, `db/`, `contract/` or any code repository |
+| Hygiene | search of the added lines for local paths, 12-digit identifiers, key and token patterns, e-mail addresses and employer terms | no hit (not an exhaustive secret scan) |
+| FC totals | this round did not edit `FEATURE-COVERAGE.md`; the classification cells are those verified in section 11.3 | 243 classified rows, 107 Owner-approved, 50 Missing specification, 153 code-state rows |
