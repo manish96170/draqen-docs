@@ -27,7 +27,7 @@ Status: draft for review. Related: `12-api-conventions.md` sections 1-9, `ui/adm
 |---|---|
 | Marketplace or global app registry (D-F19-2) | non-goal |
 | Per-delivery payload rebuild on read (D-F19-4), user-chosen retry schedule | non-goal |
-| GraphQL, SCIM, user-defined rate-limit plans per key | non-goal |
+| GraphQL, user-defined rate-limit plans per key; SCIM is not owned by F19 (not a product non-goal: ownership and release are open, Q-09) | non-goal |
 | Outbound webhooks to private networks by default | non-goal |
 | Compatibility promise with Linear's rate-limit numbers (Draqen defaults; Linear comparison UNVERIFIED) | non-goal |
 | Webhook event or action filter, granular scopes, token introspection | non-goal |
@@ -1363,7 +1363,7 @@ Answered Nov 17: IP allow-list applies to keys and tokens by default, admin swit
 | Rate-limit numbers unverified | conventions section 8 | shadow mode first week; F19-02 |
 
 ### 14.3 Non-goals
-Marketplace or global app registry, per-delivery rebuild, user-chosen retry schedule, GraphQL, SCIM, private-network targets by default, Linear numeric compatibility (see section 1).
+Marketplace or global app registry, per-delivery rebuild, user-chosen retry schedule, GraphQL, private-network targets by default, Linear numeric compatibility (see section 1); SCIM is outside F19 but is not a product non-goal (ownership and release are open, owner question Q-09).
 
 ## 15. Definition of done
 
