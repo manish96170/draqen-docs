@@ -715,3 +715,10 @@ Input: `review/stage1/REVIEW-OF-READINESS.md` (local review file, not part of th
 | Scope | `git diff origin/main --name-only` | 8 files, all under `docs/` (`data-model/`, `features/`, `ui/`, `review/stage1/`); none under `docs/tools/work-units/`, `docs/build/`, `docs/catalogs/`, `db/`, `contract/` or any code repository |
 | Hygiene | search of the added lines for local paths, 12-digit identifiers, key and token patterns, e-mail addresses and employer terms | no hit (not an exhaustive secret scan) |
 | FC totals | this round did not edit `FEATURE-COVERAGE.md`; the classification cells are those verified in section 11.3 | 243 classified rows, 107 Owner-approved, 50 Missing specification, 153 code-state rows |
+
+## 13. Final consistency pass on the readiness report (Dec 4 2026, after PR #8)
+
+| Id | File | Change | Reason | Classification |
+|---|---|---|---|---|
+| R-36 | `READINESS-REVIEW-2026-12-04.md` sections 1 (items 3 and 7), 4.4, 5 (conditions 1 and 5), 6.1, the final recommendation, Appendix A row F00-U27; `IMPLEMENTATION-READINESS.md` R-05 and the practical reading below 4.3 | F00-U27 is described everywhere as a caveated class 1 unit, not an unconditional start: it reads the contract files that F28-U01 will merge, so its order against F28-U01 must be confirmed (or F28-U01 merged) before it starts. The 16 class 1 and 12 caveat-free figures are unchanged (U27 stays among the four caveated units) | The final recommendation listed U27 among the pieces needing neither AWS nor an open decision, and IR R-05 said "ready" | Derived conclusion |
+| R-37 | `READINESS-REVIEW-2026-12-04.md` same sections | The two starts are distinguished: (A) platform-only start of the class 1 units, which does not need the UI coding go and must not start UI implementation; (B) production UI start, which needs the owner's UI coding go and its recorded conditions, platform readiness and the other existing gates. Neither is granted by the report; the go still has no register id (G5) | The conditions list treated the UI coding go as a condition of every start | Derived conclusion (the go itself: owner decision, not answered here) |
