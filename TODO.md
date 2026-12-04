@@ -13,6 +13,11 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 ### 1.3 Ask the owner (A asks, O answers)
 - [x] 7.1 (batch 38) and 7.2 (batch 7 plan) answered Dec 3 2026 (batch 39), every recommended answer; the U29 question (1.2) and 2a stay open. [ ] Next: 7.3 to 7.6, five at a time.
 
+### 1.4 Next step (Dec 4 2026; Proposed; delegated, batch 43)
+- [ ] (O) Answer the five questions of `docs/build/WAVE1-BATCH9.md` section 9 (confirm the 5-unit platform-only batch; PD-KIT-4 answers; held units; `golang.org/x/text` and the docs unit; review capacity). The start was chosen under the owner's delegation (`docs/features/DECISIONS-ANSWERED.md` batch 43), which does not approve those details or any open decision.
+- [ ] (O) Work through `docs/review/stage1/OWNER-DECISION-PACK.md` in rank order (UI coding go, base migration owners, AWS ceiling, PD-API-1 and O11, ADR-013 and ADR-014, U15 split, F01 and F02 gate wording, required checks, SCIM, the four counted post-launch units, Q-ITSM and Q-TT); all rows are awaiting owner.
+- [ ] (A) After the owner confirms: launch the batch 9 implementers, reviewers and the one merger as in `WAVE1-BATCH9.md` sections 6 to 8; draft the row corrections for the held units (F00-U21 first) for approval.
+
 ## 2. API repo work (`draqen-api`)
 - [x] **Batch 7 DONE Dec 4 2026:** eight PRs merged on draqen-api, main `2893a7b7` (#53 U99, #58 U96, #56 U66, #52 U98, #54 U59, #59 U64, #57 U97, #55 U100); U85 dropped as a code PR and rescoped into batch 8 (#65); fresh-clone verification passed; see `docs/build/WAVE1-BATCH7.md` section 10.
 - [x] GitHub Actions billing failure resolved by making the repositories public (Dec 4, batch 41): public repositories get free minutes. [ ] **Owner (O):** restrict the AWS role trust policy to repository `manish96170/draqen-api`, ref `main`, environment `dev`; approve a `deploy-dev` run only when a deploy is intended; set `GITLEAKS_LICENSE`; verify `draqen.dev` ownership; re-audit `THIRD-PARTY-NOTICES` (UNVERIFIED); lawyer review of the licence (the DRAFT banner stays).

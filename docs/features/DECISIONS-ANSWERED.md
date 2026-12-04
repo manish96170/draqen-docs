@@ -836,3 +836,19 @@ Inputs: the owner Stage 1 follow-up brief of Dec 4 2026 (summarised here; the fu
 - Time tracking: which release each of L2 to L5 targets, whether each gets its own feature document, whether approval is mandatory before billing, entitlement keys and plans (`review/stage1/DECISION-REGISTER.md`, questions Q-TT-1 to Q-TT-12).
 - Internal requests: object model, forms and templates, F09 RULE-16 against Linear rotation, on-call provider direction and release, SLA and customer applicability, alert intake, public status page (Q-ITSM-1 to Q-ITSM-8).
 - Unrelated and unchanged: AI agents and Loops, MCP write capabilities and outbound MCP connectors, the public extension runtime and marketplace, the F21 timing conflicts (two-way sync "built now" against "after first release"; Jira Server and Data Center adapter scope), and every other pending decision of the Stage 1 decision register.
+
+## Batch 43 (Dec 4 2026, owner delegation): the assistant chooses and orchestrates the next step (docs only; branch `docs/batch9-plan`)
+Inputs: the owner's message of Dec 4 2026, after the readiness review pull requests, asking what the next step is and saying "I think you can take over from here" (quoted in one short phrase; the full text of the message is not stored in this repository). Outputs: `build/WAVE1-BATCH9.md`, `review/stage1/OWNER-DECISION-PACK.md`, HANDOFF, ROADMAP, TODO. Row ids: `B43-n`.
+
+| ID | Decision | Status | Applied in |
+|---|---|---|---|
+| B43-1 | **Delegation:** the owner delegated the **choice and orchestration of the next step** to the assistant (Dec 4 2026). Provenance: the owner message quoted above | **owner delegation Dec 4 2026** | `build/WAVE1-BATCH9.md` (status line) |
+| B43-2 | **What the assistant selected under the delegation:** a **platform-only first wave** drawn only from the caveat-free class 1 units of `review/stage1/READINESS-REVIEW-2026-12-04.md` 5.1, with no UI unit and no UI implementation. After verification against the unit rows, the specs and the code at `draqen-api` `45c7ddf2`, five units are proposed (F20-U05, F05-U01, F18-02, F24-01, F22-U-27, 3.5 session-days) and seven candidates are held with reasons | **selection by delegation; the plan's details are a proposal awaiting owner** | `build/WAVE1-BATCH9.md` sections 1 and 2 |
+| B43-3 | **Not decided by the delegation:** it does **not** approve L2 to L5 of time tracking, any ITSM module, the UI coding go, the details of the batch 9 plan, any open decision of the Stage 1 register or any ADR status | **not decided** | DR; `review/stage1/OWNER-DECISION-PACK.md` |
+| B43-4 | **Unchanged:** release placement, plan placement, every deferral, every work unit and its size; the count stays 1,230 units and 1,435.0 session-days. A platform-only start does not start UI implementation | **unchanged** | `build.py` output |
+| B43-5 | **Gates G1 to G17** of the readiness report section 12 **remain proposals awaiting owner approval**; the delegation does not meet or waive any of them. The five answers of `WAVE1-BATCH8.md` section 9 (PD-KIT-4) are still unrecorded, so F00-U61, U67, U69, U71 and U101 stay out of batch 9 | **Proposed / awaiting owner approval** | readiness report 12; `build/WAVE1-BATCH9.md` section 9 |
+
+### Still open after batch 43 (owner)
+- Confirm the batch 9 plan and the five questions of `build/WAVE1-BATCH9.md` section 9.
+- The ranked decisions that unblock the most work, with their options as recorded in the docs: `review/stage1/OWNER-DECISION-PACK.md` (UI coding go, PD-API-1 and SKIP-LIST O11, PD-INF-1, base migration owners, F01 and F02 gate, PD-KIT-4, PD-INF-3, and the others).
+- Held units of batch 9: a migration owner for the `config_*` tables (F00-U21) and the six other row questions of `build/WAVE1-BATCH9.md` section 2.

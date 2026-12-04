@@ -116,6 +116,8 @@ Owner authorisation: use the default dev AWS account (its id is in the local pri
 - `golangci-lint` zero-baseline unit not numbered; `system_buckets` contract migration and the U97 marker file are open housekeeping (`TODO.md` section 9).
 
 ## 8. Next steps in order
+**Next step (Dec 4 2026, Proposed; docs only).** The owner delegated the choice and orchestration of the next step to the assistant (`docs/features/DECISIONS-ANSWERED.md` batch 43; this is not an approval of any plan detail and decides no open question). The assistant selected a **platform-only first wave**: `docs/build/WAVE1-BATCH9.md` (proposal awaiting owner: 5 units, 3.5 session-days, 7 candidates held with reasons; no UI implementation). The ranked decisions that unblock the most work, with their recorded options, are in `docs/review/stage1/OWNER-DECISION-PACK.md` (all awaiting owner). The gates G1 to G17 of the readiness report stay proposals.
+
 See `ROADMAP.md` (waves, order of feature modules, spikes) and `TODO.md` (checklist). In short: (1) verify state (section 10; the docs sync of #51 and #34 is batch 38a); (2) ask the owner the open decisions in batches of five; (3) finish batch 8 (`WAVE1-BATCH8.md`: round-2 fixes on #61, #63, #64, #65, #66, second review of #63, then merge when the owner has restored CI) with the implementer, reviewer, fixer and one-merger process; (4) mock and docs items; (5) AWS and Neon spikes after the owner approves the ceiling; (6) public-readiness pass and the Goldfish round before anything becomes public.
 
 ## 9. Working rules
