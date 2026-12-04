@@ -1,6 +1,6 @@
-# Wave 1, Batch 9 proposal: platform-only first wave (Dec 4 2026)
+# Wave 1, Batch 9 proposal: platform-only first wave (Dec 4 2026; executed, see section 10)
 
-Status: **proposal awaiting owner; started under the owner's delegation of Dec 4 2026 (recorded in `features/DECISIONS-ANSWERED.md` batch 43), which is not an approval of the plan's details.** Planning only, no code written; no batch 9 branch or PR exists when this file is written (UNVERIFIED afterwards). Nothing here approves L2 to L5 of time tracking, any ITSM module, the UI coding go or any open decision, and no release placement changes.
+Status: **proposal awaiting owner; started under the owner's delegation of Dec 4 2026 (recorded in `features/DECISIONS-ANSWERED.md` batch 43), which is not an approval of the plan's details.** Sections 1 to 9 are the plan as written on Dec 4 2026 (planning only at that time); **section 10 records the execution (merged Dec 5 2026, as built)**. Nothing here approves L2 to L5 of time tracking, any ITSM module, the UI coding go or any open decision, and no release placement changes.
 Baseline: `draqen-api` `origin/main` `45c7ddf2` (read from a fresh clone on Dec 4 2026; 67 pull requests merged, none open); `draqen-docs` `76ca92f`. All code evidence below was read at that commit.
 Source of units: `python3 tools/work-units/build.py` (from `docs/`): **1,230 counted units, 1,435.0 session-days, 0 problems**, unchanged by this plan (no unit added, removed or re-sized). Source of the candidate list: `review/stage1/READINESS-REVIEW-2026-12-04.md` section 5.1 (16 class 1 units, 12 without a caveat).
 Scope rule: a **platform-only start** in the sense of that report: only caveat-free class 1 units, no UI unit, no UI implementation, no unit that needs real AWS, CDK, Floci, the Neon arms, a contract fragment, a CI file edit or an open decision. The four caveated units (F00-U27, F19-06, F27-I01, F29-U01) are not considered here.
@@ -162,6 +162,25 @@ Rules unchanged: all PRs rebase onto the current main (force-with-lease); a PR t
 4. **Two small items inside the batch.** (a) Accept the promotion of `golang.org/x/text` from indirect to direct in `go.mod` for F24-01 (already in the module graph and in the licence audit). (b) Accept that F22-U-27 (a specification file in `draqen-docs`, with a link edit in `ui/admin-data.md`) counts as part of a platform-only start. **Recommended (proposal): yes to both.**
 5. **Review capacity and models.** Confirm review capacity of 3 PRs a day, the independent reviewer on `bedrock-india/global.openai.gpt-6.1-terra` and the mandatory second round for F20-U05? **Recommended (proposal): yes**; if the capacity is lower, use the drop order of section 8.
 
-## 10. Execution status
+## 10. Execution status Dec 5 2026 (as built)
 
-Not started when this proposal was written (Dec 4 2026). Record launches, PR numbers, merge SHAs and findings here as built, in the way of `WAVE1-BATCH8.md` section 10.
+The batch ran under the owner's delegation of Dec 4 2026 (`features/DECISIONS-ANSWERED.md` batch 43). That delegation is not an approval of the plan's details or of any open question; every question below is a PROPOSAL awaiting owner. Evidence: `review/wave1-batch9/` (per unit: review, round 2 and 3 files, RESOLUTION files; the unit review files and the PR bodies are the sources of this section).
+
+| Unit | PR | Merge | Review rounds | State and as built |
+|---|---|---|---|---|
+| F24-01 normalise, token syntax, tolerant scanner | `draqen-api` #68 | `663dff58` | 2 | merged; `Scan` returns `([]Token, error)` with limits of 1 MiB and 10,000 tokens; fold-equivalent normalisation by the smallest rune of the `SimpleFold` orbit; plain tokens case-tolerant; a kindless token is reported invalid; files `module_normalize.go`, `module_tokens.go`, `module_scan.go`; open owner questions O1 to O5 (`F24-translation-glossary.md` as built) |
+| F18-02 rules definition model, schema v1, hash | #69 | `5ccdc8cb` | 2 | merged; files renamed because `lint-platform` rejects `model`, `schema`, `node` and `hash` names; canonical hash form is not RFC 8785; lossless `Extra` preservation; schema and model integer disagreement resolved by accepting integral spellings; open: `Extra` against a closed contract, an `interval_s` maximum, the exponent bound of 100,000 |
+| F05-U01 richtext schema, normalise, text derive, etag | #70 | `9c489ff7` | 2 | merged; labels on mentions and issue links validated, never stored; etag over the canonical envelope, 32 against 16 hex characters open; table logical grid with overlap rejection; blank-block text layout is a proposal; open: who raises `bad_file`, `bad_mention`, `bad_issue_link` |
+| F20-U05 safehttp (security unit) | #71 | `cbc81e67` | 3 | merged; compressed responses refused, not decoded; `Retry-After` on a redirect returns the redirect to the caller; the overflow gate over-blocks hosts when 256 gates are live; open: origin and redirect-count token for manual redirect continuation |
+| Fix of the flaky bouncer cleanup test (not a planned unit) | #72 | `d7ab03ec` | not recorded here | merged; `TestBouncerCleansCreateInFlight` (`sigint-late`, `sigterm-hang`, `sigint-net-hang`) failed on loaded CI runners. Root cause: on SIGINT or SIGTERM the interrupted `create` made the test call `t.Fatalf`, the test binary exited with status 1, and the signal handler had not yet re-raised the signal; a scheduling race, not Docker. Fix: the cleanup parks the test goroutine once the signal path has started. Stress reproduction (6 processes of 6 runs each, `GOMAXPROCS=1`): 14, 14 and 13 failures of the three subtests before, 0 after. Only one test file changed |
+| F22-U-27 docs: security levels page spec | `draqen-docs` #11 | in `draqen-docs` main `9e4f958` | - | merged; `docs/ui/admin-security-levels.md`; route mismatch `/admin/security/levels` against `/admin/security-levels` left open |
+
+**Held, not started (section 2 has the reasons, none is decided):** F00-U21 (no migration creates `config_drafts`, `config_versions`, `config_epochs`), F00-U28, F00-U31, F04-U03, F15-U02, F24-05, F27-I10. U21 stays the unit that blocks U23 and the F01 and F02 database-only parts.
+
+**Process notes.** Every PR had an independent evidence-first review; findings were reproduced as failing tests before the fix. Unit rows still name files the lint rejects (F05, F18, F20, F24: the same rule hit four units), which is one decision, not four.
+
+**Separate possible flake, Not verified.** `TestInfrastructureLoadFailureCondemnsNoRow` (`internal/platform/queue`) failed once in CI. It is unverified until the fresh-clone report (`review/wave1-batch9/FRESH-CLONE-VERIFY.md`) is available; that file was not present when this section was written, so no cause is claimed.
+
+**Owner open questions of the batch (proposals; none answered):** see `review/stage1/OWNER-DECISION-PACK.md` section 4 and the as-built notes of F05, F18, F20 and F24.
+
+**What this does not change:** unit counts (1,230 counted units; merging is a status), the critical path, the held units, or any approval.

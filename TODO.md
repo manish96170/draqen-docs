@@ -16,7 +16,9 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 ### 1.4 Next step (Dec 4 2026; Proposed; delegated, batch 43)
 - [ ] (O) Answer the five questions of `docs/build/WAVE1-BATCH9.md` section 9 (confirm the 5-unit platform-only batch; PD-KIT-4 answers; held units; `golang.org/x/text` and the docs unit; review capacity). The start was chosen under the owner's delegation (`docs/features/DECISIONS-ANSWERED.md` batch 43), which does not approve those details or any open decision.
 - [ ] (O) Work through `docs/review/stage1/OWNER-DECISION-PACK.md` in rank order (UI coding go, base migration owners, AWS ceiling, PD-API-1 and O11, ADR-013 and ADR-014, U15 split, F01 and F02 gate wording, required checks, SCIM, the four counted post-launch units, Q-ITSM and Q-TT); all rows are awaiting owner.
-- [ ] (A) After the owner confirms: launch the batch 9 implementers, reviewers and the one merger as in `WAVE1-BATCH9.md` sections 6 to 8; draft the row corrections for the held units (F00-U21 first) for approval.
+- [x] **Batch 9 DONE Dec 5 2026** (run under the delegation of batch 43; not an owner approval): `draqen-api` #68 F24-01 `663dff58`, #69 F18-02 `5ccdc8cb`, #70 F05-U01 `9c489ff7`, #71 F20-U05 `cbc81e67`, #72 bouncer test fix `d7ab03ec`; `draqen-docs` #11 F22-U-27. Seven units held. See `WAVE1-BATCH9.md` section 10.
+- [ ] (A) **Proposal, not approved:** draft docs-only row corrections for the held units (F00-U21 first) and bring them to the owner before anything is counted or started; the batch 9 questions are in `OWNER-DECISION-PACK.md` section 4 (O).
+- [ ] (A) Verify the possible flake `TestInfrastructureLoadFailureCondemnsNoRow` (`internal/platform/queue`, seen once in CI): Not verified; read `review/wave1-batch9/FRESH-CLONE-VERIFY.md` when it exists.
 
 ## 2. API repo work (`draqen-api`)
 - [x] **Batch 7 DONE Dec 4 2026:** eight PRs merged on draqen-api, main `2893a7b7` (#53 U99, #58 U96, #56 U66, #52 U98, #54 U59, #59 U64, #57 U97, #55 U100); U85 dropped as a code PR and rescoped into batch 8 (#65); fresh-clone verification passed; see `docs/build/WAVE1-BATCH7.md` section 10.
