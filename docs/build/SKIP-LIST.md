@@ -15,7 +15,7 @@ Counts on Dec 3 (unit counts from the script, rows counted by hand; the counts o
 ## 1. Units not in the counted first release (GENERATED)
 
 <!-- BEGIN GENERATED: skipped-units (python3 tools/work-units/skiplist.py) -->
-Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (83 `after` units, 86.0 days) and the counted table (`work-units.json`, 1227 units).
+Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (83 `after` units, 86.0 days) and the counted table (`work-units.json`, 1230 units).
 
 **103 units, 110.5 session-days not counted** (S/M/L = 27/55/21). Counted units that name any of them in their dependency text: **none**.
 
@@ -305,9 +305,9 @@ Units per spike:
 | S13 | F26:F26-U50 | UI: Locked screen, strict banners, devices in Preferences | M | c |
 | S13 | F26:F26-U51 | Encrypted-case test suite and benchmark harness | M | c |
 
-**Units whose title, files or acceptance mention Neon:** 16 (F00 8, F27 8). They need a real Neon project for their database-backed acceptance, or a documented skip:
+**Units whose title, files or acceptance mention Neon:** 17 (F00 9, F27 8). They need a real Neon project for their database-backed acceptance, or a documented skip:
 
-F00:U05, F00:U44, F00:U55, F00:U58, F00:U60, F00:U77, F00:U98, F00:U99, F27:I02, F27:I04, F27:I06, F27:I25, F27:I26, F27:I70, F27:I71, F27:I72
+F00:U05, F00:U102, F00:U44, F00:U55, F00:U58, F00:U60, F00:U77, F00:U98, F00:U99, F27:I02, F27:I04, F27:I06, F27:I25, F27:I26, F27:I70, F27:I71, F27:I72
 <!-- END GENERATED: external-units -->
 
 ### 3.2 What blocks them, in order (maintained by hand)

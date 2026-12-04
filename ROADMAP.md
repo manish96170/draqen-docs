@@ -4,7 +4,7 @@ What is built, what is planned, in what order. Companion files: `HANDOFF.md` (st
 
 ## 1. Shape of the plan
 - **Launch policy (owner, Nov 16):** Draqen launches only when everything planned is finished. Phases are build waves for parallel sessions and integration checkpoints, not releases. "After the first release" in unit tables (tag `after`) means planned but outside the counted first-release scope: 83 units, 86.0 session-days today.
-- **Counted plan:** 1,227 units, 1,433.5 session-days, critical path 22.0 days (15 units, F00 spine then F26 and F08 UI). With 5 parallel workers 287.5 days, 10 workers 144.5, 20 workers 73.0, 40 workers 37.0, 80 workers 22.0. Per feature: F00 93 units (95.0 days), F27 72 (83.0), F10 60 (62.0), F25 54 (67.0), the rest 29 to 49 each (`docs/19-build-order.md` section 2).
+- **Counted plan:** 1,230 units, 1,435.0 session-days, critical path 22.0 days (15 units, F00 spine then F26 and F08 UI). With 5 parallel workers 288.0 days, 10 workers 144.5, 20 workers 73.0, 40 workers 37.0, 80 workers 22.0. Per feature: F00 96 units (96.5 days), F27 72 (83.0), F10 60 (62.0), F25 54 (67.0), the rest 29 to 49 each (`docs/19-build-order.md` section 2).
 - **Waves:** Wave 0 spikes (mostly done), Wave 1 platform kit (F00, in progress), then feature modules in dependency order, UI after the shell and sync engine, enterprise and AI waves last (`docs/04-phases.md`: Phase 0 foundations, Phase 1 dev and support MVP, Phase 2 parity and depth, Phase 3 enterprise, Phase 4 AI and agents, GA tier additions of batch 27).
 
 ## 2. Wave 1: platform kit F00 (in `draqen-api`)

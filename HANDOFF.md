@@ -34,7 +34,7 @@ Draqen is a self-hostable issue and project tracker that combines Linear's speed
 - Code facts that bind new work: migrations are timestamp-ordered (`migrationlint` refuses a lower timestamp than main; last applied name `20260101000520_limiter_relay_grants.sql`; U29 added no migration; check main); roles and grants are in U58 (`draqen_app`, `draqen_system`, `draqen_definer`; only RESTRICTIVE policies narrow); `app.set_context` is definer-owned, so U66 must change it through the reviewed definer path.
 
 ### 3.2 Docs: numbers (run the commands of section 10)
-- `python3 tools/work-units/build.py` (from `docs/`): **1,227 counted units, 0 problems, 1,433.5 session-days, critical path 22.0 days (15 units)**; 83 units and 86.0 session-days are tagged `after` (after the first release, not counted); `skiplist.py` skip list **103 units, 110.5 days**.
+- `python3 tools/work-units/build.py` (from `docs/`): **1,230 counted units, 0 problems, 1,435.0 session-days, critical path 22.0 days (15 units)**; 83 units and 86.0 session-days are tagged `after` (after the first release, not counted); `skiplist.py` skip list **103 units, 110.5 days**.
 - `python3 catalogs/tools/merge.py`: **452 permission atoms, 854 events, 96 plan keys, 0 conflicts**.
 - `bash db/build.sh --no-validate`: **380 tables, 5,390 columns, 613 explicit FKs, 878 edges, 838 indexes, 294 CHECK**; `python3 db/audit.py`: tenant tables 344, polymorphic 96, `fk_no_index` 4. The full validation (Mermaid and Playwright, 29/29) was last run Nov 22; the DDL applies to an empty PostgreSQL 16 with 0 errors. The table `initiative_issue_labels` (batch 38, owner-adopted in batch 39) is in the model as 5.18 (the 380th table); it is built after the first release.
 - Docs written, by owner-answer batch (details in `features/DECISIONS-ANSWERED.md`): batches 26 to 28 settings parity, hierarchy and names; 31 and 32 Wave 1 batch 6; **33 issue menu pass** (all proposals awaiting owner); **34 initiatives with multiple parents (owner-approved) and the evidence rule D-B**; **35 a project may belong to several initiatives**; **36 and 37 initiative parity (status, priority, labels, saved views, server-side resolve of hierarchy conflicts, shared label set, lead team and private initiatives after the release)**; **38 issue labels attached to an initiative, delete with Convert to a label, conversions (proposals, ALL ADOPTED by the owner in batch 39)**; **39 owner answers of Dec 3 2026: batch 38 adopted (380 tables), batch 7 plan approved with the CI hygiene unit F00-U100**.
@@ -124,7 +124,7 @@ See `ROADMAP.md` (waves, order of feature modules, spikes) and `TODO.md` (checkl
 ## 10. How to verify the state quickly
 ```
 cd <DRAQEN_ROOT>/docs
-python3 tools/work-units/build.py | head -4         # units=1227 problems=0, 1433.5 days, after=83 units 86.0 days, critical path 22.0
+python3 tools/work-units/build.py | head -4         # units=1230 problems=0, 1435.0 days, after=83 units 86.0 days, critical path 22.0
 python3 tools/work-units/skiplist.py --check         # skipped_units=103 skipped_days=110.5 ... unchanged
 python3 catalogs/tools/merge.py | tail -1            # atoms=452 events=854 conflicts=0
 python3 tools/naming-check.py | tail -1              # naming-check: clean

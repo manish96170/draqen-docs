@@ -3037,33 +3037,36 @@
    "feature": "F00",
    "local_id": "U85",
    "num": 85,
-   "title": "Consumer-inbox claim function (follow-up of U80 M01)",
+   "title": "Consumer-inbox claim window to 48 hours (follow-up of U80 M01; rescoped Dec 4 2026 after the owner dropped the original code PR)",
    "side": "api",
-   "files_raw": "`db/migrations/platform/20260101000550_consumer_inbox_claim.sql` (if any is left; `...000520` is the follow-up)",
+   "files_raw": "`db/migrations/platform/20260101000650_consumer_inbox_window.sql`",
    "paths": [
-    "db/migrations/platform/20260101000550_consumer_inbox_claim.sql",
-    "db/migrations/platform/...000520"
+    "db/migrations/platform/20260101000650_consumer_inbox_window.sql"
    ],
-   "deps_raw": "U80",
-   "acceptance": "**Partly built by PR #51 (Dec 1):** `ops.claim_consumer_inbox(consumer, event_id)` takes `pg_advisory_xact_lock(hashtextextended('inbox:'||consumer||':'||event_id, 0))` and inserts only when no claim of the last 24 hours exists for the context workspace (it reads the parent, so every partition within the window, which covers the day boundary); the row's own migration name `...000400` is not used and `...000520` is taken. What remains of this unit is UNVERIFIED and is decided at card time: the retention days (2 versus 3 against the 24 hour window), the two-connection crash test between claim and handler, and the `events/inbox.go` edit; it may be dropped. Original proposal awaiting owner: a claim function takes `pg_advisory_xact_lock(hash(consumer,event_id))` and looks up the current and the previous day partition before `INSERT`, so a redelivery across the day boundary is a duplicate (the PK `(consumer,event_id,processed_at)` cannot dedupe across days); two-connection test with a crash between claim and handler; the retention days (2 versus 3) are decided first",
+   "deps_raw": "U80, U66, U97",
+   "acceptance": "**Partly built by PR #51 (Dec 1):** `ops.claim_consumer_inbox(consumer, event_id)` takes the advisory lock and inserts only when no claim of the last 24 hours exists; the two-connection crash test passes without change and the row's own `...000400` and `...000550` names are not used. **Owner decision Dec 4 2026:** retention is 2 days (data-model/06 DEC-3), so the window widens from 24 to 48 hours through a definer redefinition of the function using the approach that U66 merged (`SET LOCAL ROLE draqen_definer`; the migration role cannot redefine a definer-owned function directly), keeping the signature, `SET search_path`, the exact-signature `REVOKE ... FROM PUBLIC` and `EXECUTE` for `draqen_app` only; test: a claim at 47 hours is a duplicate, at 49 hours is new, `ops.role_report` unchanged; U97 requires at least 24 hours, so the change is compatible",
    "size": "S",
    "parallel_with": "U13",
    "source": "features/F00-platform-kit.md:1295",
    "slice": "",
    "deps": [
-    "F00:U80"
+    "F00:U66",
+    "F00:U80",
+    "F00:U97"
    ],
    "soft_deps": [],
    "external": [],
    "unresolved": [],
    "deps_resolved": [
     "F00:U00",
-    "F00:U80"
+    "F00:U66",
+    "F00:U80",
+    "F00:U97"
    ],
-   "level": 5,
-   "level_after_spikes": 5,
+   "level": 7,
+   "level_after_spikes": 7,
    "duration_days": 0.5,
-   "earliest_finish_days": 7.5,
+   "earliest_finish_days": 10.5,
    "on_critical_path": false
   },
   {
@@ -3604,6 +3607,119 @@
    "level_after_spikes": 6,
    "duration_days": 1.0,
    "earliest_finish_days": 7.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U101",
+   "feature": "F00",
+   "local_id": "U101",
+   "num": 101,
+   "title": "Test containers honour `DRAQEN_TEST_CONTAINER_PREFIX` and the reaper opt-out (follow-up of the batch 7 Docker findings; PROPOSAL awaiting owner, Dec 4 2026)",
+   "side": "api",
+   "files_raw": "`internal/platform/testkit/testdb_prefix.go`; `internal/platform/testkit/testdb_prefix_test.go`; `internal/platform/testkit/security/privileged_test.go`; `internal/platform/visibility/pg_setup_dbtest_test.go`",
+   "paths": [
+    "internal/platform/testkit/testdb_prefix.go",
+    "internal/platform/testkit/testdb_prefix_test.go",
+    "internal/platform/testkit/security/privileged_test.go",
+    "internal/platform/visibility/pg_setup_dbtest_test.go"
+   ],
+   "deps_raw": "U95, U29, U98",
+   "acceptance": "(additive edits of `testdb_cluster.go` and `testdb_reap.go`, owned by U07 and U95, are listed in the PR) the testkit cluster, the security suite and the visibility harness name their containers `<prefix>-...` where the prefix is `DRAQEN_TEST_CONTAINER_PREFIX` when set (the default stays `dq-testkit-`, `tests/roles` already honours it) and the stale-container reaper removes only containers of its own prefix and has an explicit opt-out (environment variable, documented), so a parallel agent or a second worktree never reaps another run's containers; a test starts two prefixes side by side and proves each reaper leaves the other's container alone; no `docker rm` by an id list",
+   "size": "S",
+   "parallel_with": "all",
+   "source": "features/F00-platform-kit.md:1311",
+   "slice": "",
+   "deps": [
+    "F00:U29",
+    "F00:U95",
+    "F00:U98"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U29",
+    "F00:U95",
+    "F00:U98"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 0.5,
+   "earliest_finish_days": 9.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U102",
+   "feature": "F00",
+   "local_id": "U102",
+   "num": 102,
+   "title": "PgBouncer helper cleanup of the U55 suite (follow-up of the batch 7 Docker findings; PROPOSAL awaiting owner, Dec 4 2026)",
+   "side": "api",
+   "files_raw": "`internal/platform/db/neon_bouncer_ext_dbtest_test.go`",
+   "paths": [
+    "internal/platform/db/neon_bouncer_ext_dbtest_test.go"
+   ],
+   "deps_raw": "U55, U98",
+   "acceptance": "the bouncer container and the bridge network created by the helper are removed on every exit path (test failure, panic, `t.Fatal`, signal), proven by a test that fails the suite on purpose and then asserts through `docker ps -a` and `docker network ls` filtered by the unit's own prefix that no container and no network remains (27 `dq-u55-*` networks leaked and exhausted the address pools of the shared daemon); the name uses the shared prefix of U101 when set",
+   "size": "S",
+   "parallel_with": "none",
+   "source": "features/F00-platform-kit.md:1312",
+   "slice": "",
+   "deps": [
+    "F00:U55",
+    "F00:U98"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U55",
+    "F00:U98"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 0.5,
+   "earliest_finish_days": 8.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U103",
+   "feature": "F00",
+   "local_id": "U103",
+   "num": 103,
+   "title": "Lint loaders return accumulated errors (follow-up of U99, the `load.go` issue of PR #53; PROPOSAL awaiting owner, Dec 4 2026)",
+   "side": "infra",
+   "files_raw": "`tools/lint/lockorderlint/load.go`; `tools/lint/typedkit/load.go`; `tools/lint/lockorderlint/testdata/*`; `tools/lint/typedkit/testdata/*`",
+   "paths": [
+    "tools/lint/lockorderlint/load.go",
+    "tools/lint/typedkit/load.go",
+    "tools/lint/lockorderlint/testdata/*",
+    "tools/lint/typedkit/testdata/*"
+   ],
+   "deps_raw": "U99, U77",
+   "acceptance": "the loaders return every type error they collected (today the `errs` map is returned next to a nil error and an incomplete `types.Info` can hide a call), each lint exits 2 with the full list, and a failing fixture with two independent type errors proves both are reported; accounting (packages loaded, errors kept) is printed; no new allow-list row",
+   "size": "S",
+   "parallel_with": "none",
+   "source": "features/F00-platform-kit.md:1313",
+   "slice": "",
+   "deps": [
+    "F00:U77",
+    "F00:U99"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U77",
+    "F00:U99"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 0.5,
+   "earliest_finish_days": 6.5,
    "on_critical_path": false
   },
   {
@@ -48093,7 +48209,7 @@
  ],
  "critical_path_days": 22.0,
  "simulation_days": {
-  "5": 287.5,
+  "5": 288.0,
   "10": 144.5,
   "20": 73.0,
   "40": 37.0,
