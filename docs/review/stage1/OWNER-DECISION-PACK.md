@@ -36,3 +36,19 @@ Where to record an answer: as the next numbered batch of `features/DECISIONS-ANS
 - Each row is a self-contained question: the owner can answer by id ("PD-INF-1: approve, ceiling as proposed") and the answer is recorded as a numbered batch of `features/DECISIONS-ANSWERED.md` with its own row ids.
 - The platform-only batch (`build/WAVE1-BATCH9.md`) needs none of these answers; it needs only its own five questions (section 9 of that file). The rows above decide what can follow it: ranks 2, 6 and 7 release U21, U23 and the F01 and F02 database parts; ranks 3 and 5 release the AWS and tenancy work; rank 1 releases the production UI; rank 4 releases the contract chain.
 - Anything not in this pack stays in `review/stage1/DECISION-REGISTER.md` section 3 (PD-SEC-3 to PD-SEC-5, PD-LEG-1, RF Q-10 to Q-12 and Q-15 to Q-18, PD-INF-5 and the rest of RR section 11).
+
+## 4. Owner questions raised by batch 9 (Dec 5 2026; all kept pending)
+
+Source: the PR bodies and review files of `draqen-api` #68 to #71 (`review/wave1-batch9/`) and the as-built notes in the four feature documents. Each row is open; nothing here is an owner decision, and the code readings named are the strictest closed ones chosen by the implementers, not defaults the owner accepted.
+
+| Id | Unit | Question | Reading in the merged code (proposal) |
+|---|---|---|---|
+| B9-1 | F24-01 | Confirm the normalisation as the `term_normalized` reference before F24-13 persists it (O1) | NFKC per rune, then the smallest rune of the `SimpleFold` orbit, lowercased |
+| B9-2 | F24-01 | Is a kindless token `⟦ 7 ⟧` valid syntax? Card and 8.4 conflict (O3) | Returned with `Valid=false`; a validator treats it as bad |
+| B9-3 | F24-01 | Scan limits and case tolerance of XML forms (O4, O5) | 1 MiB and 10,000 tokens; plain tokens case-tolerant, XML forms case-sensitive |
+| B9-4 | F18-02 | Should unknown or oversize properties be kept in `Extra` or be refused by a closed contract? Add an `interval_s` maximum to the schema? Keep the exponent bound of 100,000? | Lossless `Extra`; no maximum; bound 100,000 |
+| B9-5 | F05-U01 | Who raises `richtext_bad_file`, `richtext_bad_mention`, `richtext_bad_issue_link`, and how does a per-occurrence path reach them? | The package returns ids only; the callers raise the codes |
+| B9-6 | F05-U01 | Etag width: 32 hex characters (section 2 and the card) or 16 (RULE-3)? Where are mention and issue-link labels resolved for read, export, email and the F13 public render? Text layout of blank blocks? | 32; labels validated and not stored; blank block keeps its separator |
+| B9-7 | F20-U05 | Manual redirect continuation: carry an origin and redirect-count token, or stay an independent policy-checked request? Accept that the overflow gate over-blocks hosts when 256 gates are live? Two SSRF senders (F19-06)? Allow-list scope beyond RFC 1918 and ULA? | Returned 3xx is followed by the caller; one shared overflow gate; strictest allow-list |
+| B9-8 | F05, F18, F20, F24 | One decision for the module file names that `lint-platform` rejects (row names versus the lint rule), instead of four | Files renamed to the allowed prefixes in all four units |
+| B9-9 | batch 9 | The five questions of `WAVE1-BATCH9.md` section 9 (including `golang.org/x/text` direct and F22-U-27 as part of a platform-only start) the route mismatch `/admin/security/levels` against `/admin/security-levels` (F22-U-27), and the held-unit row corrections | Executed under the delegation of batch 43, which approves none of them |
