@@ -9,3 +9,5 @@ dist/
 *.log
 .env*
 LOCAL-PRIVATE.md
+*.local
+.env
