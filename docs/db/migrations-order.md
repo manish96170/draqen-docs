@@ -12,7 +12,7 @@ Rule: a foreign key whose target table is created in a later migration is added 
 | `0004_launch_issues_core` | launch | 02 | 31 | 73 | 131 |
 | `0005_launch_service_desk` | launch | 05 | 23 | 58 | 82 |
 | `0006_launch_planning_views_content` | launch | 04 | 16 | 29 | 50 |
-| `0007_launch_automation_integrations_platform` | launch | 06 | 60 | 34 | 89 |
+| `0007_launch_automation_integrations_platform` | launch | 06 | 61 | 34 | 89 |
 | `0008_GA_identity_access` | GA | 01 | 10 | 25 | 24 |
 | `0009_GA_workflow_fields_config` | GA | 03 | 6 | 8 | 10 |
 | `0010_GA_issues_core` | GA | 02 | 3 | 9 | 8 |
@@ -48,7 +48,7 @@ Rule: a foreign key whose target table is created in a later migration is added 
 
 ## 0007_launch_automation_integrations_platform
 
-`api_usage_hourly`, `audit_anchors`, `audit_chain_heads`, `audit_log`, `audit_payloads`, `audit_sinks`, `audit_verifications`, `change_log`, `consumer_inbox`, `daily_job_runs`, `erasure_targets`, `feature_flags`, `feature_registry`, `gate_types`, `idempotency_keys`, `inbox_counters`, `incoming_webhook_endpoints`, `incoming_webhook_receipts`, `instance_config`, `job_kinds`, `job_schedules`, `jobs`, `notification_deliveries`, `notification_digests`, `notification_keeps`, `notification_prefs`, `notification_types`, `notification_user_settings`, `notifications`, `outbox`, `outbox_relay_state`, `partition_registry`, `plan_entitlements`, `plans`, `purge_runs`, `push_subscriptions`, `rate_limit_buckets`, `rate_limit_overrides`, `reminders`, `retention_policies`, `retention_targets`, `rule_chain_visits`, `rule_delays`, `rule_references`, `rule_run_actions`, `rule_runs`, `rule_schedules`, `rule_scope_items`, `rule_stats_daily`, `rule_templates`, `rules`, `seat_snapshots`, `usage_counters`, `webhook_deliveries`, `webhook_event_payloads`, `webhook_teams`, `webhooks`, `workspace_entitlement_overrides`, `workspace_plans`, `workspace_sync`
+`api_usage_hourly`, `audit_anchors`, `audit_chain_heads`, `audit_log`, `audit_payloads`, `audit_sinks`, `audit_verifications`, `change_log`, `consumer_inbox`, `daily_job_runs`, `erasure_targets`, `feature_flags`, `feature_registry`, `gate_types`, `idempotency_keys`, `inbox_counters`, `incoming_webhook_endpoints`, `incoming_webhook_receipts`, `instance_config`, `job_kinds`, `job_schedules`, `jobs`, `notification_deliveries`, `notification_digests`, `notification_keeps`, `notification_prefs`, `notification_types`, `notification_user_settings`, `notifications`, `outbox`, `outbox_relay_state`, `partition_registry`, `plan_entitlements`, `plans`, `purge_runs`, `push_subscriptions`, `rate_limit_buckets`, `rate_limit_overrides`, `reminders`, `retention_policies`, `retention_targets`, `rule_chain_visits`, `rule_delays`, `rule_references`, `rule_run_actions`, `rule_runs`, `rule_schedules`, `rule_scope_items`, `rule_stats_daily`, `rule_templates`, `rules`, `seat_snapshots`, `usage_counters`, `user_cursors`, `webhook_deliveries`, `webhook_event_payloads`, `webhook_teams`, `webhooks`, `workspace_entitlement_overrides`, `workspace_plans`, `workspace_sync`
 
 ## 0008_GA_identity_access
 

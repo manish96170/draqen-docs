@@ -87,7 +87,7 @@ Source: [`01-identity-access.md`](../../data-model/01-identity-access.md#32-user
 - Retention: never hard-deleted by tenants (no erasure requirement, R9.2)
 - Events: `member.profile_updated`, `member.placeholder_created`, `member.stub_created`, `member.placeholder_claimed`, `member.merged`, `user.disabled`, `user.created`, `user.updated`, `member.joined`
 - Permission atoms: `me.profile.edit`, `member.update`, `member.merge`
-- Referenced by (113): `access_requests`, `access_review_items`, `access_reviews`, `api_keys`, `app_users`, `archive_tombstones`, `audit_verifications`, `auth_challenges`, `auth_identities`, `ban_events`, `blueprint_versions`, `browser_store_keys`, `collab_connections`, `config_drafts`, `control.tenant_limits`, `control.tenant_moves`, `csat_responses`, `csat_surveys` ...
+- Referenced by (114): `access_requests`, `access_review_items`, `access_reviews`, `api_keys`, `app_users`, `archive_tombstones`, `audit_verifications`, `auth_challenges`, `auth_identities`, `ban_events`, `blueprint_versions`, `browser_store_keys`, `collab_connections`, `config_drafts`, `control.tenant_limits`, `control.tenant_moves`, `csat_responses`, `csat_surveys` ...
 - Diagram: [Tenancy, users and authentication](../er/01-identity-access-tenancy-users.md)
 
 ### `auth_identities`

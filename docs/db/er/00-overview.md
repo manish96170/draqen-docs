@@ -11,7 +11,7 @@ flowchart LR
   workflow_fields_config["03 Workflow fields config<br/>34 tables"]
   planning_views_content["04 Planning views content<br/>84 tables"]
   service_desk["05 Service desk<br/>43 tables"]
-  automation_integrations_platform["06 Automation integrations platform<br/>140 tables"]
+  automation_integrations_platform["06 Automation integrations platform<br/>141 tables"]
   automation_integrations_platform -->|"44"| identity_access
   automation_integrations_platform -->|"9"| issues_core
   automation_integrations_platform -->|"4"| planning_views_content
@@ -338,7 +338,7 @@ erDiagram
 
 | # | Table | Domain | Incoming FKs | Outgoing FKs |
 |---|---|---|---|---|
-| 1 | `users` | identity-access | 141 | 1 |
+| 1 | `users` | identity-access | 142 | 1 |
 | 2 | `workspace_members` | identity-access | 72 | 9 |
 | 3 | `issues` | issues-core | 48 | 20 |
 | 4 | `teams` | identity-access | 53 | 5 |

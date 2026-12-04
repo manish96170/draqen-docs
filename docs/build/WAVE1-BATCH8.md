@@ -205,19 +205,24 @@ Rules unchanged: all PRs rebase onto the current main (force-with-lease); after 
 4. **Scope of U57 and U83.** Ship U57 with a synthetic self-test endpoint only, and let F04-U36 register the first real set; ship U83 with the additive `ExpiresAt` field and without the share-level clamp B04? **Recommended: yes to both**; B04 becomes a follow-up unit when the owner decides it.
 5. **Optional fill-ins U71 and U60.** U71 adds a new workflow file (CI is owner territory); U60 needs the Neon measurement or a two-pool fallback. **Recommended: approve U71 as a fill-in** (a new file, no existing CI line edited), **keep U60 held** until the Neon pooler measurement is run on the spike project.
 
-## 10. Execution status Dec 4 2026
+## 10. Execution status Dec 4 2026 (as built)
 
-Batch 7 is merged (main `draqen-api` `2893a7b7`, `WAVE1-BATCH7.md` section 10), so the baseline above is now satisfied. Implementation of batch 8 has started; the owner approved merging as a general rule on Dec 4, but **nothing of batch 8 is merged** and **CI is unavailable** (GitHub Actions stopped on Dec 4 for billing; OWNER ACTION: Billing and plans), so no PR has a check result.
+CI was blocked for a while by an account billing failure; making the four repositories public restored it (public repositories get free Actions minutes), and the batch 8 PR checks ran after that. Six of the seven PRs are merged with merge commits; U102 is open.
 
-| Unit | PR | Head | State |
+| Unit | PR | Merge | State and as built |
 |---|---|---|---|
-| F00-U83 Credential `expires_at` | #60 | `3f51239` | 3 review rounds done |
-| F00-U102 PgBouncer helper cleanup | #61 | not recorded | round 2 fix pending |
-| F00-U57 Visibility oracle suite | #62 | `566580d` | 3 review rounds done |
-| F00-U103 Lint loaders return accumulated errors | #63 | `78e7374` | second review pending |
-| F00-U20 Settings framework | #64 | not recorded | round 2 findings pending fix |
-| F00-U85 Consumer-inbox claim window to 48 hours | #65 | not recorded | fix pending (owner decision Dec 4: retention 2 days) |
-| F00-U65 Per-user cursor | #66 | not recorded | fix pending |
+| F00-U103 Lint loaders return accumulated errors | #63 | `090d523d` | merged; pre-existing `tenantctxlint` false negatives with build variants and swallowed redeclarations deferred as proposed unit F00-U104 (owner question) |
+| F00-U20 Settings framework | #64 | `242a7abb` | merged; `SyncAs` takes a caller-supplied privileged querier (`draqen_system` has no grant on `setting_defs`); key `shell.layout` excluded (undefined `$ref`); exact numbers use `big.Rat`, bounded; snapshot-cache inconsistency with repeatable-read readers recorded as an owner proposal |
+| F00-U85 Consumer-inbox claim window 48 h | #65 | `18ec32db` | merged; the relay contract pins only the new body; **deploy gate:** release the binary that pins the new body before migration `...000650`, no rollback below it; `claim_consumer_inbox_v2` instead is an owner question; a partition drop must go by upper bound with retention of at least 48 hours (prerequisite for U67) |
+| F00-U57 Visibility oracle harness | #62 | `a57e88fe` | merged; synthetic endpoint only; `RequireReal` is turned on by F04-U36 |
+| F00-U65 Per-user cursor | #66 | `7952149c` | merged; migration `20260101000700_user_cursor.sql`, table `user_cursors` (data-model 06 9.7a); one Minor open: the liveness probe can mask `ErrBadCursor`, the aborted-transaction end-to-end case is UNPROVEN |
+| F00-U83 Credential expiry | #60 | `2e7bebb5` | merged; `ExpiresAt` on the frozen `Credential`, plan cache key includes the expiry, reason `credential_scope`, `Can` outside a transaction returns `ErrNoTxContext` for instance atoms |
+| F00-U102 PgBouncer helper cleanup | #61 | not merged | open; CI found a `WaitGroup` reuse panic in `dbtest` that local runs missed; fix in progress |
 
-No PR exists yet (UNVERIFIED) for U101, U21, U67, U69 and U61. U20 builds on U96 as merged (non-workspace scopes are refused with `0A000` until the team, role and member tables exist, so U20 can write workspace overrides only); U85 uses the approach U66 merged. The cut order of section 8 applies if review capacity stays short.
+Not started from the plan: U101 (testkit, security and visibility container prefix and reaper opt-out), U21, U67, U69, U61.
 
+**Verification.** `draqen-api` main at `2e7bebb5` passed a second fresh-clone verification: `go test -race -short` 198 s, the `make test-db` equivalent 73 packages ok in 958 s, all lints, 16 migration files up to `...000700`.
+
+**Process lessons.** CI found a real concurrency defect that local runs missed (U102). Every PR needed 2 to 4 review rounds. One reviewer refused when asked to hunt for evasions; the same task phrased as a robustness review worked (`testing-strategy.md` 26a lessons 22 to 25).
+
+**Owner open questions.** U85 deploy gate against a v2 function; F00-U104 follow-up; approval of the companion test files (#61 nine files, #62 thirteen files, #64 testkit owner helper); U29 per-table decisions (B39-12) UNVERIFIED; the Floci and AWS spikes still need a ceiling approval.
