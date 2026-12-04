@@ -3,6 +3,8 @@
 Priority: P0 = needed to replace Linear internally (MVP), P1 = Linear parity, P2 = Jira parity/enterprise, P3 = later.
 Source: L = Linear, J = Jira, N = new. IDs are stable; reference them in tickets and commits.
 
+Note (Stage 1 review): P0 to P3 is the original parity ranking, not a release schedule and not a cancellation. "P3 = later" never meant "not planned". Scheduling is in `04-phases.md` (build waves; all planned work launches together, with the first-release slice defined by `build/SKIP-LIST.md`). Where the two differ, `04-phases.md` governs: for example G4 SLAs (P2 here, Phase 1 there), G8 email channel (P2 here, Phase 1 there), G10 CSAT and G11 knowledge base (P3 here, Phase 2 there). Owner-confirmed long-term capabilities (owner brief of Stage 1, Dec 4 2026): worklogs and time tracking (E12), documents (M1), knowledge base (G11), full customer service desk (G1 to G12). Not specified and not approved: ITSM practices (incident, problem, change, CMDB or asset management, service catalogue), timers, timesheets, billing rates and time budgets (Missing specification).
+
 ## A. Platform & tenancy
 | ID | Feature | Pri | Src |
 |---|---|---|---|
@@ -84,7 +86,7 @@ Source: L = Linear, J = Jira, N = new. IDs are stable; reference them in tickets
 | G2 | Customer tiers/revenue, prioritisation by demand | P2 | L |
 | G3 | Intake channels: email, forms, API (commerce-api) | P1 | L,N |
 | G4 | SLAs | P2 | L,J |
-| G5 | Service desk/portal | P3 | J |
+| G5 | Service desk/portal (customer service desk; the customer shell and portal are specified in F14, F16; full ITSM practices are not part of this row and are Missing specification) | P3 | J |
 
 ## H. Notifications & collaboration
 | ID | Feature | Pri | Src |
@@ -166,7 +168,7 @@ Source: L = Linear, J = Jira, N = new. IDs are stable; reference them in tickets
 | B20 | Internal vs external (customer) comments | P0 | J |
 | B21 | Issue visibility and sharing with customers | P1 | N |
 | D4 | Field configuration: required (always/on create/on transition), rename labels per language, show/hide, customer visible/editable | P0 | J,N |
-| E12 | Time tracking: original estimate, remaining, worklogs, time spent, customer-visible worklogs | P1 | J |
+| E12 | Time tracking: original estimate, remaining, worklogs, time spent, customer-visible worklogs (owner-confirmed long-term capability; timers, timesheets, approvals, billing rates and budgets are Missing specification) | P1 | J |
 | E13 | Estimate scales: points, t-shirt, hours (per team) | P0 | L,J |
 | B22 | Issue types (bug/story/task/support request) with per-type field configuration | P1 | J |
 | O1 | UI i18n with admin string overrides | P1 | N |

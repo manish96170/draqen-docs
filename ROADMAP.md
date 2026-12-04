@@ -8,7 +8,7 @@ What is built, what is planned, in what order. Companion files: `HANDOFF.md` (st
 - **Waves:** Wave 0 spikes (mostly done), Wave 1 platform kit (F00, in progress), then feature modules in dependency order, UI after the shell and sync engine, enterprise and AI waves last (`docs/04-phases.md`: Phase 0 foundations, Phase 1 dev and support MVP, Phase 2 parity and depth, Phase 3 enterprise, Phase 4 AI and agents, GA tier additions of batch 27).
 
 ## 2. Wave 1: platform kit F00 (in `draqen-api`)
-51 pull requests merged, none open, main `b093f51` (Dec 2 2026). 46 carry a unit id; 5 are fix PRs.
+67 pull requests merged, none open, main `45c7ddf` (Dec 4 2026, after #61; Stage 1 review). At Dec 2 2026 (`b093f51`) there were 51: 46 carried a unit id and 5 were fix PRs.
 
 | Batch | Dates | Merged (PR number, unit) | Main after / result |
 |---|---|---|---|
@@ -22,7 +22,7 @@ What is built, what is planned, in what order. Companion files: `HANDOFF.md` (st
 
 PR numbers are creation order, not merge order. The merge SHAs recorded in `features/DECISIONS-ANSWERED.md` batches 24, 25, 29, 30 and 32 are the authority for the main after each batch.
 
-**Merged Dec 4 2026 (batch 7):** U99, U96, U66, U97, U98, U59, U64 and U100 (main `2893a7b7`). **Merged Dec 4 2026 (batch 8, main `2e7bebb5`):** U103 (#63), U20 (#64), U85 (#65), U57 (#62), U65 (#66), U83 (#60); U102 (#61) is open. **Not yet merged in the kit:** U101, U21, U67, U69, U61, then U15, U23, U24, U30, U60, U61, U65, U67 to U70, F27-I02, U57, U71, U78, U83 and others (`docs/build/WAVE1-BATCH7.md` section 2 gives the reason each is held back).
+**Merged Dec 4 2026 (batch 7):** U99, U96, U66, U97, U98, U59, U64 and U100 (main `2893a7b7`). **Merged Dec 4 2026 (batch 8, main `2e7bebb5`):** U103 (#63), U20 (#64), U85 (#65), U57 (#62), U65 (#66), U83 (#60); U102 (#61) merged afterwards (main `45c7ddf`). **Not yet merged in the kit:** U101, U21, U67, U69, U61, then U15, U23, U24, U30, U60, U61, U67 to U70, F27-I02, U71, U78 and others (U57, U65 and U83 of the older list have merged in batch 8) (`docs/build/WAVE1-BATCH7.md` section 2 gives the reason each is held back).
 
 ### 2.1 Batch 7 plan (`docs/build/WAVE1-BATCH7.md`, **approved by the owner Dec 3 2026, batch 39**)
 
@@ -44,7 +44,7 @@ Theme: finish the roles work and complete the platform kit. Baseline `b093f51`; 
 
 About 7.5 session-days (6.5 for the 8 approved units plus 1.0 for U100), 9 PRs, about 5 calendar days with parallel workers. Process: implementers in own worktrees, one PR per unit, independent review (read-only, evidence-first), fixer per PR, one merger with a progress file, fresh-clone verification, docs sync.
 
-### 2.2 After batch 7 (platform-kit follow-up approved Dec 3 2026, batch 39; batch 8 contents still a proposal; **Dec 4: six batch 8 PRs merged (#60, #62, #63, #64, #65, #66), #61 U102 open**; repositories public since Dec 4 (batch 41))
+### 2.2 After batch 7 (platform-kit follow-up approved Dec 3 2026, batch 39; batch 8 contents still a proposal; **Dec 4: seven batch 8 PRs merged (#60, #61, #62, #63, #64, #65, #66)**; repositories public since Dec 4 (batch 41))
 - Batch 8: U20 settings framework (L), U21 config engine, U23 bootstrap, U69 (after U64), U65 and U67 if their migration names are approved; the `golangci-lint` hygiene unit is now F00-U100 (batch 7); required checks on `main` are an owner GitHub setting. **Approved (batch 39):** F01 and F02 database-only parts start once U20, U21 and U23 have merged, with the Floci spike run in parallel.
 - Needs Floci or AWS: U15 SQS and Lambda adapters (must implement `PublishFenced`), U24 `cmd` binaries, U30 Floci e2e, F27-I02 AWS bootstrap. Schedule with the Floci or AWS spike session (TODO 7, question about batch 7 item 5).
 - Tenancy runtime U43 to U51 stays behind the AWS and Neon spikes.
@@ -73,11 +73,11 @@ Each feature starts only when its entry units are merged and its contract fragme
 | AWS | no resources exist; account, region and teardown rules in `HANDOFF.md` section 6 | CDK app in a spike work folder, `cdk diff` and cost to the owner, run, destroy, prove empty tag query |
 | Neon | spike project exists (ids in the local private notes); no production project | S4 and S8 Neon arms, the pooled production choice (Scale versus Launch) |
 
-## 5. Public-readiness pass (before any repository becomes public; owner decides when)
-Secrets scan, company names, account ids and absolute paths (`docs/SANITISE-REPORT.md` is the previous pass), dependency licences (`DEPENDENCY-LICENCE-AUDIT.md`, `THIRD-PARTY-NOTICES.md`; the mock replaced a copyleft layout engine by an MIT stub), lawyer-reviewed licence text with contact and governing-law placeholders filled, commit the sanitised `review/` evidence, review packs for outside reviewers, one fresh Goldfish round (`GOLDFISH-REVIEW-PROMPT.md`), then decide visibility. Nothing is public today.
+## 5. Public-readiness pass (the four repositories became public on Dec 4 2026, batch 41; the items below that are not marked done remain open)
+Secrets scan, company names, account ids and absolute paths (`docs/SANITISE-REPORT.md` is the previous pass), dependency licences (`DEPENDENCY-LICENCE-AUDIT.md`, `THIRD-PARTY-NOTICES.md`; the mock replaced a copyleft layout engine by an MIT stub), lawyer-reviewed licence text with contact and governing-law placeholders filled, commit the sanitised `review/` evidence, review packs for outside reviewers, one fresh Goldfish round (`GOLDFISH-REVIEW-PROMPT.md`), then decide visibility. **Stage 1 review correction Dec 4 2026: the visibility decision was taken (batch 41): all four repositories are public with the proprietary DRAFT licence banner; the readiness scans found no secrets, identifiers or employer names; dependency licences (`THIRD-PARTY-NOTICES.md`), the lawyer review of the licence, and the fresh Goldfish round are still open.**
 
 ## 6. Issue menu and initiative work (docs complete, build later)
-- **Issue menu pass (batch 33, all proposals awaiting owner):** specs `docs/ui/issue-context-menu.md` and `docs/ui/issue-list-surfaces.md`; 32 counted units (F08, F04, F09, F05, F07, F17, F06, F11, F26) and 6 after the release (view insights, convert to project, coding tools). Mock rows M-KEY and M-MENU in `docs/review/ui-design/MOCK-TODO.md` are not built.
+- **Issue menu pass (batch 33, all proposals awaiting owner):** specs `docs/ui/issue-context-menu.md` and `docs/ui/issue-list-surfaces.md`; 32 counted units (F08, F04, F09, F05, F07, F17, F06, F11, F26) and 6 after the release (view insights, convert to project, coding tools). Mock rows M-KEY and M-MENU in `docs/review/ui-design/MOCK-TODO.md` are built in the mock as proposals (M-KEY-1 to 3 and M-MENU-1 to 21; M-MENU-22 partly), commit `bed117d`, in mock `origin/main`; the M-INIT rows are not built.
 - **Initiatives (owner-approved batches 34 to 37):** multiple parents (`initiative_relations`), a project in several initiatives (`initiative_projects`, no column on `projects`), status, priority, labels, saved views and the server-side resolve in the first release (units U-F10-47 to U-F10-71); lead team, private initiatives, undo of a resolve, label groups, `I-n` ids and resources after it (U-F10-64 to U-F10-68, U-F10-72 to U-F10-80, group `initiative-later`).
 - **Batch 38, adopted by the owner Dec 3 2026 (batch 39) (after the first release, group `initiative-attach-later`, 11 units, 10.5 days):** issue labels attached to an initiative (`initiative_issue_labels`, computed rollup), delete with Convert to a label, computed `Initiative` filter and column on issues, Promote to initiative. The table count was 380 (`data-model/04` 5.18); it is 381 since Dec 4 2026 (`user_cursors`, `data-model/06` 9.7a).
 

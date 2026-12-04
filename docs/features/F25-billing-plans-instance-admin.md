@@ -1691,4 +1691,4 @@ When the workspace, team or project belongs to a banned account (7.11), every da
 - Customer-hosted installs do not enforce this (legal caveat in 7.11).
 
 ### Batch 27 tier note (Nov 24 2026)
-U50 (operator tier and scopes) is tagged `after`: launch ships the superadmin only (`instance_admins.tier` default `superadmin`, `instance_operator_scopes` by expand migration; `data-model/01` 3.28, `multi-company-deployment.md` 1.1). Seat scope: a user in two workspaces is one seat in each workspace (owner-approved Nov 24). The billing UI spec is `ui/admin-billing.md`.
+U50 (operator tier and scopes) is tagged `after`: launch ships the superadmin only (`instance_admins.tier` default `superadmin`, `instance_operator_scopes` by expand migration; `data-model/01` 3.28, `multi-company-deployment.md` 1.1). Seat scope: a user in two workspaces is one seat in each workspace (owner-approved Nov 24). The billing UI spec `ui/admin-billing.md` does not exist yet (Missing specification, Stage 1 review Dec 4 2026); until it is written this document and `16-editions-and-plans.md` are the only text.

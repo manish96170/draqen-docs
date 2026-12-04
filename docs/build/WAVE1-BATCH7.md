@@ -39,7 +39,7 @@ Critical path of the plan stays 22.0 days (15 units in the generated path). With
 | F00-U83, U86, U90, U91, U92, U94 | Owner decisions pending (proposals in the rows) |
 | F00-U43, U44 and the tenancy runtime (U45 to U51) | Control-store schema and multi-company runtime; behind the AWS and Neon spikes |
 | F00-U78 spectral baseline | Needs F28-U01 first |
-| F01 and F02 identity feature modules | Start once the platform kit is complete: U20, U21, U23, U15 and U24 merged (batch 8 and later); F01 and F02 units name free-text dependencies today and are not counted as unblocked |
+| F01 and F02 identity feature modules | Start once the platform kit is complete: U20, U21, U23, U15 and U24 merged (batch 8 and later); Stage 1 review: section 9 question 5, approved as B39-11, starts the database-only parts of F01 and F02 once only U20, U21 and U23 have merged. The two gates differ (U15 and U24 are only in this row); they may differ because one is the whole module and the other the database-only part, but the files do not say so: open conflict, owner question; F01 and F02 units name free-text dependencies today and are not counted as unblocked |
 | Contract and mock units of F02 to F25, F27 adapters (I49 to I58) | Free-text coupling or contract naming rule; F28-U01 runs first as a fill-in |
 | Spike arms and spikes | S4, S6, S9, S10, S8 H14 and the live Neon smoke stay out; the AWS ceiling is not approved |
 | (none) | The golangci hygiene unit is now F00-U100 and part of this batch (batch 39) |

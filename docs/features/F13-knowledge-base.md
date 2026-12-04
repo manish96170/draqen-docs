@@ -1,7 +1,7 @@
 # F13 Knowledge base (KB)
 
 Status: draft (v2 conventions)
-Phase: 3 (catalog G11)     Priority: P1     Stream: S5 (service desk content) + U3 (customer shell)
+Phase: 2 per `04-phases.md` (catalog G11, catalogue rank P3; the earlier header "Phase: 3 ... Priority: P1" is superseded). Owner-confirmed long-term capability (owner brief of Stage 1, Dec 4 2026); the public KB site and customer-portal pages are deferred from the embedded first release (ANS N20), not cancelled.     Stream: S5 (service desk content) + U3 (customer shell)
 Depends on: F01 identity/authz (`authz.Can`, `app.set_context`, `auth.resolve_kb_site`), F02 issues/comments (composer, `files`), F06 notifications/outbox, F07 rich text (ADR-007), F11 translation service (ADR-009), F26 sync engine (ADR-012), customers/tiers (05)     Blocks: customer new-ticket form (deflection panel), agent composer (insert in reply), F09 AI suggestions (consumes KB embeddings)
 
 ---

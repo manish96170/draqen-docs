@@ -1,7 +1,7 @@
 # F16 Support desk workspace and email channel
 
 Status: draft for build (conventions v2). Modules: `internal/desk/*` (queue, presence, composer, canned, macros, csat, merge hook, intake) and `internal/email/*` (inbound, outbound, providers, threading, suppression, domains, templates). UI: `src/features/support-desk/`, `src/features/support-admin/`.
-Phase: 2 (service desk launch). Entitlements: `service_desk`, `canned` (Pro), `csat` (Plus), `email_channel` (Pro basic).
+Phase: 1 for the agent queue, canned responses, macros and the two-way email channel (catalogue G3, G8, G9 per `04-phases.md` Phase 1) and Phase 2 for CSAT (G10); the earlier header "Phase: 2 (service desk launch)" is superseded. Phases are build waves inside one launch, not separate releases. Release boundary with its neighbours: F14 (customers, contacts, tiers, customer shell) is consumed here through `customers.ResolveSender`; F15 (SLA policies, calendars, clock engine) is consumed through `sla.Engine.Recompute`; the confirmed long-term capability (owner brief of Stage 1, Dec 4 2026) "full customer service desk" (owner-approved) is specified by F14 + F15 + F16 + F13 and excludes ITSM practices (incident, problem, change, CMDB or asset management, service catalogue), which are Missing specification. Entitlements: `service_desk`, `canned` (Pro), `csat` (Plus), `email_channel` (Pro basic).
 Addenda: `catalogs/addenda/F16-permissions.md` (3 atoms), `catalogs/addenda/F16-events.md` (6 events, 2 amendments).
 
 ## 1. Summary and scope
@@ -18,7 +18,7 @@ The agent-facing half of the service desk: the SLA queue, claiming, collision wa
 - Email channel: support addresses, provider adapters (SES, SMTP, SendGrid, Mailgun), inbound via SES and IMAP, threading, stub users, attachments, bounces/complaints/suppression, loop protection, quarantine, domain verification (SPF/DKIM/DMARC), email templates per event and language.
 - Intake sources: `email`, `form`, `slack`, `api`.
 
-**Out of scope**: customers/contacts/tiers/health (F15 customers; this feature only consumes `customers.ResolveSender`), SLA engine (F17 `sla` module; consumed through `sla.Recompute/Stop`), the generic issue/comment services (02), translation providers (06 `translate`), notification delivery for non-ticket mail (06; it calls our `EmailSender`), Teams intake (D-sd-15), anonymous forms, voice/chat channels, Microsoft Graph / Gmail API inbound (IMAP covers them in v1).
+**Out of scope**: customers/contacts/tiers/health (F14 customers; this feature only consumes `customers.ResolveSender`), SLA engine (F15 `sla` module; consumed through `sla.Engine.Recompute`, F15 has no `Stop`), the generic issue/comment services (02), translation providers (06 `translate`), notification delivery for non-ticket mail (06; it calls our `EmailSender`), Teams intake (D-sd-15), anonymous forms, voice/chat channels, Microsoft Graph / Gmail API inbound (IMAP covers them in v1).
 
 **Launch scope**: everything above except SendGrid and Mailgun inbound webhooks (they are outbound + bounce webhook adapters only) and CSAT export (ships with Plus).
 
@@ -34,7 +34,7 @@ Links: `ui/customers-support.md`, `data-model/05-service-desk.md` (sections 5, 6
 | F04 `issue_merges` | `issues.Service.Merge(ctx, actor, sourceRef, targetRef, WriteOptions) (*IssueMerge, error)` and `UndoMerge(ctx, actor, sourceRef)` call back `desk.MergeHook` (F04 `MergeHook{Merge, Undo}`) | table 3.26a; undo window `issues.undo_window_hours` |
 | 01 authz | `authz.Can(ctx, actor, atom, scope) error`; `authz.VisibleIssues(actor) sqlx.Fragment` | internal-only atoms reject customer/guest |
 | 01 members | `members.CreateStub(ctx, tx, email, name) (userID)`; `members.AddCustomerMember(ctx, tx, userID, customerID *uuid)` | R9 stub users, never seats (Q-1/Q-2 of 05) |
-| F15 customers | `customers.ResolveSender(ctx, tx, email) (ContactMatch{CustomerID, ContactID, UserID *uuid, CreateAllowed bool})`; `customers.EnsureContact(ctx, tx, customerID, email, name) (ContactID, UserID)` | by `customer_contacts.lower(email)` then `customer_domains` |
+| F14 customers | `customers.ResolveSender(ctx, tx, email) (ContactMatch{CustomerID, ContactID, UserID *uuid, CreateAllowed bool})`; `customers.EnsureContact(ctx, tx, customerID, email, name) (ContactID, UserID)` | by `customer_contacts.lower(email)` then `customer_domains` |
 | F15 SLA | `sla.Engine.Recompute(ctx, tx, RecomputeInput{IssueID, Cause, At, Comment})` (F15 section 2.2; no `Stop`: use `CauseDeleted`; the SLA engine is F15, not F17) | in-transaction (D-sd-5) |
 | 03 | `settings.Get(ctx, scope, key)`; `branding.Get(ctx)`; `i18n.Render(tmpl, lang, data)`; `statuses` | registry keys of section 3.4 |
 | 06 | `integrations.Get(ctx, id) (Integration{ConfigDec})` (types `email_sender`, `email_inbound`, `slack`); `jobs.Enqueue(ctx, kind, payload, opts)`; `outbox.Emit(ctx, tx, Event)`; `translate.Reply(ctx, TranslateReplyInput) (Out)`; `reminders.Create(ctx, tx, userID, issueID, at)`; `entitlements.Check(ctx, key)`/`Limit`; `notifications.Dispatch` | `POST /v1/translate/preview` for preview |
@@ -868,7 +868,7 @@ Visibility rules:
 
 **Merge**
 - RULE-24: merge source must be open, not already merged, same workspace, not the target, both visible to the actor; cross security level = `409 security_level_mismatch`; customers differing = allowed with warning note recorded.
-- RULE-25: `MergeHook.OnMerge` re-points `email_messages.issue_id`, `issue_email_participants` (dedupe by email), `customer_request_issues`, `csat_surveys` (open survey of the source handled by RULE-26), and calls `sla.Stop(source,'canceled')`; the ids moved are returned for `issue_merges.cross_domain` so undo reverses exactly. Presence rows of the source are deleted.
+- RULE-25: `MergeHook.OnMerge` re-points `email_messages.issue_id`, `issue_email_participants` (dedupe by email), `customer_request_issues`, `csat_surveys` (open survey of the source handled by RULE-26), and stops the source's SLA timers (written as `sla.Stop(source,'canceled')`; F15 has no `Stop`, its call is `sla.Engine.Recompute`, and F15 does not specify the effect of a ticket merge on SLA timers: Missing specification, tracked in `review/stage1/REVIEW-FIXES.md` (C-016, Q-25)); the ids moved are returned for `issue_merges.cross_domain` so undo reverses exactly. Presence rows of the source are deleted.
 - RULE-26: open CSAT survey of the source is cancelled with `skipped(reason='reopened')`; undo does not resurrect it.
 - RULE-27: subject-token mail for the source key after the merge is matched through `issues.merged_into_issue_id` to the target (reply lands on the target).
 - RULE-28: undo valid until `issue_merges.undo_until`; after that `409 undo_expired`; if either ticket changed after merge in a conflicting way: `409 conflict` listing items.
@@ -1074,7 +1074,7 @@ src/features/support-desk/
   ticket/{TicketPane.tsx, ConversationThread.tsx, EmailBadge.tsx, EmailThreadPanel.tsx, MergeDialog.tsx, MergedBanner.tsx, UndoMergeToast.tsx}
   composer/{Composer.tsx, VisibilityToggle.tsx, CannedPicker.tsx, TranslatePreview.tsx, SendMenu.tsx, FollowUpPopover.tsx, CollisionBanner.tsx, AttachmentTray.tsx, useComposerDraft.ts, usePresenceBeat.ts}
   macros/{MacroMenu.tsx, MacroRunDialog.tsx}
-  context/CustomerContextPanel.tsx    // reads F15 data; layout slot only here
+  context/CustomerContextPanel.tsx    // reads F14 data; layout slot only here
   csat/{CsatPrompt.tsx (customer), CsatResultsPage.tsx, CsatDrilldown.tsx, ScoreDistribution.tsx}
 src/features/support-admin/          // /admin/teams/:key/service-desk
   {EmailAddressesPage, EmailAddressForm, DomainVerifyCard, DnsRecordsTable, ProviderTestPanel, TemplatesPage, TemplateEditor, SuppressionsPage, QuarantinePage, IntakeSourcesPage, CannedLibraryPage, CannedEditor, MacrosPage, MacroEditor, CsatSettingsPage, CsatTemplateEditor, QueueSettingsPage}.tsx
@@ -1142,7 +1142,7 @@ Portals for menus/dialogs mount in the module's shadow root container; clipboard
 | F16-U09 | Merge hook + merge/undo endpoints | api | `internal/desk/merge/*` | 02 `issue_merges`, U10 (email repoint) | RULE-24..29; undo restores exact ids; merged-source mail reply lands on target | M | U10 |
 | F16-U10 | Email core: messages repo, suppression, loop state | api | `internal/email/messages/*`, `internal/email/suppression/*`, `internal/email/loopguard/loop.go` | U01 | RULE-59/60; suppression add/expire/release; unique Message-ID dedupe | M | U06 |
 | F16-U11 | Provider adapters (SES, SMTP, SendGrid, Mailgun) + webhooks | api | `internal/email/providers/*` | U10 | each adapter passes the shared contract test with a fake server; webhook signature verification; RULE-55..57 | L | U12 |
-| F16-U12 | Inbound pipeline (parse, thread, sender, stub, body, attach, policy, quarantine) | api | `internal/email/inbound/*` | U10, F15 `ResolveSender`, 01 stub | RULE-43..51; 40 fixture .eml tests green | L | U11 |
+| F16-U12 | Inbound pipeline (parse, thread, sender, stub, body, attach, policy, quarantine) | api | `internal/email/inbound/*` | U10, F14 `ResolveSender`, 01 stub | RULE-43..51; 40 fixture .eml tests green | L | U11 |
 | F16-U13 | SES edge + IMAP poller | api | `internal/email/edge/edge_ses.go`, `internal/email/edge/imap_poller.go`, `internal/email/edge/ses_provision.go` | U12 | SNS signature check, cursor/UIDVALIDITY handling, advisory lock; docker GreenMail IMAP test | M | U11 |
 | F16-U14 | Outbound builder + ack + participants | api | `internal/email/outbound/*` | U11, U12 | RULE-51..54; header snapshot tests; threading roundtrip (our reply → customer reply matches) | M | U13 |
 | F16-U15 | Addresses, domains, verification job | api | `internal/email/addresses/*`, `domains/*` | U11 | RULE-38..42; limit enforcement; verification state machine incl. regression fallback | M | U16 |

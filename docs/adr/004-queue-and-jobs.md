@@ -2,6 +2,8 @@
 
 Status: **Proposed**
 
+**Stage 1 review note (Dec 4 2026):** the status word is unchanged. No batch records an owner acceptance of this ADR, yet the Postgres queue unit F00-U14 merged in Wave 1 batch 5 (`features/DECISIONS-ANSWERED.md` batch 30) and later units build on it. The decision is therefore in use but not recorded as owner-approved: Proposed, awaiting owner acceptance (register: `review/stage1/DECISION-REGISTER.md` ADR-004).
+
 ## Short answer
 Yes, Postgres can be the queue (`SELECT ... FOR UPDATE SKIP LOCKED`). It is good up to thousands of jobs/sec, transactional (enqueue in the same transaction as the issue change, so no lost or phantom webhooks), and needs no extra infra. Use it by default.
 

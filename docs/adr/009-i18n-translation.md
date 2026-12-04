@@ -2,6 +2,8 @@
 
 Status: **Proposed**
 
+**Stage 1 review note (Dec 4 2026):** the status word is unchanged. Owner-approved elsewhere: the launch language list (batch 8, D-i18n-2) and the translation controls (batch 7, D-F24-5); F24 lists this ADR among the documents to update from Proposed to Accepted. No batch accepts the ADR as a whole (register: ADR-009).
+
 ## Three separate things
 1. **UI language** (menus, buttons): standard i18n catalogs (ICU message format), one JSON per language, bundled and lazy-loaded inside the Shadow DOM module. Languages come from `languages`; admins can override any string and rename concepts per language (`ui_string_overrides`), e.g. "Issue" -> "Ticket".
 2. **Field labels and help text** per workspace/team/language (`field_configs.label_override`), plus status/label/priority names that admins can localise.

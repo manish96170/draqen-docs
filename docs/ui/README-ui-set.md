@@ -78,7 +78,7 @@ Sizing check against N1: see ADR-012 "Sizing check" and N23 (resolved Nov 20: ke
 | First load (JS, gzip) | <= 180 KB hard, 160 KB target | design-system 7.5 (the single budget statement), `15-performance-budget.md` |
 | Interaction latency | INP < 100 ms; local interactions < 100 ms perceived | ADR-012 smoothness rules |
 | List change propagation | < 6 s p95 at the 5 s default poll; open issue < 6 s in the first release (push later: < 1 s) | F26 U14, F17 |
-| Bootstrap | 50k issues usable UI < 2 s p95 on the mock; cold open 100k <= 1.5 s | F26 U13, U39 |
+| Bootstrap | 50k issues usable UI < 2 s p95 on the mock; cold open 100k <= 1.5 s (a target, not a measurement: the mock has no sync engine and the budget is proved only by spike S7 and the build-phase tests; Not verified, Stage 1 review) | F26 U13, U39 |
 | Accessibility | WCAG 2.2 AA, axe clean on shell, list, peek, dialogs | design-system 6.7 |
 | Adoption, retention, task-completion, support-ticket deflection | **owner TBD** (still unset; no numbers invented here) | none in the set |
 | Restore-on-read of an archived issue (F30) | cold p95 < 800 ms, warm < 150 ms (unverified, spike S12) | F30 section 11 |

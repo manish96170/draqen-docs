@@ -36,7 +36,6 @@ def spec_status(doc):
 
 # Pages named in the docs that have no mock route: (area, page, route or '-', where it is mentioned, spec)
 EXTRA = [
-    ('Admin', 'Notifications (admin)', '-', 'ui/admin.md section 4; needed by ui/inbox.md', 'no spec', 'T'),
     ('Platform', 'Status screens: 404, maintenance, account banned', '-', 'ui/shell.md (403 only), F26 9.4 NotFound, F25 ban screen', 'no ui spec', 'T'),
     ('Platform', 'Standalone login', '-', 'ui/shell.md modes table', 'no spec', 'T'),
     ('Customer shell', 'Customer profile', '-', 'ui/shell.md (customer layout)', 'no spec', 'T'),
@@ -52,10 +51,6 @@ EXTRA = [
     ('Admin', 'Data > Archive (F30)', '-', 'features/F30 section 9; F30 is after the first release (draft)', 'no ui spec', 'P (F30 after first release)'),
     ('Admin', 'Realtime settings (workspace tab; the team tab is built)', 'tab', 'ui/admin-workspace.md, ui/admin-teams.md', 'section in spec, no mock for the workspace tab', 'P (N2)'),
     ('Settings', 'Workspace menu, help menu, user menu (shell pieces, no route; built in the mock)', '-', 'ui/shell.md 2.3; F26-U53, F26-U54', 'section in spec; mock built', 'L (default, owner may change)'),
-    ('Settings', 'Issue templates manager (workspace and team)', '/settings/planned/issue-templates', 'ui/admin-teams.md 1a', 'section in spec, placeholder in mock', 'P (default, owner may change)'),
-    ('Settings', 'Project labels, project templates, project statuses, project updates default (four placeholders, same path pattern)', '/settings/planned/project-labels', 'ui/planning.md 4a, ui/admin-workspace.md 1a', 'section in spec, placeholders in mock', 'P (default, owner may change)'),
-    ('Settings', 'Document templates manager', '/settings/planned/documents', 'ui/knowledge-docs.md', 'line in spec, placeholder in mock', 'P (default, owner may change)'),
-    ('Settings', 'Releases settings, Asks (two placeholders)', '/settings/planned/releases', 'ui/planning.md 4, ui/admin-integrations.md 6a', 'section in spec, placeholders in mock', 'P (default, owner may change)'),
     ('Settings', 'AI & agents (`/admin/ai`)', '/settings/planned/ai-agents', 'features/F18 9.6 (units F18-30 to F18-32)', 'section in feature doc, placeholder in mock', 'after first release (proposal)'),
     ('Settings', 'Loops (tab next to Rules)', '/settings/planned/loops', 'features/F18 9.6 (units F18-33 to F18-36)', 'section in feature doc, placeholder in mock', 'after first release (proposal)'),
     ('Settings', 'MCP connectors (outbound)', '/settings/planned/mcp-connectors', 'features/F28 9.5 (F28-U48 to U50)', 'section in feature doc, placeholder in mock', 'after first release (proposal)'),
@@ -123,8 +118,9 @@ BATCH27 = '''## Added in batch 27 (Nov 24 2026; names aligned in batch 28)
 | Planning | Initiatives list and detail (flag `planning.initiatives_enabled`) | `/initiatives`, `/initiatives/:slug` | `ui/planning.md` 4a.1 | GA |
 | Settings > Projects | Statuses, Labels, Updates, Templates | `/admin/project-statuses`, `/admin/project-labels`, `/admin/project-updates`, `/admin/project-templates` | `ui/admin-workspace.md` 3c to 3f | GA |
 | Settings > Issues | Templates manager | `/admin/templates` | `ui/admin-workspace.md` 3b | GA |
-| Admin | Notifications | `/admin/notifications` | `ui/admin-notifications.md` | GA |
-| Admin | Billing, Usage & limits | `/admin/billing`, `/admin/workspace/plan` | `ui/admin-billing.md` | T |
+| Admin | Notifications | `/admin/notifications` | `ui/admin-notifications.md` (file does not exist: **Missing specification**; interim text in `ui/admin.md` section 4) | GA |
+| Admin | Billing, Usage & limits | `/admin/billing`, `/admin/workspace/plan` | `ui/admin-billing.md` (file does not exist: **Missing specification**; interim text in `features/F25-billing-plans-instance-admin.md` and `16-editions-and-plans.md`) | T |
+| Settings > Initiatives | Initiative labels (flag `planning.initiatives_enabled`; no page in the mock) | `/admin/initiative-labels` | `ui/admin-workspace.md` 3d-1 | GA |
 | Features | Pulse (after first release, proposal) | `/pulse` | F17-U47 | later |
 '''
 
@@ -142,7 +138,7 @@ def main():
     L.append('')
     L.append('Each page spec in `ui/` covers the five items of `ui/README-ui-set.md` section 4: layout, states, actions, data access and shortcuts. Pages outside the first-release slice (tier P or T) need only layout and actions. The Tier column follows `ui/README-ui-set.md` section 1b: L = first-release slice, P = after first release, T = decide when its unit is scheduled; "default, owner may change" marks a value the owner has not confirmed.')
     L.append('')
-    L.append('Spec status is the suffix of the spec title. Mock column: `built` = own page folder, `alias -> route` = redirects to a built page, `stub` = placeholder from the inventory. The route table of record is the mock.')
+    L.append('Spec status is the suffix of the spec title. Mock column: `built` = own page folder, `alias -> route` = redirects to a built page, `stub` = placeholder from the inventory. The route table of record is the mock. This file was generated at the Stage 1 review (Dec 4 2026) from a checkout of the mock at commit `5449a71` (`origin/main`, which contains the issue-menu work of `feat/issue-context-menu` `bed117d`, so `/drafts` is listed). The generator reads whatever checkout sits next to the docs repository and does not verify the commit or a clean tree: before regenerating, check out the intended commit and confirm `git status` is clean, otherwise the data will differ from this note. A mock page is evidence, not a requirement (decision N14).')
     L.append('')
     L.append('## Product pages (mock routes)')
     L.append('')

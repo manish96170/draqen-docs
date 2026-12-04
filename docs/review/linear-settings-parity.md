@@ -237,9 +237,9 @@ Counts: counted first-release units 1,154 to 1,156 (+2, +1.0 day: F26-U53, F26-U
 | Rows 9, 11 to 14: units for planned settings pages | resolved: F04-U43, U-F10-41, U-F10-13 and U-F10-26, specs `ui/admin-workspace.md` 3b to 3f |
 | Row 42 create-team dialog | resolved in docs: `ui/admin-teams.md` 1b (mock is a later step) |
 | Row 57 phone layout of `/review/:id` | resolved in docs: acceptance in `ui/reviews.md` 11 (verification is the mock mobile pass) |
-| Initiative modelling choice | resolved: flat table `initiatives`, GA, counted (owner decision Nov 24) |
-| Admin Notifications spec | resolved: `ui/admin-notifications.md`, F17-U48 |
-| Billing UI spec | resolved: `ui/admin-billing.md` |
+| Initiative modelling choice | resolved Nov 24: table `initiatives`, GA, counted (owner decision Nov 24); the word "flat" is **superseded Dec 2 2026 (owner-approved, W1B7-O1): several parents, up to five levels**, and a project may belong to several initiatives (owner-approved Dec 3 2026, W1B7-O3) |
+| Admin Notifications spec | **reopened Dec 4 2026 (Stage 1 review): `ui/admin-notifications.md` is cited but the file does not exist: Missing specification**; unit F17-U48 |
+| Billing UI spec | **reopened Dec 4 2026 (Stage 1 review): `ui/admin-billing.md` is cited but the file does not exist: Missing specification** |
 
 ## 8. Observed-vs-planned deltas (batch 27, Nov 24 2026)
 
@@ -247,7 +247,7 @@ Compared with `research/linear-settings-observed.md` (one workspace, one plan be
 
 | # | Observed in Linear | Draqen plan | Delta and decision |
 |---|---|---|---|
-| D1 | Initiatives; sub-initiatives Enterprise-only; updates share the project model; Slack channel; labels | Flat initiatives, GA, counted, shared update model, Slack route | Owner decision. No initiative labels, no sub-initiatives; Google Sheets sync of initiatives only after first release. **Sub-initiatives part superseded Dec 2 2026 (owner-approved): multiple parents, up to five levels (ADR-015 section 13)** |
+| D1 | Initiatives; sub-initiatives Enterprise-only; updates share the project model; Slack channel; labels | ~~Flat initiatives~~ (superseded Dec 2 2026), GA, counted, shared update model, Slack route | Owner decision. ~~No initiative labels, no sub-initiatives~~ (initiative labels adopted Dec 3 2026, W1B7-O7, owner-approved; sub-initiatives below); Google Sheets sync of initiatives only after first release. **Sub-initiatives part superseded Dec 2 2026 (owner-approved): multiple parents, up to five levels (ADR-015 section 13)** |
 | D2 | Teams nest; sub-teams inherit settings and roll up in parent views | `team_closure`, depth cap 3, settings through ancestors (F03) | Present, closed; no new unit |
 | D3 | Issue statuses in six categories (Triage, Backlog, Unstarted, Started, Completed, Canceled), Duplicate under Canceled, custom statuses per category | Draqen status categories exist (`statuses.category`) | Check at implementation that Triage and Duplicate map; "issue ordering on status change" setting not planned (delta, S unit if wanted) |
 | D4 | Project statuses: five categories, custom statuses, team inherit or override | Workspace-level custom statuses in five categories | Built; team override later |

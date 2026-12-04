@@ -1,5 +1,7 @@
 # Editions and plans (proposal for discussion)
 
+Stage 1 review notes: (1) the whole matrix is a proposal for the owner; only the knowledge base (Plus and above), sub-teams, Free limits and add-ons were answered (PD-TIME-2); SLAs from Plus is NOT an answer: D-F15-6 was an accepted default without interview (DECISIONS-ANSWERED, section "Accepted defaults without interview"; PLT-11). The placement of time tracking and documents (Pro and above) is Proposed / awaiting owner approval; both are owner-confirmed long-term capabilities, so only their plan placement is open. (2) The rows "Customers, service desk, SLAs, email channel" (Pro basic) and "SLAs ... (Plus)" disagree for SLAs, and the row "Draqen-specific" places the service desk from Plus; the SLA from Plus default (D-F15-6) is Proposed / awaiting owner approval, and the Pro-basic versus Plus conflict is preserved for the owner (PLT-11). Entitlement keys in F16 header (`canned` Pro, `csat` Plus, `email_channel` Pro) follow neither; unresolved, see the Stage 1 backlog. (3) ITSM practices have no plan row: Missing specification.
+
 Enforcement: server-side entitlements (`feature key -> plan`), never only UI. Self-hosted on-prem uses a signed licence file with the same keys.
 
 | Capability | Free | Pro | Plus | Enterprise |
@@ -9,7 +11,7 @@ Enforcement: server-side entitlements (`feature key -> plan`), never only UI. Se
 | Custom fields | unlimited (no extra Free cap) | unlimited | unlimited | unlimited |
 | Custom roles and permission editing | no | no | yes | yes |
 | Gates (no plan cap, incl. Free), rules/automations (runs/month) | rule runs per table below | more | high | unlimited |
-| Customers, service desk, SLAs, email channel | no | basic | yes | yes |
+| Customers, service desk, email channel (SLAs: see the SLA row below and Stage 1 review note 2 at the top of this file) | no | basic | yes | yes |
 | Issue types customisation, workflows per type, terminology | yes (no extra Free cap) | yes | yes | yes |
 | Translation and glossary | no | no | yes | yes |
 | Knowledge base (entitlement `kb`: internal and customer-portal articles, categories, versions, review flow) | no | no | yes | yes |

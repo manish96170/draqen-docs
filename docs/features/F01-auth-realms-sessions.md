@@ -23,7 +23,7 @@ Everything between "a request arrives with a credential" and "a verified `Princi
 ### 1.2 Launch scope vs later
 | Area | Launch | Later (flag) |
 |---|---|---|
-| Providers | `firebase`, `oidc` (bearer + browser flow), `local` + TOTP, `magic_link`, `saml` (native SP) | SCIM (Enterprise, other feature), WebAuthn/passkeys (out, D-F01-9) |
+| Providers | `firebase`, `oidc` (bearer + browser flow), `local` + TOTP, `magic_link`, `saml` (native SP) | SCIM (Enterprise; no feature document owns it, Stage 1 review: unassigned, owner question), WebAuthn/passkeys (out, D-F01-9) |
 | Keys | personal + workspace API keys | `mcp` kind keys (F-mcp creates through `apikey.Create`) |
 | OAuth | full spec here, shipped behind entitlement `oauth_apps` and flag `auth.oauth_apps` (data model marks P2) | public app marketplace |
 | Instance admin | instance realm + login + break-glass CLI | read-only operator split |

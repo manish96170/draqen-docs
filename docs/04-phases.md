@@ -30,10 +30,15 @@ Cycles with auto-create/rollover/burndown/capacity (E3, E15), releases (E6, E14)
 SAML/SCIM, fine-grained permission schemes, cross-company workspace mode (A15), bridge/on-prem link (A8), advanced insights, approvals (C9), workflows per type (C15), virus scanning, HA profile hardening, SOC2 prep.
 
 ## GA tier additions (batch 27, Nov 24 2026)
-Initiatives (counted, off by default; owner decision; multiple parents up to five levels since Dec 2 2026), category-based project statuses, issue and project template managers, Admin Notifications and Billing UI specs. Proposals awaiting owner and tagged `after`: Pulse, release pipelines, team permission defaults. Deferred by owner decision: cross-company mode, operator tier, access reviews, role scopes `issue_type` and `label`.
+Initiatives (counted, off by default; owner decision; multiple parents up to five levels since Dec 2 2026), category-based project statuses, issue and project template managers, Admin Notifications and Billing UI specs (Stage 1 review: `ui/admin-notifications.md` and `ui/admin-billing.md` do not exist; Missing specification). Proposals awaiting owner and tagged `after`: Pulse, release pipelines, team permission defaults. Deferred by owner decision: cross-company mode, operator tier, access reviews, role scopes `issue_type` and `label`.
+
+## Customer service desk, time tracking, documents and knowledge base (owner-confirmed long-term capabilities)
+These are confirmed long-term capabilities (owner-approved; owner brief of Stage 1, Dec 4 2026) and keep the deferrals above; nothing here moves into the first release. Where they sit: time tracking (E12, F05 slice b) basic in Phase 1; customers, intake, SLA with pause and escalation, canned responses, two-way email and customer visibility (F14, F15 core, F16) in Phase 1; business-hours calendars (G7), CSAT (G10), documents (M1, F12) and knowledge base (G11, F13) in Phase 2. The public KB site and customer-portal pages are deferred from the embedded first release (ANS N20). The catalogue ranks (`02-feature-catalog.md`: G4, G7, G8, G9, G10, G11 as P2/P3) are the original parity ranking; the waves in this file govern scheduling. Timers, timesheets, approvals, billing rates and time budgets, and ITSM practices (incident, problem, change, CMDB or asset management, service catalogue) are Missing specification and are not scheduled in any phase.
 
 ## Phase 4 - AI & agents
 Triage suggestions, duplicate detection (vectors), NL search, reply drafts, Loops with restricted actors and budgets, Bedrock/BYO key providers.
 
 ## Not scheduled
 Calendar layout, test-case management, UAT approvals, formula/cascading fields, SMS, user erasure, legal hold, anonymous web forms.
+
+Note (Stage 1 review): the line above is the original plan text. The retention and audit feature (F22, `features/F22-audit-retention-security-levels.md`) and ANS B19 DEC-3 specify erasure targets and a legal-hold skip flag (the legal-hold UI is not in the launch scope of F22). So "user erasure" and "legal hold" are partially specified, not unscheduled. Which of them are scheduled is not decided here (see `review/stage1/REVIEW-FIXES.md`, C-007 and Q-08).

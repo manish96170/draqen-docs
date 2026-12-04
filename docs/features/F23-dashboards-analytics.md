@@ -13,7 +13,7 @@ Status: draft for review (Nov 17 2026). Feature IDs: I1-I6, I2/I4 of `02-feature
 - `internal/reporting`: BI credentials and `reporting` views.
 - UI `src/features/dashboards/` (list, viewer, editor, widgets, TV mode, share dialog, schedule dialog, admin: templates, data freshness, BI access).
 
-**Out of scope.** Initiatives; customer-portal dashboards (customer-org share targets are rejected at launch, D-F23-4); cross-workspace analytics; ad-hoc SQL; AI insights; ClickHouse/DuckDB adapter implementation (only the contract + conformance suite); issue export (`/v1/exports`, F-export owns it); `POST /v1/views/temp` (F5 owns; consumed for drill-down).
+**Out of scope.** Initiatives as a dashboard source, dimension or group-by (initiatives are built, counted and owned by F10; the initiative rollup of F10 RULE-67 and RULE-74 is computed by the viewer at read time over `initiative_projects` and is not built on the rollup tables above; whether dashboards need an `initiative` dimension or global filter is a **Missing specification**, noted in the Stage 1 review Dec 4 2026, not a decision); customer-portal dashboards (customer-org share targets are rejected at launch, D-F23-4); cross-workspace analytics; ad-hoc SQL; AI insights; ClickHouse/DuckDB adapter implementation (only the contract + conformance suite); issue export (`/v1/exports`, F-export owns it); `POST /v1/views/temp` (F5 owns; consumed for drill-down).
 
 **Launch limits.** 30 widgets/dashboard (`dashboards.max_widgets`), 50 dashboards/user (`dashboards.max_per_user`), 12-col grid, 10 playlist entries per TV token, 10 active share links per dashboard, 50 report recipients, 20 schedules per dashboard.
 

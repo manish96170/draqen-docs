@@ -12,7 +12,7 @@ Status: ready for build review. Conventions: `features/_CONVENTIONS-v2.md`. Sour
 - Cycle/release permissions (existing atoms only).
 - UI: `src/features/cycles/`, `src/features/releases/`.
 
-**Out of scope**: projects/milestones/roadmap (F10 planning-projects), initiatives, sprint "start" ceremonies, per-issue story-point re-estimation, git-driven release detection (F-integrations may emit `release.state_changed` through the same service), release approvals/gates, deployment tracking, customer release-notes subscription management UI (05), the share-link service itself (consumed), documents editor (consumed).
+**Out of scope**: projects/milestones/roadmap (F10 planning-projects), initiatives (built and counted, owned by F10: several parents and several initiatives per project, owner-approved Dec 2 and Dec 3 2026; no cycle or release rule depends on them), sprint "start" ceremonies, per-issue story-point re-estimation, git-driven release detection (F-integrations may emit `release.state_changed` through the same service), release approvals/gates, deployment tracking, customer release-notes subscription management UI (05), the share-link service itself (consumed), documents editor (consumed).
 
 **Links**: UI `ui/planning.md` 2/4/5; data `data-model/04` 6, 7, 8.1; ADR-004 (jobs), ADR-008 (visibility), ADR-012 (sync store); budget `15-performance-budget.md`.
 

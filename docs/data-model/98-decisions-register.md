@@ -1,10 +1,10 @@
 # Decisions register (all open `D-*` items)
 
-Status per item: **open** until the user answers; every schema already uses the recommended default, so nothing blocks implementation. Columns: id | file | question | recommended default.
+Status per item: **open** until the user answers (Stage 1 review Dec 4 2026: rows can lag the answer batches; D-auto-1 and D-auto-11 were corrected, the other `ASK USER` rows were not re-checked against `features/DECISIONS-ANSWERED.md`); every schema already uses the recommended default, so nothing blocks implementation. Columns: id | file | question | recommended default.
 
 | ID | File | Question | Recommended default | Status |
 |---|---|---|---|---|
-| D-auto-1 | 06-automation-in | What counts as one "rule run" for the monthly quota? | (b) matched executions; no-match, dry-run, blocked, gate checks free | **ASK USER** |
+| D-auto-1 | 06-automation-in | What counts as one "rule run" for the monthly quota? | (b) matched executions; no-match, dry-run, blocked, gate checks free | **ANSWERED (Stage 1 review correction Dec 4 2026):** every dispatched rule counts as one evaluation, scheduled rules one per fire (`features/DECISIONS-ANSWERED.md` batch 2 D-F18-2 and the line "Resolved by earlier decisions": D-F18-1 = D-auto-1, decided Nov 16, D-evt-4); the recommended default (b) in this row is superseded |
 | D-auto-2 | 06-automation-in | Where does the live rule definition live: copy in `rules.definition` or only in `config_versions`? | (a): dispatch needs no extra join and stays fast | accepted default (technical; planner) |
 | D-auto-3 | 06-automation-in | Which evaluations are persisted in `rule_runs`? | (c); "why did it not run" explainer re-evaluates on demand against the retained event; gate passes and failures are never in `rule_runs` (failures are `gate.failed` outbox events); `rule_run.completed | accepted default (technical; planner) |
 | D-auto-4 | 06-automation-in | Audit hash chain granularity and purge | (a) | accepted default (technical; planner) |
@@ -14,7 +14,7 @@ Status per item: **open** until the user answers; every schema already uses the 
 | D-auto-8 | 06-automation-in | Retention vs partitions | (a) | accepted default (technical; planner) |
 | D-auto-9 | 06-automation-in | Secret storage | (a): cheap, works on-prem with local KEK, one code path | **ASK USER** |
 | D-auto-10 | 06-automation-in | Outbox retention and ordering | (a) (changed from the earlier draft to match the catalogue) | accepted default (technical; planner) |
-| D-auto-11 | 06-automation-in | Outbound webhook auto-disable threshold | (a), owner notified, one-click re-enable | **ASK USER** |
+| D-auto-11 | 06-automation-in | Outbound webhook auto-disable threshold | (a), owner notified, one-click re-enable | **ANSWERED (Stage 1 review correction Dec 4 2026):** webhook auto-disable after 5 exhausted deliveries, configurable 3 to 20 (`features/DECISIONS-ANSWERED.md` batch 7, D-F19-7; the answer equals the recommended default, so no patch was needed) |
 | D-auto-12 | 06-automation-in | Placeholder users: real `users` rows (status `placeholder`) or separate table | (a): all FKs (assignee, author) work unchanged; merge = reassign job | accepted default (technical; planner) |
 | D-auto-13 | 06-automation-in | Unspecified plan numbers (custom_fields.max, webhooks.max_count, translation chars, AI tokens, storage, export | proposals as listed | **ASK USER** |
 | D-auto-14 | 06-automation-in | Storage metering method | (a) | accepted default (technical; planner) |
