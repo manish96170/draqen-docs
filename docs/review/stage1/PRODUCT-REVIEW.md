@@ -38,12 +38,12 @@ Counts are taken from the final version of each report. A finding is one classif
 
 | Classification | Rows |
 |---|---|
-| Owner-approved | 105 |
+| Owner-approved | 107 |
 | Proposed / awaiting owner approval | 15 |
 | Superseded decision | 10 |
 | Deferred to a later release | 10 |
 | Explicit non-goal | 29 |
-| Missing specification | 52 |
+| Missing specification | 50 |
 | Mock-only behaviour | 1 |
 | Implemented | 0 |
 | Partially implemented | 0 |
