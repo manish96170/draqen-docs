@@ -4,7 +4,7 @@ What is built, what is planned, in what order. Companion files: `HANDOFF.md` (st
 
 ## 1. Shape of the plan
 - **Launch policy (owner, Nov 16):** Draqen launches only when everything planned is finished. Phases are build waves for parallel sessions and integration checkpoints, not releases. "After the first release" in unit tables (tag `after`) means planned but outside the counted first-release scope: 83 units, 86.0 session-days today.
-- **Counted plan:** 1,226 units, 1,432.5 session-days, critical path 22.0 days (15 units, F00 spine then F26 and F08 UI). With 5 parallel workers 287.5 days, 10 workers 144.5, 20 workers 73.0, 40 workers 37.0, 80 workers 22.0. Per feature: F00 92 units (94.0 days), F27 72 (83.0), F10 60 (62.0), F25 54 (67.0), the rest 29 to 49 each (`docs/19-build-order.md` section 2).
+- **Counted plan:** 1,230 units, 1,435.0 session-days, critical path 22.0 days (15 units, F00 spine then F26 and F08 UI). With 5 parallel workers 288.0 days, 10 workers 144.5, 20 workers 73.0, 40 workers 37.0, 80 workers 22.0. Per feature: F00 96 units (96.5 days), F27 72 (83.0), F10 60 (62.0), F25 54 (67.0), the rest 29 to 49 each (`docs/19-build-order.md` section 2).
 - **Waves:** Wave 0 spikes (mostly done), Wave 1 platform kit (F00, in progress), then feature modules in dependency order, UI after the shell and sync engine, enterprise and AI waves last (`docs/04-phases.md`: Phase 0 foundations, Phase 1 dev and support MVP, Phase 2 parity and depth, Phase 3 enterprise, Phase 4 AI and agents, GA tier additions of batch 27).
 
 ## 2. Wave 1: platform kit F00 (in `draqen-api`)
@@ -18,32 +18,34 @@ What is built, what is planned, in what order. Companion files: `HANDOFF.md` (st
 | 4 | Nov 23 | #24 U80 platform events, sync and audit tables; #25 U07 testkit; #29 U11 visibility composer; #27 U17 idempotency store and middleware; #26 U18 entitlements, usage meter, flags; #22 U40 detached event emission; #28 U52 tenancy lints; #23 U82 permcat adapter | `c7a3bb7` |
 | 5 | Nov 24 | #33 U81 platform queue, idempotency, entitlement and limit tables; #31 U76 shared registry decoder; #35 U62 lock-order lint; #32 U55 Neon DB mode specifics; #36 U19 rate limit and cost accounting; #38 U14 queue interface and Postgres adapter; #30 U77 CI wiring; fix #37 lint performance | `bb3ce00`; U29 (#34) parked (43 failures on the new tables) |
 | 6 | Nov 25 to Dec 1 | #42 U95 testkit hardening; #40 U87 idempotency boot checks; #41 U79 allow-list burn-down; #44 U63 lock-order concurrency test; #47 U58 roles, grants and RLS migration; #45 U88 usage and entitlement database adapters; #46 U13 relay, consumer runtime, inbox; #43 U16 scheduler; fixes #39 Docker volume leak, #48 flaky generator tests, #49 scheduler grants, #50 CI repair | `a840573`; 121 finding rows in 8 unit PRs, 45 Blockers |
-| 6 follow-up | Dec 1 to 2 | #51 U58 follow-up: limiter and relay definer interfaces (`8e544e5`); **#34 U29 tenant-isolation and RLS security suite** (`b093f51`, five review rounds) | `b093f51`; **docs not yet synced** |
+| 6 follow-up | Dec 1 to 2 | #51 U58 follow-up: limiter and relay definer interfaces (`8e544e5`); **#34 U29 tenant-isolation and RLS security suite** (`b093f51`, five review rounds) | `b093f51`; docs synced Dec 3 (batch 38a) |
 
 PR numbers are creation order, not merge order. The merge SHAs recorded in `features/DECISIONS-ANSWERED.md` batches 24, 25, 29, 30 and 32 are the authority for the main after each batch.
 
-**Not yet merged in the kit:** U99, U96, U66, U97, U98, U59, U85, U64 (batch 7), then U15, U20, U21, U23, U24, U30, U60, U61, U65, U67 to U70, F27-I02, U57, U71, U78, U83 and others (`docs/build/WAVE1-BATCH7.md` section 2 gives the reason each is held back).
+**Merged Dec 4 2026 (batch 7):** U99, U96, U66, U97, U98, U59, U64 and U100 (main `2893a7b7`). **Not yet merged in the kit:** U85 (rescoped, batch 8 PR #65), batch 8 (U83, U102, U57, U103, U20, U65 open as PRs #60 to #66), then U15, U20, U21, U23, U24, U30, U60, U61, U65, U67 to U70, F27-I02, U57, U71, U78, U83 and others (`docs/build/WAVE1-BATCH7.md` section 2 gives the reason each is held back).
 
-### 2.1 Batch 7 plan (`docs/build/WAVE1-BATCH7.md`, proposal awaiting owner)
-Theme: finish the roles work and complete the platform kit. Baseline text in the file is `a840573`; gate G0 (the limiter and relay follow-up) and U29 have since merged (TODO 1.2).
+### 2.1 Batch 7 plan (`docs/build/WAVE1-BATCH7.md`, **approved by the owner Dec 3 2026, batch 39**)
+
+**Status Dec 4 2026: DONE, merged as built** (PRs #53, #58, #56, #52, #54, #59, #57, #55; main `2893a7b7`; fresh-clone verification passed); U85 dropped as a code PR and rescoped into batch 8 (PR #65). The table below is the plan; the merge order as it happened and the as-built notes are in `WAVE1-BATCH7.md` section 10.
+Theme: finish the roles work and complete the platform kit. Baseline `b093f51`; gate G0 (the limiter and relay follow-up, #51) and U29 (#34) are merged and the file was refreshed in the docs sync (batch 38a). Order below is the merge order.
 
 | Order | Unit | Size | Note |
 |---|---|---|---|
 | 1 | F00-U99 CI follow-ups (generated code in lints, failing fixtures for `lockorderlint` and `neonlint`) | S | merges first, edits `Makefile` and `tools/ci/*` |
-| 2 | F00-U85 consumer-inbox claim function | S | may be absorbed by the merged follow-up; migration name proposal `...000520` is taken by the follow-up, rename |
-| 3 | F00-U66 segmented authorization epochs | M | replaces the (0, 0) sentinel in `app.set_context`; second review round mandatory |
-| 4 | F00-U64 async audit sealer and verifier | L | integrity; second round mandatory |
-| 5 | F00-U96 settings tables (opens U20) | S | |
+| 2 | F00-U96 settings tables (opens U20) | S | migration `...000600` |
+| 3 | F00-U66 segmented authorization epochs | M | replaces the (0, 0) sentinel in `app.set_context`; second review round mandatory; migration `...000610` (approved name); `app.set_context` replaced through `SET LOCAL ROLE draqen_definer` with an additive `db.TxInfo` field |
+| 4 | F00-U85 consumer-inbox claim function | S | shrunk by the merged follow-up (the claim function exists); may be dropped; the follow-up took `...000520`, approved name `...000620` |
+| 5 | F00-U64 async audit sealer and verifier | L | integrity; second round mandatory; migration `...000630` (approved name) |
 | 6 | F00-U98 Neon pooler and role suites on real roles | S | tests only |
 | 7 | F00-U59 definer-function inventory lint | S | after the merged follow-up |
 | 8 | F00-U97 Postgres store for the rate limiter | M | **adds the marker file `internal/platform/ratelimit/.u97-pgstore-landed`, which makes the U29 suite require removal of the `rate_limit_buckets` exemptions and the inert `system_buckets` policy (contract migration)**; second round mandatory |
-| 9 | F00-U29 rework | - | **done differently: #34 merged Dec 2**; remaining exemption removals ride U97 |
+| 9 | **F00-U100 golangci-lint zero-baseline hygiene (new, batch 39)** | M | merged last so it rebases on everything; required checks on `main` stay an owner GitHub setting |
 | fill-ins | U89, U93, U84, U28, U27 (M), F28-U01 (M) | 4.0 days | when a worker is free |
 
-About 7.5 session-days, 9 PRs, about 5 calendar days with parallel workers. Process: implementers in own worktrees, one PR per unit, independent review (read-only, evidence-first), fixer per PR, one merger with a progress file, fresh-clone verification, docs sync.
+About 7.5 session-days (6.5 for the 8 approved units plus 1.0 for U100), 9 PRs, about 5 calendar days with parallel workers. Process: implementers in own worktrees, one PR per unit, independent review (read-only, evidence-first), fixer per PR, one merger with a progress file, fresh-clone verification, docs sync.
 
-### 2.2 After batch 7 (proposal)
-- Batch 8: U20 settings framework (L), U21 config engine, U23 bootstrap, U69 (after U64), U65 and U67 if their migration names are approved; hygiene unit for `golangci-lint` zero baseline (not numbered, would change counts); required checks on `main`.
+### 2.2 After batch 7 (platform-kit follow-up approved Dec 3 2026, batch 39; batch 8 contents still a proposal; **Dec 4: seven batch 8 PRs open (#60 U83, #61 U102, #62 U57, #63 U103, #64 U20, #65 U85, #66 U65), none merged, CI unavailable (GitHub billing)**)
+- Batch 8: U20 settings framework (L), U21 config engine, U23 bootstrap, U69 (after U64), U65 and U67 if their migration names are approved; the `golangci-lint` hygiene unit is now F00-U100 (batch 7); required checks on `main` are an owner GitHub setting. **Approved (batch 39):** F01 and F02 database-only parts start once U20, U21 and U23 have merged, with the Floci spike run in parallel.
 - Needs Floci or AWS: U15 SQS and Lambda adapters (must implement `PublishFenced`), U24 `cmd` binaries, U30 Floci e2e, F27-I02 AWS bootstrap. Schedule with the Floci or AWS spike session (TODO 7, question about batch 7 item 5).
 - Tenancy runtime U43 to U51 stays behind the AWS and Neon spikes.
 
@@ -77,7 +79,7 @@ Secrets scan, company names, account ids and absolute paths (`docs/SANITISE-REPO
 ## 6. Issue menu and initiative work (docs complete, build later)
 - **Issue menu pass (batch 33, all proposals awaiting owner):** specs `docs/ui/issue-context-menu.md` and `docs/ui/issue-list-surfaces.md`; 32 counted units (F08, F04, F09, F05, F07, F17, F06, F11, F26) and 6 after the release (view insights, convert to project, coding tools). Mock rows M-KEY and M-MENU in `docs/review/ui-design/MOCK-TODO.md` are not built.
 - **Initiatives (owner-approved batches 34 to 37):** multiple parents (`initiative_relations`), a project in several initiatives (`initiative_projects`, no column on `projects`), status, priority, labels, saved views and the server-side resolve in the first release (units U-F10-47 to U-F10-71); lead team, private initiatives, undo of a resolve, label groups, `I-n` ids and resources after it (U-F10-64 to U-F10-68, U-F10-72 to U-F10-80, group `initiative-later`).
-- **Batch 38 proposals (after the first release, group `initiative-attach-later`, 11 units, 10.5 days):** issue labels attached to an initiative (`initiative_issue_labels`, computed rollup), delete with Convert to a label, computed `Initiative` filter and column on issues, Promote to initiative. Table count would become 380 if adopted.
+- **Batch 38, adopted by the owner Dec 3 2026 (batch 39) (after the first release, group `initiative-attach-later`, 11 units, 10.5 days):** issue labels attached to an initiative (`initiative_issue_labels`, computed rollup), delete with Convert to a label, computed `Initiative` filter and column on issues, Promote to initiative. The table count is now 380 (`data-model/04` 5.18).
 
 ## 7. Simplification decisions (rule D-B)
 Owner-approved Dec 2 2026: no simplification without evidence, no feature cut. Ledger: 91 rows, 0 adopted, 33 eligible for evidence, 34 INELIGIBLE, 12 pre-existing deferrals, 12 process items. Two simplifications were adopted WITH evidence-by-owner-decision in the initiative work (single join table, no legacy column; one shared label set). Everything else stays as designed until S14 to S21 or an equivalent measurement says otherwise.
@@ -85,7 +87,7 @@ Owner-approved Dec 2 2026: no simplification without evidence, no feature cut. L
 ## 8. Milestones (proposal awaiting owner)
 | Milestone | Condition |
 |---|---|
-| M1 platform kit complete | batch 7 and batch 8 merged, U15 and U24 after the Floci spike, `golangci-lint` hygiene unit, required checks on `main` |
+| M1 platform kit complete | batch 7 merged (Dec 4 2026); batch 8 merged, U15 and U24 after the Floci spike, `golangci-lint` hygiene unit, required checks on `main` |
 | M2 API v1.0.0 | F01, F02, F03, F04 core, F19a and c, F28a and MCP read tools merged, contract paste check done |
 | M3 internal dogfood | UI spine (F26, F08, F09) plus planning (F10, F11); the owner's team can leave Linear for new work |
 | M4 service desk | F14 to F16 and F13 |

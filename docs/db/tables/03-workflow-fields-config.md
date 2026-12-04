@@ -1114,7 +1114,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `config_epochs`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#331-config_epochs) (line 1066, section 3.31)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#331-config_epochs) (line 1068, section 3.31)
 
 **Purpose.** monotonic counters per workspace for cache invalidation and ETags (clients and server).
 
@@ -1139,7 +1139,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `config_drafts`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#332-config_drafts) (line 1084, section 3.32)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#332-config_drafts) (line 1086, section 3.32)
 
 **Purpose.** one editable, validated working copy of a configuration subject; publish applies it atomically.
 
@@ -1189,7 +1189,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `config_versions`
 
 domain `workflow-fields-config` · scope **tenant** · tags: `append-only`  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#333-config_versions) (line 1119, section 3.33)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#333-config_versions) (line 1121, section 3.33)
 
 **Purpose.** immutable published snapshots; basis for diff and restore.
 
@@ -1228,7 +1228,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `user_prefs`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#334-user_prefs) (line 1146, section 3.34)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#334-user_prefs) (line 1148, section 3.34)
 
 **Purpose.** personal preferences per workspace (`NULL` column = inherit workspace default setting `prefs.default.&lt;name&gt;`, then code default).
 
@@ -1288,7 +1288,7 @@ Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-con
 ### `ui_string_overrides`
 
 domain `workflow-fields-config` · scope **tenant**  
-Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#335-ui_string_overrides-internal-use-only) (line 1196, section 3.35)
+Source: [`03-workflow-fields-config.md`](../../data-model/03-workflow-fields-config.md#335-ui_string_overrides-internal-use-only) (line 1198, section 3.35)
 
 **Purpose.** our own support/white-label overrides of catalogue strings. **Not exposed** in admin UI, API or blueprints.
 

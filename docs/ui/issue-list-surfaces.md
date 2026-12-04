@@ -105,7 +105,7 @@ Proposal W1B7-I1: tier **Plus** (entitlement `view_insights`, flag `features.iss
 - **Events:** none (read only); saving is `view.updated`. **Cost:** one live aggregate per refresh; the client does not poll (manual Refresh, and refresh on view filter change, debounced 500 ms).
 - **After-first-release dependency:** F07 views service, F08 query compiler; no dependency of any first-release unit on these units.
 
-## 6a. Initiative filter and column on issues (proposal awaiting owner, batch 38, Dec 3 2026; after the first release; F10 RULE-86, U-F10-84, U-F10-86)
+## 6a. Initiative filter and column on issues (owner-adopted batch 39; batch 38, Dec 3 2026; after the first release; F10 RULE-86, U-F10-84, U-F10-86)
 
 An issue has no initiative of its own; it reaches initiatives through its project and through issue labels attached to an initiative (ADR-015 13.10). So the issue screens get a **computed** field, not a stored one:
 - **Filter:** `Initiative` in the filter builder (is, is any of, is not), hidden while `planning.initiatives_enabled` is off or for guests and customers. `initiative = X` includes the descendants of X and matches an issue once, whether it matches through the project, through an attached label or both. The query language has `initiative:"Q3 Goals"`.

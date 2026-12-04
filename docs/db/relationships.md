@@ -9,11 +9,11 @@ Generated from `schema.json`. Counts include only FKs written in the data-model 
 | 01 identity-access | 94 | 2 | 1 | . | 6 | . | 103 |
 | 02 issues-core | 34 | 38 | 1 | 4 | 4 | 6 | 87 |
 | 03 workflow-fields-config | 12 | 9 | 31 | 1 | 1 | 3 | 57 |
-| 04 planning-views-content | 57 | 7 | 1 | 77 | 2 | 4 | 148 |
+| 04 planning-views-content | 57 | 8 | 1 | 78 | 2 | 4 | 150 |
 | 05 service-desk | 20 | 17 | 7 | 1 | 40 | 6 | 91 |
 | 06 automation-integrations-platform | 44 | 9 | 2 | 4 | 1 | 65 | 125 |
 
-Cross-domain FKs only (a != b): 266; same-domain FKs: 345.
+Cross-domain FKs only (a != b): 267; same-domain FKs: 346.
 
 ## Top 20 most referenced tables
 
@@ -50,7 +50,7 @@ FOREIGN KEY (workspace_id, team_id) REFERENCES teams (workspace_id, id)
 -- plus RLS: USING (workspace_id = current_setting('app.workspace_id')::uuid)
 ```
 
-This extraction found **473** composite tenant FKs out of 725 FK edges in total; the rest are plain FKs to global or instance-level tables (`users`, `plans`, `languages`), inferred FKs, or logical references on partitioned log tables.
+This extraction found **475** composite tenant FKs out of 727 FK edges in total; the rest are plain FKs to global or instance-level tables (`users`, `plans`, `languages`), inferred FKs, or logical references on partitioned log tables.
 
 Parents that receive the most tenant composite FKs:
 
@@ -71,7 +71,7 @@ Parents that receive the most tenant composite FKs:
 
 ## Polymorphic references (no FK, validated by trigger or service)
 
-95 `<x>_type` / `<x>_id` column pairs have no FK. Examples with known targets:
+96 `<x>_type` / `<x>_id` column pairs have no FK. Examples with known targets:
 
 | Table | Type column | Id column | Known targets |
 |---|---|---|---|
@@ -193,9 +193,9 @@ Parents that receive the most tenant composite FKs:
 
 </details>
 
-<details><summary>planning-views-content -> issues-core (7)</summary>
+<details><summary>planning-views-content -> issues-core (8)</summary>
 
-`projects.converted_from_issue_id` -> `issues`, `project_resources.file_id` -> `files`, `cycle_completion_items.issue_id` -> `issues`, `issue_versions.issue_id` -> `issues`, `share_links.snapshot_file_id` -> `files`, `dashboard_schedule_runs.file_id` -> `files`, `kb_deflections.issue_id` -> `issues`
+`projects.converted_from_issue_id` -> `issues`, `project_resources.file_id` -> `files`, `initiative_issue_labels.label_id` -> `labels`, `cycle_completion_items.issue_id` -> `issues`, `issue_versions.issue_id` -> `issues`, `share_links.snapshot_file_id` -> `files`, `dashboard_schedule_runs.file_id` -> `files`, `kb_deflections.issue_id` -> `issues`
 
 </details>
 

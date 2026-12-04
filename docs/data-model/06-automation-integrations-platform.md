@@ -1834,6 +1834,8 @@ Per-workspace hash chain head (D-auto-4), **written only by the async sealer** (
 
 Writer: the sealer job `audit.seal` (`draqen_system`, hourly, plus a nightly catch-up) takes the head row `FOR UPDATE` per workspace with unsealed rows, reads the unsealed rows in `(created_at, id)` order in batches of 5,000, assigns `workspace_seq`, `prev_hash`, `row_hash` and `sealed_at`, and writes the new head. **`audit.write()` only inserts the row** (in the audited transaction, so "the audit row exists at commit" still holds; only the chain link is deferred by at most the sealing interval). Sealing is the single permitted `UPDATE` of `audit_log`: the trigger accepts only `NULL -> value` on `workspace_seq`, `prev_hash`, `row_hash`, `sealed_at` and raises on anything else. RLS-STD (nil row only for `draqen_system`).
 
+**As built (batch 7, F00-U64, PR #59 `c2907b53`, Dec 4 2026):** the table exists as designed and is written only by the sealer (`draqen_system`); the hourly sealer is not wired until U23 and U24 (a gate test pins that no binary runs it). The verifier recomputes the chain, checks anchors (a pending or failed anchor is evidence) and an empty retained chain only as a retention purge.
+
 ### 12.2 `audit_log` (PART-M)
 **Tier:** launch
 
@@ -1932,6 +1934,8 @@ Hourly anchor of each workspace chain over **sealed rows only** (12.1; only when
 | status | text | no | `pending`,`written`,`failed` |
 
 Unique `(workspace_id, seq_to)`; index `(workspace_id, anchored_at desc)`. Anchor object body: `{v:1, workspace_id, seq_from, seq_to, root_hash, anchored_at, prev_anchor_hash}` (anchors chain to each other too). Anchors are never purged while chain rows they cover exist, and are kept for the Object Lock term. RLS-STD (read via `audit.verify`). Events: `audit_anchor.written`, `audit_anchor.failed` (addendum, ops alarm).
+
+**As built (batch 7, F00-U64):** `audit_anchors` exists (select-only for `draqen_system` in the testkit); one anchor per workspace and hour (spec key `<hh>.json`); the anchor writer needs a retention of at least one year or an explicit write-once sink and checks the retention on the put receipt. **Open:** a delete marker on the object store can hide an anchor (needs a version-aware inventory or an external journal); erasure of a payload is not authenticated; a rewrite before the next anchor is never detected. `audit_verifications` is not created (the verifier returns a `Report`).
 
 ### 12.4 `audit_verifications`
 **Tier:** launch
@@ -2149,7 +2153,7 @@ PK `(workspace_id, metric, period_start, dimension)`; index `(workspace_id, peri
 ### 13.8 `rate_limit_buckets` (UNLOGGED, SYS-ONLY)
 **Tier:** launch
 
-**As built (batch 6, U58 R3-M02):** `draqen_system` has SELECT, INSERT, UPDATE and DELETE on the whole table, rows of every workspace (policy `true`); no tenant role has access. This is the one documented exception to "the system role cannot `SELECT *` from a tenant table" (01 4.5 test 4) and is an open owner decision (proposal awaiting owner, W1B6-3): replace it with a limiter-only definer function interface that exposes only the operations and columns U97 needs (recommended), keeping the whole-table path until U97 lands. The global bucket key stays (U81 M03).
+**As built (batch 6 follow-up, PR #51, Dec 1 2026, W1B6-3 owner-approved):** no runtime role has a privilege on the table: `draqen_system` was revoked everything (it briefly had whole-table access after U58 R3-M02, the one exception to 01 4.5 test 4) and reaches one bucket at a time through `ops.limiter_merge_bucket(workspace, kind, id, dimension, cost, capacity, leak_per_s)` and `ops.limiter_read_bucket(workspace, kind, id, dimension)` (owner `draqen_definer`; the merge refuses a key held by another workspace with 23505 because the PK has no workspace, locks the row before it reads the clock and never moves `updated_at` back; kinds are validated against the list below). The batched multi-row upsert below is therefore a description of the algorithm, not of the as-built access path; the Postgres store (U97) is not built. The inert policy `system_buckets` stays until a contract migration drops it after U97 (it cannot be dropped in an expand file). The global bucket key stays (U81 M03); the U19 B10 workspace-inclusive key remains an open decision for U97.
 
 Leaky buckets (Linear numbers, 12 sec 8).
 **Batch 5 (U81, U19), proposals awaiting owner:** the merged key is `(subject_kind, subject_id, dimension)` with a nullable `workspace_id` (surrogate `id` added for the lint), so a user bucket is global and workspace B cannot update the row of workspace A through RLS (U81 M03). U19 B10 asks for a workspace-inclusive key (for example `UNIQUE NULLS NOT DISTINCT (workspace_id, subject_kind, subject_id, dimension)` plus RLS); U81 M03 recommends keeping the global key, treating buckets as SYS-ONLY as the heading says and reaching them only through a system-role path (no tenant policy, do not add the workspace to the key). The two conflict: owner decision before the Postgres store adapter (U97).
