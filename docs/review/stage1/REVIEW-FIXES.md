@@ -597,7 +597,7 @@ Input: an independent review of the Stage 1 follow-up (14 findings R-01 to R-14:
 
 | Report | Count |
 |---|---|
-| FC | 243 classified rows (Owner-approved 105, Proposed / awaiting owner approval 15, Superseded decision 10, Deferred to a later release 10, Explicit non-goal 29, Missing specification 52, Mock-only behaviour 1, Not implemented 1, Not verified 20); 153 code-state rows (Partially implemented 5, Not implemented 148) |
+| FC | 243 classified rows (Owner-approved 107, Proposed / awaiting owner approval 15, Superseded decision 10, Deferred to a later release 10, Explicit non-goal 29, Missing specification 50, Mock-only behaviour 1, Not implemented 1, Not verified 20); 153 code-state rows (Partially implemented 5, Not implemented 148) |
 | DR | 245 rows (145 decided, 81 pending, 19 suspect); unchanged |
 | IR | 243 classified findings; unchanged |
 | MD | 125 inventory rows and 19 contradiction entries; unchanged |
@@ -614,3 +614,12 @@ Input: an independent review of the Stage 1 follow-up (14 findings R-01 to R-14:
 | `python3 tools/naming-check.py` | `naming-check: clean` |
 | Markdown | `markdown-it-py` (CommonMark with tables) parsed the 30 changed Markdown files; backtick-aware and strict table-column comparison against the committed versions found 0 new malformed rows; code fences balanced; 8 inline relative links (all in the generated skip list), 0 broken. Backticked relative paths in added lines were checked by script: the only unresolved ones are files cited on purpose as not existing, shorthand data-model names in tables and the removed working notes named in 8.1. No graphical rendering was produced (UNVERIFIED) |
 | Hygiene | search of added lines of `git diff origin/main` for local absolute paths, 12-digit identifiers (except all-zero and 123456789012), key and token patterns, e-mail addresses and employer terms: no hit (1,020 added lines scanned; this scan is not an exhaustive secret scan) |
+
+## 10. Post-PR #6 pass (Dec 4 2026)
+
+| Id | File | Change | Reason | Classification |
+|---|---|---|---|---|
+| P-01 | `FEATURE-COVERAGE.md` rows I18 and I22 | Classification changed from Missing specification to Owner-approved; the missing detail (form fields and behaviour, templates per channel, object model, permissions, acceptance criteria, release placement; providers, direction, schedule source) moved to the comment column and kept as Missing specification detail (Q-ITSM-1, Q-ITSM-4, Q-ITSM-5) | The capabilities are in the owner-approved parity scope (CAP-ITSM-2); a missing detail does not cancel the capability. Aligns FC with `PRODUCT-REVIEW.md` section 6 (PR #6) | Owner-approved (capability); Missing specification (detail) |
+| P-02 | `FEATURE-COVERAGE.md` section 13, `PRODUCT-REVIEW.md` 3.1, `REVIEW-FIXES.md` 9.2 | Counts: Owner-approved 105 to 107, Missing specification 52 to 50; row total 243 and code-state total 153 unchanged | Follows P-01 | n/a |
+
+I23 (incident and issue sync with incident.io or Rootly) is unchanged: whether it is part of the owner's "appropriate integrations" is Not verified (Q-ITSM-5), so its Missing specification class stands.
