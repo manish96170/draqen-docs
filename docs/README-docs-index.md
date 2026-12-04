@@ -11,3 +11,14 @@ Build: `04-phases` (build waves, single launch), `18-parallel-build-plan`, `buil
 Still to write: design-system, testing-strategy, ci-cd, i18n-keys, per-module feature docs, Wave 0 spikes (Floci, collab editing, Lambda cold start + DB connections).
 Nov 20 additions: `features/F30-archive-tiering.md` (cold archive of old closed issues, 18 units; archived stubs searchable by title, key and every source id, D-F30-3 resolved Nov 20), `spikes/S12-archive-restore-latency.md` (brief), `data-model/06` section 31 (5 tables: manifests, runs, tombstones, `issue_external_ids`, `issue_archive_search`), `jobs-and-schedulers.md` 4.9a, `pricing-and-cost-model.md` 2.6, `catalogs/addenda/F30-*.md`, `tools/keymap-layouts/layout-test.mjs` (keyboard layout fixture test), `08-keyboard-shortcuts.md` Layout check, `review/ui-design/DECISIONS-NEEDED.md` N23, `features/DECISIONS-ANSWERED.md` batch 13.
 Dec 2 2026 additions (batch 34): `review/simplification-evidence-ledger.md` (every simplification candidate of the two independent reviews with the evidence required; none adopted; proposed spikes S14 to S21), `adr/015-work-hierarchy.md` section 13 (initiatives with multiple parents), `data-model/04` 5.15 `initiative_relations`, `catalogs/addenda/F10b-*.md`. Dec 3 2026 (batch 35): `data-model/04` 5.16 `initiative_projects` (a project may belong to several initiatives, owner-approved W1B7-Q1), `catalogs/addenda/F10c-*.md`, F10 4.2 and RULE-71..74.
+
+Stage 1 product review (Dec 4 2026, documentation only; nothing in it is an owner decision; every finding carries one classification and nothing is claimed implemented because a document or the mock exists): in `review/stage1/`.
+
+| Deliverable | Purpose |
+|---|---|
+| `FEATURE-COVERAGE.md` | capability matrix against Linear, Jira and alternatives: ITSM, time tracking, migration, initiatives, AI and extensions, contradictions, gaps |
+| `DECISION-REGISTER.md` | every recorded decision classified; pending, suspect and needed-before-implementation lists |
+| `IMPLEMENTATION-READINESS.md` | what the code contains, blockers, spikes, critical path, risks, proposed order of work |
+| `MOCK-DOCS-ALIGNMENT.md` | mock versus specifications (the mock is evidence, not a requirement); revised for a stale mock base |
+| `REVIEW-FIXES.md` | 113 corrections, the open backlog by file, the de-duplicated owner questions, how to re-run the checks |
+| `PRODUCT-REVIEW.md` | executive summary, positions, blockers, proposals |

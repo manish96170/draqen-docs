@@ -1,5 +1,7 @@
 # Automation: Rules and Loops
 
+> Naming note (Stage 1 review): this file and `glossary.md` use "Loops" as the name of Layer 2 (agent-driven automation). Linear's current public docs, as read in the review, call these Automations (formerly Loops; Not verified beyond that reading). Under owner rule NAM-1 (batch 28) Linear names win in user-facing text, so a rename of the user-facing name may be required. No rename has been decided or made here; Layer 1 deterministic Rules stay separate from Layer 2 either way (owner question).
+
 ## What Linear "Loops" actually are
 From Linear's docs: Loops are **agent-driven** automations. They run on a schedule (hourly to yearly) or on events (issue/project/initiative/cycle/release triggers, pull request events, Slack messages, webhooks, triage). Each run executes instructions written in natural language through Linear Agent, can use connectors (MCP, Slack), and is limited by "Capabilities & access" (team scope, reasoning level, code access read/write, web access, external sources). They keep **run history** and **published versions** (restore), can be saved as workspace **templates**, "Run now", and are metered by **AI credits**. Limits: 100 loops per team, 500 per workspace, 8 conditions per loop.
 

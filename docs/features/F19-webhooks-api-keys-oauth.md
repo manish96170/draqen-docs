@@ -12,7 +12,7 @@ Status: draft for review. Related: `12-api-conventions.md` sections 1-9, `ui/adm
 - Rate limiting (leaky bucket, Linear numbers/headers, plan multipliers), usage panel, per-endpoint limits.
 - OpenAPI publication and the explorer (behind login in prod).
 
-**Out of scope:** MCP server (its tokens reuse `api_keys.kind='mcp'` and OAuth; own feature), Slack/Teams/Git/Email integrations (other F-docs), SDK generation pipeline (infra, only the publication hook is here), billing, SCIM.
+**Out of scope:** MCP server (its tokens reuse `api_keys.kind='mcp'` and OAuth; own feature), Slack/Teams/Git/Email integrations (other F-docs), SDK generation pipeline (infra, only the publication hook is here), billing, SCIM (Stage 1 review: no feature document owns SCIM; `16-editions-and-plans.md` lists it for Enterprise and `04-phases.md` lists SAML/SCIM in Phase 3 (Enterprise); which feature document will own SCIM is Missing specification, owner question Q-09; nothing decided here).
 
 **Launch scope (D-13, R2-X5).** The feature ships as three slices; each unit of section 10 carries a `Slice` tag (`a`, `b` or `c`) and the work-unit tool refuses a unit that depends on a unit of a later slice (`a` and `c` are both P1 and rank together; `b` ranks after them).
 - **F19a** (P1): outbound and incoming webhooks, API keys, escalation and minting, explorer gate, OpenAPI publication. Units: F19-01, F19-04..11, F19-15..17, F19-19..22, F19-24..29 (a halves).

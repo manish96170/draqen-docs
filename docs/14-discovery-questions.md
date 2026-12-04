@@ -132,7 +132,7 @@ Open follow-ups: see R1.5+ below.
 | R13.4 Phase 1 | **Dev + support in Phase 1** | Phase 1 grows (see updated `04-phases.md`); timeline estimate raised |
 
 ## API decision (Nov 16)
-"API same as Linear" -> ADR-010 and `12-api-conventions.md`. Main consequence: **GraphQL, not REST/OpenAPI**.
+"API same as Linear" -> ADR-010 and `12-api-conventions.md`. Main consequence: ~~GraphQL, not REST/OpenAPI~~ **(reversed the same day: API.1 below keeps REST with Linear-style rules, ADR-010 Accepted Nov 16; Stage 1 review annotation)**.
 | API.1 | **REST with Linear-style rules** (not GraphQL) | ADR-010 rewritten, GraphQL notes reverted |
 | API.2 | API keys, Applications, actor authorization (no service accounts as a separate type; use app users) | `api_keys`, `oauth_apps`, `oauth_grants`, `app_users` tables (P2 for OAuth) |
 | API.3 | JS SDK, Go SDK, MCP server, CLI, API explorer | Generated from OpenAPI; CLI shares the importer engine |

@@ -2,6 +2,8 @@
 
 Status: **Proposed (Nov 20 2026)**, owner review pending. Details, audit and units: `portability.md`; diagrams `diagrams/A12-portability.md`; units `features/F27-infra-deploy-observability.md` section 16 (I47-I69) and section 20.
 
+**Stage 1 review note (Dec 4 2026):** the status word is unchanged. The ports package unit F27-I47 merged in Wave 1 batch 2 (batch 24) while this ADR is Proposed, so code relies on the ports-and-adapters decision without a recorded owner acceptance (register: ADR-014, SUS-10).
+
 ## Context
 ADR-011 made AWS serverless the first production target and ADR-005 promised GCP and on-prem "through the `http` adapter". Owner question (Nov 20): can Draqen also run on EC2/VM, GCP Cloud Run/Functions and Oracle Cloud (OCI, with an Always Free tier), or any cloud, by choosing adapters rather than rewriting? An audit of the docs found 27 AWS touch points (`portability.md` section 2). The schema and the domain code are provider-neutral; the platform edge (Lambda handlers, SQS, EventBridge, SES inbound, S3 presigned POST and Object Lock, KMS/SSM, CloudWatch EMF, CloudFront, RDS IAM auth) is not.
 

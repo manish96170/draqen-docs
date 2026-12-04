@@ -207,7 +207,7 @@ Rules unchanged: all PRs rebase onto the current main (force-with-lease); after 
 
 ## 10. Execution status Dec 4 2026 (as built)
 
-CI was blocked for a while by an account billing failure; making the four repositories public restored it (public repositories get free Actions minutes), and the batch 8 PR checks ran after that. Six of the seven PRs are merged with merge commits; U102 is open.
+CI was blocked for a while by an account billing failure; making the four repositories public restored it (public repositories get free Actions minutes), and the batch 8 PR checks ran after that. Six of the seven PRs were merged with merge commits when this section was written; **#61 U102 merged afterwards (merge `45c7ddf`, `draqen-api` main on Dec 4 2026, read with `ls-remote` by the Stage 1 review; all 67 pull requests are merged, none open).**
 
 | Unit | PR | Merge | State and as built |
 |---|---|---|---|
@@ -217,7 +217,7 @@ CI was blocked for a while by an account billing failure; making the four reposi
 | F00-U57 Visibility oracle harness | #62 | `a57e88fe` | merged; synthetic endpoint only; `RequireReal` is turned on by F04-U36 |
 | F00-U65 Per-user cursor | #66 | `7952149c` | merged; migration `20260101000700_user_cursor.sql`, table `user_cursors` (data-model 06 9.7a); one Minor open: the liveness probe can mask `ErrBadCursor`, the aborted-transaction end-to-end case is UNPROVEN |
 | F00-U83 Credential expiry | #60 | `2e7bebb5` | merged; `ExpiresAt` on the frozen `Credential`, plan cache key includes the expiry, reason `credential_scope`, `Can` outside a transaction returns `ErrNoTxContext` for instance atoms |
-| F00-U102 PgBouncer helper cleanup | #61 | not merged | open; CI found a `WaitGroup` reuse panic in `dbtest` that local runs missed; fix in progress |
+| F00-U102 PgBouncer helper cleanup | #61 | `45c7ddf` (merge of #61) | merged after this section was written (Stage 1 review check, Dec 4 2026); CI had found a `WaitGroup` reuse panic in `dbtest` that local runs missed; the as-built notes of the fix are not recorded here |
 
 Not started from the plan: U101 (testkit, security and visibility container prefix and reaper opt-out), U21, U67, U69, U61.
 

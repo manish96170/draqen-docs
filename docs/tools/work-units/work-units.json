@@ -12506,7 +12506,7 @@
     "src/features/admin-fields/RoleDefaultsEditor.tsx"
    ],
    "deps_raw": "F06-19",
-   "acceptance": "all 12 types create/edit; key slug validation; role field toggle; options reorder",
+   "acceptance": "all 12 types create/edit (original acceptance criterion, restored in Stage 1 review round 1: text, number, date, checkbox, url, select, multiselect, user, multiuser, issue_ref, project_ref, file, `14-discovery-questions.md` R5.1, answered); the approved launch trim limits the first release to text, number, date, select, user and checkbox, and which unit and release delivers the other six (url, multiselect, multiuser, issue_ref, project_ref, file) is not specified: Missing specification, owner question Q-31; key slug validation; role field toggle; options reorder",
    "size": "L",
    "parallel_with": "25",
    "source": "features/F06b-fields-and-field-config.md:31",
@@ -16917,7 +16917,7 @@
    "acceptance": "migration up/down passes on empty and 1M-issue seed; `EXPLAIN` of custom filter uses GIN",
    "size": "S",
    "parallel_with": "U-F10-02",
-   "source": "features/F10-projects-roadmap.md:1492",
+   "source": "features/F10-projects-roadmap.md:1494",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -16950,7 +16950,7 @@
    "acceptance": "`openapi lint` clean, template schema validates 04 5.8 example",
    "size": "S",
    "parallel_with": "U-F10-01",
-   "source": "features/F10-projects-roadmap.md:1493",
+   "source": "features/F10-projects-roadmap.md:1495",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -16984,7 +16984,7 @@
    "acceptance": "seeds 2,000 projects/10 teams/20k deps; MSW mocks satisfy contract tests",
    "size": "M",
    "parallel_with": "U-F10-04",
-   "source": "features/F10-projects-roadmap.md:1494",
+   "source": "features/F10-projects-roadmap.md:1496",
    "slice": "",
    "deps": [
     "F10:U-F10-02"
@@ -17023,7 +17023,7 @@
    "acceptance": "RULE-1..7,10,11,14 unit + integration tests green",
    "size": "L",
    "parallel_with": "U-F10-08",
-   "source": "features/F10-projects-roadmap.md:1495",
+   "source": "features/F10-projects-roadmap.md:1497",
    "slice": "",
    "deps": [
     "F10:U-F10-01"
@@ -17062,7 +17062,7 @@
    "acceptance": "contract tests; keyset p95 < 150 ms at 2k projects; expected_version conflict test",
    "size": "M",
    "parallel_with": "U-F10-06",
-   "source": "features/F10-projects-roadmap.md:1496",
+   "source": "features/F10-projects-roadmap.md:1498",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17095,7 +17095,7 @@
    "acceptance": "RULE-38..40; filter by custom field uses GIN",
    "size": "S",
    "parallel_with": "U-F10-05",
-   "source": "features/F10-projects-roadmap.md:1497",
+   "source": "features/F10-projects-roadmap.md:1499",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17130,7 +17130,7 @@
    "acceptance": "all comparators of ref 12 section 5 on project fields incl. `custom_fields.<key>`, `members`, `teams`, `labels`, `milestones`, `dependencies`",
    "size": "M",
    "parallel_with": "U-F10-05",
-   "source": "features/F10-projects-roadmap.md:1498",
+   "source": "features/F10-projects-roadmap.md:1500",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17169,7 +17169,7 @@
    "acceptance": "RULE-36; notifications recipients test",
    "size": "S",
    "parallel_with": "U-F10-09",
-   "source": "features/F10-projects-roadmap.md:1499",
+   "source": "features/F10-projects-roadmap.md:1501",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17207,7 +17207,7 @@
    "acceptance": "RULE-31..33",
    "size": "S",
    "parallel_with": "U-F10-08",
-   "source": "features/F10-projects-roadmap.md:1500",
+   "source": "features/F10-projects-roadmap.md:1502",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17246,7 +17246,7 @@
    "acceptance": "RULE-15,22,23,25; update post sets health atomically",
    "size": "M",
    "parallel_with": "U-F10-11",
-   "source": "features/F10-projects-roadmap.md:1501",
+   "source": "features/F10-projects-roadmap.md:1503",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17284,7 +17284,7 @@
    "acceptance": "RULE-28..30; cycle rejected with path; 402 on Free",
    "size": "M",
    "parallel_with": "U-F10-10",
-   "source": "features/F10-projects-roadmap.md:1502",
+   "source": "features/F10-projects-roadmap.md:1504",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17319,7 +17319,7 @@
    "acceptance": "RULE-34,35,37",
    "size": "M",
    "parallel_with": "U-F10-13",
-   "source": "features/F10-projects-roadmap.md:1503",
+   "source": "features/F10-projects-roadmap.md:1505",
    "slice": "",
    "deps": [
     "F10:U-F10-03",
@@ -17359,7 +17359,7 @@
    "acceptance": "RULE-43..48; atomic rollback test; disabled reminder rule created",
    "size": "L",
    "parallel_with": "U-F10-12",
-   "source": "features/F10-projects-roadmap.md:1504",
+   "source": "features/F10-projects-roadmap.md:1506",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -17401,7 +17401,7 @@
    "acceptance": "RULE-17,18,26,32; consumer idempotent; drift test",
    "size": "L",
    "parallel_with": "U-F10-15",
-   "source": "features/F10-projects-roadmap.md:1505",
+   "source": "features/F10-projects-roadmap.md:1507",
    "slice": "",
    "deps": [
     "F10:U-F10-04"
@@ -17436,7 +17436,7 @@
    "acceptance": "RULE-19,20,27; restricted-level tests from 04 12.10 (1..8)",
    "size": "M",
    "parallel_with": "U-F10-16",
-   "source": "features/F10-projects-roadmap.md:1506",
+   "source": "features/F10-projects-roadmap.md:1508",
    "slice": "",
    "deps": [
     "F10:U-F10-14"
@@ -17471,7 +17471,7 @@
    "acceptance": "RULE-16,24; table-driven tests",
    "size": "S",
    "parallel_with": "U-F10-15",
-   "source": "features/F10-projects-roadmap.md:1507",
+   "source": "features/F10-projects-roadmap.md:1509",
    "slice": "",
    "deps": [
     "F10:U-F10-10",
@@ -17508,7 +17508,7 @@
    "acceptance": "RULE-41,42; `ProjectTeams` used by authz gate 2b",
    "size": "M",
    "parallel_with": "U-F10-16",
-   "source": "features/F10-projects-roadmap.md:1508",
+   "source": "features/F10-projects-roadmap.md:1510",
    "slice": "",
    "deps": [
     "F10:U-F10-01",
@@ -17551,7 +17551,7 @@
    "acceptance": "RULE-49,52,54; p95 < 200 ms at 500 bars",
    "size": "M",
    "parallel_with": "U-F10-19",
-   "source": "features/F10-projects-roadmap.md:1509",
+   "source": "features/F10-projects-roadmap.md:1511",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -17589,7 +17589,7 @@
    "acceptance": "RULE-55..58; guest principal never sees internal/restricted; revoked 404",
    "size": "M",
    "parallel_with": "U-F10-18",
-   "source": "features/F10-projects-roadmap.md:1510",
+   "source": "features/F10-projects-roadmap.md:1512",
    "slice": "",
    "deps": [
     "F10:U-F10-18"
@@ -17631,7 +17631,7 @@
    "acceptance": "virtualised 2k rows 60 fps; optimistic edits roll back; a11y axe clean",
    "size": "L",
    "parallel_with": "U-F10-21",
-   "source": "features/F10-projects-roadmap.md:1511",
+   "source": "features/F10-projects-roadmap.md:1513",
    "slice": "",
    "deps": [
     "F10:U-F10-03"
@@ -17670,7 +17670,7 @@
    "acceptance": "`Mod+I`, custom fields render from defs; autosave",
    "size": "L",
    "parallel_with": "U-F10-22",
-   "source": "features/F10-projects-roadmap.md:1512",
+   "source": "features/F10-projects-roadmap.md:1514",
    "slice": "",
    "deps": [
     "F10:U-F10-20"
@@ -17706,7 +17706,7 @@
    "acceptance": "update posts optimistic; suggestion chip; upsell state",
    "size": "M",
    "parallel_with": "U-F10-21",
-   "source": "features/F10-projects-roadmap.md:1513",
+   "source": "features/F10-projects-roadmap.md:1515",
    "slice": "",
    "deps": [
     "F10:U-F10-20"
@@ -17741,7 +17741,7 @@
    "acceptance": "lazy chunk < 80 KB gz; table toggle; hidden count note",
    "size": "M",
    "parallel_with": "U-F10-24",
-   "source": "features/F10-projects-roadmap.md:1514",
+   "source": "features/F10-projects-roadmap.md:1516",
    "slice": "",
    "deps": [
     "F10:U-F10-15"
@@ -17780,7 +17780,7 @@
    "acceptance": "drag 60 fps, keyboard nudge, zoom, today, conflicts",
    "size": "L",
    "parallel_with": "U-F10-23",
-   "source": "features/F10-projects-roadmap.md:1515",
+   "source": "features/F10-projects-roadmap.md:1517",
    "slice": "",
    "deps": [
     "F10:U-F10-03"
@@ -17816,7 +17816,7 @@
    "acceptance": "token once, copy, revoke; shared view bundle < 40 KB gz",
    "size": "M",
    "parallel_with": "U-F10-23",
-   "source": "features/F10-projects-roadmap.md:1516",
+   "source": "features/F10-projects-roadmap.md:1518",
    "slice": "",
    "deps": [
     "F10:U-F10-19",
@@ -17852,7 +17852,7 @@
    "acceptance": "schema-driven form, reminder off by default",
    "size": "S",
    "parallel_with": "U-F10-25",
-   "source": "features/F10-projects-roadmap.md:1517",
+   "source": "features/F10-projects-roadmap.md:1519",
    "slice": "",
    "deps": [
     "F10:U-F10-13"
@@ -17886,7 +17886,7 @@
    "acceptance": "all operations conform; error codes asserted",
    "size": "M",
    "parallel_with": "U-F10-28",
-   "source": "features/F10-projects-roadmap.md:1518",
+   "source": "features/F10-projects-roadmap.md:1520",
    "slice": "",
    "deps": [
     "F10:U-F10-02",
@@ -17925,7 +17925,7 @@
    "acceptance": "flows in section 11 pass on Chromium+WebKit",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1519",
+   "source": "features/F10-projects-roadmap.md:1521",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -18005,7 +18005,7 @@
    "acceptance": "Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for Project, Milestone and ProjectUpdate with `authz.SQL` / S1 projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test per entity: leak matrix (S1, customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms",
    "size": "M",
    "parallel_with": "F17-U14",
-   "source": "features/F10-projects-roadmap.md:1520",
+   "source": "features/F10-projects-roadmap.md:1522",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -18045,7 +18045,7 @@
    "acceptance": "RULE-56: restricted share lists only linked projects; empty links -> empty roadmap; link/unlink event refreshes ETag; share without restriction unchanged; creation warning flag `no_linked_projects` in the response",
    "size": "S",
    "parallel_with": "U-F10-31",
-   "source": "features/F10-projects-roadmap.md:1521",
+   "source": "features/F10-projects-roadmap.md:1523",
    "slice": "",
    "deps": [
     "F10:U-F10-19",
@@ -18081,7 +18081,7 @@
    "acceptance": "up/down on empty and 1M-issue seed; backfill maps `backlog,planned,started,completed,canceled` to the seeded rows and `paused` to the Paused status in `started`; every project has a non-null `status_id`; initiative checks reject any other status and priority outside 0..4; RLS test per table",
    "size": "M",
    "parallel_with": "U-F10-35",
-   "source": "features/F10-projects-roadmap.md:1525",
+   "source": "features/F10-projects-roadmap.md:1527",
    "slice": "",
    "deps": [
     "F10:U-F10-01"
@@ -18122,7 +18122,7 @@
    "acceptance": "at least one active status per category; status in use cannot be deleted, replace re-points projects in one job with one `project.status_changed` each; category immutable; `managed_by_source` rows locked; status machine of RULE-1 works on categories",
    "size": "M",
    "parallel_with": "U-F10-36",
-   "source": "features/F10-projects-roadmap.md:1526",
+   "source": "features/F10-projects-roadmap.md:1528",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -18160,7 +18160,7 @@
    "acceptance": "flag off returns `404 feature_disabled` on every route; no single-membership assumption anywhere (a project belongs to several initiatives, W1B7-Q1 adopted Dec 3 2026; the link service is U-F10-53); only projects the viewer may read are listed, counts viewer-computed, no hidden count; guests and customers get 404; no aggregate percentage; delete above 250 projects is a job; delete and restore keep the hierarchy links (RULE-66; amended Dec 2 2026: the service exposes `Initiatives.Ancestors/Descendants` for U-F10-48/49)",
    "size": "L",
    "parallel_with": "U-F10-35",
-   "source": "features/F10-projects-roadmap.md:1527",
+   "source": "features/F10-projects-roadmap.md:1529",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -18197,7 +18197,7 @@
    "acceptance": "one service parameterised by entity kind; post sets `initiatives.health` atomically; reminder per `planning.initiative_update_schedule` goes to the owner; Slack post only when `planning.updates_slack_route_id` is set and at least one project is in a non-private team",
    "size": "M",
    "parallel_with": "U-F10-38",
-   "source": "features/F10-projects-roadmap.md:1528",
+   "source": "features/F10-projects-roadmap.md:1530",
    "slice": "",
    "deps": [
     "F10:U-F10-10",
@@ -18237,7 +18237,7 @@
    "acceptance": "`Initiative`, `InitiativeUpdate`, `InitiativeRelation` and `InitiativeProject` (rows only for projects the viewer can read, `access_revoked` tombstone otherwise) registered in the F26 registry with `authz.SQL` projection; leak matrix (guest, customer, flag off, link with one unreadable end); tombstone on link removal; Hydrate(500 ids) p95 < 120 ms",
    "size": "M",
    "parallel_with": "U-F10-37",
-   "source": "features/F10-projects-roadmap.md:1529",
+   "source": "features/F10-projects-roadmap.md:1531",
    "slice": "",
    "deps": [
     "F10:U-F10-36",
@@ -18285,7 +18285,7 @@
    "acceptance": "spec `ui/planning.md` 4a; page hidden when the flag is off; update composer reuses the project composer; keyboard and axe 0 serious; projects shown with their own progress, no aggregate; list and detail are hierarchy-aware (parent chips, sub-initiatives section, rollup block from U-F10-49; the tree itself is U-F10-50)",
    "size": "L",
    "parallel_with": "U-F10-40",
-   "source": "features/F10-projects-roadmap.md:1530",
+   "source": "features/F10-projects-roadmap.md:1532",
    "slice": "",
    "deps": [
     "F10:U-F10-20",
@@ -18323,7 +18323,7 @@
    "acceptance": "roadmap group-by option appears only when the flag is on; an initiative row spans the earliest start to the latest target of its visible projects (RULE-67, 69: a child initiative with several parents appears under each, marked \"also under N others\"); setting page enables the flag and sets schedule and Slack route",
    "size": "M",
    "parallel_with": "U-F10-39",
-   "source": "features/F10-projects-roadmap.md:1531",
+   "source": "features/F10-projects-roadmap.md:1533",
    "slice": "",
    "deps": [
     "F10:U-F10-24",
@@ -18365,7 +18365,7 @@
    "acceptance": "spec `ui/admin-workspace.md` 3c to 3e; drag order inside a category; replace-on-delete dialog shows the project count; import-managed rows read-only; axe clean",
    "size": "M",
    "parallel_with": "U-F10-39",
-   "source": "features/F10-projects-roadmap.md:1532",
+   "source": "features/F10-projects-roadmap.md:1534",
    "slice": "",
    "deps": [
     "F10:U-F10-12",
@@ -18405,7 +18405,7 @@
    "acceptance": "assignments at `scope_type='project'` through the existing engine, escalation check applies; setting the lead creates the Project lead assignment; roles only widen project access, never override security levels; no per-project permission matrix",
    "size": "M",
    "parallel_with": "U-F10-43",
-   "source": "features/F10-projects-roadmap.md:1533",
+   "source": "features/F10-projects-roadmap.md:1535",
    "slice": "",
    "deps": [
     "F02:F02-13",
@@ -18442,7 +18442,7 @@
    "acceptance": "restricted-level, guest and customer matrices; deleting an initiative detaches projects (removes its project links, RULE-71) and keeps the hierarchy links (the hierarchy suite is U-F10-51); replace-status job idempotent; project role escalation refused",
    "size": "M",
    "parallel_with": "U-F10-44",
-   "source": "features/F10-projects-roadmap.md:1534",
+   "source": "features/F10-projects-roadmap.md:1536",
    "slice": "",
    "deps": [
     "F10:U-F10-35",
@@ -18482,7 +18482,7 @@
    "acceptance": "up/down on empty seed; composite FKs and RLS test (workspace B cannot link or read workspace A rows, missing GUC fails closed); trigger rejects self link, cycle and depth 6 chains in SQL tests (diamond accepted, chain of 5 accepted); soft-deleted endpoints still counted by the walk; `migrationlint` clean",
    "size": "S",
    "parallel_with": "U-F10-36",
-   "source": "features/F10-projects-roadmap.md:1537",
+   "source": "features/F10-projects-roadmap.md:1539",
    "slice": "",
    "deps": [
     "F10:U-F10-34"
@@ -18526,7 +18526,7 @@
    "acceptance": "RULE-63..66, 70, 73 (an edge that would put a linked project under an initiative and its ancestor is `422 initiative_project_conflict`, same lock); two concurrent requests that would close a cycle: exactly one succeeds (race test, 200 iterations); depth 5 accepted and 6 rejected through any parent (diamond); archived or deleted end `initiative_not_linkable`; flag off `404 feature_disabled`; guest and customer 404; replay with the same `Idempotency-Key` returns the same `201`; reorder touches only the sort key; one outbox event and two history rows per mutation",
    "size": "M",
    "parallel_with": "U-F10-49",
-   "source": "features/F10-projects-roadmap.md:1538",
+   "source": "features/F10-projects-roadmap.md:1540",
    "slice": "",
    "deps": [
     "F10:U-F10-36",
@@ -18566,7 +18566,7 @@
    "acceptance": "RULE-67..69, 74 (joins `initiative_projects`); DISTINCT project set per initiative (a project under two children counts once; under two parents counts once in each); `direct` vs `all`; counts use the shared visibility function (restricted-team project and guest matrices); nothing stored; p95 < 150 ms with 500 initiatives, 5,000 projects and depth 5",
    "size": "M",
    "parallel_with": "U-F10-50",
-   "source": "features/F10-projects-roadmap.md:1539",
+   "source": "features/F10-projects-roadmap.md:1541",
    "slice": "",
    "deps": [
     "F10:U-F10-04",
@@ -18609,7 +18609,7 @@
    "acceptance": "spec `ui/planning.md` 4a.4; the same child shown under each parent with an \\\"also under N others\\\" chip; the picker excludes the initiative itself and its descendants and shows the resulting depth; `422 initiative_cycle` and `initiative_depth_exceeded` shown as inline errors naming only readable initiatives; collapse with `T` (own view only); keyboard alternative to Alt-drag nesting; optimistic add with rollback; axe 0 serious",
    "size": "M",
    "parallel_with": "U-F10-51",
-   "source": "features/F10-projects-roadmap.md:1540",
+   "source": "features/F10-projects-roadmap.md:1542",
    "slice": "",
    "deps": [
     "F10:U-F10-39",
@@ -18648,7 +18648,7 @@
    "acceptance": "(project-link conflicts and multi-initiative rollups have their own suite, U-F10-57) cycle and depth race suites; diamond rollup counts a shared project once per parent and once in the common ancestor; guest and customer 404; restricted-team project never counted for an outsider; delete then restore brings links back; a link with a deleted end cannot be used to close a cycle after restore; sync leak matrix; flows of `ui/planning.md` 4a.4 pass on Chromium and WebKit",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1541",
+   "source": "features/F10-projects-roadmap.md:1543",
    "slice": "",
    "deps": [
     "F10:U-F10-38",
@@ -18687,7 +18687,7 @@
    "acceptance": "up/down on empty seed; composite FKs and RLS test (workspace B cannot link or read workspace A rows, missing GUC fails closed); triggers reject a project linked to an initiative and its ancestor or descendant, and a hierarchy edge that would create that state, in SQL tests that bypass the service (diamond with the project under two parents accepted); soft-deleted and archived ends still counted by the walks; `projects` has no `initiative_id` column; `migrationlint` clean",
    "size": "S",
    "parallel_with": "U-F10-53",
-   "source": "features/F10-projects-roadmap.md:1542",
+   "source": "features/F10-projects-roadmap.md:1544",
    "slice": "",
    "deps": [
     "F10:U-F10-34",
@@ -18734,7 +18734,7 @@
    "acceptance": "RULE-71, 72, 74, section 4.2; project in two unrelated initiatives accepted, in an initiative and its ancestor or descendant (any depth) `422 initiative_project_conflict` with the 4.2a `extensions` (readable items only); the opt-in `resolve` is U-F10-69; two concurrent requests (one link, one hierarchy edge) that would together create a conflict: exactly one succeeds (race test, 200 iterations); replay with the same `Idempotency-Key` returns the same `201`; flag off `404 feature_disabled`; guest and customer 404; deleting an initiative removes its links (job above 250); without the opt-in the server never removes links; one outbox event and two history rows per mutation; `initiative` filter on projects matches descendants and unions several values",
    "size": "L",
    "parallel_with": "U-F10-55",
-   "source": "features/F10-projects-roadmap.md:1543",
+   "source": "features/F10-projects-roadmap.md:1545",
    "slice": "",
    "deps": [
     "F10:U-F10-36",
@@ -18775,7 +18775,7 @@
    "acceptance": "spec `ui/planning.md` 4a.1; the picker lists every readable initiative with the linked ones checked and stays open for several choices (Linear behaviour, `review/linear-menu-audit/LINEAR-INITIATIVES-OBSERVED.md`); `422 initiative_project_conflict` shown inline naming only readable initiatives; the \"Resolve...\" action opens the dialog of U-F10-70 (owner-approved W1B7-P7); optimistic toggle with rollback; breadcrumb shows the first initiative and a \"+N\" popover when several; hidden while the flag is off; keyboard and axe 0 serious",
    "size": "M",
    "parallel_with": "U-F10-56",
-   "source": "features/F10-projects-roadmap.md:1544",
+   "source": "features/F10-projects-roadmap.md:1546",
    "slice": "",
    "deps": [
     "F10:U-F10-21",
@@ -18811,7 +18811,7 @@
    "acceptance": "spec `ui/planning.md` 4a.1; picker excludes projects that would conflict (linked to an ancestor or descendant) and says why; `scope=all` toggle shows the distinct set without duplicates; drag and keyboard reorder; axe 0 serious",
    "size": "S",
    "parallel_with": "U-F10-57",
-   "source": "features/F10-projects-roadmap.md:1545",
+   "source": "features/F10-projects-roadmap.md:1547",
    "slice": "",
    "deps": [
     "F10:U-F10-39",
@@ -18848,7 +18848,7 @@
    "acceptance": "a project in a diamond counts once per initiative and once in the common ancestor (never summed); a project linked to two siblings counts once in the parent; edge add that would sit a project under an initiative and its ancestor rejected with the project ids and the initiative to unlink from, edge add without such project accepted; resolve removes exactly the listed links in one transaction (race and stale tests are in U-F10-69), the dialog and toast flows pass, cancel leaves every link unchanged, without the opt-in the server never removes a link; delete then restore of an initiative leaves no conflict; guest and customer 404; restricted-team project never counted for an outsider; sync leak matrix for `InitiativeProject`; flows of `ui/planning.md` 4a.1 pass on Chromium and WebKit",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1546",
+   "source": "features/F10-projects-roadmap.md:1548",
    "slice": "",
    "deps": [
     "F10:U-F10-38",
@@ -18895,7 +18895,7 @@
    "acceptance": "up/down on empty seed; composite FKs and RLS test (workspace B cannot assign or read workspace A rows, missing GUC fails closed); unique pair; `applies_to` check rejects an empty array and unknown values, existing labels backfill to `{project}`; the guard trigger rejects an initiative assignment of a label without `initiative` in `applies_to` (and the project side symmetrically); an `initiative` saved view row is accepted and any other unknown type rejected; `migrationlint` clean (expand only)",
    "size": "S",
    "parallel_with": "U-F10-59",
-   "source": "features/F10-projects-roadmap.md:1547",
+   "source": "features/F10-projects-roadmap.md:1549",
    "slice": "",
    "deps": [
     "F10:U-F10-09",
@@ -18940,7 +18940,7 @@
    "acceptance": "RULE-75, 76, section 4.1a; unknown, archived, unreadable or `applies_to`-mismatched label `422 label_not_found`; removing a scope in use `409 label_scope_in_use`; `merge_into` refused when the target scope is narrower; set replace is idempotent; more than 20 labels `422 too_many_labels`; `started_at`, `completed_at`, `canceled_at` follow the status; no new atom or event; flag off `404 feature_disabled`; guest and customer 404",
    "size": "M",
    "parallel_with": "U-F10-60",
-   "source": "features/F10-projects-roadmap.md:1548",
+   "source": "features/F10-projects-roadmap.md:1550",
    "slice": "",
    "deps": [
     "F10:U-F10-12",
@@ -18979,7 +18979,7 @@
    "acceptance": "RULE-77; every filter key of section 4.1a compiles and the Go evaluator equals SQL on the initiative fixtures; the three system views are seeded idempotently on `system_key`; a view returns only initiatives the caller can read; a view cannot be created while the flag is off",
    "size": "M",
    "parallel_with": "U-F10-61",
-   "source": "features/F10-projects-roadmap.md:1549",
+   "source": "features/F10-projects-roadmap.md:1551",
    "slice": "",
    "deps": [
     "F07:F07-U02",
@@ -19023,7 +19023,7 @@
    "acceptance": "spec `ui/planning.md` 4a.1; the five statuses with icons, priority as for projects, label picker reuses the project label chips; optimistic edit with rollback; keyboard and axe 0 serious; hidden while the flag is off",
    "size": "M",
    "parallel_with": "U-F10-62",
-   "source": "features/F10-projects-roadmap.md:1550",
+   "source": "features/F10-projects-roadmap.md:1552",
    "slice": "",
    "deps": [
     "F10:U-F10-39",
@@ -19059,7 +19059,7 @@
    "acceptance": "spec `ui/planning.md` 4a.1; the three built-in tabs always first; custom views reuse the F07 save dialog; tab counts are viewer-computed; axe 0 serious",
    "size": "S",
    "parallel_with": "U-F10-63",
-   "source": "features/F10-projects-roadmap.md:1551",
+   "source": "features/F10-projects-roadmap.md:1553",
    "slice": "",
    "deps": [
     "F07:F07-U21",
@@ -19098,7 +19098,7 @@
    "acceptance": "any status change allowed and timestamps correct; priority None sorts last; `label_id` union without duplicates; the three tabs return the expected sets; an unreadable initiative never appears in a view or count; guest and customer 404; sync of the new fields; flows of `ui/planning.md` 4a.1 pass on Chromium and WebKit",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1552",
+   "source": "features/F10-projects-roadmap.md:1554",
    "slice": "",
    "deps": [
     "F10:U-F10-38",
@@ -19147,7 +19147,7 @@
    "acceptance": "RULE-72, 73, section 4.2a; without `resolve` nothing is removed; `resolve` with a `link_ids` list that differs from the recomputed set is `409 resolve_stale` and changes nothing; removal, edge or link insert, events and audit entry are one transaction (a failure after the delete rolls everything back); two concurrent resolves and a concurrent link write: exactly one set of removals (race test, 200 iterations); an unreadable conflicting project or initiative makes `resolve_available` false and the request `422` without naming it; missing atom `403`; relation resolve needs both atoms, link resolve needs `initiative.project.manage`; more than 100 links `422` with `resolve_available=false`; replay with the same `Idempotency-Key` returns the same `201` and `removed_project_links[]`, a body with and without `resolve` never share a replay; `resolve` with no conflict is an ordinary create with an empty list; one `initiative.project_removed` per removed link with `change_group_id` equal to the main event; guest and customer 404; flag off `404 feature_disabled`",
    "size": "M",
    "parallel_with": "U-F10-55",
-   "source": "features/F10-projects-roadmap.md:1558",
+   "source": "features/F10-projects-roadmap.md:1560",
    "slice": "",
    "deps": [
     "F10:U-F10-48",
@@ -19185,7 +19185,7 @@
    "acceptance": "spec `ui/planning.md` 4a.1; the dialog opens from the inline conflict error of the add-parent picker and of the project Initiatives property and reads `extensions.conflicts[]` and `resolve`; text \"N projects will be removed from <initiative> to keep <A> as parent of <B>\" (link case: \"N links of <project> will be removed to add it to <X>\"), list of at most 10 projects with a \"+N more\" line, Cancel changes nothing and is the default focus, the confirm button is labelled with the count; hidden when `resolve_available` is false and the plain error stays; after success a toast \"N projects removed from <initiative>\" (no Undo, a Details popover lists the projects); focus returns to the invoking control; keyboard and axe 0 serious; Chromium and WebKit",
    "size": "M",
    "parallel_with": "U-F10-57",
-   "source": "features/F10-projects-roadmap.md:1559",
+   "source": "features/F10-projects-roadmap.md:1561",
    "slice": "",
    "deps": [
     "F10:U-F10-50",
@@ -19212,7 +19212,7 @@
    "feature": "F10",
    "local_id": "U-F10-71",
    "num": 71,
-   "title": "UI: Settings > Initiative labels page (a view of the shared label table filtered by `applies_to`, scope toggle \"Also usable on projects\", create defaults to initiative, rename, recolour, archive, merge) (Dec 3 2026, decided by the assistant on the owner's delegation W1B7-P9)",
+   "title": "UI: Settings > Initiative labels page (a view of the shared label table filtered by `applies_to`, scope toggle \"Also usable on projects\", create defaults to initiative, rename, recolour, archive, merge) (Dec 3 2026, decided by the assistant on the owner's delegation W1B7-P9, confirmed by the owner Dec 3 2026, batch 39)",
    "side": "ui",
    "files_raw": "`src/features/admin-workspace/initiatives/{InitiativeLabelsPage,LabelScopeToggle}.tsx`",
    "paths": [
@@ -19223,7 +19223,7 @@
    "acceptance": "spec `ui/admin-workspace.md` 3d; route `/admin/initiative-labels`, atom `project.label.manage`, hidden while the flag is off; shows only labels whose `applies_to` contains `initiative`; removing a scope in use shows the count and the 409; a label used by both shows a \"Projects and initiatives\" chip and a delete confirmation naming both counts; axe 0 serious",
    "size": "S",
    "parallel_with": "U-F10-63",
-   "source": "features/F10-projects-roadmap.md:1560",
+   "source": "features/F10-projects-roadmap.md:1562",
    "slice": "",
    "deps": [
     "F10:U-F10-41",
@@ -19259,7 +19259,7 @@
    "acceptance": "flows of `ui/planning.md` 4a pass on Chromium and WebKit (hierarchy flows are in U-F10-51, project-link flows in U-F10-57); flag off hides every entry point",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F10-projects-roadmap.md:1581",
+   "source": "features/F10-projects-roadmap.md:1583",
    "slice": "",
    "deps": [
     "F10:U-F10-39",
@@ -20549,7 +20549,7 @@
    "acceptance": "all of 10.4 measured and recorded; decision per 10.6",
    "size": "L",
    "parallel_with": "F12-U01, F12-U02",
-   "source": "features/F12-documents-collab-editing.md:1491",
+   "source": "features/F12-documents-collab-editing.md:1493",
    "slice": "",
    "deps": [
     "F00:U00"
@@ -20585,7 +20585,7 @@
    "acceptance": "trigger skips `updated_at` for seq-only updates; new tables with RLS pass tenancy test; down migration clean",
    "size": "S",
    "parallel_with": "U02",
-   "source": "features/F12-documents-collab-editing.md:1492",
+   "source": "features/F12-documents-collab-editing.md:1494",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -20619,7 +20619,7 @@
    "acceptance": "4.3 YAML lints (spectral), generated Go stubs compile, mock server serves fixtures incl. error cases",
    "size": "M",
    "parallel_with": "U00, U01",
-   "source": "features/F12-documents-collab-editing.md:1493",
+   "source": "features/F12-documents-collab-editing.md:1495",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -20660,7 +20660,7 @@
    "acceptance": "RULE-1..5, 8 unit tests; list p95 < 150 ms at 100k docs; events `document.created/updated`",
    "size": "M",
    "parallel_with": "U04, U06",
-   "source": "features/F12-documents-collab-editing.md:1494",
+   "source": "features/F12-documents-collab-editing.md:1496",
    "slice": "",
    "deps": [
     "F00:U00",
@@ -20700,7 +20700,7 @@
    "acceptance": "RULE-7, 39; cycle/project deletion cascades; undo restores same batch",
    "size": "S",
    "parallel_with": "U05, U06",
-   "source": "features/F12-documents-collab-editing.md:1495",
+   "source": "features/F12-documents-collab-editing.md:1497",
    "slice": "",
    "deps": [
     "F12:F12-U03"
@@ -20740,7 +20740,7 @@
    "acceptance": "RULE-37; four builtin templates exist; placeholders replaced; one review per cycle",
    "size": "M",
    "parallel_with": "U06",
-   "source": "features/F12-documents-collab-editing.md:1496",
+   "source": "features/F12-documents-collab-editing.md:1498",
    "slice": "",
    "deps": [
     "F12:F12-U03"
@@ -20775,7 +20775,7 @@
    "acceptance": "compact/seed/restore/render contract tests incl. sanitisation, links/mentions extraction, lease; idempotent on `(doc, upto)`",
    "size": "L",
    "parallel_with": "U03",
-   "source": "features/F12-documents-collab-editing.md:1497",
+   "source": "features/F12-documents-collab-editing.md:1499",
    "slice": "",
    "deps": [
     "F12:F12-U00",
@@ -20815,7 +20815,7 @@
    "acceptance": "RULE-26,27,29; restore visible to open room (integration); thinning job unit tested",
    "size": "M",
    "parallel_with": "U08",
-   "source": "features/F12-documents-collab-editing.md:1498",
+   "source": "features/F12-documents-collab-editing.md:1500",
    "slice": "",
    "deps": [
     "F12:F12-U06"
@@ -20849,7 +20849,7 @@
    "acceptance": "RULE-28; golden tests 30 cases; 5 MB doc < 3 s",
    "size": "M",
    "parallel_with": "U07, U09",
-   "source": "features/F12-documents-collab-editing.md:1499",
+   "source": "features/F12-documents-collab-editing.md:1501",
    "slice": "",
    "deps": [
     "F12:F12-U02"
@@ -20884,7 +20884,7 @@
    "acceptance": "RULE-30..32; events `comment.*`; mentions rows; moderate vs own permissions",
    "size": "M",
    "parallel_with": "U07, U10",
-   "source": "features/F12-documents-collab-editing.md:1500",
+   "source": "features/F12-documents-collab-editing.md:1502",
    "slice": "",
    "deps": [
     "F12:F12-U03"
@@ -20920,7 +20920,7 @@
    "acceptance": "RULE-33,35,36; restricted issue filtered (S1 test)",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F12-documents-collab-editing.md:1501",
+   "source": "features/F12-documents-collab-editing.md:1503",
    "slice": "",
    "deps": [
     "F12:F12-U06"
@@ -20958,7 +20958,7 @@
    "acceptance": "tickets per 8.5; `ydoc` gzip within 6 MB; the ticket endpoint calls `collabmode.Gate`: `409 collab_unavailable_infra` when `features.collab=off` (RULE-42), `402 entitlement_required` (`feature=docs.collab`, `addon_available`) and `409 collab_disabled` per RULE-41; Y",
    "size": "M",
    "parallel_with": "U12",
-   "source": "features/F12-documents-collab-editing.md:1502",
+   "source": "features/F12-documents-collab-editing.md:1504",
    "slice": "",
    "deps": [
     "F12:F12-U01",
@@ -20999,7 +20999,7 @@
    "acceptance": "frames per 4.4, RULE-12..24 and 41..52 (410 grace 5 s with `RemoveIfOlder`, 8 s failed-connect rule, 20 ms batching, awareness reduction, frames < 32 KB, ping 4 s with 2+ connections); reserved concurrency `collab_max_concurrency`; with `features.collab=off` nothing is deployed (synth test in F27-I43); integration on Floci (execute-api host URL) or dev stack; Y",
    "size": "L",
    "parallel_with": "U13",
-   "source": "features/F12-documents-collab-editing.md:1503",
+   "source": "features/F12-documents-collab-editing.md:1505",
    "slice": "",
    "deps": [
     "F12:F12-U00",
@@ -21040,7 +21040,7 @@
    "acceptance": "same protocol suite passes; two nodes via LISTEN/NOTIFY; real close codes; compose profile `collab` off by default; S-4 threshold 5 s; Fargate/ALB construct is F27-I46; Y",
    "size": "M",
    "parallel_with": "U12",
-   "source": "features/F12-documents-collab-editing.md:1504",
+   "source": "features/F12-documents-collab-editing.md:1506",
    "slice": "",
    "deps": [
     "F12:F12-U00",
@@ -21077,7 +21077,7 @@
    "acceptance": "RULE-14, 20; idle room compacts after 300 s; revoke < 1 s",
    "size": "M",
    "parallel_with": "U15",
-   "source": "features/F12-documents-collab-editing.md:1505",
+   "source": "features/F12-documents-collab-editing.md:1507",
    "slice": "",
    "deps": [
     "F12:F12-U12"
@@ -21117,7 +21117,7 @@
    "acceptance": "12.2, 12.6, 12.8: soft lock TTL `docs.lock.ttl_s` renewed by heartbeat, fencing `lock_epoch` rejects stale writers (`409 lock_lost`), `content_version` check (`409 version_conflict` with current object), save derives text/links/mentions synchronously, `GET edit-lock` for banner/poll, expired locks swept in 60 s; two-user race with `-race` yields exactly one holder; renew by the same holder after expiry succeeds only if nobody acquired",
    "size": "M",
    "parallel_with": "U12",
-   "source": "features/F12-documents-collab-editing.md:1506",
+   "source": "features/F12-documents-collab-editing.md:1508",
    "slice": "",
    "deps": [
     "F12:F12-U03",
@@ -21157,7 +21157,7 @@
    "acceptance": "RULE-1, 38; zip contents verified; audit rows",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F12-documents-collab-editing.md:1507",
+   "source": "features/F12-documents-collab-editing.md:1509",
    "slice": "",
    "deps": [
     "F12:F12-U03",
@@ -21197,7 +21197,7 @@
    "acceptance": "9.6 parity test green; markdown roundtrip fixtures; `doc` profile loads lazily",
    "size": "L",
    "parallel_with": "U18",
-   "source": "features/F12-documents-collab-editing.md:1508",
+   "source": "features/F12-documents-collab-editing.md:1510",
    "slice": "",
    "deps": [],
    "soft_deps": [
@@ -21235,7 +21235,7 @@
    "acceptance": "virtualised tree 5k nodes 60 fps; DnD + keyboard move; offline create; a11y tree",
    "size": "L",
    "parallel_with": "U17",
-   "source": "features/F12-documents-collab-editing.md:1509",
+   "source": "features/F12-documents-collab-editing.md:1511",
    "slice": "",
    "deps": [
     "F12:F12-U02"
@@ -21275,7 +21275,7 @@
    "acceptance": "open from cache < 100 ms; states per 9.2; title autosave with 409 handling",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F12-documents-collab-editing.md:1510",
+   "source": "features/F12-documents-collab-editing.md:1512",
    "slice": "",
    "deps": [
     "F12:F12-U17",
@@ -21313,7 +21313,7 @@
    "acceptance": "RULES 15,18,19; offline outbox replay test; reconnect backoff; Y",
    "size": "L",
    "parallel_with": "U19",
-   "source": "features/F12-documents-collab-editing.md:1511",
+   "source": "features/F12-documents-collab-editing.md:1513",
    "slice": "",
    "deps": [
     "F12:F12-U12",
@@ -21349,7 +21349,7 @@
    "acceptance": "anchors survive remote edits; orphan state; `Shift+Q`; virtualised",
    "size": "M",
    "parallel_with": "U22",
-   "source": "features/F12-documents-collab-editing.md:1512",
+   "source": "features/F12-documents-collab-editing.md:1514",
    "slice": "",
    "deps": [
     "F12:F12-U09",
@@ -21384,7 +21384,7 @@
    "acceptance": "restore flow, a11y markers, keyset list",
    "size": "M",
    "parallel_with": "U21",
-   "source": "features/F12-documents-collab-editing.md:1513",
+   "source": "features/F12-documents-collab-editing.md:1515",
    "slice": "",
    "deps": [
     "F12:F12-U07",
@@ -21422,7 +21422,7 @@
    "acceptance": "restricted chip, no-access embed placeholder, allow-list hosts",
    "size": "M",
    "parallel_with": "U21",
-   "source": "features/F12-documents-collab-editing.md:1514",
+   "source": "features/F12-documents-collab-editing.md:1516",
    "slice": "",
    "deps": [
     "F12:F12-U10",
@@ -21458,7 +21458,7 @@
    "acceptance": "state machine 12.3 with all states and transitions covered by unit tests; banner \"X is editing\" with live since-time; Request edit access, grant/deny prompt for the holder, Take over after timeout; acquire on first keystroke or `E`; heartbeat, idle release, offline holding; read-only poll with `If-None-Match` `content_version`; a11y 12.11",
    "size": "L",
    "parallel_with": "U20",
-   "source": "features/F12-documents-collab-editing.md:1515",
+   "source": "features/F12-documents-collab-editing.md:1517",
    "slice": "",
    "deps": [
     "F12:F12-U15",
@@ -21497,7 +21497,7 @@
    "acceptance": "zip job toast, copy link once, restore from trash",
    "size": "S",
    "parallel_with": "U24",
-   "source": "features/F12-documents-collab-editing.md:1516",
+   "source": "features/F12-documents-collab-editing.md:1518",
    "slice": "",
    "deps": [
     "F12:F12-U16"
@@ -21532,7 +21532,7 @@
    "acceptance": "all keys of 9.8 and 12.11 exist; pseudo-locale test no overflow in banners and dialogs; German long-string snapshot of the lock banner",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F12-documents-collab-editing.md:1517",
+   "source": "features/F12-documents-collab-editing.md:1519",
    "slice": "",
    "deps": [
     "F12:F12-U19"
@@ -21566,7 +21566,7 @@
    "acceptance": "section 12 (observability) metrics emitted; alarms deploy",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F12-documents-collab-editing.md:1518",
+   "source": "features/F12-documents-collab-editing.md:1520",
    "slice": "",
    "deps": [
     "F12:F12-U12"
@@ -21600,7 +21600,7 @@
    "acceptance": "OpenAPI conformance for all operations + protocol schema tests",
    "size": "M",
    "parallel_with": "any",
-   "source": "features/F12-documents-collab-editing.md:1519",
+   "source": "features/F12-documents-collab-editing.md:1521",
    "slice": "",
    "deps": [
     "F12:F12-U02",
@@ -21636,7 +21636,7 @@
    "acceptance": "deterministic fixtures; `dq seed docs` works",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F12-documents-collab-editing.md:1520",
+   "source": "features/F12-documents-collab-editing.md:1522",
    "slice": "",
    "deps": [
     "F12:F12-U02"
@@ -21674,7 +21674,7 @@
    "acceptance": "all pass in CI on Floci or container collab; flaky budget 0",
    "size": "M",
    "parallel_with": "last",
-   "source": "features/F12-documents-collab-editing.md:1521",
+   "source": "features/F12-documents-collab-editing.md:1523",
    "slice": "",
    "deps": [
     "F12:F12-U00",
@@ -21767,7 +21767,7 @@
    "acceptance": "R-F12-13..15 columns and tables with RLS pass the tenancy test; `content_version` bumped only by content writes (trigger test); a heartbeat that only renews `edit_lock_until` bumps neither `updated_at` nor a sync id, while holder, epoch or idle changes do (the banner needs the delta); settings seeds apply (`docs.collab.enabled=false`, `max_editors_per_room=10`, `instance_max_editors=25`); down migration clean",
    "size": "S",
    "parallel_with": "U02",
-   "source": "features/F12-documents-collab-editing.md:1522",
+   "source": "features/F12-documents-collab-editing.md:1524",
    "slice": "",
    "deps": [
     "F12:F12-U01"
@@ -21804,7 +21804,7 @@
    "acceptance": "RULE-41 truth table (all rows, team override, instance override) green; `402 entitlement_required` carries `feature=docs.collab` and `addon_available`; RULE-44: admin 2..20 accepted, 21 refused `403 cap_requires_superadmin`, superadmin up to the instance cap, instance cap above 25 flagged `needs_retest` and audited; add-on lapse flips the effective mode within one cache TTL; no collab transport advertised when infra is off",
    "size": "M",
    "parallel_with": "U31",
-   "source": "features/F12-documents-collab-editing.md:1523",
+   "source": "features/F12-documents-collab-editing.md:1525",
    "slice": "",
    "deps": [
     "F12:F12-U01",
@@ -21847,7 +21847,7 @@
    "acceptance": "flow 12.4: one pending row per requester (max 5 FIFO), grant hands over atomically with epoch+1, deny notifies, request timeout `docs.lock.request_timeout_s` enables takeover, takeover also allowed on expired lock, idle holder (`docs.lock.idle_release_s`) or `doc.lock`; every takeover preserves the previous holder's draft; audited; grant and takeover at the same instant leaves exactly one holder (race test)",
    "size": "M",
    "parallel_with": "U34",
-   "source": "features/F12-documents-collab-editing.md:1524",
+   "source": "features/F12-documents-collab-editing.md:1526",
    "slice": "",
    "deps": [
     "F12:F12-U15",
@@ -21892,7 +21892,7 @@
    "acceptance": "PUT/GET/DELETE draft per user per document (5 MB cap, 30-day expiry, `base_content_version`); merge preview classifies hunks `mine_only`, `theirs_only`, `same`, `conflict` (40 golden cases: non-overlapping auto-merge, overlapping conflict, moved block, table cell, list item); applying a resolution yields valid ADR-007 JSON; 5 MB document preview < 3 s; rate cost 10",
    "size": "L",
    "parallel_with": "U33",
-   "source": "features/F12-documents-collab-editing.md:1525",
+   "source": "features/F12-documents-collab-editing.md:1527",
    "slice": "",
    "deps": [
     "F12:F12-U03",
@@ -21935,7 +21935,7 @@
    "acceptance": "12.10: enable with an active lock waits for release or `docs.mode.handover_grace_s` then breaks the lock keeping the holder's draft; disable closes rooms with `4500`, compacts `fresh=true`, bumps `content_version`, sets `content_mode='lock'`; add-on lapse, plan downgrade and setting flips trigger the right path within 5 min; idempotent; audited; property test of 200 random interleavings (edit, save, takeover, enable, disable) never loses an acknowledged edit; Y for the yjs half",
    "size": "L",
    "parallel_with": "U36",
-   "source": "features/F12-documents-collab-editing.md:1526",
+   "source": "features/F12-documents-collab-editing.md:1528",
    "slice": "",
    "deps": [
     "F12:F12-U06",
@@ -21977,7 +21977,7 @@
    "acceptance": "local draft written within 1 s of a change (IndexedDB `draqen:<ws>:<user>:draft:<docId>`), server draft every `docs.lock.draft_interval_s` (5 s, dirty only, compressed, delta; U40); after crash, takeover or offline the bar offers Restore, Compare, Discard; 100 forced reloads lose nothing; serialisation in a worker, long task < 50 ms with a 5 MB document",
    "size": "M",
    "parallel_with": "U37",
-   "source": "features/F12-documents-collab-editing.md:1527",
+   "source": "features/F12-documents-collab-editing.md:1529",
    "slice": "",
    "deps": [
     "F12:F12-U19",
@@ -22016,7 +22016,7 @@
    "acceptance": "hunks from the preview; Keep mine, Keep theirs, Keep both per hunk plus All mine and All theirs; auto-merged hunks collapsed; fully keyboard operable; result saved with `reason='merge'`; states loading, error and `too_large` (falls back to Copy my changes); +/- text markers not colour only; i18n",
    "size": "M",
    "parallel_with": "U38",
-   "source": "features/F12-documents-collab-editing.md:1528",
+   "source": "features/F12-documents-collab-editing.md:1530",
    "slice": "",
    "deps": [
     "F12:F12-U19",
@@ -22055,7 +22055,7 @@
    "acceptance": "switch disabled with `docs.collab.not_entitled` when the entitlement is missing (add-on hint when `addon_available`); max-editors stepper 2..20 for admins, 21+ read-only with `docs.collab.ask_superadmin`; effective value with source badge (workspace, team, instance cap); confirmation dialog describing the hand-over on enable and disable; team override row; axe 0 violations",
    "size": "M",
    "parallel_with": "U37",
-   "source": "features/F12-documents-collab-editing.md:1529",
+   "source": "features/F12-documents-collab-editing.md:1531",
    "slice": "",
    "deps": [
     "F12:F12-U32",
@@ -22095,7 +22095,7 @@
    "acceptance": "scenarios of section 13 (lock) pass: two-user request, grant, deny, timeout, takeover; offline holder; merge dialog; enable and disable collab with open documents; with `features.collab=off` the network log shows no socket and no `collab-ticket` call; flake budget 0",
    "size": "M",
    "parallel_with": "last",
-   "source": "features/F12-documents-collab-editing.md:1530",
+   "source": "features/F12-documents-collab-editing.md:1532",
    "slice": "",
    "deps": [
     "F12:F12-U33",
@@ -22142,7 +22142,7 @@
    "acceptance": "12.15 condition 1: per-request cap `docs.lock.draft_max_kb` (256) answered `413 draft_too_large` with `{max_kb, suggest:'delta'}`; gzip and zstd `Content-Encoding` accepted; delta append (`doc_draft_deltas`) with compaction into the base row every 60 s or 20 deltas; unchanged hash and stale `seq` skipped without a write; bursts coalesced (one write per interval); load test 100 editors x 100 KB document: WAL < 400 MB/h (target; S2b measured 1.6 GB/h without it) and draft PUT p95 < 100 ms; 100 editors x 20 KB WAL <= 372 MB/h (no regression); metrics `docs.draft.bytes`, `docs.draft.skipped`, `docs.draft.rejected_too_large`",
    "size": "M",
    "parallel_with": "U36",
-   "source": "features/F12-documents-collab-editing.md:1531",
+   "source": "features/F12-documents-collab-editing.md:1533",
    "slice": "",
    "deps": [
     "F12:F12-U34"
@@ -22180,7 +22180,7 @@
    "acceptance": "12.15 condition 2: heartbeat and draft autosave timers live in a dedicated Worker (SharedWorker where supported, one beat per user and document across tabs); `visibilitychange` and `pageshow` send an immediate heartbeat and draft flush; banner `docs.lock.expiring` (`role=status`) when the last acknowledged heartbeat is older than ttl minus `docs.lock.ui_warn_s` and no beat is in flight; hidden-tab polls follow the server `X-Poll-Interval` (x4, capped 60 s); unit tests with fake timers for throttled timers (once per 60 s) and a frozen tab (resume sends heartbeat first); e2e on Chromium, Firefox and WebKit with a 5-minute hidden tab keeps the lock",
    "size": "M",
    "parallel_with": "U39",
-   "source": "features/F12-documents-collab-editing.md:1532",
+   "source": "features/F12-documents-collab-editing.md:1534",
    "slice": "",
    "deps": [
     "F12:F12-U24",
@@ -23414,7 +23414,7 @@
    "acceptance": "applies on a DB with 1M issues in < 5 min (index concurrently); RLS on `customer_projects`; up/down idempotent; `EXPLAIN` of list queries uses the new indexes",
    "size": "M",
    "parallel_with": "U-02, U-03",
-   "source": "features/F14-customers.md:2004",
+   "source": "features/F14-customers.md:2006",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -23452,7 +23452,7 @@
    "acceptance": "seed: 3 tiers, 200 customers (10k via flag), 2000 contacts, 500 requests, 3 merged customers; MSW bodies validate against `contract/customers.yaml`",
    "size": "M",
    "parallel_with": "U-01, U-03",
-   "source": "features/F14-customers.md:2005",
+   "source": "features/F14-customers.md:2007",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -23484,7 +23484,7 @@
    "acceptance": "Spectral clean, all `$ref` resolve, Go + TS generation compiles",
    "size": "S",
    "parallel_with": "U-01, U-02",
-   "source": "features/F14-customers.md:2006",
+   "source": "features/F14-customers.md:2008",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -23523,7 +23523,7 @@
    "acceptance": "RULE-1..9; keyset on the 6 sorts; financial stripping; `expected_version` 409; list p95 < 150 ms at 10k rows",
    "size": "L",
    "parallel_with": "U-05, U-06",
-   "source": "features/F14-customers.md:2007",
+   "source": "features/F14-customers.md:2009",
    "slice": "",
    "deps": [
     "F14:U-01",
@@ -23565,7 +23565,7 @@
    "acceptance": "RULE-2, 4, 5, 6; tier archive needs move; summary equals counters; groups < 20 ms at 10k",
    "size": "M",
    "parallel_with": "U-06, U-07",
-   "source": "features/F14-customers.md:2008",
+   "source": "features/F14-customers.md:2010",
    "slice": "",
    "deps": [
     "F14:U-04"
@@ -23606,7 +23606,7 @@
    "acceptance": "RULE-10..16; race test (concurrent creates of one email -> one success); move keeps tickets",
    "size": "L",
    "parallel_with": "U-05, U-07",
-   "source": "features/F14-customers.md:2009",
+   "source": "features/F14-customers.md:2011",
    "slice": "",
    "deps": [
     "F14:U-04"
@@ -23647,7 +23647,7 @@
    "acceptance": "RULE-19..22; fake-resolver DNS check; auto_join needs verified; parent-domain resolution; `IsDomainVerified` contract test",
    "size": "M",
    "parallel_with": "U-05, U-06",
-   "source": "features/F14-customers.md:2010",
+   "source": "features/F14-customers.md:2012",
    "slice": "",
    "deps": [
     "F14:U-04"
@@ -23684,7 +23684,7 @@
    "acceptance": "RULE-71; `own_only` edit; link/unlink events",
    "size": "S",
    "parallel_with": "U-09",
-   "source": "features/F14-customers.md:2011",
+   "source": "features/F14-customers.md:2013",
    "slice": "",
    "deps": [
     "F14:U-04"
@@ -23725,7 +23725,7 @@
    "acceptance": "RULE-23..29; rollup in same tx; no `issues.version` bump; revenue null without financial; top-requested uses 02 index 16 (EXPLAIN test)",
    "size": "L",
    "parallel_with": "U-08, U-10",
-   "source": "features/F14-customers.md:2012",
+   "source": "features/F14-customers.md:2014",
    "slice": "",
    "deps": [
     "F14:U-04"
@@ -23763,7 +23763,7 @@
    "acceptance": "RULE-3, 55..58; property tests (JPY/KWD/USD, half-up, identity); rebase idempotent; missing-rate notice dedupe",
    "size": "M",
    "parallel_with": "U-09, U-11",
-   "source": "features/F14-customers.md:2013",
+   "source": "features/F14-customers.md:2015",
    "slice": "",
    "deps": [
     "F14:U-04"
@@ -23804,7 +23804,7 @@
    "acceptance": "RULE-30..34; golden tests of score/bands/hysteresis; nightly job on 10k customers < 60 s; weights validation",
    "size": "L",
    "parallel_with": "U-10, U-12",
-   "source": "features/F14-customers.md:2014",
+   "source": "features/F14-customers.md:2016",
    "slice": "",
    "deps": [
     "F14:U-04",
@@ -23841,7 +23841,7 @@
    "acceptance": "RULE-70; consumer idempotent; lag <= 10 s p95 in integration; reconcile repairs injected drift",
    "size": "M",
    "parallel_with": "U-11, U-13",
-   "source": "features/F14-customers.md:2015",
+   "source": "features/F14-customers.md:2017",
    "slice": "",
    "deps": [
     "F14:U-04"
@@ -23882,7 +23882,7 @@
    "acceptance": "RULE-49..54; scope cache invalidation; cost levels; event + audit; team-scope mode write rejected",
    "size": "L",
    "parallel_with": "U-12, U-14",
-   "source": "features/F14-customers.md:2016",
+   "source": "features/F14-customers.md:2018",
    "slice": "",
    "deps": [
     "F14:U-04"
@@ -23915,7 +23915,7 @@
    "acceptance": "`customers.VisibilityFilter(ctx context.Context, tx pgx.Tx, customerID uuid.UUID) (visibility.Fragment, error)` (F00 `visibility.LayerProvider` contract; replaces the `(frag, args, err)` spelling used by F04). Test: customer sees only `customer_shared` issues of own org; tenant isolation",
    "size": "S",
    "parallel_with": "F04-U17",
-   "source": "features/F14-customers.md:2017",
+   "source": "features/F14-customers.md:2019",
    "slice": "",
    "deps": [
     "F14:U-05",
@@ -23959,7 +23959,7 @@
    "acceptance": "RULE-35..43; resumable after kill mid-batch; undo restores exact snapshot; 7-day boundary with fake clock; chain refused",
    "size": "L",
    "parallel_with": "U-13, U-15",
-   "source": "features/F14-customers.md:2018",
+   "source": "features/F14-customers.md:2020",
    "slice": "",
    "deps": [
     "F14:U-04",
@@ -24004,7 +24004,7 @@
    "acceptance": "RULE-44, 45; 50k-row dry run < 60 s; error CSV; rollback test",
    "size": "M",
    "parallel_with": "U-14, U-16",
-   "source": "features/F14-customers.md:2019",
+   "source": "features/F14-customers.md:2021",
    "slice": "",
    "deps": [
     "F14:U-04",
@@ -24045,7 +24045,7 @@
    "acceptance": "RULE-46..48; per-item savepoints; idempotent replay; field-owner lock test",
    "size": "M",
    "parallel_with": "U-15",
-   "source": "features/F14-customers.md:2020",
+   "source": "features/F14-customers.md:2022",
    "slice": "",
    "deps": [
     "F14:U-04",
@@ -24086,7 +24086,7 @@
    "acceptance": "RULE-17, 18, 59..61, 68; customer actor gets 403 on every other F14 path; own/org/shared scopes verified",
    "size": "L",
    "parallel_with": "U-14..U-16",
-   "source": "features/F14-customers.md:2021",
+   "source": "features/F14-customers.md:2023",
    "slice": "",
    "deps": [
     "F14:U-06",
@@ -24122,7 +24122,7 @@
    "acceptance": "every event of 5.1 has a typed constructor tested against the catalogue payload; jobs registered with queues",
    "size": "S",
    "parallel_with": "most",
-   "source": "features/F14-customers.md:2022",
+   "source": "features/F14-customers.md:2024",
    "slice": "",
    "deps": [
     "F14:U-04"
@@ -24161,7 +24161,7 @@
    "acceptance": "10k rows at 60 fps (Playwright trace); keyboard nav; empty/loading/error/forbidden/offline states; saved views",
    "size": "L",
    "parallel_with": "U-20, U-22",
-   "source": "features/F14-customers.md:2023",
+   "source": "features/F14-customers.md:2025",
    "slice": "",
    "deps": [
     "F14:U-02",
@@ -24202,7 +24202,7 @@
    "acceptance": "optimistic edit + rollback on 409; synced-field lock; pending approvals; a11y checks",
    "size": "L",
    "parallel_with": "U-19, U-21",
-   "source": "features/F14-customers.md:2024",
+   "source": "features/F14-customers.md:2026",
    "slice": "",
    "deps": [
     "F14:U-02",
@@ -24243,7 +24243,7 @@
    "acceptance": "request capture inserts optimistic row; link updates demand pill from response; widget hides revenue without financial read",
    "size": "L",
    "parallel_with": "U-20, U-22",
-   "source": "features/F14-customers.md:2025",
+   "source": "features/F14-customers.md:2027",
    "slice": "",
    "deps": [
     "F14:U-02",
@@ -24283,7 +24283,7 @@
    "acceptance": "preview before save, confirm when `newly_hidden>0`; copyable DNS instructions; merge flow with progress + Undo banner (fake-clock e2e)",
    "size": "L",
    "parallel_with": "U-19..U-21",
-   "source": "features/F14-customers.md:2026",
+   "source": "features/F14-customers.md:2028",
    "slice": "",
    "deps": [
     "F14:U-02",
@@ -24323,7 +24323,7 @@
    "acceptance": "live weight sum; rate-table validation; stale/missing banners; import dry-run report; keyboard tier reorder",
    "size": "L",
    "parallel_with": "U-19..U-22",
-   "source": "features/F14-customers.md:2027",
+   "source": "features/F14-customers.md:2029",
    "slice": "",
    "deps": [
     "F14:U-02",
@@ -24362,7 +24362,7 @@
    "acceptance": "layout by member_type; staff routes 403; phone-first; persisted cache opens < 100 ms",
    "size": "L",
    "parallel_with": "U-25",
-   "source": "features/F14-customers.md:2028",
+   "source": "features/F14-customers.md:2030",
    "slice": "",
    "deps": [
     "F14:U-02",
@@ -24403,7 +24403,7 @@
    "acceptance": "RULE-61..67; draft survives reload; idempotent submit; customer-safe gate dialog; 404 page identical for hidden/unknown",
    "size": "L",
    "parallel_with": "U-24",
-   "source": "features/F14-customers.md:2029",
+   "source": "features/F14-customers.md:2031",
    "slice": "",
    "deps": [
     "F14:U-02",
@@ -24442,7 +24442,7 @@
    "acceptance": "no hard-coded strings (lint), `en-XA` screenshots, axe 0 serious violations",
    "size": "M",
    "parallel_with": "U-27",
-   "source": "features/F14-customers.md:2030",
+   "source": "features/F14-customers.md:2032",
    "slice": "",
    "deps": [
     "F14:U-19",
@@ -24487,7 +24487,7 @@
    "acceptance": "every operation validated for request/response/errors; permission matrix over `x-permission` for 12 role codes",
    "size": "M",
    "parallel_with": "U-28",
-   "source": "features/F14-customers.md:2031",
+   "source": "features/F14-customers.md:2033",
    "slice": "",
    "deps": [
     "F14:U-03",
@@ -24548,7 +24548,7 @@
    "acceptance": "tenant isolation, IDOR, customer ceiling, visibility fuzz, injection (filter AST, `q`), CSV formula injection (cells starting `= + - @` stored literally, exported with a leading `'`)",
    "size": "M",
    "parallel_with": "U-27",
-   "source": "features/F14-customers.md:2032",
+   "source": "features/F14-customers.md:2034",
    "slice": "",
    "deps": [
     "F14:U-04",
@@ -24609,7 +24609,7 @@
    "acceptance": "scenarios of 11.3 green; budgets of 11.5 met",
    "size": "M",
    "parallel_with": "U-30",
-   "source": "features/F14-customers.md:2033",
+   "source": "features/F14-customers.md:2035",
    "slice": "",
    "deps": [
     "F14:U-04",
@@ -24671,7 +24671,7 @@
    "acceptance": "12 journeys of 11.9 pass on Chromium + WebKit; portal on a phone viewport",
    "size": "L",
    "parallel_with": "U-29",
-   "source": "features/F14-customers.md:2034",
+   "source": "features/F14-customers.md:2036",
    "slice": "",
    "deps": [
     "F14:U-04",
@@ -24745,7 +24745,7 @@
    "acceptance": "documents import columns, FX behaviour, merge/undo, visibility precedence table",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F14-customers.md:2035",
+   "source": "features/F14-customers.md:2037",
    "slice": "",
    "deps": [
     "F14:U-01",
@@ -24839,7 +24839,7 @@
    "acceptance": "Registers `syncapi.Provider{Type, Bootstrap, Hydrate, Coarse}` for Customer (staff, lite projection) with `authz.SQL` projection in Hydrate; tombstone reasons `deleted` and `access_revoked`; no existence leak for `out_of_scope`. Test: leak matrix (customer, guest, team change) and Hydrate(500 ids) p95 < 120 ms",
    "size": "S",
    "parallel_with": "F17-U14",
-   "source": "features/F14-customers.md:2036",
+   "source": "features/F14-customers.md:2038",
    "slice": "",
    "deps": [
     "F14:U-04",
@@ -24875,7 +24875,7 @@
    "acceptance": "RULE-17; `customers.invite_any_domain` default false, only instance superadmin can set (workspace Owner 403); customer admin invite to foreign domain -> `invite_domain_not_allowed`; flag true allows and audits",
    "size": "S",
    "parallel_with": "U-35",
-   "source": "features/F14-customers.md:2037",
+   "source": "features/F14-customers.md:2039",
    "slice": "",
    "deps": [
     "F02:F02-46",
@@ -24914,7 +24914,7 @@
    "acceptance": "RULE-74, 75; `LinkedProjectIDs(ctx, customerID)` used by F10 share renderer; org with no links -> empty list; granted issue from another org returns `customer: null`; leak matrix row green",
    "size": "S",
    "parallel_with": "U-34",
-   "source": "features/F14-customers.md:2038",
+   "source": "features/F14-customers.md:2040",
    "slice": "",
    "deps": [
     "F14:U-08",
@@ -24956,7 +24956,7 @@
    "acceptance": "connect (prod+sandbox) with PKCE, token refresh, incremental pull by `SystemModstamp`, push for `both` fields, `Sforce-Limit-Info` 80 % stop, 401 -> needs_reauth; against recorded fixtures",
    "size": "L",
    "parallel_with": "U-37",
-   "source": "features/F14-customers.md:2039",
+   "source": "features/F14-customers.md:2041",
    "slice": "",
    "deps": [
     "F14:U-16",
@@ -24996,7 +24996,7 @@
    "acceptance": "OAuth with refresh, search-API incremental pull by `hs_lastmodifieddate`, association contact->company, 429 `Retry-After` handling, push for `both` fields; recorded fixtures",
    "size": "L",
    "parallel_with": "U-36",
-   "source": "features/F14-customers.md:2040",
+   "source": "features/F14-customers.md:2042",
    "slice": "",
    "deps": [
     "F14:U-16",
@@ -25036,7 +25036,7 @@
    "acceptance": "transforms table-driven (enum_map, currency_minor, domain_list), validation rules, preview does no writes, mapping versioned, defaults per connector",
    "size": "M",
    "parallel_with": "U-36",
-   "source": "features/F14-customers.md:2041",
+   "source": "features/F14-customers.md:2043",
    "slice": "",
    "deps": [
     "F14:U-16"
@@ -25074,7 +25074,7 @@
    "acceptance": "cron incl. DST, resumable backfill, four conflict policies with golden table, loop prevention, `partial` runs keep cursor, 3 failures -> connection error + notice",
    "size": "L",
    "parallel_with": "U-40",
-   "source": "features/F14-customers.md:2042",
+   "source": "features/F14-customers.md:2044",
    "slice": "",
    "deps": [
     "F14:U-16",
@@ -25111,7 +25111,7 @@
    "acceptance": "token bucket and jittered backoff deterministic with fake clock; daily budget stop and resume; 429/503/Retry-After table",
    "size": "S",
    "parallel_with": "U-39",
-   "source": "features/F14-customers.md:2043",
+   "source": "features/F14-customers.md:2045",
    "slice": "",
    "deps": [
     "F14:U-16"
@@ -25146,7 +25146,7 @@
    "acceptance": "all endpoints of 8.8.1 enforce `crm_<system>` entitlement (402), `customer.manage`, tenant isolation; events and audit rows; contract conforms",
    "size": "M",
    "parallel_with": "U-42",
-   "source": "features/F14-customers.md:2044",
+   "source": "features/F14-customers.md:2046",
    "slice": "",
    "deps": [
     "F14:U-16",
@@ -25187,7 +25187,7 @@
    "acceptance": "OAuth wizard with copy-callback step, mapping editor with preview diff, schedule/policy forms, runs table with conflicts, states (loading, empty, error, needs_reauth, forbidden), keyboard + aria, pseudo-locale",
    "size": "L",
    "parallel_with": "U-41",
-   "source": "features/F14-customers.md:2045",
+   "source": "features/F14-customers.md:2047",
    "slice": "",
    "deps": [
     "F14:U-41"
@@ -25224,7 +25224,7 @@
    "acceptance": "per connector: connect, backfill 10k accounts, incremental, delete -> archive, each conflict policy, rate-limit pause/resume, revoked token, mapping change; e2e wizard-to-first-sync on mock CRM servers",
    "size": "L",
    "parallel_with": "",
-   "source": "features/F14-customers.md:2046",
+   "source": "features/F14-customers.md:2048",
    "slice": "",
    "deps": [
     "F14:U-36",
@@ -25270,7 +25270,7 @@
    "acceptance": "up/down apply on empty and populated DB; indexes created `CONCURRENTLY`; `claim_due_sla` only executable by `draqen_system`; RLS unchanged",
    "size": "S",
    "parallel_with": "U02, U18",
-   "source": "features/F15-sla-calendars.md:1881",
+   "source": "features/F15-sla-calendars.md:1883",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -25308,7 +25308,7 @@
    "acceptance": "V17-V21 pass; gap/overlap rules; cache evicts on version change",
    "size": "M",
    "parallel_with": "U01, U03*",
-   "source": "features/F15-sla-calendars.md:1882",
+   "source": "features/F15-sla-calendars.md:1884",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -25342,7 +25342,7 @@
    "acceptance": "V1-V24 and P1-P6 pass; Advance p99 < 50 us typical (benchmark)",
    "size": "M",
    "parallel_with": "U04",
-   "source": "features/F15-sla-calendars.md:1883",
+   "source": "features/F15-sla-calendars.md:1885",
    "slice": "",
    "deps": [
     "F15:U02"
@@ -25376,7 +25376,7 @@
    "acceptance": "CRUD with RLS tests; composite FK errors mapped; keyset lists",
    "size": "M",
    "parallel_with": "U03, U05",
-   "source": "features/F15-sla-calendars.md:1884",
+   "source": "features/F15-sla-calendars.md:1886",
    "slice": "",
    "deps": [
     "F15:U01"
@@ -25409,7 +25409,7 @@
    "acceptance": "precedence table tests incl. disabled/team mismatch; trace complete; cache probe",
    "size": "M",
    "parallel_with": "U03",
-   "source": "features/F15-sla-calendars.md:1885",
+   "source": "features/F15-sla-calendars.md:1887",
    "slice": "",
    "deps": [
     "F15:U04"
@@ -25450,7 +25450,7 @@
    "acceptance": "S1, S2, S6; RULE-1..20; `issue_support.sla_*` written per 8.7; no-op writes skipped",
    "size": "L",
    "parallel_with": "U10, U14",
-   "source": "features/F15-sla-calendars.md:1886",
+   "source": "features/F15-sla-calendars.md:1888",
    "slice": "",
    "deps": [
     "F15:U03",
@@ -25491,7 +25491,7 @@
    "acceptance": "S3, S4, S5, S7, S11, S12; RULE-8, 15, 16, 31",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F15-sla-calendars.md:1887",
+   "source": "features/F15-sla-calendars.md:1889",
    "slice": "",
    "deps": [
     "F15:U06"
@@ -25526,7 +25526,7 @@
    "acceptance": "in-tx hook invoked by issues/comments; async consumer idempotent (double delivery test); payloads match addendum",
    "size": "M",
    "parallel_with": "U09, U10",
-   "source": "features/F15-sla-calendars.md:1888",
+   "source": "features/F15-sla-calendars.md:1890",
    "slice": "",
    "deps": [
     "F15:U06"
@@ -25560,7 +25560,7 @@
    "acceptance": "S8, S9, S10; duplicate messages fire once; catch-up; imminent delayed messages",
    "size": "M",
    "parallel_with": "U10",
-   "source": "features/F15-sla-calendars.md:1889",
+   "source": "features/F15-sla-calendars.md:1891",
    "slice": "",
    "deps": [
     "F15:U07",
@@ -25598,7 +25598,7 @@
    "acceptance": "RULE-38..42; 409/422 paths; audit security row; idempotency",
    "size": "M",
    "parallel_with": "U11, U14",
-   "source": "features/F15-sla-calendars.md:1890",
+   "source": "features/F15-sla-calendars.md:1892",
    "slice": "",
    "deps": [
     "F15:U06"
@@ -25634,7 +25634,7 @@
    "acceptance": "RULE-43, 46; section diff permissions; limits; contract tests",
    "size": "L",
    "parallel_with": "U12, U13",
-   "source": "features/F15-sla-calendars.md:1891",
+   "source": "features/F15-sla-calendars.md:1893",
    "slice": "",
    "deps": [
     "F15:U04"
@@ -25669,7 +25669,7 @@
    "acceptance": "RULE-47; etag conflicts; trace output",
    "size": "S",
    "parallel_with": "U11, U13",
-   "source": "features/F15-sla-calendars.md:1892",
+   "source": "features/F15-sla-calendars.md:1894",
    "slice": "",
    "deps": [
     "F15:U05"
@@ -25705,7 +25705,7 @@
    "acceptance": "RULE-18..22; 03 publish tx integration test; job resumable",
    "size": "M",
    "parallel_with": "U11, U12",
-   "source": "features/F15-sla-calendars.md:1893",
+   "source": "features/F15-sla-calendars.md:1895",
    "slice": "",
    "deps": [
     "F15:U06"
@@ -25744,7 +25744,7 @@
    "acceptance": "RULE-32..37; ICS fixtures (RRULE, all-day, invalid); preview segments match vectors; limits",
    "size": "L",
    "parallel_with": "U10, U11",
-   "source": "features/F15-sla-calendars.md:1894",
+   "source": "features/F15-sla-calendars.md:1896",
    "slice": "",
    "deps": [
     "F15:U03",
@@ -25785,7 +25785,7 @@
    "acceptance": "RULE-44, 45, 48, 52; resumable batches; dry-run equals job outcome on fixture",
    "size": "M",
    "parallel_with": "U16",
-   "source": "features/F15-sla-calendars.md:1895",
+   "source": "features/F15-sla-calendars.md:1897",
    "slice": "",
    "deps": [
     "F15:U07",
@@ -25823,7 +25823,7 @@
    "acceptance": "compliance/percentile vectors; team scope intersection; restricted_hidden; CSV export",
    "size": "M",
    "parallel_with": "U15, U17",
-   "source": "features/F15-sla-calendars.md:1896",
+   "source": "features/F15-sla-calendars.md:1898",
    "slice": "",
    "deps": [
     "F15:U04"
@@ -25859,7 +25859,7 @@
    "acceptance": "RULE-49, 50; no key when setting off; customers get 403 on `/sla`",
    "size": "S",
    "parallel_with": "U16",
-   "source": "features/F15-sla-calendars.md:1897",
+   "source": "features/F15-sla-calendars.md:1899",
    "slice": "",
    "deps": [
     "F15:U04"
@@ -25893,7 +25893,7 @@
    "acceptance": "spec lints; every handler response validates against schema; problem codes covered",
    "size": "M",
    "parallel_with": "U01",
-   "source": "features/F15-sla-calendars.md:1898",
+   "source": "features/F15-sla-calendars.md:1900",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -25925,7 +25925,7 @@
    "acceptance": "fixtures for 3 calendars, 2 policies, 20 issues; MSW handlers for every path; fake clock helper",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F15-sla-calendars.md:1899",
+   "source": "features/F15-sla-calendars.md:1901",
    "slice": "",
    "deps": [
     "F15:U18"
@@ -25964,7 +25964,7 @@
    "acceptance": "countdown text vectors; one shared interval; sort/filter local evaluation; a11y labels",
    "size": "M",
    "parallel_with": "U19",
-   "source": "features/F15-sla-calendars.md:1900",
+   "source": "features/F15-sla-calendars.md:1902",
    "slice": "",
    "deps": [
     "F15:U18"
@@ -26000,7 +26000,7 @@
    "acceptance": "states loading/empty/error/forbidden/offline; 409 flow keeps reason; focus management",
    "size": "M",
    "parallel_with": "U22",
-   "source": "features/F15-sla-calendars.md:1901",
+   "source": "features/F15-sla-calendars.md:1903",
    "slice": "",
    "deps": [
     "F15:U10",
@@ -26035,7 +26035,7 @@
    "acceptance": "matrix keyboard nav; validation; draft persistence; publish request body matches contract",
    "size": "L",
    "parallel_with": "U23, U24",
-   "source": "features/F15-sla-calendars.md:1902",
+   "source": "features/F15-sla-calendars.md:1904",
    "slice": "",
    "deps": [
     "F15:U11",
@@ -26071,7 +26071,7 @@
    "acceptance": "ladder interactions; one high-risk warning; 403 forbidden_section handling",
    "size": "M",
    "parallel_with": "U24, U25",
-   "source": "features/F15-sla-calendars.md:1903",
+   "source": "features/F15-sla-calendars.md:1905",
    "slice": "",
    "deps": [
     "F15:U22"
@@ -26104,7 +26104,7 @@
    "acceptance": "weekly grid edit; ICS dropzone; preview debounce/cancel; recalculation banner",
    "size": "L",
    "parallel_with": "U23, U25",
-   "source": "features/F15-sla-calendars.md:1904",
+   "source": "features/F15-sla-calendars.md:1906",
    "slice": "",
    "deps": [
     "F15:U14",
@@ -26139,7 +26139,7 @@
    "acceptance": "drag + keyboard reorder; trace render; etag conflict dialog",
    "size": "M",
    "parallel_with": "U23, U24",
-   "source": "features/F15-sla-calendars.md:1905",
+   "source": "features/F15-sla-calendars.md:1907",
    "slice": "",
    "deps": [
     "F15:U12",
@@ -26174,7 +26174,7 @@
    "acceptance": "KPI/trend/table/at-risk/overrides; table alternative for chart; export flow; freshness chip",
    "size": "L",
    "parallel_with": "U25",
-   "source": "features/F15-sla-calendars.md:1906",
+   "source": "features/F15-sla-calendars.md:1908",
    "slice": "",
    "deps": [
     "F15:U16",
@@ -26209,7 +26209,7 @@
    "acceptance": "dry-run counts, samples, extrapolation notice; confirm enqueues once",
    "size": "M",
    "parallel_with": "U26",
-   "source": "features/F15-sla-calendars.md:1907",
+   "source": "features/F15-sla-calendars.md:1909",
    "slice": "",
    "deps": [
     "F15:U15",
@@ -26244,7 +26244,7 @@
    "acceptance": "scenarios in section 11.5 green",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F15-sla-calendars.md:1908",
+   "source": "features/F15-sla-calendars.md:1910",
    "slice": "",
    "deps": [
     "F15:U09",
@@ -26285,7 +26285,7 @@
    "acceptance": "metrics exist, alarms test-fire, runbook covers tick lag and horizon fallback",
    "size": "S",
    "parallel_with": "U28",
-   "source": "features/F15-sla-calendars.md:1909",
+   "source": "features/F15-sla-calendars.md:1911",
    "slice": "",
    "deps": [
     "F15:U09"
@@ -26318,7 +26318,7 @@
    "acceptance": "`sla.Service.AttachPolicy(ctx, tx, issueID, policyID uuid.UUID) error` writes an explicit applicability override for the issue (`sla_overrides` action `change_policy`, audited), rejects with `sla_policy_not_allowed` when the actor lacks `sla.policy.manage`, then `Recompute(CauseTriage)`. Test: allowed and forbidden actor paths, audit row written",
    "size": "S",
    "parallel_with": "F09",
-   "source": "features/F15-sla-calendars.md:1910",
+   "source": "features/F15-sla-calendars.md:1912",
    "slice": "",
    "deps": [
     "F15:U05"
@@ -26354,7 +26354,7 @@
    "acceptance": "RULE-56: default excludes cancelled; setting true includes them as on-time hits; `compliance_includes_canceled` in response and CSV header; team override beats workspace; vectors with zero denominator; timers/escalations unchanged by toggling",
    "size": "S",
    "parallel_with": "U32",
-   "source": "features/F15-sla-calendars.md:1911",
+   "source": "features/F15-sla-calendars.md:1913",
    "slice": "",
    "deps": [
     "F15:U16"
@@ -26388,7 +26388,7 @@
    "acceptance": "toggle with explanation and before/after hint; report KPI tile shows the label \"includes cancelled tickets\" when on; a11y; en + de strings",
    "size": "S",
    "parallel_with": "U31",
-   "source": "features/F15-sla-calendars.md:1912",
+   "source": "features/F15-sla-calendars.md:1914",
    "slice": "",
    "deps": [
     "F15:U24",
@@ -26790,7 +26790,7 @@
    "paths": [
     "internal/email/inbound/*"
    ],
-   "deps_raw": "U10, F15 `ResolveSender`, 01 stub",
+   "deps_raw": "U10, F14 `ResolveSender`, 01 stub",
    "acceptance": "RULE-43..51; 40 fixture .eml tests green",
    "size": "L",
    "parallel_with": "U11",
@@ -26801,15 +26801,14 @@
     "F16:F16-U10"
    ],
    "soft_deps": [
-    "F15"
+    "F14"
    ],
    "external": [],
    "unresolved": [],
    "deps_resolved": [
     "F00:U00",
-    "F15:U01",
-    "F15:U02",
-    "F15:U18",
+    "F14:U-01",
+    "F14:U-03",
     "F16:F16-U01",
     "F16:F16-U10"
    ],
@@ -28890,7 +28889,7 @@
     "src/features/admin-notifications/QuietHoursCard.tsx"
    ],
    "deps_raw": "F17-U11, F26-U21",
-   "acceptance": "spec `ui/admin-notifications.md`; users may only narrow the workspace defaults; locked types cannot be switched off by users; axe clean",
+   "acceptance": "spec `ui/admin-notifications.md` (file missing: Missing specification; interim `ui/admin.md` section 4); users may only narrow the workspace defaults; locked types cannot be switched off by users; axe clean",
    "size": "M",
    "parallel_with": "none",
    "source": "features/F17-notifications-realtime.md:1252",
@@ -47700,7 +47699,7 @@
     "src/features/reviews/diff/*"
    ],
    "deps_raw": "U29 U19",
-   "acceptance": "section 9.4 spec; 5k-line fixture meets budgets in Playwright trace; bidi markers; split alignment tests; text-node-only rendering (lint rule bans `dangerouslySetInnerHTML` in the folder); keyboard map; engine is jsdiff (`diff` 9.x) in the diff worker, every call passes `maxEditLength` (default 2000) or `timeout` (200 ms) and falls back to replace-whole-block when it returns `undefined`; test: a 5,000-line total rewrite returns in < 300 ms (SL3: unguarded 90 % rewrite took 2.1 to 4.9 s); change groups are `role=\"rowgroup\"` inside `role=\"table\"` with an axe test (0 violations; `role=\"group\"` fails `aria-required-children`); test: 0 `window`/`document` listeners and no `document.body` access; tests for SL3b (a unit test that fails if the Shiki engine is created without `target: 'ES2018'`; a WebKit cold-start test, TS 100-line viewport <= 150 ms p95; 90-line warm-up dummies per language; plain-text-first; ES2018 versus default output equivalence; about 0.25 d for the idle warm-up scheduling, UNVERIFIED), fixtures F1 to F20 of SL3 as a test (including the `keyOrder` `'ignore'` default and `'respect'` for JSON fixture J7); default highlighter Lezer or highlight.js-core (see U32), not Shiki",
+   "acceptance": "section 9.4 spec; 5k-line fixture meets budgets in Playwright trace; bidi markers; split alignment tests; text-node-only rendering (lint rule bans `dangerouslySetInnerHTML` in the folder); keyboard map; engine is jsdiff (`diff` 9.x) in the diff worker, every call passes `maxEditLength` (default 2000) or `timeout` (200 ms) and falls back to replace-whole-block when it returns `undefined`; test: a 5,000-line total rewrite returns in < 300 ms (SL3: unguarded 90 % rewrite took 2.1 to 4.9 s); change groups are `role=\"rowgroup\"` inside `role=\"table\"` with an axe test (0 violations; `role=\"group\"` fails `aria-required-children`); test: 0 `window`/`document` listeners and no `document.body` access; tests for SL3b (a unit test that fails if the Shiki engine is created without `target: 'ES2018'`; a WebKit cold-start test, TS 100-line viewport <= 150 ms p95; 90-line warm-up dummies per language; plain-text-first; ES2018 versus default output equivalence; about 0.25 d for the idle warm-up scheduling, UNVERIFIED), fixtures F1 to F20 of SL3 as a test (including the `keyOrder` `'ignore'` default and `'respect'` for JSON fixture J7); ~~default highlighter Lezer or highlight.js-core (see U32), not Shiki~~ **superseded Nov 20 2026 by SL-9 (batch 16): the highlighter is Shiki under the SL3b conditions listed above (see U32)**",
    "size": "L",
    "parallel_with": "U30 U32",
    "source": "features/F29-code-reviews.md:1730",
@@ -47736,7 +47735,7 @@
     "src/features/reviews/themes/*"
    ],
    "deps_raw": "U29",
-   "acceptance": "lazy chunks within size budget; default highlighter Lezer or highlight.js-core (SL3: cold 12 to 21 ms vs Shiki 113 to 1,522 ms; Shiki only after follow-up spike SL3b, `spikes/SL3b-shiki-cold-start.md`); viewport-only tokenisation; fallback word diff; 8 themes incl. colourblind; theme options gated by support flags",
+   "acceptance": "lazy chunks within size budget; ~~default highlighter Lezer or highlight.js-core (SL3: cold 12 to 21 ms vs Shiki 113 to 1,522 ms; Shiki only after follow-up spike SL3b)~~ **superseded Nov 20 2026 by SL-9 (batch 16, owner-approved): Shiki with `createJavaScriptRegexEngine({target:'ES2018'})` is the highlighter; the SL3b spike was run Nov 20 with a conditional GO (ES2018 regex target, idle warm-up for diffs of 90 lines or more, plain text first; `spikes/SL3b-shiki-cold-start.md`)**; viewport-only tokenisation; fallback word diff; 8 themes incl. colourblind; theme options gated by support flags",
    "size": "M",
    "parallel_with": "U30 U31",
    "source": "features/F29-code-reviews.md:1731",

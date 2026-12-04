@@ -1,6 +1,6 @@
 # DECISIONS-FDOCS: compiled open decisions from the feature docs
 
-Status: compiled, read-only digest. Source docs are unchanged.
+Status: compiled, read-only digest. Source docs are unchanged. Stage 1 review note: several rows are superseded by later owner decisions (for example 150 KB limit, us-east-1, manual failover, renderer none; see `review/stage1/DECISION-REGISTER.md` SUP-1, SUP-2); rows were not edited.
 Sources: `features/F00..F28` (section DECISIONS-NEEDED), `design-system.md` (D-ds), `testing-strategy.md` (D-test), `ci-cd.md` (D-ci), `i18n-keys.md` (D-i18n).
 
 ## 0. Counts and how to read this

@@ -4,7 +4,7 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 
 ## 1. Immediate next actions (in order)
 ### 1.1 Verify state (A)
-- [ ] Run the commands of `HANDOFF.md` section 10; confirm `draqen-api` main is `b093f51` (or note what moved), no open pull requests in any of the four repositories, docs main contains this branch once the owner merged it.
+- [ ] Run the commands of `HANDOFF.md` section 10; confirm `draqen-api` main is `45c7ddf` (read Dec 4 2026 after #61; note what moved since), no open pull requests in any of the four repositories, docs main contains this branch once the owner merged it.
 - [ ] Confirm Docker (`colima start` after a reboot), disk space and the owner's containers are untouched; confirm the GitHub account rule in the local handoff.
 ### 1.2 Docs sync for what merged without a sync (A): done in batch 38a (branch `docs/sync-pr51-pr34`)
 - [x] Record PR #51 (limiter and relay definer follow-up, `8e544e5`, Dec 1) and PR #34 (F00-U29 security suite, `b093f51`, Dec 2) as a numbered batch: results, review rounds, as-built notes (F00 unit rows and 2.2, `data-model/01` 4.5 and `06` 13, `testing-strategy.md` 26a), the exemptions that remain until U97 lands and the marker file.
@@ -18,7 +18,7 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 - [x] GitHub Actions billing failure resolved by making the repositories public (Dec 4, batch 41): public repositories get free minutes. [ ] **Owner (O):** restrict the AWS role trust policy to repository `manish96170/draqen-api`, ref `main`, environment `dev`; approve a `deploy-dev` run only when a deploy is intended; set `GITLEAKS_LICENSE`; verify `draqen.dev` ownership; re-audit `THIRD-PARTY-NOTICES` (UNVERIFIED); lawyer review of the licence (the DRAFT banner stays).
 - [ ] **Owner (O): required checks on `main`** (`platform-checks`, `dbtest`, `smallfiles`) in the GitHub settings of `draqen-api`; nothing enforces them today.
 - [ ] **Owner (O), open questions from the batch 7 PR resolutions:** U64 hourly wiring with U23 and U24, delete-marker evidence gap (version-aware inventory or external journal), unauthenticated erasure, anchor retention sink; U96 mismatch F00 8.7 against data-model 4.5 (`draqen_system` has no grant on `setting_defs`) and the replacement of `settings_guard()` when the team, role and member tables exist; U59 shared inventory contract file and grammar gate; U66 cache bypass for writing transactions and authenticated tenant binding; U97 `Dropped` metric and stale-usage loss; U29 per-table question B39-12 (still UNVERIFIED).
-- [ ] **Batch 8 (A):** merged Dec 4 (main `2e7bebb5`): #63 U103, #64 U20, #65 U85, #62 U57, #66 U65, #60 U83. Open: #61 U102 (fixing a `WaitGroup` reuse panic found by CI). Not started: U101, U21, U67, U69, U61. Owner questions: U85 deploy gate versus a `claim_consumer_inbox_v2` function; proposed F00-U104; companion test files (#61 nine, #62 thirteen, #64 testkit owner helper); U20 snapshot-cache inconsistency; see `WAVE1-BATCH8.md` section 10.
+- [ ] **Batch 8 (A):** merged Dec 4 (main `2e7bebb5`): #63 U103, #64 U20, #65 U85, #62 U57, #66 U65, #60 U83; then #61 U102 merged (main `45c7ddf`, 67 pull requests, none open; it had a `WaitGroup` reuse panic found by CI). Not started: U101, U21, U67, U69, U61. Owner questions: U85 deploy gate versus a `claim_consumer_inbox_v2` function; proposed F00-U104; companion test files (#61 nine, #62 thirteen, #64 testkit owner helper); U20 snapshot-cache inconsistency; see `WAVE1-BATCH8.md` section 10.
 - [x] (merged in batch 7, Dec 4) **U97 marker file:** U97 must add `internal/platform/ratelimit/.u97-pgstore-landed`; the U29 suite then fails until the `rate_limit_buckets` seed-plan exemption and the inert `system_buckets` policy exemption are removed (A, with U97).
 - [x] (merged in batch 7, Dec 4) **`system_buckets` contract migration:** the expand migration `...000520` keeps the policy because it may not DROP it; a later contract migration drops `system_buckets` on `rate_limit_buckets` once U97 lands, with the tests updated (A, with U97).
 - [x] **golangci zero-baseline hygiene unit F00-U100 merged Dec 4 2026** (#55; real count 242; pinned v2.15.0 gate). Required checks on `main` (`platform-checks`, `dbtest`, `smallfiles`) is an owner GitHub setting (O).
@@ -29,17 +29,17 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 
 ## 3. Mock and UI work (`draqen-mock-ui`, docs rows in `docs/review/ui-design/MOCK-TODO.md`)
 - [ ] Re-run `npm run check`, `npm run size`, the smoke scripts and record real numbers (A).
-- [ ] Rename the user-facing strings to the Linear-first names of batch 28 where still old (MOCK-TODO row 16 and the NAM rows) (A, after 7.5).
-- [ ] Issue menu pass: M-KEY-1..3, M-MENU-1..22 (A, after the owner answers 7.3).
-- [ ] Initiatives: M-INIT-1..7 (multiple parents tree, project Initiatives property, status, priority, labels, lead team and private, resolve dialog, removed-links toast, Initiative labels page), roadmap group-by initiative, per-team project status override (A).
+- [ ] Linear-first names (batch 28): MOCK-TODO row 16 is **done** in the mock (commit `d610f45`, `src/naming.test.js`; Stage 1 review Dec 4 2026); only the NAM rows still unsettled (NAM-2, NAM-7, NAM-8, see 7.5) and the generated hub manifest (`npm run hub:sync`) remain (A, after 7.5).
+- [ ] Issue menu pass: M-KEY-1..3 and M-MENU-1..21 are **built in the mock** (commit `bed117d`, in `origin/main` `5449a71`; mock evidence, proposals awaiting owner); M-MENU-22 is partly built (view details panel and Slack row missing); the owner answers of 7.3 decide what is kept (A).
+- [ ] Initiatives: M-INIT-1..7, none built (the mock is still flat, with four statuses and one initiative per project): multiple parents tree, project Initiatives property, status, priority, labels, lead team and private, resolve dialog, removed-links toast, Initiative labels page, roadmap group-by initiative, per-team project status override (A).
 - [ ] Batch 38 items, owner-adopted Dec 3 2026 (batch 39), built after the first release: M-INIT-8..10 (Labels section, delete and convert dialog, Initiative filter and Promote) (A).
-- [ ] MOCK-TODO items 6 to 9, 12, 15 (chart palette) still open (A).
+- [ ] MOCK-TODO items 4 to 9, 12, 15 (chart palette) still open; rows 1, 2, 11 and 16 are done (A).
 - [ ] `draqen-ui`: scaffold only; run `npm install` and the tooling once the owner approves UI coding (A, O approval).
 
 ## 4. Docs work
 - [ ] Docs sync items of 1.2 (A).
-- [ ] `docs/spikes/README.md` sandbox section still describes a dedicated account and IAM JSON; adapt to the existing IAM user before the AWS spikes (A).
-- [ ] Known small gaps: some ADR status lines disagree; S8 brief and report H14 wording, `data-model/00` role names (`draqen_migrate` versus `draqen_owner`), `diagrams/A02`, `portability.md`, `testing-strategy.md` arms table not aligned to Neon default; `PLAN-FOR-REVIEW.md` and the Goldfish prompt quote old line counts (A).
+- [ ] `docs/spikes/README.md` sandbox section still describes a dedicated account and IAM JSON; adapt to the existing IAM user before the AWS spikes (A). (Its cross-references to `HANDOFF.md` section 5 were corrected to section 6 in the Stage 1 review, Dec 4 2026.)
+- [ ] Known small gaps: ADR status lines (the ADR-008 mismatch in TODO 7.6 and SKIP-LIST U7 and O19 was corrected in the Stage 1 review; ADR-004, 005, 006, 009, 013, 014 and 015 stay Proposed and carry status notes); S8 brief and report H14 wording, `data-model/00` role names (`draqen_migrate` versus `draqen_owner`), `diagrams/A02`, `portability.md`, `testing-strategy.md` arms table not aligned to Neon default; `PLAN-FOR-REVIEW.md` and the Goldfish prompt quote old line counts (A).
 - [x] Apply the owner answers of 7.1 to the docs: done in batch 39 (table `initiative_issue_labels` generated, 380 tables; atoms and events unchanged; units U-F10-81 to U-F10-91 stay after the first release).
 - [ ] Re-run `build.py`, `skiplist.py`, `merge.py`, `db/build.sh`, `db/audit.py`, `naming-check.py` after every docs change and record the new totals in `HANDOFF.md` section 3.2 (A).
 - [ ] S11 brief (fleet and PoolSet, schema-per-company limits) (A).
@@ -108,9 +108,9 @@ Recorded in `DECISIONS-ANSWERED.md` W1B5-2 and W1B6-10; recommended answer for e
 
 ### 7.6 Older open lists
 1. AWS sandbox ceiling USD 98 and the spike schedule (section 6). **Rec approve after `cdk diff` and the estimate.**
-2. D-MC-1..16 multi-company defaults (schema tier timing, who may choose a silo, control-plane location, move pause 30 s target versus 5 s goal, max schemas per database needs S11). **Rec accept the defaults except D-MC-12 until S11.**
+2. D-MC-1..16 multi-company defaults (schema tier timing, who may choose a silo, control-plane location, move pause 30 s target versus 5 s goal, max schemas per database needs S11). **Rec accept the defaults except D-MC-12 until S11.** (Stage 1 review Dec 4 2026: D-MC-1, the pooled default tier, and D-MC-2, the schema tier later, were already answered in batch 9, and D-MC-5 matches the batch 10 decision; only the remaining defaults are open.)
 3. D-PRC-2..12 pricing defaults (Pro 8, Plus 16, Enterprise from 24, poll floors, idle-aware tick, Neon Scale for pooled production, PrivateLink). **Rec accept; re-verify prices at S4.**
-4. ADR-008, ADR-013 and ADR-014 from Proposed to Accepted. **Rec accept 008 now; 013 after S9 and S10.**
+4. ADR-013 and ADR-014 from Proposed to Accepted. **Rec accept 013 after S9 and S10.** (ADR-008 is already Accepted: batch 17 D8, Nov 22, and the ADR file says Accepted; Stage 1 review correction Dec 4 2026. ADR-004, 005, 006 and 009 also stay Proposed; each has a status note in its file.)
 5. S1 adoption-rule override ("proposed, owner to confirm"). **Rec confirm.**
 6. F04-U31 split recommendation. **Rec accept the split when F04 is scheduled.**
 7. API conventions X5, X6, X8 (see 7.4 item 6) and API contract numbers marked UNVERIFIED (mint limit, MCP workspace cap, limiter capacities) need the S8 re-run. **Rec re-run S8.**
@@ -118,7 +118,7 @@ Recorded in `DECISIONS-ANSWERED.md` W1B5-2 and W1B6-10; recommended answer for e
 9. Licence: lawyer review, contact and governing-law placeholders (O).
 10. Initiative rename of the label table or other renames: none requested.
 
-## 8. Public-readiness pass (before anything is public; owner decides when)
+## 8. Public-readiness pass (the four repositories became public on Dec 4 2026, batch 41; items not ticked remain open)
 - [ ] Sanitising scan of `review/` (paths, ids, names) and commit it (A, then O reviews).
 - [ ] Repository-wide scan for secrets, company names, account ids, absolute paths; dependency licence audit refresh; `THIRD-PARTY-NOTICES.md` current; lawyer-reviewed `LICENSE` (A, O).
 - [ ] Outside review packs (owner runs them), one fresh Goldfish round, then the visibility decision (O).
@@ -132,4 +132,4 @@ Recorded in `DECISIONS-ANSWERED.md` W1B5-2 and W1B6-10; recommended answer for e
 - [ ] **Docker:** after a reboot run `colima start`; before any cleanup follow the shared-daemon rules in the local handoff (A).
 - [ ] **Remote branches** of `draqen-api` (`review-pr*`, `pr33`, `pr34`, merged feature branches): list and delete the merged ones with the owner's approval (A, O).
 - [ ] **Old prompts:** `NEXT-SESSION-PROMPT.md` and `SL-SPIKES-PROMPT.md` at the repository root are historic; keep, move to `docs/` or delete (O).
-- [ ] **UNVERIFIED items to confirm:** mock numbers (189 tests, 159.3 KB), whether the U29 round-six decisions were owner-approved, Linear UI behaviour not in the public schema.
+- [ ] **UNVERIFIED items to confirm:** mock numbers (re-run Dec 4 2026 by the Stage 1 alignment report: 303 tests and 163.2 KB gzip on `bed117d`, an ancestor of mock `origin/main`; 189 tests and 159.3 KB were the pre-menu numbers of `2467ace`; the smoke suites and axe were not re-run), whether the U29 round-six decisions were owner-approved, Linear UI behaviour not in the public schema.

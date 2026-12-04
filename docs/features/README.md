@@ -1,5 +1,7 @@
 # Feature docs index
 
+Note (Stage 1 review): the tables below are the original Nov 16 stream plan (file names such as `B1-issues-core.md` and `J5-import.md` were never created). The current feature docs are the numbered files in this folder: F00 to F30, S1, `_CONVENTIONS-v2.md` and `DECISIONS-ANSWERED.md`; the build plan is `../18-parallel-build-plan.md`. The service-desk set is F13 (knowledge base), F14 (customers), F15 (SLA and calendars) and F16 (support desk and email); time tracking is specified in F05 (slice b); import, sync and export in F21.
+
 Rule (see `../05-parallel-work.md`): **no code starts until the feature doc is `reviewed`.** Each doc follows `_TEMPLATE.md`. One AI session writes one doc (or one stream), then a human reviews.
 
 ## Phase 0 docs (write first, in this order; later docs depend on them)

@@ -2,6 +2,8 @@
 
 Status: **Proposed** (Nov 20, owner request; needs owner review of section 8 before F00/F25 units start)
 
+**Stage 1 review note (Dec 4 2026):** the status word is unchanged. This file has no section 8 (the review request names a section that does not exist). Owner-approved elsewhere: pooled default tier and schema-per-company deferred (batch 9), superadmin support access (batch 10), TIER-1 to TIER-4 (batch 27); the tenancy interfaces unit F00-U42 merged in Wave 1 batch 1 (batch 22) while this ADR is Proposed. Awaiting owner: accept, amend or reopen (register: ADR-013, SUS-10).
+
 Detail and procedures: `multi-company-deployment.md`. Diagrams: `diagrams/A11-multi-company-deployment.md`, `diagrams/flows/FL16-company-lifecycle.md`. Builds on ADR-001 (Postgres, "shared schema with `workspace_id` + RLS to start; schema-per-tenant or dedicated DB for large/on-prem customers"), ADR-008 (RLS as safety net), ADR-011 (single `api` Lambda, `dbAccess` modes), data-model/01 (workspaces, organizations, `instance_admins`, R22 GUCs).
 
 ## 1. Context

@@ -256,7 +256,7 @@ These cite a feature or its interface without a unit id and could not be mapped 
 - `F12:F12-U18` -> F26 (raw: `U02 mocks, F26`)
 - `F13:KB-03` -> F07 (raw: `F07 schema`)
 - `F13:KB-13` -> F11 (raw: `KB-07, F11`)
-- `F16:F16-U12` -> F15 (raw: `U10, F15 'ResolveSender', 01 stub`)
+- `F16:F16-U12` -> F14 (raw: `U10, F14 'ResolveSender', 01 stub`)
 - `F17:F17-U09` -> F16, F20 (raw: `U04, F16, F20 interfaces (mocks)`)
 - `F17:F17-U17` -> F26 (raw: `U06, U07 (mock server), F26 store mock`)
 - `F18:F18-05` -> F12 (raw: `F12 'filterast'`)
@@ -278,7 +278,7 @@ These cite a feature or its interface without a unit id and could not be mapped 
 - `F29:F29-U24` -> F05 (raw: `U16 U17 F05`)
 - `F29:F29-U29` -> F26 (raw: `U01 F26`)
 
-Soft edges added: 120; skipped because they would create a cycle: 0.
+Soft edges added: 119; skipped because they would create a cycle: 0.
 
 ### Cycles (0)
 
@@ -291,12 +291,12 @@ Derived from the 40-session simulation (section 6): sessions launched per workin
 | Days | Units started | Peak sessions busy | Starts by feature (top 8) |
 |---|---|---|---|
 | 0-1 | 1 | 1 | F00:1 |
-| 1-3 | 93 | 40 | F05:10, F00:9, F27:8, F20:7, F03:7, F29:5, F04:5, F18:4 |
-| 3-6 | 82 | 40 | F00:10, F27:6, F11:6, F20:6, F13:5, F02:5, F01:4, F10:4 |
-| 6-10 | 115 | 40 | F00:12, F11:9, F29:8, F07:6, F27:6, F04:6, F06:6, F10:6 |
-| 10-15 | 142 | 40 | F27:11, F29:11, F26:11, F18:8, F02:8, F12:7, F21:7, F22:7 |
-| 15-20 | 135 | 40 | F14:13, F06:10, F23:8, F25:7, F04:6, F10:6, F08:6, F29:6 |
-| 20-30 | 319 | 40 | F10:23, F00:20, F25:18, F12:17, F08:16, F04:15, F19:15, F09:14 |
+| 1-3 | 92 | 40 | F05:10, F00:9, F27:8, F20:7, F03:7, F29:5, F04:5, F18:4 |
+| 3-6 | 82 | 40 | F00:10, F20:7, F27:6, F11:5, F13:5, F02:5, F10:4, F17:4 |
+| 6-10 | 117 | 40 | F00:12, F11:9, F29:8, F07:6, F27:6, F04:6, F06:6, F10:6 |
+| 10-15 | 141 | 40 | F27:11, F29:11, F26:11, F18:8, F02:8, F15:7, F21:7, F22:7 |
+| 15-20 | 134 | 40 | F14:13, F06:10, F23:8, F25:7, F04:6, F10:6, F08:6, F29:6 |
+| 20-30 | 320 | 40 | F10:23, F00:20, F25:18, F12:17, F08:16, F04:15, F19:15, F09:14 |
 | 30-40 | 343 | 40 | F00:37, F27:24, F28:24, F26:17, F19:16, F04:15, F25:15, F10:14 |
 
 Suggested waves:

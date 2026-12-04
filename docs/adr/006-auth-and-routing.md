@@ -2,6 +2,8 @@
 
 Status: **Proposed**
 
+**Stage 1 review note (Dec 4 2026):** the status word is unchanged. F01 (host token provider, line 55) and F26 (`el.tokenProvider`, sections 2 and 9) already specify the embedded token-provider model as the contract; no batch records an owner acceptance of this ADR (register: ADR-006, SUS-12).
+
 ## What the dashboard does today (read from `UI/dashboard/src/auth/index.js`)
 - Firebase Auth (JS SDK v12) in a named app `admin`; persistence IndexedDB then localStorage.
 - Sign-in methods: email/password, Google popup, custom token (used for SSO), password reset.

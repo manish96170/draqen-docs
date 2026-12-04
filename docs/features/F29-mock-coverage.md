@@ -1,8 +1,10 @@
 # F29 mock coverage
 
-Audit of the Draqen mock UI (`draqen-mock-ui`) against every row of the F29 Linear feature map (section 1.3) and the owner-requested items. Status: **done** = behaves as the spec row describes in the mock; **partial** = built with a stated limit; **missing** = absent. "Before" is the mock as found at the start of this pass, "after" is now. Checks: `npm run check` (52 unit tests), `npm run smoke:reviews` (82 checks), `npm run smoke:a11y:reviews` (axe, 0 serious/critical), see REVIEW.md.
+Audit of the Draqen mock UI (`draqen-mock-ui`) against every row of the F29 Linear feature map (section 1.3) and the owner-requested items. Status: **done** = behaves as the spec row describes in the mock; **partial** = built with a stated limit; **missing** = absent. "Before" is the mock as found at the start of this pass, "after" is now. Checks at the time of that pass (a historic snapshot; the mock now has 303 unit tests on `origin/main`, 189 before the issue-menu work; re-run by the Stage 1 alignment report on Dec 4 2026): `npm run check` (52 unit tests), `npm run smoke:reviews` (82 checks), `npm run smoke:a11y:reviews` (axe, 0 serious/critical), see REVIEW.md.
 
 **Totals (61 rows):** before 10 done / 37 partial / 14 missing; after 58 done / 3 partial / 0 missing.
+
+**Reading rule (Stage 1 review, Dec 4 2026):** every row is mock evidence only. "done" means the mock shows the behaviour; it is not an approved requirement and a mock interaction never overrides `features/F29-code-reviews.md` or `ui/reviews.md`.
 
 Out of scope per F29 1.3 ("Not implemented"): coding sessions, signed commits, Graphite, branch-copy status move, custom coding tools.
 
@@ -51,7 +53,7 @@ Out of scope per F29 1.3 ("Not implemented"): coding sessions, signed commits, G
 | Badge counting | RULE-16 | store/reviewQueries.js badgeCount | missing | done | Open, non-draft, non-snoozed, requested of me; unit-tested. |
 | PR page Overview / Files / Guide tabs | §9.1 | /review/:id (src/pages/review-detail) | done | done |  |
 | Unified / split (`Mod+B`) | §9.4 | /review/:id (src/pages/review-detail) | done | done |  |
-| Inline threads with reactions and replies | §9.4 | ui-kit/ReviewThread | done | done | Reactions and replies persisted in localStorage; resolve/reopen. |
+| Inline threads with reactions and replies | §9.4 | ui-kit/ReviewThread | done | done | Reactions and replies persisted in mock state; resolve/reopen. (Stage 1 review, Dec 4 2026: the original text said `localStorage`; the mock no longer uses `localStorage`, `src/store/kv.js` is an in-memory map hydrated once, `src/noLocalStorage.test.js` guards it, F26 RULE-1. The behaviour is mock-only evidence, not a requirement.) |
 | Approve / request changes / comment | RULE-32 | ui-kit/ReviewSubmitBar | partial | done | Own-PR block, summary required for request changes, unlinked account blocks writes. |
 | Merge with strategy picker | RULE-29 | ui-kit/MergeControl | done | done |  |
 | Merge gating: permission and provider rights | RULE-3, 43, 63 | ReviewActions, useReviewGate.js | partial | done | review.merge, linked account, repo "merge from Draqen", provider read-only role, checks, changes requested, draft. |

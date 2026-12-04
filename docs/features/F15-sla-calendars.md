@@ -21,6 +21,8 @@ F15 delivers the SLA subsystem end to end: admin configuration (policies, target
 | "Recalculate open tickets" with preview, calendar recalculation with preview | |
 | Admin UI (policies, calendars, applicability, escalations, reports), issue SLA block, override dialog, list column and filters | |
 
+**Release boundary (Stage 1 review).** F15 owns SLA policies, calendars, holidays and the clock engine (module `sla`); customers and tiers are F14 and the agent desk is F16, which calls `sla.Engine.Recompute`. In `04-phases.md`, SLA with pause and escalation (G4) is Phase 1 and business-hours calendars (G7) are Phase 2; the "In scope (launch)" column above lists both because Phases are build waves of one launch. SLA is part of the owner-confirmed long-term capability "full customer service desk" (owner brief of Stage 1, Dec 4 2026). Not specified: SLA effect of a ticket merge (F16 RULE-25 refers to it; Missing specification) and ITSM practices (incident, problem, change, CMDB or asset management, service catalogue; Missing specification).
+
 Links: `ui/admin-sla.md`, `ui/customers-support.md` (queue), `ui/issue-detail.md` section 6 (SLA block), `ui/issue-list.md` (columns), `ui/views-search-home.md` (triage SLA), ADR-004 (jobs), ADR-008 (authorization), ADR-010 (API), ADR-011 (serverless scheduler), ADR-012 (UI sync), `data-model/99-reconciliation.md` (R3, R5, R10, R11, S1), `98-decisions-register.md` (D-sd-3, 5, 7, 8, 12, 14).
 
 ## 2. Dependencies

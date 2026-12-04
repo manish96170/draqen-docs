@@ -1,6 +1,6 @@
 # S12: Archive tiering restore latency, frame size and cost (1.75 days, brief only, not run)
 
-Created Nov 20 from owner decision batch 13 (archive tiering, `features/F30-archive-tiering.md`). Read `README.md` "Common rules" first. Environment follows `HANDOFF.md` section 5 (account and region for AWS parts); the local part uses Docker (Postgres 16) and Floci or MinIO and costs nothing. Code goes under `spikes-work/S12/`. Budget for the AWS part: USD 3.
+Created Nov 20 from owner decision batch 13 (archive tiering, `features/F30-archive-tiering.md`). Read `README.md` "Common rules" first. Environment follows `HANDOFF.md` section 6 (account and region for AWS parts); the local part uses Docker (Postgres 16) and Floci or MinIO and costs nothing. Code goes under `spikes-work/S12/`. Budget for the AWS part: USD 3.
 
 ## 1. Goal
 Replace the assumptions of F30 section 11 and `pricing-and-cost-model.md` 2.6 with measurements: how fast one archived issue can be restored on read, how big a frame is, how fast the daily job can backfill, and what Neon and S3 really cost per issue.

@@ -2,6 +2,8 @@
 
 Status: **Proposed**
 
+**Stage 1 review note (Dec 4 2026):** the status word is unchanged. Owner-approved elsewhere: AWS Lambda is the primary launch target (batch 9, register PLT-2); the other targets named here stay planned or optional (ADR-014 is also Proposed). No batch accepts this ADR as a whole (register: ADR-005).
+
 ## Targets (same artifact everywhere)
 1. **Docker image / docker compose** (api + worker + Postgres + MinIO): local dev, self-host, on-prem. Free and open source.
 2. **AWS (CDK)**: Lambda (or Fargate) + API Gateway/Function URL, RDS or Aurora Serverless v2 or external Neon, S3, SQS, CloudFront for the UI bundle.

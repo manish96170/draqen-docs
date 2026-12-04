@@ -11804,7 +11804,7 @@ events:
     emitter_inferred: false
     trigger: "status picker"
     emitter: "planning"
-    payload: "`from, to enum(planned,started,completed,canceled)`"
+    payload: "`from, to enum(proposed,planned,active,completed,canceled)` (owner-approved Dec 3 2026, W1B7-P8; replaces the four-value set)"
     updated_from: null
     visibility: "I"
     webhook: "→Initiative/update"
@@ -11889,7 +11889,7 @@ events:
     emitter_inferred: false
     trigger: "delete (projects detached)"
     emitter: "planning"
-    payload: "`initiative_id, detached_project_count int`"
+    payload: "`initiative_id, detached_project_count int, converted_to_label_id?` (`converted_to_label_id` only when the delete used Convert to a label, F10 RULE-87, after first release)"
     updated_from: null
     visibility: "I"
     webhook: "Initiative/remove"
