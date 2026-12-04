@@ -19,8 +19,11 @@ Abbreviations: `ANS` = `features/DECISIONS-ANSWERED.md` (`B<n>` = batch n); `DR`
 5. Appendices: initiative consistency matrix, time tracking review, F21 migration fidelity review
 6. Files changed, and how to re-run the checks
 7. Review round 1 (two independent reviews of this change set: findings and resolutions)
+8. Stage 1 follow-up (Dec 4 2026): files changed, decisions recorded, specifications amended, pending items, deferrals preserved, remaining owner needs, validation results
 
 Method notes. A correction restates a recorded decision, a recorded deferral or marks a gap as Missing specification. Where two sources disagree and the owner has not resolved it, the correction records both and names the open question; it does not choose. Catalogue changes were made only through `catalogs/addenda`, followed by `python3 catalogs/tools/merge.py` (0 conflicts). Inside the old part 2 rows, references to `alignment C-xx` mean ids of `MOCK-DOCS-ALIGNMENT.md` and were not renumbered.
+
+Follow-up (Dec 4 2026): sections A8 to A10 and section 8 record the follow-up of the Stage 1 review (time tracking in five layers, the internal ITSM boundary, evidence refresh). Rows of the earlier passes that say the ITSM boundary or the time tracking depth is open (for example C-003, C-006c, C-008b, C-009, C-010b, C-017c, C-018c, C-019b, C-024b and R02) record the state at that time and are superseded by A8, A9 and DR CAP-TT and CAP-ITSM.
 
 Two facts that change earlier reports (from the old part 2): (1) the first version of `MOCK-DOCS-ALIGNMENT.md` compared the docs with a stale local mock `main` (`2467ace`); the remote `origin/main` (`5449a71`) already contains the issue-menu work (`bed117d`); that report has a later revision and its final numbers are used by `PRODUCT-REVIEW.md`. (2) `IR` K-12 and K-13 already report `45c7ddf` and 67 pull requests; the repository status lines were corrected to match (C-085 to C-096 below, formerly C-60 to C-71).
 
@@ -206,7 +209,60 @@ Old part 2 summary: 73 corrections (one row that covers several textual edits, s
 | C-112 | `04-phases.md` | GA tier additions (batch 27) line | "Admin Notifications and Billing UI specs" listed as written | adds that `ui/admin-notifications.md` and `ui/admin-billing.md` do not exist | claim of existing specs was false | Missing specification | alignment C-07 |
 | C-113 | `features/DECISIONS-FDOCS.md` | header | read-only digest with no staleness warning | Stage 1 note: several rows are superseded by later owner decisions; rows not edited | digest still shows 150 KB, us-east-1, manual failover, renderer none | Superseded decision | DR SUP-1, SUP-2 |
 
-Total correction rows: 25 + 73 + 15 = **113** (C-001 to C-113); review round 1 added 28 suffixed sub-rows (141 rows in total) and changed the wording or classification of the entries marked "Review round 1" (section 7).
+Total correction rows: 25 + 73 + 15 = **113** (C-001 to C-113); review round 1 added 28 suffixed sub-rows (141 rows in total); the Stage 1 follow-up of Dec 4 2026 added 36 rows in A8 to A10 (13 ITSM, 9 time tracking, 14 evidence and counts), so the log has 177 rows and changed the wording or classification of the entries marked "Review round 1" (section 7).
+
+### A8. Stage 1 follow-up: ITSM boundary (owner decision of Dec 4 2026; ids I-01 onward are RF ids, not MOCK-DOCS-ALIGNMENT ids)
+
+| id | file | line / section | old statement (short) | new statement (short) | reason | classification | source |
+|---|---|---|---|---|---|---|---|
+| I-01 | `00-vision.md` | Long-term capabilities | "Customer service management is not the same as full ITSM ... no owner decision and no feature spec (Missing specification)" | ITSM boundary bullet (CAP-ITSM-1) and parity-scope bullet (CAP-ITSM-2) | Owner decision of Dec 4 2026 | Owner-approved | owner Stage 1 follow-up brief (Dec 4 2026); ANS B42-6, B42-7 |
+| I-02 | `00-vision.md` | Non-goals | (no ITSM line) | Separate ITSM modules listed as an Explicit non-goal (at this stage; owner may revisit; recorded Dec 4 2026) | Same | Explicit non-goal | ANS B42-8 |
+| I-03 | `00-vision.md` | Open scope questions | "Full ITSM practices ... Missing specification, not a recorded non-goal decision" | Internal-request details remain Missing specification; the object model is an owner question | Same | Missing specification | DR CAP-ITSM-4 |
+| I-04 | `04-phases.md` | Customer service desk section | "ITSM practices ... Missing specification and are not scheduled in any phase" | Boundary stated; F09, F16, F20 keep their placement; remaining internal-request work Missing specification and unscheduled; ITSM modules Explicit non-goal; no deferral changed | Same | Owner-approved | DR CAP-ITSM-1 to CAP-ITSM-5 |
+| I-05 | `02-feature-catalog.md` | Header note, G5, G6 | G5 "full ITSM practices ... Missing specification"; G6 "Asks" without scope | G5 is the external customer desk only, ITSM modules Explicit non-goal; G6 is internal requests, details Missing specification | Same; also distinguishes Asks from JSM channels (FC C-15) | Owner-approved | DR CAP-ITSM-1 to CAP-ITSM-4 |
+| I-06 | `features/F14-customers.md` | 1.4 release boundary | "ITSM practices ... Missing specification" | External tickets only; internal requests distinct; ITSM modules Explicit non-goal | Same | Explicit non-goal | DR CAP-ITSM-3 |
+| I-07 | `features/F16-support-desk-email.md` | header | "excludes ITSM practices ... Missing specification" | External tickets only; reuse of the intake sources for internal requests undecided (owner question); ITSM modules Explicit non-goal | Same | Explicit non-goal | DR CAP-ITSM-3 |
+| I-08 | `features/F15-sla-calendars.md` | header | (none) | Boundary note: escalations are not on-call; SLA for internal requests is Missing specification | Prevents confusion with an on-call platform | Missing specification | DR CAP-ITSM-3, CAP-ITSM-4 |
+| I-09 | `features/F09-triage-my-issues-home.md` | 1 | (none) | Note: internal requests versus customer tickets; what is specified and what is Missing specification; RULE-16 against Linear rotation as an owner question | Parity evidence FC LS5 | Missing specification | DR CAP-ITSM-4, Q-ITSM-3 |
+| I-10 | `features/F20-integrations-git-slack-teams.md` | 1 | (none) | Note: Slack intake is the closest item to Asks; on-call provider connection is Missing specification; no unit id | Same | Missing specification | DR CAP-ITSM-4 |
+| I-11 | `16-editions-and-plans.md` | note (3) | "ITSM practices have no plan row: Missing specification" | No plan row for the Explicit non-goal modules; internal-request plan placement mirrors the Linear rows and is Proposed / awaiting owner approval | Same | Proposed / awaiting owner approval | DR CAP-ITSM-3 |
+| I-12 | `glossary.md` | Asks rows; new subsection | Asks compared to JSM request channels | Asks = internal requests (Linear Asks); support ticket, triage responsibility and ITSM entries added | Naming accuracy (FC LS1) | Owner-approved | DR CAP-ITSM-1 |
+| I-13 | `01-benchmarks.md`, `06-competitor-analysis.md`, `07-linear-deep-dive.md`, `features/README.md` | Intake and benchmark passages | Asks and triage without scope; no source for on-call | Boundary notes; the deep dive records Native versus Integration with URLs (accessed Dec 4 2026) | Evidence | Owner-approved | FC section 3.5 |
+
+### A9. Stage 1 follow-up: time tracking in five layers (ids T-01 onward are RF ids)
+
+| id | file | line / section | old statement (short) | new statement (short) | reason | classification | source |
+|---|---|---|---|---|---|---|---|
+| T-01 | `features/F05-issue-detail-collaboration.md` | new 1.2 | (none) | Five-layer long-term direction: layer table, dependency analysis, ownership map | Owner brief: the worklog is not the whole product | Owner-approved | owner Stage 1 follow-up brief (Dec 4 2026); ANS B42-1 |
+| T-01b | `features/F05-issue-detail-collaboration.md` | 1.2 | (none) | Detailed requirements of layers 2 to 5 stated as Missing specification | Not specified | Missing specification | DR CAP-TT-4 to CAP-TT-7 |
+| T-01c | `features/F05-issue-detail-collaboration.md` | 1.2 | (none) | Proposed work units and release placement per layer | A proposal for owner review | Proposed / awaiting owner approval | DR CAP-TT-9 |
+| T-02 | `data-model/02-issues-core.md` | after 3.21 | (none) | Pointer: the table is layer 1; storage for layers 2 to 5 is Missing specification | Prevent reading 3.21 as the whole time model | Missing specification | F05 1.2 |
+| T-03 | `data-model/04-planning-views-content.md` | 12.6 | "timesheet" index note | Pointer: rollup index only, not a timesheet entity | The word timesheet implied a feature | Missing specification | F05 1.2 |
+| T-04 | `data-model/04-planning-views-content.md` | 6.3 | (none) | Pointer: `member_capacity` is per-cycle capacity, not layer 5 | Avoid treating `time_off_days` as a leave integration | Missing specification | F05 1.2; F11 RULE-17 |
+| T-05 | `ui/issue-detail.md`, `ui/dashboards.md`, `08-keyboard-shortcuts.md`, `features/F23-dashboards-analytics.md` | worklog tab, time dashboard, `W`, time widgets | (none) | Pointers: layer 1 surfaces; UI, shortcuts and reports of layers 2 to 5 are Missing specification | Same | Missing specification | F05 1.2 |
+| T-06 | `00-vision.md`, `04-phases.md`, `02-feature-catalog.md` (E12, new E12b to E12e), `16-editions-and-plans.md` | time tracking passages | "Timers, timesheets, approvals, billing rates and budgets are Missing specification"; E12 as one row | Five layers stated; layers 2 to 5 Missing specification and not placed; candidate catalogue rows E12b to E12e unranked; plan placement covers layer 1 only; no release or plan placement changed | Owner decision of Dec 4 2026 | Missing specification | DR CAP-TT-1, CAP-TT-8 |
+| T-07 | `features/F05-issue-detail-collaboration.md` | 1.2 pointers | pointers to the working note of the follow-up | pointers to `DECISION-REGISTER.md` (CAP-TT rows, Q-TT-1 to Q-TT-12) and to ANS batch 42 | The working notes were removed | Missing specification | DR section 3.2 |
+
+### A10. Stage 1 follow-up: evidence refresh and count corrections (E-12 onward; E-01 to E-11 are the review round 1 tags of section 7)
+
+| id | file | line / section | old statement (short) | new statement (short) | reason | classification | source |
+|---|---|---|---|---|---|---|---|
+| E-12 | `PRODUCT-REVIEW.md` | 3.1 and section 12 | "FC counts 0 of 135 capability rows as Implemented" | the code-state count of the final FC tables (FC section 13) | Stale count: 135 was never a table total; the first review had 145, the follow-up has 152 after seven new ITSM rows | Not implemented | FC section 13 |
+| E-13 | `FEATURE-COVERAGE.md` | 1.5 | "Not reachable: ServiceNow ..., Jira Plans / Advanced Roadmaps ..." | Sources JR11 to JR23, SN1 to SN10, LN13 to LN17 added; remaining unreachable pages listed | Official documentation was reachable on Dec 4 2026 | Not verified | FC 1.5 |
+| E-14 | `FEATURE-COVERAGE.md` | new 1.6 and 1.7 | no label for how a competitor delivers a capability | Legend Native, Integration, Marketplace app, Separate product, Not verified; evidence table V01 to V34 | Integrations must stay distinct from native capabilities | Not verified | FC 1.6, 1.7 |
+| E-15 | `FEATURE-COVERAGE.md` | section 2 M12, M13; section 8 EB-22; section 11 gap 9; section 12 U3 | "Plans: Not verified", "page not fetched" | Jira Plans native in Premium and Enterprise (JR11); the Draqen comparison stays Not verified | Official page fetched | Not verified | FC JR11, V01 to V03 |
+| E-16 | `FEATURE-COVERAGE.md` | section 12 U1 | ServiceNow ITSM Not verified (HTTP 403) | Existence of the ITSM, CMDB, asset, catalogue and customer service modules evidenced (SN1 to SN10); gating and depth stay Not verified | Official documentation read through its content interface | Not verified | FC V14 to V22 |
+| E-17 | `FEATURE-COVERAGE.md` | section 12 U2 | Height: connection reset | Still unreachable; a web-archive copy of the vendor page shows a notice that operations end on 2025-09-24; class kept | No official host reachable | Not verified | FC V24 |
+| E-18 | `FEATURE-COVERAGE.md` | M37, section 12 U6 | "SLA page not found in the docs index", "Linear SLAs Not verified" | Linear SLAs are native on Business and Enterprise (LN13, LN17); custom fields and time tracking stay Not verified | The SLA section sits in the issue properties page | Not verified | FC V25, V27, V28 |
+| E-19 | `FEATURE-COVERAGE.md` | M13, M16, M46 | Initiatives, Pulse, Triage, Asks without plan gating | Plan gating added from the Linear docs and plan table (LN14 to LN17) | Refresh | Not verified | FC LN14 to LN17 |
+| E-20 | `FEATURE-COVERAGE.md` | M04, M28, M31, M34 to M36, M38, M39, X21, E07 | competitor cells readable as native | Integration, Marketplace app or Separate product labels | Native versus integration | Not verified | FC 1.6 |
+| E-21 | `FEATURE-COVERAGE.md` | M06b, X11c, E03b | "Q-31", "Q-14", "Q-16" | "RF Q-31", "RF Q-14", "RF Q-16" | Bare ids read as FC section 10 ids | Not verified | this file, section 4 |
+| E-22 | `FEATURE-COVERAGE.md` | section 13 | counts without a recount note | Recount note added; counts recomputed by script after the ITSM and time tracking rows | Counts verified by script | Not implemented | FC section 13 |
+| E-23 | `PRODUCT-REVIEW.md` | section 5 | "Jira Plans ... evidence Not verified (FC EB-22)" | Jira side evidenced (JR11); Draqen side Not verified | Official page fetched | Not verified | FC JR11, EB-22 |
+| E-24 | `DECISION-REGISTER.md`, this file | NV-4; R12 | "UNVERIFIED against Atlassian documentation"; Jira Plans mapping without evidence | Jira Plans documentation names initiatives as an added hierarchy level (JR11); the mapping stays Not verified | Official page fetched | Not verified | FC JR11 |
+| E-25 | `FEATURE-COVERAGE.md`, `PRODUCT-REVIEW.md`, `DECISION-REGISTER.md`, `IMPLEMENTATION-READINESS.md` | counts | 231 classified rows (FC), 210 rows (DR), 233 findings (IR) | Recomputed by script from the final tables; every report quotes the same numbers (section 8 of this file) | The ITSM and time tracking rows changed the tables | Not implemented | section 8 of this file |
+
+Follow-up rows: 13 + 9 + 14 = 36. The classification column states the class of the subject of the correction; none of these rows is an owner decision, and the evidence and count corrections are tasks.
 
 ## 3. Open backlog by file
 
@@ -232,14 +288,14 @@ What is NOT corrected. Columns: file | section | problem | proposed fix | classi
 | `docs/spikes/README.md` | sandbox section (line 104 on) | still describes a dedicated account (TODO section 4) | adapt before the AWS spikes | Not verified | no |
 | `features/F01-auth-realms-sessions.md`, `F02`, `F19` | SCIM statements | No feature document owns SCIM (C-107); Enterprise plan row promises it; `04-phases.md` lists SAML/SCIM in Phase 3 | owner names the owning document and release | Missing specification | yes (Q-09) |
 | `features/F05-issue-detail-collaboration.md` (not owned) | worklogs RULE-50..53, `time_tracking.*` settings | Worklog spec exists (create/edit/delete, duration parser, `is_billable`, `billable_default`, `remaining_mode` auto/manual, customer-visible, rollups, `worklog.*` atoms, plan key `time_tracking` = Pro). No timer (start/stop), timesheet, approval, rate, budget, billing export or time-off | Add nothing as a decision; list as Missing specification (see Appendix B stubs) | Missing specification | Yes (PD-TIME-1) |
-| `features/F05-issue-detail-collaboration.md`, `F23` | time tracking beyond worklogs | timers, timesheets, approvals, rates, budgets, invoicing: no specification (see appendix B) | specify after the owner states the depth | Missing specification | yes (Q-02) |
+| `features/F05-issue-detail-collaboration.md`, `F23` | time tracking layers 2 to 5 | time capture, timesheets, cost and billing, resource planning: no specification (F05 1.2; appendix B) | specify after the owner answers Q-TT-1 to Q-TT-12 | Missing specification | yes (Q-02) |
 | `features/F06b-fields-and-field-config.md` | field types | the six field types after launch (url, multiselect, multiuser, issue_ref, project_ref, file) have no owning unit and no release (C-102 restored the original acceptance "all 12 types create/edit"); R5.1 in `14-discovery-questions.md` lists twelve | Missing specification | Deferred to a later release | yes (Q-31) |
 | `features/F10-projects-roadmap.md` | RULE-63, 64, 66, 68, 69, 70 | rules rest on W1B7-H items (proposals); only the heading note was added | per-rule marks after the owner answers B34 question 2 | Proposed / awaiting owner approval | yes |
 | `features/F10-projects-roadmap.md`, `F11`, `F29*` (B2) | any text that repeats "full ITSM" or P3 non-goal wording | Not checked in this part | Grep for "ITSM" returned none outside review files and 00-vision | Not verified | No |
 | `features/F13-knowledge-base.md` | plan header text | Header earlier said Pro; `16-editions-and-plans.md` says Plus (D-F13-1) | Only if F13 body still says Pro: not re-read in full | Not verified | No |
 | `features/F14`, `F15`, `F16` | unit counts | Counted units not started (IR T-11); Salesforce and HubSpot connector units not mapped (IR line 489) | Map the connector units in F14 or F20 | Not verified | No |
 | `features/F14-customers.md` | G2 tiers, G6 Asks | In catalogue (P2) but not named in any phase of `04-phases.md`; F14 item 5 and 6 (tiers, health) say launch | Add to `04-phases.md` once the owner confirms the wave | Not verified | Yes (wave) |
-| `features/F14-customers.md`, `F15`, `F16`, `04-phases.md` | ITSM practices and service catalogue | no incident, problem, change, CMDB or asset, service catalogue specification; no plan row | specify after the owner states the boundary | Missing specification | yes (Q-01) |
+| `features/F09-triage-my-issues-home.md`, `F14`, `F15`, `F16`, `F20`, `04-phases.md` | internal-request specification | object model, forms and templates, routing beyond F09 and F18, out-of-office, on-call schedule source, SLA applicability: no specification; separate ITSM modules are an Explicit non-goal | specify after the owner answers Q-ITSM-1 to Q-ITSM-6 | Missing specification | yes (Q-01) |
 | `features/F15-sla-calendars.md` (owned, not edited further) | merge | F16 RULE-25 stops source SLA timers on merge; F15 has no merge cause (`CauseDeleted` is the closest) | Owner or spec writer: add a `CauseMerged` or document use of `CauseDeleted` | Missing specification | No (design gap) |
 | `features/F16-support-desk-email.md` | entitlement keys in header (`canned` Pro, `csat` Plus, `email_channel` Pro basic) | Do not match `16-editions-and-plans.md` (desk from Plus; SLA from Plus) | Reconcile after owner confirms plan matrix | Proposed / awaiting owner approval | Yes (PD-TIME-2 / PLT-11) |
 | `features/F18-rules-engine.md` | triggers and actions | no mention of initiative events (`initiative.*`, `initiative.parent_added`, `initiative.project_added`) as rule triggers | state whether they are triggers in the first release (default: any catalogue event) | Missing specification | yes |
@@ -256,7 +312,7 @@ What is NOT corrected. Columns: file | section | problem | proposed fix | classi
 | `features/F26-ui-shell-sync-engine.md` (line 1178), `ui/data-access.md` (line 9), F10 section 5 sync list | sync entities | `InitiativeLabelAssignment` and `InitiativeIssueLabel` are not listed although F10 RULE-86 says the browser database syncs the link tables it needs | decide the sync entities for label assignments | Missing specification | yes (small) |
 | `glossary.md` | entries for Worklog, Customer service management | None exists | Add entries after owner confirms vocabulary | Missing specification | No |
 | `HANDOFF.md` | 3.2 numbers | totals (613 FKs, 294 CHECK, 381 tables) not re-run; mixed Dec 3 and Dec 4 numbers | re-run `db/build.sh` and `db/audit.py` in a build session | Not verified | no |
-| `HANDOFF.md`, `TODO.md`, `ROADMAP.md` (B2) | M4 service desk milestone | Milestone M4 sizing assumes no ITSM; should cite the confirmed capability and PD-ITSM-1 | Add one pointer line | Missing specification | Yes (PD-ITSM-1) |
+| `HANDOFF.md`, `TODO.md`, `ROADMAP.md` (B2) | M4 service desk milestone | Milestone M4 sizing assumes no ITSM; should cite the confirmed capability and the boundary (CAP-ITSM-1); these files were not edited in the follow-up | Add one pointer line | Missing specification | No (editorial) |
 | `review/linear-settings-parity.md` | row 62 (Initiatives) | historic text says "F10, F11, F23 list it out of scope" | add a dated note (the table cell is long; not edited) | Superseded decision | no |
 | `review/stage1/IMPLEMENTATION-READINESS.md` (not owned) | K-12, K-13 | already reports `45c7ddf` and 67 PRs; consistent with C-085 to C-096 | Partially implemented | Implemented | no |
 | `review/stage1/MOCK-DOCS-ALIGNMENT.md` (not owned) | C-01, K-01 to K-25 "branch", I-05, F-01, section 4 | built on a stale local `main`: the issue-menu rows are on `origin/main`; I-05 is Proposed in the report but B39-6 (h) confirms the label mechanism; F-01 compares `2467ace` | correct the report (see section 0) | Not verified | no |
@@ -271,8 +327,8 @@ De-duplicated across `FEATURE-COVERAGE.md` (FC Q1 to Q19, section 10), the old p
 
 | id | question | report section ids |
 |---|---|---|
-| Q-01 | ITSM boundary. Which practices belong to Draqen: incident, problem, change enablement, request catalogue and request types, CMDB or asset management, approvals, on-call? For each: in, out, later. (Today: Missing specification; the customer service desk itself is confirmed.) | FC Q1, Q3, Q4, section 3; DR PD-ITSM-1; old part 1 Q1 |
-| Q-02 | Time tracking depth. Is estimate plus worklog plus billable flag the full scope, or are timers, timesheets, approvals and locking, rates, budgets, invoicing or export, capacity with time off wanted, and in which release? | FC Q2, section 4; DR PD-TIME-1; old part 1 Q2 |
+| Q-01 | ITSM boundary: answered as a boundary on Dec 4 2026 (DR CAP-ITSM-1 to CAP-ITSM-3, ANS batch 42): no separate native modules; internal requests and the on-call provider integration in parity scope. Open: Q-ITSM-1 to Q-ITSM-8 (object model, intake and plan, rotation rule, forms, providers, SLA applicability, alert intake, public status page; DR section 3.1). | FC Q1, Q3, Q4, Q16, section 3; DR PD-ITSM-1, CAP-ITSM-4, CAP-ITSM-5; old part 1 Q1 |
+| Q-02 | Time tracking: the five layers are confirmed (Dec 4 2026, DR CAP-TT-1, ANS batch 42). Open: the requirements, owning documents, entitlements and release of layers 2 to 5 and the L1 gaps (DR Q-TT-1 to Q-TT-12). | FC Q2, section 4; DR PD-TIME-1, CAP-TT-3 to CAP-TT-9; old part 1 Q2 |
 | Q-03 | Plan placement. Confirm or change the matrix cells for time tracking, documents, customers and service desk, SLA (the matrix has two conflicting SLA rows: Pro basic versus none; SLA from Plus (D-F15-6) is an accepted default without interview, not an owner answer), `canned`, `csat`, `email_channel`. | FC Q12, section 9 C-03; DR PD-TIME-2, PLT-11; old part 1 Q3 |
 | Q-04 | Record the confirmation of the four long-term capabilities (worklogs and time tracking, documents, knowledge base, full customer service desk) as a batch of `DECISIONS-ANSWERED.md`; the confirmation comes from the owner brief of Stage 1 (Dec 4 2026) and no row records it today (batch 41 covers public repositories only). | DR SUS-19; old part 1 Q4; FC U15 |
 | Q-05 | Waves for G2 customer tiers and G6 Asks, which are in the catalogue but named in no phase of `04-phases.md`. | old part 1 Q5; backlog row F14 |
@@ -300,7 +356,7 @@ De-duplicated across `FEATURE-COVERAGE.md` (FC Q1 to Q19, section 10), the old p
 | Q-27 | Mock: keep the issue-menu rows as evidence only (decide each row with batch 33) or revert; may the mock be updated to the owner-approved initiative model in a later code session? | old part 2 Q8 |
 | Q-28 | Batch 8 plan: seven PRs are merged but the five questions of `WAVE1-BATCH8.md` section 9 have no recorded answer; state the answers. | old part 2 Q10; DR PD-KIT-4, SUS-14 |
 | Q-29 | F01 and F02 start gate: batch 7 table (U20, U21, U23, U15, U24 for the identity modules) versus B39-11 (database-only parts after U20, U21, U23). Are these two different units of work, or should one gate replace the other? | IR K-05; C-110 |
-| Q-30 | Decisions before first production implementation (AWS sandbox ceiling, merge gate, API conventions, gate failure schema, ADR acceptance, batch 8 approvals, Neon project, counsel review plan, tenant binding, open data-model rows, ITSM boundary, UI sizing, kit proposals, pricing, UI picks, AI scope): answer in the order of `DECISION-REGISTER.md` section 6 (16 items); not repeated here. | DR section 6; IR 1.5 |
+| Q-30 | Decisions before first production implementation (AWS sandbox ceiling, merge gate, API conventions, gate failure schema, ADR acceptance, batch 8 approvals, Neon project, counsel review plan, tenant binding, open data-model rows, internal-request questions, UI sizing, kit proposals, pricing, UI picks, AI scope): answer in the order of `DECISION-REGISTER.md` section 6 (16 items); not repeated here. | DR section 6; IR 1.5 |
 | Q-31 | Field types: F06b launches six types (text, number, date, select, user, checkbox); which unit and release deliver the further types url, multiselect, multiuser, issue_ref, project_ref and file (the earlier answered list had twelve; the original acceptance "all 12 types create/edit" of F06-24 was restored)? | FC section 9 C-09; C-102 |
 
 ## 5. Appendices
@@ -333,6 +389,8 @@ Cell values: **Consistent** | **Contradiction (file:line, state)** | **Not addre
 
 
 ### Appendix B. Time tracking review: what exists and what is Missing specification
+
+Update of Dec 4 2026: the owner confirmed five layers (L1 worklog foundation, L2 time capture, L3 timesheet management, L4 cost and billing, L5 resource planning; DR CAP-TT-1; `features/F05-issue-detail-collaboration.md` 1.2). The rows below that say Missing specification are the detailed requirements of layers 2 to 5 and of the layer 1 gaps; they are not placed in any release. The stubs STUB-T1 to STUB-T4 map to layers 2, 3, 4 and (approval) 3 and remain proposals.
 
 
 Exists in the docs (specification, not code; no code is merged, IR T-07): catalogue E12; F05 slice b units U09, U10, U21 (counted, first release); worklog REST endpoints and schemas (`WorklogInput` with seconds, started_at, description, `is_billable`, `remaining_estimate_after_s`); duration parser (`1h 30m`, `90m`, `1.5h`, `1d` = 8h configurable); settings `time_tracking.remaining_mode` (auto/manual), `time_tracking.billable_default`, `time_tracking.hours_per_day`, `estimates.customer_visible_worklogs`; atoms `worklog.read|read.customer|create|edit|delete|visibility.set`; entitlement `time_tracking` (Pro in the proposed matrix); issue columns `original_estimate_s`, `remaining_estimate_s`, `time_spent_s`; F23 `daily_time_stats` with billable split; Jira worklog import with `is_billable=false` (F21). Mock: read-only tab and a setting toggle (Mock-only behaviour for the write path).
@@ -438,7 +496,7 @@ Resolution classes used below describe the statement as it stands now.
 | R09 | Yes | Linear Triage Rules (predefined condition and action) added next to agent-driven Automations; page re-fetched and confirmed | FC M23, U7 |
 | R10 | Yes | S04 split: voice and chat Explicit non-goal; SMS Explicit non-goal; social and WhatsApp Not verified; EB-21b; PR updated | FC, PR |
 | R11 | Yes | References to the removed part files replaced and old ids mapped to the renumbered ones | MD, DECISIONS-ANSWERED, source docs |
-| R12 | Yes | Migration rows split into atomic rows: status history, field history, cap disclosure, project-link import (approved), sub-initiative parent import (proposal), Jira Plans mapping, documents and customer needs | FC X02 to X12b, PR section 8 |
+| R12 | Yes | Migration rows split into atomic rows: status history, field history, cap disclosure, project-link import (approved), sub-initiative parent import (proposal), Jira Plans mapping (Jira Plans evidence added Dec 4 2026, FC JR11; the mapping stays Not verified), documents and customer needs | FC X02 to X12b, PR section 8 |
 | R13 | Yes | IR K-02 reflects ADR-008 Accepted and the corrected lists; B-06 narrowed to the open D-MC rows; B-25 split (batch 7 merge approved; batch 8 plan approval not recorded: B-25b Not verified); DR PLT-4 note | IR, DR |
 | R14 | Yes | All per-file counts recomputed by script after the edits and propagated to PR | PR section 3, IR 1.3, FC 13, DR 7, MD 8 |
 | R15 | Yes | Wording changed to "defined in the API contract, no binary wired" | FC M25, IR P-07 |
@@ -453,3 +511,106 @@ Resolution classes used below describe the statement as it stands now.
 - Competitor statements other than the Linear Triage page (re-fetched in this round) were not re-checked; the other reviewer spot checks were taken as reported.
 - Batch 34 questions 4 and 5 may have been answered outside `DECISIONS-ANSWERED.md`; none was found there.
 
+
+## 8. Stage 1 follow-up (Dec 4 2026)
+
+Branch `docs/stage1-followup`. Documentation only: no production code, migration, UI code, work unit, release placement or plan placement was changed. Provenance of the two owner decisions: the owner Stage 1 follow-up brief of Dec 4 2026, recorded as batch 42 of `features/DECISIONS-ANSWERED.md` (rows B42-1 to B42-12). The competitor evidence corrections and the review corrections of this section are tasks, not decisions.
+
+### 8.1 Files changed
+
+- **Decision records:** `features/DECISIONS-ANSWERED.md` (batch 42 appended; earlier batches unchanged).
+- **Scope and plan documents:** `00-vision.md`, `04-phases.md`, `02-feature-catalog.md` (E12, new E12b to E12e, G5, G6), `16-editions-and-plans.md`, `glossary.md`.
+- **Feature documents:** `features/F05-issue-detail-collaboration.md` (new 1.2), `F09-triage-my-issues-home.md`, `F14-customers.md`, `F15-sla-calendars.md`, `F16-support-desk-email.md`, `F20-integrations-git-slack-teams.md`, `F23-dashboards-analytics.md`, `features/README.md`.
+- **Data model and UI pointers:** `data-model/02-issues-core.md`, `data-model/04-planning-views-content.md`, `ui/issue-detail.md`, `ui/dashboards.md`, `08-keyboard-shortcuts.md`.
+- **Benchmarks and competitor documents:** `01-benchmarks.md`, `06-competitor-analysis.md`, `07-linear-deep-dive.md`.
+- **Six reports of this folder:** `FEATURE-COVERAGE.md`, `DECISION-REGISTER.md`, `IMPLEMENTATION-READINESS.md`, `PRODUCT-REVIEW.md`, `MOCK-DOCS-ALIGNMENT.md`, `REVIEW-FIXES.md`.
+- **Generated by the repository tools (line references moved, counts unchanged):** `build/SKIP-LIST.md`, `catalogs/MERGE-REPORT.md`, `tools/work-units/work-units.csv`, `tools/work-units/work-units.json`.
+- **Removed:** the three working notes `_delta-time-tracking.md`, `_delta-itsm.md`, `_delta-evidence.md` (their content is applied in the files above).
+
+### 8.2 Decisions recorded (ANS batch 42)
+
+- **Owner-approved:** time tracking is a committed long-term capability in five layers (B42-1; DR CAP-TT-1, CAP-TT-2); no separate full ITSM product, with the Linear-native-equivalent rule (B42-6; DR CAP-ITSM-1); the in-parity scope for internal requests (B42-7; DR CAP-ITSM-2); the distinction between internal requests and external customer tickets, and the customer service desk not weakened (B42-9); PD-ITSM-1 answered as a boundary.
+- **Explicit non-goal (at this stage; the owner may revisit):** incident management, problem management, change management, CMDB, IT asset management, a full service catalogue, an enterprise on-call or alerting platform (B42-8; DR CAP-ITSM-3).
+- **Tasks, not decisions (B42-11):** competitor evidence corrections and the review corrections.
+
+### 8.3 Specifications added or amended
+
+- `features/F05-issue-detail-collaboration.md` 1.2: layer table, dependency hypotheses (Proposed / awaiting owner approval; not requirements), ownership map, proposed work units (Proposed / awaiting owner approval; none counted by `build.py`).
+- The older time tracking passages of `00-vision.md`, `04-phases.md`, `02-feature-catalog.md` and `16-editions-and-plans.md` now state the five layers, that layers 2 to 5 are Missing specification and not placed, and that plan placement covers layer 1 only. The ITSM edits of the same files were kept.
+- ITSM notes in F09, F14, F15, F16, F20, the catalogue (G5, G6), the glossary and the benchmark documents.
+- `FEATURE-COVERAGE.md`: section 3 (rows I01 to I23 with a Linear column, section 3.5 official Linear sources LS1 to LS15), section 4 (Layer column and layer summary), the official-source tables and Native, Integration, Marketplace app labels (sections 1.5 to 1.7), contradictions C-15 and C-16, unverified item U16.
+- `DECISION-REGISTER.md`: CAP-TT-1 to CAP-TT-10, CAP-ITSM-1 to CAP-ITSM-5, PD-ITSM-1 moved from pending to decided, PD-TIME-1 and VIS-1 updated, Q-TT-1 to Q-TT-12 and Q-ITSM-1 to Q-ITSM-8 added as pending, appendix A row for batch 42, section 7 recomputed.
+
+### 8.4 Items deliberately left pending (unchanged)
+
+AI agents and Loops; MCP write capabilities and outbound MCP connectors; the public extension runtime and marketplace; the F21 timing conflicts (two-way sync "built now" against "after first release" unit tags; Jira Server and Data Center adapter scope); the plan matrix and SLA plan placement (PD-TIME-2, PLT-11); and every other pending row of `DECISION-REGISTER.md` section 3. The new details (L2 to L5 requirements, L1 gaps, internal-request details, release placement) are pending as Missing specification or Proposed / awaiting owner approval.
+
+### 8.5 Release deferrals preserved
+
+F30 archive tiering (18 units); F05-U31 and U32; F17 slice c and F26 slice c; F21 later adapters and U35 to U37 follow-ups; N2 launch-slice deferrals; the public KB site and customer-portal pages (N20); approvals C9 (Phase 3). Time tracking layers 2 to 5 were **not** moved into the first release and have no placement. Internal-request work has no placement. `build.py`, `skiplist.py --check` and `merge.py` show no unit, size or placement change (section 8.7).
+
+### 8.6 Contradictions and missing details that still need the owner
+
+- Time tracking: Q-TT-1 to Q-TT-12 (own documents, release of each layer, approval before billing, entitlement keys and plans, timer rules, timesheet periods and approvers, locked periods against bulk writers, rates and exports, leave source, L1 gaps, customer time statements, payroll and external timers).
+- Internal requests: Q-ITSM-1 to Q-ITSM-8 (object model, intake configuration and plan, F09 RULE-16 against Linear's in-turn rotation (FC C-16), forms and templates, on-call providers, SLA applicability, alert intake, public status page).
+- FC 6.2 carries two rows whose Classification cell is Mock-only behaviour and Not implemented (not specification classes); kept and counted in FC section 13.
+- Two pre-existing table formatting problems in files outside this follow-up (see 8.7) were not touched.
+
+### 8.7 Validation commands and actual results (run from `docs/`, Dec 4 2026)
+
+| Check | Command | Result |
+|---|---|---|
+| Work units | `python3 tools/work-units/build.py` | `units=1230 problems=0`; `session_days=1435.0`; `after_first_release_units=83 (86.0 session-days, not counted)`; `critical_path=22.0 days (15 units)` (unchanged) |
+| Skip list | `python3 tools/work-units/skiplist.py --check` | `skipped_units=103 skipped_days=110.5 counted_units=1230 critical_path=22.0 days (15 units) unchanged` |
+| Catalogue merge | `python3 catalogs/tools/merge.py` | `atoms=452 events=854 conflicts=0(+0 event) resolved=7(+0) errors=0+0 cited=1+0 missing_grants=0 unresolved=1` |
+| Naming | `python3 tools/naming-check.py` | `naming-check: clean` |
+| Markdown rendering | `markdown` (tables extension) and `markdown-it-py` (CommonMark, tables) in a temporary virtual environment outside the repository, over the 30 changed Markdown files | all rendered; 495 tables, table counts of both parsers agree; 0 unclosed code fences; 0 table rows added by this follow-up with a cell count different from the header |
+| Table column counts | script over every table of the 30 files (backtick-aware and strict GFM split), compared with the committed versions | 0 new bad rows. Pre-existing rows with an unescaped pipe inside a code span exist in files this follow-up did not own (for example `data-model/04-planning-views-content.md`, `features/DECISIONS-ANSWERED.md`, F05, F09): 6 by the backtick-aware split, 37 by the strict split; unchanged and out of scope |
+| Links | Markdown inline links with a relative target in the 30 files | 8 links, 0 broken; the reports use backticked paths instead of links. Backticked relative file paths in added lines: only `ui/admin-billing.md` and `ui/admin-notifications.md` do not resolve, and both are cited on purpose as files that do not exist |
+| Hygiene | search of `git diff origin/main` added lines for local absolute paths, 12-digit identifiers (except all-zero and 123456789012), key and token patterns, employer terms and e-mail addresses | no hit (the only matches of a `home/` pattern are repository paths `internal/home/**` and `src/features/home/**`) |
+| Counts | scripts recompute every classification count from the final tables | FC 243 classified rows and 153 code-state rows (241 and 152 before review round 1 of the follow-up, section 9); DR 245 rows (145 decided, 81 pending, 19 suspect); IR 243 findings; MD 125 rows (unchanged); RF 177 correction rows, 50 backlog rows, 31 owner questions |
+
+## 9. Review round 1 (follow-up)
+
+Input: an independent review of the Stage 1 follow-up (14 findings R-01 to R-14: 7 Major, 7 Minor; the review ids R-nn here are not the R01 to R18 of section 7.2). Each finding was re-checked against its source before it was changed. Batch 42 of `features/DECISIONS-ANSWERED.md` stays limited to what the owner brief decided: the ITSM exclusions are an Explicit non-goal at this stage for the seven listed modules only (incident management, problem management, change management, CMDB, IT asset management, a full service catalogue, an enterprise on-call or alerting platform); whether alert intake and aggregation falls inside that exclusion is a Missing specification (owner question Q-ITSM-7). No release or plan placement was changed, no deferral was removed and no proposal was converted into an approval.
+
+### 9.1 Findings and resolutions
+
+| Id | Severity | Real? | Evidence checked | Resolution | Files |
+|---|---|---|---|---|---|
+| R-01 | Major | Yes | The added prose said requests come from workspace members; B42-7 and B42-10 approve the capability, not requester identity. Linear Slack Asks supports requesters without Linear accounts | Removed the membership claim. Requester identity and authentication are Missing specification (owner question, added to Q-ITSM-1) | F09, glossary, `00-vision.md`, DR Q-ITSM-1 |
+| R-02 | Major | Yes | F09 said "the shared intake queue" and F14 said internal requests "need no customer record"; F16 and DR Q-ITSM-1, Q-ITSM-6 leave both open | F09 queue described as a possible reusable building block; sharing a queue and customer-record applicability are Missing specification | F09, F14, DR Q-ITSM-1 |
+| R-03 | Major | Yes | B42-8 excludes an enterprise on-call or alerting platform; DR Q-ITSM-7 leaves alert intake pending, yet FC I05 was an Explicit non-goal | I05 is now Missing specification (Q-ITSM-7); `00-vision.md` states it as an owner question, not a non-goal; EB-06 narrowed and EB-06b added (Missing specification); the PRODUCT-REVIEW row split; FC Q4 corrected. Counts recomputed (9.2) | FC, PRODUCT-REVIEW, `00-vision.md` |
+| R-04 | Major | Yes | F05 L1 row assigned parent rollups to the first release; `data-model/02-issues-core.md` 3.6b says `rollup_*` stay later and are 0 at launch; F05 RULE-53 says ancestors are updated | Both sources kept and the conflict flagged (F05 L1 row, FC T21 and layer summary, DR CAP-TT-3, Q-TT-10, B42-3, PRODUCT-REVIEW 7). Placement unchanged; launch or later is an owner question | F05, FC, DR, DECISIONS-ANSWERED, PRODUCT-REVIEW |
+| R-05 | Major | Yes | Epic is an issue type and RULE-53 specifies ancestor rollups; only initiative time rollup is unspecified | Separated: T21 (epic and issue-ancestor, specified, timing conflict) and new T21b (initiative time rollup, Missing specification); "epics and initiatives" removed from B42-3, DR CAP-TT-3, Q-TT-10, PRODUCT-REVIEW | FC, DR, DECISIONS-ANSWERED, PRODUCT-REVIEW |
+| R-06 | Major | Yes | FC section 1.6 and V28 say native Linear time tracking is Not verified; the Linear column used Not applicable | Linear cells of T03, T05 to T09, T11 to T22 changed to Not verified (T10 keeps its cited Linear importer evidence, T18 keeps its cited cycle capacity) | FC |
+| R-07 | Major | Yes | B42-7 approves appropriate integrations; B42-10 and Q-ITSM-5 leave provider, direction and release open | `00-vision.md`, FC I22 and IR A-ITSM-2 no longer say "for those rotations" or "for triage rotation" as a decided design; Linear's use of schedules for rotation is stated as evidence | `00-vision.md`, FC, IR |
+| R-08 | Minor | Yes | The pages `integrations/pagerduty-triage` and `integrations/opsgenie-triage` return HTTP 200 and are Linear-crafted triage-responsibility integrations | The no-page claims were replaced; LS14 and LS15 added; deep dive, section 3.5, summary and U16 corrected. They stay Integration | FC, `07-linear-deep-dive.md` |
+| R-09 | Minor | Partly | The Rootly page lists issue and sub-issue creation and set to Done on resolve, and its summary line says the issues are "bi-directionally linked and updated automatically". The finding is right that the mechanism beyond the listed actions is not described | LS10 states the documented actions and quotes the summary line as the page's description; mechanism marked Not verified. Deep dive wording made precise | FC, `07-linear-deep-dive.md` |
+| R-10 | Minor | Yes | The Triage page says default team templates can override the triage status | Asks "normally" start in triage, with the template override noted (LS1, deep dive) | FC, `07-linear-deep-dive.md` |
+| R-11 | Minor | Yes | `member_capacity.time_off_days` is specified per cycle (`data-model/04-planning-views-content.md` 6.3) | T18 says per-cycle time-off days exist; a leave system or integration and resource scheduling are not specified | FC |
+| R-12 | Minor | Yes | The dependency lists used must and needs; DR CAP-TT-10 itself is Not verified | Rephrased as design hypotheses (Proposed / awaiting owner approval; not requirements), with the note that some designs need no approved timesheets or cost data | F05, FC section 4, DR CAP-TT-10, PRODUCT-REVIEW 7 |
+| R-13 | Minor | Yes | PRODUCT-REVIEW section 15 said no renderer or link checker was run, against 8.7 | The earlier limitation is dated as historical and points to 8.7 and 9.3, with what the link check covered | PRODUCT-REVIEW |
+| R-14 | Minor | Yes (a documentation gap, not a wrong claim) | The reader URLs return a loading shell. The English Brazil maps of the documentation site's content interface return the topic text (HTTP 200 for all ten) | A table of the exact content URLs (map id and topic id) for SN1 to SN10 was added to FC section 1.5; gating and depth stay Not verified | FC |
+
+### 9.2 Final counts (recomputed by script after the fixes; every report quotes these)
+
+| Report | Count |
+|---|---|
+| FC | 243 classified rows (Owner-approved 105, Proposed / awaiting owner approval 15, Superseded decision 10, Deferred to a later release 10, Explicit non-goal 29, Missing specification 52, Mock-only behaviour 1, Not implemented 1, Not verified 20); 153 code-state rows (Partially implemented 5, Not implemented 148) |
+| DR | 245 rows (145 decided, 81 pending, 19 suspect); unchanged |
+| IR | 243 classified findings; unchanged |
+| MD | 125 inventory rows and 19 contradiction entries; unchanged |
+| RF | 177 correction rows (A1 to A10), 50 backlog rows, 31 owner questions; unchanged. The 14 rows of 9.1 are review findings and are not correction rows |
+| Work units | 1230 counted, 1435.0 session-days; unchanged |
+
+### 9.3 Validation results (run from `docs/` after the fixes)
+
+| Check | Result |
+|---|---|
+| `python3 tools/work-units/build.py` | `units=1230 problems=0`, `session_days=1435.0` |
+| `python3 tools/work-units/skiplist.py --check` | `skipped_units=103 skipped_days=110.5 counted_units=1230 critical_path=22.0 days (15 units) unchanged` |
+| `python3 catalogs/tools/merge.py` | `atoms=452 events=854 conflicts=0(+0 event) resolved=7(+0) errors=0+0 cited=1+0 missing_grants=0 unresolved=1` |
+| `python3 tools/naming-check.py` | `naming-check: clean` |
+| Markdown | `markdown-it-py` (CommonMark with tables) parsed the 30 changed Markdown files; backtick-aware and strict table-column comparison against the committed versions found 0 new malformed rows; code fences balanced; 8 inline relative links (all in the generated skip list), 0 broken. Backticked relative paths in added lines were checked by script: the only unresolved ones are files cited on purpose as not existing, shorthand data-model names in tables and the removed working notes named in 8.1. No graphical rendering was produced (UNVERIFIED) |
+| Hygiene | search of added lines of `git diff origin/main` for local absolute paths, 12-digit identifiers (except all-zero and 123456789012), key and token patterns, e-mail addresses and employer terms: no hit (1,020 added lines scanned; this scan is not an exhaustive secret scan) |

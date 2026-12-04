@@ -17,6 +17,7 @@ Sources: each project's README/docs fetched Nov 2026 (links at the end). Items m
 - **OpenProject:** Gantt/scheduling, agile boards, time and cost tracking, meetings, wikis, enterprise-grade integrations (Nextcloud, GitHub, GitLab).
 - **Huly:** all-in-one (chat, PM, CRM, HR, ATS) on one platform; typed API client. Cautionary tale: a heavy platform (Mongo + Elastic + many services, ~35 GB local docker footprint per its README) is expensive to run and maintain.
 - **Linear:** see `07-linear-deep-dive.md` and `08-keyboard-shortcuts.md`.
+- **Jira Service Management and ServiceNow (ITSM boundary, Owner-approved, Dec 4 2026):** not adopted as product models. Rule: where Linear has a native capability Draqen provides an equivalent (internal requests through the Asks equivalent, triage, triage responsibility and rotation, external on-call provider connection); no separate ITSM feature is added merely because these products offer it. Incident, problem and change management, CMDB, IT asset management, a full service catalogue and an enterprise on-call platform are an Explicit non-goal at this stage (owner may revisit; recorded Dec 4 2026). ServiceNow capabilities were not verified from its own pages in the Stage 1 review (Not verified).
 
 ## Why build Draqen instead of adopting Plane
 Honest view: **Plane would cover most of Phase 1 today.** Building is justified only by these gaps, so each should stay a real requirement:

@@ -3,7 +3,7 @@
 Priority: P0 = needed to replace Linear internally (MVP), P1 = Linear parity, P2 = Jira parity/enterprise, P3 = later.
 Source: L = Linear, J = Jira, N = new. IDs are stable; reference them in tickets and commits.
 
-Note (Stage 1 review): P0 to P3 is the original parity ranking, not a release schedule and not a cancellation. "P3 = later" never meant "not planned". Scheduling is in `04-phases.md` (build waves; all planned work launches together, with the first-release slice defined by `build/SKIP-LIST.md`). Where the two differ, `04-phases.md` governs: for example G4 SLAs (P2 here, Phase 1 there), G8 email channel (P2 here, Phase 1 there), G10 CSAT and G11 knowledge base (P3 here, Phase 2 there). Owner-confirmed long-term capabilities (owner brief of Stage 1, Dec 4 2026): worklogs and time tracking (E12), documents (M1), knowledge base (G11), full customer service desk (G1 to G12). Not specified and not approved: ITSM practices (incident, problem, change, CMDB or asset management, service catalogue), timers, timesheets, billing rates and time budgets (Missing specification).
+Note (Stage 1 review): P0 to P3 is the original parity ranking, not a release schedule and not a cancellation. "P3 = later" never meant "not planned". Scheduling is in `04-phases.md` (build waves; all planned work launches together, with the first-release slice defined by `build/SKIP-LIST.md`). Where the two differ, `04-phases.md` governs: for example G4 SLAs (P2 here, Phase 1 there), G8 email channel (P2 here, Phase 1 there), G10 CSAT and G11 knowledge base (P3 here, Phase 2 there). Owner-confirmed long-term capabilities (owner brief of Stage 1, Dec 4 2026): worklogs and time tracking (E12), documents (M1), knowledge base (G11), full customer service desk (G1 to G12). Time tracking has five owner-confirmed layers (F05 1.2); layers 2 to 5 (time capture, timesheets, cost and billing, resource planning) are Missing specification and not placed. ITSM boundary (Owner-approved, Dec 4 2026): internal workplace and IT requests (Linear Asks equivalent, G6) are in parity scope and distinct from external customer tickets (G1 to G5); separate native ITSM modules (incident, problem, change, CMDB, IT asset management, full service catalogue, enterprise on-call platform) are an Explicit non-goal at this stage (owner may revisit; recorded Dec 4 2026) and have no catalogue rows.
 
 ## A. Platform & tenancy
 | ID | Feature | Pri | Src |
@@ -86,7 +86,7 @@ Note (Stage 1 review): P0 to P3 is the original parity ranking, not a release sc
 | G2 | Customer tiers/revenue, prioritisation by demand | P2 | L |
 | G3 | Intake channels: email, forms, API (commerce-api) | P1 | L,N |
 | G4 | SLAs | P2 | L,J |
-| G5 | Service desk/portal (customer service desk; the customer shell and portal are specified in F14, F16; full ITSM practices are not part of this row and are Missing specification) | P3 | J |
+| G5 | Service desk/portal (external customer service desk; the customer shell and portal are specified in F14, F16; separate native ITSM modules are not part of this row: Explicit non-goal at this stage, owner may revisit, recorded Dec 4 2026) | P3 | J |
 
 ## H. Notifications & collaboration
 | ID | Feature | Pri | Src |
@@ -147,7 +147,7 @@ Note (Stage 1 review): P0 to P3 is the original parity ranking, not a release sc
 | E9 | Project dependencies, project priority/status/labels/templates | P2 | L |
 | E10 | Releases (release notes, pipeline) | P2 | L |
 | E11 | Initiative and project updates | P2 | L |
-| G6 | Asks (intake via Slack, email, web forms) | P2 | L |
+| G6 | Asks (internal workplace and IT request intake via Slack, email, web forms; distinct from external customer tickets G1 to G5; owner-approved parity scope Dec 4 2026; detailed requirements Missing specification beyond F09, F16, F20) | P2 | L |
 | H5 | Snooze and reminders on notifications | P1 | L |
 | M1 | Documents (project/team docs, comments) | P2 | L |
 | M2 | Pulse (activity digest) | P3 | L |
@@ -168,7 +168,11 @@ Note (Stage 1 review): P0 to P3 is the original parity ranking, not a release sc
 | B20 | Internal vs external (customer) comments | P0 | J |
 | B21 | Issue visibility and sharing with customers | P1 | N |
 | D4 | Field configuration: required (always/on create/on transition), rename labels per language, show/hide, customer visible/editable | P0 | J,N |
-| E12 | Time tracking: original estimate, remaining, worklogs, time spent, customer-visible worklogs (owner-confirmed long-term capability; timers, timesheets, approvals, billing rates and budgets are Missing specification) | P1 | J |
+| E12 | Time tracking: original estimate, remaining, worklogs, time spent, customer-visible worklogs (layer 1 of five owner-confirmed layers; layers 2 to 5, time capture, timesheet management, cost and billing, resource planning, are Missing specification and not placed; F05 1.2) | P1 | J |
+| E12b | Time capture: timers, sessions, idle handling, correction (layer 2; Missing specification; not ranked; no owner decision) | - | J |
+| E12c | Timesheet management: timesheets, submission, approval, period locking (layer 3; Missing specification; not ranked; no owner decision) | - | J |
+| E12d | Cost and billing: billing and cost rates, budgets, exports (layer 4; Missing specification; not ranked; no owner decision) | - | J |
+| E12e | Resource planning: capacity, leave, utilization, allocation, forecasting (layer 5; Missing specification; not ranked; no owner decision) | - | J |
 | E13 | Estimate scales: points, t-shirt, hours (per team) | P0 | L,J |
 | B22 | Issue types (bug/story/task/support request) with per-type field configuration | P1 | J |
 | O1 | UI i18n with admin string overrides | P1 | N |

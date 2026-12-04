@@ -2,7 +2,7 @@
 
 Status: review deliverable, documentation only (Dec 4 2026). Nothing here is an owner decision. Every item carries exactly one classification from the legend. Where this report proposes something, it says PROPOSAL and the class is "Proposed / awaiting owner approval".
 
-Companion files: `DECISION-REGISTER.md` in this folder (owner decisions; this report refers to its areas by name only and does not repeat the rows), `docs/build/*`, `docs/19-build-order.md`, `docs/features/F00..F30`, `HANDOFF.md`, `TODO.md`, `ROADMAP.md`.
+Companion files: `DECISION-REGISTER.md` in this folder (owner decisions, including batch 42; this report refers to its areas by name only and does not repeat the rows), `docs/build/*`, `docs/19-build-order.md`, `docs/features/F00..F30`, `HANDOFF.md`, `TODO.md`, `ROADMAP.md`.
 
 ## 1. Summary and legend
 
@@ -34,22 +34,22 @@ For spikes and external resources: Implemented = run with a report or resource e
 
 ### 1.3 Counts per classification
 
-All classified rows of sections 2 to 6 and the proposal tables of sections 7 and 8 (rows whose first cell is an id such as `P-01`, `A-05`, `K-03`), recomputed by script after review round 1 (rows added by splitting compound rows: B-25b, T-12b, T-13b, T-15b).
+All classified rows of sections 2 to 6 and the proposal tables of sections 7 and 8 (rows whose first cell is an id such as `P-01`, `A-05`, `K-03`), recomputed by script after review round 1 (rows added by splitting compound rows: B-25b, T-12b, T-13b, T-15b) and again in the Stage 1 follow-up of Dec 4 2026 (ten rows added: A-TT-1, A-ITSM-1 to A-ITSM-3, B-29 to B-32, DR-11, O-12; 233 before).
 
 | Classification | Findings |
 |---|---|
 | Owner-approved | 6 |
-| Proposed / awaiting owner approval | 56 |
+| Proposed / awaiting owner approval | 59 |
 | Superseded decision | 6 |
 | Deferred to a later release | 6 |
-| Explicit non-goal | 2 |
-| Missing specification | 22 |
+| Explicit non-goal | 3 |
+| Missing specification | 25 |
 | Mock-only behaviour | 4 |
 | Implemented | 23 |
 | Partially implemented | 17 |
-| Not implemented | 67 |
+| Not implemented | 70 |
 | Not verified | 24 |
-| **Total classified findings** | **233** |
+| **Total classified findings** | **243** |
 
 ### 1.4 What the report concludes
 
@@ -139,11 +139,11 @@ All feature modules follow the same pattern: `internal/<module>/doc.go` plus `po
 | A-02 | F02 members, roles, access (37, 50.0) | `internal/identity/ports.go` (types only) | Not implemented | Same as A-01; F02-17 has a soft edge to F03. |
 | A-03 | F03 workspace, teams, blueprints (35, 43.5) | `internal/config` placeholder; U21 stub | Not implemented | U21. |
 | A-04 | F04 issues core (49, 49.0) | `internal/issues/ports.go` placeholder; no `issues` tables migration; `contract/issues.yaml` placeholder | Not implemented | Contract paste check, F00 U21/U23, F04-U31 split proposal. |
-| A-05 | F05 issue detail, comments, attachments, worklogs (32, 37.5) | `internal/{issuedetail,comments,timelog,attachments,richtext}` placeholders | Not implemented | F04 schema; ADR-007 converters Proposed. |
+| A-05 | F05 issue detail, comments, attachments, worklogs (32, 37.5) | `internal/{issuedetail,comments,timelog,attachments,richtext}` placeholders | Not implemented | F04 schema; ADR-007 converters Proposed. Time tracking layer 1 only: layers 2 to 5 of the owner-confirmed time tracking direction (Dec 4 2026) have no specification and no work units; no `internal/` placeholder exists for them (Missing specification; code state: Not implemented). |
 | A-06 | F06 and F06b workflow, fields, gates (34, 44.0) | `internal/{workflow,fields,gates}` placeholders | Not implemented | F03 and F04 schema. |
 | A-07 | F07 filters, search, views (33, 39.5) | `internal/{filter,search,views,issueviews}` placeholders | Not implemented | F04. |
 | A-08 | F08 list, board, layouts, issue menu (43, 56.0) | production UI none; the mock (`origin/main` `5449a71`) builds the issue-menu rows M-KEY-1..3 and M-MENU-1..21 (M-MENU-22 partly), as mock evidence only | Not implemented | F26-U01 and F08-U02; on the critical path. |
-| A-09 | F09 triage, my issues, home (31, 35.0) | placeholders | Not implemented | F04, F17. |
+| A-09 | F09 triage, my issues, home (31, 35.0) | placeholders | Not implemented | F04, F17. Triage covers external tickets and, in parity scope (owner-approved Dec 4 2026), internal requests. Out-of-office skipping and an external on-call schedule source are not specified (Missing specification). |
 | A-10 | F10 projects, roadmap, initiatives (60, 62.0) | placeholders; no `projects`/`initiative_*` tables migrated | Not implemented | F04; ADR-015 "Proposed" with owner-approved amendments. |
 | A-11 | F11 cycles, releases (32, 33.5) | placeholders | Not implemented | F04, F10. |
 | A-12 | F12 documents, collab editing (42, 51.5) | `internal/{docs,collab}` placeholders; S2/S2b/S3 spikes done | Not implemented | Wave 0 spike unit F12-U00 is a spike; collab default OFF. |
@@ -165,6 +165,10 @@ All feature modules follow the same pattern: `internal/<module>/doc.go` plus `po
 | A-28 | F28 SDKs, CLI, MCP, explorer (47, 53.0) | `cmd/dq/main.go` empty; `sdk/.gitkeep`; F28-U01 (contract merge tool) not merged; `Makefile` `gen` is a placeholder | Not implemented | F28-U01 needs U56 (merged). |
 | A-29 | F29 mock coverage, code reviews, E2E (41, 61.5) | no `e2e/`; mock covers part of it | Not implemented | UI and feature units first. |
 | A-30 | F30 archive tiering (18 units, 23.0, not counted) | no code | Deferred to a later release | S12 not run; counsel review; plan-gate answer X5. |
+| A-TT-1 | Time tracking layers 2 to 5: time capture, timesheet management, cost and billing, resource planning (owner-confirmed Dec 4 2026; F05 1.2) | No specification, no unit, no placeholder; the owning documents, data-model sections, atoms, events, entitlements and UI specifications do not exist (Missing specification). Layer 1 is A-05 and T-07 | Not implemented | Owner answers Q-TT-1 to Q-TT-12 first; write the L2 to L5 specifications before any unit. |
+| A-ITSM-1 | Internal workplace and IT requests (Asks equivalent; owner-approved boundary, Dec 4 2026) | No specification beyond F09, F16 intake sources and F20 RULE-27; no units (details are Missing specification) | Not implemented | Blocked by Q-ITSM-1 (object model). Do not create units before it is answered. |
+| A-ITSM-2 | External on-call provider integration (provider, direction and use, for example triage rotation, are undecided) | No specification, no unit id (Missing specification) | Not implemented | Blocked by Q-ITSM-5; would depend on F09 and the F20 provider framework. |
+| A-ITSM-3 | Separate ITSM modules (incident, problem, change, CMDB, IT asset, full catalogue, enterprise on-call platform) | None planned; code state: Not implemented | Explicit non-goal | No work units and no readiness gate (at this stage; owner may revisit; recorded Dec 4 2026). |
 
 ### 2.4 Other repositories
 
@@ -212,6 +216,10 @@ This section names the decision areas and the item they block. The rows themselv
 | B-26 | Platform | Defaults: Neon default in every environment, AWS Lambda primary, pooled tenancy default, Postgres anchor, no Oracle | All infrastructure choices | Owner-approved |
 | B-27 | Platform | Oracle Autonomous DB is not supported (Postgres is the anchor) | Portability scope | Explicit non-goal |
 | B-28 | Hierarchy | The flat-only initiative model, replaced by multiple parents (ADR-015 amended Dec 2 and Dec 3) | F10 schema | Superseded decision |
+| B-29 | Internal requests | Q-ITSM-1: object model of an internal request (issue in triage, separate object, or form-created issue) | A-ITSM-1; any internal-request unit | Missing specification |
+| B-30 | Internal requests | Q-ITSM-5: which on-call providers, which direction, which release | A-ITSM-2 | Missing specification |
+| B-31 | Triage | Q-ITSM-3: F09 RULE-16 (fewest pending items) against Linear's in-turn rotation; out-of-office skipping | F09 round-robin assignment units | Proposed / awaiting owner approval |
+| B-32 | Time tracking | Q-TT-1 to Q-TT-12: requirements, owning documents, entitlements and release of layers 2 to 5 | A-TT-1; none of them blocks the first release | Missing specification |
 
 ### 3.2 Spikes (S1 to S21, SL1 to SL3b)
 
@@ -379,7 +387,7 @@ Practical reading (PROPOSAL, awaiting owner): the F00 units that need neither AW
 | T-04 | M4 service desk (F14 to F16, F13) | F01, F02, F04, F05, F17 (poll-only), an email path (SES or SMTP) | Nothing | Not implemented |
 | T-05 | M5 enterprise and integrations (F20, F21, F22, F25, F18, F27 adapters) | S4, S9, S10 verdicts; Stripe; Slack and Teams apps | Nothing | Not implemented |
 | T-06 | M6 launch review | Goldfish re-review, external pen test, legal reviews, public-readiness pass, owner decision | Public-readiness pass done for the four repositories (batch 41); the rest open | Partially implemented |
-| T-07 | Worklogs (F05 slice b, entitlement `time_tracking`) | F04 issues and F05 detail units; duration parser (F05-U10, hard-ready); customer-visible worklogs need the setting `estimates.customer_visible_worklogs` | Counted in the first release; no code | Not implemented |
+| T-07 | Worklogs (F05 slice b, entitlement `time_tracking`) | F04 issues and F05 detail units; duration parser (F05-U10, hard-ready); customer-visible worklogs need the setting `estimates.customer_visible_worklogs` | Counted in the first release; no code. Layer 1 only: layers 2 to 5 (timers, timesheets, cost and billing, resource planning) are Missing specification, so no readiness assessment is possible for them; none is a blocker of the first release | Not implemented |
 | T-08 | Documents (F12; collaborative editing default OFF, highest plan only, lock mode default) | F05 rich text (ADR-007 converters "Proposed"), editor package F12-U17 | F12 units are counted in `19-build-order.md` and not in the skip list; counted units not started; the S2 real-AWS confirmation is still pending | Not implemented |
 | T-09 | Collaborative editing (Yjs) | Runtime enablement is a per-workspace setting that is OFF by default and gated by plan or add-on (F12 header, ADR-012; SUS-1); the F12 collab units are listed in `docs/features/F12-documents-collab-editing.md` and counted in `19-build-order.md`; S2 real-AWS confirmation; collab WebSocket stack | Spike S2 done locally (GO); default-off and plan gating are enablement defaults, not a release deferral, and no skip-list group covers F12 | Not implemented |
 | T-10 | Knowledge base (F13; Plus and above) | F07 schema, F11 soft edges | Counted units not started | Not implemented |
@@ -465,6 +473,7 @@ A unit may start only when all items of its type hold. This is a PROPOSAL awaiti
 | DR-08 | Spike unit | Brief file exists with pass and fail criteria and cost cap; ceiling approved when AWS or Neon is used; owner-provided keys present as environment variables; report template path; verdict vocabulary PASS, FAIL, NOT MEASURED | Proposed / awaiting owner approval |
 | DR-09 | Proposal-follow-up unit (U84, U86, U89 to U94, U101, U104) | Owner approval recorded as a numbered batch row (`B..-n`) before the unit row loses the PROPOSAL label; counts regenerated | Proposed / awaiting owner approval |
 | DR-10 | Docs, runbook or test-plan unit | Commands and alarms exist in code or are marked planned; run the generated checks (`build.py`, `skiplist.py --check`, `merge.py`, `db/build.sh`, `audit.py`, `naming-check.py`); no secrets, ids, local paths or employer names | Proposed / awaiting owner approval |
+| DR-11 | Unit for time tracking layers 2 to 5 or for internal requests | An owning feature document, data-model section, permission atoms, events, entitlement and UI specification exist (F05 1.2 ownership map); the owner has answered the questions that block the unit (Q-TT-1 to Q-TT-12, Q-ITSM-1 to Q-ITSM-8); the unit row names its release only after the owner has placed it | Proposed / awaiting owner approval |
 
 ## 8. Recommended order of work (PROPOSAL awaiting owner; nothing below is decided)
 
@@ -483,6 +492,7 @@ All steps keep rule D-B: no feature is cut or deferred to save effort; "after th
 | O-09 | Planning (F10, F11), service desk (F14 to F16, F13), platform admin (F22, F25, F24, F21, F20, F18, F12, F27 adapters), E2E (F29) per `ROADMAP.md` 3 | Dependency levels | Proposed / awaiting owner approval |
 | O-10 | Run S14, S20, S15, S16 (about 7 days) before F02 to F06 migrations if the owner wants the evidence before schemas are built | Cheapest moment to change schemas | Proposed / awaiting owner approval |
 | O-11 | Legal reviews and the Goldfish re-review in parallel; counsel before any hosted trial, ban or retention text ships | Launch gates | Proposed / awaiting owner approval |
+| O-12 | After the owner answers the time tracking questions (Q-TT-1 to Q-TT-12) and the internal-request questions (Q-ITSM-1 to Q-ITSM-8), write the layer 2 to 5 and internal-request specifications before any work unit is created | Units cannot be ready without an owning document (DR-11) | Proposed / awaiting owner approval |
 
 ## 9. UNVERIFIED items
 

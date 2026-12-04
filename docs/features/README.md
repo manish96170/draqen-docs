@@ -2,6 +2,8 @@
 
 Note (Stage 1 review): the tables below are the original Nov 16 stream plan (file names such as `B1-issues-core.md` and `J5-import.md` were never created). The current feature docs are the numbered files in this folder: F00 to F30, S1, `_CONVENTIONS-v2.md` and `DECISIONS-ANSWERED.md`; the build plan is `../18-parallel-build-plan.md`. The service-desk set is F13 (knowledge base), F14 (customers), F15 (SLA and calendars) and F16 (support desk and email); time tracking is specified in F05 (slice b); import, sync and export in F21.
 
+ITSM boundary (Owner-approved, Dec 4 2026): F14, F15 and F16 specify the external customer service desk only. Internal workplace and IT requests (the Linear Asks equivalent) are a distinct, owner-approved parity concept that F09 (triage and responsibility), F16 and F20 (intake) partly specify; the rest is Missing specification. Separate native ITSM modules are an Explicit non-goal at this stage (owner may revisit; recorded Dec 4 2026). See `../00-vision.md`.
+
 Rule (see `../05-parallel-work.md`): **no code starts until the feature doc is `reviewed`.** Each doc follows `_TEMPLATE.md`. One AI session writes one doc (or one stream), then a human reviews.
 
 ## Phase 0 docs (write first, in this order; later docs depend on them)

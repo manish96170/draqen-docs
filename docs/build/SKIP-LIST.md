@@ -37,8 +37,8 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 
 | ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
 |---|---|---|---|---|---|---|
-| F05:F05-U31 | UI: canned-response and translate hooks in the composer (half of U19) | S | after | F05-U19 | none | features/F05-issue-detail-collaboration.md:1246 |
-| F05:F05-U32 | UI: inline anchored comments and anchor protocol (half of U04 and U18) | M | after | F05-U04, F05-U18 | none | features/F05-issue-detail-collaboration.md:1247 |
+| F05:F05-U31 | UI: canned-response and translate hooks in the composer (half of U19) | S | after | F05-U19 | none | features/F05-issue-detail-collaboration.md:1289 |
+| F05:F05-U32 | UI: inline anchored comments and anchor protocol (half of U04 and U18) | M | after | F05-U04, F05-U18 | none | features/F05-issue-detail-collaboration.md:1290 |
 
 **F17 slice c and F26 slice c (strict data rules, browser store keys, encrypted store)**
 
@@ -75,9 +75,9 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 
 | ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
 |---|---|---|---|---|---|---|
-| F05:F05-U33 | Custom emojis: table, upload, shortcode resolver (after first release, proposal) | M | after | F05-U10, F05-U13 | none | features/F05-issue-detail-collaboration.md:1248 |
-| F05:F05-U34 | UI: Custom emoji picker tab and Settings > Custom emojis (after first release, proposal) | M | after | F05-U33, F26-U21 | none | features/F05-issue-detail-collaboration.md:1249 |
-| F05:F05-U35 | Emoji import mapping (Linear and Jira reactions) (after first release, proposal) | S | after | F05-U33, F21-U13 | none | features/F05-issue-detail-collaboration.md:1250 |
+| F05:F05-U33 | Custom emojis: table, upload, shortcode resolver (after first release, proposal) | M | after | F05-U10, F05-U13 | none | features/F05-issue-detail-collaboration.md:1291 |
+| F05:F05-U34 | UI: Custom emoji picker tab and Settings > Custom emojis (after first release, proposal) | M | after | F05-U33, F26-U21 | none | features/F05-issue-detail-collaboration.md:1292 |
+| F05:F05-U35 | Emoji import mapping (Linear and Jira reactions) (after first release, proposal) | S | after | F05-U33, F21-U13 | none | features/F05-issue-detail-collaboration.md:1293 |
 | F18:F18-30 | AI & agents: settings registry, entitlement wiring, usage read API (after first release, proposal) | M | after | F18-19 | none | features/F18-rules-engine.md:1306 |
 | F18:F18-31 | AI providers, token budget and per-repo consent (after first release, proposal) | M | after | F18-30 | none | features/F18-rules-engine.md:1307 |
 | F18:F18-32 | UI: Settings > Features > AI & agents (`/admin/ai`) (after first release, proposal) | M | after | F18-30, F18-31, F26-U21 | none | features/F18-rules-engine.md:1308 |

@@ -17,6 +17,8 @@ Grid editor with drag/resize/snap, add widget panel (types: distribution, trend,
 - **Share and schedule:** share link `/s/<token>` (token shown once, expiry, optional customer/org restriction `restrict_customer_id`; guest principal, same guest-visible data and guest-safe widget rule as TV tokens; max 10 active links per dashboard; Pro plan `share_links`), scheduled email/Slack with PNG/PDF snapshot (job queue), CSV per widget.
 
 ## 3. Data and performance
+Pointer (Stage 1 follow-up, Dec 4 2026): the built-in Time dashboard and the `time` widget report logged hours and a billable split (Layer 1 reporting). Timesheet, cost and utilization reports (L3 to L5) are Missing specification (`features/F05-issue-detail-collaboration.md` section 1.2).
+
 Widgets call `POST /v1/analytics/query` with a spec; `Analytics` interface (Postgres rollup adapter now, ClickHouse/DuckDB adapter later). Rollups: `daily_issue_stats`, `cycle_snapshots`, `sla_stats`, time rollups; recompute jobs; per-widget timeout and cache TTL; permission and customer-visibility predicates applied inside the query spec. Budget: dashboard of 8 widgets loads < 1.5 s at 1M issues using rollups.
 
 ## 4. Permissions and plans

@@ -246,6 +246,8 @@ Removed: Mod+Shift+N (private window), Mod+Shift+T (reopen tab), Mod+Shift+I (de
 |---|---|---|
 | W | Log time (already in Global) | issue |
 
+Pointer (Stage 1 follow-up, Dec 4 2026): `W` belongs to Layer 1. Shortcuts for timers (L2) and timesheets (L3) are Missing specification and none is reserved here (`features/F05-issue-detail-collaboration.md` section 1.2).
+
 ### SDK / CLI / MCP - F28
 F28 declares no keyboard shortcuts (the API explorer relies on standard focus order; see its accessibility notes).
 
