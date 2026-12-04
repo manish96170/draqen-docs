@@ -179,7 +179,7 @@ The batch ran under the owner's delegation of Dec 4 2026 (`features/DECISIONS-AN
 
 **Process notes.** Every PR had an independent evidence-first review; findings were reproduced as failing tests before the fix. Unit rows still name files the lint rejects (F05, F18, F20, F24: the same rule hit four units), which is one decision, not four.
 
-**Separate possible flake, Not verified.** `TestInfrastructureLoadFailureCondemnsNoRow` (`internal/platform/queue`) failed once in CI. It is unverified until the fresh-clone report (`review/wave1-batch9/FRESH-CLONE-VERIFY.md`) is available; that file was not present when this section was written, so no cause is claimed.
+**Flake found and fixed after the batch (Dec 5 2026).** `TestInfrastructureLoadFailureCondemnsNoRow` (`internal/platform/queue`) flaked under load (2 of 150 runs). The root cause was a product defect in the claim path (a claim COMMIT completed by the server while the client saw a deadline error left the row running with an attempt charged). Fixed by draqen-api PR #73 (merge `28e7d2c2`; two review rounds; a first redesign that charged the attempt at work start was reverted because it moved the window and broke the heartbeat contract; the shipped fix is the token-fenced release on fresh bounded contexts, 3 tries). Open, proposals awaiting owner: the double-fault window (lost commit and every release try fails) and the `lease_expired` event for a never-started claim. The separate flake of the bouncer cleanup helper was fixed by PR #72 (merge `d7ab03ec`).
 
 **Owner open questions of the batch (proposals; none answered):** see `review/stage1/OWNER-DECISION-PACK.md` section 4 and the as-built notes of F05, F18, F20 and F24.
 
