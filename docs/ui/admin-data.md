@@ -3,7 +3,7 @@
 Tier: mixed (some pages L, some P, after first release); see `README-ui-set.md` section 1b.
 
 Pattern (N14 b, Nov 20): settings rows, source badges, draft/publish bar, entitlement locks and permission gates follow design-system 5.37 and `ui/admin.md` section 3; this spec lists only its differences. Full text slimming of the repeated parts is a follow-up (see `review/ui-design/RESOLUTION.md`).
-Provenance: Nov 16 answers. Related: `12-api-conventions.md` section 14, ADR-007, ADR-009, `11-data-model.md` 3.11-3.12, 3.16.
+Provenance: Nov 16 answers. Related: `ui/admin-security-levels.md` (issue security levels page spec, F22 9.6), `12-api-conventions.md` section 14, ADR-007, ADR-009, `11-data-model.md` 3.11-3.12, 3.16.
 
 ## 1. Import wizard (decided; one engine shared with CLI)
 | Step | Content |
