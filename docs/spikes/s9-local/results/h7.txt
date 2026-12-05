@@ -1,0 +1,23 @@
+sync state: r; verify rows per side (tenant buckets): 
+== source foreign-row lines are expected (pooled source holds other tenants): the earlier run compared them against the target and produced the constant 15 lines
+source foreign-row lines: 15 tables (expected, other tenants)
+== clean runs (chunk diff lines, foreign lines on target)
+clean run 1: chunk-diff/foreign-on-target = 0 0, time 3.243105000 s (both sides)
+clean run 2: chunk-diff/foreign-on-target = 0 0, time 3.246845000 s (both sides)
+clean run 3: chunk-diff/foreign-on-target = 0 0, time 3.474636000 s (both sides)
+clean run 4: chunk-diff/foreign-on-target = 0 0, time 2.990405000 s (both sides)
+clean run 5: chunk-diff/foreign-on-target = 0 0, time 3.043486000 s (both sides)
+clean run 6: chunk-diff/foreign-on-target = 0 0, time 3.021439000 s (both sides)
+clean run 7: chunk-diff/foreign-on-target = 0 0, time 2.928490000 s (both sides)
+clean run 8: chunk-diff/foreign-on-target = 0 0, time 2.853346000 s (both sides)
+clean run 9: chunk-diff/foreign-on-target = 0 0, time 2.845066000 s (both sides)
+clean run 10: chunk-diff/foreign-on-target = 0 0, time 2.681045000 s (both sides)
+== faults, each on a freshly synced and verified-clean target
+fault 1 (update one row (issues.title)): sql rc=0; baseline before fault (chunk-diff foreign)= 0 0; after fault= 4 0; tables with differing buckets: > issues ; foreign: 
+fault 2 (delete one row (comments)): sql rc=0; baseline before fault (chunk-diff foreign)= 0 0; after fault= 2 0; tables with differing buckets: > comments ; foreign: 
+fault 3 (insert foreign-workspace row (labels)): sql rc=0; baseline before fault (chunk-diff foreign)= 0 0; after fault= 0 1; tables with differing buckets: ; foreign: labels|1 
+fault 4 (swap two values (teams.name)): sql rc=0; baseline before fault (chunk-diff foreign)= 0 0; after fault= 3 0; tables with differing buckets: > teams ; foreign: 
+fault 5 (change a version (issues.version)): sql rc=0; baseline before fault (chunk-diff foreign)= 0 0; after fault= 4 0; tables with differing buckets: > issues ; foreign: 
+fault 6 (empty a child table (outbox rows of the tenant)): sql rc=0; baseline before fault (chunk-diff foreign)= 0 0; after fault= 16 0; tables with differing buckets: ; foreign: 
+fault 7 (null a column (comments.txn_marker)): sql rc=0; baseline before fault (chunk-diff foreign)= 0 0; after fault= 4 0; tables with differing buckets: > comments ; foreign: 
+fault 8 (duplicate an event row (issue_events)): sql rc=0; baseline before fault (chunk-diff foreign)= 0 0; after fault= 2 0; tables with differing buckets: > issue_events ; foreign: 

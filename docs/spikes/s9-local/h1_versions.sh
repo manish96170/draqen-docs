@@ -1,13 +1,13 @@
 #!/bin/bash
 # H1 on another PG major: h1_versions.sh <15|17>
 V=$1; export SRC=dqs9-src$V DST=dqs9-dst$V
+case "$SRC$DST" in dqs9-src*dqs9-dst*) ;; *) echo refusing; exit 2;; esac
 source "$(dirname "$0")/common.sh"; source "$(dirname "$0")/env.sh"
 P1=$((47320+V)); P2=$((47340+V)); OUT=results/h1_pg$V.txt; : > $OUT
 for n in $SRC:$P1 $DST:$P2; do docker run -d --name ${n%%:*} --network dqs9-net --cpus 1 --memory 2g -p 127.0.0.1:${n##*:}:5432 -e POSTGRES_HOST_AUTH_METHOD=trust postgres:$V "${PGFLAGS[@]}" >/dev/null; done
 sleep 10
 for c in $SRC $DST; do docker exec -i $c psql -U postgres -q < sql/00_roles.sql; done
 docker exec $SRC psql -U postgres -Atc "select version()" | tee -a $OUT
-sed -i.bak 's/dqs9-src/'$SRC'/g' /dev/null 2>/dev/null
 sql/setup_db.sh $SRC pool B >/dev/null 2>&1; sql/setup_db.sh $DST pool B >/dev/null 2>&1
 S -d pool -q < sql/20_gen.sql; S -d pool -qc "SELECT gen.tenant('m01', 10000); SELECT gen.tenant('o01', 2000); SELECT gen.tenant('o02', 2000)" >/dev/null
 WS=$(wsid m01)

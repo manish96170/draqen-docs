@@ -22,6 +22,7 @@ import (
 )
 
 var (
+	fNegCtl   = flag.Bool("negctl", false, "negative control: inject one write on the old database after the flip and one acked write that never happened; the oracle must flag both")
 	fTenant   = flag.String("tenant", "m01", "moving tenant name")
 	fN        = flag.Int("n", 10000, "issues of the moving tenant")
 	fRate     = flag.Float64("rate", 200, "moving tenant tx/s")
@@ -86,42 +87,43 @@ type record struct {
 }
 
 type harness struct {
-	ctx        context.Context
-	ws         map[string]string
-	ctl        *pgxpool.Pool // control plane (src pool db, draqen_system)
-	sysSrc     *pgxpool.Pool
-	sysDst     *pgxpool.Pool
-	dsn        map[string]string
-	insts      []*instance
-	counter    int64
-	baseMark   int64
-	t0         time.Time
-	recMu      sync.Mutex
-	recs       []record
-	dq001      int64
-	dq002      int64
-	retries    int64
-	e503       int64
-	otherErr   int64
-	firstRej   int64 // unix ms first DQ002 on src for the moving tenant
-	firstAccD  int64 // unix ms first ack on dst after cutover
-	flipMs     int64 // unix ms placement flip committed
-	srcMoved   int64 // unix ms src fence read_only committed
-	reads      int64
-	wrongRead  int64
-	ackMax     sync.Map
-	maxAcked   int64
-	lat        []float64
-	latMu      sync.Mutex
-	nIssues    map[string]int
-	preDigest  string
-	dstName    string
-	revCreated bool
-	tenantUUD  map[string]string
-	moveName   string
-	post503    int64
-	postOK     int64
-	postRetry  int64
+	ctx                                                           context.Context
+	ws                                                            map[string]string
+	ctl                                                           *pgxpool.Pool // control plane (src pool db, draqen_system)
+	sysSrc                                                        *pgxpool.Pool
+	sysDst                                                        *pgxpool.Pool
+	dsn                                                           map[string]string
+	insts                                                         []*instance
+	counter                                                       int64
+	baseMark                                                      int64
+	t0                                                            time.Time
+	recMu                                                         sync.Mutex
+	recs                                                          []record
+	dq001                                                         int64
+	dq002                                                         int64
+	retries                                                       int64
+	e503                                                          int64
+	otherErr                                                      int64
+	firstRej                                                      int64 // unix ms first DQ002 on src for the moving tenant
+	firstAccD                                                     int64 // unix ms first ack on dst after cutover
+	flipMs                                                        int64 // unix ms placement flip committed
+	srcMoved                                                      int64 // unix ms src fence read_only committed
+	reads                                                         int64
+	wrongRead                                                     int64
+	ackMax                                                        sync.Map
+	maxAcked                                                      int64
+	lat                                                           []float64
+	latMu                                                         sync.Mutex
+	nIssues                                                       map[string]int
+	preDigest                                                     string
+	dstName                                                       string
+	revCreated                                                    bool
+	srcRO, dstActive, dstRO, srcActive2, srcDrainEnd, dstDrainEnd time.Time
+	tenantUUD                                                     map[string]string
+	moveName                                                      string
+	post503                                                       int64
+	postOK                                                        int64
+	postRetry                                                     int64
 }
 
 func (h *harness) wsID(name string) string { return h.ws[name] }
@@ -339,56 +341,61 @@ func pct(v []float64, p float64) float64 {
 }
 
 type result struct {
-	Label        string             `json:"label"`
-	Tenant       string             `json:"tenant"`
-	Issues       int                `json:"issues"`
-	Rate         float64            `json:"rate"`
-	Bg           float64            `json:"bg"`
-	CopySec      float64            `json:"copy_s"`
-	CopyRowsPerS float64            `json:"copy_rows_per_s"`
-	TargetRows   int64              `json:"target_rows"`
-	LagP50       float64            `json:"lag_p50_s"`
-	LagP95       float64            `json:"lag_p95_s"`
-	LagMax       float64            `json:"lag_max_s"`
-	LagN         int                `json:"lag_n"`
-	PgLagWrite   float64            `json:"pg_stat_write_lag_p95_s"`
-	PgLagFlush   float64            `json:"pg_stat_flush_lag_p95_s"`
-	PgLagReplay  float64            `json:"pg_stat_replay_lag_p95_s"`
-	FreezeMs     int64              `json:"freeze_ms"`
-	Steps        map[string]float64 `json:"steps_ms"`
-	TotalCutMs   float64            `json:"cutover_total_ms"`
-	Tx           int                `json:"acked_tx"`
-	TxP50        float64            `json:"tx_p50_ms"`
-	TxP95        float64            `json:"tx_p95_ms"`
-	Lost         int                `json:"lost"`
-	Dup          int                `json:"dup_wrong_db"`
-	UnackedInDB  int                `json:"unacked_present"`
-	DQ001        int64              `json:"dq001"`
-	DQ002        int64              `json:"dq002_rejects"`
-	Retried      int64              `json:"retried_ok"`
-	E503         int64              `json:"e503"`
-	OtherErr     int64              `json:"other_err"`
-	Post2sOK     int64              `json:"post_flip_2s_ok"`
-	Post2sRetry  int64              `json:"post_flip_2s_retried"`
-	Post2s503    int64              `json:"post_flip_2s_503"`
-	WrongRead    int64              `json:"wrong_db_reads"`
-	Reads        int64              `json:"reads"`
-	ProbeN       int                `json:"probes"`
-	OrphansCopy  int                `json:"orphan_probes_during_copy_nonzero"`
-	OrphansMax   int                `json:"orphans_max_during_copy"`
-	OrphWinMs    int64              `json:"inconsistent_window_ms"`
-	OrphansAfter int                `json:"orphan_probes_after_sync_nonzero"`
-	PartialAfter int                `json:"partial_tx_probes_after_sync_nonzero"`
-	PartialCopy  int                `json:"partial_tx_probes_during_copy_nonzero"`
-	ConnSrcMax   int                `json:"conn_src_max"`
-	ConnDstMax   int                `json:"conn_dst_max"`
-	ConnSrcAfter int                `json:"conn_src_tenant_pool_after"`
-	VerifyMs     float64            `json:"verify_full_ms"`
-	Verify       string             `json:"verify"`
-	Epoch0       int                `json:"epoch_start"`
-	EpochEnd     int                `json:"epoch_end"`
-	Rollback     map[string]any     `json:"rollback,omitempty"`
-	Notes        []string           `json:"notes,omitempty"`
+	Label             string             `json:"label"`
+	Tenant            string             `json:"tenant"`
+	Issues            int                `json:"issues"`
+	Rate              float64            `json:"rate"`
+	Bg                float64            `json:"bg"`
+	CopySec           float64            `json:"copy_s"`
+	CopyRowsPerS      float64            `json:"copy_rows_per_s"`
+	TargetRows        int64              `json:"target_rows"`
+	LagP50            float64            `json:"lag_p50_s"`
+	LagP95            float64            `json:"lag_p95_s"`
+	LagMax            float64            `json:"lag_max_s"`
+	LagN              int                `json:"lag_n"`
+	PgLagWrite        float64            `json:"pg_stat_write_lag_p95_s"`
+	PgLagFlush        float64            `json:"pg_stat_flush_lag_p95_s"`
+	PgLagReplay       float64            `json:"pg_stat_replay_lag_p95_s"`
+	FreezeMs          int64              `json:"freeze_ms"`
+	Steps             map[string]float64 `json:"steps_ms"`
+	TotalCutMs        float64            `json:"cutover_total_ms"`
+	Tx                int                `json:"acked_tx"`
+	TxP50             float64            `json:"tx_p50_ms"`
+	TxP95             float64            `json:"tx_p95_ms"`
+	Lost              int                `json:"lost"`
+	Dup               int                `json:"dup_wrong_db"`
+	UnackedInDB       int                `json:"unacked_present"`
+	BadMarkers        int                `json:"markers_with_wrong_row_counts"`
+	DupMarkers        int                `json:"markers_with_duplicate_rows"`
+	WrongDBAcks       int                `json:"acks_outside_placement_window_by_commit_ts"`
+	InflightAfterFlip int                `json:"acks_committed_after_fence_flip_before_drain_end_inflight"`
+	CheckedAcks       int                `json:"acks_checked_by_commit_ts"`
+	DQ001             int64              `json:"dq001"`
+	DQ002             int64              `json:"dq002_rejects"`
+	Retried           int64              `json:"retried_ok"`
+	E503              int64              `json:"e503"`
+	OtherErr          int64              `json:"other_err"`
+	Post2sOK          int64              `json:"post_flip_2s_ok"`
+	Post2sRetry       int64              `json:"post_flip_2s_retried"`
+	Post2s503         int64              `json:"post_flip_2s_503"`
+	WrongRead         int64              `json:"wrong_db_reads"`
+	Reads             int64              `json:"reads"`
+	ProbeN            int                `json:"probes"`
+	OrphansCopy       int                `json:"orphan_probes_during_copy_nonzero"`
+	OrphansMax        int                `json:"orphans_max_during_copy"`
+	OrphWinMs         int64              `json:"inconsistent_window_ms"`
+	OrphansAfter      int                `json:"orphan_probes_after_sync_nonzero"`
+	PartialAfter      int                `json:"partial_tx_probes_after_sync_nonzero"`
+	PartialCopy       int                `json:"partial_tx_probes_during_copy_nonzero"`
+	ConnSrcMax        int                `json:"conn_src_max"`
+	ConnDstMax        int                `json:"conn_dst_max"`
+	ConnSrcAfter      int                `json:"conn_src_tenant_pool_after"`
+	VerifyMs          float64            `json:"verify_full_ms"`
+	Verify            string             `json:"verify"`
+	Epoch0            int                `json:"epoch_start"`
+	EpochEnd          int                `json:"epoch_end"`
+	Rollback          map[string]any     `json:"rollback,omitempty"`
+	Notes             []string           `json:"notes,omitempty"`
 }
 
 func main() {
@@ -815,9 +822,11 @@ func (h *harness) cutover(ctx context.Context, res *result, ws, ws8, name string
 	ta := time.Now()
 	_, err := h.ctl.Exec(ctx, `UPDATE app.tenant_fence SET state='read_only' WHERE workspace_id=$1`, ws)
 	must(err)
-	flipTs := time.Now()
+	var flipTs time.Time // database clock: client and VM clocks differ by tens of ms
+	h.sysSrc.QueryRow(ctx, `select clock_timestamp()`).Scan(&flipTs)
 	atomic.StoreInt64(&h.srcMoved, nowMs())
 	steps["a_fence_flip"] = ms(ta)
+	h.sysSrc.QueryRow(ctx, `SELECT pg_xact_commit_timestamp(xmin) FROM app.tenant_fence WHERE workspace_id=$1`, ws).Scan(&h.srcRO)
 	// (b) drain: no client backend transaction older than the flip on the source database
 	tb := time.Now()
 	for {
@@ -833,6 +842,7 @@ func (h *harness) cutover(ctx context.Context, res *result, ws, ws8, name string
 		time.Sleep(2 * time.Millisecond)
 	}
 	steps["b_inflight_drain"] = ms(tb)
+	h.sysSrc.QueryRow(ctx, `select clock_timestamp()`).Scan(&h.srcDrainEnd)
 	// (c) outbox drain (relay)
 	tc := time.Now()
 	for {
@@ -890,6 +900,7 @@ func (h *harness) cutover(ctx context.Context, res *result, ws, ws8, name string
 	newEpoch := res.Epoch0 + 1
 	_, err = h.sysDst.Exec(ctx, `UPDATE app.tenant_fence SET state='active', epoch=$2 WHERE workspace_id=$1`, ws, newEpoch)
 	must(err)
+	h.sysDst.QueryRow(ctx, `SELECT pg_xact_commit_timestamp(xmin) FROM app.tenant_fence WHERE workspace_id=$1`, ws).Scan(&h.dstActive)
 	ctx2 := ctx
 	tx, err := h.ctl.Begin(ctx2)
 	must(err)
@@ -900,6 +911,14 @@ func (h *harness) cutover(ctx context.Context, res *result, ws, ws8, name string
 	must(tx.Commit(ctx2))
 	atomic.StoreInt64(&h.flipMs, nowMs())
 	steps["h_placement_flip"] = ms(th)
+	if *fNegCtl {
+		time.Sleep(300 * time.Millisecond)
+		bad := int64(777000000000001) + h.baseMark
+		h.sysSrc.Exec(ctx, `INSERT INTO change_log (id, workspace_id, sync_id, entity, entity_id, op, n, txn_marker) VALUES (gen_random_uuid(), $1, 0, 'issue', gen_random_uuid(), 'upsert', 1, $2)`, ws, bad)
+		h.recMu.Lock()
+		h.recs = append(h.recs, record{Marker: bad, DB: "src", AckMs: nowMs()}, record{Marker: bad + 1, DB: "dst", AckMs: nowMs()})
+		h.recMu.Unlock()
+	}
 	res.TotalCutMs = ms(t0)
 	res.EpochEnd = newEpoch
 	// (i) drop subscription (slot dropped on source)
@@ -1008,7 +1027,9 @@ func (h *harness) rollback(ctx context.Context, res *result, ws, ws8 string, tab
 	ta := time.Now()
 	// target read_only; the target is now the writer
 	h.sysDst.Exec(ctx, `UPDATE app.tenant_fence SET state='read_only' WHERE workspace_id=$1`, ws)
-	flipTs := time.Now()
+	h.sysDst.QueryRow(ctx, `SELECT pg_xact_commit_timestamp(xmin) FROM app.tenant_fence WHERE workspace_id=$1`, ws).Scan(&h.dstRO)
+	var flipTs time.Time
+	h.sysDst.QueryRow(ctx, `select clock_timestamp()`).Scan(&flipTs)
 	atomic.StoreInt64(&h.firstRej, 0)
 	atomic.StoreInt64(&h.firstAccD, 0)
 	rb["fence_ms"] = ms(ta)
@@ -1020,6 +1041,7 @@ func (h *harness) rollback(ctx context.Context, res *result, ws, ws8 string, tab
 		}
 		time.Sleep(2 * time.Millisecond)
 	}
+	h.sysDst.QueryRow(ctx, `select clock_timestamp()`).Scan(&h.dstDrainEnd)
 	h.sysDst.Exec(ctx, `UPDATE outbox SET relayed_at=now() WHERE workspace_id=$1 AND relayed_at IS NULL`, ws)
 	// create reverse subscription on the source (copy_data=false, slot created before the target fence became active)
 	tc := time.Now()
@@ -1063,6 +1085,7 @@ func (h *harness) rollback(ctx context.Context, res *result, ws, ws8 string, tab
 	// flip back: epoch + 1 again (strictly increasing)
 	newEpoch := res.EpochEnd + 1
 	h.sysSrc.Exec(ctx, `UPDATE app.tenant_fence SET state='active', epoch=$2 WHERE workspace_id=$1`, ws, newEpoch)
+	h.sysSrc.QueryRow(ctx, `SELECT pg_xact_commit_timestamp(xmin) FROM app.tenant_fence WHERE workspace_id=$1`, ws).Scan(&h.srcActive2)
 	tx, _ := h.ctl.Begin(ctx)
 	tx.Exec(ctx, `UPDATE control.tenant_placements SET database_ref='src', tier='pooled', epoch=$2 WHERE workspace_id=$1`, ws, newEpoch)
 	tx.Commit(ctx)
@@ -1129,6 +1152,71 @@ func (h *harness) finish(ctx context.Context, res *result, ws string) {
 	for m, db := range ack {
 		if db == "dst" && pl.db == "dst" && !inDst[m] {
 			res.Dup++
+		}
+	}
+	// exactly-once and placement-window checks (commit timestamps need track_commit_timestamp=on)
+	{
+		authP := h.sysSrc
+		if pl.db == "dst" {
+			authP = h.sysDst
+		}
+		err := authP.QueryRow(ctx, `WITH cl AS (SELECT txn_marker m, max(n) n, count(*) c FROM change_log WHERE workspace_id=$1 AND txn_marker >= $2 GROUP BY 1),
+		 co AS (SELECT txn_marker m, count(*) c FROM comments WHERE workspace_id=$1 AND txn_marker >= $2 GROUP BY 1),
+		 ev AS (SELECT txn_marker m, count(*) c FROM issue_events WHERE workspace_id=$1 AND txn_marker >= $2 GROUP BY 1),
+		 ob AS (SELECT txn_marker m, count(*) c FROM outbox WHERE workspace_id=$1 AND txn_marker >= $2 GROUP BY 1)
+		 SELECT count(*) FILTER (WHERE cl.c IS DISTINCT FROM cl.n OR co.c IS DISTINCT FROM cl.n OR ev.c IS DISTINCT FROM cl.n OR ob.c IS DISTINCT FROM cl.n),
+		        count(*) FILTER (WHERE cl.c > cl.n OR co.c > cl.n OR ev.c > cl.n OR ob.c > cl.n)
+		 FROM cl LEFT JOIN co USING (m) LEFT JOIN ev USING (m) LEFT JOIN ob USING (m)`, ws, h.baseMark).Scan(&res.BadMarkers, &res.DupMarkers)
+		if err != nil {
+			res.Notes = append(res.Notes, "exactly-once query: "+err.Error())
+		}
+		ts := func(p *pgxpool.Pool) map[int64]time.Time {
+			m := map[int64]time.Time{}
+			rows, err := p.Query(ctx, `SELECT txn_marker, max(pg_xact_commit_timestamp(xmin)) FROM change_log WHERE workspace_id=$1 AND txn_marker >= $2 GROUP BY 1`, ws, h.baseMark)
+			if err != nil {
+				res.Notes = append(res.Notes, "commit ts query: "+err.Error())
+				return m
+			}
+			defer rows.Close()
+			for rows.Next() {
+				var k int64
+				var t time.Time
+				rows.Scan(&k, &t)
+				m[k] = t
+			}
+			return m
+		}
+		srcTS, dstTS := ts(h.sysSrc), ts(h.sysDst)
+		for _, r := range h.recs {
+			if r.DB == "src" {
+				t, ok := srcTS[r.Marker]
+				if !ok || h.srcRO.IsZero() {
+					continue
+				}
+				res.CheckedAcks++
+				if t.After(h.srcDrainEnd) && (h.srcActive2.IsZero() || t.Before(h.srcActive2)) {
+					res.WrongDBAcks++
+					if len(res.Notes) < 8 {
+						res.Notes = append(res.Notes, fmt.Sprintf("OUTSIDE WINDOW src ack marker=%d commit=%s drainEnd=%s srcRO=%s ackMs=%d", r.Marker, t.Format("15:04:05.000"), h.srcDrainEnd.Format("15:04:05.000"), h.srcRO.Format("15:04:05.000"), r.AckMs))
+					}
+				} else if t.After(h.srcRO) && (h.srcActive2.IsZero() || t.Before(h.srcActive2)) {
+					res.InflightAfterFlip++
+				}
+			} else {
+				t, ok := dstTS[r.Marker]
+				if !ok || h.dstActive.IsZero() {
+					continue
+				}
+				res.CheckedAcks++
+				if t.Before(h.dstActive) || (!h.dstRO.IsZero() && t.After(h.dstDrainEnd)) {
+					res.WrongDBAcks++
+					if len(res.Notes) < 8 {
+						res.Notes = append(res.Notes, fmt.Sprintf("OUTSIDE WINDOW dst ack marker=%d commit=%s dstActive=%s dstRO=%s dstDrainEnd=%s", r.Marker, t.Format("15:04:05.000"), h.dstActive.Format("15:04:05.000"), h.dstRO.Format("15:04:05.000"), h.dstDrainEnd.Format("15:04:05.000")))
+					}
+				} else if !h.dstRO.IsZero() && t.After(h.dstRO) {
+					res.InflightAfterFlip++
+				}
+			}
 		}
 	}
 	res.Tx = len(h.recs)

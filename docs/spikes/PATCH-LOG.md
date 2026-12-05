@@ -580,3 +580,7 @@ After: `build.py` 1,159 units, 0 problems; `merge.py` 447 atoms, 843 events, 0 c
 | `s9-local/` (new) | SQL, scripts, Go harness and one JSON per run |
 | `README.md` | Go/no-go row 9 (S9): "local part run", RDS/Neon/1M still PENDING |
 | Not changed | ADR-013, ADR-014 (status stays Proposed), `multi-company-deployment.md`, F00, F25, data-model docs: the report lists the proposed edits for the integrator |
+
+### Dec 5 2026 (revision 2, PR #19 review)
+
+H7 re-run (the 15 mismatching lines were foreign-row lines of the pooled source, a comparison artefact; 10 clean runs 0 differences, 8/8 faults detected on independent clean targets); oracle extended (exactly-once row counts, commit-timestamp placement windows, negative control) and H6/H8/H9 re-run (21 cut-overs, 0 lost / 0 duplicate / 0 outside-window); cut-over and reverse-replication claims restricted to PG 16; drain clock bug (client clock) found and fixed; scripts scoped to `dqs9-` names and to their own run's objects. No ADR or feature doc edited.

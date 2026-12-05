@@ -1,4 +1,5 @@
 #!/bin/bash
+# NOTE: the H7 part of this script (cumulative faults, source-vs-target foreign lines) is SUPERSEDED by h7.sh; H4 and H5 parts are still valid.
 # H4 sequences/catalog, H5 post-move role behaviour, H7 verification + fault injection (quiet system, no load)
 source "$(dirname "$0")/common.sh"; OUT=results/h4h5h7.txt; : > $OUT
 log() { echo "$@" | tee -a $OUT; }

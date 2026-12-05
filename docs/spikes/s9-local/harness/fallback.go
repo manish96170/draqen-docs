@@ -202,9 +202,11 @@ func (h *harness) fallbackRun(ctx context.Context, res *result, ws, ws8 string, 
 	ta := time.Now()
 	_, err = h.ctl.Exec(ctx, `UPDATE app.tenant_fence SET state='read_only' WHERE workspace_id=$1`, ws)
 	must(err)
-	flipTs := time.Now()
+	var flipTs time.Time
+	h.sysSrc.QueryRow(ctx, `select clock_timestamp()`).Scan(&flipTs)
 	atomic.StoreInt64(&h.srcMoved, nowMs())
 	steps["a_fence_flip"] = ms(ta)
+	h.sysSrc.QueryRow(ctx, `SELECT pg_xact_commit_timestamp(xmin) FROM app.tenant_fence WHERE workspace_id=$1`, ws).Scan(&h.srcRO)
 	tb := time.Now()
 	for time.Since(tb) < 5*time.Second {
 		var n int
@@ -215,6 +217,7 @@ func (h *harness) fallbackRun(ctx context.Context, res *result, ws, ws8 string, 
 		time.Sleep(2 * time.Millisecond)
 	}
 	steps["b_inflight_drain"] = ms(tb)
+	h.sysSrc.QueryRow(ctx, `select clock_timestamp()`).Scan(&h.srcDrainEnd)
 	tc := time.Now()
 	for {
 		h.sysSrc.Exec(ctx, `UPDATE outbox SET relayed_at=now() WHERE workspace_id=$1 AND relayed_at IS NULL`, ws)
@@ -245,6 +248,7 @@ func (h *harness) fallbackRun(ctx context.Context, res *result, ws, ws8 string, 
 	newEpoch := res.Epoch0 + 1
 	_, err = h.sysDst.Exec(ctx, `UPDATE app.tenant_fence SET state='active', epoch=$2 WHERE workspace_id=$1`, ws, newEpoch)
 	must(err)
+	h.sysDst.QueryRow(ctx, `SELECT pg_xact_commit_timestamp(xmin) FROM app.tenant_fence WHERE workspace_id=$1`, ws).Scan(&h.dstActive)
 	tx, err := h.ctl.Begin(ctx)
 	must(err)
 	tx.Exec(ctx, `UPDATE control.tenant_placements SET database_ref='dst', tier='silo', epoch=$2 WHERE workspace_id=$1`, ws, newEpoch)
