@@ -15,7 +15,7 @@ Counts on Dec 3 (unit counts from the script, rows counted by hand; the counts o
 ## 1. Units not in the counted first release (GENERATED)
 
 <!-- BEGIN GENERATED: skipped-units (python3 tools/work-units/skiplist.py) -->
-Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (87 `after` units, 89.5 days) and the counted table (`work-units.json`, 1234 units).
+Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (87 `after` units, 89.5 days) and the counted table (`work-units.json`, 1239 units).
 
 **107 units, 114.0 session-days not counted** (S/M/L = 28/58/21). Counted units that name any of them in their dependency text: **none**.
 
@@ -342,7 +342,7 @@ What Wave 1 can do meanwhile: batches 1 and 2 contain no unit that needs Neon, A
 Cross-check from the file system:
 
 <!-- BEGIN GENERATED: spike-reports (python3 tools/work-units/skiplist.py) -->
-Reports present in `spikes/reports/` (11): `S1`, `S2`, `S2b`, `S3`, `S5`, `S7`, `S8`, `SL1`, `SL2`, `SL3`, `SL3b`.
+Reports present in `spikes/reports/` (12): `S1`, `S2`, `S2b`, `S3`, `S5`, `S7`, `S8`, `S9-local`, `SL1`, `SL2`, `SL3`, `SL3b`.
 
 Briefs without a report (not run): `S10`, `S12`, `S13`, `S4`, `S6`, `S9`. Spike ids with no brief: S11 (listed in `multi-company-deployment.md` D-MC-12 and D-MC-16).
 <!-- END GENERATED: spike-reports -->

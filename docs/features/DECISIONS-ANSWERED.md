@@ -918,3 +918,22 @@ Applied in the same batch (edits already approved earlier, no new decision): the
 - `deploy-dev` approvals (only for an intended deploy).
 - Assistant task: real `dq gen --check` and a tagged integration test before 2027-01-31.
 - Count approval for the proposed F00-U107 (not counted). D-MC-12 and D-MC-16 wait for S11. Follow-ups B, C, D, E, H, I of B46-6. Residual of B46-8 (epoch monotonicity) and the open S9 items O1, O2.
+
+## Batch 47 (Dec 5 2026, owner approval of the two held count changes; docs only; branch `docs/b47-counts`)
+
+**Provenance:** owner reply of Dec 5 2026, quoted verbatim: "deploy-dev we can do later and other things are approved - Fence unit: the proposed F00-U107 for the fence design stays uncounted until you approve the count. - U106 split: it waits for you as well, because it changes counts. - Owner-only actions: the AWS trust policy, GITLEAKS_LICENSE, draqen.dev, the licence audit". Reading, as recorded by the assistant: the owner approves counting F00-U107 and splitting F00-U106 (the reply names both as waiting for the owner's approval and says the other things are approved). The unit sizes, the dependency lists and the split boundaries below are **the assistant's proposal, inside that approval**; the owner did not choose them.
+
+| Id | Decision | Status | Applied in |
+|---|---|---|---|
+| B47-1 | **F00-U107 is counted:** "SQS ordered-relay fence and consumer inbox contract" (design and implementation of B46-1), kind api, size L 2.0 (assistant's proposal: it changes the relay, the SQS publisher contract and the consumer inbox and needs four failure-injection test classes), deps U13, U14, U15, U23, U58, U80 | **owner-approved Dec 5 2026** (count); size and deps are the assistant's proposal | `features/F00-platform-kit.md` section 10 |
+| B47-2 | **F00-U106 is split** (73 tables, L 2.0, 12 migration files) into five M 1.0 units by migration-file groups (assistant's proposal for the boundaries; the tool accepts numeric ids only, so the new ids are U108 to U112 and U106 is removed): U108 integrations, rules, rule runs (14 tables, files integrations_core, rules_core, rule_runs); U109 webhooks and notifications (15); U110 git and chat, retention (12); U111 import, sync, export (15); U112 translation, billing and vouchers, instance admin secrets, audit sinks and verifications (17). The union of the tables is the 73 of the original row and of `review/stage1/COUNT-CHANGE-PROPOSAL.md` section 8; sizes follow the U81 rate (M for 15 tables) | **owner-approved Dec 5 2026** (split); sizes and boundaries are the assistant's proposal | `features/F00-platform-kit.md` section 10 |
+
+New totals (script output): counted units 1,234 to 1,239 (+5: F00-U107 added, F00-U106 replaced by U108 to U112); session-days 1,445.0 to 1,450.0 (+5.0: U107 L 2.0, five M units 5.0, minus U106 L 2.0); critical path unchanged at 27.5 days (18 units). These are **Proposed counts approved by batch 47**; no unit has been built.
+
+**Owner-only actions (not done by the assistant, they need the owner's accounts):** the AWS role trust policy, the `GITLEAKS_LICENSE` secret, ownership of `draqen.dev`. The dependency licence audit is being done by another agent. `deploy-dev` approvals are deferred by the owner.
+
+**OIDC finding (Dec 5 2026, read-only):** the `draqen-api` GitHub OIDC subject uses the immutable format (`use_immutable_subject=true`): the `sub` claim prefix embeds the owner id and the repository id, for example `repo:<owner>@<OWNER_ID>/<repo>@<REPO_ID>:environment:dev`. The trust policy in the body of `draqen-api` #74 uses the older form `repo:<owner>/<repo>:environment:dev` and may not match. The owner should read the actual claim and set the `sub` condition of the AWS trust policy accordingly. Also verified read-only: environment `dev` has a deployment branch policy limited to `main` and the owner as required reviewer, so the item "verify the `dev` deployment-branch rule" is **done**.
+
+### Still open after batch 47 (owner external actions)
+- AWS role trust policy with the immutable `sub` form (see the OIDC finding), `GITLEAKS_LICENSE`, ownership of `draqen.dev`.
+- Dependency licence audit (another agent); `deploy-dev` approvals (only for an intended deploy).
