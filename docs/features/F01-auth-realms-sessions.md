@@ -23,14 +23,14 @@ Everything between "a request arrives with a credential" and "a verified `Princi
 ### 1.2 Launch scope vs later
 | Area | Launch | Later (flag) |
 |---|---|---|
-| Providers | `firebase`, `oidc` (bearer + browser flow), `local` + TOTP, `magic_link`, `saml` (native SP) | SCIM (Enterprise; no feature document owns it, Stage 1 review: unassigned, owner question), WebAuthn/passkeys (out, D-F01-9) |
+| Providers | `firebase`, `oidc` (bearer + browser flow), `local` + TOTP, `magic_link`, `saml` (native SP) | SCIM (Enterprise; owned by F02, Phase 3 beside SAML, owner-approved Dec 5 2026, batch 44; not written yet), WebAuthn/passkeys (out, D-F01-9) |
 | Keys | personal + workspace API keys | `mcp` kind keys (F-mcp creates through `apikey.Create`) |
 | OAuth | full spec here, shipped behind entitlement `oauth_apps` and flag `auth.oauth_apps` (data model marks P2) | public app marketplace |
 | Instance admin | instance realm + login + break-glass CLI | read-only operator split |
 | Sessions | list/revoke, sign-out-everywhere, admin revoke | trusted devices, geo-velocity alerts |
 
 ### 1.3 Out of scope
-Roles/permission evaluation (`authz`, F-access), member/invitation CRUD and Members UI (F-members; this feature only *redeems* invitations during login), view-as issuing and elevation (access tools), SCIM, customer visibility predicates, the Workspace security editor page (`ui/admin-workspace.md` 6; this doc owns the API and enforcement, that page owns the form), email provider plumbing (06), billing/seat pricing (06).
+Roles/permission evaluation (`authz`, F-access), member/invitation CRUD and Members UI (F-members; this feature only *redeems* invitations during login), view-as issuing and elevation (access tools), SCIM (owned by F02), customer visibility predicates, the Workspace security editor page (`ui/admin-workspace.md` 6; this doc owns the API and enforcement, that page owns the form), email provider plumbing (06), billing/seat pricing (06).
 
 ### 1.4 Links
 UI: `ui/admin-access.md` section 6 (Auth realms page), `ui/preferences.md` ("Security & access"), `ui/shell.md` (standalone mode). ADRs: 003 (iframe `postMessage` token passing), 006 + amendment, 008, 011 (authorizer function). Data model: `01` 3.1.1, 3.3-3.8, 3.20-3.22, 3.28, 4.1.1, 4.6; `06` 13.8 `rate_limit_buckets`.

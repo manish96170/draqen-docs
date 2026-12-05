@@ -26,7 +26,7 @@ The whole "who can do what" surface of a workspace, end to end (API + admin UI +
 | Hooks | seat accounting (`seats.Check`, `GET /v1/seats`), placeholder claim and user merge (`reassign_user` job), cross-company organisations, authz cache invalidation (`authz.invalidated`, SSE sys channel, `authz_version`) |
 
 ### 1.2 Out of scope (owned elsewhere)
-- Login, realms, SAML/OIDC, sessions, SCIM, API keys, Applications, security policy editor (F03 "auth and security"; Stage 1 review: no F03 document with that scope exists and no document owns SCIM, the owner has not assigned it; this feature only reads `security_policy` and requests two additions, section 3.3).
+- Login, realms, SAML/OIDC, sessions, SCIM, API keys, Applications, security policy editor (F03 "auth and security"; Stage 1 review: no F03 document with that scope exists and the owner assigned SCIM to this feature on Dec 5 2026 (batch 44, B44-9; Phase 3, beside SAML; the SCIM specification itself - routes, contract, units - is a Missing specification and is not written yet); this feature only reads `security_policy` and requests two additions, section 3.3).
 - The evaluator itself (`authz.Can`, `authz.Plan`, `authz.SQL`) is delivered by F3; F02 supplies its data source (`authzcache` snapshot loader) and the explain/what-if layer.
 - Workflow transition restrictions (`workflow_transition_acl`, workflow editor, F-workflow). The matrix shows transitions as a read-through link ("restricted in workflow X", deep link), never as editable cells (D-identity-11).
 - Issue security levels (S1 doc, 02 tables). Customers, contacts, visibility modes (05 / F-servicedesk): F02 only manages **membership** of customer organisations.

@@ -168,7 +168,7 @@ Note (Stage 1 review): P0 to P3 is the original parity ranking, not a release sc
 | B20 | Internal vs external (customer) comments | P0 | J |
 | B21 | Issue visibility and sharing with customers | P1 | N |
 | D4 | Field configuration: required (always/on create/on transition), rename labels per language, show/hide, customer visible/editable | P0 | J,N |
-| E12 | Time tracking: original estimate, remaining, worklogs, time spent, customer-visible worklogs (layer 1 of five owner-confirmed layers; layers 2 to 5, time capture, timesheet management, cost and billing, resource planning, are Missing specification and not placed; F05 1.2) | P1 | J |
+| E12 | Time tracking: original estimate, remaining, worklogs, time spent, customer-visible worklogs (layer 1 of five owner-confirmed layers; layers 2 to 5, time capture, timesheet management, cost and billing, resource planning, are Missing specification and outside the first release, order L2, L3, L4, L5, owner-approved Dec 5 2026, batch 44; F05 1.2) | P1 | J |
 | E12b | Time capture: timers, sessions, idle handling, correction (layer 2; Missing specification; not ranked; no owner decision) | - | J |
 | E12c | Timesheet management: timesheets, submission, approval, period locking (layer 3; Missing specification; not ranked; no owner decision) | - | J |
 | E12d | Cost and billing: billing and cost rates, budgets, exports (layer 4; Missing specification; not ranked; no owner decision) | - | J |
