@@ -1,4 +1,4 @@
-# Dependency licence audit (re-audit Dec 5, 2026)
+# Dependency licence audit (re-audit Dec 5, 2026; AWS SDK section updated for batch 11)
 
 Context: Draqen uses a strict proprietary licence (DRAFT, see LICENSE in each repo) and distributes binaries and a browser bundle. Copyleft dependencies could undermine that. Per-repo detail with every package and version: `THIRD-PARTY-NOTICES.md` in each repo. Not legal advice. Supersedes the Nov 24, 2026 audit.
 
@@ -46,22 +46,41 @@ Incompatible with a proprietary DRAFT licence repo distributing binaries: **noth
 The `THIRD-PARTY-NOTICES.md` files are inventories (name, version, licence, copyright). They do **not** replace the full licence and permission texts, nor the applicable NOTICE content, that must accompany any distribution of a binary or browser bundle. Before any distribution a release package must include:
 
 - the licence text of every shipped module or package (for Go: each module's LICENSE/COPYING file; for npm: each shipped package's LICENSE file);
-- the NOTICE content required by Apache-2.0 components, including yaml.v3 (Canonical NOTICE) now and the NOTICE files of `aws-sdk-go-v2` and `smithy-go` (plus the embedded BSD-3 notices) when the AWS SDK is added;
+- the NOTICE content required by Apache-2.0 components, including yaml.v3 (Canonical NOTICE) now and the NOTICE files of `aws-sdk-go-v2` and `smithy-go` (plus the embedded BSD-3 notices), which apply since the AWS SDK was compiled in (api `b2d90fa8`);
 - the dompurify Apache-2.0 election and, for the mock-ui `elkjs` stub, a decision on its own licence (it has no LICENSE file; see the mock-ui notices).
 
 This is tracked as a release-packaging item in `TODO.md` (generate a full licence-text bundle in CI, for example with `go-licenses` and `license-checker` output, before any distribution).
 
-## Planned, not yet a dependency: AWS SDK for Go v2
+## AWS SDK for Go v2: compiled in as of draqen-api `b2d90fa8` (batch 11, F00-U24)
 
-Not in draqen-api `go.mod` at 473e66c9. The F00-U15 adapters (SQS, SSM, and similar) will add `github.com/aws/aws-sdk-go-v2` modules. Verified with a scratch probe module that imported `aws`, `config`, `service/sqs`, `service/ssm`, `service/secretsmanager`, `service/s3` and `service/scheduler` (23 modules resolved, all from the aws-sdk-go-v2 repository plus `github.com/aws/smithy-go`; no other third-party module):
+Added by F00-U24 (api #81, main `b2d90fa8`), used only in `internal/platform/adapters/awssdk`, and linked into the `lambda`, `worker`, `scheduler` and `server` binaries. Module list and versions read from `go.mod` at `b2d90fa8` (5 direct, 11 indirect, 16 in total; `go mod tidy` clean per the PR):
 
-- Licence: Apache-2.0 for every module (aws-sdk-go-v2 v1.49.0, service/sqs v1.53.3, service/ssm v1.84.3, service/secretsmanager v1.51.3, service/s3 v1.117.1, service/scheduler v1.27.3, config v1.33.26, credentials v1.21.7, smithy-go v1.28.11; LICENSE files read, same text).
+| Module | Version | go.mod |
+|---|---|---|
+| github.com/aws/aws-sdk-go-v2 | v1.49.0 | direct |
+| github.com/aws/aws-sdk-go-v2/config | v1.33.26 | direct |
+| github.com/aws/aws-sdk-go-v2/service/sqs | v1.53.3 | direct |
+| github.com/aws/aws-sdk-go-v2/service/ssm | v1.84.3 | direct |
+| github.com/aws/smithy-go | v1.28.11 | direct |
+| github.com/aws/aws-sdk-go-v2/credentials | v1.21.7 | indirect |
+| github.com/aws/aws-sdk-go-v2/feature/ec2/imds | v1.20.12 | indirect |
+| github.com/aws/aws-sdk-go-v2/internal/configsources | v1.5.15 | indirect |
+| github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 | v2.8.15 | indirect |
+| github.com/aws/aws-sdk-go-v2/internal/v4a | v1.5.15 | indirect |
+| github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding | v1.13.27 | indirect |
+| github.com/aws/aws-sdk-go-v2/service/internal/presigned-url | v1.14.15 | indirect |
+| github.com/aws/aws-sdk-go-v2/service/signin | v1.14.3 | indirect |
+| github.com/aws/aws-sdk-go-v2/service/sso | v1.39.8 | indirect |
+| github.com/aws/aws-sdk-go-v2/service/ssooidc | v1.44.8 | indirect |
+| github.com/aws/aws-sdk-go-v2/service/sts | v1.54.0 | indirect |
+
+- Licence: Apache-2.0 for the modules read in the earlier probe (aws-sdk-go-v2 v1.49.0, sqs v1.53.3, ssm v1.84.3, config v1.33.26, credentials v1.21.7, smithy-go v1.28.11; LICENSE files read, same text). The other ten modules in the table (imds, configsources, endpoints/v2, v4a, accept-encoding, presigned-url, signin, sso, ssooidc, sts) were declared Apache-2.0 in the api PR body and are expected identical; their LICENSE files were NOT re-read in this docs pass (UNVERIFIED here). Re-read them in the next audit pass.
+- The earlier probe also resolved `secretsmanager` v1.51.3, `s3` v1.117.1 and `scheduler` v1.27.3; these are NOT in `go.mod` (no adapter uses them yet). An S3 object-store adapter (open item, see `docs/build/WAVE1-BATCH11.md`) would add `service/s3` and its internal modules: re-run this check then.
 - NOTICE.txt (aws-sdk-go-v2): "AWS SDK for Go. Copyright 2015 Amazon.com, Inc. or its affiliates. All Rights Reserved. Copyright 2014-2015 Stripe, Inc." NOTICE (smithy-go): "Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved."
 - Embedded BSD-3-Clause code (Copyright (c) 2009 The Go Authors) in `internal/sync/singleflight` (both repos) and smithy-go `transport/http/protocol/internal/json/internal/stdlib`: reproduce those notices in binary distributions.
 - Apache-2.0 requires the licence text and NOTICE content to accompany a distribution. Compatible with the proprietary licence (no copyleft, no patent-retaliation issue beyond the standard Apache grant).
-- Other AWS service modules than those probed: UNVERIFIED (expected identical, not read). Re-run this check when the dependency is added to go.mod (module versions will differ).
-
-draqen-api `THIRD-PARTY-NOTICES.md` carries the same section marked planned.
+- draqen-api `THIRD-PARTY-NOTICES.md` carries the 16 modules with the NOTICE text (added in api #81; the earlier refresh was api #80, main `0026e3b6`). The totals table above is the Dec 5 count at `473e66c9` (12 compiled Go modules, 32 in `go list -m all`); at `b2d90fa8` the compiled count is expected to be 12 plus the 16 AWS modules, not re-run in this pass.
+- Binary size and licence packaging: the distribution bundle must now include the Apache-2.0 text and the two NOTICE texts for the Lambda zips (lambda, worker, scheduler) and the server binary.
 
 ## Docs-referenced candidates (spikes SL1 to SL3b)
 
