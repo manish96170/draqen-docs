@@ -880,10 +880,18 @@ Inputs: the owner replied "accepting recommended all in all the Batches question
 | B44-20 | **Queue claim double-fault window:** accepted for now; the claim-acknowledgement design goes to the platform backlog | **owner-approved Dec 5 2026** | `build/WAVE1-BATCH9.md` section 10; TODO 1.4 |
 
 ### Still open after batch 44 (owner)
-- Approve the new work-unit counts (B44-1, B44-4 U74 and renames, B44-10) before any of those units starts; drafting is another branch's task.
+- ~~Approve the new work-unit counts (B44-1, B44-4 U74 and renames, B44-10)~~: confirmed in batch 45.
 - Run the local part of S9, then edit the status lines of ADR-014 and ADR-013; D-MC-12 and D-MC-16 wait for S11 (brief not written).
 - Show the `cdk diff` and the cost estimate before the AWS ceiling takes effect.
 - UI go: the conditions of B44-6 (U23 merged, F28-U01 done) are not met; no feature UI before the contract paste check.
 - IAM trust policy restriction (owner action; the assistant provides the policy JSON); the CI change for the two vacuous jobs; verify the required checks setting (Not verified here); `GITLEAKS_LICENSE`, `draqen.dev`, `THIRD-PARTY-NOTICES`.
 - Still unanswered: Q-ITSM-3 to Q-ITSM-8, Q-TT-3 (see the note in the register) and Q-TT-5 to Q-TT-12, PD-SEC-1 to PD-SEC-5, PD-LEG-1, PD-INF-3b (D-MC-12, D-MC-16), PD-INF-4 (status decisions of ADRs 004, 005, 006, 009), PD-INF-5 to PD-INF-8, B9-9, PD-PRC, PD-KIT-2 and PD-KIT-3, and the other pending rows of the register.
-- The U15 row split (Floci smoke to U30) and the AWS SDK entry in `DEPENDENCY-LICENCE-AUDIT.md` are not yet applied.
+- The AWS SDK entry in `DEPENDENCY-LICENCE-AUDIT.md` is not yet applied (the U15 row split was applied in batch 45).
+
+## Batch 45 (Dec 5 2026, owner confirmation): counts of docs PR #15 (docs only; branch `docs/b45-floci-split-o12`)
+
+| Id | Decision | Status | Where recorded |
+|---|---|---|---|
+| B45-1 | **Counts of docs PR #15 confirmed** ("confirmed merge and move forward"): counted units 1,230 to 1,234; session-days 1,435.0 to 1,445.0; critical path 22.0 to 27.5 days (three implicit edges); the base migration units stay sized L as drafted; the owner docs are as chosen by the assistant. PR #15 merged (docs main `7f4f515e`). Nothing else is approved by this confirmation | **owner-approved Dec 5 2026** | `review/stage1/COUNT-CHANGE-PROPOSAL.md`; HANDOFF 0; TODO 0 |
+
+Applied in the same batch (edits already approved earlier, no new decision): the Floci split of F00-U15 and F00-U30 (B44-3; counts unchanged) and the SKIP-LIST O12 renames (B44-4; `f21-data.yaml` to `import-sync-export.yaml`, `f22-audit-retention-security.yaml` to `audit-retention-security.yaml`; the new file names follow the module-slug rule and are the assistant's reading, because SKIP-LIST O12 listed no targets).

@@ -148,7 +148,7 @@ Step B: **82 units** are ready as soon as `F00:U00` is merged (about day 1 after
 | F19:F19-11 | Incoming webhooks | api | M | `internal/incomingwh/*` |
 | F20:F20-U01 | Contract, schemas, DTOs | docs/api | S | `contract/integrations.yaml`, `internal/integrations/api/types.go` |
 | F20:F20-U05 | safehttp (SSRF, CA, pinning) | api | M | `internal/integrations/safehttp/errors.go`, `internal/integrations/safehttp/service_client.go`, `internal/integrations/safehttp/service_dialer.go`, `internal/integrations/safehttp/service_ssrf.go` ... (+8) |
-| F21:F21-U01 | Contract, migration `0015b`, job kinds seed, addenda, e | api | S | `contract/f21-data.yaml`, `db/migrations/platform/0015b_f21_columns.sql`, `{F21}/catalogs/addenda/F21-events.md`, `{F21}/catalogs/addenda/F21-permissions.md` ... (+1) |
+| F21:F21-U01 | Contract, migration `0015b`, job kinds seed, addenda, e | api | S | `contract/import-sync-export.yaml`, `db/migrations/platform/0015b_f21_columns.sql`, `{F21}/catalogs/addenda/F21-events.md`, `{F21}/catalogs/addenda/F21-permissions.md` ... (+1) |
 | F22:U-1 | audit.write SQL + canonical JSON (Go+SQL golden vectors | api | M | `migrations/F22_001_audit_functions.sql`, `internal/audit/canonical.go`, `internal/audit/canonical_test.go`, `testdata/audit_vectors.json` |
 | F22:U-9 | Retention service: policies, estimate, REST | api | M | `internal/retention/service.go`, `internal/retention/policies.go`, `internal/retention/estimate.go`, `{F22}/http/policies.go` ... (+1) |
 | F22:U-13 | Security service: levels/owners/members/defaults + REST | api | L | `internal/security/service.go`, `internal/security/levels.go`, `internal/security/owners.go`, `internal/security/members.go` ... (+4) |

@@ -303,7 +303,7 @@ The approved boundary (CAP-ITSM-1 to CAP-ITSM-3) holds: no unit implements a non
 | Feature | Fragment | State |
 |---|---|---|
 | F00 | `_base`, `common`, `platform` | Real (2 routes) |
-| F01 to F26, F27 | `auth`, `identity`, `config`, `issues`, `issue-detail`, `workflow`, `fields`, `views-search`, `issue-views`, `triage-home`, `projects`, `planning-cycles-releases`, `docs`, `kb`, `kb-public`, `customers`, `sla`, `support-desk`, `notifications-realtime`, `rules`, `webhooks-apikeys-oauth`, `integrations`, `f21-data` (rename pending), `f22-audit-retention-security` (rename pending), `dashboards`, `translation`, `billing`, `shell`, `ops` | Placeholder |
+| F01 to F26, F27 | `auth`, `identity`, `config`, `issues`, `issue-detail`, `workflow`, `fields`, `views-search`, `issue-views`, `triage-home`, `projects`, `planning-cycles-releases`, `docs`, `kb`, `kb-public`, `customers`, `sla`, `support-desk`, `notifications-realtime`, `rules`, `webhooks-apikeys-oauth`, `integrations`, `import-sync-export` (renamed from `f21-data`, O12), `audit-retention-security` (renamed from `f22-audit-retention-security`, O12), `dashboards`, `translation`, `billing`, `shell`, `ops` | Placeholder |
 | F28 | `developer-platform` | Placeholder; `breaking-allow` allow-list is `allow: []` |
 | F29, F30 | `reviews`, `archive` | **Missing** (named by F29-U01, U38 and F30-U01) |
 | Named by units, absent | `addons`, `ban`, `initiatives`, `jobs-admin`, `realtime-config`, `tenancy` | Absent (with `reviews` and `archive` above, 8 files named by units do not exist) |

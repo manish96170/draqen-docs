@@ -241,7 +241,7 @@ Conventions (12): snake_case, UUIDv7, `application/problem+json`, keyset paginat
 Error codes used: `unauthenticated`, `forbidden`, `not_found`, `validation_failed` (field codes below), `conflict` (`import_state`, `import_edited_items`, `connector_state`, `idempotency_key_reuse`), `gate_failed` (public path items, reported per item in `import_errors` as `gate_conflict`, and returned by `POST /v1/sync-connectors/{id}/conflicts/{cid}` when applying a value is blocked by a gate), `ratelimited`, `cost_exceeded`, `entitlement_required` (`feature`: `import`, `sync_connectors`, `export`, `export_full`, `scheduled_reports`), `plan_limit` as `entitlement_required` with `extensions.limit` (`export.max_bytes`, `issues.max`, `upload.max_bytes`, `storage.bytes`), `internal`.
 `validation_failed` field codes: `unsupported_source`, `source_unreachable`, `credentials_invalid`, `scope_empty`, `mapping_incomplete`, `unknown_status`, `unknown_user`, `file_too_large`, `file_unreadable`, `bypass_requires_grant`, `bypass_not_allowed`, `window_too_large`, `recipient_not_allowed`, `format_unsupported`, `field_set_overlap`, `owner_required`, `direction_conflict`.
 
-### 4.1 `contract/f21-data.yaml`
+### 4.1 `contract/import-sync-export.yaml`
 ```yaml
 openapi: 3.1.0
 info: { title: Draqen F21 import, sync, export, version: 1.0.0 }
@@ -1537,7 +1537,7 @@ Downloads: `DownloadButton` calls `GET /v1/exports/{id}?include=download_url` th
 Legend: side api/ui/infra/docs. Sizes S/M/L (one focused session; L = a long session). `||` = can run in parallel with.
 | ID | Title | Side | Slice | Files to create | Depends on | Acceptance criteria | Size | Parallel with |
 |---|---|---| --- |---|---|---|---|---|
-| F21-U01 | Contract, migration `0015b`, job kinds seed, addenda, error codes | api | a | `contract/f21-data.yaml`, `db/migrations/platform/0015b_f21_columns.sql`, `catalogs/addenda/F21-events.md`, `catalogs/addenda/F21-permissions.md`, `internal/importer/errors.go` | 06 `0015` | spectral lint passes; migration applies/rolls back on empty and populated DB; `import_jobs.high_watermark`, `source_info`, `external_refs.field_hashes` exist; job kinds registered; no new atoms | S | U02..U31 start after U01 contract merge |
+| F21-U01 | Contract, migration `0015b`, job kinds seed, addenda, error codes | api | a | `contract/import-sync-export.yaml`, `db/migrations/platform/0015b_f21_columns.sql`, `catalogs/addenda/F21-events.md`, `catalogs/addenda/F21-permissions.md`, `internal/importer/errors.go` | 06 `0015` | spectral lint passes; migration applies/rolls back on empty and populated DB; `import_jobs.high_watermark`, `source_info`, `external_refs.field_hashes` exist; job kinds registered; no new atoms | S | U02..U31 start after U01 contract merge |
 | F21-U02 | Engine core: state machine, runner, checkpoint, progress, pause/resume/cancel | api | a | `internal/importer/{engine,state,checkpoint,pipeline,progress}.go`, `internal/importer/jobs/run_chunk.go` | U01 | RULE-2, 9, 25, 29 tests green: crash at each of 5 points resumes without duplicates; pause latency < 10 s on 250-item chunk; pause state `bypass_grant_ended` (RULE-59) | L | U04, U05, U12 |
 | F21-U03 | Governor and HTTP client allow-lists | api | a | `internal/importer/gov/*.go`, `internal/httpx/readonly.go` | U01 | fake-clock tests: Linear ms resets, GitHub s resets, Retry-After; 12-limit pause; read-only client rejects non-GET (RULE-4) | M | U02, U04 |
 | F21-U04 | Rich text: ADF/wiki -> markdown, `md2doc` worker, field value renderer | api | a | `internal/importer/richtext/*.go`, `tools/md2doc/{index.mjs,package.json}`, `testdata/richtext/*` | U01 | golden tests for every node in 8.4 table; unknown node warns; doc JSON passes ADR-007 whitelist; throughput >= 2,000 docs/s per worker | M | U02, U03, U05 |
@@ -1600,7 +1600,7 @@ F21-U35 and F21-U36 follow F30 (after first release, entry criteria in `F30-arch
 ## 11. Test plan
 
 **Unit**: mapping suggestions (alias table, categories); user matcher (email, name suggestion, ambiguity, bot, deleted account); `timeparse.Jira` (`2023-07-25T23:55:53.988-0700`, `Z`, no millis); ADF converter golden files per node; field value renderer; CSV detection (BOM, `;` delimiter, Windows-1252, quoted newlines); date-pattern engine for 6 locales; Governor with fake clock (Linear ms, GitHub s, Retry-After, floor pause); loop-guard layers; conflict resolution matrix (policy x who-newer x owner side = 36 cases); CSV formula-injection encoder; redaction; checkpoint serialisation; rollback blocking predicate.
-**Contract (OpenAPI conformance)**: generated from `contract/f21-data.yaml`; every operation x documented status; problem+json shape; `expected_version` 409; `Idempotency-Key` replay returns the same response and key reuse with different body 409 `idempotency_key_reuse`; pagination keyset stability while inserting; permission matrix: for each operation, a role with and without the atom (Owner, Admin, Developer lead, Developer, Viewer, Customer admin, Guest); entitlement 402 per key (`import`, `sync_connectors`, `export_full`, `scheduled_reports`).
+**Contract (OpenAPI conformance)**: generated from `contract/import-sync-export.yaml`; every operation x documented status; problem+json shape; `expected_version` 409; `Idempotency-Key` replay returns the same response and key reuse with different body 409 `idempotency_key_reuse`; pagination keyset stability while inserting; permission matrix: for each operation, a role with and without the atom (Owner, Admin, Developer lead, Developer, Viewer, Customer admin, Guest); entitlement 402 per key (`import`, `sync_connectors`, `export_full`, `scheduled_reports`).
 **Integration (docker/Floci: Postgres, S3, SQS, fake sources)**:
 1. Linear fake with 10,000 issues, 600 comments on one issue, 1,000 users: full private import completes; counts equal; rerun yields zero creates; users >250 matched (P7).
 2. Jira fake with 2,000 issues incl. ADF of every node type, attachments (3 empty, 2 oversize, 1 via cross-host redirect), Epic Link, issue links both directions, sprints, restricted comments, 3 security levels (one unmapped), "Former user", hidden emails; assert RULE-11, 16, 19, 20, 22; `imports/lookup` returns issue by Jira key; old key alias resolves `GET /v1/issues/PROJ-123`.
@@ -1670,7 +1670,7 @@ Defaults marked "used" are used in the rules above.
 ---
 
 ## 15. Definition of done
-- [ ] `contract/f21-data.yaml` lints, matches handlers (conformance suite green), SDKs regenerated, CLI commands documented.
+- [ ] `contract/import-sync-export.yaml` lints, matches handlers (conformance suite green), SDKs regenerated, CLI commands documented.
 - [ ] Migration `0015b` applied, job kinds and retention targets seeded, addenda F21 events/permissions merged by catalogue owners.
 - [ ] Importer (first release slice a): Linear, Jira Cloud, Jira CSV, CSV each import the reference corpora with counts equal to fixtures; dry run writes nothing (test); rollback, incremental, pause/resume/cancel, retry/skip proven by crash tests.
 - [ ] RULE-1..59 (RULE-21a included) each have at least one automated test linked by id in test names (`TestRULE24_...`).

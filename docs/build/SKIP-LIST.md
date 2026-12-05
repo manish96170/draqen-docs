@@ -455,7 +455,7 @@ All picks are proposals until the owner answers; none is binding. The owner's us
 | O9 | Commit generated Go; CI gets a docs checkout and `python3` | do not commit; the owner adds a small CI PR | batch 2 question 6 |
 | O10 | Batch 2 size | 8 units; drop I47, then U41, then U25 if capacity is short | batch 2 question 1 |
 | O11 | New unit F00-U74 to normalise fragment extensions before F28-U01 | approve, size S to M | batch 2 question 3 |
-| O12 | Renames of `f21-data.yaml` and `f22-*.yaml` (U56 acceptance) | confirm | batch 2 question 4 |
+| O12 | Renames of `f21-data.yaml` to `import-sync-export.yaml` and `f22-audit-retention-security.yaml` to `audit-retention-security.yaml` (U56 acceptance; module-slug naming rule) | **owner-confirmed Dec 5 2026 (B44-4); applied in the F21, F22, F28 docs, `repo-layout.md` and `19-build-order.md` (batch 45)** | batch 2 question 4 |
 | O13 | Add the pre-review self-check to the implementer prompt | yes | batch 2 question 5 |
 | O14 | Branch protection on `draqen-api` main still holds the required checks | confirm | batch 2 question 7 |
 | O18 | Batch 2 open proposals (awaiting owner): `Router.Probe` on the frozen `Router` (U05 M04); `Deps.Middleware` (U08 M13); `lintkit` package, `allow.baseline` 1 to 4 and the M07 flag exemptions (U25); M06 auth entry point with U23 and identity; M05 `is_admin` from identity; scheduler timeouts 60 s statement and 5 min wall; F00-U48 `key.go` ownership; M04 gate schema; U03 `Topics`; 30 s fan-out default and `Result`/`SkipReason`; `MustKey` and the cache boundary rule; F30 and F17 key wrapping | recorded as proposals, none decided | `review/wave1-batch2/*-RESOLUTION.md`, DECISIONS-ANSWERED batch 24 |

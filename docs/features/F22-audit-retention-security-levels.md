@@ -124,7 +124,7 @@ Behaviour notes:
 - Entitlements: `audit_log` (audit pages), `audit_siem` (sinks), `retention`, `security_levels` (management only; enforcement never lapses).
 
 ```yaml
-# contract/f22-audit-retention-security.yaml
+# contract/audit-retention-security.yaml
 openapi: 3.1.0
 info: {title: Draqen F22 audit, retention, security levels, version: 1.0.0}
 paths:
@@ -1001,7 +1001,7 @@ Side: api/ui/infra/docs. Sizes S/M/L. "Par" = can run in parallel with.
 | U-23 | Issue security levels admin page (9.6) | ui |  | `src/features/security-levels/{SecurityLevelsPage,LevelOverview,LevelMembers,LevelDefaults,LevelPreviewTest,LevelAccessLog,LevelSettings,CreateLevelDialog}.tsx` | U-13,U-14 mocks | all tabs and states; owner view limited; keyboard | L | U-24 |
 | U-24 | Issue-side UI: LockChip, picker, impact dialog, bulk dialog | ui |  | `src/features/security-levels/{LockChip,SecurityLevelPicker,SetLevelDialog,BulkSetLevelDialog}.tsx`, issue-detail/create integration | U-15 mocks | chip never shows name to non-readers; default prefilled; navigates away on self-removal | M | U-23 |
 | U-25 | Seed/fixtures/mocks | docs/api |  | `testdata/f22/{levels.json,audit_rows.ndjson,files_importance.json}`, `src/mocks/f22/*.ts` | contract | fixtures with 20 % restricted issues for 1 M-issue perf seed | S | all |
-| U-26 | Contract tests (OpenAPI conformance) | api |  | `contract/f22-audit-retention-security.yaml`, `internal/f22/contract_test.go` | all REST units | every operation validates request/response; `x-permission` enforced | M | U-27 |
+| U-26 | Contract tests (OpenAPI conformance) | api |  | `contract/audit-retention-security.yaml`, `internal/f22/contract_test.go` | all REST units | every operation validates request/response; `x-permission` enforced | M | U-27 |
 | U-27 | Docs: write `ui/admin-security-levels.md` from 9.6; update `ui/admin-data.md` links | docs |  | `ui/admin-security-levels.md` | none | page spec identical to 9.6; links resolve | S | all |
 | U-28 | Leakage and security test suite | api |  | `internal/security/leak_test.go`, `testdata/leak/*.json` | U-19 | section 11.2 scenarios green | L | U-29 |
 | U-29 | E2E (Playwright) | ui |  | `e2e/f22/{audit,retention,security-levels}.spec.ts` | UI units | scenarios in 11.6 green on desktop and 375 px | M | U-28 |

@@ -633,7 +633,7 @@
     "tools/gen/"
    ],
    "deps_raw": "U08,U13,U14",
-   "acceptance": "APIGW v2 and Function URL conversion golden tests (base64, query, headers, ip); SQS partial-batch failure response; EventBridge tick payload; Floci smoke: message published -> Lambda handler consumes",
+   "acceptance": "APIGW v2 and Function URL conversion golden tests (base64, query, headers, ip); SQS partial-batch failure response; EventBridge tick payload; pure Go, no Floci (the Floci smoke moved to U30, batch 45 split)",
    "size": "M",
    "parallel_with": "U16,U17",
    "source": "features/F00-platform-kit.md:1245",
@@ -1281,7 +1281,7 @@
     "deploy/cdk/test/platform.dev-local.json"
    ],
    "deps_raw": "U15,U24,U26",
-   "acceptance": "on `dq up`: API Gateway -> `api` Lambda returns health; outbox event travels to SQS and `worker-events` consumes it once; EventBridge tick runs; migrations run via custom resource; records any Floci gap with fallback; gaps recorded as documented skips (Spike patch (Nov 19), S1 gaps matrix): Lambda authorizer result cache not implemented, 6 MB payload limit not enforced, Function URL client abort not propagated and Go `lambdaurl` helper unusable locally, SES inbound inert (feed raw MIME to the `email-in` handler through the local SMTP/inbound test harness), CodeDeploy canary and hooks not emulated, Scheduler flexible window/DST not emulated, `MaximumConcurrency` ignored, RDS Proxy control-plane only",
+   "acceptance": "on `dq up`: U15 Floci smoke (split out of U15 in batch 45): message published -> Lambda handler consumes; API Gateway -> `api` Lambda returns health; outbox event travels to SQS and `worker-events` consumes it once; EventBridge tick runs; migrations run via custom resource; records any Floci gap with fallback; gaps recorded as documented skips (Spike patch (Nov 19), S1 gaps matrix): Lambda authorizer result cache not implemented, 6 MB payload limit not enforced, Function URL client abort not propagated and Go `lambdaurl` helper unusable locally, SES inbound inert (feed raw MIME to the `email-in` handler through the local SMTP/inbound test harness), CodeDeploy canary and hooks not emulated, Scheduler flexible window/DST not emulated, `MaximumConcurrency` ignored, RDS Proxy control-plane only",
    "size": "M",
    "parallel_with": "U29",
    "source": "features/F00-platform-kit.md:1260",
@@ -33310,9 +33310,9 @@
    "num": 1,
    "title": "Contract, migration `0015b`, job kinds seed, addenda, error codes",
    "side": "api",
-   "files_raw": "`contract/f21-data.yaml`, `db/migrations/platform/0015b_f21_columns.sql`, `catalogs/addenda/F21-events.md`, `catalogs/addenda/F21-permissions.md`, `internal/importer/errors.go`",
+   "files_raw": "`contract/import-sync-export.yaml`, `db/migrations/platform/0015b_f21_columns.sql`, `catalogs/addenda/F21-events.md`, `catalogs/addenda/F21-permissions.md`, `internal/importer/errors.go`",
    "paths": [
-    "contract/f21-data.yaml",
+    "contract/import-sync-export.yaml",
     "db/migrations/platform/0015b_f21_columns.sql",
     "{F21}/catalogs/addenda/F21-events.md",
     "{F21}/catalogs/addenda/F21-permissions.md",
@@ -35528,9 +35528,9 @@
    "num": 26,
    "title": "Contract tests (OpenAPI conformance)",
    "side": "api",
-   "files_raw": "`contract/f22-audit-retention-security.yaml`, `internal/f22/contract_test.go`",
+   "files_raw": "`contract/audit-retention-security.yaml`, `internal/f22/contract_test.go`",
    "paths": [
-    "contract/f22-audit-retention-security.yaml",
+    "contract/audit-retention-security.yaml",
     "internal/f22/contract_test.go"
    ],
    "deps_raw": "all REST units",
@@ -46402,7 +46402,7 @@
     "contract/CODEOWNERS"
    ],
    "deps_raw": "F00-U56",
-   "acceptance": "states the role of `_base.yaml`, `common.yaml`, module fragments, `operations.json`, `examples/`, `conformance/`; one naming rule `<module>.yaml` kebab-case; owner per file; the legacy names (`f21-data.yaml`, `f22-*.yaml`) are listed for rename; link check passes",
+   "acceptance": "states the role of `_base.yaml`, `common.yaml`, module fragments, `operations.json`, `examples/`, `conformance/`; one naming rule `<module>.yaml` kebab-case; owner per file; the legacy names are listed with their renames (`f21-data.yaml` to `import-sync-export.yaml`, `f22-audit-retention-security.yaml` to `audit-retention-security.yaml`, SKIP-LIST O12); link check passes",
    "size": "S",
    "parallel_with": "U39",
    "source": "features/F28-sdks-cli-mcp-explorer.md:1119",
