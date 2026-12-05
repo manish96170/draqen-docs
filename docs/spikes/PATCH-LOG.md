@@ -588,3 +588,7 @@ H7 re-run (the 15 mismatching lines were foreign-row lines of the pooled source,
 ### Dec 5 2026 (revision 3, PR #19 round 2)
 
 Scripts made run-owned (unique `dqs9-<runid>-*` names, random ports, refuse existing names before touching anything, drop/remove only recorded resources, prefix guard in `common.sh` and `sql/setup_db.sh`); H1 evidence wording corrected (static 15-table + foreign-row check added, load runs cover 10 tables); exactly-once claim qualified to the marker row groups with a duplicate-application control; freeze ranges now include 1.685 s and 2.174 s; H7 artefact explanation softened and the old-style comparison reproduced and archived. No ADR or feature doc edited.
+
+### Dec 5 2026 (revision 4, PR #19 round 3)
+
+Strict ownership model for scripts and harness (create-and-record before any mutation, abort if a name exists, cleanup only of recorded objects, SRC/DST from the run's `.s9env` + record); report H1/H4/H5/H7 numbers aligned to the archived logs; unarchived 100k verify timing withdrawn. No ADR or feature doc edited.

@@ -2,18 +2,19 @@
 # H7 re-run: clean comparisons (chunks only; foreign-row scan on the target only) and 8 independent fault injections, each on its own freshly synced target
 cd "$(dirname "$0")" && source ./common.sh; OUT=results/h7.txt; : > $OUT
 log() { echo "$@" | tee -a $OUT; }
-T=m02; WS=$(wsid $T); FW=$(wsid o01); ./reset_tenant.sh $T
+T=m02; s9_require_tenant $T; s9_require_tenant o01; WS=$(wsid $T); FW=$(wsid o01); ./reset_tenant.sh $T || exit 2
 S -d pool -q < sql/40_verify.sql
-S -d pool -qc "$(pubsql pool $WS pub_h7)" >/dev/null
+s9_create_pub $SRC pool pub_h7 "$(pubsql pool $WS pub_h7)"
 newdb() { # name
   sql/setup_db.sh $DST $1 B >/dev/null || exit 3
   docker exec -i $DST psql -U postgres -d $1 -q < sql/40_verify.sql
   docker exec -i $DST psql -U postgres -d $1 -qc "INSERT INTO app.tenant_fence VALUES ('$WS','target',0)"
-  docker exec -i $DST psql -U postgres -d $1 -qc "CREATE SUBSCRIPTION sub_$1 CONNECTION 'host=$SRC dbname=pool user=dq_repl' PUBLICATION pub_h7 WITH (copy_data=true, slot_name='dqs9_h7_$1', run_as_owner=true)" 2>&1 | grep -v NOTICE
+  s9_sub_preflight $DST $1 sub_$1 $SRC dqs9_h7_$1
+  s9_sub_create $DST $1 sub_$1 $SRC dqs9_h7_$1 "CREATE SUBSCRIPTION sub_$1 CONNECTION 'host=$SRC dbname=pool user=dq_repl' PUBLICATION pub_h7 WITH (copy_data=true, slot_name='dqs9_h7_$1', run_as_owner=true)"; echo
   for i in $(seq 1 120); do st=$(docker exec $DST psql -U postgres -d $1 -Atc "select string_agg(distinct srsubstate::text, ',') from pg_subscription_rel"); [ "$st" = r ] && break; sleep 1; done
   sleep 2
 }
-dropdb_() { docker exec $DST psql -U postgres -d $1 -qc "ALTER SUBSCRIPTION sub_$1 DISABLE; ALTER SUBSCRIPTION sub_$1 SET (slot_name=NONE); DROP SUBSCRIPTION sub_$1" >/dev/null 2>&1; S -qc "SELECT pg_drop_replication_slot('dqs9_h7_$1')" >/dev/null 2>&1; s9_drop_db $DST $1; }
+dropdb_() { s9_drop_sub $DST $1 sub_$1 $SRC dqs9_h7_$1; s9_drop_db $DST $1; }
 cmp_() { # db -> prints "<chunk diff lines> <foreign lines on target>"
   ./verify.sh $SRC pool $WS /tmp/h7_src.txt 4; ./verify.sh $DST $1 $WS /tmp/h7_dst.txt 4
   echo "$(diff /tmp/h7_src.txt /tmp/h7_dst.txt | grep -c '^[<>]') $(wc -l < /tmp/h7_dst.txt.foreign | tr -d ' ')"
@@ -36,7 +37,7 @@ fault() { # n desc sql
   newdb t_h7f; base=$(cmp_ t_h7f)
   docker exec $DST psql -U postgres -d t_h7f -qc "ALTER SUBSCRIPTION sub_t_h7f DISABLE" >/dev/null
   docker exec -i $DST psql -U postgres -d t_h7f -q -v ON_ERROR_STOP=1 -c "$3" >/dev/null 2>&1; rc=$?
-  after=$(cmp_ t_h7f); detail=$(diff /tmp/h7_src.txt /tmp/h7_dst.txt | grep '^>' | cut -d'|' -f1 | sort -u | tr '\n' ' ')
+  after=$(cmp_ t_h7f); detail=$(diff /tmp/h7_src.txt /tmp/h7_dst.txt | grep '^[<>]' | cut -c3- | cut -d'|' -f1 | sort -u | tr '\n' ' ')
   log "fault $1 ($2): sql rc=$rc; baseline before fault (chunk-diff foreign)= $base; after fault= $after; tables with differing buckets: $detail; foreign: $(tr '\n' ' ' < /tmp/h7_dst.txt.foreign)"
   dropdb_ t_h7f
 }
@@ -48,4 +49,4 @@ fault 5 "change a version (issues.version)" "UPDATE issues SET version=version+1
 fault 6 "empty a child table (outbox rows of the tenant)" "DELETE FROM outbox WHERE workspace_id='$WS'"
 fault 7 "null a column (comments.txn_marker)" "UPDATE comments SET txn_marker=NULL WHERE id=md5('${T}c20-2')::uuid"
 fault 8 "duplicate an event row (issue_events)" "INSERT INTO issue_events SELECT gen_random_uuid(), workspace_id, issue_id, kind, created_at, txn_marker FROM issue_events WHERE id=md5('${T}e30-3')::uuid"
-S -qc "DROP PUBLICATION IF EXISTS pub_h7" 2>/dev/null; S -d pool -qc "DROP PUBLICATION IF EXISTS pub_h7"
+s9_drop_pub $SRC pool pub_h7

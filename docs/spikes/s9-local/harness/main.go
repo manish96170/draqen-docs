@@ -35,6 +35,7 @@ var (
 	fRollback = flag.Bool("rollback", false, "after cut-over and 'post', roll back through reverse replication")
 	fAbort    = flag.Bool("abort", false, "abort before cut-over (drop subscription, purge target)")
 	fDstDB    = flag.String("dstdb", "", "target database name (pre-created with schema)")
+	fOwn      = flag.String("ownfile", "", "ownership record of this run (.s9created); required: objects are only mutated when this run created and recorded them")
 	fSrcHost  = flag.String("srchost", "", "container name of the source (as seen from the target, e.g. dqs9-<run>-src)")
 	fDstHost  = flag.String("dsthost", "", "container name of the target (as seen from the source)")
 	fSrcPort  = flag.Int("srcport", 0, "host port of the source (required)")
@@ -405,8 +406,8 @@ func main() {
 	if *fFallback {
 		*fNoSub = true
 	}
-	if *fSrcHost == "" || *fDstHost == "" || *fSrcPort == 0 || *fDstPort == 0 {
-		fmt.Fprintln(os.Stderr, "-srchost, -dsthost, -srcport and -dstport are required (see run_one.sh)")
+	if *fSrcHost == "" || *fDstHost == "" || *fSrcPort == 0 || *fDstPort == 0 || *fOwn == "" {
+		fmt.Fprintln(os.Stderr, "-srchost, -dsthost, -srcport, -dstport and -ownfile are required (see run_one.sh)")
 		os.Exit(2)
 	}
 	ctx := context.Background()
@@ -443,6 +444,23 @@ func main() {
 	h.dstName = dstdb
 	ws := h.ws[*fTenant]
 	ws8 := strings.ReplaceAll(ws, "-", "")[:8]
+	// ownership preflight: nothing is mutated unless this run created the database and the tenants, and no replication object of this move exists yet
+	if !owned("db", *fSrcHost+"/pool") || !owned("db", *fDstHost+"/"+dstdb) {
+		fmt.Fprintln(os.Stderr, "FATAL: source or target database is not recorded as created by this run")
+		os.Exit(4)
+	}
+	for _, nm := range names {
+		if !owned("tenant", *fSrcHost+"/pool/"+nm) {
+			fmt.Fprintln(os.Stderr, "FATAL: tenant", nm, "is not recorded as created by this run (gen_tenants.sh)")
+			os.Exit(4)
+		}
+	}
+	mustNotExist(ctx, h.sysSrc, `select 1 from pg_publication where pubname=$1`, "pub_move_"+ws8)
+	mustNotExist(ctx, h.sysDst, `select 1 from pg_subscription where subname=$1`, "sub_move_"+ws8)
+	mustNotExist(ctx, h.sysSrc, `select 1 from pg_replication_slots where slot_name=$1`, "dqs9_move_"+ws8)
+	mustNotExist(ctx, h.sysDst, `select 1 from pg_publication where pubname=$1`, "pub_rev_"+ws8)
+	mustNotExist(ctx, h.sysDst, `select 1 from pg_replication_slots where slot_name=$1`, "dqs9_rev_"+ws8)
+	mustNotExist(ctx, h.sysSrc, `select 1 from pg_subscription where subname=$1`, "sub_rev_"+ws8)
 	for i := 0; i < *fInst; i++ {
 		h.insts = append(h.insts, &instance{id: i, pools: map[string]*pgxpool.Pool{}})
 	}
@@ -586,11 +604,14 @@ func main() {
 	if !*fNoSub {
 		_, err = h.sysSrc.Exec(ctx, fmt.Sprintf(`CREATE PUBLICATION %s FOR TABLE %s WITH (publish='insert, update, delete', publish_via_partition_root=true)`, pubName, strings.Join(pubList, ", ")))
 		must(err)
+		own("pub", *fSrcHost+"/pool/"+pubName)
 		_, err = h.sysDst.Exec(ctx, `INSERT INTO app.tenant_fence VALUES ($1,'target',0) ON CONFLICT (workspace_id) DO UPDATE SET state='target', epoch=0`, ws)
 		must(err)
 		copyStart = time.Now()
 		conn := fmt.Sprintf("host=%s dbname=pool user=%s", *fSrcHost, *fReplUser)
 		_, err = h.sysDst.Exec(ctx, fmt.Sprintf(`CREATE SUBSCRIPTION %s CONNECTION '%s' PUBLICATION %s WITH (copy_data=true, create_slot=true, slot_name='%s', streaming=on%s)`, subName, conn, pubName, slot, *fSubOpts))
+		recordIfExists(ctx, h.sysDst, `select 1 from pg_subscription where subname=$1`, subName, "sub", *fDstHost+"/"+dstdb+"/"+subName)
+		recordIfExists(ctx, h.sysSrc, `select 1 from pg_replication_slots where slot_name=$1`, slot, "slot", *fSrcHost+"/"+slot)
 		must(err)
 
 		// lag sampler (heartbeat on target) + pg_stat_replication lags on source
@@ -902,7 +923,9 @@ func (h *harness) cutover(ctx context.Context, res *result, ws, ws8, name string
 	tf := time.Now()
 	_, err = h.sysDst.Exec(ctx, fmt.Sprintf(`CREATE PUBLICATION pub_rev_%s FOR TABLE %s WITH (publish='insert, update, delete', publish_via_partition_root=true)`, ws8, strings.Join(pubList, ", ")))
 	must(err)
+	own("pub", *fDstHost+"/"+h.dstName+"/pub_rev_"+ws8)
 	_, err = h.sysDst.Exec(ctx, fmt.Sprintf(`SELECT pg_create_logical_replication_slot('dqs9_rev_%s','pgoutput')`, ws8))
+	recordIfExists(ctx, h.sysDst, `select 1 from pg_replication_slots where slot_name=$1`, "dqs9_rev_"+ws8, "slot", *fDstHost+"/dqs9_rev_"+ws8)
 	must(err)
 	steps["f_reverse_slot"] = ms(tf)
 	// (g) sequences
@@ -949,6 +972,7 @@ func (h *harness) cutover(ctx context.Context, res *result, ws, ws8, name string
 		if err != nil {
 			res.Notes = append(res.Notes, "reverse subscription: "+err.Error())
 		}
+		recordIfExists(ctx, h.sysSrc, `select 1 from pg_subscription where subname=$1`, "sub_rev_"+ws8, "sub", *fSrcHost+"/pool/sub_rev_"+ws8)
 		h.revCreated = true
 		steps["i2_reverse_subscription_ms"] = ms(trv)
 	}
@@ -1062,6 +1086,7 @@ func (h *harness) rollback(ctx context.Context, res *result, ws, ws8 string, tab
 	var err error
 	if !h.revCreated {
 		_, err = h.sysSrc.Exec(ctx, fmt.Sprintf(`CREATE SUBSCRIPTION sub_rev_%s CONNECTION 'host=%s dbname=%s user=%s' PUBLICATION pub_rev_%s WITH (copy_data=false, create_slot=false, slot_name='dqs9_rev_%s', origin=any, run_as_owner=true)`, ws8, *fDstHost, dstdb, *fReplUser, ws8, ws8))
+		recordIfExists(ctx, h.sysSrc, `select 1 from pg_subscription where subname=$1`, "sub_rev_"+ws8, "sub", *fSrcHost+"/pool/sub_rev_"+ws8)
 		if err != nil {
 			rb["error"] = err.Error()
 			return
@@ -1251,3 +1276,43 @@ func (h *harness) finish(ctx context.Context, res *result, ws string) {
 }
 
 func os_exists(p string) (bool, error) { _, err := os.Stat(p); return err == nil, err }
+
+// ---- ownership record (same file as start_env.sh/common.sh: "<kind> <name>" per line) ----
+
+func owned(kind, name string) bool {
+	b, err := os.ReadFile(*fOwn)
+	if err != nil {
+		return false
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		if l == kind+" "+name {
+			return true
+		}
+	}
+	return false
+}
+
+func own(kind, name string) {
+	f, err := os.OpenFile(*fOwn, os.O_APPEND|os.O_WRONLY|os.O_CREATE, 0644)
+	must(err)
+	defer f.Close()
+	fmt.Fprintf(f, "%s %s\n", kind, name)
+}
+
+// mustNotExist aborts the whole run (before any mutation) when the named object already exists
+func mustNotExist(ctx context.Context, p *pgxpool.Pool, q, name string) {
+	var one int
+	err := p.QueryRow(ctx, q, name).Scan(&one)
+	if err == nil {
+		fmt.Fprintln(os.Stderr, "FATAL: object already exists, refusing to touch it:", name)
+		os.Exit(4)
+	}
+}
+
+// recordIfExists records an object that this run just created (or partly created)
+func recordIfExists(ctx context.Context, p *pgxpool.Pool, q, name, kind, rec string) {
+	var one int
+	if p.QueryRow(ctx, q, name).Scan(&one) == nil {
+		own(kind, rec)
+	}
+}

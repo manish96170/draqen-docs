@@ -1,13 +1,13 @@
 #!/bin/bash
 # H4 (sequences, catalog scan, generated column, large objects) and H5 post-move role behaviour, on a synced target of one 10k tenant (no load)
 cd "$(dirname "$0")" && source ./common.sh
-s9_require_owned_container $SRC; s9_require_owned_container $DST
-T=${1:-m02}; WS=$(wsid $T); FW=$(wsid o01); ./reset_tenant.sh $T
+T=${1:-m02}; s9_require_tenant $T; s9_require_tenant o01; WS=$(wsid $T); FW=$(wsid o01); ./reset_tenant.sh $T || exit 2
 DB=t_h4h5_$$; sql/setup_db.sh $DST $DB B >/dev/null || exit 3
 S -d pool -q < sql/40_verify.sql 2>/dev/null
-S -d pool -qc "$(pubsql pool $WS pub_h4h5)" >/dev/null
+s9_create_pub $SRC pool pub_h4h5 "$(pubsql pool $WS pub_h4h5)"
 docker exec -i $DST psql -U postgres -d $DB -qc "INSERT INTO app.tenant_fence VALUES ('$WS','target',0)"
-docker exec -i $DST psql -U postgres -d $DB -qc "CREATE SUBSCRIPTION sub_h4h5 CONNECTION 'host=$SRC dbname=pool user=dq_repl' PUBLICATION pub_h4h5 WITH (copy_data=true, slot_name='dqs9_h4h5', run_as_owner=true)" 2>&1 | grep -v NOTICE
+s9_sub_preflight $DST $DB sub_h4h5 $SRC dqs9_h4h5
+s9_sub_create $DST $DB sub_h4h5 $SRC dqs9_h4h5 "CREATE SUBSCRIPTION sub_h4h5 CONNECTION 'host=$SRC dbname=pool user=dq_repl' PUBLICATION pub_h4h5 WITH (copy_data=true, slot_name='dqs9_h4h5', run_as_owner=true)"; echo
 for i in $(seq 1 120); do st=$(docker exec $DST psql -U postgres -d $DB -Atc "select string_agg(distinct srsubstate::text, ',') from pg_subscription_rel"); [ "$st" = r ] && break; sleep 1; done
 echo "sync: $st"
 O=results/h4.txt; echo "== H4 catalog scan on target" | tee $O
@@ -45,6 +45,5 @@ echo "draqen_app reads pg_replication_slots on the source: $(docker exec $SRC ps
 docker exec $SRC psql -U postgres -d pool -qc "REVOKE SELECT ON pg_replication_slots FROM PUBLIC"
 echo "after REVOKE SELECT ON pg_replication_slots FROM PUBLIC: $(docker exec $SRC psql -U draqen_app -d pool -Atc "select slot_name from pg_replication_slots" 2>&1 | tr '\n' ' ')" | tee -a $O
 docker exec $SRC psql -U postgres -d pool -qc "GRANT SELECT ON pg_replication_slots TO PUBLIC"
-docker exec $DST psql -U postgres -d $DB -qc "ALTER SUBSCRIPTION sub_h4h5 DISABLE; ALTER SUBSCRIPTION sub_h4h5 SET (slot_name=NONE); DROP SUBSCRIPTION sub_h4h5" >/dev/null 2>&1
-S -d pool -qc "DROP PUBLICATION IF EXISTS pub_h4h5" >/dev/null; S -qc "SELECT pg_drop_replication_slot('dqs9_h4h5')" >/dev/null 2>&1
+s9_drop_sub $DST $DB sub_h4h5 $SRC dqs9_h4h5; s9_drop_pub $SRC pool pub_h4h5
 s9_drop_db $DST $DB
