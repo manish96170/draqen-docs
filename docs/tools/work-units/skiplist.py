@@ -73,6 +73,10 @@ GROUPS = {
                                 "Owner wishes of Dec 3 2026, all adopted by the owner the same day (batch 39: the table `initiative_issue_labels`, the computed rollup, the timing after the first release, the conversion subset, the limits; ADR-015 13.10). Not a Linear parity feature (verified in Linear's public GraphQL schema), so it follows the first release.",
                                 "U-F10-36, U-F10-49, U-F10-53, U-F10-38 and U-F10-39 merged and released; F07-U04 and F08-U19 merged; F00-U14 queue available; the owner adoption is recorded (batch 39); the table is already counted (380 tables in the data model, 5.18).",
                                 "a measurement of the rollup at 100,000 issues (proposal: p95 under 300 ms) before any cache"),
+    "post-launch-later": ("Post-launch units named after the first release (GCP Pub/Sub queue, OCI Queue, Splunk HEC and syslog sinks, issues fast-follow contract tests; Dec 5 2026)",
+                          "Owner decision Dec 5 2026 (B10, accepting the recommended answers): F27-I55 and F27-I57 (F27 section 11 lists them as post-launch), F22-U-34 (F22 section 1: built right after launch, flag off at launch) and F04-U39 (second pass of U19 for the fast-follow operations) are not in the counted first release.",
+                          "First release shipped; F27-I54 and I56 merged (I55, I57), F22-U-8 merged (U-34), F04-U19, U15, U16, U37 and U38 merged (U39); I57 keeps its decision gate on the OCI Queue service limits.",
+                          "owner schedule only; no spike"),
     "F30": ("F30 archive tiering (18 units, table kept in the doc, not counted)",
             "Batch 17 D1 (after the first release); R3B-A1 measure first; R3B-R1 bounded copies; R3B-A2 auto-unarchive.",
             "F30 section 1.5: spike S12 run with bytes per table on a 100k-issue seed, at least 80 percent of bytes in the heavy history tables (proposal), counsel sign-off on the 30 and 35 day numbers, D-F30-6 confirmed, plan gate error 402 or 422 answered (X5), `tiered` tombstone reason, single `Problem` schema.",
@@ -172,10 +176,15 @@ INITIATIVE_LATER = {"F10:U-F10-%d" % n for n in list(range(64, 69)) + list(range
 INITIATIVE_ATTACH_LATER = {"F10:U-F10-%d" % n for n in range(81, 92)}
 
 
+POST_LAUNCH_LATER = {"F27:I55", "F27:I57", "F22:U-34", "F04:F04-U39"}
+
+
 MENU_LATER = {"F08:F08-U42", "F08:F08-U43", "F07:F07-U34", "F10:U-F10-45", "F10:U-F10-46", "F26:F26-U58"}
 
 
 def group_of(u):
+    if u["id"] in POST_LAUNCH_LATER:
+        return "post-launch-later"
     if u["id"] in MENU_LATER:
         return "menu-later"
     if u["id"] in INITIATIVE_ATTACH_LATER:

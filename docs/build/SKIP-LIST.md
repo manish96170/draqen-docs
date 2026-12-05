@@ -15,9 +15,9 @@ Counts on Dec 3 (unit counts from the script, rows counted by hand; the counts o
 ## 1. Units not in the counted first release (GENERATED)
 
 <!-- BEGIN GENERATED: skipped-units (python3 tools/work-units/skiplist.py) -->
-Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (83 `after` units, 86.0 days) and the counted table (`work-units.json`, 1230 units).
+Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F26 slice `c`, the whole F30 table, F21-U35 and U36) and cross-checked against `build.py` (87 `after` units, 89.5 days) and the counted table (`work-units.json`, 1234 units).
 
-**103 units, 110.5 session-days not counted** (S/M/L = 27/55/21). Counted units that name any of them in their dependency text: **none**.
+**107 units, 114.0 session-days not counted** (S/M/L = 28/58/21). Counted units that name any of them in their dependency text: **none**.
 
 | Group | Units | Days | Why skipped | Entry criteria | Gated by |
 |---|---|---|---|---|---|
@@ -31,6 +31,7 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | Issue menu pass units after the first release (view insights, convert to project, coding tools; batch 33) | 6 | 5.5 | Proposals awaiting owner (batch 33, W1B7-I1, W1B7-C1, W1B7-O1): the first-release menu, folders, drafts and reminders ship counted; insights (Plus), Convert to > Project and the Open in coding tools list are later. | Owner confirms the batch 33 picks; entitlement `view_insights` and flags `features.issueInsights`, `issues.convert_project.enabled` default off; F08-U19 and F07-U14 merged; F10-U04 merged. | owner confirmation of batch 33 picks; no spike |
 | Initiative parity after the first release: lead team, private initiatives, undo of a resolve, label groups, initiative ids and resources (Dec 3 2026) | 14 | 12.5 | Owner-approved Dec 3 2026 (W1B7-O7): status, priority, labels and saved views of initiatives are in the first release; lead team and private initiatives follow it because they need visibility and security tests (owner-approved in principle, W1B7-O8). Undo of a resolve, label groups, initiative ids `I-n` and initiative resources are REQUIRED parity items scheduled after the first release; their timing and shape are proposals awaiting owner (W1B7-O9, W1B7-P7). | U-F10-36, U-F10-48, U-F10-49 and U-F10-38 merged and released; the visibility function of F10 section 6 reused; owner confirms the lead team and `team` visibility shape (F10 RULE-78). | owner confirmation of the shape; no spike |
 | Issue labels attached to an initiative, delete with Convert to a label, computed Initiative filter, Promote to initiative (batch 38, Dec 3 2026) | 11 | 10.5 | Owner wishes of Dec 3 2026, all adopted by the owner the same day (batch 39: the table `initiative_issue_labels`, the computed rollup, the timing after the first release, the conversion subset, the limits; ADR-015 13.10). Not a Linear parity feature (verified in Linear's public GraphQL schema), so it follows the first release. | U-F10-36, U-F10-49, U-F10-53, U-F10-38 and U-F10-39 merged and released; F07-U04 and F08-U19 merged; F00-U14 queue available; the owner adoption is recorded (batch 39); the table is already counted (380 tables in the data model, 5.18). | a measurement of the rollup at 100,000 issues (proposal: p95 under 300 ms) before any cache |
+| Post-launch units named after the first release (GCP Pub/Sub queue, OCI Queue, Splunk HEC and syslog sinks, issues fast-follow contract tests; Dec 5 2026) | 4 | 3.5 | Owner decision Dec 5 2026 (B10, accepting the recommended answers): F27-I55 and F27-I57 (F27 section 11 lists them as post-launch), F22-U-34 (F22 section 1: built right after launch, flag off at launch) and F04-U39 (second pass of U19 for the fast-follow operations) are not in the counted first release. | First release shipped; F27-I54 and I56 merged (I55, I57), F22-U-8 merged (U-34), F04-U19, U15, U16, U37 and U38 merged (U39); I57 keeps its decision gate on the OCI Queue service limits. | owner schedule only; no spike |
 | F30 archive tiering (18 units, table kept in the doc, not counted) | 18 | 23.0 | Batch 17 D1 (after the first release); R3B-A1 measure first; R3B-R1 bounded copies; R3B-A2 auto-unarchive. | F30 section 1.5: spike S12 run with bytes per table on a 100k-issue seed, at least 80 percent of bytes in the heavy history tables (proposal), counsel sign-off on the 30 and 35 day numbers, D-F30-6 confirmed, plan gate error 402 or 422 answered (X5), `tiered` tombstone reason, single `Problem` schema. | spike S12 (brief only, not run); counsel review; X5 |
 
 **F05 later units (canned and translate hooks, inline anchored comments)**
@@ -167,6 +168,15 @@ Generated from the unit tables of `features/F*.md` (slice tag `after`, F17 and F
 | F10:U-F10-89 | Tests: attached issue labels (no double counting in the four overlap cases, detach, permission matrix, tenant isolation, label lifecycle, concurrent attach of one label to two initiatives (exactly one wins), filter parity, sync) and E2E | M | after | U-F10-82, U-F10-83, U-F10-84, U-F10-85, U-F10-86 | none | features/F10-projects-roadmap.md:1580 |
 | F10:U-F10-90 | Tests: delete with Convert to a label (resume after kill, idempotent rerun, cancel, drift, permission, tenant, restore, large set with 100,000 issues, no data loss assertions) and E2E | M | after | U-F10-87, U-F10-88 | none | features/F10-projects-roadmap.md:1581 |
 | F10:U-F10-91 | API and UI: Promote to initiative (create an initiative named after the project and link the project; one request through existing services, idempotent, nothing moved) (after first release, Dec 3 2026, owner-accepted Dec 3 2026, batch 39, owner accepted RULE-88, batch 39) | S | after | U-F10-36, U-F10-53, U-F10-55 | none | features/F10-projects-roadmap.md:1582 |
+
+**Post-launch units named after the first release (GCP Pub/Sub queue, OCI Queue, Splunk HEC and syslog sinks, issues fast-follow contract tests; Dec 5 2026)**
+
+| ID | Name | Size | Slice | Depends on (doc text) | Counted units naming it | Source |
+|---|---|---|---|---|---|---|
+| F04:F04-U39 | Contract tests, fast-follow operations (second pass of U19; after first release, owner decision Dec 5 2026 (B10), was slice ff) | S | after | F04-U19, F04-U15, F04-U16, F04-U37, F04-U38 | none | features/F04-issues-core.md:2424 |
+| F22:U-34 | Splunk HEC and syslog sinks (right after launch) (after first release, owner decision Dec 5 2026 (B10)) | M | after | U-8 | none | features/F22-audit-retention-security-levels.md:1012 |
+| F27:I55 | GCP Pub/Sub queue adapter and push endpoint (post-launch) (after first release, owner decision Dec 5 2026 (B10)) | M | after | I54, F00-U14, I52 | none | features/F27-infra-deploy-observability.md:1507 |
+| F27:I57 | OCI Queue adapter (post-launch, service unverified) (after first release, owner decision Dec 5 2026 (B10)) | M | after | I56, F00-U14 | none | features/F27-infra-deploy-observability.md:1509 |
 
 **F30 archive tiering (18 units, table kept in the doc, not counted)**
 
