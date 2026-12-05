@@ -165,7 +165,7 @@ See `ROADMAP.md` (waves, order of feature modules, spikes) and `TODO.md` (checkl
 ```
 cd <DRAQEN_ROOT>/docs
 python3 tools/work-units/build.py | head -4         # units=1239 problems=0, 1450.0 days, after=87 units 89.5 days, critical path 27.5
-python3 tools/work-units/skiplist.py --check         # skipped_units=103 skipped_days=110.5 ... unchanged
+python3 tools/work-units/skiplist.py --check         # skipped_units=107 skipped_days=114.0 counted_units=1239 ... unchanged
 python3 catalogs/tools/merge.py | tail -1            # atoms=452 events=854 conflicts=0
 python3 tools/naming-check.py | tail -1              # naming-check: clean
 bash db/build.sh --no-validate | tail -4             # 381 tables; the full run (bash db/build.sh) takes longer and starts a browser
