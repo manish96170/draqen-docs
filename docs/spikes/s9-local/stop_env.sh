@@ -5,4 +5,4 @@ source ./common.sh --no-env
 [ -f .s9created ] || { echo "nothing recorded"; rm -f .s9env; exit 0; }
 grep '^container ' .s9created | cut -d' ' -f2 | while read -r n; do s9_rm_container "$n"; done
 grep '^network ' .s9created | cut -d' ' -f2 | while read -r n; do s9_rm_network "$n"; done
-rm -f .s9env .s9created
+rm -rf .s9env .s9created .s9locks .s9moves

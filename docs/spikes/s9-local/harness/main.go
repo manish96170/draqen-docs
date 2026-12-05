@@ -35,6 +35,8 @@ var (
 	fRollback = flag.Bool("rollback", false, "after cut-over and 'post', roll back through reverse replication")
 	fAbort    = flag.Bool("abort", false, "abort before cut-over (drop subscription, purge target)")
 	fDstDB    = flag.String("dstdb", "", "target database name (pre-created with schema)")
+	fMoveID   = flag.String("moveid", "", "unique id of this invocation; embedded in every replication object name")
+	fMoveRec  = flag.String("moverecord", "", "per-invocation record: objects created by THIS invocation are appended here and only these are cleaned up")
 	fOwn      = flag.String("ownfile", "", "ownership record of this run (.s9created); required: objects are only mutated when this run created and recorded them")
 	fSrcHost  = flag.String("srchost", "", "container name of the source (as seen from the target, e.g. dqs9-<run>-src)")
 	fDstHost  = flag.String("dsthost", "", "container name of the target (as seen from the source)")
@@ -406,8 +408,8 @@ func main() {
 	if *fFallback {
 		*fNoSub = true
 	}
-	if *fSrcHost == "" || *fDstHost == "" || *fSrcPort == 0 || *fDstPort == 0 || *fOwn == "" {
-		fmt.Fprintln(os.Stderr, "-srchost, -dsthost, -srcport, -dstport and -ownfile are required (see run_one.sh)")
+	if *fSrcHost == "" || *fDstHost == "" || *fSrcPort == 0 || *fDstPort == 0 || *fOwn == "" || *fMoveID == "" || *fMoveRec == "" {
+		fmt.Fprintln(os.Stderr, "-srchost, -dsthost, -srcport, -dstport, -ownfile, -moveid and -moverecord are required (set by run_one.sh only)")
 		os.Exit(2)
 	}
 	ctx := context.Background()
@@ -443,7 +445,14 @@ func main() {
 	}
 	h.dstName = dstdb
 	ws := h.ws[*fTenant]
-	ws8 := strings.ReplaceAll(ws, "-", "")[:8]
+	ws8 := strings.ReplaceAll(ws, "-", "")[:8] + "_" + *fMoveID // every replication object name embeds the invocation id
+	// connection identity: the servers we are connected to must carry this run's markers (database comments written by s9_create_db)
+	checkIdentity(ctx, h.sysSrc, "s9:"+*fSrcHost+":pool")
+	checkIdentity(ctx, h.sysDst, "s9:"+*fDstHost+":"+dstdb)
+	if st, err := os.Stat(*fMoveRec); err == nil && st.Size() > 0 {
+		fmt.Fprintln(os.Stderr, "FATAL: move record is not empty; refusing")
+		os.Exit(4)
+	}
 	// ownership preflight: nothing is mutated unless this run created the database and the tenants, and no replication object of this move exists yet
 	if !owned("db", *fSrcHost+"/pool") || !owned("db", *fDstHost+"/"+dstdb) {
 		fmt.Fprintln(os.Stderr, "FATAL: source or target database is not recorded as created by this run")
@@ -1292,8 +1301,8 @@ func owned(kind, name string) bool {
 	return false
 }
 
-func own(kind, name string) {
-	f, err := os.OpenFile(*fOwn, os.O_APPEND|os.O_WRONLY|os.O_CREATE, 0644)
+func own(kind, name string) { // objects created by THIS invocation
+	f, err := os.OpenFile(*fMoveRec, os.O_APPEND|os.O_WRONLY|os.O_CREATE, 0644)
 	must(err)
 	defer f.Close()
 	fmt.Fprintf(f, "%s %s\n", kind, name)
@@ -1314,5 +1323,14 @@ func recordIfExists(ctx context.Context, p *pgxpool.Pool, q, name, kind, rec str
 	var one int
 	if p.QueryRow(ctx, q, name).Scan(&one) == nil {
 		own(kind, rec)
+	}
+}
+
+func checkIdentity(ctx context.Context, p *pgxpool.Pool, want string) {
+	var got string
+	err := p.QueryRow(ctx, `select coalesce(shobj_description(oid,'pg_database'),'') from pg_database where datname=current_database()`).Scan(&got)
+	if err != nil || got != want {
+		fmt.Fprintf(os.Stderr, "FATAL: connection identity mismatch (want database comment %q, got %q, err %v); nothing was touched\n", want, got, err)
+		os.Exit(4)
 	}
 }

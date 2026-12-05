@@ -592,3 +592,7 @@ Scripts made run-owned (unique `dqs9-<runid>-*` names, random ports, refuse exis
 ### Dec 5 2026 (revision 4, PR #19 round 3)
 
 Strict ownership model for scripts and harness (create-and-record before any mutation, abort if a name exists, cleanup only of recorded objects, SRC/DST from the run's `.s9env` + record); report H1/H4/H5/H7 numbers aligned to the archived logs; unarchived 100k verify timing withdrawn. No ADR or feature doc edited.
+
+### Dec 5 2026 (revision 5, PR #19 round 4)
+
+Per-invocation moves (unique id in object names, own record file, cleanup only of that record, per-tenant lock), ports/hosts derived from recorded containers with port/host/identity flags rejected, connection-identity comment check, `ownership_tests.sh` and one H6-style re-run; numbers and verdicts unchanged. No ADR or feature doc edited.

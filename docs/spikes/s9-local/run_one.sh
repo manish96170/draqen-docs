@@ -1,16 +1,26 @@
 #!/bin/bash
-# usage: run_one.sh <label> <tenant> <issues> <extra s9h flags...>
+# usage: run_one.sh <label> <tenant> <issues> <extra s9h flags (load shape only)>
+# One invocation = one move with a unique id. Ports and hosts come from the RECORDED containers, never from flags; every replication
+# object name embeds the move id; objects created by this invocation are listed in its own record and only those are cleaned up.
+# A lock directory per tenant refuses a concurrent move of the same tenant.
 cd "$(dirname "$0")" && source ./common.sh
 LABEL=$1; T=$2; N=$3; shift 3
+for a in "$@"; do
+  case "$a" in -srchost|--srchost|-dsthost|--dsthost|-srcport|--srcport|-dstport|--dstport|-ownfile|--ownfile|-moveid|--moveid|-moverecord|--moverecord|-dstdb|--dstdb|-tenant|--tenant|-n|--n|-srchost=*|-dsthost=*|-srcport=*|-dstport=*|-ownfile=*|-moveid=*|-moverecord=*|-dstdb=*|-tenant=*|-n=*|--srchost=*|--dsthost=*|--srcport=*|--dstport=*|--ownfile=*|--moveid=*|--moverecord=*|--dstdb=*|--tenant=*|--n=*)
+    echo "refusing flag $a: connection and identity flags are derived from the recorded containers" >&2; exit 2;;
+  esac
+done
 s9_require_tenant $T
-DB=t_${T}_$$
+mkdir -p .s9locks .s9moves
+mkdir ".s9locks/$T" 2>/dev/null || { echo "another move of tenant $T is running (lock .s9locks/$T); refusing" >&2; exit 3; }
+MOVEID=${S9_TEST_MOVEID:-$(openssl rand -hex 3)}      # S9_TEST_MOVEID exists only to test name collisions
+REC=".s9moves/$MOVEID.created"; : > "$REC"
+DB=t_${T}_$MOVEID; DBMADE=
+cleanup() { s9_cleanup_record "$REC"; [ -n "$DBMADE" ] && s9_drop_db $DST $DB; rmdir ".s9locks/$T" 2>/dev/null; }
+trap cleanup EXIT
 sql/setup_db.sh $DST $DB B >/dev/null || exit 3
-./harness/s9h -ownfile "$S9_CREATED" -srchost $SRC -dsthost $DST -srcport $SRCPORT -dstport $DSTPORT -tenant $T -n $N -dstdb $DB -subopts ", run_as_owner=true" -out results/$LABEL.json "$@" > results/$LABEL.stdout 2> results/$LABEL.stderr
-# cleanup: only objects recorded as created by THIS run (the harness records what it creates), then the run's own target database
-W=$(wsid $T); W8=$(echo ${W//-/} | cut -c1-8)
-s9_drop_sub $DST $DB sub_move_$W8 $SRC dqs9_move_$W8
-s9_drop_sub $SRC pool sub_rev_$W8 $DST dqs9_rev_$W8
-s9_drop_pub $SRC pool pub_move_$W8
-s9_drop_pub $DST $DB pub_rev_$W8
-s9_drop_slot $SRC dqs9_move_$W8 2>/dev/null; s9_drop_slot $DST dqs9_rev_$W8 2>/dev/null
-s9_drop_db $DST $DB
+DBMADE=1
+SP=$(s9_port $SRC); DP=$(s9_port $DST)
+./harness/s9h "$@" -ownfile "$S9_CREATED" -moveid "$MOVEID" -moverecord "$REC" -srchost $SRC -dsthost $DST -srcport $SP -dstport $DP -tenant $T -n $N -dstdb $DB -subopts ", run_as_owner=true" -out results/$LABEL.json > results/$LABEL.stdout 2> results/$LABEL.stderr
+RC=$?
+exit $RC

@@ -1,0 +1,23 @@
+T1 normal move (10k, 200 tx/s, cut-over): freeze/oracle in results/v5_h6.json
+  after: pubs=0 slots=0 subs=0 locks=[] records=[]
+T2 trailing connection/identity flags are rejected
+refusing flag -srcport: connection and identity flags are derived from the recorded containers
+refusing flag -tenant=m02: connection and identity flags are derived from the recorded containers
+refusing flag --dstport=2: connection and identity flags are derived from the recorded containers
+refusing flag -ownfile: connection and identity flags are derived from the recorded containers
+T3 connection identity: the source database comment is changed to a foreign value
+  rc=4 FATAL: connection identity mismatch (want database comment "s9:dqs9-6570f9-src:pool", got "foreign server", err <nil>); nothing was touched
+  after: pubs=0 slots=0 subs=0 locks=[] records=[]
+T4 concurrent move of the same tenant is refused by the lock; the first move is not disturbed
+  while A runs: pubs=1 slots=1 subs=1 locks=[m18]
+another move of tenant m18 is running (lock .s9locks/m18); refusing
+  B rc=3; A's objects still there: pubs=1 slots=1 subs=1
+  after A: pubs=0 slots=0 subs=0 locks=[] records=[]
+T5 isolation without the lock (lock removed by hand): B finishes and cleans up while A is active; A's objects must survive
+  B2 rc=0; after B2 finished: pubs=1 slots=1 subs=1 (A2's own set: pub pub_move_04e5b152_419426, slot dqs9_move_04e5b152_419426)
+  after A2: pubs=0 slots=0 subs=0
+   A2 {'lost': 0, 'markers_with_wrong_row_counts': 0, 'acked_tx': 1433}
+   B2 {'lost': 0, 'markers_with_wrong_row_counts': 0, 'acked_tx': 344}
+T6 name collision: foreign publication and slot carry this invocation's exact names (S9_TEST_MOVEID)
+  rc=4 FATAL: object already exists, refusing to touch it: pub_move_04e5b152_aaaaaa
+  foreign objects afterwards: pub=[pub_move_04e5b152_aaaaaa] slot=[dqs9_move_04e5b152_aaaaaa] records=[] locks=[] target dbs=[]

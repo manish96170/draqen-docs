@@ -3,3 +3,5 @@
 .s9created.tmp
 harness/s9h
 harness/go.sum
+.s9locks/
+.s9moves/

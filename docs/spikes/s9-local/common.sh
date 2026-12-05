@@ -51,6 +51,7 @@ s9_create_db() { # container db : refuses if the database exists; records it
   s9_has "$1" postgres "SELECT 1 FROM pg_database WHERE datname='$2'" && { echo "database $2 already exists in $1; refusing" >&2; exit 3; }
   docker exec "$1" psql -U postgres -q -v ON_ERROR_STOP=1 -c "CREATE DATABASE $2 OWNER draqen_migrate" || exit 3
   s9_record db "$1/$2"
+  docker exec "$1" psql -U postgres -q -c "COMMENT ON DATABASE $2 IS 's9:$1:$2'"   # connection-identity marker checked by the harness
 }
 s9_drop_db() { s9_owned db "$1/$2" || { echo "database $2 in $1 was not created by this run; not dropping" >&2; return 1; }
   docker exec "$1" psql -U postgres -qc "DROP DATABASE IF EXISTS $2 WITH (FORCE)" >/dev/null 2>&1; s9_unrecord db "$1/$2"
@@ -91,6 +92,31 @@ s9_drop_sub() { # sub-container db subname slot-container slotname : only record
   fi
   [ -n "$5" ] && s9_owned slot "$4/$5" && s9_drop_slot "$4" "$5"
   return 0
+}
+
+# ---- per-invocation record (run_one.sh): "<kind> <container>/<db>/<name>" or "slot <container>/<name>", written by the harness ----
+s9_port() { docker port "$1" 5432/tcp | head -1 | sed 's/.*://'; }   # host port of a RECORDED container
+s9_cleanup_record() { # file : drops exactly the objects listed in this invocation's record (subscriptions, publications, slots), then removes the file
+  local f=$1 kind rest c r db n
+  [ -s "$f" ] || { rm -f "$f"; return 0; }
+  for want in sub pub slot; do
+    while read -r kind rest; do
+      [ "$kind" = "$want" ] || continue
+      c=${rest%%/*}; s9_owned container "$c" || { echo "record names unrecorded container $c; skipped" >&2; continue; }
+      r=${rest#*/}
+      case $kind in
+        sub) db=${r%%/*}; n=${r#*/}
+          docker exec "$c" psql -U postgres -d "$db" -qc "ALTER SUBSCRIPTION $n DISABLE" >/dev/null 2>&1
+          docker exec "$c" psql -U postgres -d "$db" -qc "ALTER SUBSCRIPTION $n SET (slot_name=NONE)" >/dev/null 2>&1
+          docker exec "$c" psql -U postgres -d "$db" -qc "DROP SUBSCRIPTION IF EXISTS $n" >/dev/null 2>&1;;
+        pub) db=${r%%/*}; n=${r#*/}
+          docker exec "$c" psql -U postgres -d "$db" -qc "DROP PUBLICATION IF EXISTS $n" >/dev/null 2>&1;;
+        slot) n=$r
+          docker exec "$c" psql -U postgres -qc "SELECT pg_drop_replication_slot('$n') WHERE EXISTS (SELECT 1 FROM pg_replication_slots WHERE slot_name='$n')" >/dev/null 2>&1;;
+      esac
+    done < "$f"
+  done
+  rm -f "$f"
 }
 
 # ---- tenants (rows in the run's pool database) ----
