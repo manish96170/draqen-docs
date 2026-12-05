@@ -2676,6 +2676,41 @@
    "on_critical_path": false
   },
   {
+   "id": "F00:U74",
+   "feature": "F00",
+   "local_id": "U74",
+   "num": 74,
+   "title": "Fragment extension normalisation (reserved id since batch 2; owner approved Dec 5 2026 (A4), the row is new; Proposed / awaiting owner approval of the count (Dec 5 2026, A1); size S to M, M proposed: SKIP-LIST H15 and O11 name five extension families across the fragments)",
+   "side": "infra",
+   "files_raw": "`tools/gen/routes/normalise.go` (proposed name: no document names the file, Missing specification; the unit also edits the parser file ext.go owned by U04 and the contract fragments owned by their units, the PR lists those edits)",
+   "paths": [
+    "tools/gen/routes/normalise.go"
+   ],
+   "deps_raw": "U04, U56",
+   "acceptance": "the U04 generator accepts every fragment without rejecting `x-rate-limit-cost`, the prose `x-rate-cost`, `x-internal`, `x-draqen-*` and `x-atom`, and every operation carries `x-entitlement` (key or null); this runs before F28-U01 and before any fragment is merged with the U04 generator (batch 2 question 3, SKIP-LIST O11). Missing specification: the target names (F00 section 4 lists `x-cost` and `x-permissions`, F28 section 8.1 lists `x-rate-cost`; the F28 contract naming rule is open, PD-API-1 and O12), so the unit cannot start until the owner states them; the exact files are named in the PR",
+   "size": "M",
+   "parallel_with": "F28-U01",
+   "source": "features/F00-platform-kit.md:1297",
+   "slice": "",
+   "deps": [
+    "F00:U04",
+    "F00:U56"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U04",
+    "F00:U56"
+   ],
+   "level": 3,
+   "level_after_spikes": 3,
+   "duration_days": 1.0,
+   "earliest_finish_days": 3.5,
+   "on_critical_path": false
+  },
+  {
    "id": "F00:U75",
    "feature": "F00",
    "local_id": "U75",
@@ -2692,7 +2727,7 @@
    "acceptance": "the routes generator resolves external response `$ref` (`common.yaml#/components/responses/...`) when merging fragments, with a merge fixture; the U04-owned platform contract file (edited here with U04's owner's consent) drops its 31 duplicate components and refs `common.yaml` (its local `RateLimited` becomes the shared ref); `routes -check` stays at 2 operations and 0 warnings; F28 RULE-3/8.2 (shared only in common) holds; PROPOSAL awaiting owner (batch 2 review U56) **Merged batch 3** (`draqen-api` #15, `8c2eb93`; fixes `8edea0a`). As built: `$ref` is resolved only as a **sibling** file: one plain file name in the fragment directory (no `..`, `./`, subdirectory, backslash; a symlink escape is refused); a non-string or empty `$ref` value fails closed on the operation and on every alias hop; the platform contract drops its duplicate components and the unused `Last`, `Before`, `RequestIdHeader` parameters. An unexplained one-off `go test -race` failure on the first run was not reproduced (4 reruns clean).",
    "size": "M",
    "parallel_with": "F28-U01",
-   "source": "features/F00-platform-kit.md:1297",
+   "source": "features/F00-platform-kit.md:1298",
    "slice": "",
    "deps": [
     "F00:U04",
@@ -2727,7 +2762,7 @@
    "acceptance": "the U03 vocabulary and catalogue decoding lives in one importable package used by `eventcat`, `permcat` and `registries` (their main files change to import it only); a catalogue with an unknown section fails the same way in all three (the divergence test of U41 passes); PROPOSAL awaiting owner **Batch 5 (merged, PR #31, `8b00aee`):** decoding is shared, **validation is not** (the earlier `doc.go` text was wrong): a catalogue with `member_types: []` is rejected by `permcat` but accepted by `registries` and `eventcat`, so the U03 gate (`eventcat` and `permcat` before `registries`) is mandatory; a duplicate `catalog_version` is now rejected by all three; real-catalogue test counts come from the snapshot via `DRAQEN_CATALOGS`. Open (proposals awaiting owner): G01 the U82 docs mention an override-file option that exists neither on main nor in the PR (recommend correcting the U82 docs; the alternative is a reviewed loader, see U91), and moving the U82 validation into `vocab`.",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1298",
+   "source": "features/F00-platform-kit.md:1299",
    "slice": "",
    "deps": [
     "F00:U03",
@@ -2762,7 +2797,7 @@
    "acceptance": "CI checks out the docs at a pinned revision, runs `eventcat`/`permcat`, then `registries`, `routes` and the other generators to generate and only then `-check` (generated Go is not committed, so `-check` on a bare checkout reports drift); the six `tools/lint` commands run in stage 1 (`-require-registry` after U11); the Makefile uses `smallfiles` instead of `tools/lint-lines`; `-catalog` points at the docs checkout; PROPOSAL awaiting owner **Batch 3 evidence:** on a fresh clone of main the `eventcat`, `permcat` and `registries` `-check` runs report drift (missing generated files) until generated; `eventcat` with `DRAQEN_CATALOGS` passes the real catalogue (825 events); the permcat adapter (U82) joins the same step. **Batch 4 additions (proposal awaiting owner):** `make lint` also runs `tenantctxlint` and `cachekeylint` (U52 M04) with a CI job that must fail on the bad fixtures; batch 4 evidence: on main the three generators' `-check` still reports only \"generated file is missing\" (825 events, 438 atoms generate and then pass), `lint-lines` of the Makefile is unchanged (U07 gap). **Batch 5 (merged, PR #30, `bb3ce00`):** no token and no docs checkout: `catalogs-snapshot/` holds the whole `docs/catalogs` (merged YAML, Markdown sources, addenda, `tools/merge.py`) with `MANIFEST.json` (docs commit and a SHA-256 per file); `make catalog-sync DOCS=<docs checkout>` refreshes it (refuses uncommitted changes under `docs/catalogs`) and `make catalog-check` fails only when manifest and files disagree, never when docs moves ahead (the earlier text \"checks out the docs at a pinned revision\" is superseded; `ci-cd.md` section 3). `tools/ci/lint-fixtures.sh` builds the lints and needs exit 1 plus the expected rule on a bad fixture and exit 0 on a clean one (covers `tenantctxlint` and `cachekeylint` only); `continue-on-error` removed from the `dbtest` job; `testkit/dockerreq.Unavailable` makes all five dbtest helpers fail instead of skip when `DRAQEN_TEST_REQUIRE_DOCKER=1`; CI runs `-tags eventcat` for events; `make lint-platform` also runs `lockorderlint` and `neonlint`; `make test-db` uses `-p 2` and tags `dbtest,eventcat`; `DRAQEN_CATALOGS` must be absolute. `tools/ci/docker-clean.sh` removes every `dq-*` container and must not run on a shared daemon (a hotfix PR is in progress). Not verified: a real GitHub run and branch protection (owner action: require the `dbtest` check). Open (proposals awaiting owner): M04 docs-side job that opens the sync PR (needs a cross-repo credential; recommend manual), m02 drop `lint-lines` once `smallfiles` covers handlers, required checks.",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1299",
+   "source": "features/F00-platform-kit.md:1300",
    "slice": "",
    "deps": [
     "F00:U25",
@@ -2797,7 +2832,7 @@
    "acceptance": "measured on the merged file (batch 2: 141 warnings: `oas3-unused-component` 49, `info-contact` 31, `oas3-api-servers` 30, `info-description` 30, 1 `unrecognized-format`); `oas3-unused-component` overridden for `common.yaml` only; any new warning code fails with `--fail-severity=warn`; PROPOSAL awaiting owner",
    "size": "S",
    "parallel_with": "F28-U39",
-   "source": "features/F00-platform-kit.md:1300",
+   "source": "features/F00-platform-kit.md:1301",
    "slice": "",
    "deps": [
     "F28:U01"
@@ -2831,7 +2866,7 @@
    "acceptance": "the three `clocklint` rows (`uuid.New` in `cacheboundary.go`, `time.Now` in `fanoutfakes.go`, `math/rand/v2` jitter in `db/open.go`) are removed (a one-line edit in the db open file and the fan-out fakes, with the consent of the U05 and U72 owners) by using `ids.New` and `clock` (the jitter behind a clock-package helper); `allow.baseline` for `lint.allow` drops from 4 toward 1; PROPOSAL awaiting owner **Merged batch 6** (`draqen-api` #41, `9839f34`, Nov 25, 6 finding rows): the `lint.allow` baseline went from 4 to 1; the three rows were removed (the `db/open.go` jitter is `clock.Jitter`), the one row left is `clocklint` for `Fleet.Plan` in `testkit/tenancyfakes_fleet.go` (outside the card, expires 2027-03-31). **As built:** rows are finding-scoped (`site:` function, `id:` finding id, `count`, all fields mandatory including `expires`, judged against the UTC day of `internal/platform/clock`); a changed finding under an unchanged row is reported; `typedkit.ComputeStartup` admits a reviewed root only while the row is valid, unexpired and the function has no caller and no value use; `flaglint` and `visibilitylint` are rejected as row names. Open (proposal awaiting owner): an upper bound of `expires` (recommend one year ahead).",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1301",
+   "source": "features/F00-platform-kit.md:1302",
    "slice": "",
    "deps": [
     "F00:U05",
@@ -2870,7 +2905,7 @@
    "acceptance": "one expand file creates `outbox`, `outbox_relay_state`, `change_log`, `workspace_sync`, `consumer_inbox`, `audit_log` and the function `audit.write()` from data-model 06 (the generated DDL under `db/ddl/` is the source); `migrationlint -base origin/main` and `migrate.Load` pass; the U12 `dbtest` suite (with the `eventcat` tag) runs against the migrations instead of a stand-in schema and passes; RLS, FORCE and composite FKs where a table carries `workspace_id`; PROPOSAL awaiting owner (U12 M02); file names use the runner's timestamp form, so the `0006_`-style names of U58 to U70 need the same rename (owner question) **Merged batch 4** (`draqen-api` #24, `326ab6a`). As built: the five time-keyed tables are RANGE-partitioned (`outbox` and `consumer_inbox` daily, `change_log`, `audit_log` and `audit_payloads` monthly) with a DEFAULT partition each, a bootstrap window (daily 2026-11-22 for 31 days, monthly 2026-11 to 2027-02) and a row per partition in `partition_registry` (06 14.3; **U80 owns it**, U67 reuses it and creates later partitions; rows outside the window land in DEFAULT). Postgres refuses a unique constraint without the partition key, so the tenant unique is `unique (workspace_id, id, <partition key>)` (the same form 06 section 5 uses for `rule_runs`); `migrationlint` rule `tenant-unique` accepts the pair, or on a partitioned table exactly the pair plus the partition key columns (U06 edit made here, minimal, with negative fixtures), and `to_tsvector` is a safe call. `audit.check_metadata` is an allow-list (`v`, `via`, `reason`, `category`, `level_id`, `import_job_id`, `restricted`; flat; anything else 22023); personal fields go only to `audit_payloads`; `payload_hash` is sha256 of the persisted row through `audit.payload_canonical` (golden vector); rows with before/after are refused until the U64 RFC 8785 encoder exists; the seal guard needs `seq >= 1`, `sealed_at`, 32-byte `row_hash`, 32-byte `prev_hash` (NULL only for seq 1), reseal refused; `next_sync_id(n)` rejects n < 1, NULL and n > 100000; no `Down` section (`Runner.Down` answers `ErrNoDown`); `search_path` narrowed to `pg_catalog, ops|audit`. Interaction fix with U07: migration `20260101000200_partition_force_rls.sql` ENABLEs and FORCEs RLS on every bootstrap partition (the merged U80 file cannot be edited; **every partition the U67 job creates must also ENABLE and FORCE RLS**). **OPEN, proposals awaiting owner:** M01 `consumer_inbox` cannot dedupe across days (PK per partition; recommend a claim function with `pg_advisory_xact_lock(hash(consumer,event_id))` and a lookup of the current and previous day, follow-up U85), M04 `change_log.change_group_id` (follow-up U86), M05 actor attribution contract with U12, M06 and M07 roles migration (ownership by `draqen_definer`, system policies, no app access to `consumer_inbox`/`outbox`; prerequisite of U58 or F27-I02), M08 `workspace_sync -> workspaces` FK in the identity migration, N01 surrogate `id` on natural-key tables (recommend dropping them with a lint natural-key rule), N02 `outbox_relay_state` defaults, retention days (DEC-3 inbox 2 d versus 06 9.7 3 d), Go `MaxRange` 1<<20 versus SQL 100000 (recommend Go = 100000).",
    "size": "M",
    "parallel_with": "U07, U14, U17, U58",
-   "source": "features/F00-platform-kit.md:1302",
+   "source": "features/F00-platform-kit.md:1303",
    "slice": "",
    "deps": [
     "F00:U06",
@@ -2905,7 +2940,7 @@
    "acceptance": "one expand file creates `jobs`, `job_kinds`, `idempotency_keys`, `usage_counters`, `rate_limit_buckets`, `rate_limit_overrides`, `api_usage_hourly`, `feature_flags`, `instance_config`, `plans`, `feature_registry`, `plan_entitlements`, `workspace_plans`, `workspace_entitlement_overrides`, `daily_job_runs` per data-model 06 (`partition_registry` is not created here: U80 owns it since batch 4; `idempotency_keys` carries the `applied` column and the random generation token that U17 needs; the file name follows the runner's timestamp form and comes after `20260101000200_partition_force_rls.sql`) (the 06 section names the tables, F00 owns the Go access code); same lint gates as U80; the `dbtest` suites of U14, U17 and U18 pass against it; PROPOSAL awaiting owner (alternative: each unit adds its own migration under `db/migrations/platform/` in its PR) **Batch 5 (merged, PR #33, `ebdde52`, after review):** 15 relations (see 06 section 13 and 9): `job_kinds`, `jobs`, `daily_job_runs`, `idempotency_keys`, `plans`, `feature_registry`, `plan_entitlements`, `workspace_plans`, `workspace_entitlement_overrides`, `usage_counters`, `rate_limit_buckets`, `rate_limit_overrides`, `api_usage_hourly`, `feature_flags`, `instance_config`; tenant tables have ENABLE and FORCE RLS and `UNIQUE (workspace_id, id)`, instance tables have no `workspace_id` and no RLS. Seeds are a second migration `20260101000310_platform_seeds.sql` (idempotent, `ON CONFLICT DO NOTHING`, run by the migration role): **248 job kinds** (the document names 260; the difference is in-process kinds and kinds named only in prose), **120 feature keys** (06 section 25 plus `archive_tiering`), **600 plan x key rows** (section 25 values verbatim incl. `*` proposals) and **17 non-secret `instance_config` keys**; `feature_flags` has no rows (absent = off). Gaps: `enforced_in` (`{api}`) and `owner_domain` (`06`) are placeholders for every key, `schedule_slot`, `retention_key`, per-kind timeouts are not in the sources read, `instance_config` keys not stated or secret are not seeded (06 17.2). `api_usage_hourly.hour` is UTC-fixed in any session time zone. **No grants and no system policies** (the testkit grants are test-only): the roles migration U58 owns them. Surrogate `id` plus `UNIQUE (workspace_id, id)` was added to tenant tables that 06 keys naturally (`idempotency_keys`, `usage_counters`, `rate_limit_buckets`, `api_usage_hourly`, `daily_job_runs`, `workspace_plans`) because `migrationlint` demands it: data-model convention decision proposal (06 and 98). Open (proposals awaiting owner): M01 to M03 (U58), M05 U18 database suite (U88), N01 `rings` type (06d `text[]`, catalogue `text`; recommend `text[] NULL`), 06 section 25 should state `enforced_in` and `owner_domain` per key.",
    "size": "M",
    "parallel_with": "U14, U17, U18, U19",
-   "source": "features/F00-platform-kit.md:1303",
+   "source": "features/F00-platform-kit.md:1304",
    "slice": "",
    "deps": [
     "F00:U06"
@@ -2939,7 +2974,7 @@
    "acceptance": "the generated registry implements `authz.Catalog` (`Info`) with entitlement, setting gate, audit, baseline, instance, protected, member types and `api_scope` for every one of the 438 atoms; U10's decision table and oracle run on it; a row with missing member types or scope fails the generator with file:line; `-check` stable; PROPOSAL awaiting owner **Merged batch 4** (`draqen-api` #23, `c64d323`; fix `281d1b3`). As built: the generated registry implements `authz.Catalog` and the **derived security metadata fails closed**: `apiScope` classifies as admin every security-audited non-read, instance, sensitive-verb (override, publish, approve, lock, raise, import_export) and unknown action; only the reviewed `scopeOverride` table lowers a scope (`me.*.manage` write, `search.*` read; `rule.manage.team` stays admin); `is_protected` follows the protected list (unchanged: owner decision pending on `role.publish`, `workspace.owner.transfer`, `workspace.support_access.manage`) and an override file; `validateCatalog` requires the `instance` flag to equal \"scopes include instance\" both ways; `requiredGates` (`rule.manage.team` -> `rules.leads_can_manage`) must be present or generation fails; `-out` equal to the catalogue output is rejected before any write. Tests: `TestAPIScopeFailClosed`, `TestRealCatalogueScopes` (no security-audited atom is write; the 9 named atoms admin), `TestInstanceFlagMustMatchScopes`, `TestRequiredGateMustBePresent`, `TestOutCollision`. Generated Go is still not committed; with it generated main builds, vets and `-check` passes (825 events, 438 atoms). **OPEN, proposals awaiting owner:** B02 `security.level.override` has no gate in the merged catalogue and the frozen `AtomInfo` has no conditional gate or Owner exception (recommend (a) extend `AtomInfo` additively with a conditional gate and an Owner exception, cross-PR to U10, follow-up U90; (b) enforce in the U11 composer only); M02 the 516-case table was not re-run (needs persona fixtures): disagreements guest/`issue.update` ceiling versus no_grant, and `write` key versus `issue.delete` and `rule.manage.team` now admin scope (`credential_scope`) versus fixture `no_grant`; the owner decides whether delete is write-scope, then the oracle is reconciled (follow-up U91); **the 438 classifications need owner review** (recommend `issue.delete` and `rule.manage.team` stay admin-scope); the catalogue needs a `setting_gate` column schema for all gated atoms (only 1 exists today; follow-up U91).",
    "size": "M",
    "parallel_with": "U11, U19, U23",
-   "source": "features/F00-platform-kit.md:1304",
+   "source": "features/F00-platform-kit.md:1305",
    "slice": "",
    "deps": [
     "F00:U03",
@@ -2975,7 +3010,7 @@
    "acceptance": "`reqctx.Credential` carries `ExpiresAt` (zero = none); the plan cache entry expires at the earliest of 60 s, membership, assignment and credential expiry; an expired credential denies on a cache hit; additive edit of a frozen type listed in the PR; PROPOSAL awaiting owner (share-level clamp B04 waits for the same decision) **MERGED Dec 4 2026 (batch 8, `draqen-api` #60, merge `2e7bebb5`). As built:** `ExpiresAt` on the frozen `reqctx.Credential`; the plan cache key includes the expiry; a denied expired credential carries the reason `credential_scope`; `Can` outside a transaction now returns `ErrNoTxContext` for instance atoms. The share-level clamp B04 stays a follow-up.",
    "size": "S",
    "parallel_with": "U09, U19",
-   "source": "features/F00-platform-kit.md:1305",
+   "source": "features/F00-platform-kit.md:1306",
    "slice": "",
    "deps": [
     "F00:U02",
@@ -3012,7 +3047,7 @@
    "acceptance": "a `Batch.Queue` call is flagged outside the approved sink; I/O between `NextSyncID` allocation and commit is flagged (positive and bypass fixtures: alias import, helper call, goroutine); zero findings on the repo; PROPOSAL awaiting owner",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1306",
+   "source": "features/F00-platform-kit.md:1307",
    "slice": "",
    "deps": [
     "F00:U12",
@@ -3047,7 +3082,7 @@
    "acceptance": "**Partly built by PR #51 (Dec 1):** `ops.claim_consumer_inbox(consumer, event_id)` takes the advisory lock and inserts only when no claim of the last 24 hours exists; the two-connection crash test passes without change and the row's own `...000400` and `...000550` names are not used. **Owner decision Dec 4 2026:** retention is 2 days (data-model/06 DEC-3), so the window widens from 24 to 48 hours through a definer redefinition of the function using the approach that U66 merged (`SET LOCAL ROLE draqen_definer`; the migration role cannot redefine a definer-owned function directly), keeping the signature, `SET search_path`, the exact-signature `REVOKE ... FROM PUBLIC` and `EXECUTE` for `draqen_app` only; test: a claim at 47 hours is a duplicate, at 49 hours is new, `ops.role_report` unchanged; U97 requires at least 24 hours, so the change is compatible **MERGED Dec 4 2026 (batch 8, `draqen-api` #65, merge `18ec32db`). As built:** the claim window is 48 hours; the relay contract pins only the new function body. **Deploy gate:** release the binary that pins the new body before migration `...000650`; no rollback below it. A partition drop must go by upper bound with retention of at least 48 hours (prerequisite for U67). OWNER QUESTION: a `claim_consumer_inbox_v2` function instead of redefining the old one.",
    "size": "S",
    "parallel_with": "U13",
-   "source": "features/F00-platform-kit.md:1307",
+   "source": "features/F00-platform-kit.md:1308",
    "slice": "",
    "deps": [
     "F00:U66",
@@ -3085,7 +3120,7 @@
    "acceptance": "PROPOSAL awaiting owner (recommended option (a)): additive column `change_log.change_group_id uuid` plus index written by `events` with each chunk (U12 propagation); `Complete` derives `LastSyncID` as the max `sync_id` of the request's group; test with a 3-chunk batch killed after chunk 2",
    "size": "S",
    "parallel_with": "U19",
-   "source": "features/F00-platform-kit.md:1308",
+   "source": "features/F00-platform-kit.md:1309",
    "slice": "",
    "deps": [
     "F00:U12",
@@ -3122,7 +3157,7 @@
    "acceptance": "PROPOSAL awaiting owner: boot fails when an `Idempotent` route is not covered by `IdempotencyMW` and when an `Idempotent` operation has no mode; negative fixture for each; recommend startup failure **Merged batch 6** (`draqen-api` #40, `55d8633`, Nov 25, 8 finding rows, 3 Blockers): as built in 2.2 `platform/router`. Open (proposals awaiting owner): generated write-envelope mode reaching the router (M02: `Mode func(op)` at U23 wiring, recommended), which operations require a key (M03, `RequireKey` hook exists), the database prerequisites check (tables, `claimed_until`, fence path, app grants), which no unit owns yet.",
    "size": "S",
    "parallel_with": "U23",
-   "source": "features/F00-platform-kit.md:1309",
+   "source": "features/F00-platform-kit.md:1310",
    "slice": "",
    "deps": [
     "F00:U08",
@@ -3158,7 +3193,7 @@
    "acceptance": "PROPOSAL awaiting owner: Postgres `Sink` with a batch id in `Upsert` and database dedupe (an ambiguous commit counts once), crash-durable atomic upsert plus threshold crossing plus outbox in one tx, exact in-tx `rule_evaluations`, licence expiry in the snapshot, the 95-key catalogue and rule mappings; decision on an error channel for `Meter.Used` first; `dbtest` for crash between flush and commit **Batch 5 additions (proposal):** the U18 database suite (plan resolution, overrides, counter flush on the real roles; U81 M05) belongs here; the flush writes run as the system role, whose grants come from U58. **Merged batch 6** (`draqen-api` #45, `f4bbe35`, Nov 26, two review rounds, 27 finding rows, 14 Blockers): as built in 2.2 `platform/entitlements`, `platform/usage`; contrary to this card the flush runs as `draqen_app` per workspace under `app.set_context` (open owner decision, proposal awaiting owner: keep that and amend the card, or a column-limited system aggregate interface). Migrations `20260101000505_usage_events_licenses.sql` and `20260101000510_usage_events_grants.sql`.",
    "size": "M",
    "parallel_with": "U19, U20",
-   "source": "features/F00-platform-kit.md:1310",
+   "source": "features/F00-platform-kit.md:1311",
    "slice": "",
    "deps": [
     "F00:U18",
@@ -3195,7 +3230,7 @@
    "acceptance": "PROPOSAL awaiting owner: a low-level typed error recognised by `apperr` replaces the 500 when `entitlements` has no `Renderer` (`TestReviewMissingRenderer`); no import cycle",
    "size": "S",
    "parallel_with": "U19",
-   "source": "features/F00-platform-kit.md:1311",
+   "source": "features/F00-platform-kit.md:1312",
    "slice": "",
    "deps": [
     "F00:U18"
@@ -3229,7 +3264,7 @@
    "acceptance": "PROPOSAL awaiting owner (recommended option (a)): `AtomInfo` gains an additive conditional gate and Owner exception; `security.level.override` gets its gate (`security.admins_see_all` for Admin, Owner always); the 300-case table and the U11 oracle cover both signs; every `AtomInfo` implementation that lacks the field denies",
    "size": "M",
    "parallel_with": "U57",
-   "source": "features/F00-platform-kit.md:1312",
+   "source": "features/F00-platform-kit.md:1313",
    "slice": "",
    "deps": [
     "F00:U10",
@@ -3267,7 +3302,7 @@
    "acceptance": "PROPOSAL awaiting owner: a `setting_gate` column schema for every gated atom (only `rule.manage.team` exists today); owner review of the 438 `api_scope` classifications (recommend `issue.delete` and `rule.manage.team` stay admin-scope); the 516-case persona table is reconciled against the generated registry",
    "size": "S",
    "parallel_with": "U57",
-   "source": "features/F00-platform-kit.md:1313",
+   "source": "features/F00-platform-kit.md:1314",
    "slice": "",
    "deps": [
     "F00:U82"
@@ -3300,7 +3335,7 @@
    "acceptance": "PROPOSAL awaiting owner (recommended option (a)): the snapshot carries an owner flag so the override stays available to an Owner when `security.admins_see_all` is off; test: Owner sees, Admin does not; every snapshot loader without the flag denies the exception",
    "size": "S",
    "parallel_with": "U57",
-   "source": "features/F00-platform-kit.md:1314",
+   "source": "features/F00-platform-kit.md:1315",
    "slice": "",
    "deps": [
     "F00:U10",
@@ -3335,7 +3370,7 @@
    "acceptance": "the `Terms()` L3 clause over-hides rows of the actor's own customer; `TestNoLeakWhenTheActorHasNoCustomer` (181 diffs) goes green in both directions (no leak, no over-hide); PROPOSAL awaiting owner",
    "size": "S",
    "parallel_with": "U57",
-   "source": "features/F00-platform-kit.md:1315",
+   "source": "features/F00-platform-kit.md:1316",
    "slice": "",
    "deps": [
     "F00:U10",
@@ -3371,7 +3406,7 @@
    "acceptance": "PROPOSAL awaiting owner: additive `Event.DedupeKey` (recommended A), a PG claim table for a shared dedupe window (A), refusal at dedupe capacity (A), copy of the Event, bounded async sinks, and the `code` dimension of `events_detached_failed_total` in `dimKeys` so it survives Minimal",
    "size": "S",
    "parallel_with": "F06",
-   "source": "features/F00-platform-kit.md:1316",
+   "source": "features/F00-platform-kit.md:1317",
    "slice": "",
    "deps": [
     "F00:U22",
@@ -3410,7 +3445,7 @@
    "acceptance": "`TestQueueKeepsOtherQueuesAndDeliversLivePublishes` waits for the ack (360 reruns pass, `-race -count=20`); reaper handles pid reuse (start time check) and has a test with a second process; `TestParallelClones` proves isolation by asserting distinct row sets; pgvector image hook documented (U07 N01 decision pending); test containers start with `--rm` and are removed with `docker rm -fv`, and the reaper removes the anonymous volumes of killed runs (batch 4: about 1,100 orphaned volumes filled the docker disk) **Batch 5 additions:** the Docker incident of batch 5 (an agent ran an unfiltered `docker rm` and leaked 1,017 anonymous volumes, 39 GB, which filled the disk): test code and scripts remove only containers that carry their own prefix or label, never `docker rm` by an id list or a `docker ps -q` list piped to `xargs`, never `docker volume prune` or `docker system prune` on the shared daemon, and the reaper removes only what it started; the flaky claims of batch 5 were caused by container removals of another agent (`testdb: clone failed`, `conn closed`, `unexpected EOF` did not reproduce). **Merged batch 6** (`draqen-api` #42, `52acb9d`, Nov 25, 8 finding rows, 3 Blockers; with the hotfix PR #39 `c76f7b6` that landed first): a volume is removed only when the reaped container mounts it, the container carries the testkit label and `docker volume inspect` shows the anonymous-volume label (never a name pattern; a 64-hex named volume survives); the process start time is recorded in the label `draqen-testkit-start` and compared with a later `ps` reading of the same host (no daemon clock; unknown start means alive); `TestParallelClones` compares the exact row set of every clone; every reaper subprocess has a 20 s timeout. Open (proposals awaiting owner): hostname identity versus a per-machine random id (B02), Windows liveness (M04, recommend unix only).",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1317",
+   "source": "features/F00-platform-kit.md:1318",
    "slice": "",
    "deps": [
     "F00:U07",
@@ -3445,7 +3480,7 @@
    "acceptance": "creates `setting_defs` (instance-only, no `workspace_id`, read-only to tenants) and `settings` as data-model 03 3.30 and section F define them, with ENABLE and FORCE RLS and `UNIQUE (workspace_id, id)` on `settings`; no grants (U58 owns them); module per `db/migrations/modules.yaml`; same lint gates as U81; Unit approved Dec 3 2026 (batch 39, batch 7 plan); the design below is the card proposal (alternative: U20 adds its own migration)",
    "size": "S",
    "parallel_with": "U20",
-   "source": "features/F00-platform-kit.md:1318",
+   "source": "features/F00-platform-kit.md:1319",
    "slice": "",
    "deps": [
     "F00:U06"
@@ -3479,7 +3514,7 @@
    "acceptance": "Unit approved Dec 3 2026 (batch 39, batch 7 plan); the design below is the card proposal: a `Store` on the system pool that reaches `rate_limit_buckets` ONLY through `ops.limiter_merge_bucket` and `ops.limiter_read_bucket` (PR #51; `draqen_system` has no table privilege any more) and `api_usage_hourly`, and that passes `storetest.Run` and every item of `storetest.Pending` (RLS and the system-only access path, concurrent merges, durable receipts so a replayed `Batch` counts once, integer limits, cancellation, the lease read, global subjects with a NULL workspace, the UTC hourly usage upsert); first decisions: the bucket key (U19 B10 workspace-inclusive key against U81 M03 global key with a system-only path) and the atomic slice reservation, which needs a `Store` interface change (R2-B01); `dbtest` on the real roles after U58; **acceptance criteria added by the U29 merge:** the PR creates the marker file `internal/platform/ratelimit/.u97-pgstore-landed`, removes the `rate_limit_buckets` seed-plan exemption and the `system_buckets` policy exemption of the security suite (it fails otherwise), and a contract migration drops the inert `system_buckets` policy",
    "size": "M",
    "parallel_with": "U88, U20",
-   "source": "features/F00-platform-kit.md:1319",
+   "source": "features/F00-platform-kit.md:1320",
    "slice": "",
    "deps": [
     "F00:U19",
@@ -3514,7 +3549,7 @@
    "acceptance": "Unit approved Dec 3 2026 (batch 39, batch 7 plan); the design below is the card proposal: the PgBouncer suite uses the real `app.set_context` and the real roles instead of a test-set GUC; a real `db.begin`, `set_context` and retry-counter test with a counted injected wake failure; the opt-in smoke on the `spikes` branch only after the owner adds the reviewed endpoint id to `deploy/neon/spikes_endpoints.txt`",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1320",
+   "source": "features/F00-platform-kit.md:1321",
    "slice": "",
    "deps": [
     "F00:U55",
@@ -3551,7 +3586,7 @@
    "acceptance": "Unit approved Dec 3 2026 (batch 39, batch 7 plan); the design below is the card proposal: CI generates `internal/gen/*` before the lints, so the two `unanalysed.allow` rows (`[eventcat]`, `[dbtest+eventcat]`) and the `pending.go` exception for ungenerated imports are removed; `lint-fixtures.sh` also fails when the bad fixtures of `lockorderlint` and `neonlint` are accepted; branch protection requires the `dbtest` check (owner action, listed; the workflow file itself belongs to F27-I25)",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1321",
+   "source": "features/F00-platform-kit.md:1322",
    "slice": "",
    "deps": [
     "F00:U52",
@@ -3591,7 +3626,7 @@
    "acceptance": "fix the 101 findings (in whatever files the linter reports, only those lines; the `lint` target of `Makefile` and the workflow step are edited only if U99 has merged and the PR lists the edit) that the golangci-lint job reported on the tree of batch 5 (number to be re-counted on the final tree, UNVERIFIED today) and re-enable the linter in the PR job with NO baseline file and NO new `nolint` without a written reason; the set of linters stays the one of `ci-cd.md` (errcheck, gosec subset, the defaults); runs last in its batch so it rebases on every other PR and touches no line another open PR owns; CI fails when a finding appears. Making `platform-checks`, `dbtest` and `smallfiles` required checks on `main` is an OWNER GitHub setting, not part of this unit (listed)",
    "size": "M",
    "parallel_with": "none",
-   "source": "features/F00-platform-kit.md:1322",
+   "source": "features/F00-platform-kit.md:1323",
    "slice": "",
    "deps": [
     "F00:U99"
@@ -3627,7 +3662,7 @@
    "acceptance": "(additive edits of `testdb_cluster.go` and `testdb_reap.go`, owned by U07 and U95, are listed in the PR) the testkit cluster, the security suite and the visibility harness name their containers `<prefix>-...` where the prefix is `DRAQEN_TEST_CONTAINER_PREFIX` when set (the default stays `dq-testkit-`, `tests/roles` already honours it) and the stale-container reaper removes only containers of its own prefix and has an explicit opt-out (environment variable, documented), so a parallel agent or a second worktree never reaps another run's containers; a test starts two prefixes side by side and proves each reaper leaves the other's container alone; no `docker rm` by an id list",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F00-platform-kit.md:1323",
+   "source": "features/F00-platform-kit.md:1324",
    "slice": "",
    "deps": [
     "F00:U29",
@@ -3664,7 +3699,7 @@
    "acceptance": "the bouncer container and the bridge network created by the helper are removed on every exit path (test failure, panic, `t.Fatal`, signal), proven by a test that fails the suite on purpose and then asserts through `docker ps -a` and `docker network ls` filtered by the unit's own prefix that no container and no network remains (27 `dq-u55-*` networks leaked and exhausted the address pools of the shared daemon); the name uses the shared prefix of U101 when set **OPEN Dec 4 2026 (batch 8, `draqen-api` #61, not merged).** CI found a `WaitGroup` reuse panic in `dbtest` that local runs missed; the fix is in progress. Nine companion test files are an owner approval question.",
    "size": "S",
    "parallel_with": "none",
-   "source": "features/F00-platform-kit.md:1324",
+   "source": "features/F00-platform-kit.md:1325",
    "slice": "",
    "deps": [
     "F00:U55",
@@ -3702,7 +3737,7 @@
    "acceptance": "the loaders return every type error they collected (today the `errs` map is returned next to a nil error and an incomplete `types.Info` can hide a call), each lint exits 2 with the full list, and a failing fixture with two independent type errors proves both are reported; accounting (packages loaded, errors kept) is printed; no new allow-list row **MERGED Dec 4 2026 (batch 8, `draqen-api` #63, merge `090d523d`). As built:** both loaders return every collected type error and each lint exits 2 with the full list. Deferred (proposed unit F00-U104, owner question): pre-existing `tenantctxlint` false negatives with build variants and swallowed redeclarations.",
    "size": "S",
    "parallel_with": "none",
-   "source": "features/F00-platform-kit.md:1325",
+   "source": "features/F00-platform-kit.md:1326",
    "slice": "",
    "deps": [
     "F00:U77",
@@ -3720,6 +3755,89 @@
    "level_after_spikes": 6,
    "duration_days": 0.5,
    "earliest_finish_days": 6.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U105",
+   "feature": "F00",
+   "local_id": "U105",
+   "num": 105,
+   "title": "Config tables migration: `config_epochs`, `config_drafts`, `config_versions` (follow-up of U21, batch 9 held unit; Proposed / awaiting owner approval (Dec 5 2026, A1); precedent U96 S 0.5 for two tables, U66 M 1.0)",
+   "side": "api",
+   "files_raw": "`db/migrations/platform/<ts>_config_tables.sql` (timestamp: Missing specification, no reserved range beyond the `20260101000xxx` platform numbers; assigned at merge)",
+   "paths": [
+    "db/migrations/platform/<ts>_config_tables.sql"
+   ],
+   "deps_raw": "U06, U96",
+   "acceptance": "one expand file creates the three tables of data-model 03 3.31 to 3.33 as written there: `config_epochs` (PK `workspace_id`, eight bigint epoch columns default 1, no `id`, no `created_at`), `config_drafts` (domain check `workflow, fields, roles, rules, blueprint`, status check, unique `(workspace_id, id)`, one open draft per subject unique partial index with `NULLS NOT DISTINCT`, document size check 5,000,000), `config_versions` (immutable, unique `(workspace_id, id)` and `(workspace_id, domain, subject_id, version)` with `NULLS NOT DISTINCT`, source check); ENABLE and FORCE RLS tenant policy; no grants (U58 owns them); the FK `config_epochs.workspace_id` to `workspaces` is added by the identity base unit F02-48 (rule of `db/migrations-order.md`); same lint gates as U81; the U21 `dbtest` suite runs against the tables",
+   "size": "S",
+   "parallel_with": "U21",
+   "source": "features/F00-platform-kit.md:1327",
+   "slice": "",
+   "deps": [
+    "F00:U06",
+    "F00:U96"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U06",
+    "F00:U96"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 0.5,
+   "earliest_finish_days": 7.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U106",
+   "feature": "F00",
+   "local_id": "U106",
+   "num": 106,
+   "title": "Remaining base migrations of data-model 06 (steps 8 to 16, 19, 20 and the audit tables not in U64; Proposed / awaiting owner approval (Dec 5 2026, A1); 73 tables, size L is the largest class the tool has, a split is listed in COUNT-CHANGE-PROPOSAL.md)",
+   "side": "api",
+   "files_raw": "`db/migrations/platform/<ts>_{integrations_core,rules_core,rule_runs,webhooks,notifications,git_chat,retention,import_sync_export,translation,billing_vouchers,instance_admin_secrets,audit_sinks_verifications}.sql` (names from data-model 06 section 22; timestamps: Missing specification)",
+   "paths": [
+    "db/migrations/platform/<ts>_integrations_core.sql",
+    "db/migrations/platform/<ts>_rules_core.sql",
+    "db/migrations/platform/<ts>_rule_runs.sql",
+    "db/migrations/platform/<ts>_webhooks.sql",
+    "db/migrations/platform/<ts>_notifications.sql",
+    "db/migrations/platform/<ts>_git_chat.sql",
+    "db/migrations/platform/<ts>_retention.sql",
+    "db/migrations/platform/<ts>_import_sync_export.sql",
+    "db/migrations/platform/<ts>_translation.sql",
+    "db/migrations/platform/<ts>_billing_vouchers.sql",
+    "db/migrations/platform/<ts>_instance_admin_secrets.sql",
+    "db/migrations/platform/<ts>_audit_sinks_verifications.sql"
+   ],
+   "deps_raw": "U06, U58, U81",
+   "acceptance": "creates the 73 tables of the listed steps as `docs/db/ddl/` and `data-model/06` define them (tier and order per `db/migrations-order.md`), ENABLE and FORCE RLS and `unique (workspace_id, id)` where a table carries `workspace_id`, seeds only where section 22 names them (`rule_templates`, `gate_types`, `notification_types`); no `0017_ai_embeddings` (`ai_providers`, `embeddings`: no feature document, Missing specification); same lint gates as U80 and U81; every table appears exactly once in `db/migrations-order.md`",
+   "size": "L",
+   "parallel_with": "none",
+   "source": "features/F00-platform-kit.md:1328",
+   "slice": "",
+   "deps": [
+    "F00:U06",
+    "F00:U58",
+    "F00:U81"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U06",
+    "F00:U58",
+    "F00:U81"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 2.0,
+   "earliest_finish_days": 9.0,
    "on_critical_path": false
   },
   {
@@ -5873,12 +5991,13 @@
     "F03:F03-13",
     "F03:F03-15",
     "F03:F03-17",
-    "F03:F03-33"
+    "F03:F03-33",
+    "F03:F03-37"
    ],
-   "level": 3,
-   "level_after_spikes": 3,
+   "level": 7,
+   "level_after_spikes": 7,
    "duration_days": 2.0,
-   "earliest_finish_days": 7.0,
+   "earliest_finish_days": 11.0,
    "on_critical_path": false
   },
   {
@@ -6093,10 +6212,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -6363,10 +6482,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -6429,10 +6548,10 @@
     "F02:F02-20",
     "F02:F02-21"
    ],
-   "level": 6,
-   "level_after_spikes": 6,
+   "level": 8,
+   "level_after_spikes": 8,
    "duration_days": 1.0,
-   "earliest_finish_days": 10.0,
+   "earliest_finish_days": 12.0,
    "on_critical_path": false
   },
   {
@@ -6498,10 +6617,10 @@
     "F02:F02-21",
     "F02:F02-23"
    ],
-   "level": 6,
-   "level_after_spikes": 6,
+   "level": 8,
+   "level_after_spikes": 8,
    "duration_days": 2.0,
-   "earliest_finish_days": 11.0,
+   "earliest_finish_days": 13.0,
    "on_critical_path": false
   },
   {
@@ -6584,10 +6703,10 @@
     "F02:F02-29",
     "F02:F02-30"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -6686,10 +6805,10 @@
     "F02:F02-36",
     "F02:F02-37"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 13.0,
+   "earliest_finish_days": 18.5,
    "on_critical_path": false
   },
   {
@@ -6769,6 +6888,41 @@
    "level_after_spikes": 5,
    "duration_days": 0.5,
    "earliest_finish_days": 7.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F02:F02-48",
+   "feature": "F02",
+   "local_id": "F02-48",
+   "num": 48,
+   "title": "Identity base migrations: data-model 01 section 9 steps 2 to 18 (Proposed / awaiting owner approval (Dec 5 2026, A1); owner F02 because F02-02 continues this folder at 0019; 43 tables of domain 01, size L is the largest class)",
+   "side": "api",
+   "files_raw": "`db/migrations/identity/<ts>_*.sql` (17 files named workspaces_users, permission_atoms, roles, members, auth_realms, invitations, teams, groups_assignments, api_access, oauth, access_tools, authz_triggers, deferred_fks, user_reference_registry, indexes_late, rls_force, seat_policy_saml_instance, in the order of 01 section 9; step 1 roles, helpers and `app.set_context` are F00-U06, U58 and U66; timestamps: Missing specification)",
+   "paths": [
+    "db/migrations/identity/<ts>_*.sql"
+   ],
+   "deps_raw": "F00-U06, F00-U58",
+   "acceptance": "creates the identity tables of `db/schema.json` domain 01 except the two F02-02 creates (`invitation_shares`, `access_review_items`) as 01 section 3 defines them, in the tier order of `db/migrations-order.md` (launch 0002, GA 0008, later 0014); `trg_bump_authz_version` on the 01 section 4 table list, `trg_ensure_owner_exists`, protected-atom triggers; the deferred FKs of step 14 land after the 02, 03, 04 and 05 base units; ENABLE and FORCE RLS on every tenant table; apply and the RLS test suite of step 17 (cross-tenant read and write fail closed, missing GUC fails closed) pass; F02-02 then applies on top",
+   "size": "L",
+   "parallel_with": "F02-02",
+   "source": "features/F02-members-roles-access.md:2140",
+   "slice": "",
+   "deps": [
+    "F00:U06",
+    "F00:U58"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U06",
+    "F00:U58"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 2.0,
+   "earliest_finish_days": 9.0,
    "on_critical_path": false
   },
   {
@@ -8140,6 +8294,53 @@
    "on_critical_path": false
   },
   {
+   "id": "F03:F03-37",
+   "feature": "F03",
+   "local_id": "F03-37",
+   "num": 37,
+   "title": "Workflow, fields and config base migrations: data-model 03 section 12 steps 1, 3 to 6, 8, 11 to 14 (Proposed / awaiting owner approval (Dec 5 2026, A1); 25 tables of domain 03, F06-01 keeps 0002 and 0007, U96 settings, F00-U105 config tables; size L)",
+   "side": "api",
+   "files_raw": "`db/migrations/wfc/<ts>_{languages_registry,transitions_acl_gates,team_issue_types_visibility,custom_fields,field_lifecycle,terminology_regional,blueprints,prefs_ui_strings,rls_and_grants,indexes_late}.sql` (names from 03 section 12; `setting_defs` is U96 and `config_epochs` is F00-U105, so step 1 here is `languages`, `config.bump` and the shared helpers; timestamps: Missing specification)",
+   "paths": [
+    "db/migrations/wfc/<ts>_languages_registry.sql",
+    "db/migrations/wfc/<ts>_transitions_acl_gates.sql",
+    "db/migrations/wfc/<ts>_team_issue_types_visibility.sql",
+    "db/migrations/wfc/<ts>_custom_fields.sql",
+    "db/migrations/wfc/<ts>_field_lifecycle.sql",
+    "db/migrations/wfc/<ts>_terminology_regional.sql",
+    "db/migrations/wfc/<ts>_blueprints.sql",
+    "db/migrations/wfc/<ts>_prefs_ui_strings.sql",
+    "db/migrations/wfc/<ts>_rls_and_grants.sql",
+    "db/migrations/wfc/<ts>_indexes_late.sql",
+    "db/migrations/wfc/config.bump"
+   ],
+   "deps_raw": "F00-U06, F00-U58, F00-U105",
+   "acceptance": "creates the 25 tables of domain 03 listed in COUNT-CHANGE-PROPOSAL.md as 03 section 3 defines them, the `workflow_gates.gate_type` FK-by-value to `gate_types(key)` (03 step 3 orders it after 06 `gate_types`, `db/migrations-order.md` applies 03 first: which file adds it is Missing specification), `resolve_custom_domain()` SECURITY DEFINER function of step 14, ENABLE and FORCE RLS, instance-row policies and the DELETE revoke on `statuses` of step 13; F03 section 3.3 prerequisites (0001, 0008 to 0011) hold; UNVERIFIED: F06-01 names `0002 ... 0007` and may already cover steps 3 to 6 (then the unit shrinks to steps 1 and 8 to 14); steps 15 and 16 (registry keys, built-in blueprints) are not in this unit",
+   "size": "L",
+   "parallel_with": "F03-01",
+   "source": "features/F03-workspace-teams-blueprints.md:1776",
+   "slice": "",
+   "deps": [
+    "F00:U06",
+    "F00:U58",
+    "F00:U105"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U06",
+    "F00:U105",
+    "F00:U58"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 2.0,
+   "earliest_finish_days": 9.0,
+   "on_critical_path": false
+  },
+  {
    "id": "F04:F04-U01",
    "feature": "F04",
    "local_id": "F04-U01",
@@ -9058,10 +9259,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -9094,10 +9295,10 @@
     "F04:F04-U20",
     "F04:F04-U25"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 0.5,
-   "earliest_finish_days": 11.0,
+   "earliest_finish_days": 16.5,
    "on_critical_path": false
   },
   {
@@ -9208,10 +9409,10 @@
     "F04:F04-U26",
     "F04:F04-U27"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.0,
+   "earliest_finish_days": 17.5,
    "on_critical_path": false
   },
   {
@@ -9253,10 +9454,10 @@
     "F04:F04-U33",
     "F04:F04-U36"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -9428,10 +9629,10 @@
     "F04:F04-U25",
     "F04:F04-U37"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -9464,10 +9665,10 @@
     "F04:F04-U11",
     "F04:F04-U34"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 12.0,
+   "earliest_finish_days": 17.5,
    "on_critical_path": false
   },
   {
@@ -9582,47 +9783,6 @@
    "on_critical_path": false
   },
   {
-   "id": "F04:F04-U39",
-   "feature": "F04",
-   "local_id": "F04-U39",
-   "num": 39,
-   "title": "Contract tests, fast-follow operations (second pass of U19)",
-   "side": "api",
-   "files_raw": "`internal/issues/contract_test/ff_*.go`",
-   "paths": [
-    "internal/issues/contract_test/ff_*.go"
-   ],
-   "deps_raw": "F04-U19, F04-U15, F04-U16, F04-U37, F04-U38",
-   "acceptance": "every operation tagged `x-slice: ff` validated by schema-driven tests incl. error shapes",
-   "size": "S",
-   "parallel_with": "U40",
-   "source": "features/F04-issues-core.md:2424",
-   "slice": "ff",
-   "deps": [
-    "F04:F04-U15",
-    "F04:F04-U16",
-    "F04:F04-U19",
-    "F04:F04-U37",
-    "F04:F04-U38"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F04:F04-U15",
-    "F04:F04-U16",
-    "F04:F04-U19",
-    "F04:F04-U37",
-    "F04:F04-U38"
-   ],
-   "level": 8,
-   "level_after_spikes": 8,
-   "duration_days": 0.5,
-   "earliest_finish_days": 11.0,
-   "on_critical_path": false
-  },
-  {
    "id": "F04:F04-U40",
    "feature": "F04",
    "local_id": "F04-U40",
@@ -9688,10 +9848,10 @@
     "F00:U00",
     "F04:F04-U26"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -9770,10 +9930,10 @@
     "F04:F04-U24",
     "F26:F26-U21"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -9989,6 +10149,57 @@
    "level_after_spikes": 3,
    "duration_days": 0.5,
    "earliest_finish_days": 3.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F04:F04-U50",
+   "feature": "F04",
+   "local_id": "F04-U50",
+   "num": 50,
+   "title": "Issues base migrations: data-model 02 section 11 steps 001 to 014 (Proposed / awaiting owner approval (Dec 5 2026, A1); 33 tables of domain 02, `rich_text_file_refs` stays F05-U03; size L is the largest class)",
+   "side": "api",
+   "files_raw": "`db/migrations/issues/<ts>_{issue_types,team_counters_labels_components,security_levels,issues,issue_children,files_comments,issue_events,text_versions_undo_drafts_templates,issue_indexes_concurrently,cross_domain_fks,rls_policies,seed_system_rows,reassign_user,security_predicate,files_importance}.sql` (names from 02 section 11 steps 001 to 014 and 002a; timestamps: Missing specification)",
+   "paths": [
+    "db/migrations/issues/<ts>_issue_types.sql",
+    "db/migrations/issues/<ts>_team_counters_labels_components.sql",
+    "db/migrations/issues/<ts>_security_levels.sql",
+    "db/migrations/issues/<ts>_issues.sql",
+    "db/migrations/issues/<ts>_issue_children.sql",
+    "db/migrations/issues/<ts>_files_comments.sql",
+    "db/migrations/issues/<ts>_issue_events.sql",
+    "db/migrations/issues/<ts>_text_versions_undo_drafts_templates.sql",
+    "db/migrations/issues/<ts>_issue_indexes_concurrently.sql",
+    "db/migrations/issues/<ts>_cross_domain_fks.sql",
+    "db/migrations/issues/<ts>_rls_policies.sql",
+    "db/migrations/issues/<ts>_seed_system_rows.sql",
+    "db/migrations/issues/<ts>_reassign_user.sql",
+    "db/migrations/issues/<ts>_security_predicate.sql",
+    "db/migrations/issues/<ts>_files_importance.sql"
+   ],
+   "deps_raw": "F00-U06, F00-U58, F00-U80",
+   "acceptance": "creates the issue tables as 02 section 3 defines them (31 launch and 3 GA tables of domain 02 less `rich_text_file_refs`), the three `issues_*` count and guard triggers, partitioned `issue_events` with the first three monthly partitions and UPDATE and DELETE revoked, the security schema functions of step 013 (`actor_context`, `row_visible`, `level_member_users`, `viewer_scope`), RLS policies of step 010, indexes of 3.6.1 created `CONCURRENTLY` in a non-transactional file; name clash to resolve: F04-U36 names `db/migrations/02/012_issues_restrictive_policy.sql` while 02 step 012 is `reassign_user` (Missing specification which numbering wins); cross-domain FKs of step 009 are added once the 03, 04, 05 and 06 files exist",
+   "size": "L",
+   "parallel_with": "U02",
+   "source": "features/F04-issues-core.md:2435",
+   "slice": "core",
+   "deps": [
+    "F00:U06",
+    "F00:U58",
+    "F00:U80"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U06",
+    "F00:U58",
+    "F00:U80"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 2.0,
+   "earliest_finish_days": 9.0,
    "on_critical_path": false
   },
   {
@@ -11151,10 +11362,10 @@
     "F05:F05-U16",
     "F26:F26-U02"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -11188,10 +11399,10 @@
     "F05:F05-U02",
     "F26:F26-U42"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -11227,10 +11438,10 @@
     "F05:F05-U21",
     "F08:F08-U31"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.5,
+   "earliest_finish_days": 26.0,
    "on_critical_path": false
   },
   {
@@ -13371,10 +13582,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -13561,10 +13772,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -13714,10 +13925,10 @@
     "F07:F07-U22",
     "F07:F07-U23"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -13782,10 +13993,10 @@
     "F00:U00",
     "F07:F07-U18"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 0.5,
-   "earliest_finish_days": 11.0,
+   "earliest_finish_days": 16.5,
    "on_critical_path": false
   },
   {
@@ -14084,10 +14295,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": true
   },
   {
@@ -14121,10 +14332,10 @@
     "F00:U00",
     "F08:F08-U05"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": true
   },
   {
@@ -14195,10 +14406,10 @@
     "F08:F08-U05",
     "F08:F08-U06"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 19.0,
    "on_critical_path": true
   },
   {
@@ -14276,10 +14487,10 @@
     "F08:F08-U07",
     "F08:F08-U08"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 2.0,
-   "earliest_finish_days": 15.5,
+   "earliest_finish_days": 21.0,
    "on_critical_path": true
   },
   {
@@ -14314,10 +14525,10 @@
     "F00:U00",
     "F08:F08-U10"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 23.0,
    "on_critical_path": true
   },
   {
@@ -14352,10 +14563,10 @@
     "F08:F08-U10",
     "F08:F08-U19"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -14388,10 +14599,10 @@
     "F00:U00",
     "F08:F08-U10"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -14502,10 +14713,10 @@
     "F08:F08-U10",
     "F08:F08-U11"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 19.5,
+   "earliest_finish_days": 25.0,
    "on_critical_path": true
   },
   {
@@ -14546,10 +14757,10 @@
     "F08:F08-U10",
     "F08:F08-U14"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -14581,10 +14792,10 @@
     "F00:U00",
     "F08:F08-U10"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -14778,10 +14989,10 @@
     "F08:F08-U07",
     "F08:F08-U10"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -14813,10 +15024,10 @@
     "F00:U00",
     "F08:F08-U08"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 2.0,
-   "earliest_finish_days": 15.5,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -14848,10 +15059,10 @@
     "F00:U00",
     "F08:F08-U10"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -14899,10 +15110,10 @@
     "F08:F08-U17",
     "F08:F08-U18"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.5,
+   "earliest_finish_days": 26.0,
    "on_critical_path": false
   },
   {
@@ -14937,10 +15148,10 @@
     "F08:F08-U10",
     "F08:F08-U17"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.5,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -15034,10 +15245,10 @@
     "F08:F08-U17",
     "F08:F08-U18"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 2.0,
-   "earliest_finish_days": 21.5,
+   "earliest_finish_days": 27.0,
    "on_critical_path": true
   },
   {
@@ -15125,10 +15336,10 @@
     "F08:F08-U28",
     "F08:F08-U29"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 0.5,
-   "earliest_finish_days": 22.0,
+   "earliest_finish_days": 27.5,
    "on_critical_path": true
   },
   {
@@ -15167,10 +15378,10 @@
     "F26:F26-U07",
     "F26:F26-U45"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 19.5,
+   "earliest_finish_days": 25.0,
    "on_critical_path": false
   },
   {
@@ -15218,10 +15429,10 @@
     "F08:F08-U33",
     "F11:F11-34"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.5,
+   "earliest_finish_days": 26.0,
    "on_critical_path": false
   },
   {
@@ -15256,10 +15467,10 @@
     "F11:F11-34",
     "F26:F26-U06"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -15299,10 +15510,10 @@
     "F05:F05-U21",
     "F08:F08-U31"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.5,
+   "earliest_finish_days": 26.0,
    "on_critical_path": false
   },
   {
@@ -15336,10 +15547,10 @@
     "F05:F05-U37",
     "F08:F08-U31"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 0.5,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 25.5,
    "on_critical_path": false
   },
   {
@@ -15375,10 +15586,10 @@
     "F04:F04-U42",
     "F08:F08-U31"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.5,
+   "earliest_finish_days": 26.0,
    "on_critical_path": false
   },
   {
@@ -15414,10 +15625,10 @@
     "F04:F04-U45",
     "F08:F08-U31"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.5,
+   "earliest_finish_days": 26.0,
    "on_critical_path": false
   },
   {
@@ -15458,10 +15669,10 @@
     "F09:F09-12",
     "F17:F17-U50"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 0.5,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 25.5,
    "on_critical_path": false
   },
   {
@@ -15497,10 +15708,10 @@
     "F08:F08-U31",
     "F26:F26-U57"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.5,
+   "earliest_finish_days": 26.0,
    "on_critical_path": false
   },
   {
@@ -15539,10 +15750,10 @@
     "F08:F08-U11",
     "F08:F08-U17"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.5,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -15626,10 +15837,10 @@
     "F08:F08-U38",
     "F08:F08-U39"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 21.5,
+   "earliest_finish_days": 27.0,
    "on_critical_path": false
   },
   {
@@ -15667,10 +15878,10 @@
     "F08:F08-U09",
     "F08:F08-U22"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -16853,10 +17064,10 @@
     "F17:F17-U07",
     "F17:F17-U18"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -16895,10 +17106,10 @@
     "F09:F09-29",
     "F09:F09-30"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 12.0,
+   "earliest_finish_days": 17.5,
    "on_critical_path": false
   },
   {
@@ -18381,10 +18592,10 @@
     "F10:U-F10-35",
     "F26:F26-U21"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -19120,10 +19331,10 @@
     "F10:U-F10-62",
     "F10:U-F10-71"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 21.5,
    "on_critical_path": false
   },
   {
@@ -19237,10 +19448,10 @@
     "F10:U-F10-41",
     "F10:U-F10-59"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 0.5,
-   "earliest_finish_days": 15.0,
+   "earliest_finish_days": 20.5,
    "on_critical_path": false
   },
   {
@@ -19275,10 +19486,57 @@
     "F10:U-F10-40",
     "F10:U-F10-41"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.5,
+   "earliest_finish_days": 21.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F10:U-F10-92",
+   "feature": "F10",
+   "local_id": "U-F10-92",
+   "num": 92,
+   "title": "Planning base migrations: data-model 04 section 19 steps 1 to 20 and 041a, 041b (Proposed / awaiting owner approval (Dec 5 2026, A1); 71 tables of domain 04 across six module folders; size L is the largest class, a split is listed in COUNT-CHANGE-PROPOSAL.md)",
+   "side": "api",
+   "files_raw": "`db/migrations/planning/<ts>_{extensions_and_helpers,projects,project_children,cycles,issue_planning_fks,versions_releases,planning_events,claim_functions}.sql`, `db/migrations/{views,dashboards,analytics,docs,kb}/<ts>_*.sql` (views: share_links, saved_views, favorites_recents, view_matcher_columns, saved_view_user_state; dashboards: dashboards; analytics: rollups, rollup_backfill, security_level_dimension; docs: documents, collab; kb: kb_core, kb_public_path, kb_feedback_stats) (names from 04 section 19; timestamps: Missing specification; 04 numbers 001 to 095 are history)",
+   "paths": [
+    "db/migrations/planning/<ts>_extensions_and_helpers.sql",
+    "db/migrations/planning/<ts>_projects.sql",
+    "db/migrations/planning/<ts>_project_children.sql",
+    "db/migrations/planning/<ts>_cycles.sql",
+    "db/migrations/planning/<ts>_issue_planning_fks.sql",
+    "db/migrations/planning/<ts>_versions_releases.sql",
+    "db/migrations/planning/<ts>_planning_events.sql",
+    "db/migrations/planning/<ts>_claim_functions.sql",
+    "db/migrations/views/<ts>_*.sql",
+    "db/migrations/dashboards/<ts>_*.sql",
+    "db/migrations/analytics/<ts>_*.sql",
+    "db/migrations/docs/<ts>_*.sql",
+    "db/migrations/kb/<ts>_*.sql"
+   ],
+   "deps_raw": "F00-U06, F00-U58",
+   "acceptance": "creates the 71 planning tables listed in COUNT-CHANGE-PROPOSAL.md as 04 sections 3 to 15 define them (not the 13 that U-F10-34, U-F10-47, U-F10-52, U-F10-58, F12-U01, F12-U31, F12-U40, KB-01 and F23-U19 create, nor `initiative_issue_labels`, which an after-first-release unit creates), partitioned tables with their first partitions, `btree_gist` exclusion on `cycles`, acyclic trigger on `project_dependencies`, `draqen_rollup` and `draqen_public` roles and grants of step 1, `reporting` schema views and REVOKE writes of step 12, the four `planning.claim_*` functions of step 19, RLS on every tenant table; the F12, F13, F23 and F10 additions then apply on top",
+   "size": "L",
+   "parallel_with": "none",
+   "source": "features/F10-projects-roadmap.md:1584",
+   "slice": "",
+   "deps": [
+    "F00:U06",
+    "F00:U58"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U06",
+    "F00:U58"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 2.0,
+   "earliest_finish_days": 9.0,
    "on_critical_path": false
   },
   {
@@ -21212,10 +21470,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -21253,10 +21511,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -21289,10 +21547,10 @@
     "F12:F12-U17",
     "F12:F12-U18"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -21327,10 +21585,10 @@
     "F12:F12-U12",
     "F12:F12-U17"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 14.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -21363,10 +21621,10 @@
     "F12:F12-U09",
     "F12:F12-U17"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -21436,10 +21694,10 @@
     "F12:F12-U10",
     "F12:F12-U17"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -21474,10 +21732,10 @@
     "F12:F12-U19",
     "F12:F12-U33"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -21544,10 +21802,10 @@
     "F00:U00",
     "F12:F12-U19"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 12.0,
+   "earliest_finish_days": 17.5,
    "on_critical_path": false
   },
   {
@@ -21745,10 +22003,10 @@
     "F12:F12-U28",
     "F12:F12-U29"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.0,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -21991,10 +22249,10 @@
     "F12:F12-U19",
     "F12:F12-U34"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -22030,10 +22288,10 @@
     "F12:F12-U19",
     "F12:F12-U34"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -22115,10 +22373,10 @@
     "F12:F12-U37",
     "F12:F12-U38"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -22194,10 +22452,10 @@
     "F12:F12-U24",
     "F12:F12-U33"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -25255,6 +25513,53 @@
    "on_critical_path": false
   },
   {
+   "id": "F14:U-44",
+   "feature": "F14",
+   "local_id": "U-44",
+   "num": 44,
+   "title": "Service desk base migrations: data-model 05 section 13 steps 1 to 13 (Proposed / awaiting owner approval (Dec 5 2026, A1); 40 tables of domain 05; F14-U-01 f14_001 to 005 and F16-U01 steps 14 to 16 stay where they are; owner F14 because F14 cites steps 3 to 5; size L)",
+   "side": "api",
+   "files_raw": "`db/migrations/service_desk/<ts>_{create_customer_tiers_calendars,create_sla_policies,create_customers,create_customer_requests_merges,alter_issues_service_desk_columns,create_issue_sla,create_canned_macros,create_csat,create_email_channel,create_presence,create_system_functions,seed_service_desk_blueprint,create_triggers_and_constraints}.sql` (names from 05 section 13, which states that timestamps are assigned at merge)",
+   "paths": [
+    "db/migrations/service_desk/<ts>_create_customer_tiers_calendars.sql",
+    "db/migrations/service_desk/<ts>_create_sla_policies.sql",
+    "db/migrations/service_desk/<ts>_create_customers.sql",
+    "db/migrations/service_desk/<ts>_create_customer_requests_merges.sql",
+    "db/migrations/service_desk/<ts>_alter_issues_service_desk_columns.sql",
+    "db/migrations/service_desk/<ts>_create_issue_sla.sql",
+    "db/migrations/service_desk/<ts>_create_canned_macros.sql",
+    "db/migrations/service_desk/<ts>_create_csat.sql",
+    "db/migrations/service_desk/<ts>_create_email_channel.sql",
+    "db/migrations/service_desk/<ts>_create_presence.sql",
+    "db/migrations/service_desk/<ts>_create_system_functions.sql",
+    "db/migrations/service_desk/<ts>_seed_service_desk_blueprint.sql",
+    "db/migrations/service_desk/<ts>_create_triggers_and_constraints.sql"
+   ],
+   "deps_raw": "F00-U06, F00-U58",
+   "acceptance": "creates the 40 tables listed in COUNT-CHANGE-PROPOSAL.md as 05 section 3 defines them (not `customer_projects`, `email_templates`, `queue_rr_state`), in the order of the 13 steps, with the deferred FKs of step 2 and the five `SECURITY DEFINER` and claim functions of step 11, step 5 (columns on `issues`, owned by 02, ordered here) in a separate non-transactional file with `CONCURRENTLY` indexes, step 12 as idempotent blueprint JSON in the `blueprints` table of 03, immutability triggers of step 13, RLS in the file of its table; F14-U-01, F15-U01 and F16-U01 then apply on top",
+   "size": "L",
+   "parallel_with": "none",
+   "source": "features/F14-customers.md:2049",
+   "slice": "",
+   "deps": [
+    "F00:U06",
+    "F00:U58"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U06",
+    "F00:U58"
+   ],
+   "level": 5,
+   "level_after_spikes": 5,
+   "duration_days": 2.0,
+   "earliest_finish_days": 9.0,
+   "on_critical_path": true
+  },
+  {
    "id": "F15:U01",
    "feature": "F15",
    "local_id": "U01",
@@ -26809,14 +27114,15 @@
     "F00:U00",
     "F14:U-01",
     "F14:U-03",
+    "F14:U-44",
     "F16:F16-U01",
     "F16:F16-U10"
    ],
-   "level": 3,
-   "level_after_spikes": 3,
+   "level": 6,
+   "level_after_spikes": 6,
    "duration_days": 2.0,
-   "earliest_finish_days": 4.5,
-   "on_critical_path": false
+   "earliest_finish_days": 11.0,
+   "on_critical_path": true
   },
   {
    "id": "F16:F16-U13",
@@ -26847,11 +27153,11 @@
     "F00:U00",
     "F16:F16-U12"
    ],
-   "level": 4,
-   "level_after_spikes": 4,
+   "level": 7,
+   "level_after_spikes": 7,
    "duration_days": 1.0,
-   "earliest_finish_days": 5.5,
-   "on_critical_path": false
+   "earliest_finish_days": 12.0,
+   "on_critical_path": true
   },
   {
    "id": "F16:F16-U14",
@@ -26882,10 +27188,10 @@
     "F16:F16-U11",
     "F16:F16-U12"
    ],
-   "level": 4,
-   "level_after_spikes": 4,
+   "level": 7,
+   "level_after_spikes": 7,
    "duration_days": 1.0,
-   "earliest_finish_days": 5.5,
+   "earliest_finish_days": 12.0,
    "on_critical_path": false
   },
   {
@@ -26984,10 +27290,10 @@
     "F00:U00",
     "F16:F16-U12"
    ],
-   "level": 4,
-   "level_after_spikes": 4,
+   "level": 7,
+   "level_after_spikes": 7,
    "duration_days": 1.0,
-   "earliest_finish_days": 5.5,
+   "earliest_finish_days": 12.0,
    "on_critical_path": false
   },
   {
@@ -27026,10 +27332,10 @@
     "F16:F16-U14",
     "F16:F16-U16"
    ],
-   "level": 5,
-   "level_after_spikes": 5,
+   "level": 8,
+   "level_after_spikes": 8,
    "duration_days": 2.0,
-   "earliest_finish_days": 7.5,
+   "earliest_finish_days": 14.0,
    "on_critical_path": false
   },
   {
@@ -27062,10 +27368,10 @@
     "F00:U00",
     "F16:F16-U18"
    ],
-   "level": 6,
-   "level_after_spikes": 6,
+   "level": 9,
+   "level_after_spikes": 9,
    "duration_days": 1.0,
-   "earliest_finish_days": 8.5,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -27336,10 +27642,10 @@
     "F16:F16-U18",
     "F16:F16-U19"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 9.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -27404,10 +27710,10 @@
     "F16:F16-U18",
     "F16:F16-U19"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 9.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -27536,10 +27842,10 @@
     "F16:F16-U27",
     "F16:F16-U28"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 0.5,
-   "earliest_finish_days": 10.0,
+   "earliest_finish_days": 16.5,
    "on_critical_path": false
   },
   {
@@ -27609,10 +27915,10 @@
     "F16:F16-U14",
     "F16:F16-U30"
    ],
-   "level": 5,
-   "level_after_spikes": 5,
+   "level": 8,
+   "level_after_spikes": 8,
    "duration_days": 0.5,
-   "earliest_finish_days": 6.0,
+   "earliest_finish_days": 12.5,
    "on_critical_path": false
   },
   {
@@ -27646,10 +27952,10 @@
     "F16:F16-U24",
     "F16:F16-U31"
    ],
-   "level": 6,
-   "level_after_spikes": 6,
+   "level": 9,
+   "level_after_spikes": 9,
    "duration_days": 0.5,
-   "earliest_finish_days": 6.5,
+   "earliest_finish_days": 13.0,
    "on_critical_path": false
   },
   {
@@ -28257,10 +28563,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -28290,10 +28596,10 @@
     "F00:U00",
     "F17:F17-U17"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 0.5,
-   "earliest_finish_days": 11.0,
+   "earliest_finish_days": 16.5,
    "on_critical_path": false
   },
   {
@@ -28532,10 +28838,10 @@
     "F17:F17-U19",
     "F17:F17-U20"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.0,
+   "earliest_finish_days": 17.5,
    "on_critical_path": false
   },
   {
@@ -28906,10 +29212,10 @@
     "F17:F17-U11",
     "F26:F26-U21"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -28983,10 +29289,10 @@
     "F17:F17-U20",
     "F17:F17-U49"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -29150,10 +29456,10 @@
     "F12:F12-U01",
     "F12:F12-U17"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -29189,10 +29495,10 @@
     "F18:F18-04",
     "F18:F18-05"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -29268,10 +29574,10 @@
     "F18:F18-06",
     "F18:F18-07"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 2.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -29311,10 +29617,10 @@
     "F18:F18-05",
     "F18:F18-07"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -29348,10 +29654,10 @@
     "F18:F18-07",
     "F18:F18-09"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -29455,10 +29761,10 @@
     "F00:U00",
     "F18:F18-09"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -29489,10 +29795,10 @@
     "F00:U00",
     "F18:F18-09"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -29526,10 +29832,10 @@
     "F18:F18-07",
     "F18:F18-09"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -29565,10 +29871,10 @@
     "F18:F18-11",
     "F18:F18-12"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -29600,10 +29906,10 @@
     "F00:U00",
     "F18:F18-09"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -29637,10 +29943,10 @@
     "F00:U00",
     "F18:F18-08"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.5,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -29690,10 +29996,10 @@
     "F18:F18-17",
     "F18:F18-18"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -29729,10 +30035,10 @@
     "F18:F18-13",
     "F18:F18-14"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 0.5,
-   "earliest_finish_days": 15.0,
+   "earliest_finish_days": 20.5,
    "on_critical_path": false
   },
   {
@@ -29764,10 +30070,10 @@
     "F00:U00",
     "F18:F18-19"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -29798,10 +30104,10 @@
     "F00:U00",
     "F18:F18-19"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 2.0,
-   "earliest_finish_days": 18.5,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -29834,10 +30140,10 @@
     "F00:U00",
     "F18:F18-22"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 2.0,
-   "earliest_finish_days": 20.5,
+   "earliest_finish_days": 26.0,
    "on_critical_path": false
   },
   {
@@ -29868,10 +30174,10 @@
     "F00:U00",
     "F18:F18-19"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -29906,10 +30212,10 @@
     "F00:U00",
     "F18:F18-19"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -29974,10 +30280,10 @@
     "F00:U00",
     "F18:F18-19"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 0.5,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 22.5,
    "on_critical_path": false
   },
   {
@@ -30009,10 +30315,10 @@
     "F18:F18-19",
     "F18:F18-25"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.5,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -30051,10 +30357,10 @@
     "F18:F18-24",
     "F18:F18-25"
    ],
-   "level": 15,
-   "level_after_spikes": 15,
+   "level": 18,
+   "level_after_spikes": 18,
    "duration_days": 0.5,
-   "earliest_finish_days": 21.0,
+   "earliest_finish_days": 26.5,
    "on_critical_path": false
   },
   {
@@ -32011,10 +32317,10 @@
     "F18:F18-05",
     "F20:F20-U12"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -32417,10 +32723,10 @@
     "F18:F18-05",
     "F20:F20-U19"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -32455,10 +32761,10 @@
     "F20:F20-U13",
     "F20:F20-U14"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 2.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -32528,10 +32834,10 @@
     "F00:U00",
     "F20:F20-U25"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 2.0,
-   "earliest_finish_days": 15.5,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -32571,10 +32877,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -32644,10 +32950,10 @@
     "F20:F20-U28",
     "F20:F20-U29"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -32741,10 +33047,10 @@
     "F20:F20-U30",
     "F20:F20-U31"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 0.5,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 23.5,
    "on_critical_path": false
   },
   {
@@ -32971,10 +33277,10 @@
     "F20:F20-U18",
     "F26:F26-U21"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 14.0,
+   "earliest_finish_days": 19.5,
    "on_critical_path": false
   },
   {
@@ -35558,41 +35864,6 @@
    "on_critical_path": false
   },
   {
-   "id": "F22:U-34",
-   "feature": "F22",
-   "local_id": "U-34",
-   "num": 34,
-   "title": "Splunk HEC and syslog sinks (right after launch)",
-   "side": "api",
-   "files_raw": "`internal/audit/siem/splunk.go`, `internal/audit/siem/syslog.go`, `internal/audit/siem/splunk_test.go`",
-   "paths": [
-    "internal/audit/siem/splunk.go",
-    "internal/audit/siem/syslog.go",
-    "internal/audit/siem/splunk_test.go"
-   ],
-   "deps_raw": "U-8",
-   "acceptance": "behind flag `audit.siem.splunk_enabled` (off at launch); HEC batching, token never returned, RFC5424 over TLS for syslog; same cursor and ordering guarantees as U-8; contract enum extended additively",
-   "size": "M",
-   "parallel_with": "",
-   "source": "features/F22-audit-retention-security-levels.md:1012",
-   "slice": "",
-   "deps": [
-    "F22:U-8"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F22:U-8"
-   ],
-   "level": 3,
-   "level_after_spikes": 3,
-   "duration_days": 1.0,
-   "earliest_finish_days": 5.0,
-   "on_critical_path": false
-  },
-  {
    "id": "F22:U-35",
    "feature": "F22",
    "local_id": "U-35",
@@ -36485,10 +36756,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -36799,10 +37070,10 @@
     "F23:U24",
     "F23:U25"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -40018,10 +40289,10 @@
     "F27:I59",
     "F27:I66"
    ],
-   "level": 6,
-   "level_after_spikes": 6,
+   "level": 9,
+   "level_after_spikes": 9,
    "duration_days": 1.0,
-   "earliest_finish_days": 8.5,
+   "earliest_finish_days": 14.0,
    "on_critical_path": true
   },
   {
@@ -40054,10 +40325,10 @@
     "F00:U00",
     "F26:F26-U01"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -40093,10 +40364,10 @@
     "F00:U04",
     "F26:F26-U02"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -40126,10 +40397,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -40159,10 +40430,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -40198,10 +40469,10 @@
     "F00:U00",
     "F26:F26-U01"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 9.5,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -40235,10 +40506,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -40272,10 +40543,10 @@
     "F26:F26-U07",
     "F26:F26-U09"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -40309,10 +40580,10 @@
     "F00:U00",
     "F26:F26-U01"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 9.5,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -40346,10 +40617,10 @@
     "F00:U00",
     "F26:F26-U09"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -40381,10 +40652,10 @@
     "F00:U00",
     "F26:F26-U10"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 11.0,
+   "earliest_finish_days": 16.5,
    "on_critical_path": false
   },
   {
@@ -40416,10 +40687,10 @@
     "F00:U00",
     "F26:F26-U10"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -40455,10 +40726,10 @@
     "F26:F26-U11",
     "F26:F26-U12"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -40490,10 +40761,10 @@
     "F00:U00",
     "F26:F26-U13"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -40526,10 +40797,10 @@
     "F26:F26-U12",
     "F26:F26-U16"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -40562,10 +40833,10 @@
     "F07:F07-U18",
     "F26:F26-U01"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -40604,10 +40875,10 @@
     "F26:F26-U15",
     "F26:F26-U16"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -40640,10 +40911,10 @@
     "F26:F26-U14",
     "F26:F26-U15"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 15.5,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -40677,10 +40948,10 @@
     "F00:U00",
     "F26:F26-U18"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 2.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -40717,10 +40988,10 @@
     "F26:F26-U14",
     "F26:F26-U18"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 2.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -40756,10 +41027,10 @@
     "F26:F26-U06",
     "F26:F26-U09"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -40791,10 +41062,10 @@
     "F26:F26-U21",
     "F26:F26-U26"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -40826,10 +41097,10 @@
     "F00:U00",
     "F26:F26-U21"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -40861,10 +41132,10 @@
     "F00:U00",
     "F26:F26-U09"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -41003,10 +41274,10 @@
     "F00:U00",
     "F26:F26-U13"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -41044,10 +41315,10 @@
     "F26:F26-U02",
     "F26:F26-U29"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -41085,10 +41356,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -41126,10 +41397,10 @@
     "F26:F26-U15",
     "F26:F26-U18"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -41162,10 +41433,10 @@
     "F00:U00",
     "F26:F26-U06"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 0.5,
-   "earliest_finish_days": 10.0,
+   "earliest_finish_days": 15.5,
    "on_critical_path": false
   },
   {
@@ -41202,10 +41473,10 @@
     "F00:U00",
     "F26:F26-U14"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 15.5,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -41240,10 +41511,10 @@
     "F26:F26-U21",
     "F26:F26-U34"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 0.5,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 21.5,
    "on_critical_path": false
   },
   {
@@ -41276,10 +41547,10 @@
     "F26:F26-U29",
     "F26:F26-U34"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 0.5,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 21.5,
    "on_critical_path": false
   },
   {
@@ -41316,10 +41587,10 @@
     "F26:F26-U10",
     "F26:F26-U13"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -41356,10 +41627,10 @@
     "F26:F26-U34",
     "F26:F26-U37"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 0.5,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -41394,10 +41665,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -41429,10 +41700,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -41464,10 +41735,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 0.5,
-   "earliest_finish_days": 11.0,
+   "earliest_finish_days": 16.5,
    "on_critical_path": false
   },
   {
@@ -41499,10 +41770,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -41533,10 +41804,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -41572,10 +41843,10 @@
     "F26:F26-U44",
     "F26:F26-U45"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 12.0,
+   "earliest_finish_days": 17.5,
    "on_critical_path": false
   },
   {
@@ -41611,10 +41882,10 @@
     "F26:F26-U10",
     "F26:F26-U18"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -41650,10 +41921,10 @@
     "F26:F26-U07",
     "F26:F26-U21"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 14.0,
+   "earliest_finish_days": 19.5,
    "on_critical_path": false
   },
   {
@@ -41691,10 +41962,10 @@
     "F26:F26-U07",
     "F26:F26-U21"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 14.0,
+   "earliest_finish_days": 19.5,
    "on_critical_path": false
   },
   {
@@ -41725,10 +41996,10 @@
     "F00:U00",
     "F26:F26-U08"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 14.0,
+   "earliest_finish_days": 19.5,
    "on_critical_path": false
   },
   {
@@ -41805,7 +42076,7 @@
    "level_after_spikes": 5,
    "duration_days": 0.5,
    "earliest_finish_days": 7.5,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F27:I03",
@@ -43307,10 +43578,10 @@
     "F26:F26-U28",
     "F27:I37"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -43920,45 +44191,6 @@
    "on_critical_path": false
   },
   {
-   "id": "F27:I55",
-   "feature": "F27",
-   "local_id": "I55",
-   "num": 55,
-   "title": "GCP Pub/Sub queue adapter and push endpoint (post-launch)",
-   "side": "api",
-   "files_raw": "`internal/platform/adapters/gcp/{pubsub_queue,pubsub_push}.go`, `internal/platform/adapters/gcp/pubsub_test.go`",
-   "paths": [
-    "internal/platform/adapters/gcp/pubsub_queue.go",
-    "internal/platform/adapters/gcp/pubsub_push.go",
-    "internal/platform/adapters/gcp/pubsub_test.go"
-   ],
-   "deps_raw": "I54, F00-U14, I52",
-   "acceptance": "queue conformance passes against the Pub/Sub emulator; push handler returns non-2xx to retry; outbox relay unchanged; scale-to-zero Cloud Run worker demonstrated in the sandbox",
-   "size": "M",
-   "parallel_with": "I57",
-   "source": "features/F27-infra-deploy-observability.md:1507",
-   "slice": "",
-   "deps": [
-    "F00:U14",
-    "F27:I52",
-    "F27:I54"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F00:U14",
-    "F27:I52",
-    "F27:I54"
-   ],
-   "level": 8,
-   "level_after_spikes": 8,
-   "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
-   "on_critical_path": false
-  },
-  {
    "id": "F27:I56",
    "feature": "F27",
    "local_id": "I56",
@@ -43993,43 +44225,6 @@
    "level_after_spikes": 2,
    "duration_days": 1.0,
    "earliest_finish_days": 3.0,
-   "on_critical_path": false
-  },
-  {
-   "id": "F27:I57",
-   "feature": "F27",
-   "local_id": "I57",
-   "num": 57,
-   "title": "OCI Queue adapter (post-launch, service unverified)",
-   "side": "api",
-   "files_raw": "`internal/platform/adapters/oci/{queue,queue_push}.go`, `internal/platform/adapters/oci/queue_test.go`",
-   "paths": [
-    "internal/platform/adapters/oci/queue.go",
-    "internal/platform/adapters/oci/queue_push.go",
-    "internal/platform/adapters/oci/queue_test.go"
-   ],
-   "deps_raw": "I56, F00-U14",
-   "acceptance": "decision gate first: confirm service limits and Always Free status from Oracle docs; if confirmed, queue conformance passes against a real tenancy; otherwise unit closed as not needed",
-   "size": "M",
-   "parallel_with": "I55",
-   "source": "features/F27-infra-deploy-observability.md:1509",
-   "slice": "",
-   "deps": [
-    "F00:U14",
-    "F27:I56"
-   ],
-   "soft_deps": [],
-   "external": [],
-   "unresolved": [],
-   "deps_resolved": [
-    "F00:U00",
-    "F00:U14",
-    "F27:I56"
-   ],
-   "level": 5,
-   "level_after_spikes": 5,
-   "duration_days": 1.0,
-   "earliest_finish_days": 9.0,
    "on_critical_path": false
   },
   {
@@ -44394,11 +44589,11 @@
     "F00:U00",
     "F16:F16-U13"
    ],
-   "level": 5,
-   "level_after_spikes": 5,
+   "level": 8,
+   "level_after_spikes": 8,
    "duration_days": 1.0,
-   "earliest_finish_days": 6.5,
-   "on_critical_path": false
+   "earliest_finish_days": 13.0,
+   "on_critical_path": true
   },
   {
    "id": "F27:I67",
@@ -45775,10 +45970,10 @@
     "F28:U05",
     "F28:U09"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 9.5,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -45900,10 +46095,10 @@
     "F28:U09",
     "F28:U29"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -46009,10 +46204,10 @@
     "F28:U29",
     "F28:U30"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 0.5,
-   "earliest_finish_days": 10.0,
+   "earliest_finish_days": 15.5,
    "on_critical_path": false
   },
   {
@@ -46408,10 +46603,10 @@
     "F28:U26",
     "F28:U32"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -46908,12 +47103,13 @@
     "F03:F03-15",
     "F03:F03-17",
     "F03:F03-33",
+    "F03:F03-37",
     "F29:F29-U02"
    ],
    "level": 7,
    "level_after_spikes": 7,
    "duration_days": 1.0,
-   "earliest_finish_days": 9.5,
+   "earliest_finish_days": 10.0,
    "on_critical_path": false
   },
   {
@@ -46957,7 +47153,7 @@
    "level": 8,
    "level_after_spikes": 8,
    "duration_days": 2.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 12.0,
    "on_critical_path": false
   },
   {
@@ -47109,7 +47305,7 @@
    "level": 8,
    "level_after_spikes": 8,
    "duration_days": 2.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 12.0,
    "on_critical_path": false
   },
   {
@@ -47149,7 +47345,7 @@
    "level": 9,
    "level_after_spikes": 9,
    "duration_days": 2.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 14.0,
    "on_critical_path": false
   },
   {
@@ -47193,7 +47389,7 @@
    "level": 9,
    "level_after_spikes": 9,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 13.0,
    "on_critical_path": false
   },
   {
@@ -47231,7 +47427,7 @@
    "level": 10,
    "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 14.0,
    "on_critical_path": false
   },
   {
@@ -47272,7 +47468,7 @@
    "level": 10,
    "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -47317,7 +47513,7 @@
    "level": 11,
    "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -47361,7 +47557,7 @@
    "level": 10,
    "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -47397,7 +47593,7 @@
    "level": 9,
    "level_after_spikes": 9,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 13.0,
    "on_critical_path": false
   },
   {
@@ -47441,7 +47637,7 @@
    "level": 10,
    "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -47478,7 +47674,7 @@
    "level": 9,
    "level_after_spikes": 9,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 13.0,
    "on_critical_path": false
   },
   {
@@ -47518,7 +47714,7 @@
    "level": 9,
    "level_after_spikes": 9,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 13.0,
    "on_critical_path": false
   },
   {
@@ -47556,7 +47752,7 @@
    "level": 10,
    "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 13.5,
+   "earliest_finish_days": 14.0,
    "on_critical_path": false
   },
   {
@@ -47601,7 +47797,7 @@
    "level": 10,
    "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 14.5,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -47644,10 +47840,10 @@
     "F26:F26-U28",
     "F29:F29-U01"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 10.5,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -47684,7 +47880,7 @@
    "level": 11,
    "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -47719,7 +47915,7 @@
    "level": 11,
    "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 15.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -47750,10 +47946,10 @@
     "F00:U00",
     "F29:F29-U29"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 11.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -47794,7 +47990,7 @@
    "level": 12,
    "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -47832,7 +48028,7 @@
    "level": 13,
    "level_after_spikes": 13,
    "duration_days": 2.0,
-   "earliest_finish_days": 19.5,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -47868,7 +48064,7 @@
    "level": 13,
    "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.5,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -47903,7 +48099,7 @@
    "level": 11,
    "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.5,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -47942,7 +48138,7 @@
    "level": 11,
    "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -47998,7 +48194,7 @@
    "level": 12,
    "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 18.5,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -48040,7 +48236,7 @@
    "level": 14,
    "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 21.5,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -48150,7 +48346,7 @@
    "level": 15,
    "level_after_spikes": 15,
    "duration_days": 0.5,
-   "earliest_finish_days": 22.0,
+   "earliest_finish_days": 24.5,
    "on_critical_path": false
   },
   {
@@ -48183,7 +48379,7 @@
    "level": 12,
    "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.5,
    "on_critical_path": false
   }
  ],
@@ -48195,7 +48391,10 @@
   "F00:U05",
   "F00:U55",
   "F00:U58",
-  "F27:I02",
+  "F14:U-44",
+  "F16:F16-U12",
+  "F16:F16-U13",
+  "F27:I66",
   "F26:F26-U01",
   "F08:F08-U05",
   "F08:F08-U06",
@@ -48206,12 +48405,12 @@
   "F08:F08-U29",
   "F08:F08-U30"
  ],
- "critical_path_days": 22.0,
+ "critical_path_days": 27.5,
  "simulation_days": {
-  "5": 288.0,
-  "10": 144.5,
-  "20": 73.0,
-  "40": 37.0,
-  "80": 22.0
+  "5": 290.0,
+  "10": 145.5,
+  "20": 73.5,
+  "40": 37.5,
+  "80": 27.5
  }
 }
