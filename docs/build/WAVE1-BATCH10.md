@@ -84,7 +84,7 @@ Open items A to I (owner or follow-up unit):
 1. Open items of 2.2 to 2.5 that name the owner: SQS fence design, job-ID semantics, standard-queue dedupe, DLQ recorder failure, canonical form for big numbers, `Outcome`/`Resolve`/`ConflictToken` API shape, `DirectPublish` source, API-profile transaction-only queue, `config_epochs.id` and timestamp deviations.
 2. ADR-013 and ADR-014 acceptance proposal (section 5).
 3. AWS role trust policy from `draqen-api` #74 body (repo, ref `main`, environment `dev`); verify the `dev` deployment-branch rule.
-4. `GITLEAKS_LICENSE`; ownership of `draqen.dev`; dependency licence audit including the AWS SDK modules now in `go.mod`.
+4. `GITLEAKS_LICENSE`; ownership of `draqen.dev`; dependency licence audit including the AWS SDK once it is added (not in `go.mod` at `473e66c9`).
 5. `deploy-dev` approvals (approve only for an intended deploy).
 6. Before 2027-01-31: a real `dq gen --check` and a tagged integration test (the allow rows expire).
 
