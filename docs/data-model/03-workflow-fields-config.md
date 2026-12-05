@@ -1076,7 +1076,7 @@ Purpose: monotonic counters per workspace for cache invalidation and ETags (clie
 | fields_epoch, workflow_epoch, terminology_epoch, settings_epoch, branding_epoch, regional_epoch, roles_epoch, rules_epoch | bigint | no | 1 | bumped by `config.bump(ws, kind)` |
 | updated_at | timestamptz | no | now() | trigger |
 
-PK `(workspace_id)`. No `id` column: strict 1:1 extension of `workspaces`. RLS tenant policy. No `created_at` (row is created by `config.Init` and only ever updated).
+PK `(workspace_id)`. **Deviation (batch 46, B46-8):** the built table (migration `20260101000710`) also carries an `id` column, because `migrationlint` requires it; `workspace_id` stays the unique key and the 1:1 rule is unchanged. RLS tenant policy. No `created_at` (row is created by `config.Init` and only ever updated).
 
 Notes: `roles_epoch` and `rules_epoch` are bumped by domains 01 and 06 through the helper. Update statement `UPDATE config_epochs SET <col> = <col>+1 ...` takes a row lock; contention is negligible (config writes are rare). `GET /v1/me/navigation` and `GET /v1/me` return `config_epochs` so clients refetch only changed configuration. Realtime: bump emits channel `workspace.config_changed` (06 outbox). RLS tenant. Created with the workspace (01 calls `config.Init(ws)`).
 

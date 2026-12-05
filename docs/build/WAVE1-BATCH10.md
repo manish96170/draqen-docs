@@ -81,12 +81,12 @@ Open items A to I (owner or follow-up unit):
 `docs/spikes/reports/S9-local-report.md`: verdict GO-WITH-CHANGES for `logical_replication` on PG16; PG15 and PG17 only H1; RDS, Neon and 1M-scale arms NOT RUN. The recommendation is a PROPOSAL to accept ADR-014 and ADR-013 under conditions. The ADR status lines are unchanged (Proposed) until the owner decides.
 
 ## 6. Owner decisions and actions now waiting
-1. Open items of 2.2 to 2.5 that name the owner: SQS fence design, job-ID semantics, standard-queue dedupe, DLQ recorder failure, canonical form for big numbers, `Outcome`/`Resolve`/`ConflictToken` API shape, `DirectPublish` source, API-profile transaction-only queue, `config_epochs.id` and timestamp deviations.
-2. ADR-013 and ADR-014 acceptance proposal (section 5).
-3. AWS role trust policy from `draqen-api` #74 body (repo, ref `main`, environment `dev`); verify the `dev` deployment-branch rule.
-4. `GITLEAKS_LICENSE`; ownership of `draqen.dev`; dependency licence audit including the AWS SDK once it is added (not in `go.mod` at `473e66c9`).
-5. `deploy-dev` approvals (approve only for an intended deploy).
-6. Before 2027-01-31: a real `dq gen --check` and a tagged integration test (the allow rows expire).
+1. **RESOLVED by batch 46 (B46-1 to B46-8, Dec 5 2026, recommended answers).** Open items of 2.2 to 2.5 that name the owner: SQS fence design, job-ID semantics, standard-queue dedupe, DLQ recorder failure, canonical form for big numbers, `Outcome`/`Resolve`/`ConflictToken` API shape, `DirectPublish` source, API-profile transaction-only queue, `config_epochs.id` and timestamp deviations.
+2. **RESOLVED by batch 46 (B46-9): ADR-013 and ADR-014 Accepted under the S9 conditions.** Acceptance proposal (section 5).
+3. (OPEN, external owner action) AWS role trust policy from `draqen-api` #74 body (repo, ref `main`, environment `dev`); verify the `dev` deployment-branch rule.
+4. (OPEN) `GITLEAKS_LICENSE`; ownership of `draqen.dev`; dependency licence audit including the AWS SDK once it is added (not in `go.mod` at `473e66c9`).
+5. (OPEN) `deploy-dev` approvals (approve only for an intended deploy).
+6. (OPEN) Before 2027-01-31: a real `dq gen --check` and a tagged integration test (the allow rows expire).
 
 ## 7. Next code candidates (read from `work-units.json` and the rows; not approved)
 - F00-U24 binaries (deps U15 and U23, both merged): ready on dependencies; must carry the U23 and U15 hand-offs of 2.5.

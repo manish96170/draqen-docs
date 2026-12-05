@@ -1,6 +1,6 @@
 # ADR-013: Multi-company deployment and tenancy tiers (pooled, schema, silo)
 
-Status: **Proposed** (Nov 20, owner request; needs owner review of section 8 before F00/F25 units start)
+Status: **Accepted (Dec 5 2026, batch 46 B46-9)** on the conditions of `spikes/reports/S9-local-report.md` (recommendation): (1) the replica identity rule, the role set (BYPASSRLS on both apply sides) and the outbox index are written into the data-model rules before the F01..F06 DDL freeze; (2) the silo promise is worded as not verified for RDS, Neon, 1M issues and rollback inside 5 s (PG 15 and 17 are not claimed for the cut-over), and open items O1 and O2 are closed; (3) the drain compares database-clock times and the S9 oracle becomes the acceptance check of F00 U51. D-MC-12 and D-MC-16 wait for S11. (Was: Proposed, Nov 20.)
 
 **Stage 1 review note (Dec 4 2026):** the status word is unchanged. This file has no section 8 (the review request names a section that does not exist). Owner-approved elsewhere: pooled default tier and schema-per-company deferred (batch 9), superadmin support access (batch 10), TIER-1 to TIER-4 (batch 27); the tenancy interfaces unit F00-U42 merged in Wave 1 batch 1 (batch 22) while this ADR is Proposed. Awaiting owner: accept, amend or reopen (register: ADR-013, SUS-10).
 

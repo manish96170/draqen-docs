@@ -1,6 +1,6 @@
 # ADR-014: Cloud portability through ports and adapters (AWS, GCP, OCI, VM, on-prem)
 
-Status: **Proposed (Nov 20 2026)**, owner review pending. Details, audit and units: `portability.md`; diagrams `diagrams/A12-portability.md`; units `features/F27-infra-deploy-observability.md` section 16 (I47-I69) and section 20.
+Status: **Accepted (Dec 5 2026, batch 46 B46-9)** after the local part of S9 (adds the per-engine `logical_replication` and `row_filter` capability, PG >= 15). (Was: Proposed, Nov 20 2026.) Details, audit and units: `portability.md`; diagrams `diagrams/A12-portability.md`; units `features/F27-infra-deploy-observability.md` section 16 (I47-I69) and section 20.
 
 **Stage 1 review note (Dec 4 2026):** the status word is unchanged. The ports package unit F27-I47 merged in Wave 1 batch 2 (batch 24) while this ADR is Proposed, so code relies on the ports-and-adapters decision without a recorded owner acceptance (register: ADR-014, SUS-10).
 
