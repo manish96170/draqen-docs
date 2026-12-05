@@ -1073,6 +1073,7 @@ Purpose: monotonic counters per workspace for cache invalidation and ETags (clie
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | workspace_id | uuid | no | | PK; FK `workspaces(id)` ON DELETE CASCADE (one row per workspace) |
+| id | uuid | no | `gen_random_uuid()` | never read, never updated; exists only because `migrationlint` requires `UNIQUE (workspace_id, id)` on every tenant table (batch 46, B46-8; built in migration `20260101000710`) |
 | fields_epoch, workflow_epoch, terminology_epoch, settings_epoch, branding_epoch, regional_epoch, roles_epoch, rules_epoch | bigint | no | 1 | bumped by `config.bump(ws, kind)` |
 | updated_at | timestamptz | no | now() | trigger |
 

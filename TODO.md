@@ -5,7 +5,10 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 
 ## 0. Next session: do these first (written Dec 5 2026)
 - [ ] (A) BATCH 10 SYNC (Dec 5 2026): api main `473e66c9`; docs main = merge of `docs: batch 10 sync`; no open pull requests after it. Verify heads first. Details and open items: `docs/build/WAVE1-BATCH10.md`. Batch 10 itself is DONE (U105, U15, U21, U23, #75); the older "Next: batch 10" line below is historical.
-- [x] (O) Decided Dec 5 2026 as batch 46 (recommended answers B46-1 to B46-9): SQS fence design, job-ID, standard-queue dedupe, DLQ recorder failure, big numbers, config engine API shape, API-profile transaction-only queue, `config_epochs` deviations; ADR-013 and ADR-014 Accepted under the S9 conditions (D-MC-12, D-MC-16 wait for S11). Proposed F00-U107 awaits a count approval. [ ] (O, external) apply the AWS role trust policy and verify the `dev` deployment-branch rule; `GITLEAKS_LICENSE`; `draqen.dev`; licence audit incl. the AWS SDK; `deploy-dev` approvals.
+- [x] (O) Decided Dec 5 2026 as batch 46 (recommended answers B46-1 to B46-9): SQS fence design, job-ID, standard-queue dedupe, DLQ recorder failure, big numbers, config engine API shape, API-profile transaction-only queue, `config_epochs` deviations; ADR-013 and ADR-014 Accepted under the S9 conditions (D-MC-12, D-MC-16 wait for S11). Proposed F00-U107 awaits a count approval.
+- [ ] (O, external) Apply the AWS role trust policy and verify the `dev` deployment-branch rule.
+- [ ] (O, external) `GITLEAKS_LICENSE`; `draqen.dev` ownership; dependency licence audit including the AWS SDK.
+- [ ] (O) F00-U107 (SQS relay fence design) is proposed and not counted: approve the count when its design is written. `deploy-dev` approvals are deferred by the owner ("deploy-dev we can do later").
 - [ ] (A) **BATCH 11 STARTED (decisions recorded as batch 46): F00-U24 first**, then U26, U30.
 - [ ] (A) Before 2027-01-31: real `dq gen --check` and a tagged integration test (allow rows expire). Optional: fix the `none` tag collision of the integration guard.
 - [ ] (A) Next code candidates (not approved): F00-U24 mains (carry the U23 and U15 hand-offs), then U26 and U30; check U25 scope against main; U106 and F01/F02 database-only parts (gate B39-11 met); UI stays closed (conditional go: F26-U01 scaffold only).
