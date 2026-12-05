@@ -144,7 +144,7 @@ const ( Unauthenticated Code = "unauthenticated"; Forbidden = "forbidden"; NotFo
   // the code set stays open (Problem.code is an open string); AllCodes() lists every known code in stable order )
 
 type FieldError struct{ Path, Message, Code, MessageKey string }
-type GateInfo struct{ RuleID uuid.UUID; Message string; Missing []Missing }   // Missing{Field, Reason string}. OPEN (owner, M04): this shape conflicts with F06 4.3 and 12-api-conventions section 7 (`gates[]` with `transition`, `gate_id`, `gate_type`). Proposed, awaiting owner: F06 and the conventions win; an additive `GateFailure` builder emits the `gates[]` payload and `GateInfo`/`Gate` stay as the legacy single-gate form. Not decided; do not build F06 gate enforcement on `GateInfo`.
+type GateInfo struct{ RuleID uuid.UUID; Message string; Missing []Missing }   // Missing{Field, Reason string}. Owner-approved Dec 5 2026 (batch 44, B44-14, M04): F06 and the conventions win; the shape below conflicts with F06 4.3 and 12-api-conventions section 7 (`gates[]` with `transition`, `gate_id`, `gate_type`). An additive `GateFailure` builder emits the `gates[]` payload and `GateInfo`/`Gate` stay as the legacy single-gate form; do not build F06 gate enforcement on `GateInfo`. The `Topics` of U03 stay derived per event from its codes (owner-approved Dec 5 2026, B44-14, W1B1-O2).
 type Error struct {
     Code Code; Status int            // default status per code table below, overridable
     MessageKey string               // i18n key, e.g. "issue.error.not_found"

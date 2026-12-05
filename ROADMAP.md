@@ -2,6 +2,9 @@
 
 What is built, what is planned, in what order. Companion files: `HANDOFF.md` (state and rules), `TODO.md` (checklist with owners), `docs/build/SEQUENCE.md` and `docs/build/SKIP-LIST.md` (generated unit tables), `docs/04-phases.md` (phase scope), `docs/19-build-order.md` (units by feature and dependency level). Anything not marked "owner-approved" is a proposal awaiting owner. Numbers come from `python3 tools/work-units/build.py` and `skiplist.py` (from `docs/`) on Dec 3 2026.
 
+
+**Status update Dec 5 2026 (end of session):** draqen-api main `1a6dca42`. Since batch 9 the following merged: PR #74 (CI honesty: `vacuous-jobs-guard`, `contract` runs `go test ./contract/...`, `integration-postgres` skipped while no test carries the tag, allow file expiring 2027-01-31). `main` of draqen-api now requires `generate-and-lint` and `dbtest`. Owner batch 44 (20 answers, all recommended) is recorded (`features/DECISIONS-ANSWERED.md`). **Next:** the owner confirms the counts of docs PR #15 (held; 1,230 to 1,234 units, 1,435.0 to 1,445.0 days, critical path 22.0 to 27.5 days), then the next platform wave: F00-U105 (config tables), F00-U21, pure-Go F00-U15 (Floci smoke split), F00-U23; local part of S9 in parallel; UI coding stays closed (conditional go: F26-U01 after U23 and F28-U01). The counted plan figures in section 1 are the pre-#15 figures (1,230 / 1,435.0 / 22.0) until #15 is confirmed.
+
 ## 1. Shape of the plan
 - **Launch policy (owner, Nov 16):** Draqen launches only when everything planned is finished. Phases are build waves for parallel sessions and integration checkpoints, not releases. "After the first release" in unit tables (tag `after`) means planned but outside the counted first-release scope: 83 units, 86.0 session-days today.
 - **Counted plan:** 1,230 units, 1,435.0 session-days, critical path 22.0 days (15 units, F00 spine then F26 and F08 UI). With 5 parallel workers 288.0 days, 10 workers 144.5, 20 workers 73.0, 40 workers 37.0, 80 workers 22.0. Per feature: F00 96 units (96.5 days), F27 72 (83.0), F10 60 (62.0), F25 54 (67.0), the rest 29 to 49 each (`docs/19-build-order.md` section 2).
@@ -52,11 +55,12 @@ About 7.5 session-days (6.5 for the 8 approved units plus 1.0 for U100), 9 PRs, 
 ### 2.3 Next step after batch 8 (Dec 4 2026; **Proposed**, docs only)
 - **Batch 9 merged Dec 5 2026** (`WAVE1-BATCH9.md` section 10): F24-01 (#68), F18-02 (#69), F05-U01 (#70), F20-U05 (#71) and the bouncer test fix (#72) in `draqen-api`, F22-U-27 in `draqen-docs`; seven units held. The next step is a **Proposal, not approved**: docs-only row corrections for the held units (F00-U21 first, because it blocks U23 and the F01 and F02 database-only parts) and the owner answers of `OWNER-DECISION-PACK.md`.
 - Under the owner's delegation of Dec 4 2026 (`docs/features/DECISIONS-ANSWERED.md` batch 43; not an approval of plan details), the assistant proposed a platform-only first wave, `docs/build/WAVE1-BATCH9.md`: F20-U05, F05-U01, F18-02, F24-01 and the docs unit F22-U-27 (3.5 session-days). Seven of the twelve caveat-free class 1 units are held for a spec or ownership point, F00-U21 first (no migration creates `config_drafts`, `config_versions` and `config_epochs`). F00-U61, U67, U69, U71 and U101 stay out until PD-KIT-4 is recorded. No UI implementation and no release placement change.
-- Decisions that unblock the most work, ranked, awaiting owner: `docs/review/stage1/OWNER-DECISION-PACK.md`.
+- **Owner answers of Dec 5 2026 (batch 44; all recommended):** F01 and F02 database-only parts start once U20, U21 and U23 have merged (B39-11); the base migration sets get their own units and the counts are approved by the owner first (Proposed); the Floci smoke is split out of U15 (row edit pending); the UI coding go is **not yet** (conditional: F26-U01 scaffold once U23 has merged and F28-U01 is done, no feature UI before the contract paste check); AWS ceiling approved only after `cdk diff` and the estimate, one spike at a time, and the local part of S9 runs first. Required checks on `draqen-api` `main` are enabled (Dec 5 2026); the owner restricts the AWS role trust policy in IAM; pull requests in flight: the CI change for the two vacuous jobs in `draqen-api` (number not recorded here) and one more that this branch does not identify (Not verified).
+- Decisions still open, ranked, in `docs/review/stage1/OWNER-DECISION-PACK.md` (answered rows are marked there).
 
 ## 3. Feature modules (all docs only today), proposed order
 Order follows dependency levels in `docs/19-build-order.md` and the API slice rule decided in batch 18 (**API v1.0.0 = F04 core + F19a + F19c + F28a + MCP read tools**). It is a proposal awaiting owner.
-1. **Identity and access:** F01 (auth realms, sessions), F02 (members, roles, access, seats) once U20, U21, U23 are merged (database-only parts may start earlier, owner question).
+1. **Identity and access:** F01 (auth realms, sessions), F02 (members, roles, access, seats) the database-only parts start once U20, U21 and U23 have merged (owner-approved B39-11, confirmed Dec 5 2026, batch 44, B44-2; the batch 7 wording with U15 and U24 is retired).
 2. **Config and issues:** F03 (workspace, teams, blueprints, draft and publish), F04 (issues core, 49 units), F06 and F06b (workflow, fields, gates), F05 (issue detail and collaboration), F07 (filters, search, views).
 3. **API surface:** F19 (webhooks, API keys, OAuth), F28 (REST contract, MCP) so API v1.0.0 can be cut; contract fragments in `draqen-api/contract` are placeholders until the paste check (F00-U56, F04-U01, F19-01, F28-U01).
 4. **UI spine:** F26 (shell, sync engine, partial local-first), F08 (list, board, layouts, issue menu), F09 (triage, my issues, home), F17 (notifications, realtime; poll-only at launch).
@@ -70,8 +74,8 @@ Each feature starts only when its entry units are merged and its contract fragme
 | Item | Status | Next |
 |---|---|---|
 | S1 Floci, S2, S2b, S3, S5, S7, S8, SL1 to SL3b | done (reports in `docs/spikes/reports/`) | S2 and S2b real-AWS confirmations, S8 re-run for restrictive-RLS cost and Neon H14, S7 gates (Firefox and WebKit, real device) |
-| S4 Lambda cold start and database modes | step 12 passed on Neon (Nov 26); rest not run | owner approves the AWS ceiling (USD 98 proposal: S4 40, S6 25, S2 8, S2b 7, S9 10, S10 8), CDK app and harness written first, then run (runbook in `HANDOFF.md` section 6) |
-| S6 hybrid realtime push, S9 tier move by logical replication, S10 fair queueing | briefs only | same AWS session plan |
+| S4 Lambda cold start and database modes | step 12 passed on Neon (Nov 26); rest not run | the AWS ceiling (USD 98: S4 40, S6 25, S2 8, S2b 7, S9 10, S10 8) is approved by the owner (Dec 5 2026, batch 44) with effect only after `cdk diff` and the estimate are shown, one spike at a time; CDK app and harness written first, then run (runbook in `HANDOFF.md` section 6) |
+| S6 hybrid realtime push, S9 tier move by logical replication, S10 fair queueing | briefs only | local part of S9 first (no cost; owner Dec 5 2026), then the AWS arms by the same plan |
 | S11 fleet and PoolSet, schema-per-company limits | brief NOT written | write before any silo or schema tier is sold |
 | S12 archive restore latency, S13 AES-GCM segment overhead | briefs only | S12 gates F30; S13 gates the strict-data-rules slice |
 | **Evidence-ledger spikes S14 to S21** (`docs/review/simplification-evidence-ledger.md` section 6) | proposed, none run | order by value: S14 inline `issue_support` and `issue_stats` (2.5 d), S20 delivery telemetry (1 d), S15 `planning_snapshots` (1.5 d), S16 settings registry absorbs small config tables (2 d), S17 typed `planning_updates`, S19 code-owned catalogues, S21 queue-class starvation test, S18 equivalence harness for small merges; about 18.5 days if all run. Owner decides (TODO 7) |
@@ -92,7 +96,7 @@ Owner-approved Dec 2 2026: no simplification without evidence, no feature cut. L
 ## 8. Milestones (proposal awaiting owner)
 | Milestone | Condition |
 |---|---|
-| M1 platform kit complete | batch 7 merged (Dec 4 2026); batch 8 merged (except U102), U15 and U24 after the Floci spike, `golangci-lint` hygiene unit, required checks on `main` |
+| M1 platform kit complete | batch 7 merged (Dec 4 2026); batch 8 merged (except U102), U15 and U24 after the Floci spike, `golangci-lint` hygiene unit; required checks on `main` enabled Dec 5 2026 (batch 44) |
 | M2 API v1.0.0 | F01, F02, F03, F04 core, F19a and c, F28a and MCP read tools merged, contract paste check done |
 | M3 internal dogfood | UI spine (F26, F08, F09) plus planning (F10, F11); the owner's team can leave Linear for new work |
 | M4 service desk | F14 to F16 and F13 |

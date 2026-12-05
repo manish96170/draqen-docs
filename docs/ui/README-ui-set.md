@@ -9,7 +9,7 @@ Status: set-level page (added Nov 20, owner decisions N2 and N21 in `features/DE
 - **Non-goals.** As `../00-vision.md` Non-goals. The specs here also cover worklogs, a knowledge base, documents and a service desk, which that list names as non-goals; the owner has not said which text governs, so the conflict is flagged in `../00-vision.md` and not decided here.
 - **Risks.** Sync-engine correctness and scope (F26 RULE-7, RULE-24, 2.3); size budget (design-system 7.5); the F30 open holes (entry criteria in F30); realtime cost (F27 6.7).
 - **Terms.** **First release** = the first-release slice of section 1, built for our own team. **Full launch** = everything planned, released when all of it is finished (decided Nov 16, `../04-phases.md`). Parts outside the first release are written "after first release".
-- **Provisional metric** (owner to confirm or replace): share of the team's issue creates and edits done in Draqen after cutover from Linear (`../00-vision.md` Goal 1). Target value: **owner TBD**.
+- **Provisional metric** (owner to confirm or replace): share of the team's issue creates and edits done in Draqen after cutover from Linear (`../00-vision.md` Goal 1). Target value: **owner TBD** (owner-approved Dec 5 2026 (batch 44, B44-12): none until the UI go, then set from the first measured baseline).
 - **Codes.** Codes in the first-release specs are defined in plain words at first use. `F07` is the filter, search and views feature (query language); `X1` is settings inheritance (workspace, team, user); `D4` is field configuration. Decision rows of batch 13 in `features/DECISIONS-ANSWERED.md` are prefixed `B13-` (`B13-S1`..`B13-S9`, `B13-A1`..`B13-A4`) so they do not collide with spike and ADR codes.
 
 ## 1. First-release slice (F26)
@@ -55,7 +55,7 @@ Tiers: **L** = in the first-release slice or needed to use it; **P** = after fir
 | `admin-data.md` | `/admin/import` (Goal 1 of `../00-vision.md`) | L (default, owner may change) |
 | `admin-data.md` | `/admin/export`, `/admin/audit`, `/admin/retention`, `/admin/glossary`, `/admin/translation`, `/admin/sync` | P (default, owner may change) |
 | `admin-automation.md`, `admin-integrations.md`, `admin-sla.md`, `admin.md` | `/admin/rules`, webhooks, integrations, API keys, Applications, MCP, API usage, SLA, calendars, escalations, `/admin/security` | P (default, owner may change) |
-| `features/S1-issue-security-levels.md` | `/admin/security-levels` | T |
+| `features/S1-issue-security-levels.md` | `/admin/security-levels` (route owner-approved Dec 5 2026, batch 44, B44-19) | T |
 | `features/F25-billing-plans-instance-admin.md`, `../16-editions-and-plans.md`, `../jobs-and-schedulers.md` | `/plan`, `/billing`, `/admin/billing`, `/instance/*` | T |
 | Pages without a spec | admin notifications; 404, maintenance and banned screens; standalone login; customer profile | T |
 | `features/F30-archive-tiering.md` | Admin > Data > Archive | P (F30 after first release, draft) |
@@ -67,7 +67,7 @@ Owner numbers of Nov 20 (batch 13). Rows marked **ASSUMPTION** are suggested def
 | Typical (median) issues per workspace | **about 2,000** (owner) |
 | 90th percentile issues per workspace | **about 100,000 over 5 years** (owner; the follow-up said 100,000 to 130,000 with most of them archived). The local set is the open issues of the user's teams plus issues updated within `sync.scope_days`, at most `sync.max_issues` (F26 2.3); it does not depend on F30. The hot set is about 30,000 issues (ASSUMPTION: about 20,000 created a year, about 10,000 open); 30,000 is also the server-table figure |
 | Largest supported workspace | engine ceiling 50,000 issues default, 100,000 by setting (ADR-012 item 9, measured in S7); 1M-issue workspaces are server-driven beyond that |
-| Concurrent users per workspace | **owner TBD**; **ASSUMPTION 15** for sizing (poll and presence load) |
+| Concurrent users per workspace | **owner TBD** (owner-approved Dec 5 2026 (batch 44, B44-12): none until the UI go, then set from the first measured baseline); **ASSUMPTION 15** for sizing (poll and presence load) |
 | Offline writes needed for every entity | **owner TBD**; **ASSUMPTION: issue field edits and creates only** (the first-release scope). If the answer is yes for every entity, the sync scope grows toward ADR-012 option A |
 
 Sizing check against N1: see ADR-012 "Sizing check" and N23 (resolved Nov 20: keep C, confirmed by owner; the median would fit B, scale alone no longer justifies C; the engine is on by default only above about 5,000 hot issues, F26-U13).
@@ -80,7 +80,7 @@ Sizing check against N1: see ADR-012 "Sizing check" and N23 (resolved Nov 20: ke
 | List change propagation | < 6 s p95 at the 5 s default poll; open issue < 6 s in the first release (push later: < 1 s) | F26 U14, F17 |
 | Bootstrap | 50k issues usable UI < 2 s p95 on the mock; cold open 100k <= 1.5 s (a target, not a measurement: the mock has no sync engine and the budget is proved only by spike S7 and the build-phase tests; Not verified, Stage 1 review) | F26 U13, U39 |
 | Accessibility | WCAG 2.2 AA, axe clean on shell, list, peek, dialogs | design-system 6.7 |
-| Adoption, retention, task-completion, support-ticket deflection | **owner TBD** (still unset; no numbers invented here) | none in the set |
+| Adoption, retention, task-completion, support-ticket deflection | **owner TBD** (still unset; owner-approved Dec 5 2026 (batch 44, B44-12): none until the UI go, then set from the first measured baseline; no numbers invented here) | none in the set |
 | Restore-on-read of an archived issue (F30) | cold p95 < 800 ms, warm < 150 ms (unverified, spike S12) | F30 section 11 |
 
 ## 4. Spec template (relaxed, N21)

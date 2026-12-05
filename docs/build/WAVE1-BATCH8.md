@@ -199,6 +199,8 @@ Rules unchanged: all PRs rebase onto the current main (force-with-lease); after 
 
 ## 9. Owner questions (proposal; at most five, each with a recommended answer)
 
+**ANSWERED Dec 5 2026 (`features/DECISIONS-ANSWERED.md` batch 44, B44-3): yes to all five, every answer the recommended one.** Recorded so that the batch 8 merges have an approval record (SUS-14, PD-KIT-4). Details per question follow each item below. Still to do and not decided here: the row edit that splits the Floci smoke out of U15 (question 3) is not yet applied to the unit rows; the AWS SDK dependency of U15 is to be added to `DEPENDENCY-LICENCE-AUDIT.md`; U60 stays held.
+
 1. **Batch size and composition.** Approve the 12 units (10.0 days, three of them new: U101, U102, U103; U85 rescoped to the 48 hour window)? **Recommended: yes**, in the order of section 7; the cut order of section 8 applies if review capacity is short.
 2. **Migration names and the package name.** Approve `...000650` (U85), `...000700` (U65), `...000800` (U67), with the merger renaming a file merged out of order, and for U67 extending the existing `partition` package instead of creating `partitions`? **Recommended: yes to the names; extend the existing package** (decided at card time after reading the frozen `doc.go`, UNVERIFIED).
 3. **Unblocking U23.** U23 needs U15, whose acceptance includes a Floci smoke. Split the Floci smoke out of U15 (to U30) so that U15 (golden tests and the SQS partial-batch response only, no AWS) and then U23 go in batch 9, with the F01 and F02 database-only parts after U23? **Recommended: yes**; no unit changes in this batch, the split is a row edit in batch 9; the Floci spike runs in parallel as already approved (the AWS ceiling is unchanged).

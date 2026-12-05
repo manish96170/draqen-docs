@@ -62,7 +62,7 @@ Source: linear.app/pricing and /docs/billing-and-plans, read Nov 2026. Our plan 
 | SLAs, triage rules/responsibility, Slack and email intake, support integrations, insights | no | no | yes | yes |
 | Releases | no | no | up to 15 pipelines | unlimited |
 | Dashboards, web forms, multiple Slack workspaces, private Slack channels, per-channel config | no | no | no | yes |
-| SAML/OIDC broker, SCIM, IP restrictions, domain claiming, audit log, HIPAA, custom terms, uptime SLA | no | no | no | yes |
+| SAML/OIDC broker, SCIM (owned by F02, Phase 3; owner-approved Dec 5 2026), IP restrictions, domain claiming, audit log, HIPAA, custom terms, uptime SLA | no | no | no | yes |
 | SSO | Google | Google | Google | Google + SAML |
 | Draqen-specific (not in Linear): customers/service desk/CSAT, KB, translation/glossary, custom roles, config-as-code, live co-editing of documents (`docs.collab`: Enterprise, or add-on for lower plans, see "Add-ons" below) | defined in the earlier plan table; default placement: service desk and KB from Plus, translation/glossary and custom roles from Plus, config-as-code and cross-company from Enterprise | | | |
 Free plan after cancellation behaves like Linear: nothing deleted, creation blocked above 250 issues, members become admins on Free.

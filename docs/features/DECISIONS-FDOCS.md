@@ -554,7 +554,7 @@ These are not for the owner. Engineers may revisit when the "impact if wrong" ma
 | 9 | Migration tool | F00-1: own thin runner modelled on goose | D-ci-8: goose | Own runner with goose-compatible files satisfies both; reword ci | No |
 | 10 | Client ids offline | F04-9 rejects client ids whose timestamp is more than 24 h away | F26-6/F26-12 allow offline create with queued mutations | Offline queues older than 24 h would be rejected; widen window or re-key on sync | No |
 | 11 | Webhook/limiter fail-open | F00-5: fail open 5 min (authenticated) | F19-6: 60 s then 50 % limits | Use one policy (suggest F19-6 for webhooks, F00-5 for general) | No |
-| 12 | Issue type edits | F04-3, F06-3: direct, no draft | 02 section 3.2 says "go through draft" | Update 02 or add a draft domain | Light yes (Plus admins) |
+| 12 | Issue type edits | F04-3, F06-3: direct, no draft | 02 section 3.2 said "go through draft" | **Answered Dec 5 2026 (batch 44, B44-11): update 02; no draft domain** | Light yes (Plus admins) |
 | 13 | Read-retention | F17-5: 60 days | inbox doc and catalogue key note: 90 days | Settle on 60 as setting default; fix note | No |
 | 14 | Sub-team depth | F03-2: keep 3 | 16 (plans): Enterprise 5 | See Q18 | Yes |
 | 15 | KB plan | F13-1: Plus | catalogue 1.7: Pro | See Q13 | Yes |

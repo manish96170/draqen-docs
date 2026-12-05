@@ -4,13 +4,13 @@ Tier: Not verified (`README-ui-set.md` section 1b lists the S1 feature page as `
 
 Provenance: copied verbatim from `features/F22-audit-retention-security-levels.md` section 9.6 by unit F22-U-27 (a specification file, not UI implementation). Related: `ui/admin-data.md` (audit, retention), `features/S1-issue-security-levels.md`, `ui/README-ui-set.md`.
 
-> **Open question (route mismatch, not decided here).** Section 9.6 gives the route `/admin/security/levels`; `ui/README-ui-set.md` (line 58, row for `features/S1-issue-security-levels.md`) says `/admin/security-levels`. The copy below keeps 9.6 as written. Neither F22 nor `README-ui-set.md` is edited by this unit. The owner decides which route stands, then one of the two documents is corrected in a later change.
+> **Route decided (Dec 5 2026, batch 44, B44-19).** The owner approved `/admin/security-levels`, the route of `ui/README-ui-set.md` (row for `features/S1-issue-security-levels.md`). F22 section 9.6 and this copy were corrected to it; the former open question about `/admin/security/levels` is closed.
 
-Every "proposal", "reserved" and "not launched" label below is as written in F22 9.6; the copy decides nothing.
+Every "proposal", "reserved" and "not launched" label below is as written in F22 9.6; the copy decides nothing except the route above.
 
 <!-- BEGIN verbatim copy of F22 section 9.6 -->
 
-**Purpose**: Jira-style named confidentiality levels. Route `/admin/security/levels`, nav Admin > Workspace security > Issue security levels. Entitlement `security_levels` (Plus; lapsed workspace shows banner "Restrictions stay enforced; creating or editing levels needs Plus", read-only). Access: `security.level.read` (owners see only their levels), edit controls require `security.level.manage` (or owner for members).
+**Purpose**: Jira-style named confidentiality levels. Route `/admin/security-levels` (owner-approved Dec 5 2026, batch 44, B44-19; the earlier text said `/admin/security/levels`), nav Admin > Workspace security > Issue security levels. Entitlement `security_levels` (Plus; lapsed workspace shows banner "Restrictions stay enforced; creating or editing levels needs Plus", read-only). Access: `security.level.read` (owners see only their levels), edit controls require `security.level.manage` (or owner for members).
 
 **Layout**: left list of levels (name, colour chip with icon, `N issues` badge, `archived` filter toggle), right detail with tabs: **Overview**, **Members**, **Defaults**, **Preview and test**, **Access log**, and a top-level tab **Settings** next to the list.
 

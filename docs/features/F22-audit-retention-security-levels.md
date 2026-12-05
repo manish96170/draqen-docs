@@ -947,7 +947,7 @@ Features: `src/features/audit/`, `src/features/retention/`, `src/features/securi
 
 ### 9.6 Page spec: `ui/admin-security-levels.md` (written here; U-27 copies it into that file)
 
-**Purpose**: Jira-style named confidentiality levels. Route `/admin/security/levels`, nav Admin > Workspace security > Issue security levels. Entitlement `security_levels` (Plus; lapsed workspace shows banner "Restrictions stay enforced; creating or editing levels needs Plus", read-only). Access: `security.level.read` (owners see only their levels), edit controls require `security.level.manage` (or owner for members).
+**Purpose**: Jira-style named confidentiality levels. Route `/admin/security-levels` (owner-approved Dec 5 2026, batch 44, B44-19; the earlier text said `/admin/security/levels`), nav Admin > Workspace security > Issue security levels. Entitlement `security_levels` (Plus; lapsed workspace shows banner "Restrictions stay enforced; creating or editing levels needs Plus", read-only). Access: `security.level.read` (owners see only their levels), edit controls require `security.level.manage` (or owner for members).
 
 **Layout**: left list of levels (name, colour chip with icon, `N issues` badge, `archived` filter toggle), right detail with tabs: **Overview**, **Members**, **Defaults**, **Preview and test**, **Access log**, and a top-level tab **Settings** next to the list.
 
