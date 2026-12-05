@@ -1,0 +1,48 @@
+== H4 catalog scan on target
+sequences | seq_demo_n_seq | seq_demo
+sequences | serial_demo_n_seq | serial_demo
+identity | seq_demo | n | a
+serial_default | serial_demo | n
+generated | gen_demo | total
+oid_columns | workspaces | tableoid
+oid_columns | users_proj | tableoid
+oid_columns | teams | tableoid
+oid_columns | issues | tableoid
+oid_columns | comments | tableoid
+oid_columns | issue_events | tableoid
+oid_columns | issue_events_2026_11 | tableoid
+oid_columns | issue_events_2026_12 | tableoid
+oid_columns | issue_events_2027_01 | tableoid
+oid_columns | labels | tableoid
+oid_columns | issue_labels | tableoid
+oid_columns | change_log | tableoid
+oid_columns | outbox | tableoid
+oid_columns | team_counters | tableoid
+oid_columns | workspace_sync | tableoid
+oid_columns | seq_demo | tableoid
+oid_columns | serial_demo | tableoid
+oid_columns | gen_demo | tableoid
+pg_largeobject_rows | 0
+pg_largeobject_metadata | 0
+== sequence state before fix (target) vs max(n)
+seq_demo|1|f|100
+serial_demo|1|f|100
+== insert without fix (draqen_app, tenant ctx)
+INSERT 0 1
+ROLLBACK
+== after setval(max+1000)
+BEGIN
+a17c5625-d9af-fc6d-06f8-e5cc8bf073cc
+1101
+INSERT 0 1
+1101
+INSERT 0 1
+ROLLBACK
+== generated column mismatches (total vs a+b on target; and src vs dst)
+dst mismatches|0
+dst rows|50
+pg_largeobject_rows | 0
+pg_largeobject_metadata | 0
+== demo: collision without sequence fix (60 inserts, seq reset to 1)
+ERROR:  syntax error at or near "\"
+ERROR:  duplicate key value violates unique constraint "serial_demo_pkey"

@@ -571,3 +571,12 @@ After: `build.py` 1,159 units, 0 problems; `merge.py` 447 atoms, 843 events, 0 c
 | `build/WAVE1-BATCH6.md`, `build/SEQUENCE.md`, `build/SKIP-LIST.md` | Batch 6 plan (8 units, 7.0 days, roles migration first), batch 5 done (U29 held), H16 to H18 updated, O28 |
 | `features/DECISIONS-ANSWERED.md`, `HANDOFF.md`, `PLAN-FOR-REVIEW.md`, `README-docs-index.md`, `tools/work-units/*`, `19-build-order.md`, `db/*` | Batch 30; regenerated: 1,174 units, 1,388.5 session-days, critical path 22.0 days, 0 problems; 447 atoms, 843 events, 0 conflicts; skip list 72 units, 82.0 days; `db/build.sh` 375 tables, 5,347 columns, ddl-check 0 failures on PostgreSQL 16 (542 statements), explorer 29/29 |
 
+
+## Dec 5 2026: S9 local part run (docs-only, no ADR or feature doc edited)
+
+| File | Change |
+|---|---|
+| `reports/S9-local-report.md` (new) | Local report of the tier-move spike: method, measured numbers per hypothesis H1..H13, role matrix, replica identity table, cut-over freeze table, findings F1..F9, doc changes required, proposal on ADR-013 and ADR-014 (status lines unchanged) |
+| `s9-local/` (new) | SQL, scripts, Go harness and one JSON per run |
+| `README.md` | Go/no-go row 9 (S9): "local part run", RDS/Neon/1M still PENDING |
+| Not changed | ADR-013, ADR-014 (status stays Proposed), `multi-company-deployment.md`, F00, F25, data-model docs: the report lists the proposed edits for the integrator |

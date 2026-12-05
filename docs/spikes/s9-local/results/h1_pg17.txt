@@ -1,0 +1,19 @@
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+sync states: r after 1 s
+change_log src_filtered=10000 dst=10000 dst_foreign=0 OK
+comments src_filtered=30000 dst=30000 dst_foreign=0 OK
+gen_demo src_filtered=50 dst=50 dst_foreign=0 OK
+issue_events src_filtered=50000 dst=50000 dst_foreign=0 OK
+issue_labels src_filtered=15000 dst=15000 dst_foreign=0 OK
+issues src_filtered=10000 dst=10000 dst_foreign=0 OK
+labels src_filtered=20 dst=20 dst_foreign=0 OK
+outbox src_filtered=10000 dst=10000 dst_foreign=0 OK
+seq_demo src_filtered=50 dst=50 dst_foreign=0 OK
+serial_demo src_filtered=50 dst=50 dst_foreign=0 OK
+team_counters src_filtered=5 dst=5 dst_foreign=0 OK
+teams src_filtered=5 dst=5 dst_foreign=0 OK
+users_proj src_filtered=20 dst=20 dst_foreign=0 OK
+workspaces src_filtered=1 dst=1 dst_foreign=0 OK
+workspace_sync src_filtered=1 dst=1 dst_foreign=0 OK
+dst log ERROR lines: 0
+after UPDATE/DELETE/INSERT-on-partition: dst version sum=60000 src=60000, issue_labels 14998/14998, events 50001/50001

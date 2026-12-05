@@ -1,0 +1,1 @@
+PGFLAGS=(-c wal_level=logical -c max_replication_slots=40 -c max_wal_senders=40 -c max_logical_replication_workers=16 -c max_sync_workers_per_subscription=4 -c max_worker_processes=32 -c max_wal_size=8GB -c shared_buffers=512MB -c max_connections=300)
