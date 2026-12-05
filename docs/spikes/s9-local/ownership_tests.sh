@@ -13,7 +13,7 @@ cleanup() {   # runs on every exit path: restores the identity comment, drops on
   [ -n "$PUBMADE" ] && docker exec $SRC psql -U postgres -d pool -qc "DROP PUBLICATION IF EXISTS $PUB" >/dev/null 2>&1
   [ -n "$SLOTMADE" ] && docker exec $SRC psql -U postgres -qc "SELECT pg_drop_replication_slot('$SLOT') WHERE EXISTS (SELECT 1 FROM pg_replication_slots WHERE slot_name='$SLOT')" >/dev/null 2>&1
 }
-trap cleanup EXIT
+trap 'cleanup; type trap_t8 >/dev/null 2>&1 && trap_t8' EXIT
 log "T3 connection identity: the source database comment is changed to a foreign value"; docker exec $SRC psql -U postgres -qc "COMMENT ON DATABASE pool IS 'foreign server'"; ./reset_tenant.sh m18
 ./run_one.sh idm m18 10000 -rate 50 -bg 0 -bgn 1 -pre 2s -post 2s -probe 0; log "  rc=$? $(head -c 200 results/idm.stderr)"; log "  after: $(cnt) locks=[$(ls .s9locks)] records=[$(ls .s9moves)]"
 docker exec $SRC psql -U postgres -qc "COMMENT ON DATABASE pool IS '$ORIG_COMMENT'"
@@ -42,12 +42,19 @@ if [ -n "$SENTINEL" ]; then
   rm -f .s9moves/$ID.created   # only because this test created it exclusively
 fi
 log "T8 dropped-marker: cleanup skips an object the harness already dropped (same-named replacement survives); positive control: without the marker it is dropped"
-R1=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n'); P1=pubt8_$R1; P2=pubt8_$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n'); M1=; M2=
-trap_t8() { [ -n "$M1" ] && docker exec $SRC psql -U postgres -d pool -qc "DROP PUBLICATION IF EXISTS $P1" >/dev/null 2>&1; [ -n "$M2" ] && docker exec $SRC psql -U postgres -d pool -qc "DROP PUBLICATION IF EXISTS $P2" >/dev/null 2>&1; rm -f .s9moves/t8_$R1.created .s9moves/t8_${R1}b.created; }
+R1=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n'); R2=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n'); P1=pubt8_$R1; P2=pubt8_$R2; M1=; M2=; REC1=; REC2=
+F1=.s9moves/t8_$R1.created; F2=.s9moves/t8_$R2.created
+trap_t8() {   # removes only what this test created successfully
+  [ -n "$M1" ] && docker exec $SRC psql -U postgres -d pool -qc "DROP PUBLICATION IF EXISTS $P1" >/dev/null 2>&1
+  [ -n "$M2" ] && docker exec $SRC psql -U postgres -d pool -qc "DROP PUBLICATION IF EXISTS $P2" >/dev/null 2>&1
+  [ -n "$REC1" ] && rm -f "$F1"; [ -n "$REC2" ] && rm -f "$F2"
+}
 if ! s9_has $SRC pool "select 1 from pg_publication where pubname='$P1'" && docker exec $SRC psql -U postgres -d pool -v ON_ERROR_STOP=1 -qc "CREATE PUBLICATION $P1 FOR TABLE teams"; then M1=1; fi
 if ! s9_has $SRC pool "select 1 from pg_publication where pubname='$P2'" && docker exec $SRC psql -U postgres -d pool -v ON_ERROR_STOP=1 -qc "CREATE PUBLICATION $P2 FOR TABLE teams"; then M2=1; fi
-if [ -n "$M1" ] && [ -n "$M2" ] && ( set -C; printf 'pub %s/pool/%s\ndropped pub %s/pool/%s\n' $SRC $P1 $SRC $P1 > .s9moves/t8_$R1.created ) 2>/dev/null && ( set -C; printf 'pub %s/pool/%s\n' $SRC $P2 > .s9moves/t8_${R1}b.created ) 2>/dev/null; then
-  s9_cleanup_record .s9moves/t8_$R1.created; s9_cleanup_record .s9moves/t8_${R1}b.created
+if ( set -C; printf 'pub %s/pool/%s\ndropped pub %s/pool/%s\n' $SRC $P1 $SRC $P1 > "$F1" ) 2>/dev/null; then REC1=1; fi
+if ( set -C; printf 'pub %s/pool/%s\n' $SRC $P2 > "$F2" ) 2>/dev/null; then REC2=1; fi
+if [ -n "$M1" ] && [ -n "$M2" ] && [ -n "$REC1" ] && [ -n "$REC2" ]; then
+  s9_cleanup_record "$F1"; s9_cleanup_record "$F2"
   log "  marked-dropped publication still exists: $(s9_has $SRC pool "select 1 from pg_publication where pubname='$P1'" && echo yes || echo no) (expected yes); unmarked one exists: $(s9_has $SRC pool "select 1 from pg_publication where pubname='$P2'" && echo yes || echo no) (expected no)"
 else log "  T8 objects or records could not be created; T8 skipped"; fi
 trap_t8

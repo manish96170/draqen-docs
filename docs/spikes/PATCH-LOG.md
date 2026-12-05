@@ -604,3 +604,7 @@ Per-invocation moves (unique id in object names, own record file, cleanup only o
 ### Dec 5 2026 (revision 7, PR #19 round 6)
 
 Subscription/slot recorded only on a successful CREATE (exit status), harness-dropped objects marked `dropped` in the move record and skipped by cleanup, T7 sentinel created exclusively, new T8, move record archived; numbers and verdicts unchanged. No ADR or feature doc edited.
+
+### Dec 5 2026 (revision 8, PR #19 round 7)
+
+Per-invocation temp dirs (mktemp -d + trap) instead of fixed /tmp paths, verify.sh refuses overwrites, T8 removes only what it created; H7, H1 exactness and ownership tests re-run and re-archived; numbers and verdicts unchanged. No ADR or feature doc edited.

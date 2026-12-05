@@ -1,4 +1,4 @@
-tenant b01: sync states r after 5 s
+tenant b01: sync states r after 4 s
 change_log rows src_filtered=100000 target=100000 OK
 comments rows src_filtered=300000 target=300000 OK
 gen_demo rows src_filtered=50 target=50 OK
@@ -14,5 +14,5 @@ teams rows src_filtered=5 target=5 OK
 users_proj rows src_filtered=20 target=20 OK
 workspaces rows src_filtered=1 target=1 OK
 workspace_sync rows src_filtered=1 target=1 OK
-row-hash bucket lines: src      176 target      176; differing lines: 0; foreign-row lines on target: 0
+row-hash bucket lines: src      174 target      174; differing lines: 0; foreign-row lines on target: 0
 subscriber log ERROR lines since the subscription was created: 0
