@@ -16,7 +16,7 @@ Context: Draqen uses a strict proprietary licence (DRAFT, see LICENSE in each re
 |---|---|---|---|
 | draqen-api (Go) | 32 modules in `go list -m all` | 12 compiled (all `./...` packages; test builds add none) | 20 |
 | draqen-ui (npm) | 768 | 15 (all MIT) | 753 |
-| draqen-mock-ui (npm) | 845 | 220 (lockfile `dev` flag false; includes build tools that runtime packages list as dependencies or optional peers, for example esbuild 0.28.2) | 625 |
+| draqen-mock-ui (npm) | 844 | 219 (lockfile `dev` flag false; includes build tools that runtime packages list as dependencies or optional peers, for example esbuild 0.28.2) | 625 |
 
 ## Classification
 
@@ -25,7 +25,7 @@ Permissive and fine to redistribute with attribution: MIT, ISC, BSD-2-Clause, BS
 Flagged classes searched (GPL, AGPL, LGPL, MPL, EPL, SSPL, BUSL, CC-BY-SA, Elastic, unknown):
 
 - **GPL, AGPL, LGPL, EPL, SSPL, BUSL, CC-BY-SA, Elastic: none** in any repo, at runtime or dev.
-- **elkjs (EPL-2.0 OR GPL-3.0-or-later): resolved.** draqen-mock-ui replaced it with an MIT stub (`vendor/elkjs-stub`, npm `overrides`, mermaid `layout: dagre`; commit eaf7b21). No ELK code is installed or shipped. Owner decision 1 of the Nov 24 audit is closed. draqen-ui never had it.
+- **elkjs (EPL-2.0 OR GPL-3.0-or-later): resolved.** draqen-mock-ui replaced it with a local stub authored in this repository (declares MIT in package.json but has no LICENSE file; `vendor/elkjs-stub`, npm `overrides`, mermaid `layout: dagre`; commit eaf7b21). No ELK code is installed or shipped. Owner decision 1 of the Nov 24 audit is closed. draqen-ui never had it.
 - **MPL-2.0, weak (file-level) copyleft, dev tooling only, not shipped:** axe-core 4.14.1 (ui, mock-ui; accessibility tests), lightningcss 1.33.0 and its 11 platform packages (mock-ui; 12 entries). Using unmodified tools during build or test does not place the product under MPL. Keep out of bundles.
 - **Dual licence with a permissive option:** dompurify 3.5.0 (`MPL-2.0 OR Apache-2.0`, mock-ui runtime): use under Apache-2.0 and say so in notices.
 - **Attribution-type data licence:** caniuse-lite 1.0.30001827 (CC-BY-4.0, dev data used by browserslist, not shipped; credit if ever redistributed).
@@ -39,7 +39,17 @@ Incompatible with a proprietary DRAFT licence repo distributing binaries: **noth
 ## Required attributions when distributing
 
 - Go binaries: reproduce MIT/ISC notices, BSD-2/3 notices (binary form must reproduce the notice, conditions and disclaimer), Apache-2.0 text for OpenTelemetry (otel, otel/trace), jsonschema/v6 and yaml.v3 (plus yaml.v3 NOTICE, Copyright 2011-2016 Canonical Ltd.), and the Go toolchain/stdlib BSD-3 notice. `THIRD-PARTY-NOTICES.md` in draqen-api lists them.
-- Browser bundles: MIT/ISC/BSD notices for the shipped runtime packages (ui: 15 packages, all MIT; mock-ui: 220 entries), Apache-2.0 for the Apache runtime packages (6 in mock-ui) and dompurify under Apache-2.0. Ship the notice file with the bundle or the product documentation.
+- Browser bundles: MIT/ISC/BSD notices for the shipped runtime packages (ui: 15 packages, all MIT; mock-ui: 219 entries), Apache-2.0 for the Apache runtime packages (6 in mock-ui) and dompurify under Apache-2.0. Ship the notice file with the bundle or the product documentation.
+
+## Distribution requirements
+
+The `THIRD-PARTY-NOTICES.md` files are inventories (name, version, licence, copyright). They do **not** replace the full licence and permission texts, nor the applicable NOTICE content, that must accompany any distribution of a binary or browser bundle. Before any distribution a release package must include:
+
+- the licence text of every shipped module or package (for Go: each module's LICENSE/COPYING file; for npm: each shipped package's LICENSE file);
+- the NOTICE content required by Apache-2.0 components, including yaml.v3 (Canonical NOTICE) now and the NOTICE files of `aws-sdk-go-v2` and `smithy-go` (plus the embedded BSD-3 notices) when the AWS SDK is added;
+- the dompurify Apache-2.0 election and, for the mock-ui `elkjs` stub, a decision on its own licence (it has no LICENSE file; see the mock-ui notices).
+
+This is tracked as a release-packaging item in `TODO.md` (generate a full licence-text bundle in CI, for example with `go-licenses` and `license-checker` output, before any distribution).
 
 ## Planned, not yet a dependency: AWS SDK for Go v2
 
