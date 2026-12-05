@@ -13,8 +13,11 @@ done
 s9_require_tenant $T
 mkdir -p .s9locks .s9moves
 mkdir ".s9locks/$T" 2>/dev/null || { echo "another move of tenant $T is running (lock .s9locks/$T); refusing" >&2; exit 3; }
-MOVEID=${S9_TEST_MOVEID:-$(openssl rand -hex 3)}      # S9_TEST_MOVEID exists only to test name collisions
-REC=".s9moves/$MOVEID.created"; : > "$REC"
+MOVEID=${S9_TEST_MOVEID:-$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')}   # 16 hex chars; S9_TEST_MOVEID exists only to test collisions
+case "$MOVEID" in *[!0-9a-f]*|"") echo "bad move id" >&2; rmdir ".s9locks/$T"; exit 2;; esac
+REC=".s9moves/$MOVEID.created"
+# exclusive creation of the record (noclobber): a colliding id is refused, never truncated or shared
+if ! ( set -C; : > "$REC" ) 2>/dev/null; then echo "move record $REC already exists (id collision); refusing" >&2; rmdir ".s9locks/$T"; exit 3; fi
 DB=t_${T}_$MOVEID; DBMADE=
 cleanup() { s9_cleanup_record "$REC"; [ -n "$DBMADE" ] && s9_drop_db $DST $DB; rmdir ".s9locks/$T" 2>/dev/null; }
 trap cleanup EXIT

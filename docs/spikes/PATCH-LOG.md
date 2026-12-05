@@ -596,3 +596,7 @@ Strict ownership model for scripts and harness (create-and-record before any mut
 ### Dec 5 2026 (revision 5, PR #19 round 4)
 
 Per-invocation moves (unique id in object names, own record file, cleanup only of that record, per-tenant lock), ports/hosts derived from recorded containers with port/host/identity flags rejected, connection-identity comment check, `ownership_tests.sh` and one H6-style re-run; numbers and verdicts unchanged. No ADR or feature doc edited.
+
+### Dec 5 2026 (revision 6, PR #19 round 5)
+
+16-hex move id and exclusive record creation, ownership recorded only on a successful CREATE, ownership test with random names and conditional cleanup (+ T7 record collision), trailing whitespace stripped; test log and one H6-style run regenerated. Numbers and verdicts unchanged. No ADR or feature doc edited.

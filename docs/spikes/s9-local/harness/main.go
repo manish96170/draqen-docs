@@ -619,9 +619,9 @@ func main() {
 		copyStart = time.Now()
 		conn := fmt.Sprintf("host=%s dbname=pool user=%s", *fSrcHost, *fReplUser)
 		_, err = h.sysDst.Exec(ctx, fmt.Sprintf(`CREATE SUBSCRIPTION %s CONNECTION '%s' PUBLICATION %s WITH (copy_data=true, create_slot=true, slot_name='%s', streaming=on%s)`, subName, conn, pubName, slot, *fSubOpts))
-		recordIfExists(ctx, h.sysDst, `select 1 from pg_subscription where subname=$1`, subName, "sub", *fDstHost+"/"+dstdb+"/"+subName)
-		recordIfExists(ctx, h.sysSrc, `select 1 from pg_replication_slots where slot_name=$1`, slot, "slot", *fSrcHost+"/"+slot)
-		must(err)
+		must(err) // recorded as created only when the CREATE statement succeeded in this invocation
+		own("sub", *fDstHost+"/"+dstdb+"/"+subName)
+		own("slot", *fSrcHost+"/"+slot)
 
 		// lag sampler (heartbeat on target) + pg_stat_replication lags on source
 		var pgW, pgF, pgR []float64
@@ -934,8 +934,8 @@ func (h *harness) cutover(ctx context.Context, res *result, ws, ws8, name string
 	must(err)
 	own("pub", *fDstHost+"/"+h.dstName+"/pub_rev_"+ws8)
 	_, err = h.sysDst.Exec(ctx, fmt.Sprintf(`SELECT pg_create_logical_replication_slot('dqs9_rev_%s','pgoutput')`, ws8))
-	recordIfExists(ctx, h.sysDst, `select 1 from pg_replication_slots where slot_name=$1`, "dqs9_rev_"+ws8, "slot", *fDstHost+"/dqs9_rev_"+ws8)
 	must(err)
+	own("slot", *fDstHost+"/dqs9_rev_"+ws8)
 	steps["f_reverse_slot"] = ms(tf)
 	// (g) sequences
 	tg := time.Now()
@@ -981,7 +981,9 @@ func (h *harness) cutover(ctx context.Context, res *result, ws, ws8, name string
 		if err != nil {
 			res.Notes = append(res.Notes, "reverse subscription: "+err.Error())
 		}
-		recordIfExists(ctx, h.sysSrc, `select 1 from pg_subscription where subname=$1`, "sub_rev_"+ws8, "sub", *fSrcHost+"/pool/sub_rev_"+ws8)
+		if err == nil {
+			own("sub", *fSrcHost+"/pool/sub_rev_"+ws8)
+		}
 		h.revCreated = true
 		steps["i2_reverse_subscription_ms"] = ms(trv)
 	}
@@ -1095,7 +1097,9 @@ func (h *harness) rollback(ctx context.Context, res *result, ws, ws8 string, tab
 	var err error
 	if !h.revCreated {
 		_, err = h.sysSrc.Exec(ctx, fmt.Sprintf(`CREATE SUBSCRIPTION sub_rev_%s CONNECTION 'host=%s dbname=%s user=%s' PUBLICATION pub_rev_%s WITH (copy_data=false, create_slot=false, slot_name='dqs9_rev_%s', origin=any, run_as_owner=true)`, ws8, *fDstHost, dstdb, *fReplUser, ws8, ws8))
-		recordIfExists(ctx, h.sysSrc, `select 1 from pg_subscription where subname=$1`, "sub_rev_"+ws8, "sub", *fSrcHost+"/pool/sub_rev_"+ws8)
+		if err == nil {
+			own("sub", *fSrcHost+"/pool/sub_rev_"+ws8)
+		}
 		if err != nil {
 			rb["error"] = err.Error()
 			return
@@ -1315,14 +1319,6 @@ func mustNotExist(ctx context.Context, p *pgxpool.Pool, q, name string) {
 	if err == nil {
 		fmt.Fprintln(os.Stderr, "FATAL: object already exists, refusing to touch it:", name)
 		os.Exit(4)
-	}
-}
-
-// recordIfExists records an object that this run just created (or partly created)
-func recordIfExists(ctx context.Context, p *pgxpool.Pool, q, name, kind, rec string) {
-	var one int
-	if p.QueryRow(ctx, q, name).Scan(&one) == nil {
-		own(kind, rec)
 	}
 }
 

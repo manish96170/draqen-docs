@@ -6,9 +6,17 @@ cnt() { echo "pubs=$(docker exec $SRC psql -U postgres -d pool -Atc 'select coun
 W=$(wsid m18); W8=$(echo ${W//-/} | cut -c1-8)
 log "T1 normal move (10k, 200 tx/s, cut-over): freeze/oracle in results/v5_h6.json"; ./reset_tenant.sh m02; ./run_one.sh v5_h6 m02 10000 -rate 200 -bg 100 -bgn 5 -pre 8s -post 8s -probe 0; log "  after: $(cnt) locks=[$(ls .s9locks)] records=[$(ls .s9moves)]"
 log "T2 trailing connection/identity flags are rejected"; for f in "-srcport 1" "-tenant=m02" "--dstport=2" "-ownfile /dev/null"; do ./run_one.sh x m18 10000 $f 2>&1 | tail -1 | tee -a $OUT; done
+ORIG_COMMENT=$(docker exec $SRC psql -U postgres -Atc "select shobj_description(oid,'pg_database') from pg_database where datname='pool'")
+PUBMADE=; SLOTMADE=; PUB=; SLOT=
+cleanup() {   # runs on every exit path: restores the identity comment, drops only test objects whose creation succeeded here
+  docker exec $SRC psql -U postgres -qc "COMMENT ON DATABASE pool IS '$ORIG_COMMENT'" >/dev/null 2>&1
+  [ -n "$PUBMADE" ] && docker exec $SRC psql -U postgres -d pool -qc "DROP PUBLICATION IF EXISTS $PUB" >/dev/null 2>&1
+  [ -n "$SLOTMADE" ] && docker exec $SRC psql -U postgres -qc "SELECT pg_drop_replication_slot('$SLOT') WHERE EXISTS (SELECT 1 FROM pg_replication_slots WHERE slot_name='$SLOT')" >/dev/null 2>&1
+}
+trap cleanup EXIT
 log "T3 connection identity: the source database comment is changed to a foreign value"; docker exec $SRC psql -U postgres -qc "COMMENT ON DATABASE pool IS 'foreign server'"; ./reset_tenant.sh m18
 ./run_one.sh idm m18 10000 -rate 50 -bg 0 -bgn 1 -pre 2s -post 2s -probe 0; log "  rc=$? $(head -c 200 results/idm.stderr)"; log "  after: $(cnt) locks=[$(ls .s9locks)] records=[$(ls .s9moves)]"
-docker exec $SRC psql -U postgres -qc "COMMENT ON DATABASE pool IS 's9:$SRC:pool'"
+docker exec $SRC psql -U postgres -qc "COMMENT ON DATABASE pool IS '$ORIG_COMMENT'"
 log "T4 concurrent move of the same tenant is refused by the lock; the first move is not disturbed"; ./reset_tenant.sh m18
 ./run_one.sh A m18 10000 -rate 50 -bg 0 -bgn 1 -pre 20s -cut=false -probe 0 >/dev/null 2>&1 & sleep 12
 log "  while A runs: $(cnt) locks=[$(ls .s9locks)]"; ./run_one.sh B m18 10000 -rate 50 -bg 0 -bgn 1 -pre 3s -cut=false -probe 0 2>&1 | tee -a $OUT; log "  B rc=${PIPESTATUS[0]}; A's objects still there: $(cnt)"; wait; log "  after A: $(cnt) locks=[$(ls .s9locks)] records=[$(ls .s9moves)]"
@@ -19,8 +27,13 @@ log "  after A2: $(cnt)"; python3 -c "
 import json
 for n in ['A2','B2']:
     d=json.load(open('results/%s.json'%n)); print('  ',n,{k:d[k] for k in ['lost','markers_with_wrong_row_counts','acked_tx'] if k in d})" | tee -a $OUT
-log "T6 name collision: foreign publication and slot carry this invocation's exact names (S9_TEST_MOVEID)"; ./reset_tenant.sh m18
-docker exec $SRC psql -U postgres -d pool -qc "CREATE PUBLICATION pub_move_${W8}_aaaaaa FOR TABLE teams"; docker exec $SRC psql -U postgres -qc "SELECT pg_create_logical_replication_slot('dqs9_move_${W8}_aaaaaa','pgoutput')" >/dev/null
-S9_TEST_MOVEID=aaaaaa ./run_one.sh coll m18 10000 -rate 50 -bg 0 -bgn 1 -pre 2s -post 2s -probe 0; log "  rc=$? $(head -c 160 results/coll.stderr)"
+log "T6 name collision: a foreign publication and slot carry this invocation's exact names (random suffix, created and dropped by this test only if its own creation succeeded)"; ./reset_tenant.sh m18
+SFX=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n'); PUB=pub_move_${W8}_$SFX; SLOT=dqs9_move_${W8}_$SFX
+if ! s9_has $SRC pool "select 1 from pg_publication where pubname='$PUB'"; then docker exec $SRC psql -U postgres -d pool -v ON_ERROR_STOP=1 -qc "CREATE PUBLICATION $PUB FOR TABLE teams" && PUBMADE=1; fi
+if ! s9_has $SRC postgres "select 1 from pg_replication_slots where slot_name='$SLOT'"; then docker exec $SRC psql -U postgres -v ON_ERROR_STOP=1 -qc "SELECT pg_create_logical_replication_slot('$SLOT','pgoutput')" >/dev/null && SLOTMADE=1; fi
+[ -n "$PUBMADE" ] && [ -n "$SLOTMADE" ] || { log "  test objects could not be created; test aborted"; exit 1; }
+S9_TEST_MOVEID=$SFX ./run_one.sh coll m18 10000 -rate 50 -bg 0 -bgn 1 -pre 2s -post 2s -probe 0; log "  rc=$? $(head -c 160 results/coll.stderr)"
 log "  foreign objects afterwards: pub=[$(docker exec $SRC psql -U postgres -d pool -Atc 'select pubname from pg_publication')] slot=[$(docker exec $SRC psql -U postgres -Atc 'select slot_name from pg_replication_slots')] records=[$(ls .s9moves)] locks=[$(ls .s9locks)] target dbs=[$(docker exec $DST psql -U postgres -Atc "select datname from pg_database where datname like 't_m18%'")]"
-docker exec $SRC psql -U postgres -d pool -qc "DROP PUBLICATION pub_move_${W8}_aaaaaa"; docker exec $SRC psql -U postgres -qc "SELECT pg_drop_replication_slot('dqs9_move_${W8}_aaaaaa')" >/dev/null
+log "T7 move-record collision: a record with the chosen id already exists -> refused, not truncated"; ./reset_tenant.sh m18
+mkdir -p .s9moves; ID=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n'); echo "sentinel" > .s9moves/$ID.created
+S9_TEST_MOVEID=$ID ./run_one.sh rec m18 10000 -rate 50 -bg 0 -bgn 1 -pre 2s -post 2s -probe 0; log "  rc=$? record still: $(cat .s9moves/$ID.created) locks=[$(ls .s9locks)]"; rm -f .s9moves/$ID.created
