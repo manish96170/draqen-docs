@@ -24,7 +24,8 @@ Done: integration-tag guard computed with `go list`; strict allow-file checks. N
 - The allow rows still expire 2027-01-31; before then a real `dq gen --check` and a tagged integration test must exist.
 
 ### 2.2 api #77, F00-U105 config tables
-Migration `20260101000710` creates `config_epochs`, `config_drafts`, `config_versions`. Deviations flagged for the owner (none is decided):
+(Status: the deviations below were settled by batch 46, B46-8; the text is kept as the historical finding.)
+Migration `20260101000710` creates `config_epochs`, `config_drafts`, `config_versions`. Deviations flagged for the owner (at the time of the PR; settled in batch 46):
 - `config_epochs.id` is forced by `migrationlint`; data-model 3.31 differs.
 - `created_at` and `updated_at` follow data-model 03 section 2, with `config_versions` having `created_at` only; the DDL fix-pass says `updated_at`: the two sources conflict.
 - `draqen_app` receives DELETE on drafts and versions.
@@ -33,7 +34,7 @@ Migration `20260101000710` creates `config_epochs`, `config_drafts`, `config_ver
 - Future foreign keys (`workspace_blueprint_applications.draft_id`, `rules.config_version_id`) interact with purge and prune.
 
 ### 2.3 api #76, F00-U15 pure-Go adapters
-Provided: SQS publisher on a plain `queue.Queue`; `SQSHandler` with FIFO detected through the event source ARN; `PublishError{Unsent}`; API Gateway v2 and Function URL adapter; EventBridge tick. The Floci smoke moved to F00-U30. OPEN, owner:
+Provided: SQS publisher on a plain `queue.Queue`; `SQSHandler` with FIFO detected through the event source ARN; `PublishError{Unsent}`; API Gateway v2 and Function URL adapter; EventBridge tick. The Floci smoke moved to F00-U30. OPEN, owner at the time of the PR (resolved by batch 46, B46-1 to B46-4):
 - The SQS relay transport needs an atomic position fence that SQS cannot give; the contract needs a design (`FencedSQS` was removed from the PR).
 - A production fence store.
 - Job-ID semantics (`Message` has no id field).
@@ -78,15 +79,15 @@ Open items A to I (owner or follow-up unit):
 - Earlier lessons (stalled subagents, wrong session id, read CI on the new head) still apply.
 
 ## 5. Docs side: S9 local report
-`docs/spikes/reports/S9-local-report.md`: verdict GO-WITH-CHANGES for `logical_replication` on PG16; PG15 and PG17 only H1; RDS, Neon and 1M-scale arms NOT RUN. The recommendation is a PROPOSAL to accept ADR-014 and ADR-013 under conditions. The ADR status lines are unchanged (Proposed) until the owner decides.
+`docs/spikes/reports/S9-local-report.md`: verdict GO-WITH-CHANGES for `logical_replication` on PG16; PG15 and PG17 only H1; RDS, Neon and 1M-scale arms NOT RUN. (Historical: written before batch 46.) The recommendation was a PROPOSAL to accept ADR-014 and ADR-013 under conditions. Batch 46 (B46-9) accepted both and edited the ADR status lines.
 
 ## 6. Owner decisions and actions now waiting
-1. Open items of 2.2 to 2.5 that name the owner: SQS fence design, job-ID semantics, standard-queue dedupe, DLQ recorder failure, canonical form for big numbers, `Outcome`/`Resolve`/`ConflictToken` API shape, `DirectPublish` source, API-profile transaction-only queue, `config_epochs.id` and timestamp deviations.
-2. ADR-013 and ADR-014 acceptance proposal (section 5).
-3. AWS role trust policy from `draqen-api` #74 body (repo, ref `main`, environment `dev`); verify the `dev` deployment-branch rule.
-4. `GITLEAKS_LICENSE`; ownership of `draqen.dev`; dependency licence audit including the AWS SDK once it is added (not in `go.mod` at `473e66c9`).
-5. `deploy-dev` approvals (approve only for an intended deploy).
-6. Before 2027-01-31: a real `dq gen --check` and a tagged integration test (the allow rows expire).
+1. **RESOLVED by batch 46 (B46-1 to B46-8, Dec 5 2026, recommended answers).** Open items of 2.2 to 2.5 that name the owner: SQS fence design, job-ID semantics, standard-queue dedupe, DLQ recorder failure, canonical form for big numbers, `Outcome`/`Resolve`/`ConflictToken` API shape, `DirectPublish` source, API-profile transaction-only queue, `config_epochs.id` and timestamp deviations.
+2. **RESOLVED by batch 46 (B46-9): ADR-013 and ADR-014 Accepted under the S9 conditions.** Acceptance proposal (section 5).
+3. (OPEN, external owner action) AWS role trust policy from `draqen-api` #74 body (repo, ref `main`, environment `dev`); verify the `dev` deployment-branch rule.
+4. (OPEN) `GITLEAKS_LICENSE`; ownership of `draqen.dev`; dependency licence audit including the AWS SDK once it is added (not in `go.mod` at `473e66c9`).
+5. (OPEN) `deploy-dev` approvals (approve only for an intended deploy).
+6. (OPEN) Before 2027-01-31: a real `dq gen --check` and a tagged integration test (the allow rows expire).
 
 ## 7. Next code candidates (read from `work-units.json` and the rows; not approved)
 - F00-U24 binaries (deps U15 and U23, both merged): ready on dependencies; must carry the U23 and U15 hand-offs of 2.5.

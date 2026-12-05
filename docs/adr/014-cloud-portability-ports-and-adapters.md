@@ -1,8 +1,8 @@
 # ADR-014: Cloud portability through ports and adapters (AWS, GCP, OCI, VM, on-prem)
 
-Status: **Proposed (Nov 20 2026)**, owner review pending. Details, audit and units: `portability.md`; diagrams `diagrams/A12-portability.md`; units `features/F27-infra-deploy-observability.md` section 16 (I47-I69) and section 20.
+Status: **Accepted (Dec 5 2026, batch 46 B46-9)** after the local part of S9 (adds the per-engine `logical_replication` and `row_filter` capability, PG >= 15). (Was: Proposed, Nov 20 2026.) Details, audit and units: `portability.md`; diagrams `diagrams/A12-portability.md`; units `features/F27-infra-deploy-observability.md` section 16 (I47-I69) and section 20.
 
-**Stage 1 review note (Dec 4 2026):** the status word is unchanged. The ports package unit F27-I47 merged in Wave 1 batch 2 (batch 24) while this ADR is Proposed, so code relies on the ports-and-adapters decision without a recorded owner acceptance (register: ADR-014, SUS-10).
+**Stage 1 review note (Dec 4 2026, HISTORICAL: superseded by the Accepted status line above, batch 46):** the status word was unchanged then. The ports package unit F27-I47 merged in Wave 1 batch 2 (batch 24) while this ADR was Proposed, so code relied on the decision without a recorded owner acceptance (register: ADR-014, SUS-10); the acceptance is now recorded (batch 46).
 
 ## Context
 ADR-011 made AWS serverless the first production target and ADR-005 promised GCP and on-prem "through the `http` adapter". Owner question (Nov 20): can Draqen also run on EC2/VM, GCP Cloud Run/Functions and Oracle Cloud (OCI, with an Always Free tier), or any cloud, by choosing adapters rather than rewriting? An audit of the docs found 27 AWS touch points (`portability.md` section 2). The schema and the domain code are provider-neutral; the platform edge (Lambda handlers, SQS, EventBridge, SES inbound, S3 presigned POST and Object Lock, KMS/SSM, CloudWatch EMF, CloudFront, RDS IAM auth) is not.
