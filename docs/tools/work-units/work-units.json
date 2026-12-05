@@ -266,7 +266,7 @@
    "level_after_spikes": 3,
    "duration_days": 2.0,
    "earliest_finish_days": 6.0,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F00:U07",
@@ -2107,7 +2107,7 @@
    "level_after_spikes": 3,
    "duration_days": 1.0,
    "earliest_finish_days": 5.0,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F00:U58",
@@ -2144,7 +2144,7 @@
    "level_after_spikes": 4,
    "duration_days": 2.0,
    "earliest_finish_days": 7.0,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F00:U59",
@@ -2956,7 +2956,7 @@
    "level_after_spikes": 4,
    "duration_days": 1.0,
    "earliest_finish_days": 7.0,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F00:U82",
@@ -4036,7 +4036,7 @@
    "level_after_spikes": 5,
    "duration_days": 1.0,
    "earliest_finish_days": 8.0,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F01:F01-U01",
@@ -6410,10 +6410,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -6680,10 +6680,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -6901,10 +6901,10 @@
     "F02:F02-29",
     "F02:F02-30"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -7003,10 +7003,10 @@
     "F02:F02-36",
     "F02:F02-37"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 18.5,
+   "earliest_finish_days": 19.5,
    "on_critical_path": false
   },
   {
@@ -7099,7 +7099,7 @@
    "paths": [
     "db/migrations/identity/<ts>_*.sql"
    ],
-   "deps_raw": "F00-U06, F00-U58",
+   "deps_raw": "F00-U06, F00-U58, F00-U112",
    "acceptance": "creates the identity tables of `db/schema.json` domain 01 except the two F02-02 creates (`invitation_shares`, `access_review_items`) as 01 section 3 defines them, in the tier order of `db/migrations-order.md` (launch 0002, GA 0008, later 0014); `trg_bump_authz_version` on the 01 section 4 table list, `trg_ensure_owner_exists`, protected-atom triggers; the deferred FKs of step 14 land after the 02, 03, 04 and 05 base units; ENABLE and FORCE RLS on every tenant table; apply and the RLS test suite of step 17 (cross-tenant read and write fail closed, missing GUC fails closed) pass; F02-02 then applies on top",
    "size": "L",
    "parallel_with": "F02-02",
@@ -7107,7 +7107,8 @@
    "slice": "",
    "deps": [
     "F00:U06",
-    "F00:U58"
+    "F00:U58",
+    "F00:U112"
    ],
    "soft_deps": [],
    "external": [],
@@ -7115,12 +7116,13 @@
    "deps_resolved": [
     "F00:U00",
     "F00:U06",
+    "F00:U112",
     "F00:U58"
    ],
-   "level": 5,
-   "level_after_spikes": 5,
+   "level": 6,
+   "level_after_spikes": 6,
    "duration_days": 2.0,
-   "earliest_finish_days": 9.0,
+   "earliest_finish_days": 10.0,
    "on_critical_path": false
   },
   {
@@ -9457,10 +9459,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -9493,10 +9495,10 @@
     "F04:F04-U20",
     "F04:F04-U25"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 17.5,
    "on_critical_path": false
   },
   {
@@ -9607,10 +9609,10 @@
     "F04:F04-U26",
     "F04:F04-U27"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 18.5,
    "on_critical_path": false
   },
   {
@@ -9652,10 +9654,10 @@
     "F04:F04-U33",
     "F04:F04-U36"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -9827,10 +9829,10 @@
     "F04:F04-U25",
     "F04:F04-U37"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -9863,10 +9865,10 @@
     "F04:F04-U11",
     "F04:F04-U34"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 18.5,
    "on_critical_path": false
   },
   {
@@ -10046,10 +10048,10 @@
     "F00:U00",
     "F04:F04-U26"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -10128,10 +10130,10 @@
     "F04:F04-U24",
     "F26:F26-U21"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -11560,10 +11562,10 @@
     "F05:F05-U16",
     "F26:F26-U02"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -11597,10 +11599,10 @@
     "F05:F05-U02",
     "F26:F26-U42"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -11636,10 +11638,10 @@
     "F05:F05-U21",
     "F08:F08-U31"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 26.0,
+   "earliest_finish_days": 27.0,
    "on_critical_path": false
   },
   {
@@ -13780,10 +13782,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -13970,10 +13972,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -14123,10 +14125,10 @@
     "F07:F07-U22",
     "F07:F07-U23"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -14191,10 +14193,10 @@
     "F00:U00",
     "F07:F07-U18"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 17.5,
    "on_critical_path": false
   },
   {
@@ -14493,10 +14495,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": true
   },
   {
@@ -14530,10 +14532,10 @@
     "F00:U00",
     "F08:F08-U05"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": true
   },
   {
@@ -14604,10 +14606,10 @@
     "F08:F08-U05",
     "F08:F08-U06"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 19.0,
+   "earliest_finish_days": 20.0,
    "on_critical_path": true
   },
   {
@@ -14685,10 +14687,10 @@
     "F08:F08-U07",
     "F08:F08-U08"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 21.0,
+   "earliest_finish_days": 22.0,
    "on_critical_path": true
   },
   {
@@ -14723,10 +14725,10 @@
     "F00:U00",
     "F08:F08-U10"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 23.0,
+   "earliest_finish_days": 24.0,
    "on_critical_path": true
   },
   {
@@ -14761,10 +14763,10 @@
     "F08:F08-U10",
     "F08:F08-U19"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 23.0,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -14797,10 +14799,10 @@
     "F00:U00",
     "F08:F08-U10"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 1.0,
-   "earliest_finish_days": 22.0,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -14911,10 +14913,10 @@
     "F08:F08-U10",
     "F08:F08-U11"
    ],
-   "level": 15,
-   "level_after_spikes": 15,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 2.0,
-   "earliest_finish_days": 25.0,
+   "earliest_finish_days": 26.0,
    "on_critical_path": true
   },
   {
@@ -14955,10 +14957,10 @@
     "F08:F08-U10",
     "F08:F08-U14"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 23.0,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -14990,10 +14992,10 @@
     "F00:U00",
     "F08:F08-U10"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 1.0,
-   "earliest_finish_days": 22.0,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -15187,10 +15189,10 @@
     "F08:F08-U07",
     "F08:F08-U10"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 23.0,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -15222,10 +15224,10 @@
     "F00:U00",
     "F08:F08-U08"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 21.0,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -15257,10 +15259,10 @@
     "F00:U00",
     "F08:F08-U10"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 1.0,
-   "earliest_finish_days": 22.0,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -15308,10 +15310,10 @@
     "F08:F08-U17",
     "F08:F08-U18"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 26.0,
+   "earliest_finish_days": 27.0,
    "on_critical_path": false
   },
   {
@@ -15346,10 +15348,10 @@
     "F08:F08-U10",
     "F08:F08-U17"
    ],
-   "level": 15,
-   "level_after_spikes": 15,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 24.0,
+   "earliest_finish_days": 25.0,
    "on_critical_path": false
   },
   {
@@ -15443,10 +15445,10 @@
     "F08:F08-U17",
     "F08:F08-U18"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 2.0,
-   "earliest_finish_days": 27.0,
+   "earliest_finish_days": 28.0,
    "on_critical_path": true
   },
   {
@@ -15534,10 +15536,10 @@
     "F08:F08-U28",
     "F08:F08-U29"
    ],
-   "level": 17,
-   "level_after_spikes": 17,
+   "level": 18,
+   "level_after_spikes": 18,
    "duration_days": 0.5,
-   "earliest_finish_days": 27.5,
+   "earliest_finish_days": 28.5,
    "on_critical_path": true
   },
   {
@@ -15576,10 +15578,10 @@
     "F26:F26-U07",
     "F26:F26-U45"
    ],
-   "level": 15,
-   "level_after_spikes": 15,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 2.0,
-   "earliest_finish_days": 25.0,
+   "earliest_finish_days": 26.0,
    "on_critical_path": false
   },
   {
@@ -15627,10 +15629,10 @@
     "F08:F08-U33",
     "F11:F11-34"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 26.0,
+   "earliest_finish_days": 27.0,
    "on_critical_path": false
   },
   {
@@ -15665,10 +15667,10 @@
     "F11:F11-34",
     "F26:F26-U06"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -15708,10 +15710,10 @@
     "F05:F05-U21",
     "F08:F08-U31"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 26.0,
+   "earliest_finish_days": 27.0,
    "on_critical_path": false
   },
   {
@@ -15745,10 +15747,10 @@
     "F05:F05-U37",
     "F08:F08-U31"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 0.5,
-   "earliest_finish_days": 25.5,
+   "earliest_finish_days": 26.5,
    "on_critical_path": false
   },
   {
@@ -15784,10 +15786,10 @@
     "F04:F04-U42",
     "F08:F08-U31"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 26.0,
+   "earliest_finish_days": 27.0,
    "on_critical_path": false
   },
   {
@@ -15823,10 +15825,10 @@
     "F04:F04-U45",
     "F08:F08-U31"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 26.0,
+   "earliest_finish_days": 27.0,
    "on_critical_path": false
   },
   {
@@ -15867,10 +15869,10 @@
     "F09:F09-12",
     "F17:F17-U50"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 0.5,
-   "earliest_finish_days": 25.5,
+   "earliest_finish_days": 26.5,
    "on_critical_path": false
   },
   {
@@ -15906,10 +15908,10 @@
     "F08:F08-U31",
     "F26:F26-U57"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 26.0,
+   "earliest_finish_days": 27.0,
    "on_critical_path": false
   },
   {
@@ -15948,10 +15950,10 @@
     "F08:F08-U11",
     "F08:F08-U17"
    ],
-   "level": 15,
-   "level_after_spikes": 15,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 24.0,
+   "earliest_finish_days": 25.0,
    "on_critical_path": false
   },
   {
@@ -16035,10 +16037,10 @@
     "F08:F08-U38",
     "F08:F08-U39"
    ],
-   "level": 17,
-   "level_after_spikes": 17,
+   "level": 18,
+   "level_after_spikes": 18,
    "duration_days": 1.0,
-   "earliest_finish_days": 27.0,
+   "earliest_finish_days": 28.0,
    "on_critical_path": false
   },
   {
@@ -16076,10 +16078,10 @@
     "F08:F08-U09",
     "F08:F08-U22"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 19.0,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -17262,10 +17264,10 @@
     "F17:F17-U07",
     "F17:F17-U18"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -17304,10 +17306,10 @@
     "F09:F09-29",
     "F09:F09-30"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 0.5,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 18.5,
    "on_critical_path": false
   },
   {
@@ -18790,10 +18792,10 @@
     "F10:U-F10-35",
     "F26:F26-U21"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -19529,10 +19531,10 @@
     "F10:U-F10-62",
     "F10:U-F10-71"
    ],
-   "level": 15,
-   "level_after_spikes": 15,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 21.5,
+   "earliest_finish_days": 22.5,
    "on_critical_path": false
   },
   {
@@ -19646,10 +19648,10 @@
     "F10:U-F10-41",
     "F10:U-F10-59"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 0.5,
-   "earliest_finish_days": 20.5,
+   "earliest_finish_days": 21.5,
    "on_critical_path": false
   },
   {
@@ -19684,10 +19686,10 @@
     "F10:U-F10-40",
     "F10:U-F10-41"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 1.0,
-   "earliest_finish_days": 21.0,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -21668,10 +21670,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -21709,10 +21711,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -21745,10 +21747,10 @@
     "F12:F12-U17",
     "F12:F12-U18"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -21783,10 +21785,10 @@
     "F12:F12-U12",
     "F12:F12-U17"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -21819,10 +21821,10 @@
     "F12:F12-U09",
     "F12:F12-U17"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -21892,10 +21894,10 @@
     "F12:F12-U10",
     "F12:F12-U17"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -21930,10 +21932,10 @@
     "F12:F12-U19",
     "F12:F12-U33"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 2.0,
-   "earliest_finish_days": 19.0,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -22000,10 +22002,10 @@
     "F00:U00",
     "F12:F12-U19"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 18.5,
    "on_critical_path": false
   },
   {
@@ -22201,10 +22203,10 @@
     "F12:F12-U28",
     "F12:F12-U29"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -22447,10 +22449,10 @@
     "F12:F12-U19",
     "F12:F12-U34"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -22486,10 +22488,10 @@
     "F12:F12-U19",
     "F12:F12-U34"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -22571,10 +22573,10 @@
     "F12:F12-U37",
     "F12:F12-U38"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 19.0,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -22650,10 +22652,10 @@
     "F12:F12-U24",
     "F12:F12-U33"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -25733,7 +25735,7 @@
     "db/migrations/service_desk/<ts>_seed_service_desk_blueprint.sql",
     "db/migrations/service_desk/<ts>_create_triggers_and_constraints.sql"
    ],
-   "deps_raw": "F00-U06, F00-U58",
+   "deps_raw": "F00-U06, F00-U58, F00-U112",
    "acceptance": "creates the 40 tables listed in COUNT-CHANGE-PROPOSAL.md as 05 section 3 defines them (not `customer_projects`, `email_templates`, `queue_rr_state`), in the order of the 13 steps, with the deferred FKs of step 2 and the five `SECURITY DEFINER` and claim functions of step 11, step 5 (columns on `issues`, owned by 02, ordered here) in a separate non-transactional file with `CONCURRENTLY` indexes, step 12 as idempotent blueprint JSON in the `blueprints` table of 03, immutability triggers of step 13, RLS in the file of its table; F14-U-01, F15-U01 and F16-U01 then apply on top",
    "size": "L",
    "parallel_with": "none",
@@ -25741,7 +25743,8 @@
    "slice": "",
    "deps": [
     "F00:U06",
-    "F00:U58"
+    "F00:U58",
+    "F00:U112"
    ],
    "soft_deps": [],
    "external": [],
@@ -25749,12 +25752,13 @@
    "deps_resolved": [
     "F00:U00",
     "F00:U06",
+    "F00:U112",
     "F00:U58"
    ],
-   "level": 5,
-   "level_after_spikes": 5,
+   "level": 6,
+   "level_after_spikes": 6,
    "duration_days": 2.0,
-   "earliest_finish_days": 9.0,
+   "earliest_finish_days": 10.0,
    "on_critical_path": true
   },
   {
@@ -27316,10 +27320,10 @@
     "F16:F16-U01",
     "F16:F16-U10"
    ],
-   "level": 6,
-   "level_after_spikes": 6,
+   "level": 7,
+   "level_after_spikes": 7,
    "duration_days": 2.0,
-   "earliest_finish_days": 11.0,
+   "earliest_finish_days": 12.0,
    "on_critical_path": true
   },
   {
@@ -27351,10 +27355,10 @@
     "F00:U00",
     "F16:F16-U12"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 8,
+   "level_after_spikes": 8,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.0,
+   "earliest_finish_days": 13.0,
    "on_critical_path": true
   },
   {
@@ -27386,10 +27390,10 @@
     "F16:F16-U11",
     "F16:F16-U12"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 8,
+   "level_after_spikes": 8,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.0,
+   "earliest_finish_days": 13.0,
    "on_critical_path": false
   },
   {
@@ -27488,10 +27492,10 @@
     "F00:U00",
     "F16:F16-U12"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 8,
+   "level_after_spikes": 8,
    "duration_days": 1.0,
-   "earliest_finish_days": 12.0,
+   "earliest_finish_days": 13.0,
    "on_critical_path": false
   },
   {
@@ -27530,10 +27534,10 @@
     "F16:F16-U14",
     "F16:F16-U16"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 9,
+   "level_after_spikes": 9,
    "duration_days": 2.0,
-   "earliest_finish_days": 14.0,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -27566,10 +27570,10 @@
     "F00:U00",
     "F16:F16-U18"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.0,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -27840,10 +27844,10 @@
     "F16:F16-U18",
     "F16:F16-U19"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -27908,10 +27912,10 @@
     "F16:F16-U18",
     "F16:F16-U19"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -28040,10 +28044,10 @@
     "F16:F16-U27",
     "F16:F16-U28"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 17.5,
    "on_critical_path": false
   },
   {
@@ -28113,10 +28117,10 @@
     "F16:F16-U14",
     "F16:F16-U30"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 9,
+   "level_after_spikes": 9,
    "duration_days": 0.5,
-   "earliest_finish_days": 12.5,
+   "earliest_finish_days": 13.5,
    "on_critical_path": false
   },
   {
@@ -28150,10 +28154,10 @@
     "F16:F16-U24",
     "F16:F16-U31"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 0.5,
-   "earliest_finish_days": 13.0,
+   "earliest_finish_days": 14.0,
    "on_critical_path": false
   },
   {
@@ -28761,10 +28765,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -28794,10 +28798,10 @@
     "F00:U00",
     "F17:F17-U17"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 17.5,
    "on_critical_path": false
   },
   {
@@ -29036,10 +29040,10 @@
     "F17:F17-U19",
     "F17:F17-U20"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 18.5,
    "on_critical_path": false
   },
   {
@@ -29410,10 +29414,10 @@
     "F17:F17-U11",
     "F26:F26-U21"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -29487,10 +29491,10 @@
     "F17:F17-U20",
     "F17:F17-U49"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -29663,10 +29667,10 @@
     "F12:F12-U01",
     "F12:F12-U17"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -29702,10 +29706,10 @@
     "F18:F18-04",
     "F18:F18-05"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -29781,10 +29785,10 @@
     "F18:F18-06",
     "F18:F18-07"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -29824,10 +29828,10 @@
     "F18:F18-05",
     "F18:F18-07"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 2.0,
-   "earliest_finish_days": 19.0,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -29861,10 +29865,10 @@
     "F18:F18-07",
     "F18:F18-09"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -29968,10 +29972,10 @@
     "F00:U00",
     "F18:F18-09"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -30002,10 +30006,10 @@
     "F00:U00",
     "F18:F18-09"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -30039,10 +30043,10 @@
     "F18:F18-07",
     "F18:F18-09"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -30078,10 +30082,10 @@
     "F18:F18-11",
     "F18:F18-12"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -30113,10 +30117,10 @@
     "F00:U00",
     "F18:F18-09"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -30150,10 +30154,10 @@
     "F00:U00",
     "F18:F18-08"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 1.0,
-   "earliest_finish_days": 21.0,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -30203,10 +30207,10 @@
     "F18:F18-17",
     "F18:F18-18"
    ],
-   "level": 15,
-   "level_after_spikes": 15,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 1.0,
-   "earliest_finish_days": 22.0,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -30242,10 +30246,10 @@
     "F18:F18-13",
     "F18:F18-14"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 0.5,
-   "earliest_finish_days": 20.5,
+   "earliest_finish_days": 21.5,
    "on_critical_path": false
   },
   {
@@ -30277,10 +30281,10 @@
     "F00:U00",
     "F18:F18-19"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 23.0,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -30311,10 +30315,10 @@
     "F00:U00",
     "F18:F18-19"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 2.0,
-   "earliest_finish_days": 24.0,
+   "earliest_finish_days": 25.0,
    "on_critical_path": false
   },
   {
@@ -30347,10 +30351,10 @@
     "F00:U00",
     "F18:F18-22"
    ],
-   "level": 17,
-   "level_after_spikes": 17,
+   "level": 18,
+   "level_after_spikes": 18,
    "duration_days": 2.0,
-   "earliest_finish_days": 26.0,
+   "earliest_finish_days": 27.0,
    "on_critical_path": false
   },
   {
@@ -30381,10 +30385,10 @@
     "F00:U00",
     "F18:F18-19"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 23.0,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -30419,10 +30423,10 @@
     "F00:U00",
     "F18:F18-19"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 23.0,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -30487,10 +30491,10 @@
     "F00:U00",
     "F18:F18-19"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 0.5,
-   "earliest_finish_days": 22.5,
+   "earliest_finish_days": 23.5,
    "on_critical_path": false
   },
   {
@@ -30522,10 +30526,10 @@
     "F18:F18-19",
     "F18:F18-25"
    ],
-   "level": 17,
-   "level_after_spikes": 17,
+   "level": 18,
+   "level_after_spikes": 18,
    "duration_days": 1.0,
-   "earliest_finish_days": 24.0,
+   "earliest_finish_days": 25.0,
    "on_critical_path": false
   },
   {
@@ -30564,10 +30568,10 @@
     "F18:F18-24",
     "F18:F18-25"
    ],
-   "level": 18,
-   "level_after_spikes": 18,
+   "level": 19,
+   "level_after_spikes": 19,
    "duration_days": 0.5,
-   "earliest_finish_days": 26.5,
+   "earliest_finish_days": 27.5,
    "on_critical_path": false
   },
   {
@@ -32535,10 +32539,10 @@
     "F18:F18-05",
     "F20:F20-U12"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -32941,10 +32945,10 @@
     "F18:F18-05",
     "F20:F20-U19"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 2.0,
-   "earliest_finish_days": 19.0,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -32979,10 +32983,10 @@
     "F20:F20-U13",
     "F20:F20-U14"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -33052,10 +33056,10 @@
     "F00:U00",
     "F20:F20-U25"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 21.0,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -33095,10 +33099,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.0,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -33168,10 +33172,10 @@
     "F20:F20-U28",
     "F20:F20-U29"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 23.0,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -33265,10 +33269,10 @@
     "F20:F20-U30",
     "F20:F20-U31"
    ],
-   "level": 15,
-   "level_after_spikes": 15,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 0.5,
-   "earliest_finish_days": 23.5,
+   "earliest_finish_days": 24.5,
    "on_critical_path": false
   },
   {
@@ -33495,10 +33499,10 @@
     "F20:F20-U18",
     "F26:F26-U21"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 0.5,
-   "earliest_finish_days": 19.5,
+   "earliest_finish_days": 20.5,
    "on_critical_path": false
   },
   {
@@ -36974,10 +36978,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -37288,10 +37292,10 @@
     "F23:U24",
     "F23:U25"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -40508,10 +40512,10 @@
     "F27:I59",
     "F27:I66"
    ],
-   "level": 9,
-   "level_after_spikes": 9,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.0,
+   "earliest_finish_days": 15.0,
    "on_critical_path": true
   },
   {
@@ -40544,10 +40548,10 @@
     "F00:U00",
     "F26:F26-U01"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -40583,10 +40587,10 @@
     "F00:U04",
     "F26:F26-U02"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -40616,10 +40620,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -40649,10 +40653,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -40688,10 +40692,10 @@
     "F00:U00",
     "F26:F26-U01"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.0,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -40725,10 +40729,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -40762,10 +40766,10 @@
     "F26:F26-U07",
     "F26:F26-U09"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 19.0,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -40799,10 +40803,10 @@
     "F00:U00",
     "F26:F26-U01"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.0,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -40836,10 +40840,10 @@
     "F00:U00",
     "F26:F26-U09"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -40871,10 +40875,10 @@
     "F00:U00",
     "F26:F26-U10"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 17.5,
    "on_critical_path": false
   },
   {
@@ -40906,10 +40910,10 @@
     "F00:U00",
     "F26:F26-U10"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -40945,10 +40949,10 @@
     "F26:F26-U11",
     "F26:F26-U12"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -40980,10 +40984,10 @@
     "F00:U00",
     "F26:F26-U13"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 1.0,
-   "earliest_finish_days": 19.0,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -41016,10 +41020,10 @@
     "F26:F26-U12",
     "F26:F26-U16"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -41052,10 +41056,10 @@
     "F07:F07-U18",
     "F26:F26-U01"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -41094,10 +41098,10 @@
     "F26:F26-U15",
     "F26:F26-U16"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -41130,10 +41134,10 @@
     "F26:F26-U14",
     "F26:F26-U15"
    ],
-   "level": 15,
-   "level_after_spikes": 15,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 2.0,
-   "earliest_finish_days": 21.0,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -41167,10 +41171,10 @@
     "F00:U00",
     "F26:F26-U18"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 2.0,
-   "earliest_finish_days": 23.0,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -41207,10 +41211,10 @@
     "F26:F26-U14",
     "F26:F26-U18"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 2.0,
-   "earliest_finish_days": 23.0,
+   "earliest_finish_days": 24.0,
    "on_critical_path": false
   },
   {
@@ -41246,10 +41250,10 @@
     "F26:F26-U06",
     "F26:F26-U09"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 2.0,
-   "earliest_finish_days": 19.0,
+   "earliest_finish_days": 20.0,
    "on_critical_path": false
   },
   {
@@ -41281,10 +41285,10 @@
     "F26:F26-U21",
     "F26:F26-U26"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -41316,10 +41320,10 @@
     "F00:U00",
     "F26:F26-U21"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -41351,10 +41355,10 @@
     "F00:U00",
     "F26:F26-U09"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -41493,10 +41497,10 @@
     "F00:U00",
     "F26:F26-U13"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -41534,10 +41538,10 @@
     "F26:F26-U02",
     "F26:F26-U29"
    ],
-   "level": 15,
-   "level_after_spikes": 15,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 2.0,
-   "earliest_finish_days": 22.0,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -41575,10 +41579,10 @@
     "F26:F26-U27",
     "F26:F26-U28"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -41616,10 +41620,10 @@
     "F26:F26-U15",
     "F26:F26-U18"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 22.0,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -41652,10 +41656,10 @@
     "F00:U00",
     "F26:F26-U06"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 15.5,
+   "earliest_finish_days": 16.5,
    "on_critical_path": false
   },
   {
@@ -41692,10 +41696,10 @@
     "F00:U00",
     "F26:F26-U14"
    ],
-   "level": 15,
-   "level_after_spikes": 15,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 2.0,
-   "earliest_finish_days": 21.0,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -41730,10 +41734,10 @@
     "F26:F26-U21",
     "F26:F26-U34"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 0.5,
-   "earliest_finish_days": 21.5,
+   "earliest_finish_days": 22.5,
    "on_critical_path": false
   },
   {
@@ -41766,10 +41770,10 @@
     "F26:F26-U29",
     "F26:F26-U34"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 0.5,
-   "earliest_finish_days": 21.5,
+   "earliest_finish_days": 22.5,
    "on_critical_path": false
   },
   {
@@ -41806,10 +41810,10 @@
     "F26:F26-U10",
     "F26:F26-U13"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -41846,10 +41850,10 @@
     "F26:F26-U34",
     "F26:F26-U37"
    ],
-   "level": 17,
-   "level_after_spikes": 17,
+   "level": 18,
+   "level_after_spikes": 18,
    "duration_days": 0.5,
-   "earliest_finish_days": 22.0,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -41884,10 +41888,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -41919,10 +41923,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -41954,10 +41958,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 16.5,
+   "earliest_finish_days": 17.5,
    "on_critical_path": false
   },
   {
@@ -41989,10 +41993,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -42023,10 +42027,10 @@
     "F00:U00",
     "F26:F26-U02"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -42062,10 +42066,10 @@
     "F26:F26-U44",
     "F26:F26-U45"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 17.5,
+   "earliest_finish_days": 18.5,
    "on_critical_path": false
   },
   {
@@ -42101,10 +42105,10 @@
     "F26:F26-U10",
     "F26:F26-U18"
    ],
-   "level": 16,
-   "level_after_spikes": 16,
+   "level": 17,
+   "level_after_spikes": 17,
    "duration_days": 1.0,
-   "earliest_finish_days": 22.0,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -42140,10 +42144,10 @@
     "F26:F26-U07",
     "F26:F26-U21"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 0.5,
-   "earliest_finish_days": 19.5,
+   "earliest_finish_days": 20.5,
    "on_critical_path": false
   },
   {
@@ -42181,10 +42185,10 @@
     "F26:F26-U07",
     "F26:F26-U21"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 0.5,
-   "earliest_finish_days": 19.5,
+   "earliest_finish_days": 20.5,
    "on_critical_path": false
   },
   {
@@ -42215,10 +42219,10 @@
     "F00:U00",
     "F26:F26-U08"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 0.5,
-   "earliest_finish_days": 19.5,
+   "earliest_finish_days": 20.5,
    "on_critical_path": false
   },
   {
@@ -43797,10 +43801,10 @@
     "F26:F26-U28",
     "F27:I37"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.0,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -44808,10 +44812,10 @@
     "F00:U00",
     "F16:F16-U13"
    ],
-   "level": 8,
-   "level_after_spikes": 8,
+   "level": 9,
+   "level_after_spikes": 9,
    "duration_days": 1.0,
-   "earliest_finish_days": 13.0,
+   "earliest_finish_days": 14.0,
    "on_critical_path": true
   },
   {
@@ -45801,7 +45805,7 @@
    "level": 10,
    "level_after_spikes": 10,
    "duration_days": 1.0,
-   "earliest_finish_days": 14.0,
+   "earliest_finish_days": 15.0,
    "on_critical_path": false
   },
   {
@@ -46189,10 +46193,10 @@
     "F28:U05",
     "F28:U09"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.0,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -46314,10 +46318,10 @@
     "F28:U09",
     "F28:U29"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -46423,10 +46427,10 @@
     "F28:U29",
     "F28:U30"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 0.5,
-   "earliest_finish_days": 15.5,
+   "earliest_finish_days": 16.5,
    "on_critical_path": false
   },
   {
@@ -46741,7 +46745,7 @@
    "level": 11,
    "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.0,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -46784,7 +46788,7 @@
    "level": 11,
    "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.0,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -46822,10 +46826,10 @@
     "F28:U26",
     "F28:U32"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -47773,10 +47777,10 @@
     "F29:F29-U02",
     "F29:F29-U17"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 1.0,
-   "earliest_finish_days": 15.0,
+   "earliest_finish_days": 16.0,
    "on_critical_path": false
   },
   {
@@ -48059,10 +48063,10 @@
     "F26:F26-U28",
     "F29:F29-U01"
    ],
-   "level": 10,
-   "level_after_spikes": 10,
+   "level": 11,
+   "level_after_spikes": 11,
    "duration_days": 2.0,
-   "earliest_finish_days": 16.0,
+   "earliest_finish_days": 17.0,
    "on_critical_path": false
   },
   {
@@ -48096,10 +48100,10 @@
     "F29:F29-U22",
     "F29:F29-U29"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -48131,10 +48135,10 @@
     "F29:F29-U19",
     "F29:F29-U29"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -48165,10 +48169,10 @@
     "F00:U00",
     "F29:F29-U29"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -48206,10 +48210,10 @@
     "F29:F29-U31",
     "F29:F29-U32"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 2.0,
-   "earliest_finish_days": 20.0,
+   "earliest_finish_days": 21.0,
    "on_critical_path": false
   },
   {
@@ -48244,10 +48248,10 @@
     "F29:F29-U21",
     "F29:F29-U33"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 2.0,
-   "earliest_finish_days": 22.0,
+   "earliest_finish_days": 23.0,
    "on_critical_path": false
   },
   {
@@ -48280,10 +48284,10 @@
     "F29:F29-U28",
     "F29:F29-U33"
    ],
-   "level": 13,
-   "level_after_spikes": 13,
+   "level": 14,
+   "level_after_spikes": 14,
    "duration_days": 1.0,
-   "earliest_finish_days": 21.0,
+   "earliest_finish_days": 22.0,
    "on_critical_path": false
   },
   {
@@ -48315,10 +48319,10 @@
     "F29:F29-U24",
     "F29:F29-U29"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 1.0,
-   "earliest_finish_days": 17.0,
+   "earliest_finish_days": 18.0,
    "on_critical_path": false
   },
   {
@@ -48354,10 +48358,10 @@
     "F29:F29-U26",
     "F29:F29-U29"
    ],
-   "level": 11,
-   "level_after_spikes": 11,
+   "level": 12,
+   "level_after_spikes": 12,
    "duration_days": 2.0,
-   "earliest_finish_days": 18.0,
+   "earliest_finish_days": 19.0,
    "on_critical_path": false
   },
   {
@@ -48452,10 +48456,10 @@
     "F29:F29-U35",
     "F29:F29-U37"
    ],
-   "level": 14,
-   "level_after_spikes": 14,
+   "level": 15,
+   "level_after_spikes": 15,
    "duration_days": 2.0,
-   "earliest_finish_days": 24.0,
+   "earliest_finish_days": 25.0,
    "on_critical_path": false
   },
   {
@@ -48562,10 +48566,10 @@
     "F29:F29-U38",
     "F29:F29-U39"
    ],
-   "level": 15,
-   "level_after_spikes": 15,
+   "level": 16,
+   "level_after_spikes": 16,
    "duration_days": 0.5,
-   "earliest_finish_days": 24.5,
+   "earliest_finish_days": 25.5,
    "on_critical_path": false
   },
   {
@@ -48595,10 +48599,10 @@
     "F00:U00",
     "F29:F29-U30"
    ],
-   "level": 12,
-   "level_after_spikes": 12,
+   "level": 13,
+   "level_after_spikes": 13,
    "duration_days": 0.5,
-   "earliest_finish_days": 18.5,
+   "earliest_finish_days": 19.5,
    "on_critical_path": false
   }
  ],
@@ -48608,8 +48612,9 @@
   "F00:U00",
   "F00:U02",
   "F00:U05",
-  "F00:U55",
-  "F00:U58",
+  "F00:U06",
+  "F00:U81",
+  "F00:U112",
   "F14:U-44",
   "F16:F16-U12",
   "F16:F16-U13",
@@ -48624,12 +48629,12 @@
   "F08:F08-U29",
   "F08:F08-U30"
  ],
- "critical_path_days": 27.5,
+ "critical_path_days": 28.5,
  "simulation_days": {
   "5": 291.0,
   "10": 146.0,
   "20": 73.5,
   "40": 37.5,
-  "80": 27.5
+  "80": 28.5
  }
 }

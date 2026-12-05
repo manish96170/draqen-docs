@@ -82,6 +82,19 @@ Added by F00-U24 (api #81, main `b2d90fa8`), used only in `internal/platform/ada
 - draqen-api `THIRD-PARTY-NOTICES.md` carries the 16 modules with the NOTICE text (added in api #81; the earlier refresh was api #80, main `0026e3b6`). The totals table above is the Dec 5 count at `473e66c9` (12 compiled Go modules, 32 in `go list -m all`); at `b2d90fa8` the compiled count is expected to be 12 plus the 16 AWS modules, not re-run in this pass.
 - Binary size and licence packaging: the distribution bundle must now include the Apache-2.0 text and the two NOTICE texts for the Lambda zips (lambda, worker, scheduler) and the server binary.
 
+## kin-openapi and dependencies of the contract harness: test builds only (draqen-api `5b04e4dc`, batch 11, F00-U27, #82)
+
+Added to `go.mod`, `go.sum` and `THIRD-PARTY-NOTICES.md` by api #82 (licence files read from the module cache by the PR author; not re-read here). Used only by `internal/platform/testkit/conformance`; none is in `go list -deps ./cmd/...`, so none is linked into a shipped binary (verify with the same command when a non-test package imports the harness). **Owner approval of the dependency is OPEN.**
+
+| Module | Version | Licence (per the PR) | Note |
+|---|---|---|---|
+| github.com/getkin/kin-openapi | v0.153.0 | MIT (Copyright (c) 2017-2018 the project authors) | direct, test builds only |
+| github.com/go-openapi/jsonpointer | v0.22.5 | Apache-2.0, NOTICE (Copyright 2015-2025 go-swagger maintainers) | indirect, test builds only |
+| github.com/go-openapi/swag/jsonname | v0.25.5 | Apache-2.0 | indirect, test builds only |
+| go.yaml.in/yaml/v4 | v4.0.0 | Apache-2.0, libyaml port files MIT (NOTICE) | indirect, test builds only |
+
+In the module graph only (not compiled): gorilla/mux v1.8.0 (BSD-3-Clause), go-openapi/testify/v2 v2.4.0 (Apache-2.0); `kr/text` (MIT) moved out of the indirect block by `go mod tidy`. Test-only use means no binary distribution obligation today (the Apache NOTICE and MIT texts matter only if the test build is distributed); the totals table above is not updated for these modules. The `dq` CLI (#83) adds no module. MinIO (AGPL-3.0) is used by `dq dev` only as a separate local container, not linked or vendored.
+
 ## Docs-referenced candidates (spikes SL1 to SL3b)
 
 Not re-read in this pass (carried over from Nov 24, 2026 from the SL reports, UNVERIFIED against package metadata): dagre, cytoscape, uPlot, Chart.js, sigma (MIT), ECharts, Lightweight Charts (Apache-2.0), d3 (ISC), d3-sankey (BSD-3), jsdiff `diff` (BSD-3), Shiki, highlight.js (BSD-3) are permissive; elkjs (EPL-2.0 OR GPL-3.0-or-later) was rejected (SL2 NO-GO). Re-verify at adoption.
