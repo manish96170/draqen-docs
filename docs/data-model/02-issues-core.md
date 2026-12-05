@@ -201,7 +201,7 @@ Purpose: workspace-level configurable types; names are data (per language).
 | version | int | no | 1 | |
 | updated_at | timestamptz | no | now() | |
 
-Constraints: `unique(workspace_id, id)`, `unique(workspace_id, key)`. Indexes: unique key (type lookup by API key); `(workspace_id, position) WHERE archived_at IS NULL` (type picker). RLS: standard. Retention: never hard-deleted when issues reference it (archive). Events: `issue_type.created`, `issue_type.updated`, `issue_type.archived` (audit_log, not issue_events). Permissions: `issue_type.manage`, `issue_type.read`. Changes go through config draft/publish (03).
+Constraints: `unique(workspace_id, id)`, `unique(workspace_id, key)`. Indexes: unique key (type lookup by API key); `(workspace_id, position) WHERE archived_at IS NULL` (type picker). RLS: standard. Retention: never hard-deleted when issues reference it (archive). Events: `issue_type.created`, `issue_type.updated`, `issue_type.archived` (audit_log, not issue_events). Permissions: `issue_type.manage`, `issue_type.read`. Edits are immediate through the existing issue-type model (the `version` check and the audit events above, F04 D-F04-3 and F06 D-F06-3); `03` has no `issue_types` draft domain and none is added. Owner-approved Dec 5 2026 (`features/DECISIONS-ANSWERED.md` batch 44, B44-11); this replaces the earlier sentence "Changes go through config draft/publish (03)".
 
 ### 3.3 `issue_type_rules`
 **Tier:** launch

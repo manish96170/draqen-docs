@@ -27,7 +27,7 @@ The owner confirmed these as long-term capabilities of Draqen (owner brief of St
 
 ## Open scope questions (Missing specification; these are not non-goals)
 - Internal workplace and IT requests (the Linear Asks equivalent): the boundary is owner-approved (above); the detailed requirements beyond F09, F16, F18 and F20 are Missing specification (decision id CAP-ITSM-4). Whether an internal request is an issue in triage, a separate object, or a form-created issue is not stated in any document: Missing specification (owner question).
-- Time tracking layers 2 to 5 (time capture, timesheets, cost and billing, resource planning): confirmed as long-term direction; detailed requirements Missing specification (CAP-TT-1, PD-TIME-1).
+- Time tracking layers 2 to 5 (time capture, timesheets, cost and billing, resource planning): confirmed as long-term direction; detailed requirements Missing specification (CAP-TT-1, PD-TIME-1). Owner-approved Dec 5 2026 (batch 44, B44-17): L2 extends F05, L3 to L5 get their own feature documents, the order is L2, L3, L4, L5, billing uses approved time only, and all of L2 to L5 stay outside the first release.
 
 ## Principles
 - Contract first: OpenAPI + generated types are the seam between api and ui, so both build in parallel.

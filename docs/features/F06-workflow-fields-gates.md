@@ -121,7 +121,7 @@ type Type interface {
 }
 type Result struct { Passed bool; Missing []Missing; Message string }
 type Missing struct { Field string `json:"field"`; Reason string `json:"reason"`; Detail map[string]any `json:"detail,omitempty"` }
-type GateFailure struct { GateID uuid.UUID; GateType, Message string; Missing []Missing }
+type GateFailure struct { GateID uuid.UUID; GateType, Message string; Missing []Missing } // the `gates[]` shape wins over F00 `GateInfo` (additive; owner-approved Dec 5 2026, batch 44, B44-14)
 
 func Register(t Type)                                   // called from init() of each file
 type Evaluator interface {
@@ -255,7 +255,7 @@ Client may supply UUIDv7 `id`s for new objects (optimistic UI); the server rejec
 
 ### 4.3 `gate_failed` payload (HTTP 422, `application/problem+json`)
 
-`code=gate_failed`. `extensions.gate` is the primary (first by gate `position`) failure and is what 12-api-conventions calls `gate`; its `rule_id` key is superseded by `gate_id`/`gate_type` (03 3.5). `extensions.gates` lists every failing gate so one retry fixes all. **Wire contract (round 3, W-M2):** `extensions.failures[]` is the new list; each element is `{kind: gate | requirement | acl | workflow, ...}` (a gate failure keeps the `gate_id`, `gate_type`, `message`, `missing[]` keys; a requirement failure replaces the zero-UUID pseudo gate; `acl` and `workflow` carry `reason`). `gate` and `gates` stay one release as aliases of the first and of all `kind=gate` elements.
+`code=gate_failed`. `extensions.gate` is the primary (first by gate `position`, equal positions by the lowest gate id: X8, owner-approved Dec 5 2026, batch 44) failure and is what 12-api-conventions calls `gate`; its `rule_id` key is superseded by `gate_id`/`gate_type` (03 3.5). `extensions.gates` lists every failing gate so one retry fixes all. **Wire contract (round 3, W-M2):** `extensions.failures[]` is the new list; each element is `{kind: gate | requirement | acl | workflow, ...}` (a gate failure keeps the `gate_id`, `gate_type`, `message`, `missing[]` keys; a requirement failure replaces the zero-UUID pseudo gate; `acl` and `workflow` carry `reason`). `gate` and `gates` stay one release as aliases of the first and of all `kind=gate` elements.
 
 ```json
 {

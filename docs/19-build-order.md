@@ -106,7 +106,7 @@ Step B: **82 units** are ready as soon as `F00:U00` is merged (about day 1 after
 | F04:F04-U03 | Ports and mocks | api | S | `internal/issues/ports.go`, `internal/issues/ports_mock.go`, `internal/issues/module.go` |
 | F04:F04-U04 | Key counter and key resolver | api | M | `internal/issues/keys/counter.go`, `{F04}/keys/resolve.go` |
 | F04:F04-U05 | Event writer (issue_events, outbox, change_log, sync_id | api | M | `internal/issues/events/*.go` |
-| F05:F05-U01 | richtext schema, normalise (before the transaction), te | api | M | `internal/richtext/schema_v1.go`, `internal/richtext/normalize.go`, `internal/richtext/derive_text.go`, `internal/richtext/etag.go` ... (+3) |
+| F05:F05-U01 | richtext schema, normalise (before the transaction), te | api | M | `internal/richtext/errors.go`, `internal/richtext/types_schema_v1.go`, `internal/richtext/service_normalize.go`, `internal/richtext/service_etag.go` ... (+3) |
 | F05:F05-U03 | rich_text_file_refs migration + repo | api | S | `db/migrations/issues/*_rich_text_file_refs.sql`, `internal/issuecontent/refs.go` |
 | F05:F05-U08 | settings keys + capabilities endpoint | api | M | `internal/issuecaps/*` |
 | F05:F05-U09 | checklist + convert | api | M | `internal/checklist/*` |
@@ -138,13 +138,13 @@ Step B: **82 units** are ready as soon as `F00:U00` is merged (about day 1 after
 | F17:F17-U01 | Migration requests + seeds | infra | S | `migrations/F17_0001_notify_requests.sql`, `internal/notify/seed/types.go` |
 | F17:F17-U03 | Recipients resolvers (all types) | api | L | `internal/notify/recipients/*.go` |
 | F18:F18-01 | 06 schema requests migration | infra | S | `db/migrations/rules/*_rules_f18_requests.sql` |
-| F18:F18-02 | Definition model + JSON Schema v1 + hash | api | S | `internal/rules/model.go`, `internal/rules/definition/*` |
+| F18:F18-02 | Definition model + JSON Schema v1 + hash | api | S | `internal/rules/types.go`, `internal/rules/definition/errors.go`, `internal/rules/definition/module_schema.go`, `internal/rules/definition/module_node.go` ... (+7) |
 | F19:F19-01 | OpenAPI contract + mock server (all three slices; opera | api | S | `contract/webhooks-apikeys-oauth.yaml`, `internal/openapi/embed.go` |
 | F19:F19-04 | API key service + authenticator + policy | api | M | `internal/apikeys/service.go`, `internal/apikeys/keygen.go`, `internal/apikeys/authenticator.go`, `internal/apikeys/policy.go` |
 | F19:F19-06 | SSRF-safe sender, signing, secrets | api | M | `internal/webhooks/sign.go`, `internal/webhooks/sender.go`, `internal/webhooks/ssrf.go`, `internal/webhooks/secret.go` |
 | F19:F19-11 | Incoming webhooks | api | M | `internal/incomingwh/*` |
 | F20:F20-U01 | Contract, schemas, DTOs | docs/api | S | `contract/integrations.yaml`, `internal/integrations/api/types.go` |
-| F20:F20-U05 | safehttp (SSRF, CA, pinning) | api | M | `internal/integrations/safehttp/*.go` |
+| F20:F20-U05 | safehttp (SSRF, CA, pinning) | api | M | `internal/integrations/safehttp/errors.go`, `internal/integrations/safehttp/service_client.go`, `internal/integrations/safehttp/service_dialer.go`, `internal/integrations/safehttp/service_ssrf.go` ... (+8) |
 | F21:F21-U01 | Contract, migration `0015b`, job kinds seed, addenda, e | api | S | `contract/f21-data.yaml`, `db/migrations/platform/0015b_f21_columns.sql`, `{F21}/catalogs/addenda/F21-events.md`, `{F21}/catalogs/addenda/F21-permissions.md` ... (+1) |
 | F22:U-1 | audit.write SQL + canonical JSON (Go+SQL golden vectors | api | M | `migrations/F22_001_audit_functions.sql`, `internal/audit/canonical.go`, `internal/audit/canonical_test.go`, `testdata/audit_vectors.json` |
 | F22:U-9 | Retention service: policies, estimate, REST | api | M | `internal/retention/service.go`, `internal/retention/policies.go`, `internal/retention/estimate.go`, `{F22}/http/policies.go` ... (+1) |
@@ -154,7 +154,7 @@ Step B: **82 units** are ready as soon as `F00:U00` is merged (about day 1 after
 | F23:U9 | Rollup consumer + watermarks + cache purge | api | M | `internal/analytics/rollup/consumer.go`, `internal/analytics/rollup/watermark.go`, `internal/analytics/rollup/purge_cache.go`, `internal/analytics/rollup/health.go` |
 | F23:U19 | BI credentials + reporting schema | api/infra | L | `db/migrations/analytics/096_reporting_roles.sql`, `db/migrations/analytics/097_reporting_schema.sql`, `internal/reporting/*.go` |
 | F23:U25 | Seed data, 1M-issue dataset generator, presets fixtures | infra | M | `tools/seed/analytics/*.go` |
-| F24:F24-01 | Normalize + token syntax + tolerant scanner | api | S | `internal/translation/glossary/normalize.go`, `internal/translation/segment/tokens.go` |
+| F24:F24-01 | Normalize + token syntax + tolerant scanner | api | S | `internal/translation/glossary/module_normalize.go`, `internal/translation/segment/module_tokens.go`, `internal/translation/segment/module_scan.go` |
 | F24:F24-05 | Provider interface, registry, errors, chain+breaker | api | S | `internal/translation/providers/registry.go`, `internal/translation/providers/chain.go`, `internal/translation/providers/privacy.go` |
 | F24:F24-14 | Content loaders in owner modules | api | M | `internal/translation/loaders/comments.go`, `internal/translation/loaders/issues.go`, `internal/translation/loaders/kb.go`, `internal/translation/loaders/docs.go` |
 | F24:F24-15 | Sent-translation columns + comment API | api | S | `db/migrations/translation/comments_sent_translation.sql`, `internal/translation/sent/comment_sent.go` |
