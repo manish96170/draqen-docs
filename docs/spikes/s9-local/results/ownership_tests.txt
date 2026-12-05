@@ -1,0 +1,28 @@
+T1 normal move (10k, 200 tx/s, cut-over): freeze/oracle in results/v5_h6.json
+  move record before cleanup (results/v5_h6.record): pub src/pool/pub_move_a17c5625_be0c4b54c6cd9ac4;sub dst/t_m02_be0c4b54c6cd9ac4/sub_move_a17c5625_be0c4b54c6cd9ac4;slot src/dqs9_move_a17c5625_be0c4b54c6cd9ac4;pub dst/t_m02_be0c4b54c6cd9ac4/pub_rev_a17c5625_be0c4b54c6cd9ac4;slot dst/dqs9_rev_a17c5625_be0c4b54c6cd9ac4;dropped sub dst/t_m02_be0c4b54c6cd9ac4/sub_move_a17c5625_be0c4b54c6cd9ac4;dropped slot src/dqs9_move_a17c5625_be0c4b54c6cd9ac4;dropped pub src/pool/pub_move_a17c5625_be0c4b54c6cd9ac4;
+  after: pubs=0 slots=0 subs=0 locks=[] records=[]
+T2 trailing connection/identity flags are rejected
+refusing flag -srcport: connection and identity flags are derived from the recorded containers
+refusing flag -tenant=m02: connection and identity flags are derived from the recorded containers
+refusing flag --dstport=2: connection and identity flags are derived from the recorded containers
+refusing flag -ownfile: connection and identity flags are derived from the recorded containers
+T3 connection identity: the source database comment is changed to a foreign value
+  rc=4 FATAL: connection identity mismatch (want database comment "s9:dqs9-73910d-src:pool", got "foreign server", err <nil>); nothing was touched
+  after: pubs=0 slots=0 subs=0 locks=[] records=[]
+T4 concurrent move of the same tenant is refused by the lock; the first move is not disturbed
+  while A runs: pubs=1 slots=1 subs=1 locks=[m18]
+another move of tenant m18 is running (lock .s9locks/m18); refusing
+  B rc=3; A's objects still there: pubs=1 slots=1 subs=1
+  after A: pubs=0 slots=0 subs=0 locks=[] records=[]
+T5 isolation without the lock (lock removed by hand): B finishes and cleans up while A is active; A's objects must survive
+  B2 rc=0; after B2 finished: pubs=1 slots=1 subs=1 (A2's own set: pub pub_move_04e5b152_4fbdab85634ddfd5, slot dqs9_move_04e5b152_4fbdab85634ddfd5)
+  after A2: pubs=0 slots=0 subs=0
+   A2 {'lost': 0, 'markers_with_wrong_row_counts': 0, 'acked_tx': 1434}
+   B2 {'lost': 0, 'markers_with_wrong_row_counts': 0, 'acked_tx': 344}
+T6 name collision: a foreign publication and slot carry this invocation's exact names (random suffix, created and dropped by this test only if its own creation succeeded)
+  rc=4 FATAL: object already exists, refusing to touch it: pub_move_04e5b152_a9d4ac468729e20e
+  foreign objects afterwards: pub=[pub_move_04e5b152_a9d4ac468729e20e] slot=[dqs9_move_04e5b152_a9d4ac468729e20e] records=[] locks=[] target dbs=[]
+T7 move-record collision: a record with the chosen id already exists -> refused, not truncated
+  rc=3 record still: sentinel locks=[]
+T8 dropped-marker: cleanup skips an object the harness already dropped (same-named replacement survives); positive control: without the marker it is dropped
+  marked-dropped publication still exists: yes (expected yes); unmarked one exists: no (expected no)

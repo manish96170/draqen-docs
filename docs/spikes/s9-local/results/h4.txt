@@ -1,0 +1,23 @@
+== H4 catalog scan on target
+sequences | seq_demo_n_seq | seq_demo
+sequences | serial_demo_n_seq | serial_demo
+identity | seq_demo | n | a
+serial_default | serial_demo | n
+generated | gen_demo | total
+pg_largeobject_rows | 0
+pg_largeobject_metadata | 0
+== sequence state before fix (target) vs max(n)
+seq_demo|1|f|300
+serial_demo|1|f|300
+== collision without the sequence step: 400 inserts with the sequence at 1
+ERROR:  duplicate key value violates unique constraint "serial_demo_pkey"
+== after setval(max+1000)
+BEGIN
+a17c5625-d9af-fc6d-06f8-e5cc8bf073cc
+1301
+INSERT 0 1
+1301
+INSERT 0 1
+ROLLBACK
+generated mismatches|0
+gen rows|50

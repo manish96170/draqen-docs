@@ -1,0 +1,18 @@
+tenant m02: sync states r after 2 s
+change_log rows src_filtered=10000 target=10000 OK
+comments rows src_filtered=30000 target=30000 OK
+gen_demo rows src_filtered=50 target=50 OK
+issue_events rows src_filtered=50000 target=50000 OK
+issue_labels rows src_filtered=15000 target=15000 OK
+issues rows src_filtered=10000 target=10000 OK
+labels rows src_filtered=20 target=20 OK
+outbox rows src_filtered=10000 target=10000 OK
+seq_demo rows src_filtered=50 target=50 OK
+serial_demo rows src_filtered=50 target=50 OK
+team_counters rows src_filtered=5 target=5 OK
+teams rows src_filtered=5 target=5 OK
+users_proj rows src_filtered=20 target=20 OK
+workspaces rows src_filtered=1 target=1 OK
+workspace_sync rows src_filtered=1 target=1 OK
+row-hash bucket lines: src      176 target      176; differing lines: 0; foreign-row lines on target: 0
+subscriber log ERROR lines since the subscription was created: 0

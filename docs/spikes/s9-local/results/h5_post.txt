@@ -1,0 +1,10 @@
+== H5 post-move roles on target
+own ws issues:  BEGIN a17c5625-d9af-fc6d-06f8-e5cc8bf073cc 10000 ROLLBACK 
+other ws ctx issues: BEGIN e40de9d8-60d3-3628-adf5-cc5385541113 0 ROLLBACK 
+no ctx issues: 0 
+insert other ws (WITH CHECK): BEGIN a17c5625-d9af-fc6d-06f8-e5cc8bf073cc ERROR:  new row violates row-level security policy for table "labels" 
+draqen_app attributes (replication, bypassrls, super): f|f|f
+draqen_app create slot: ERROR:  permission denied to use replication slots DETAIL:  Only roles with the REPLICATION attribute may use replication slots. 
+draqen_app create subscription: ERROR:  permission denied to create subscription DETAIL:  Only roles with privileges of the "pg_create_subscription" role may create subscriptions. 
+draqen_app reads pg_replication_slots on the source: dqs9_h4h5 
+after REVOKE SELECT ON pg_replication_slots FROM PUBLIC: ERROR:  permission denied for view pg_replication_slots 

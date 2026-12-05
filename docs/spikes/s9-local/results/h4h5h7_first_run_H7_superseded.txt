@@ -1,0 +1,22 @@
+sync state: r
+== H7 clean runs (10), full-tenant verify of 10k issues, 4 workers
+clean run 1: mismatching lines=15 time=20.649865000 s (both sides)
+clean run 2: mismatching lines=15 time=19.023047000 s (both sides)
+clean run 3: mismatching lines=15 time=22.066248000 s (both sides)
+clean run 4: mismatching lines=15 time=23.608725000 s (both sides)
+clean run 5: mismatching lines=15 time=18.338358000 s (both sides)
+clean run 6: mismatching lines=15 time=18.805004000 s (both sides)
+clean run 7: mismatching lines=15 time=20.429337000 s (both sides)
+clean run 8: mismatching lines=15 time=18.757894000 s (both sides)
+clean run 9: mismatching lines=15 time=19.398081000 s (both sides)
+clean run 10: mismatching lines=15 time=19.854638000 s (both sides)
+rows in verify output:      192
+== H7 fault injection (subscription disabled; target-side faults)
+fault 1 update one row (issues.title): output changed vs previous=YES (lines differing from source: 19)
+fault 2 delete one row (comments): output changed vs previous=YES (lines differing from source: 21)
+fault 3 insert foreign-workspace row (labels): output changed vs previous=YES (lines differing from source: 22)
+fault 4 swap two values (teams.name): output changed vs previous=YES (lines differing from source: 25)
+fault 5 change a version (issues.version): output changed vs previous=YES (lines differing from source: 27)
+fault 6 truncate a child table (outbox rows of the tenant): output changed vs previous=YES (lines differing from source: 43)
+fault 7 null a column (comments.txn_marker): output changed vs previous=YES (lines differing from source: 47)
+fault 8 duplicate an event row (issue_events): output changed vs previous=YES (lines differing from source: 49)

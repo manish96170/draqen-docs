@@ -571,3 +571,40 @@ After: `build.py` 1,159 units, 0 problems; `merge.py` 447 atoms, 843 events, 0 c
 | `build/WAVE1-BATCH6.md`, `build/SEQUENCE.md`, `build/SKIP-LIST.md` | Batch 6 plan (8 units, 7.0 days, roles migration first), batch 5 done (U29 held), H16 to H18 updated, O28 |
 | `features/DECISIONS-ANSWERED.md`, `HANDOFF.md`, `PLAN-FOR-REVIEW.md`, `README-docs-index.md`, `tools/work-units/*`, `19-build-order.md`, `db/*` | Batch 30; regenerated: 1,174 units, 1,388.5 session-days, critical path 22.0 days, 0 problems; 447 atoms, 843 events, 0 conflicts; skip list 72 units, 82.0 days; `db/build.sh` 375 tables, 5,347 columns, ddl-check 0 failures on PostgreSQL 16 (542 statements), explorer 29/29 |
 
+
+## Dec 5 2026: S9 local part run (docs-only, no ADR or feature doc edited)
+
+| File | Change |
+|---|---|
+| `reports/S9-local-report.md` (new) | Local report of the tier-move spike: method, measured numbers per hypothesis H1..H13, role matrix, replica identity table, cut-over freeze table, findings F1..F9, doc changes required, proposal on ADR-013 and ADR-014 (status lines unchanged) |
+| `s9-local/` (new) | SQL, scripts, Go harness and one JSON per run |
+| `README.md` | Go/no-go row 9 (S9): "local part run", RDS/Neon/1M still PENDING |
+| Not changed | ADR-013, ADR-014 (status stays Proposed), `multi-company-deployment.md`, F00, F25, data-model docs: the report lists the proposed edits for the integrator |
+
+### Dec 5 2026 (revision 2, PR #19 review)
+
+H7 re-run (the 15 mismatching lines were foreign-row lines of the pooled source, a comparison artefact; 10 clean runs 0 differences, 8/8 faults detected on independent clean targets); oracle extended (exactly-once row counts, commit-timestamp placement windows, negative control) and H6/H8/H9 re-run (21 cut-overs, 0 lost / 0 duplicate / 0 outside-window); cut-over and reverse-replication claims restricted to PG 16; drain clock bug (client clock) found and fixed; scripts scoped to `dqs9-` names and to their own run's objects. No ADR or feature doc edited.
+
+### Dec 5 2026 (revision 3, PR #19 round 2)
+
+Scripts made run-owned (unique `dqs9-<runid>-*` names, random ports, refuse existing names before touching anything, drop/remove only recorded resources, prefix guard in `common.sh` and `sql/setup_db.sh`); H1 evidence wording corrected (static 15-table + foreign-row check added, load runs cover 10 tables); exactly-once claim qualified to the marker row groups with a duplicate-application control; freeze ranges now include 1.685 s and 2.174 s; H7 artefact explanation softened and the old-style comparison reproduced and archived. No ADR or feature doc edited.
+
+### Dec 5 2026 (revision 4, PR #19 round 3)
+
+Strict ownership model for scripts and harness (create-and-record before any mutation, abort if a name exists, cleanup only of recorded objects, SRC/DST from the run's `.s9env` + record); report H1/H4/H5/H7 numbers aligned to the archived logs; unarchived 100k verify timing withdrawn. No ADR or feature doc edited.
+
+### Dec 5 2026 (revision 5, PR #19 round 4)
+
+Per-invocation moves (unique id in object names, own record file, cleanup only of that record, per-tenant lock), ports/hosts derived from recorded containers with port/host/identity flags rejected, connection-identity comment check, `ownership_tests.sh` and one H6-style re-run; numbers and verdicts unchanged. No ADR or feature doc edited.
+
+### Dec 5 2026 (revision 6, PR #19 round 5)
+
+16-hex move id and exclusive record creation, ownership recorded only on a successful CREATE, ownership test with random names and conditional cleanup (+ T7 record collision), trailing whitespace stripped; test log and one H6-style run regenerated. Numbers and verdicts unchanged. No ADR or feature doc edited.
+
+### Dec 5 2026 (revision 7, PR #19 round 6)
+
+Subscription/slot recorded only on a successful CREATE (exit status), harness-dropped objects marked `dropped` in the move record and skipped by cleanup, T7 sentinel created exclusively, new T8, move record archived; numbers and verdicts unchanged. No ADR or feature doc edited.
+
+### Dec 5 2026 (revision 8, PR #19 round 7)
+
+Per-invocation temp dirs (mktemp -d + trap) instead of fixed /tmp paths, verify.sh refuses overwrites, T8 removes only what it created; H7, H1 exactness and ownership tests re-run and re-archived; numbers and verdicts unchanged. No ADR or feature doc edited.

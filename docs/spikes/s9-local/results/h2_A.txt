@@ -1,0 +1,31 @@
+== variant A: UPDATE/DELETE on each table with publication row filter
+change_log | UPDATE | ERROR:  cannot update table "change_log" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+change_log | DELETE | ERROR:  cannot delete from table "change_log" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+comments | UPDATE | ERROR:  cannot update table "comments" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+comments | DELETE | ERROR:  cannot delete from table "comments" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+gen_demo | UPDATE | ERROR:  cannot update table "gen_demo" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+gen_demo | DELETE | ERROR:  cannot delete from table "gen_demo" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+issue_events | UPDATE | ERROR:  cannot update table "issue_events_2026_11" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+issue_events | DELETE | ERROR:  cannot delete from table "issue_events_2026_11" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+issue_labels | UPDATE | ERROR:  cannot update table "issue_labels" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+issue_labels | DELETE | ERROR:  cannot delete from table "issue_labels" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+issues | UPDATE | ERROR:  cannot update table "issues" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+issues | DELETE | ERROR:  cannot delete from table "issues" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+labels | UPDATE | ERROR:  cannot update table "labels" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+labels | DELETE | ERROR:  cannot delete from table "labels" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+outbox | UPDATE | ERROR:  cannot update table "outbox" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+outbox | DELETE | ERROR:  cannot delete from table "outbox" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+seq_demo | UPDATE | ERROR:  cannot update table "seq_demo" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+seq_demo | DELETE | ERROR:  cannot delete from table "seq_demo" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+serial_demo | UPDATE | ERROR:  cannot update table "serial_demo" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+serial_demo | DELETE | ERROR:  cannot delete from table "serial_demo" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+team_counters | UPDATE | ERROR:  cannot update table "team_counters" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+team_counters | DELETE | ERROR:  cannot delete from table "team_counters" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+teams | UPDATE | ERROR:  cannot update table "teams" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+teams | DELETE | ERROR:  cannot delete from table "teams" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+users_proj | UPDATE | ERROR:  cannot update table "users_proj" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+users_proj | DELETE | ERROR:  cannot delete from table "users_proj" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+workspaces | UPDATE | ERROR:  cannot update table "workspaces" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+workspaces | DELETE | ERROR:  cannot delete from table "workspaces" DETAIL:  Column used in the publication WHERE expression is not part of the replica identity. 
+workspace_sync | UPDATE | 
+workspace_sync | DELETE | 

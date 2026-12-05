@@ -1,0 +1,31 @@
+== variant B: UPDATE/DELETE on each table with publication row filter
+change_log | UPDATE | 
+change_log | DELETE | 
+comments | UPDATE | 
+comments | DELETE | 
+gen_demo | UPDATE | 
+gen_demo | DELETE | 
+issue_events | UPDATE | 
+issue_events | DELETE | 
+issue_labels | UPDATE | 
+issue_labels | DELETE | 
+issues | UPDATE | 
+issues | DELETE | ERROR:  update or delete on table "issues" violates foreign key constraint "comments_issue_id_fkey" on table "comments" DETAIL:  Key (id)=(f7ba87e9-d441-cb67-ca7a-dcf0092bb4c1) is still referenced from table "comments". 
+labels | UPDATE | 
+labels | DELETE | ERROR:  update or delete on table "labels" violates foreign key constraint "issue_labels_label_id_fkey" on table "issue_labels" DETAIL:  Key (id)=(264d62f0-a632-d159-9eaf-51701d77b626) is still referenced from table "issue_labels". 
+outbox | UPDATE | 
+outbox | DELETE | 
+seq_demo | UPDATE | 
+seq_demo | DELETE | 
+serial_demo | UPDATE | 
+serial_demo | DELETE | 
+team_counters | UPDATE | 
+team_counters | DELETE | 
+teams | UPDATE | 
+teams | DELETE | ERROR:  update or delete on table "teams" violates foreign key constraint "issues_team_id_fkey" on table "issues" DETAIL:  Key (id)=(ee59861d-5d63-87d3-bc17-46b41910f9d4) is still referenced from table "issues". 
+users_proj | UPDATE | 
+users_proj | DELETE | 
+workspaces | UPDATE | 
+workspaces | DELETE | 
+workspace_sync | UPDATE | 
+workspace_sync | DELETE | 
