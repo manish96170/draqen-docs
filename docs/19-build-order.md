@@ -62,22 +62,23 @@ Level = longest chain of prerequisites (0 = no prerequisites). Units READY at le
 | 2 | 162 | 246 | 191.5 | F22:12, F19:10, F01:9, F27:9, F14:8, F21:8 |
 | 3 | 213 | 459 | 265.0 | F00:20, F21:15, F10:14, F28:14, F06:12, F25:12 |
 | 4 | 178 | 637 | 228.5 | F00:20, F02:14, F10:10, F25:10, F03:9, F12:9 |
-| 5 | 148 | 785 | 161.0 | F00:27, F28:11, F14:10, F10:9, F25:9, F04:8 |
-| 6 | 91 | 876 | 100.5 | F00:11, F27:10, F25:7, F01:6, F10:6, F13:5 |
-| 7 | 82 | 958 | 99.0 | F27:14, F10:8, F11:6, F00:5, F01:5, F04:5 |
-| 8 | 55 | 1013 | 61.5 | F27:9, F07:6, F00:5, F05:5, F01:4, F10:3 |
-| 9 | 36 | 1049 | 35.5 | F07:5, F27:5, F29:5, F00:2, F16:2, F19:2 |
-| 10 | 35 | 1084 | 48.5 | F29:7, F26:3, F27:3, F02:2, F07:2, F12:2 |
-| 11 | 42 | 1126 | 48.0 | F26:13, F29:6, F12:4, F28:4, F04:3, F05:2 |
-| 12 | 30 | 1156 | 31.5 | F26:6, F12:4, F04:3, F29:3, F08:2, F17:2 |
-| 13 | 28 | 1184 | 31.5 | F18:7, F26:7, F12:3, F20:3, F08:2, F29:2 |
-| 14 | 17 | 1201 | 25.0 | F08:7, F26:4, F10:2, F18:2, F20:1, F29:1 |
-| 15 | 11 | 1212 | 15.0 | F08:4, F26:3, F10:1, F18:1, F20:1, F29:1 |
-| 16 | 21 | 1233 | 22.5 | F08:9, F26:6, F18:5, F05:1 |
-| 17 | 5 | 1238 | 5.0 | F08:2, F18:2, F26:1 |
-| 18 | 1 | 1239 | 0.5 | F18:1 |
+| 5 | 146 | 783 | 157.0 | F00:27, F28:11, F10:9, F14:9, F25:9, F04:8 |
+| 6 | 92 | 875 | 102.5 | F00:11, F27:10, F25:7, F01:6, F10:6, F13:5 |
+| 7 | 80 | 955 | 98.0 | F27:14, F10:8, F11:6, F00:5, F01:5, F04:5 |
+| 8 | 55 | 1010 | 61.0 | F27:8, F07:6, F00:5, F05:5, F01:4, F10:3 |
+| 9 | 36 | 1046 | 36.5 | F27:6, F07:5, F29:5, F00:2, F16:2, F19:2 |
+| 10 | 19 | 1065 | 21.0 | F29:5, F16:2, F27:2, F00:1, F01:1, F05:1 |
+| 11 | 24 | 1089 | 36.5 | F26:3, F28:3, F29:3, F02:2, F12:2, F16:2 |
+| 12 | 39 | 1128 | 44.0 | F26:13, F29:6, F12:4, F04:3, F07:2, F08:2 |
+| 13 | 28 | 1156 | 29.0 | F26:6, F12:4, F04:3, F08:2, F17:2, F18:2 |
+| 14 | 28 | 1184 | 31.5 | F18:7, F26:7, F12:3, F20:3, F08:2, F29:2 |
+| 15 | 17 | 1201 | 25.0 | F08:7, F26:4, F10:2, F18:2, F20:1, F29:1 |
+| 16 | 11 | 1212 | 15.0 | F08:4, F26:3, F10:1, F18:1, F20:1, F29:1 |
+| 17 | 21 | 1233 | 22.5 | F08:9, F26:6, F18:5, F05:1 |
+| 18 | 5 | 1238 | 5.0 | F08:2, F18:2, F26:1 |
+| 19 | 1 | 1239 | 0.5 | F18:1 |
 
-Maximum width: **213** units (level 3). Depth: **19** levels.
+Maximum width: **213** units (level 3). Depth: **20** levels.
 
 ## 4. Day-one units (after Wave 0 spikes)
 
@@ -176,28 +177,29 @@ Without the baseline edge, 71 units name no prerequisite at all (parse-level roo
 
 ## 5. Critical path
 
-Longest chain by estimated duration: **27.5 session-days**, **18 units**. No amount of parallelism finishes the build faster than this.
+Longest chain by estimated duration: **28.5 session-days**, **19 units**. No amount of parallelism finishes the build faster than this.
 
 | # | Unit | Title | Size | Days | Cumulative days |
 |---|---|---|---|---|---|
 | 1 | F00:U00 | Freeze interfaces (stubs + fakes) | M | 1.0 | 1.0 |
 | 2 | F00:U02 | reqctx and apperr | M | 1.0 | 2.0 |
 | 3 | F00:U05 | DB layer | L | 2.0 | 4.0 |
-| 4 | F00:U55 | Neon DB mode specifics (`dbAccess=neon` default) | M | 1.0 | 5.0 |
-| 5 | F00:U58 | Roles, grants and RLS migration (DEC-1; split of F27-I02, fi | L | 2.0 | 7.0 |
-| 6 | F14:U-44 | Service desk base migrations: data-model 05 section 13 steps | L | 2.0 | 9.0 |
-| 7 | F16:F16-U12 | Inbound pipeline (parse, thread, sender, stub, body, attach, | L | 2.0 | 11.0 |
-| 8 | F16:F16-U13 | SES edge + IMAP poller | M | 1.0 | 12.0 |
-| 9 | F27:I66 | Inbound SMTP listener (optional, VM profile) | M | 1.0 | 13.0 |
-| 10 | F26:F26-U01 | Repo scaffold, Vite lib build, lint, size-limit | M | 1.0 | 14.0 |
-| 11 | F08:F08-U05 | Worker index + protocol | L | 2.0 | 16.0 |
-| 12 | F08:F08-U06 | Engine evaluate/group/sort/nest/flatten | L | 2.0 | 18.0 |
-| 13 | F08:F08-U08 | `useIssueView` + store bridge + server fallback | M | 1.0 | 19.0 |
-| 14 | F08:F08-U10 | ListView + IssueRow + cells + groups + sub-issues | L | 2.0 | 21.0 |
-| 15 | F08:F08-U11 | Inline pickers + hover actions + context menu + action regis | L | 2.0 | 23.0 |
-| 16 | F08:F08-U16 | TableView | L | 2.0 | 25.0 |
-| 17 | F08:F08-U29 | E2E suites | L | 2.0 | 27.0 |
-| 18 | F08:F08-U30 | Docs and help content | S | 0.5 | 27.5 |
+| 4 | F00:U06 | Migration runner and lint | L | 2.0 | 6.0 |
+| 5 | F00:U81 | Platform queue, idempotency, entitlement and limit tables | M | 1.0 | 7.0 |
+| 6 | F00:U112 | Translation, billing, instance secrets and audit sinks (spli | M | 1.0 | 8.0 |
+| 7 | F14:U-44 | Service desk base migrations: data-model 05 section 13 steps | L | 2.0 | 10.0 |
+| 8 | F16:F16-U12 | Inbound pipeline (parse, thread, sender, stub, body, attach, | L | 2.0 | 12.0 |
+| 9 | F16:F16-U13 | SES edge + IMAP poller | M | 1.0 | 13.0 |
+| 10 | F27:I66 | Inbound SMTP listener (optional, VM profile) | M | 1.0 | 14.0 |
+| 11 | F26:F26-U01 | Repo scaffold, Vite lib build, lint, size-limit | M | 1.0 | 15.0 |
+| 12 | F08:F08-U05 | Worker index + protocol | L | 2.0 | 17.0 |
+| 13 | F08:F08-U06 | Engine evaluate/group/sort/nest/flatten | L | 2.0 | 19.0 |
+| 14 | F08:F08-U08 | `useIssueView` + store bridge + server fallback | M | 1.0 | 20.0 |
+| 15 | F08:F08-U10 | ListView + IssueRow + cells + groups + sub-issues | L | 2.0 | 22.0 |
+| 16 | F08:F08-U11 | Inline pickers + hover actions + context menu + action regis | L | 2.0 | 24.0 |
+| 17 | F08:F08-U16 | TableView | L | 2.0 | 26.0 |
+| 18 | F08:F08-U29 | E2E suites | L | 2.0 | 28.0 |
+| 19 | F08:F08-U30 | Docs and help content | S | 0.5 | 28.5 |
 
 
 ## 6. Calendar estimate by session count
@@ -206,13 +208,13 @@ List scheduling: a unit starts when all prerequisites are merged and a session i
 
 | Sessions | Working days | Calendar (5-day weeks) | Session utilisation | vs critical path |
 |---|---|---|---|---|
-| 5 | 291.0 | 58.2 weeks | 100% | 10.6x |
-| 10 | 146.0 | 29.2 weeks | 99% | 5.3x |
-| 20 | 73.5 | 14.7 weeks | 99% | 2.7x |
-| 40 | 37.5 | 7.5 weeks | 97% | 1.4x |
-| 80 | 27.5 | 5.5 weeks | 66% | 1.0x |
+| 5 | 291.0 | 58.2 weeks | 100% | 10.2x |
+| 10 | 146.0 | 29.2 weeks | 99% | 5.1x |
+| 20 | 73.5 | 14.7 weeks | 99% | 2.6x |
+| 40 | 37.5 | 7.5 weeks | 97% | 1.3x |
+| 80 | 28.5 | 5.7 weeks | 64% | 1.0x |
 
-Critical-path floor: 27.5 days. Total effort: 1450.0 session-days (so 1 session needs at least 1450.0 days).
+Critical-path floor: 28.5 days. Total effort: 1450.0 session-days (so 1 session needs at least 1450.0 days).
 
 ## 7. File-ownership conflicts
 
@@ -299,10 +301,10 @@ Derived from the 40-session simulation (section 6): sessions launched per workin
 | 0-1 | 1 | 1 | F00:1 |
 | 1-3 | 92 | 40 | F05:10, F00:9, F27:8, F20:7, F03:7, F29:5, F04:5, F18:5 |
 | 3-6 | 84 | 40 | F00:10, F20:7, F27:6, F11:5, F13:5, F25:5, F02:5, F10:4 |
-| 6-10 | 117 | 40 | F00:14, F11:9, F14:6, F04:6, F06:6, F10:6, F07:5, F27:5 |
-| 10-15 | 135 | 40 | F27:12, F29:11, F02:10, F10:7, F01:6, F03:6, F09:6, F12:6 |
-| 15-20 | 140 | 40 | F26:14, F14:13, F06:10, F29:8, F23:8, F02:8, F25:7, F18:7 |
-| 20-30 | 315 | 40 | F10:24, F00:22, F08:21, F25:18, F12:17, F04:16, F19:15, F09:14 |
+| 6-10 | 116 | 40 | F00:16, F11:9, F14:6, F04:6, F06:6, F10:6, F07:5, F27:5 |
+| 10-15 | 137 | 40 | F14:13, F27:12, F29:9, F02:8, F10:7, F01:6, F03:6, F09:6 |
+| 15-20 | 144 | 40 | F26:16, F06:12, F29:10, F02:10, F04:9, F23:8, F25:7, F16:6 |
+| 20-30 | 310 | 40 | F10:24, F08:21, F00:20, F25:18, F12:17, F19:15, F09:14, F27:14 |
 | 30-40 | 355 | 40 | F00:41, F28:24, F27:22, F26:17, F19:16, F25:15, F04:14, F10:14 |
 
 Suggested waves:

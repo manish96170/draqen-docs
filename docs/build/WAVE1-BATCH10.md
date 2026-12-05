@@ -95,6 +95,6 @@ Open items A to I (owner or follow-up unit):
 - F00-U25 lints (dep U01 only): several lints already exist in `tools/lint`; the remaining scope of the row must be checked against main before it is called ready.
 - F00-U30 Floci e2e (deps U15, U24, U26): after those; needs the Floci spike.
 - F00-U106 base migrations (superseded by F00-U108 to U112, batch 47) and the F01 and F02 database-only parts: B39-11 gate (U20, U21, U23 merged) is now met; the counts were confirmed in batch 45.
-- F00-U27 contract harness: its deps are met; the earlier caveat (order against F28-U01) needs a fresh look now that F28-U01 is reported done.
+- F00-U27 contract harness: its deps are met; the earlier caveat (order against F28-U01) was resolved in batch 11: F28-U01 is NOT done (the line that called it done was wrong); U27 was built to read any OpenAPI file, so it did not need the merge tool (`WAVE1-BATCH11.md` section 7).
 - Backlog: F00-U104 proposal, queue claim acknowledgement design, open items of section 2.
-- UI stays closed: the conditional go is F26-U01 scaffold only, after U23 (merged) and F28-U01 (done); no feature UI before the contract paste check has run. This is not a go; the owner opens it.
+- UI stays closed: the conditional go is F26-U01 scaffold only, after U23 (merged) and F28-U01 (**NOT done**: corrected in batch 11, see `WAVE1-BATCH11.md` section 7; the UI stays closed until it is merged); no feature UI before the contract paste check has run. This is not a go; the owner opens it.
