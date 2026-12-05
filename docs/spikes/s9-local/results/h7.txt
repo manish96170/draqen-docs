@@ -1,17 +1,19 @@
-sync state: r; verify rows per side (tenant buckets): 
+sync state: r; verify rows per side (tenant buckets):      177
 == source foreign-row lines are expected (pooled source holds other tenants): the earlier run compared them against the target and produced the constant 15 lines
 source foreign-row lines: 15 tables (expected, other tenants)
 == clean runs (chunk diff lines, foreign lines on target)
-clean run 1: chunk-diff/foreign-on-target = 0 0, time 3.243105000 s (both sides)
-clean run 2: chunk-diff/foreign-on-target = 0 0, time 3.246845000 s (both sides)
-clean run 3: chunk-diff/foreign-on-target = 0 0, time 3.474636000 s (both sides)
-clean run 4: chunk-diff/foreign-on-target = 0 0, time 2.990405000 s (both sides)
-clean run 5: chunk-diff/foreign-on-target = 0 0, time 3.043486000 s (both sides)
-clean run 6: chunk-diff/foreign-on-target = 0 0, time 3.021439000 s (both sides)
-clean run 7: chunk-diff/foreign-on-target = 0 0, time 2.928490000 s (both sides)
-clean run 8: chunk-diff/foreign-on-target = 0 0, time 2.853346000 s (both sides)
-clean run 9: chunk-diff/foreign-on-target = 0 0, time 2.845066000 s (both sides)
-clean run 10: chunk-diff/foreign-on-target = 0 0, time 2.681045000 s (both sides)
+clean run 1: chunk-diff/foreign-on-target = 0 0, time 1.717535000 s (both sides)
+clean run 2: chunk-diff/foreign-on-target = 0 0, time 1.678195000 s (both sides)
+clean run 3: chunk-diff/foreign-on-target = 0 0, time 1.667403000 s (both sides)
+clean run 4: chunk-diff/foreign-on-target = 0 0, time 1.699291000 s (both sides)
+clean run 5: chunk-diff/foreign-on-target = 0 0, time 1.751056000 s (both sides)
+clean run 6: chunk-diff/foreign-on-target = 0 0, time 1.771887000 s (both sides)
+clean run 7: chunk-diff/foreign-on-target = 0 0, time 1.631182000 s (both sides)
+clean run 8: chunk-diff/foreign-on-target = 0 0, time 1.832160000 s (both sides)
+clean run 9: chunk-diff/foreign-on-target = 0 0, time 1.744738000 s (both sides)
+clean run 10: chunk-diff/foreign-on-target = 0 0, time 1.713440000 s (both sides)
+== reproduction of the first-run artefact: source (pooled, with foreign-row lines) compared as one file against the silo target
+old-style comparison: 15 differing lines, of which 15 are foreign-row lines and 0 other lines (diff saved in results/h7_artefact_diff.txt)
 == faults, each on a freshly synced and verified-clean target
 fault 1 (update one row (issues.title)): sql rc=0; baseline before fault (chunk-diff foreign)= 0 0; after fault= 4 0; tables with differing buckets: > issues ; foreign: 
 fault 2 (delete one row (comments)): sql rc=0; baseline before fault (chunk-diff foreign)= 0 0; after fault= 2 0; tables with differing buckets: > comments ; foreign: 

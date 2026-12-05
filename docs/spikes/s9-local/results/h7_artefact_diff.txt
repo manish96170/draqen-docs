@@ -1,0 +1,16 @@
+33,47d32
+< foreign|change_log|26060
+< foreign|comments|66059
+< foreign|gen_demo|300
+< foreign|issue_events|106059
+< foreign|issue_labels|30185
+< foreign|issues|20220
+< foreign|labels|120
+< foreign|outbox|26059
+< foreign|seq_demo|300
+< foreign|serial_demo|300
+< foreign|team_counters|30
+< foreign|teams|30
+< foreign|users_proj|120
+< foreign|workspace_sync|6
+< foreign|workspaces|6

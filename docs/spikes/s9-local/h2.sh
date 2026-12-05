@@ -1,8 +1,7 @@
 #!/bin/bash
 # H2: replica identity variants. usage: h2.sh A|B|C|D
-source "$(dirname "$0")/common.sh"; V=$1; v=$(echo $V | tr A-Z a-z); OUT=results/h2_$V.txt; : > $OUT
-S -qc "DROP DATABASE IF EXISTS v$v WITH (FORCE)"; D -qc "DROP DATABASE IF EXISTS w$v WITH (FORCE)"
-sql/setup_db.sh dqs9-src v$v $V >/dev/null 2>&1; sql/setup_db.sh dqs9-dst w$v $V >/dev/null 2>&1
+cd "$(dirname "$0")" && source ./common.sh; V=$1; v=$(echo $V | tr A-Z a-z); OUT=results/h2_$V.txt; : > $OUT
+sql/setup_db.sh $SRC v$v $V >/dev/null || exit 3; sql/setup_db.sh $DST w$v $V >/dev/null || exit 3
 S -d v$v -q < sql/20_gen.sql
 S -d v$v -qc "SELECT gen.tenant('m01', 2000); SELECT gen.tenant('o01', 500)" >/dev/null
 WS=$(S -d v$v -Atc "select gen.ws('m01')")
@@ -16,3 +15,4 @@ for t in $(S -d v$v -Atc "select tbl from control.tenant_table_registry order by
   done
 done
 grep -c "ERROR" $OUT
+s9_drop_db $SRC v$v; s9_drop_db $DST w$v

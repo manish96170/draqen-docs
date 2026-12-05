@@ -584,3 +584,7 @@ After: `build.py` 1,159 units, 0 problems; `merge.py` 447 atoms, 843 events, 0 c
 ### Dec 5 2026 (revision 2, PR #19 review)
 
 H7 re-run (the 15 mismatching lines were foreign-row lines of the pooled source, a comparison artefact; 10 clean runs 0 differences, 8/8 faults detected on independent clean targets); oracle extended (exactly-once row counts, commit-timestamp placement windows, negative control) and H6/H8/H9 re-run (21 cut-overs, 0 lost / 0 duplicate / 0 outside-window); cut-over and reverse-replication claims restricted to PG 16; drain clock bug (client clock) found and fixed; scripts scoped to `dqs9-` names and to their own run's objects. No ADR or feature doc edited.
+
+### Dec 5 2026 (revision 3, PR #19 round 2)
+
+Scripts made run-owned (unique `dqs9-<runid>-*` names, random ports, refuse existing names before touching anything, drop/remove only recorded resources, prefix guard in `common.sh` and `sql/setup_db.sh`); H1 evidence wording corrected (static 15-table + foreign-row check added, load runs cover 10 tables); exactly-once claim qualified to the marker row groups with a duplicate-application control; freeze ranges now include 1.685 s and 2.174 s; H7 artefact explanation softened and the old-style comparison reproduced and archived. No ADR or feature doc edited.

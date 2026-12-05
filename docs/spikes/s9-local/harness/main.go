@@ -22,7 +22,7 @@ import (
 )
 
 var (
-	fNegCtl   = flag.Bool("negctl", false, "negative control: inject one write on the old database after the flip and one acked write that never happened; the oracle must flag both")
+	fNegCtl   = flag.Bool("negctl", false, "negative controls: one write injected on the old database after the flip, one acked write that never happened, and one duplicate application of an acked write on the target; the oracle must flag all three")
 	fTenant   = flag.String("tenant", "m01", "moving tenant name")
 	fN        = flag.Int("n", 10000, "issues of the moving tenant")
 	fRate     = flag.Float64("rate", 200, "moving tenant tx/s")
@@ -35,8 +35,10 @@ var (
 	fRollback = flag.Bool("rollback", false, "after cut-over and 'post', roll back through reverse replication")
 	fAbort    = flag.Bool("abort", false, "abort before cut-over (drop subscription, purge target)")
 	fDstDB    = flag.String("dstdb", "", "target database name (pre-created with schema)")
-	fSrcPort  = flag.Int("srcport", 47311, "")
-	fDstPort  = flag.Int("dstport", 47312, "")
+	fSrcHost  = flag.String("srchost", "", "container name of the source (as seen from the target, e.g. dqs9-<run>-src)")
+	fDstHost  = flag.String("dsthost", "", "container name of the target (as seen from the source)")
+	fSrcPort  = flag.Int("srcport", 0, "host port of the source (required)")
+	fDstPort  = flag.Int("dstport", 0, "host port of the target (required)")
 	fReplUser = flag.String("repluser", "dq_repl", "publisher role used in the subscription connection string")
 	fOut      = flag.String("out", "", "json result file")
 	fInst     = flag.Int("instances", 20, "simulated Lambda instances")
@@ -403,6 +405,10 @@ func main() {
 	if *fFallback {
 		*fNoSub = true
 	}
+	if *fSrcHost == "" || *fDstHost == "" || *fSrcPort == 0 || *fDstPort == 0 {
+		fmt.Fprintln(os.Stderr, "-srchost, -dsthost, -srcport and -dstport are required (see run_one.sh)")
+		os.Exit(2)
+	}
 	ctx := context.Background()
 	h := &harness{ctx: ctx, ws: map[string]string{}, nIssues: map[string]int{}}
 	dstdb := *fDstDB
@@ -583,7 +589,7 @@ func main() {
 		_, err = h.sysDst.Exec(ctx, `INSERT INTO app.tenant_fence VALUES ($1,'target',0) ON CONFLICT (workspace_id) DO UPDATE SET state='target', epoch=0`, ws)
 		must(err)
 		copyStart = time.Now()
-		conn := fmt.Sprintf("host=dqs9-src dbname=pool user=%s", *fReplUser)
+		conn := fmt.Sprintf("host=%s dbname=pool user=%s", *fSrcHost, *fReplUser)
 		_, err = h.sysDst.Exec(ctx, fmt.Sprintf(`CREATE SUBSCRIPTION %s CONNECTION '%s' PUBLICATION %s WITH (copy_data=true, create_slot=true, slot_name='%s', streaming=on%s)`, subName, conn, pubName, slot, *fSubOpts))
 		must(err)
 
@@ -718,6 +724,14 @@ func main() {
 	stopLoad()
 	wg.Wait()
 	bgwg.Wait()
+	if *fNegCtl {
+		for i := len(h.recs) - 1; i >= 0; i-- {
+			if h.recs[i].DB == "dst" {
+				h.sysDst.Exec(ctx, `INSERT INTO comments (id, workspace_id, issue_id, body, txn_marker) SELECT gen_random_uuid(), workspace_id, issue_id, 'dup', txn_marker FROM comments WHERE workspace_id=$1 AND txn_marker=$2 LIMIT 1`, ws, h.recs[i].Marker)
+				break
+			}
+		}
+	}
 	h.finish(ctx, res, ws)
 	b, _ := json.MarshalIndent(res, "", " ")
 	if *fOut != "" {
@@ -931,7 +945,7 @@ func (h *harness) cutover(ctx context.Context, res *result, ws, ws8, name string
 	steps["i_drop_subscription"] = ms(ti)
 	if *fRollback {
 		trv := time.Now()
-		_, err = h.sysSrc.Exec(ctx, fmt.Sprintf(`CREATE SUBSCRIPTION sub_rev_%s CONNECTION 'host=dqs9-dst dbname=%s user=%s' PUBLICATION pub_rev_%s WITH (copy_data=false, create_slot=false, slot_name='dqs9_rev_%s', origin=any, run_as_owner=true)`, ws8, h.dstName, *fReplUser, ws8, ws8))
+		_, err = h.sysSrc.Exec(ctx, fmt.Sprintf(`CREATE SUBSCRIPTION sub_rev_%s CONNECTION 'host=%s dbname=%s user=%s' PUBLICATION pub_rev_%s WITH (copy_data=false, create_slot=false, slot_name='dqs9_rev_%s', origin=any, run_as_owner=true)`, ws8, *fDstHost, h.dstName, *fReplUser, ws8, ws8))
 		if err != nil {
 			res.Notes = append(res.Notes, "reverse subscription: "+err.Error())
 		}
@@ -1047,7 +1061,7 @@ func (h *harness) rollback(ctx context.Context, res *result, ws, ws8 string, tab
 	tc := time.Now()
 	var err error
 	if !h.revCreated {
-		_, err = h.sysSrc.Exec(ctx, fmt.Sprintf(`CREATE SUBSCRIPTION sub_rev_%s CONNECTION 'host=dqs9-dst dbname=%s user=%s' PUBLICATION pub_rev_%s WITH (copy_data=false, create_slot=false, slot_name='dqs9_rev_%s', origin=any, run_as_owner=true)`, ws8, dstdb, *fReplUser, ws8, ws8))
+		_, err = h.sysSrc.Exec(ctx, fmt.Sprintf(`CREATE SUBSCRIPTION sub_rev_%s CONNECTION 'host=%s dbname=%s user=%s' PUBLICATION pub_rev_%s WITH (copy_data=false, create_slot=false, slot_name='dqs9_rev_%s', origin=any, run_as_owner=true)`, ws8, *fDstHost, dstdb, *fReplUser, ws8, ws8))
 		if err != nil {
 			rb["error"] = err.Error()
 			return

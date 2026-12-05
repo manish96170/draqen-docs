@@ -1,5 +1,5 @@
 PostgreSQL 15.20 (Debian 15.20-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
-sync states: r after 2 s
+sync states: r after 1 s
 change_log src_filtered=10000 dst=10000 dst_foreign=0 OK
 comments src_filtered=30000 dst=30000 dst_foreign=0 OK
 gen_demo src_filtered=50 dst=50 dst_foreign=0 OK
