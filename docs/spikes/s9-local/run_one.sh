@@ -19,7 +19,8 @@ REC=".s9moves/$MOVEID.created"
 # exclusive creation of the record (noclobber): a colliding id is refused, never truncated or shared
 if ! ( set -C; : > "$REC" ) 2>/dev/null; then echo "move record $REC already exists (id collision); refusing" >&2; rmdir ".s9locks/$T"; exit 3; fi
 DB=t_${T}_$MOVEID; DBMADE=
-cleanup() { s9_cleanup_record "$REC"; [ -n "$DBMADE" ] && s9_drop_db $DST $DB; rmdir ".s9locks/$T" 2>/dev/null; }
+cleanup() { [ -n "$S9_KEEP_RECORD" ] && cp "$REC" "results/$LABEL.record" 2>/dev/null   # S9_KEEP_RECORD: test aid, archives the move record before cleanup
+  s9_cleanup_record "$REC"; [ -n "$DBMADE" ] && s9_drop_db $DST $DB; rmdir ".s9locks/$T" 2>/dev/null; }
 trap cleanup EXIT
 sql/setup_db.sh $DST $DB B >/dev/null || exit 3
 DBMADE=1

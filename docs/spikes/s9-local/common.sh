@@ -75,10 +75,12 @@ s9_sub_preflight() { # dst-container db subname src-container slotname : abort b
   [ -n "$5" ] && s9_has "$4" postgres "select 1 from pg_replication_slots where slot_name='$5'" && { echo "replication slot $5 already exists; refusing" >&2; exit 3; }
   return 0
 }
-s9_sub_create() { # dst-container db subname src-container slotname create-sql [user] : prints the error text (if any); records what exists afterwards
-  docker exec -i "$1" psql -U "${7:-postgres}" -d "$2" -qc "$6" 2>&1 | grep -E 'ERROR|DETAIL|HINT' | head -3 | tr '\n' ' '
-  s9_has "$1" "$2" "select 1 from pg_subscription where subname='$3'" && s9_record sub "$1/$2/$3"
-  [ -n "$5" ] && s9_has "$4" postgres "select 1 from pg_replication_slots where slot_name='$5'" && s9_record slot "$4/$5"
+s9_sub_create() { # dst-container db subname src-container slotname create-sql [user] : prints the error text on failure; records ONLY when the CREATE statement itself succeeded
+  local out rc
+  out=$(docker exec -i "$1" psql -U "${7:-postgres}" -d "$2" -v ON_ERROR_STOP=1 -qc "$6" 2>&1); rc=$?
+  if [ $rc -ne 0 ]; then echo "$out" | grep -E 'ERROR|DETAIL|HINT' | head -3 | tr '\n' ' '; [ -n "$out" ] || echo "CREATE SUBSCRIPTION failed (exit $rc)"; return 0; fi
+  s9_record sub "$1/$2/$3"
+  [ -n "$5" ] && s9_record slot "$4/$5"
   return 0
 }
 s9_drop_slot() { s9_owned slot "$1/$2" || { echo "slot $2 not created by this run; not dropping" >&2; return 1; }
@@ -99,9 +101,11 @@ s9_port() { docker port "$1" 5432/tcp | head -1 | sed 's/.*://'; }   # host port
 s9_cleanup_record() { # file : drops exactly the objects listed in this invocation's record (subscriptions, publications, slots), then removes the file
   local f=$1 kind rest c r db n
   [ -s "$f" ] || { rm -f "$f"; return 0; }
+  local dropped; dropped=$(grep '^dropped ' "$f" | cut -d' ' -f2-)   # objects the harness already dropped itself (a same-named replacement must not be touched)
   for want in sub pub slot; do
     while read -r kind rest; do
       [ "$kind" = "$want" ] || continue
+      if [ -n "$dropped" ] && grep -qxF "$kind $rest" <<<"$dropped"; then continue; fi
       c=${rest%%/*}; s9_owned container "$c" || { echo "record names unrecorded container $c; skipped" >&2; continue; }
       r=${rest#*/}
       case $kind in

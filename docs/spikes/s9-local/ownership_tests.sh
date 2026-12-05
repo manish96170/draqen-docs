@@ -4,7 +4,7 @@ cd "$(dirname "$0")" && source ./common.sh
 OUT=results/ownership_tests.txt; : > $OUT; log() { echo "$@" | tee -a $OUT; }
 cnt() { echo "pubs=$(docker exec $SRC psql -U postgres -d pool -Atc 'select count(*) from pg_publication') slots=$(docker exec $SRC psql -U postgres -Atc 'select count(*) from pg_replication_slots') subs=$(docker exec $DST psql -U postgres -Atc 'select count(*) from pg_subscription')"; }
 W=$(wsid m18); W8=$(echo ${W//-/} | cut -c1-8)
-log "T1 normal move (10k, 200 tx/s, cut-over): freeze/oracle in results/v5_h6.json"; ./reset_tenant.sh m02; ./run_one.sh v5_h6 m02 10000 -rate 200 -bg 100 -bgn 5 -pre 8s -post 8s -probe 0; log "  after: $(cnt) locks=[$(ls .s9locks)] records=[$(ls .s9moves)]"
+log "T1 normal move (10k, 200 tx/s, cut-over): freeze/oracle in results/v5_h6.json"; ./reset_tenant.sh m02; S9_KEEP_RECORD=1 ./run_one.sh v5_h6 m02 10000 -rate 200 -bg 100 -bgn 5 -pre 8s -post 8s -probe 0; log "  move record before cleanup (results/v5_h6.record): $(tr '\n' ';' < results/v5_h6.record | sed 's/dqs9-[0-9a-f]*-//g')"; log "  after: $(cnt) locks=[$(ls .s9locks)] records=[$(ls .s9moves)]"
 log "T2 trailing connection/identity flags are rejected"; for f in "-srcport 1" "-tenant=m02" "--dstport=2" "-ownfile /dev/null"; do ./run_one.sh x m18 10000 $f 2>&1 | tail -1 | tee -a $OUT; done
 ORIG_COMMENT=$(docker exec $SRC psql -U postgres -Atc "select shobj_description(oid,'pg_database') from pg_database where datname='pool'")
 PUBMADE=; SLOTMADE=; PUB=; SLOT=
@@ -35,5 +35,19 @@ if ! s9_has $SRC postgres "select 1 from pg_replication_slots where slot_name='$
 S9_TEST_MOVEID=$SFX ./run_one.sh coll m18 10000 -rate 50 -bg 0 -bgn 1 -pre 2s -post 2s -probe 0; log "  rc=$? $(head -c 160 results/coll.stderr)"
 log "  foreign objects afterwards: pub=[$(docker exec $SRC psql -U postgres -d pool -Atc 'select pubname from pg_publication')] slot=[$(docker exec $SRC psql -U postgres -Atc 'select slot_name from pg_replication_slots')] records=[$(ls .s9moves)] locks=[$(ls .s9locks)] target dbs=[$(docker exec $DST psql -U postgres -Atc "select datname from pg_database where datname like 't_m18%'")]"
 log "T7 move-record collision: a record with the chosen id already exists -> refused, not truncated"; ./reset_tenant.sh m18
-mkdir -p .s9moves; ID=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n'); echo "sentinel" > .s9moves/$ID.created
-S9_TEST_MOVEID=$ID ./run_one.sh rec m18 10000 -rate 50 -bg 0 -bgn 1 -pre 2s -post 2s -probe 0; log "  rc=$? record still: $(cat .s9moves/$ID.created) locks=[$(ls .s9locks)]"; rm -f .s9moves/$ID.created
+mkdir -p .s9moves; ID=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n'); SENTINEL=
+if ( set -C; echo sentinel > .s9moves/$ID.created ) 2>/dev/null; then SENTINEL=1; else log "  sentinel record could not be created exclusively; T7 skipped"; fi
+if [ -n "$SENTINEL" ]; then
+  S9_TEST_MOVEID=$ID ./run_one.sh rec m18 10000 -rate 50 -bg 0 -bgn 1 -pre 2s -post 2s -probe 0; log "  rc=$? record still: $(cat .s9moves/$ID.created) locks=[$(ls .s9locks)]"
+  rm -f .s9moves/$ID.created   # only because this test created it exclusively
+fi
+log "T8 dropped-marker: cleanup skips an object the harness already dropped (same-named replacement survives); positive control: without the marker it is dropped"
+R1=$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n'); P1=pubt8_$R1; P2=pubt8_$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n'); M1=; M2=
+trap_t8() { [ -n "$M1" ] && docker exec $SRC psql -U postgres -d pool -qc "DROP PUBLICATION IF EXISTS $P1" >/dev/null 2>&1; [ -n "$M2" ] && docker exec $SRC psql -U postgres -d pool -qc "DROP PUBLICATION IF EXISTS $P2" >/dev/null 2>&1; rm -f .s9moves/t8_$R1.created .s9moves/t8_${R1}b.created; }
+if ! s9_has $SRC pool "select 1 from pg_publication where pubname='$P1'" && docker exec $SRC psql -U postgres -d pool -v ON_ERROR_STOP=1 -qc "CREATE PUBLICATION $P1 FOR TABLE teams"; then M1=1; fi
+if ! s9_has $SRC pool "select 1 from pg_publication where pubname='$P2'" && docker exec $SRC psql -U postgres -d pool -v ON_ERROR_STOP=1 -qc "CREATE PUBLICATION $P2 FOR TABLE teams"; then M2=1; fi
+if [ -n "$M1" ] && [ -n "$M2" ] && ( set -C; printf 'pub %s/pool/%s\ndropped pub %s/pool/%s\n' $SRC $P1 $SRC $P1 > .s9moves/t8_$R1.created ) 2>/dev/null && ( set -C; printf 'pub %s/pool/%s\n' $SRC $P2 > .s9moves/t8_${R1}b.created ) 2>/dev/null; then
+  s9_cleanup_record .s9moves/t8_$R1.created; s9_cleanup_record .s9moves/t8_${R1}b.created
+  log "  marked-dropped publication still exists: $(s9_has $SRC pool "select 1 from pg_publication where pubname='$P1'" && echo yes || echo no) (expected yes); unmarked one exists: $(s9_has $SRC pool "select 1 from pg_publication where pubname='$P2'" && echo yes || echo no) (expected no)"
+else log "  T8 objects or records could not be created; T8 skipped"; fi
+trap_t8

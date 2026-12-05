@@ -600,3 +600,7 @@ Per-invocation moves (unique id in object names, own record file, cleanup only o
 ### Dec 5 2026 (revision 6, PR #19 round 5)
 
 16-hex move id and exclusive record creation, ownership recorded only on a successful CREATE, ownership test with random names and conditional cleanup (+ T7 record collision), trailing whitespace stripped; test log and one H6-style run regenerated. Numbers and verdicts unchanged. No ADR or feature doc edited.
+
+### Dec 5 2026 (revision 7, PR #19 round 6)
+
+Subscription/slot recorded only on a successful CREATE (exit status), harness-dropped objects marked `dropped` in the move record and skipped by cleanup, T7 sentinel created exclusively, new T8, move record archived; numbers and verdicts unchanged. No ADR or feature doc edited.

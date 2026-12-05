@@ -970,10 +970,16 @@ func (h *harness) cutover(ctx context.Context, res *result, ws, ws8, name string
 	// (i) drop subscription (slot dropped on source)
 	ti := time.Now()
 	_, err = h.sysDst.Exec(ctx, fmt.Sprintf(`DROP SUBSCRIPTION %s`, subName))
+	if err == nil { // the harness dropped them itself: mark, so wrapper cleanup never drops a same-named replacement
+		own("dropped", "sub "+*fDstHost+"/"+h.dstName+"/"+subName)
+		own("dropped", "slot "+*fSrcHost+"/"+slot)
+	}
 	if err != nil {
 		res.Notes = append(res.Notes, "drop subscription: "+err.Error())
 	}
-	h.sysSrc.Exec(ctx, fmt.Sprintf(`DROP PUBLICATION IF EXISTS %s`, pubName))
+	if _, perr := h.sysSrc.Exec(ctx, fmt.Sprintf(`DROP PUBLICATION IF EXISTS %s`, pubName)); perr == nil {
+		own("dropped", "pub "+*fSrcHost+"/pool/"+pubName)
+	}
 	steps["i_drop_subscription"] = ms(ti)
 	if *fRollback {
 		trv := time.Now()
@@ -1019,10 +1025,16 @@ func (h *harness) abort(ctx context.Context, res *result, ws, subName, pubName, 
 	var walBefore int64
 	h.sysSrc.QueryRow(ctx, `select coalesce(sum(size),0) from pg_ls_waldir()`).Scan(&walBefore)
 	_, err := h.sysDst.Exec(ctx, fmt.Sprintf(`DROP SUBSCRIPTION %s`, subName))
+	if err == nil {
+		own("dropped", "sub "+*fDstHost+"/"+h.dstName+"/"+subName)
+		own("dropped", "slot "+*fSrcHost+"/"+slot)
+	}
 	if err != nil {
 		res.Notes = append(res.Notes, "abort drop sub: "+err.Error())
 	}
-	h.sysSrc.Exec(ctx, fmt.Sprintf(`DROP PUBLICATION IF EXISTS %s`, pubName))
+	if _, perr := h.sysSrc.Exec(ctx, fmt.Sprintf(`DROP PUBLICATION IF EXISTS %s`, pubName)); perr == nil {
+		own("dropped", "pub "+*fSrcHost+"/pool/"+pubName)
+	}
 	// purge target rows of the tenant
 	h.sysDst.Exec(ctx, `UPDATE app.tenant_fence SET state='target' WHERE workspace_id=$1`, ws)
 	for i := 0; i < 600; i++ {
