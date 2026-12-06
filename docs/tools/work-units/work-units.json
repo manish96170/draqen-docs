@@ -266,7 +266,7 @@
    "level_after_spikes": 3,
    "duration_days": 2.0,
    "earliest_finish_days": 6.0,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F00:U07",
@@ -2107,7 +2107,7 @@
    "level_after_spikes": 3,
    "duration_days": 1.0,
    "earliest_finish_days": 5.0,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F00:U58",
@@ -2144,7 +2144,7 @@
    "level_after_spikes": 4,
    "duration_days": 2.0,
    "earliest_finish_days": 7.0,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F00:U59",
@@ -2956,7 +2956,7 @@
    "level_after_spikes": 4,
    "duration_days": 1.0,
    "earliest_finish_days": 7.0,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F00:U82",
@@ -48612,8 +48612,8 @@
   "F00:U00",
   "F00:U02",
   "F00:U05",
-  "F00:U06",
-  "F00:U81",
+  "F00:U55",
+  "F00:U58",
   "F00:U112",
   "F14:U-44",
   "F16:F16-U12",
