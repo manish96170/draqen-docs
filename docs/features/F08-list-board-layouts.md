@@ -1286,3 +1286,4 @@ List: group by status -> change status via `S`, row moves group, Undo toast rest
 
 ## Addenda (Dec 7 2026)
 - `F07b-view-facets-panel.md`: the facet panel placed in the side panel and in the Insights panel; host slots on team, project and cycle lists.
+- `F07c-filter-keys-and-quick-filters.md`: the identifier-list route `/issues/<id>,<id>` and its page (H9).
