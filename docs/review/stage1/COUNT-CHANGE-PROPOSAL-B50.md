@@ -1,6 +1,6 @@
 # Count change proposal B50: six platform follow-ups and the units of the batch 50 feature documents
 
-Status: **Proposed / awaiting owner confirmation.** Written Dec 7 2026. Nothing here is counted. No unit row, `work-units.csv`, `work-units.json` or `19-build-order.md` was edited for this proposal. The counts on main stay **1,239 units, 1,450.0 session-days, critical path 28.5 days (19 units), 0 problems** (script output, `python3 docs/tools/work-units/build.py`).
+Status: **CONFIRMED by the owner on Dec 7 2026 (batch 51, B51-1 and B51-2): the 6 platform and 12 first-release units counted, the 41 units of section 4 listed and uncounted with the tag `after`; sizes and dependencies remain the assistant's proposal. Applied in the PR `docs: batch 51 confirmed rows`: 1,257 units, 1,465.5 session-days, critical path unchanged at 28.5 days (19 units), 0 problems, 128 after-first-release units (134.5 days, not counted).** Original status: Proposed / awaiting owner confirmation. Written Dec 7 2026. Nothing here is counted. No unit row, `work-units.csv`, `work-units.json` or `19-build-order.md` was edited for this proposal. The counts on main stay **1,239 units, 1,450.0 session-days, critical path 28.5 days (19 units), 0 problems** (script output, `python3 docs/tools/work-units/build.py`).
 
 Style: as `COUNT-CHANGE-PROPOSAL.md` (batch 45). Owner inputs: batch 50, `features/DECISIONS-ANSWERED.md` (B50-1, B50-10 to B50-18).
 
@@ -103,3 +103,6 @@ If the owner confirms only B50-1: 1,245 units, 1,454.5 session-days. If the owne
 - The F08 `source` line numbers in the generated CSV are stale by 5 lines after the catalogue rows were added to F08 9.6 (docs only); they refresh at the next confirmed count change.
 - The feature documents carry data-model requests (columns `issues.cycle_added_at`, `issues.closed_origin`, `issue_stats.pr_*`, `worklogs.timer_id`, `workspace_members.manager_id`, `intake_sources.audience`, tables of F05b, F32 to F34); these are requests to the owning domains and are not part of any count.
 - New atoms and events of the new documents are proposals for catalogue addenda; none was added to `catalogs/`.
+
+## 8. As applied (batch 51)
+The placeholders `F10-X1`, `F20-X1`, `F10-X2` became `F08-U56`, `F08-U57` and `F08-U58` (they sit in the F08b and F08c tables; their owning features are named in their titles). `F08-U46` and `F08-U47` sit in the F08b table. All unit tables use the tool's column layout; `PROPOSAL_DOC_FILES` in `build.py` is empty.
