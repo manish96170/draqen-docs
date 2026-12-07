@@ -83,16 +83,16 @@ FROM worklogs w WHERE w.workspace_id=$1 AND w.user_id = ANY($2) AND w.started_on
 ```
 Targets (to measure): capacity planner for 100 people x 13 weeks p95 under 700 ms; availability for one person-year under 5 ms; forecast under 400 ms for 5,000 open issues. Observability: `leave_entries_total`, `capacity_report_seconds`, `allocation_over_capacity_total`, `cycle_feed_lag_seconds`.
 
-## 9. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
-| ID | Title | Side | Depends on | Acceptance | Size |
-|---|---|---|---|---|---|
-| F34-U01 | Migration: leave, availability, allocations tables, settings, `time_off_days_manual` request applied by F11 | api | F00-U112, F02-48, F11 base | exclusion constraints; RLS; grants | M |
-| F34-U02 | Availability calculator and leave service (record, approve, overlap, events) | api | F34-U01, F15 calendars | rules 1 to 3, 9, 10; DST and half-day vectors | M |
-| F34-U03 | F11 feed: `LeaveDays`, job, manual override, RULE-17 parity tests | api | F34-U02, F11 capacity units | rule 4; derived equals manual calculation on fixtures | S |
-| F34-U04 | Allocations API, capacity and utilisation reports, privacy threshold | api | F34-U02, F32-U02 | rules 5, 6, 8, 11; visibility tests; perf targets | L |
-| F34-U05 | Forecast service and card | api+ui | F34-U04 | rule 7 table tests | M |
-| F34-U06 | UI: leave calendar and dialogs, availability editor, mobile | ui | F34-U02 | states; keyboard; phone | M |
-| F34-U07 | UI: capacity planner, utilisation report, admin pages | ui | F34-U04 | grid accessibility; touch fallbacks | L |
+## 9. Work units (proposals confirmed as listed by the owner in batch 51; slice `after` = uncounted, placement provisional)
+| ID | Title | Side | Slice | Files | Depends on | Acceptance | Size | Parallel |
+|---|---|---|---|---|---|---|---|---|
+| F34-U01 | Migration: leave, availability, allocations tables, settings, `time_off_days_manual` request applied by F11 | api | after | `db/migrations/time/<ts>_resource_planning.sql` | F00-U112 | exclusion constraints; RLS; grants | M | |
+| F34-U02 | Availability calculator and leave service (record, approve, overlap, events) | api | after | `internal/capacity/{availability.go,leave_service.go}` | F34-U01 | rules 1 to 3, 9, 10; DST and half-day vectors | M | |
+| F34-U03 | F11 feed: `LeaveDays`, job, manual override, RULE-17 parity tests | api | after | `internal/capacity/jobs_feed_cycles.go` | F34-U02 | rule 4; derived equals manual calculation on fixtures | S | |
+| F34-U04 | Allocations API, capacity and utilisation reports, privacy threshold | api | after | `internal/capacity/{allocations.go,report_capacity.go,report_utilisation.go}` | F34-U02, F32-U02 | rules 5, 6, 8, 11; visibility tests; perf targets | L | |
+| F34-U05 | Forecast service and card | api+ui | after | `internal/capacity/forecast.go, src/features/resource-planning/ForecastCard.tsx` | F34-U04 | rule 7 table tests | M | |
+| F34-U06 | UI: leave calendar and dialogs, availability editor, mobile | ui | after | `src/features/resource-planning/{LeaveCalendar,LeaveDialog,AvailabilityEditor}.tsx` | F34-U02 | states; keyboard; phone | M | |
+| F34-U07 | UI: capacity planner, utilisation report, admin pages | ui | after | `src/features/resource-planning/{CapacityPlanner,UtilisationReport}.tsx` | F34-U04 | grid accessibility; touch fallbacks | L | |
 
 ## 10. Test plan
 Unit: availability vectors (weekday patterns, holidays, half days, DST), overlap constraint, forecast arithmetic, privacy threshold. Contract: all endpoints. Security: leave notes and types by viewer class; utilisation of restricted issues; IDOR on user ids; threshold of 3. Concurrency: simultaneous leave entries; feed job idempotency. Performance targets above. Accessibility and i18n: grid, pseudo-locale, RTL. E2E: record leave, see cycle capacity change, allocate, see over-allocation, forecast. Mobile: leave on phone, read-only planner. Errors: all codes.

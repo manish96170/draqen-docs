@@ -123,15 +123,17 @@ Keyboard: `Shift+V` opens the menu (existing); the group total button is reachab
 Mobile and tablet: grouping options in the display bottom sheet; the group total toggle is a tap on the header number (44 px target); on phones the PR chip is a number badge; "Set as default" is available but behind the same confirmation sheet. Screen readers: headers announce "N issues, switch to estimate" and "Total estimate N points, switch to count".
 i18n keys: `issueList.group.{parent,team,release,sla_status,focus}`, `issueList.groupTotal.*`, `issueList.setDefault.*`, `issueList.pr.chip`.
 
-## 11. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`)
-| ID | Title | Side | Slice | Depends on | Acceptance | Size |
-|---|---|---|---|---|---|---|
-| F08-U48 | Grouping by parent (board) and team: schema, engine, drop patches, move-team dialog, read-only fallbacks, Go and TS parity | ui+api | first | F08-U09, F08-U22, F08-U45 | RULE-1, RULE-2, RULE-5; `resolveDrop` table tests for both rows; no leak of unreadable parents | M |
-| F08-U49 | Group total (count or estimate), per-user override, scale rules, capped display | ui+api | first | F08-U45, F08-U19 | section 6 rules; shared fixture; hidden with scale none; mixed-scale disabled | S |
-| F08-U50 | "Set as default": endpoint, dialog, team-lead rule, conflict handling, audit | api+ui | first | F07-U30, F08-U09 | RULE-6 to 8, 11; non-lead sees no item; 409 path; realtime refresh | M |
-| F08-U51 | Grouping by release and SLA status, Focus on My issues (F09 host), read-only behaviours | ui+api | after | F08-U48, F09 My issues units | RULE-3, RULE-4, section 4.1; fixture for Focus | M |
-| F10-U (id to be assigned) | Project and initiative display extras (grouping, ordering, completed window), timeline year zoom in F08 | ui | after | F10 list units, F08-U09 | section 7 | M |
-| F20-U (id to be assigned) | PR counts into `issue_stats`, sync entity field, `PrChip` | api+ui | after | F20 git link consumer, F26 sync entities | section 8; chip hidden without repo access | M |
+## 11. Work units (proposals confirmed as listed by the owner in batch 51; slice `after` = uncounted, placement provisional)
+| ID | Title | Side | Slice | Files | Depends on | Acceptance | Size | Parallel |
+|---|---|---|---|---|---|---|---|---|
+| F08-U47 | Host slots on team, project and cycle issue lists | ui |  | `src/features/issue-list/route/HostFacetSlot.tsx` | F07-U36, U-F10-22, F11-22 | the three pages mount one slot; never on My issues; guests get nothing | S | |
+| F08-U46 | UI: identifier-list route and page, command entry, save as view | ui |  | `src/features/issue-list/route/{IdListPage.tsx,parseIds.ts}` | F08-U09, F07-U15 | 100 limit; unknown and hidden ids omitted with no count leak; precedence of single id; read-only reorder | S | |
+| F08-U48 | Grouping by parent (board) and team: schema, engine, drop patches, move-team dialog, read-only fallbacks, Go and TS parity | ui+api |  | `src/features/issue-list/display/{groupParentTeam.ts,MoveTeamDialog.tsx}, src/features/issue-list/engine/groupParentTeam.ts` | F08-U09, F08-U22, F08-U45 | RULE-1, RULE-2, RULE-5; `resolveDrop` table tests for both rows; no leak of unreadable parents | M | |
+| F08-U49 | Group total (count or estimate), per-user override, scale rules, capped display | ui+api |  | `src/features/issue-list/display/{GroupTotalToggle.tsx,groupTotal.ts}` | F08-U45, F08-U19 | section 6 rules; shared fixture; hidden with scale none; mixed-scale disabled | S | |
+| F08-U50 | "Set as default": endpoint, dialog, team-lead rule, conflict handling, audit | api+ui |  | `internal/issueviews/display_default.go, src/features/issue-list/display/SetDefaultDialog.tsx` | F07-U30, F08-U09 | RULE-6 to 8, 11; non-lead sees no item; 409 path; realtime refresh | M | |
+| F08-U51 | Grouping by release and SLA status, Focus on My issues (F09 host), read-only behaviours | ui+api | after | `src/features/issue-list/display/{groupRelease.ts,groupSla.ts,focus.ts}` | F08-U48 | RULE-3, RULE-4, section 4.1; fixture for Focus | M | |
+| F08-U56 | Project and initiative display extras (grouping, ordering, completed window), timeline year zoom in F08 | ui | after | `src/features/projects/display/{projectDisplayExtras.ts,TimelineYearZoom.tsx}` | F08-U09 | section 7 | M | |
+| F08-U57 | PR counts into `issue_stats`, sync entity field, `PrChip` | api+ui | after | `internal/issues/stats/pr_counts.go, src/features/issue-list/list/chips/PrChip.tsx` | F20-U05 | section 8; chip hidden without repo access | M | |
 Unit ids F08-U48 to U51 are free in the CSV on Dec 7 2026 and continue the hand-over suggestion (F08-U46 and U47 are used by F07c and F07b).
 
 ## 12. Test plan

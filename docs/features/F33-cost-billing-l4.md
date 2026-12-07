@@ -87,15 +87,15 @@ Package `internal/billing/`: `rates_service.go`, `resolve.go` (pure function wit
 ## 14. Test plan
 Unit: resolution table (all seven levels, boundaries of effective dates, overlap), rounding vectors, currency guard. Contract: all endpoints. Security: members without `billing.read` get 403 and no amounts anywhere (list responses, exports, search, webhooks); restricted issue exclusion; customer statement leakage matrix (internal, customer admin, customer user, guest); CSV injection corpus. Concurrency: approve while a rate changes; reprice preview equals applied. Performance targets above. Accessibility and i18n: currency formats, pseudo-locale, RTL. E2E: set rates, approve a sheet, see amounts, reopen and see them disappear, export. Errors: all codes.
 
-## 15. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
-| ID | Title | Side | Depends on | Acceptance | Size |
-|---|---|---|---|---|---|
-| F33-U01 | Migration: `time_rates`, `worklog_costs`, `time_budgets`, `time_budget_alerts`, settings | api | F32-U01, F00-U112 | exclusion constraint; RLS; grants | M |
-| F33-U02 | Rates service, resolution, "why this rate", reprice with preview | api | F33-U01, F02 role assignments (as built in `data-model/01`) | section 4 table tests; RULE-1 to 4 | M |
-| F33-U03 | Snapshot worker on `timesheet.approved` and `reopened` | api | F33-U02, F32-U02 | idempotency; invalidation; partial failure retry | M |
-| F33-U04 | Reports, estimate versus actual, utilisation, budgets and alerts | api | F33-U03 | section 8 definitions; visibility predicate; perf targets | L |
-| F33-U05 | CSV export and customer time statements | api | F33-U03, F21 export job, F14 | section 9 and 10; injection corpus; portal matrix | M |
-| F33-U06 | UI: rates, budgets, reports, utilisation, export, customer tab, mobile | ui | F33-U02 to U05 | all states; keyboard; phone and tablet | L |
+## 15. Work units (proposals confirmed as listed by the owner in batch 51; slice `after` = uncounted, placement provisional)
+| ID | Title | Side | Slice | Files | Depends on | Acceptance | Size | Parallel |
+|---|---|---|---|---|---|---|---|---|
+| F33-U01 | Migration: `time_rates`, `worklog_costs`, `time_budgets`, `time_budget_alerts`, settings | api | after | `db/migrations/time/<ts>_billing_rates.sql` | F32-U01 | exclusion constraint; RLS; grants | M | |
+| F33-U02 | Rates service, resolution, "why this rate", reprice with preview | api | after | `internal/billing/{rates_service.go,resolve.go}` | F33-U01 | section 4 table tests; RULE-1 to 4 | M | |
+| F33-U03 | Snapshot worker on `timesheet.approved` and `reopened` | api | after | `internal/billing/snapshot_worker.go` | F33-U02, F32-U02 | idempotency; invalidation; partial failure retry | M | |
+| F33-U04 | Reports, estimate versus actual, utilisation, budgets and alerts | api | after | `internal/billing/{reports_actual.go,reports_estimate.go,utilisation.go,budgets.go,jobs_alerts.go}` | F33-U03 | section 8 definitions; visibility predicate; perf targets | L | |
+| F33-U05 | CSV export and customer time statements | api | after | `internal/billing/{export_csv.go,statements.go}` | F33-U03 | section 9 and 10; injection corpus; portal matrix | M | |
+| F33-U06 | UI: rates, budgets, reports, utilisation, export, customer tab, mobile | ui | after | `src/features/billing/{RatesAdmin,BudgetsAdmin,BillingReports,UtilisationPage,ExportDialog,CustomerTimeTab}.tsx` | F33-U02, F33-U04, F33-U05 | all states; keyboard; phone and tablet | L | |
 
 ## 16. DECISIONS-NEEDED
 | Id | Question | Default used above | Impact |

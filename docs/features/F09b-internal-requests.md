@@ -80,15 +80,15 @@ Admin: `RequestFormsAdmin` (list, create from a template, form builder with fiel
 - **RULE-7.** Deleting a team or removing the source detaches existing requests (`intake_source_id` set null by FK) and keeps them as ordinary issues.
 - **RULE-8.** Anonymous forms never reveal whether an email address belongs to a member.
 
-## 10. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; slices are open (B44-16))
-| ID | Title | Side | Depends on | Acceptance | Size |
-|---|---|---|---|---|---|
-| F09-32 | `intake_sources.audience`, config v2 schema, `intake_audience` filter and SLA key, internal visibility checks | api | F16-U17, F07 registry, F15 applicability | RULE-1, 6, 7; no internal request in any customer response (regression suite) | M |
-| F09-33 | Request forms: public and authenticated endpoints, field types, pages, required fields, limits, anonymous option and abuse controls | api | F09-32, F16-U12, F19 abuse rules | section 4 rules; submission idempotency; rate limits; RULE-2, 3, 8 | L |
-| F09-34 | `assign_rotation` mode and state table, rotation preview endpoint, away skipping hook | api | F09-09 (responsible users and hook), F02 | section 5.1; concurrency test with two simultaneous entries | M |
-| F09-35 | UI: forms admin, builder, requester page, triage responsibility panel, mobile | ui | F09-33, F09-34 | all states; keyboard and screen reader; phone and tablet | L |
-| F09-36 | SLA and CSAT applicability for internal requests (team switches, requester survey path) | api | F09-32, F15 engine, F16 CSAT units | section 6; calendar choice; CSAT never in portal | S |
-| F09-37 | On-call provider interface, schedule cache, sync job, `custom` provider, admin UI (providers later) | api+ui | F09-34, F20 provider framework | section 5.2; fallback to manual; unmapped users listed | M |
+## 10. Work units (proposals confirmed as listed by the owner in batch 51; slice `after` = uncounted, placement provisional)
+| ID | Title | Side | Slice | Files | Depends on | Acceptance | Size | Parallel |
+|---|---|---|---|---|---|---|---|---|
+| F09-32 | `intake_sources.audience`, config v2 schema, `intake_audience` filter and SLA key, internal visibility checks | api | after | `internal/desk/intake/audience.go, db/migrations/service-desk/<ts>_intake_audience.sql` | F16-U17 | RULE-1, 6, 7; no internal request in any customer response (regression suite) | M | |
+| F09-33 | Request forms: public and authenticated endpoints, field types, pages, required fields, limits, anonymous option and abuse controls | api | after | `internal/desk/intake/{request_forms.go,form_fields.go,form_limits.go,anonymous_guard.go}` | F09-32, F16-U12 | section 4 rules; submission idempotency; rate limits; RULE-2, 3, 8 | L | |
+| F09-34 | `assign_rotation` mode and state table, rotation preview endpoint, away skipping hook | api | after | `internal/triage/{rotation.go,rotation_state.go}` | F09-09 | section 5.1; concurrency test with two simultaneous entries | M | |
+| F09-35 | UI: forms admin, builder, requester page, triage responsibility panel, mobile | ui | after | `src/features/request-forms/{RequestFormsAdmin,FormBuilder,RequestFormPage,TriageResponsibilityPanel}.tsx` | F09-33, F09-34 | all states; keyboard and screen reader; phone and tablet | L | |
+| F09-36 | SLA and CSAT applicability for internal requests (team switches, requester survey path) | api | after | `internal/desk/sla_internal.go, internal/desk/csat_internal.go` | F09-32 | section 6; calendar choice; CSAT never in portal | S | |
+| F09-37 | On-call provider interface, schedule cache, sync job, `custom` provider, admin UI (providers later) | api+ui | after | `internal/oncall/{provider.go,sync_job.go,custom_provider.go}, src/features/triage/OnCallLinkDialog.tsx` | F09-34 | section 5.2; fallback to manual; unmapped users listed | M | |
 Unit ids F09-32 to F09-37 are free in the CSV on Dec 7 2026 (F09-31 is the last).
 
 ## 11. DECISIONS-NEEDED (open, defaults used above)

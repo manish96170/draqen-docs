@@ -117,14 +117,13 @@ Performance: the relation lookups use the `issue_relations` indexes (section 3);
 - **Identifier list page (H9)**: `IdListPage` renders the F08 list in read-only mode with the title "N issues" and a banner "This list is not saved" plus "Save as view" (`Alt+V`). Command menu entry "Open issues by identifier" opens a text box accepting spaces or commas (pasted text split on whitespace and commas).
 - **Mobile**: quick filter results appear in the filters bottom sheet (`ui/responsive-pwa.md`); the id list page uses the phone card list.
 
-## 10. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`)
-| ID | Title | Side | Slice | Files | Depends on | Acceptance | Size |
-|---|---|---|---|---|---|---|---|
-| F07-U39 | Relation-type registry keys, compiler arms, local engine arms, aliases, conformance | api+ui | first | `internal/filter/registry_issue_relations.go`, `filterc/emit_relations.go`, `src/engine/relations.ts` | F07-U02, F07-U04, F07-U10 | five keys, far-end visibility, EXISTS limit, local and SQL agree on the fixture (`ast-sem-relations-*`) | M |
-| F07-U40 | Link and PR keys (`has_pr`, `pr_state`, `pr_count`, `link_source`) and `issue_stats` columns request | api | after | `internal/filter/registry_issue_links.go`, `filterc/emit_links.go` | F07-U39, F20-U-link-read (id to confirm), F04 stats | repository predicate per viewer; counts equal list on a fixture with a private repo | M |
-| F07-U41 | `added_to_cycle`, `release`, `auto_closed` keys, `cyclemembership.Planned`, shared fixture with insights | api+ui | first | `internal/filter/cyclemembership/*`, `registry_issue_cycle.go`, `filterc/emit_cycle.go` | F07-U04, F11-U cycles table, F04 writers of the two columns | grace of 24 h boundaries (just before, exactly at, just after); recompute on start-date change; `auto_closed` for the preset | M |
-| F07-U42 | UI: quick value filter input, providers, ranking, tests | ui | first | `src/features/filters/quick/*` | F07-U12, F07-U13 | RULE ranking tests; keyboard walk; phone sheet; 50 result cap | M |
-| F08-U46 | UI: identifier-list route and page, command entry, save as view | ui | first | `route/IdListPage.tsx`, `route/parseIds.ts` | F08-U09, F07-U15 | 100 limit; unknown and hidden ids omitted with no count leak; precedence of single id; read-only reorder | S |
+## 10. Work units (proposals confirmed as listed by the owner in batch 51; slice `after` = uncounted, placement provisional)
+| ID | Title | Side | Slice | Files | Depends on | Acceptance | Size | Parallel |
+|---|---|---|---|---|---|---|---|---|
+| F07-U39 | Relation-type registry keys, compiler arms, local engine arms, aliases, conformance | api+ui |  | `internal/filter/{registry_issue_relations.go,filterc/emit_relations.go}, src/engine/relations.ts` | F07-U02, F07-U04, F07-U10 | five keys, far-end visibility, EXISTS limit, local and SQL agree on the fixture (`ast-sem-relations-*`) | M | |
+| F07-U40 | Link and PR keys (`has_pr`, `pr_state`, `pr_count`, `link_source`) and `issue_stats` columns request | api | after | `internal/filter/{registry_issue_links.go,filterc/emit_links.go}` | F07-U39 | repository predicate per viewer; counts equal list on a fixture with a private repo | M | |
+| F07-U41 | `added_to_cycle`, `release`, `auto_closed` keys, `cyclemembership.Planned`, shared fixture with insights | api+ui |  | `internal/filter/cyclemembership/planned.go, internal/filter/{registry_issue_cycle.go,filterc/emit_cycle.go}` | F07-U04 | grace of 24 h boundaries (just before, exactly at, just after); recompute on start-date change; `auto_closed` for the preset | M | |
+| F07-U42 | UI: quick value filter input, providers, ranking, tests | ui |  | `src/features/filters/quick/{QuickFilterInput.tsx,providers.ts,rank.ts}` | F07-U12, F07-U13 | RULE ranking tests; keyboard walk; phone sheet; 50 result cap | M | |
 The dependency names `F20-U-link-read` and `F11-U cycles table` stand for rows that the proposal file resolves against the CSV before the owner confirms.
 
 ## 11. Test plan
