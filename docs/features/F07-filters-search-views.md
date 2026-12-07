@@ -1494,3 +1494,6 @@ Slow query log: statements > 1 s with `filter_hash`, `plan`, auto-captured `EXPL
 - [ ] Events/permissions addenda written; no new atoms; every event name exists in the catalogue or `F07-events.md`.
 - [ ] Observability dashboards and alarms created; rollout flags and kill switches documented; docs pages published.
 - [ ] Requests Q1-Q7 acknowledged by owners (04, 02, 03, 01, 06) or defaults recorded.
+
+## Addenda (Dec 7 2026)
+- `F07b-view-facets-panel.md`: facet counts, the "See issues" chip and the host pages of the view details panel (owner batch 50, B50-10 to B50-14).

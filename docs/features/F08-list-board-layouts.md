@@ -1283,3 +1283,6 @@ List: group by status -> change status via `S`, row moves group, Undo toast rest
 - [ ] Observability: logs, metrics, traces, alarms, dashboard deployed; alarm runbook linked.
 - [ ] Docs updated (13), help sheet generated from `shortcuts.json`.
 - [ ] Customer portal list smoke test in server-driven mode passes.
+
+## Addenda (Dec 7 2026)
+- `F07b-view-facets-panel.md`: the facet panel placed in the side panel and in the Insights panel; host slots on team, project and cycle lists.
