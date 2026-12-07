@@ -136,7 +136,7 @@ FROM project_snapshots WHERE workspace_id=$1 AND project_id=$2 AND snapshot_date
 - **RULE-7.** A time-series point for today is read live from the rollup's "today row" the way F23 8.4 does it (cached 60 s); the lag field covers the rest.
 - **RULE-8.** No export of other users' hidden data: CSV and Markdown exports are built client side from the response and therefore contain only what the viewer received.
 
-## 12. Work units (proposals; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
+## 12. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
 | ID | Title | Side | Depends on | Acceptance | Size |
 |---|---|---|---|---|---|
 | F08-U52 | API: Effort and Triage time measures, mixed-scale guard, footers | api | F08-U42 | definitions of section 5; SQL oracle tests; restricted-fixture parity with the list | S |

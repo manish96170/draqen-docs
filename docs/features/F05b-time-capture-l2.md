@@ -106,7 +106,7 @@ Package `internal/timers/` (handlers under 80 lines each): `start.go`, `pause.go
 - **Audit view:** the worklog tab of F05 gains "History" (create, edit, delete with before and after of seconds, started_at, billable, who) reading `issue_events` (`worklog.*`); admin page "Time audit" lists changes across the workspace with filters (`worklog.read` at workspace scope plus `audit.read`).
 Initiative and ancestor rollups: **after launch** (owner B50-5); the F05 RULE-53 versus `data-model/02` 3.6b conflict is settled as "after launch" and F05 RULE-53 is read accordingly (an edit of RULE-53's text is a separate follow-up, flagged in the open points of the batch).
 
-## 10. Work units (proposals; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
+## 10. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
 | ID | Title | Side | Depends on | Acceptance | Size |
 |---|---|---|---|---|---|
 | F05-U38 | API: `worklog_timers` migration, `timer.Service`, start, pause, resume, stop, discard, list, one transaction with `worklog.Create` | api | F05-U10, F05-U21 (migration order rules: `db/migrations-order.md`) | rules 1 to 3, 6, 7, 10, 14; stop equals manual entry (same rollups); RLS and tenant tests | M |

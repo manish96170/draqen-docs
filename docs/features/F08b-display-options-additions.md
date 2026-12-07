@@ -123,7 +123,7 @@ Keyboard: `Shift+V` opens the menu (existing); the group total button is reachab
 Mobile and tablet: grouping options in the display bottom sheet; the group total toggle is a tap on the header number (44 px target); on phones the PR chip is a number badge; "Set as default" is available but behind the same confirmation sheet. Screen readers: headers announce "N issues, switch to estimate" and "Total estimate N points, switch to count".
 i18n keys: `issueList.group.{parent,team,release,sla_status,focus}`, `issueList.groupTotal.*`, `issueList.setDefault.*`, `issueList.pr.chip`.
 
-## 11. Work units (proposals; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`)
+## 11. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`)
 | ID | Title | Side | Slice | Depends on | Acceptance | Size |
 |---|---|---|---|---|---|---|
 | F08-U48 | Grouping by parent (board) and team: schema, engine, drop patches, move-team dialog, read-only fallbacks, Go and TS parity | ui+api | first | F08-U09, F08-U22, F08-U45 | RULE-1, RULE-2, RULE-5; `resolveDrop` table tests for both rows; no leak of unreadable parents | M |

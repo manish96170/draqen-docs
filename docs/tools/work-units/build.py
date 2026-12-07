@@ -40,6 +40,13 @@ AFTER_UNITS = []
 # One-line allow-list of slice exceptions: (unit id, dependency id) -> reason.
 SLICE_ALLOW = {}
 DEFERRED_DOCS = {"F30"}  # after the first release: table kept in the doc, not counted
+# Proposal documents of batch 50 (Dec 7 2026): their unit tables are PROPOSALS for the owner (review/stage1/COUNT-CHANGE-PROPOSAL-B50.md)
+# and must not change the counted plan until the owner confirms the figures. Remove a file name from this set when its units are confirmed.
+PROPOSAL_DOC_FILES = {
+    "F05b-time-capture-l2.md", "F07b-view-facets-panel.md", "F07c-filter-keys-and-quick-filters.md", "F08b-display-options-additions.md",
+    "F08c-insights-additions.md", "F09b-internal-requests.md", "F31-ai-filter.md", "F32-timesheets-l3.md", "F33-cost-billing-l4.md",
+    "F34-resource-planning-l5.md",
+}
 SPIKE_DAYS = 6.0  # F12-U00 timebox (F12 section 10.1)
 OVERSIZE_PATHS = 15
 SESSIONS = [5, 10, 20, 40, 80]
@@ -176,7 +183,7 @@ def parse_docs():
     problems = []
     for fn in sorted(os.listdir(FEATURES)):
         m = re.match(r"^(F\d\d)[a-z]?-.*\.md$", fn)
-        if not m or fn.endswith("-mock-coverage.md"):
+        if not m or fn.endswith("-mock-coverage.md") or fn in PROPOSAL_DOC_FILES:
             continue
         feat = m.group(1)
         if feat in DEFERRED_DOCS:

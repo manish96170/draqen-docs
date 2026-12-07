@@ -83,7 +83,7 @@ FROM worklogs w WHERE w.workspace_id=$1 AND w.user_id = ANY($2) AND w.started_on
 ```
 Targets (to measure): capacity planner for 100 people x 13 weeks p95 under 700 ms; availability for one person-year under 5 ms; forecast under 400 ms for 5,000 open issues. Observability: `leave_entries_total`, `capacity_report_seconds`, `allocation_over_capacity_total`, `cycle_feed_lag_seconds`.
 
-## 9. Work units (proposals; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
+## 9. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
 | ID | Title | Side | Depends on | Acceptance | Size |
 |---|---|---|---|---|---|
 | F34-U01 | Migration: leave, availability, allocations tables, settings, `time_off_days_manual` request applied by F11 | api | F00-U112, F02-48, F11 base | exclusion constraints; RLS; grants | M |

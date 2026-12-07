@@ -80,7 +80,7 @@ Admin: `RequestFormsAdmin` (list, create from a template, form builder with fiel
 - **RULE-7.** Deleting a team or removing the source detaches existing requests (`intake_source_id` set null by FK) and keeps them as ordinary issues.
 - **RULE-8.** Anonymous forms never reveal whether an email address belongs to a member.
 
-## 10. Work units (proposals; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; slices are open (B44-16))
+## 10. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; slices are open (B44-16))
 | ID | Title | Side | Depends on | Acceptance | Size |
 |---|---|---|---|---|---|
 | F09-32 | `intake_sources.audience`, config v2 schema, `intake_audience` filter and SLA key, internal visibility checks | api | F16-U17, F07 registry, F15 applicability | RULE-1, 6, 7; no internal request in any customer response (regression suite) | M |
