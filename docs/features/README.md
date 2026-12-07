@@ -39,3 +39,6 @@ Rule (see `../05-parallel-work.md`): **no code starts until the feature doc is `
 > Read `draqen/docs/00-vision.md`, `02-feature-catalog.md`, `03-architecture.md`, `11-data-model.md`, `12-api-conventions.md`, the ADRs, and `features/_TEMPLATE.md`. Write `features/<file>` for feature IDs <IDs>. Do not edit other docs; if the data model or conventions need a change, list it under "Open questions" with an exact proposal. Make the OpenAPI fragment complete enough to generate server stubs and a mock client.
 
 > Update: issue types, terminology and blueprints (B22, B24, A13) belong to stream S1/S2 and must be designed before B1 is final.
+
+## Addenda and new documents of Dec 7 2026 (batch 50; docs only, units are proposals)
+`F05b-time-capture-l2.md`, `F07b-view-facets-panel.md`, `F07c-filter-keys-and-quick-filters.md`, `F08b-display-options-additions.md`, `F08c-insights-additions.md`, `F09b-internal-requests.md` (addenda in the style of `F06b`), and the new numbered documents `F31-ai-filter.md`, `F32-timesheets-l3.md`, `F33-cost-billing-l4.md`, `F34-resource-planning-l5.md`. The last numbered document is now F34. The work-unit tool skips these files until the owner confirms the counts (`PROPOSAL_DOC_FILES` in `tools/work-units/build.py`).

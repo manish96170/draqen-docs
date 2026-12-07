@@ -2,6 +2,8 @@
 
 Status: hand-over for a later writing session (Dec 7 2026). Docs only. No feature doc, work unit, work-unit count or catalogue row is created or changed by this file. Items that would change counts are **proposals for the owner**.
 
+**Update Dec 7 2026 (batch 50):** every hand-over entry H1 to H18 was answered by the owner (`features/DECISIONS-ANSWERED.md` B50-10 to B50-18) and written: H1 to H3 in `F07b-view-facets-panel.md`; H5 to H9 in `F07c-filter-keys-and-quick-filters.md`; H4 in `F31-ai-filter.md`; H10 to H12 and H18 in `F08b-display-options-additions.md`; H13 to H17 in `F08c-insights-additions.md`. The coverage matrix below is the Dec 7 text and is not edited. The unit numbers suggested below were used where free (differences are listed in each document). Units are proposals, not counted.
+
 Scope: the four round buttons at the top right of a Linear issue list or board (Filter, Display options, Insights, view side panel) and the card chips on the board. Reference product: Linear (glossary rule "Names: Linear first"). The Linear behaviour below is paraphrased from its public help pages (filters, display options, insights, custom views, board layout) and from the structure-only observation notes in `docs/review/linear-menu-audit/LINEAR-OBSERVED.md`.
 
 Status words: **COVERED** = a feature doc or UI doc states it (API, data and a unit, or the UI contract). A row marked "(proposal)" is covered by a batch 33 proposal that still awaits owner approval. **PARTIAL** = something exists but a needed piece (API, data path, UI acceptance) is not written. **MISSING** = not found in the docs.
