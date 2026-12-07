@@ -1029,6 +1029,11 @@ Key | Label key | Default width (compact) | Default visible desktop / tablet / p
 | `assignee` | assignee | 56 stack (max 3) | y / y / y | AssigneePicker (`A`) | yes | `field.assignees.edit` |
 | `updated` | updated | 64 relative | y / y / n | no | yes | |
 | `created` | created | 72 | n / n / n | | yes | |
+| `creator` | creator | 56 | n / n / n | no | yes | v1.2, batch 33 proposal (F08-U45); listed here in batch 50 so the catalogue and `ui/issue-list-surfaces.md` 5 agree |
+| `release` | release | 80 | n / n / n | no | yes | v1.2 (F08-U45) |
+| `links` | links | 48 | n / n / n | no | yes (`link_count`) | v1.2 (F08-U45) |
+| `time_in_status` | timeInStatus | 72 | n / n / n | no | yes | v1.2 (F08-U45) |
+| `pull_requests` | pullRequests | 56 (PR chip, count of open plus merged) | n / n / n | opens the Git links panel | no | v1.2 (F08-U45); chip content after the first release (F08b section 8) |
 | `custom:<key>` | field name | 120 | n | by field type | by type | `field.<key>.view/edit` |
 Columns whose gate fails are absent from the picker. Column picker (`Shift+V` panel, `ColumnPicker`): checkbox list with drag reorder (keyboard `Alt+Up/Down`), "Reset to default"; changes go to the override (3.4). Table-only: resize by pointer capture on the header edge (min 48, max 800, double-click = auto-fit to content measured from the loaded rows via an offscreen canvas `measureText`), reorder by header drag, `table.frozen_columns` sticky left (shadow-less 1px divider).
 Density tokens: font 13/14 px, avatar 20/24, icon 14/16, horizontal padding 12/16.
@@ -1287,3 +1292,4 @@ List: group by status -> change status via `S`, row moves group, Undo toast rest
 ## Addenda (Dec 7 2026)
 - `F07b-view-facets-panel.md`: the facet panel placed in the side panel and in the Insights panel; host slots on team, project and cycle lists.
 - `F07c-filter-keys-and-quick-filters.md`: the identifier-list route `/issues/<id>,<id>` and its page (H9).
+- `F08b-display-options-additions.md`: grouping by parent, team, release, SLA status and Focus; group total; "Set as default"; project display extras; the PR chip (B50-16, B50-18).
