@@ -266,7 +266,7 @@
    "level_after_spikes": 3,
    "duration_days": 2.0,
    "earliest_finish_days": 6.0,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F00:U07",
@@ -2107,7 +2107,7 @@
    "level_after_spikes": 3,
    "duration_days": 1.0,
    "earliest_finish_days": 5.0,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F00:U58",
@@ -2144,7 +2144,7 @@
    "level_after_spikes": 4,
    "duration_days": 2.0,
    "earliest_finish_days": 7.0,
-   "on_critical_path": false
+   "on_critical_path": true
   },
   {
    "id": "F00:U59",
@@ -2956,7 +2956,7 @@
    "level_after_spikes": 4,
    "duration_days": 1.0,
    "earliest_finish_days": 7.0,
-   "on_critical_path": true
+   "on_critical_path": false
   },
   {
    "id": "F00:U82",
@@ -4037,6 +4037,232 @@
    "duration_days": 1.0,
    "earliest_finish_days": 8.0,
    "on_critical_path": true
+  },
+  {
+   "id": "F00:U113",
+   "feature": "F00",
+   "local_id": "U113",
+   "num": 113,
+   "title": "Postgres `flags.Source` (reads the entitlement and settings tables; dbtest). Counted by owner batch 51 (B51-1); size and deps are the assistant's proposal",
+   "side": "api",
+   "files_raw": "`internal/platform/flags/{pg_source.go,pg_source_dbtest_test.go}`",
+   "paths": [
+    "internal/platform/flags/pg_source.go",
+    "internal/platform/flags/pg_source_dbtest_test.go"
+   ],
+   "deps_raw": "U18, U88, U81",
+   "acceptance": "the real server finds its flag source (one of the ports the start-up lists); dbtest reads entitlements and settings through the app role; no write path; no import of a module package",
+   "size": "S",
+   "parallel_with": "U114",
+   "source": "features/F00-platform-kit.md:1334",
+   "slice": "",
+   "deps": [
+    "F00:U18",
+    "F00:U81",
+    "F00:U88"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U18",
+    "F00:U81",
+    "F00:U88"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 0.5,
+   "earliest_finish_days": 8.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U114",
+   "feature": "F00",
+   "local_id": "U114",
+   "num": 114,
+   "title": "api-profile `LimiterStore` (transaction-only counterpart of `ratelimit.PgStore`; B46-7). Counted by owner batch 51; size and deps are the assistant's proposal",
+   "side": "api",
+   "files_raw": "`internal/platform/ratelimit/{api_store.go,api_store_test.go}`",
+   "paths": [
+    "internal/platform/ratelimit/api_store.go",
+    "internal/platform/ratelimit/api_store_test.go"
+   ],
+   "deps_raw": "U19, U97",
+   "acceptance": "the API profile limits through the request transaction and writes nothing outside it; contract tests of U19 pass for it; owner reading on what an API profile may write is recorded in the PR",
+   "size": "S",
+   "parallel_with": "U113",
+   "source": "features/F00-platform-kit.md:1335",
+   "slice": "",
+   "deps": [
+    "F00:U19",
+    "F00:U97"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U19",
+    "F00:U97"
+   ],
+   "level": 7,
+   "level_after_spikes": 7,
+   "duration_days": 0.5,
+   "earliest_finish_days": 10.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U115",
+   "feature": "F00",
+   "local_id": "U115",
+   "num": 115,
+   "title": "S3 object-store adapter (`object_lock`, `conditional_put`) and the licence re-check of the `s3` SDK module. Counted by owner batch 51; size and deps are the assistant's proposal",
+   "side": "api",
+   "files_raw": "`internal/platform/adapters/awssdk/{s3.go,s3_test.go}`, `THIRD-PARTY-NOTICES.md`",
+   "paths": [
+    "internal/platform/adapters/awssdk/s3.go",
+    "internal/platform/adapters/awssdk/s3_test.go",
+    "internal/platform/adapters/awssdk/THIRD-PARTY-NOTICES.md"
+   ],
+   "deps_raw": "U15, U24, U64",
+   "acceptance": "implements the ObjectStore port with Floci or S3 conformance for `object_lock` (U30 runs it); the audit anchor interface of U64 works against it; `DEPENDENCY-LICENCE-AUDIT.md` lists the added module",
+   "size": "M",
+   "parallel_with": "U116",
+   "source": "features/F00-platform-kit.md:1336",
+   "slice": "",
+   "deps": [
+    "F00:U15",
+    "F00:U24",
+    "F00:U64"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U15",
+    "F00:U24",
+    "F00:U64"
+   ],
+   "level": 9,
+   "level_after_spikes": 9,
+   "duration_days": 1.0,
+   "earliest_finish_days": 13.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U116",
+   "feature": "F00",
+   "local_id": "U116",
+   "num": 116,
+   "title": "SQS DLQ recorder (`system.dlq_message_received`) and the catalogue entry check. Counted by owner batch 51; size and deps are the assistant's proposal",
+   "side": "api",
+   "files_raw": "`internal/platform/adapters/{sqs_dead.go,sqs_dead_test.go}`",
+   "paths": [
+    "internal/platform/adapters/sqs_dead.go",
+    "internal/platform/adapters/sqs_dead_test.go"
+   ],
+   "deps_raw": "U15, U24",
+   "acceptance": "a message at its last receive is recorded as the event (B46-4: a recorder failure returns an invocation error); the catalogue snapshot has the event or the unit adds it",
+   "size": "S",
+   "parallel_with": "U115",
+   "source": "features/F00-platform-kit.md:1337",
+   "slice": "",
+   "deps": [
+    "F00:U15",
+    "F00:U24"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U15",
+    "F00:U24"
+   ],
+   "level": 9,
+   "level_after_spikes": 9,
+   "duration_days": 0.5,
+   "earliest_finish_days": 12.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U117",
+   "feature": "F00",
+   "local_id": "U117",
+   "num": 117,
+   "title": "`migrate` entrypoint (custom-resource profile, `MIGRATE_ON_BOOT`). Counted by owner batch 51; **single owner of `dq migrate` for U26 and U30** (owner condition, B51-1); size and deps are the assistant's proposal",
+   "side": "api",
+   "files_raw": "`cmd/lambda/migrate_profile.go`, `cmd/server/migrate_flag.go`, `cmd/dq/migrate_up.go`",
+   "paths": [
+    "cmd/lambda/migrate_profile.go",
+    "cmd/server/migrate_flag.go",
+    "cmd/dq/migrate_up.go"
+   ],
+   "deps_raw": "U06, U24",
+   "acceptance": "one code path serves `dq migrate up`, the custom-resource profile and `MIGRATE_ON_BOOT`; U26 and U30 call it and keep no second copy; failure leaves the schema unchanged",
+   "size": "M",
+   "parallel_with": "U113",
+   "source": "features/F00-platform-kit.md:1338",
+   "slice": "",
+   "deps": [
+    "F00:U06",
+    "F00:U24"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U06",
+    "F00:U24"
+   ],
+   "level": 9,
+   "level_after_spikes": 9,
+   "duration_days": 1.0,
+   "earliest_finish_days": 13.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U118",
+   "feature": "F00",
+   "local_id": "U118",
+   "num": 118,
+   "title": "Events consumer registry at App level, payload spill resolver and `tick-jobs` republish dispatcher (module registration contract). Counted by owner batch 51; **prerequisite for wiring `OnCatchUp` and `CatchUpDue`** (B50-19, owner condition B51-1); size and deps are the assistant's proposal",
+   "side": "api",
+   "files_raw": "`internal/platform/bootstrap/{consumer_registry.go,spill_resolver.go}`, `cmd/internal/boot/{consumers.go,tick_jobs.go}`",
+   "paths": [
+    "internal/platform/bootstrap/consumer_registry.go",
+    "internal/platform/bootstrap/spill_resolver.go",
+    "cmd/internal/boot/consumers.go",
+    "cmd/internal/boot/tick_jobs.go"
+   ],
+   "deps_raw": "U13, U23, U24",
+   "acceptance": "modules register events consumers on a sealed registry; a delivery with a registered consumer is handled, one without is a permanent failure as today; the spill resolver and the `tick-jobs` dispatcher are wired; the module contract change is reviewed by the owner; handler idempotency beyond the 48 hour inbox window is documented per consumer (B50-19)",
+   "size": "M",
+   "parallel_with": "U117",
+   "source": "features/F00-platform-kit.md:1339",
+   "slice": "",
+   "deps": [
+    "F00:U13",
+    "F00:U23",
+    "F00:U24"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U13",
+    "F00:U23",
+    "F00:U24"
+   ],
+   "level": 9,
+   "level_after_spikes": 9,
+   "duration_days": 1.0,
+   "earliest_finish_days": 13.0,
+   "on_critical_path": false
   },
   {
    "id": "F01:F01-U01",
@@ -14318,6 +14544,273 @@
    "on_critical_path": false
   },
   {
+   "id": "F07:F07-U35",
+   "feature": "F07",
+   "local_id": "F07-U35",
+   "num": 35,
+   "title": "API: `POST /v1/issue-views/facets` (planner, single and multi queries, Other and No value, cache, entitlement)",
+   "side": "api",
+   "files_raw": "`internal/filter/facets/{handler_facets.go,plan.go,query_single.go,query_multi.go,other_none.go,cache.go}`",
+   "paths": [
+    "internal/filter/facets/handler_facets.go",
+    "internal/filter/facets/plan.go",
+    "internal/filter/facets/query_single.go",
+    "internal/filter/facets/query_multi.go",
+    "internal/filter/facets/other_none.go",
+    "internal/filter/facets/cache.go"
+   ],
+   "deps_raw": "F07-U04, F07-U10, F08-U19, F00-U66",
+   "acceptance": "RULE-1 to 14 pass; counts equal list counts on restricted fixtures; viewer predicate, never owner's; p95 recorded at 100k and 1M (target in section 11); contract test; 402/403 per B44-4",
+   "size": "M",
+   "parallel_with": "",
+   "source": "features/F07b-view-facets-panel.md:232",
+   "slice": "",
+   "deps": [
+    "F00:U66",
+    "F07:F07-U04",
+    "F07:F07-U10",
+    "F08:F08-U19"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U66",
+    "F07:F07-U04",
+    "F07:F07-U10",
+    "F08:F08-U19"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 1.0,
+   "earliest_finish_days": 9.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F07:F07-U36",
+   "feature": "F07",
+   "local_id": "F07-U36",
+   "num": 36,
+   "title": "UI: `FacetPanel`, tabs, rows, states, local source, mobile sheet",
+   "side": "ui",
+   "files_raw": "`src/features/view-facets/{FacetPanel,FacetTabs,FacetRow,useFacets}.tsx`",
+   "paths": [
+    "src/features/view-facets/FacetPanel.tsx",
+    "src/features/view-facets/FacetTabs.tsx",
+    "src/features/view-facets/FacetRow.tsx",
+    "src/features/view-facets/useFacets.tsx"
+   ],
+   "deps_raw": "F07-U35, F07-U33, F26-U13",
+   "acceptance": "all states of section 9; Go and TS parity on the shared fixture; keyboard and screen reader tests; phone and tablet snapshots",
+   "size": "L",
+   "parallel_with": "",
+   "source": "features/F07b-view-facets-panel.md:233",
+   "slice": "",
+   "deps": [
+    "F07:F07-U33",
+    "F07:F07-U35",
+    "F26:F26-U13"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F07:F07-U33",
+    "F07:F07-U35",
+    "F26:F26-U13"
+   ],
+   "level": 15,
+   "level_after_spikes": 15,
+   "duration_days": 2.0,
+   "earliest_finish_days": 21.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F07:F07-U37",
+   "feature": "F07",
+   "local_id": "F07-U37",
+   "num": 37,
+   "title": "UI: \"See issues\" chip, chip bar, URL `see` params, replace rule",
+   "side": "ui",
+   "files_raw": "`src/features/view-facets/chips/{SeeChipBar.tsx,seeParams.ts}`",
+   "paths": [
+    "src/features/view-facets/chips/SeeChipBar.tsx",
+    "src/features/view-facets/chips/seeParams.ts"
+   ],
+   "deps_raw": "F07-U36, F07-U12",
+   "acceptance": "RULE-8 to 11; one-chip-equals-list-size test; URL round trip; works on a read-only shared view",
+   "size": "M",
+   "parallel_with": "",
+   "source": "features/F07b-view-facets-panel.md:234",
+   "slice": "",
+   "deps": [
+    "F07:F07-U12",
+    "F07:F07-U36"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F07:F07-U12",
+    "F07:F07-U36"
+   ],
+   "level": 16,
+   "level_after_spikes": 16,
+   "duration_days": 1.0,
+   "earliest_finish_days": 22.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F07:F07-U38",
+   "feature": "F07",
+   "local_id": "F07-U38",
+   "num": 38,
+   "title": "Placement settings, per-view display key, entitlement wiring and hide tests",
+   "side": "api+ui",
+   "files_raw": "`internal/settings/facets_keys.go, src/features/view-facets/facetsPlacement.ts`",
+   "paths": [
+    "internal/settings/facets_keys.go",
+    "src/features/view-facets/facetsPlacement.ts"
+   ],
+   "deps_raw": "F00-U20, F07-U36",
+   "acceptance": "either placement can be hidden by workspace setting or view key; endpoint still answers; precedence per F08 3.4",
+   "size": "S",
+   "parallel_with": "",
+   "source": "features/F07b-view-facets-panel.md:235",
+   "slice": "",
+   "deps": [
+    "F00:U20",
+    "F07:F07-U36"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U20",
+    "F07:F07-U36"
+   ],
+   "level": 16,
+   "level_after_spikes": 16,
+   "duration_days": 0.5,
+   "earliest_finish_days": 21.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F07:F07-U39",
+   "feature": "F07",
+   "local_id": "F07-U39",
+   "num": 39,
+   "title": "Relation-type registry keys, compiler arms, local engine arms, aliases, conformance",
+   "side": "api+ui",
+   "files_raw": "`internal/filter/{registry_issue_relations.go,filterc/emit_relations.go}, src/engine/relations.ts`",
+   "paths": [
+    "internal/filter/registry_issue_relations.go",
+    "internal/filter/filterc/emit_relations.go",
+    "src/engine/relations.ts"
+   ],
+   "deps_raw": "F07-U02, F07-U04, F07-U10",
+   "acceptance": "five keys, far-end visibility, EXISTS limit, local and SQL agree on the fixture (`ast-sem-relations-*`)",
+   "size": "M",
+   "parallel_with": "",
+   "source": "features/F07c-filter-keys-and-quick-filters.md:123",
+   "slice": "",
+   "deps": [
+    "F07:F07-U02",
+    "F07:F07-U04",
+    "F07:F07-U10"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F07:F07-U02",
+    "F07:F07-U04",
+    "F07:F07-U10"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 1.0,
+   "earliest_finish_days": 7.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F07:F07-U41",
+   "feature": "F07",
+   "local_id": "F07-U41",
+   "num": 41,
+   "title": "`added_to_cycle`, `release`, `auto_closed` keys, `cyclemembership.Planned`, shared fixture with insights",
+   "side": "api+ui",
+   "files_raw": "`internal/filter/cyclemembership/planned.go, internal/filter/{registry_issue_cycle.go,filterc/emit_cycle.go}`",
+   "paths": [
+    "internal/filter/cyclemembership/planned.go",
+    "internal/filter/registry_issue_cycle.go",
+    "internal/filter/filterc/emit_cycle.go"
+   ],
+   "deps_raw": "F07-U04",
+   "acceptance": "grace of 24 h boundaries (just before, exactly at, just after); recompute on start-date change; `auto_closed` for the preset",
+   "size": "M",
+   "parallel_with": "",
+   "source": "features/F07c-filter-keys-and-quick-filters.md:125",
+   "slice": "",
+   "deps": [
+    "F07:F07-U04"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F07:F07-U04"
+   ],
+   "level": 6,
+   "level_after_spikes": 6,
+   "duration_days": 1.0,
+   "earliest_finish_days": 7.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F07:F07-U42",
+   "feature": "F07",
+   "local_id": "F07-U42",
+   "num": 42,
+   "title": "UI: quick value filter input, providers, ranking, tests",
+   "side": "ui",
+   "files_raw": "`src/features/filters/quick/{QuickFilterInput.tsx,providers.ts,rank.ts}`",
+   "paths": [
+    "src/features/filters/quick/QuickFilterInput.tsx",
+    "src/features/filters/quick/providers.ts",
+    "src/features/filters/quick/rank.ts"
+   ],
+   "deps_raw": "F07-U12, F07-U13",
+   "acceptance": "RULE ranking tests; keyboard walk; phone sheet; 50 result cap",
+   "size": "M",
+   "parallel_with": "",
+   "source": "features/F07c-filter-keys-and-quick-filters.md:126",
+   "slice": "",
+   "deps": [
+    "F07:F07-U12",
+    "F07:F07-U13"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F07:F07-U12",
+    "F07:F07-U13"
+   ],
+   "level": 9,
+   "level_after_spikes": 9,
+   "duration_days": 1.0,
+   "earliest_finish_days": 12.0,
+   "on_critical_path": false
+  },
+  {
    "id": "F08:F08-U01",
    "feature": "F08",
    "local_id": "F08-U01",
@@ -14333,7 +14826,7 @@
    "acceptance": "Spectral lint passes; generated Go stubs and TS client compile; mock returns fixtures for all 8 operations incl. 422 gate",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F08-list-board-layouts.md:1158",
+   "source": "features/F08-list-board-layouts.md:1163",
    "slice": "",
    "deps": [
     "F00:U04"
@@ -14370,7 +14863,7 @@
    "acceptance": "Deterministic generator (seeded RNG) for 100/1k/10k/50k issues with parents, labels, multi-assignee, nulls, long titles, restricted subset; SQL seed loads 1M rows for perf",
    "size": "M",
    "parallel_with": "all",
-   "source": "features/F08-list-board-layouts.md:1159",
+   "source": "features/F08-list-board-layouts.md:1164",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -14407,7 +14900,7 @@
    "acceptance": "All vectors of 8.2 pass in both languages; fuzz 10k cases keep invariants; Go and TS produce identical output for 100k random pairs",
    "size": "S",
    "parallel_with": "all",
-   "source": "features/F08-list-board-layouts.md:1160",
+   "source": "features/F08-list-board-layouts.md:1165",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -14441,7 +14934,7 @@
    "acceptance": "Precedence of 3.4 verified with shared JSON fixture (also used by Go in U17); URL round trip lossless; 2 KB filter rule",
    "size": "M",
    "parallel_with": "U05,U06",
-   "source": "features/F08-list-board-layouts.md:1161",
+   "source": "features/F08-list-board-layouts.md:1166",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -14477,7 +14970,7 @@
    "acceptance": "Upsert/remove 50k issues < 150 ms; memory < 400 B/issue; secondary indexes consistent after random delta fuzz",
    "size": "L",
    "parallel_with": "U04,U06",
-   "source": "features/F08-list-board-layouts.md:1162",
+   "source": "features/F08-list-board-layouts.md:1167",
    "slice": "",
    "deps": [
     "F08:F08-U02"
@@ -14520,7 +15013,7 @@
    "acceptance": "Golden tests for filter AST comparators (04 9.7), RULE-9/10/11/12/13, manual vs priority sort; 10k recompute <= 16 ms, flatten <= 4 ms; local-complete predicate table-tested",
    "size": "L",
    "parallel_with": "U07",
-   "source": "features/F08-list-board-layouts.md:1163",
+   "source": "features/F08-list-board-layouts.md:1168",
    "slice": "",
    "deps": [
     "F08:F08-U05"
@@ -14558,7 +15051,7 @@
    "acceptance": "100k-row viewport test mounts <= 120 rows; anchor keeps first visible row stable across 1,000 random model changes; no rAF flood (range updates only on index change)",
    "size": "M",
    "parallel_with": "U05,U06",
-   "source": "features/F08-list-board-layouts.md:1164",
+   "source": "features/F08-list-board-layouts.md:1169",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -14590,7 +15083,7 @@
    "acceptance": "Local mode and server mode produce identical `FlatModel` for the same fixtures (parity test); partial merge flow of 9.3.5 works with mock",
    "size": "M",
    "parallel_with": "U09",
-   "source": "features/F08-list-board-layouts.md:1165",
+   "source": "features/F08-list-board-layouts.md:1170",
    "slice": "",
    "deps": [
     "F08:F08-U01",
@@ -14634,7 +15127,7 @@
    "acceptance": "RULE-1 tab visibility; override saved debounced; dirty chip; roving tabs; keyboard `G` chords; container-query overflow",
    "size": "L",
    "parallel_with": "U10",
-   "source": "features/F08-list-board-layouts.md:1166",
+   "source": "features/F08-list-board-layouts.md:1171",
    "slice": "",
    "deps": [
     "F08:F08-U04"
@@ -14673,7 +15166,7 @@
    "acceptance": "Renders 10k at 60 fps (perf spec); one-row re-render on delta; nesting per RULE-9; sticky overlay header; a11y treegrid roles",
    "size": "L",
    "parallel_with": "U09",
-   "source": "features/F08-list-board-layouts.md:1167",
+   "source": "features/F08-list-board-layouts.md:1172",
    "slice": "",
    "deps": [
     "F08:F08-U07",
@@ -14713,7 +15206,7 @@
    "acceptance": "Every picker applies optimistically and rolls back per RULE-18; actions disabled with reasons by atoms; menu acts on selection vs row per 9.8.3",
    "size": "L",
    "parallel_with": "U12",
-   "source": "features/F08-list-board-layouts.md:1168",
+   "source": "features/F08-list-board-layouts.md:1173",
    "slice": "",
    "deps": [
     "F08:F08-U10"
@@ -14749,7 +15242,7 @@
    "acceptance": "RULE-14/16/17; chunking at 250 with shared change group; progress and cancel; summary toast; range select matches visual order",
    "size": "L",
    "parallel_with": "U11",
-   "source": "features/F08-list-board-layouts.md:1169",
+   "source": "features/F08-list-board-layouts.md:1174",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -14787,7 +15280,7 @@
    "acceptance": "9.9 table covered by Playwright key tests; RULE-15, RULE-33; no key fires from inputs; shortcut overrides honoured",
    "size": "M",
    "parallel_with": "U11,U12",
-   "source": "features/F08-list-board-layouts.md:1170",
+   "source": "features/F08-list-board-layouts.md:1175",
    "slice": "",
    "deps": [
     "F08:F08-U10"
@@ -14825,7 +15318,7 @@
    "acceptance": "`resolveDrop` truth table 9.4 (both sort modes, sub-groups, lanes); autoscroll speed formula; works inside shadow root; Esc cancel; touch long-press",
    "size": "L",
    "parallel_with": "U15",
-   "source": "features/F08-list-board-layouts.md:1171",
+   "source": "features/F08-list-board-layouts.md:1176",
    "slice": "",
    "deps": [
     "F08:F08-U03",
@@ -14861,7 +15354,7 @@
    "acceptance": "All `reason` codes; comment gate; grouped bulk sets; no modal stacking; returns focus; exported from shared index",
    "size": "M",
    "parallel_with": "U14",
-   "source": "features/F08-list-board-layouts.md:1172",
+   "source": "features/F08-list-board-layouts.md:1177",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -14899,7 +15392,7 @@
    "acceptance": "grid keyboard model; resize/reorder persisted in override; auto-fit; frozen columns",
    "size": "L",
    "parallel_with": "U17..",
-   "source": "features/F08-list-board-layouts.md:1173",
+   "source": "features/F08-list-board-layouts.md:1178",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -14941,7 +15434,7 @@
    "acceptance": "Per-column virtualization (5k cards in a column smooth); lanes collapse `T`; WIP per RULE-27 with soft/hard; Shift+wheel; column `+` quick add; `[` / `]`",
    "size": "L",
    "parallel_with": "U16",
-   "source": "features/F08-list-board-layouts.md:1174",
+   "source": "features/F08-list-board-layouts.md:1179",
    "slice": "",
    "deps": [
     "F08:F08-U07",
@@ -14980,7 +15473,7 @@
    "acceptance": "RULE-22 history semantics (Back closes peek once); J/K replace; moved key rewrite; <100 ms from cache; overlay on tablet; View Transition fallback",
    "size": "M",
    "parallel_with": "U16,U17",
-   "source": "features/F08-list-board-layouts.md:1175",
+   "source": "features/F08-list-board-layouts.md:1180",
    "slice": "",
    "deps": [
     "F08:F08-U10"
@@ -15023,7 +15516,7 @@
    "acceptance": "Contract tests pass; EXPLAIN shapes per 8.4; p95 query < 150 ms at 1M; visibility never leaks (tenant/security/customer suites)",
    "size": "L",
    "parallel_with": "U20,U21",
-   "source": "features/F08-list-board-layouts.md:1176",
+   "source": "features/F08-list-board-layouts.md:1181",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -15062,7 +15555,7 @@
    "acceptance": "RULE-5..8 tests; concurrent reorders keep total order (property test); gate failure rolls back whole request; no version bump; p95 < 100 ms",
    "size": "L",
    "parallel_with": "U19,U21",
-   "source": "features/F08-list-board-layouts.md:1177",
+   "source": "features/F08-list-board-layouts.md:1182",
    "slice": "",
    "deps": [
     "F08:F08-U03"
@@ -15101,7 +15594,7 @@
    "acceptance": "Per-item results for every error code; atomic mode; idempotent replay; undo window and `409` on changed version; `issue.batch_applied` emitted once",
    "size": "L",
    "parallel_with": "U19,U20",
-   "source": "features/F08-list-board-layouts.md:1178",
+   "source": "features/F08-list-board-layouts.md:1183",
    "slice": "",
    "deps": [
     "F08:F08-U01"
@@ -15140,7 +15633,7 @@
    "acceptance": "Optimistic concurrency; only own row; unknown keys rejected; Go resolve equals TS on shared fixture",
    "size": "M",
    "parallel_with": "U19..",
-   "source": "features/F08-list-board-layouts.md:1179",
+   "source": "features/F08-list-board-layouts.md:1184",
    "slice": "",
    "deps": [],
    "soft_deps": [],
@@ -15175,7 +15668,7 @@
    "acceptance": "Horizontal windowing; drag/resize patches dates (RULE-29); 2k bars smooth; lazy chunk <= 40 KB",
    "size": "L",
    "parallel_with": "U24",
-   "source": "features/F08-list-board-layouts.md:1180",
+   "source": "features/F08-list-board-layouts.md:1185",
    "slice": "",
    "deps": [
     "F08:F08-U07",
@@ -15212,7 +15705,7 @@
    "acceptance": "Layout of 500 nodes < 300 ms in worker; keyboard traversal; RULE-30 banner; lazy chunk budget",
    "size": "L",
    "parallel_with": "U23",
-   "source": "features/F08-list-board-layouts.md:1181",
+   "source": "features/F08-list-board-layouts.md:1186",
    "slice": "",
    "deps": [
     "F08:F08-U08"
@@ -15247,7 +15740,7 @@
    "acceptance": "All states of 9.10 per layout; phone card list; swipe thresholds; reduced motion",
    "size": "M",
    "parallel_with": "U26",
-   "source": "features/F08-list-board-layouts.md:1182",
+   "source": "features/F08-list-board-layouts.md:1187",
    "slice": "",
    "deps": [
     "F08:F08-U10"
@@ -15282,7 +15775,7 @@
    "acceptance": "Extraction check finds no hard-coded strings; axe has zero serious violations on all layouts; pseudo-locale visual test",
    "size": "M",
    "parallel_with": "U25",
-   "source": "features/F08-list-board-layouts.md:1183",
+   "source": "features/F08-list-board-layouts.md:1188",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -15332,7 +15825,7 @@
    "acceptance": "All 9.13 rows asserted on seeded 10k data; fails CI on regression > 10%",
    "size": "M",
    "parallel_with": "-",
-   "source": "features/F08-list-board-layouts.md:1184",
+   "source": "features/F08-list-board-layouts.md:1189",
    "slice": "",
    "deps": [
     "F08:F08-U02",
@@ -15370,7 +15863,7 @@
    "acceptance": "OpenAPI conformance for 8 operations (request/response validation); Floci/docker integration scenarios of section 11",
    "size": "M",
    "parallel_with": "U27",
-   "source": "features/F08-list-board-layouts.md:1185",
+   "source": "features/F08-list-board-layouts.md:1190",
    "slice": "",
    "deps": [
     "F08:F08-U19",
@@ -15417,7 +15910,7 @@
    "acceptance": "Scenarios of section 11 green on Chromium/WebKit/Firefox (desktop) and Chromium mobile emulation",
    "size": "L",
    "parallel_with": "-",
-   "source": "features/F08-list-board-layouts.md:1186",
+   "source": "features/F08-list-board-layouts.md:1191",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -15467,7 +15960,7 @@
    "acceptance": "Keyboard help sheet generated from `shortcuts.json`; documented URL params",
    "size": "S",
    "parallel_with": "-",
-   "source": "features/F08-list-board-layouts.md:1187",
+   "source": "features/F08-list-board-layouts.md:1192",
    "slice": "",
    "deps": [
     "F08:F08-U01",
@@ -15562,7 +16055,7 @@
    "acceptance": "Right-click, `Shift+F10`, hover More and long-press open the same model; submenu keys (Right, Left, Esc, type-ahead); omit-vs-disable rule table-tested against the permission matrix; selection-aware title; axe 0 serious; works in the shadow root",
    "size": "L",
    "parallel_with": "F08-U33",
-   "source": "features/F08-list-board-layouts.md:1188",
+   "source": "features/F08-list-board-layouts.md:1193",
    "slice": "",
    "deps": [
     "F08:F08-U11",
@@ -15609,7 +16102,7 @@
    "acceptance": "Every picker applies optimistically and rolls back per RULE-18; label create row `POST /v1/labels` then PATCH in one undo entry; estimate rows equal the team scale; More properties lists only the `for=menu` projection; bulk intersect rules",
    "size": "M",
    "parallel_with": "F08-U34",
-   "source": "features/F08-list-board-layouts.md:1189",
+   "source": "features/F08-list-board-layouts.md:1194",
    "slice": "",
    "deps": [
     "F04:F04-U48",
@@ -15653,7 +16146,7 @@
    "acceptance": "Grammar of `ui/issue-context-menu.md` 4.2: 60 inputs x 3 locales x 2 zones x 2 week starts; year-less dates roll forward; `End of next cycle` hidden without a next cycle; never throws; only ISO is sent",
    "size": "M",
    "parallel_with": "F08-U32",
-   "source": "features/F08-list-board-layouts.md:1190",
+   "source": "features/F08-list-board-layouts.md:1195",
    "slice": "",
    "deps": [
     "F11:F11-34",
@@ -15692,7 +16185,7 @@
    "acceptance": "Direction table of 4.5 table-tested; atomic create via `relations[]`; parent created with a change group and rolled back together; cycle and permission errors surface; `M` chords not bound in the ticket scope",
    "size": "M",
    "parallel_with": "F08-U32",
-   "source": "features/F08-list-board-layouts.md:1191",
+   "source": "features/F08-list-board-layouts.md:1196",
    "slice": "",
    "deps": [
     "F04:F04-U08",
@@ -15733,7 +16226,7 @@
    "acceptance": "Clipboard success and fallback paths; selection newline lists; Markdown rows hidden with a selection; branch name equals the F20 function; telemetry has no copied text",
    "size": "S",
    "parallel_with": "F08-U36",
-   "source": "features/F08-list-board-layouts.md:1192",
+   "source": "features/F08-list-board-layouts.md:1197",
    "slice": "",
    "deps": [
     "F05:F05-U37",
@@ -15770,7 +16263,7 @@
    "acceptance": "Order rows only with manual sort and hidden at group edges; dialog shows `cleared` and `mapped_status_id` before commit; desktop row only with the host option; `noopener`",
    "size": "M",
    "parallel_with": "F08-U35",
-   "source": "features/F08-list-board-layouts.md:1193",
+   "source": "features/F08-list-board-layouts.md:1198",
    "slice": "",
    "deps": [
     "F04:F04-U12",
@@ -15809,7 +16302,7 @@
    "acceptance": "Defaults of 4.8 (no cycle, assignees, sub-issues, attachments, comments); Undo toast; epic row only when enabled; mapping dialog for a different workflow; omitted without atoms",
    "size": "M",
    "parallel_with": "F08-U36",
-   "source": "features/F08-list-board-layouts.md:1194",
+   "source": "features/F08-list-board-layouts.md:1199",
    "slice": "",
    "deps": [
     "F04:F04-U06",
@@ -15849,7 +16342,7 @@
    "acceptance": "Label follows state; bulk subscribe label rule; delete has no dialog without children, Undo toast; Archive for users without `issue.delete`; reminder submenu per 4.11",
    "size": "S",
    "parallel_with": "F08-U37",
-   "source": "features/F08-list-board-layouts.md:1195",
+   "source": "features/F08-list-board-layouts.md:1200",
    "slice": "",
    "deps": [
     "F04:F04-U34",
@@ -15892,7 +16385,7 @@
    "acceptance": "Every registry action reachable from `Mod+K` in single and selection scope; `shortcuts.json` rows of `ui/issue-context-menu.md` 4.1 incl. Delete matching Backspace and Delete; conflict test over overlapping scopes; `Shift+O` not global",
    "size": "M",
    "parallel_with": "F08-U40",
-   "source": "features/F08-list-board-layouts.md:1196",
+   "source": "features/F08-list-board-layouts.md:1201",
    "slice": "",
    "deps": [
     "F08:F08-U13",
@@ -15934,7 +16427,7 @@
    "acceptance": "Defaults of `ui/issue-list-surfaces.md` 3.1; `+` prefills the group value and is omitted without `issue.create`; Hide group is a per-user override; chips open pickers",
    "size": "M",
    "parallel_with": "F08-U39",
-   "source": "features/F08-list-board-layouts.md:1197",
+   "source": "features/F08-list-board-layouts.md:1202",
    "slice": "",
    "deps": [
     "F08:F08-U10",
@@ -15972,7 +16465,7 @@
    "acceptance": "Pinned `team_tab` views after built-ins in pin order; overflow More menu; Copy link and Favorite page; unpin only with `view.pin`",
    "size": "S",
    "parallel_with": "F08-U40",
-   "source": "features/F08-list-board-layouts.md:1198",
+   "source": "features/F08-list-board-layouts.md:1203",
    "slice": "",
    "deps": [
     "F07:F07-U15",
@@ -16011,7 +16504,7 @@
    "acceptance": "Each item on row, card, peek, detail, command menu and bulk; viewer sees no property rows; no surface lists an unknown action id; no overlapping shortcut; Chromium, Firefox, WebKit",
    "size": "M",
    "parallel_with": "",
-   "source": "features/F08-list-board-layouts.md:1201",
+   "source": "features/F08-list-board-layouts.md:1206",
    "slice": "",
    "deps": [
     "F08:F08-U31",
@@ -16062,7 +16555,7 @@
    "acceptance": "Schema keys of `ui/issue-list-surfaces.md` 5; Go and TS resolve parity on the shared fixture; `Status type` only for grouping; estimate pill hidden with scale none; URL round trip",
    "size": "M",
    "parallel_with": "F08-U40",
-   "source": "features/F08-list-board-layouts.md:1202",
+   "source": "features/F08-list-board-layouts.md:1207",
    "slice": "",
    "deps": [
     "F08:F08-U06",
@@ -16082,6 +16575,190 @@
    "level_after_spikes": 13,
    "duration_days": 1.0,
    "earliest_finish_days": 20.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U47",
+   "feature": "F08",
+   "local_id": "F08-U47",
+   "num": 47,
+   "title": "Host slots on team, project and cycle issue lists",
+   "side": "ui",
+   "files_raw": "`src/features/issue-list/route/HostFacetSlot.tsx`",
+   "paths": [
+    "src/features/issue-list/route/HostFacetSlot.tsx"
+   ],
+   "deps_raw": "F07-U36, U-F10-22, F11-22",
+   "acceptance": "the three pages mount one slot; never on My issues; guests get nothing",
+   "size": "S",
+   "parallel_with": "",
+   "source": "features/F08b-display-options-additions.md:129",
+   "slice": "",
+   "deps": [
+    "F07:F07-U36",
+    "F08:F08-U22",
+    "F11:F11-22"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F07:F07-U36",
+    "F08:F08-U22",
+    "F11:F11-22"
+   ],
+   "level": 16,
+   "level_after_spikes": 16,
+   "duration_days": 0.5,
+   "earliest_finish_days": 21.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U46",
+   "feature": "F08",
+   "local_id": "F08-U46",
+   "num": 46,
+   "title": "UI: identifier-list route and page, command entry, save as view",
+   "side": "ui",
+   "files_raw": "`src/features/issue-list/route/{IdListPage.tsx,parseIds.ts}`",
+   "paths": [
+    "src/features/issue-list/route/IdListPage.tsx",
+    "src/features/issue-list/route/parseIds.ts"
+   ],
+   "deps_raw": "F08-U09, F07-U15",
+   "acceptance": "100 limit; unknown and hidden ids omitted with no count leak; precedence of single id; read-only reorder",
+   "size": "S",
+   "parallel_with": "",
+   "source": "features/F08b-display-options-additions.md:130",
+   "slice": "",
+   "deps": [
+    "F07:F07-U15",
+    "F08:F08-U09"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F07:F07-U15",
+    "F08:F08-U09"
+   ],
+   "level": 9,
+   "level_after_spikes": 9,
+   "duration_days": 0.5,
+   "earliest_finish_days": 10.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U48",
+   "feature": "F08",
+   "local_id": "F08-U48",
+   "num": 48,
+   "title": "Grouping by parent (board) and team: schema, engine, drop patches, move-team dialog, read-only fallbacks, Go and TS parity",
+   "side": "ui+api",
+   "files_raw": "`src/features/issue-list/display/{groupParentTeam.ts,MoveTeamDialog.tsx}, src/features/issue-list/engine/groupParentTeam.ts`",
+   "paths": [
+    "src/features/issue-list/display/groupParentTeam.ts",
+    "src/features/issue-list/display/MoveTeamDialog.tsx",
+    "src/features/issue-list/engine/groupParentTeam.ts"
+   ],
+   "deps_raw": "F08-U09, F08-U22, F08-U45",
+   "acceptance": "RULE-1, RULE-2, RULE-5; `resolveDrop` table tests for both rows; no leak of unreadable parents",
+   "size": "M",
+   "parallel_with": "",
+   "source": "features/F08b-display-options-additions.md:131",
+   "slice": "",
+   "deps": [
+    "F08:F08-U09",
+    "F08:F08-U22",
+    "F08:F08-U45"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F08:F08-U09",
+    "F08:F08-U22",
+    "F08:F08-U45"
+   ],
+   "level": 14,
+   "level_after_spikes": 14,
+   "duration_days": 1.0,
+   "earliest_finish_days": 21.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U49",
+   "feature": "F08",
+   "local_id": "F08-U49",
+   "num": 49,
+   "title": "Group total (count or estimate), per-user override, scale rules, capped display",
+   "side": "ui+api",
+   "files_raw": "`src/features/issue-list/display/{GroupTotalToggle.tsx,groupTotal.ts}`",
+   "paths": [
+    "src/features/issue-list/display/GroupTotalToggle.tsx",
+    "src/features/issue-list/display/groupTotal.ts"
+   ],
+   "deps_raw": "F08-U45, F08-U19",
+   "acceptance": "section 6 rules; shared fixture; hidden with scale none; mixed-scale disabled",
+   "size": "S",
+   "parallel_with": "",
+   "source": "features/F08b-display-options-additions.md:132",
+   "slice": "",
+   "deps": [
+    "F08:F08-U19",
+    "F08:F08-U45"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F08:F08-U19",
+    "F08:F08-U45"
+   ],
+   "level": 14,
+   "level_after_spikes": 14,
+   "duration_days": 0.5,
+   "earliest_finish_days": 20.5,
+   "on_critical_path": false
+  },
+  {
+   "id": "F08:F08-U50",
+   "feature": "F08",
+   "local_id": "F08-U50",
+   "num": 50,
+   "title": "\"Set as default\": endpoint, dialog, team-lead rule, conflict handling, audit",
+   "side": "api+ui",
+   "files_raw": "`internal/issueviews/display_default.go, src/features/issue-list/display/SetDefaultDialog.tsx`",
+   "paths": [
+    "internal/issueviews/display_default.go",
+    "src/features/issue-list/display/SetDefaultDialog.tsx"
+   ],
+   "deps_raw": "F07-U30, F08-U09",
+   "acceptance": "RULE-6 to 8, 11; non-lead sees no item; 409 path; realtime refresh",
+   "size": "M",
+   "parallel_with": "",
+   "source": "features/F08b-display-options-additions.md:133",
+   "slice": "",
+   "deps": [
+    "F07:F07-U30",
+    "F08:F08-U09"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F07:F07-U30",
+    "F08:F08-U09"
+   ],
+   "level": 9,
+   "level_after_spikes": 9,
+   "duration_days": 1.0,
+   "earliest_finish_days": 11.0,
    "on_critical_path": false
   },
   {
@@ -48612,8 +49289,8 @@
   "F00:U00",
   "F00:U02",
   "F00:U05",
-  "F00:U06",
-  "F00:U81",
+  "F00:U55",
+  "F00:U58",
   "F00:U112",
   "F14:U-44",
   "F16:F16-U12",
@@ -48631,10 +49308,10 @@
  ],
  "critical_path_days": 28.5,
  "simulation_days": {
-  "5": 291.0,
-  "10": 146.0,
-  "20": 73.5,
-  "40": 37.5,
+  "5": 294.0,
+  "10": 147.5,
+  "20": 74.5,
+  "40": 38.0,
   "80": 28.5
  }
 }
