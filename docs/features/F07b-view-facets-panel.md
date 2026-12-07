@@ -226,7 +226,7 @@ Accessibility: tabs per WAI-ARIA tabs pattern; each row reads "name, count issue
 | Customer or guest views | no | never |
 | Project list and initiative list | project facets | after the first release (H3 sidebar) |
 
-## 10. Work units (all proposals; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`)
+## 10. Proposed units (not read by the work-unit tool until the owner confirms the proposal; all proposals; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`)
 | ID | Title | Side | Slice | Files | Depends on | Acceptance | Size |
 |---|---|---|---|---|---|---|---|
 | F07-U35 | API: `POST /v1/issue-views/facets` (planner, single and multi queries, Other and No value, cache, entitlement) | api | first | `internal/filter/facets/*`, `contract/issue-views.yaml` fragment | F07-U04, F07-U10, F08-U19, F00-U66 | RULE-1 to 14 pass; counts equal list counts on restricted fixtures; viewer predicate, never owner's; p95 recorded at 100k and 1M (target in section 11); contract test; 402/403 per B44-4 | M |

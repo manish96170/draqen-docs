@@ -103,7 +103,7 @@ Mobile and tablet: the box sits at the top of the filters bottom sheet; preview 
 i18n namespace `filter.ai.*`; the explanation text is provider output in the user's locale and is marked as generated.
 Shadow DOM: no portal needed beyond the shared popover root.
 
-## 11. Work units (proposals; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
+## 11. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
 | ID | Title | Side | Depends on | Acceptance | Size |
 |---|---|---|---|---|---|
 | F31-U01 | API: `POST /v1/filters/from-text`, prompt builder with vocabulary levels, parse, one repair, audit, budget and rate hooks | api | F07-U08 (Go parser), F18-31 (proposal row in F18 section 10), F27-I47 (`aiprov` port, merged), F22 audit | RULE-1 to 10; data-minimisation snapshot test; fake provider golden tests; contract test | M |

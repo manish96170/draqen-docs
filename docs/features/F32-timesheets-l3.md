@@ -90,7 +90,7 @@ GROUP BY w.started_on, i.project_id;      -- index (workspace_id, user_id, start
 Restricted lines are summed separately through the visibility predicate (rule 14). The approval inbox uses `timesheets (workspace_id, state, period_start)` and `approver_ids && ARRAY[$user]`. Hash check job: weekly batches of 1,000 sheets. Targets (to measure): week page p95 under 150 ms for 60 entries; approval inbox p95 under 100 ms for 500 pending sheets; `Covers` under 3 ms inside the write transaction (one indexed lookup of `timesheets` plus one of `time_period_locks`). Observability: `timesheet_submitted_total`, `timesheet_pending_age_seconds`, `timesheet_lock_conflicts_total{writer}`, `import_pending_total`.
 **Interface to F33:** event `timesheet.approved` carries `timesheet_id`, `user_id`, `period_start`; F33 snapshots costs for the week's worklogs; `timesheet.reopened` invalidates the snapshot (section F33 5).
 
-## 9. Work units (proposals; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
+## 9. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
 | ID | Title | Side | Depends on | Acceptance | Size |
 |---|---|---|---|---|---|
 | F32-U01 | Migration: `timesheets`, `timesheet_events`, `time_period_locks`, `worklog_import_pending`, settings keys, `manager_id` request applied by F02 | api | F05-U10, F02-48, F00-U112 | RLS, indexes, grants per `data-model` rules; migration lints pass | M |

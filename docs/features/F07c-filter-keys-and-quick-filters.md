@@ -117,7 +117,7 @@ Performance: the relation lookups use the `issue_relations` indexes (section 3);
 - **Identifier list page (H9)**: `IdListPage` renders the F08 list in read-only mode with the title "N issues" and a banner "This list is not saved" plus "Save as view" (`Alt+V`). Command menu entry "Open issues by identifier" opens a text box accepting spaces or commas (pasted text split on whitespace and commas).
 - **Mobile**: quick filter results appear in the filters bottom sheet (`ui/responsive-pwa.md`); the id list page uses the phone card list.
 
-## 10. Work units (proposals; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`)
+## 10. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`)
 | ID | Title | Side | Slice | Files | Depends on | Acceptance | Size |
 |---|---|---|---|---|---|---|---|
 | F07-U39 | Relation-type registry keys, compiler arms, local engine arms, aliases, conformance | api+ui | first | `internal/filter/registry_issue_relations.go`, `filterc/emit_relations.go`, `src/engine/relations.ts` | F07-U02, F07-U04, F07-U10 | five keys, far-end visibility, EXISTS limit, local and SQL agree on the fixture (`ast-sem-relations-*`) | M |
