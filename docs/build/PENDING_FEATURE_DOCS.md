@@ -100,9 +100,9 @@ Where: `docs/ui/issue-list-surfaces.md` 7 and `docs/review/linear-menu-audit/LIN
 | SP-01 | Header toggle; same slot as insights, mutually exclusive | COVERED | surfaces 6 ("same slot ... mutually exclusive") and 7; F08-U43 acceptance | |
 | SP-02 | Header block: icon, name, favorite, description, visibility, owner | COVERED | surfaces 7; F07-U33, U32 (owner, move) | |
 | SP-03 | Panel `...` menu (edit, copy link, export CSV, delete) | COVERED | surfaces 7 table; F07-U32, U33 | |
-| SP-04 | Tabs listing values with a coloured dot, name and issue count (Assignees, Labels, Projects, Teams; the owner's screenshots also show Priority) | PARTIAL | the tabs are named in surfaces 7 as an observation; F07-U33 acceptance, the component list and the mock cover only icon, name, menu. No props, states, empty, loading or limits | H1 |
-| SP-05 | Per-value counts computed for the viewer's current filter | MISSING | no endpoint, no SQL, no response shape, no cap, no hidden-count rule (S1) | H1 |
-| SP-06 | Priority tab | MISSING | not listed anywhere (only Assignees, Labels, Projects, Teams) | H1 |
+| SP-04 | Tabs listing values with a coloured dot, name and issue count (Assignees, Labels, Projects, Teams; the owner's screenshots also show Priority) | PARTIAL | the tabs are named in surfaces 7 as an observation; F07-U33 acceptance, the component list and the mock cover only icon, name, menu. No props, states, empty, loading or limits (B49-1: offered in both the side panel and the Insights panel; one shared component and endpoint; each placement can be hidden) | H1 |
+| SP-05 | Per-value counts computed for the viewer's current filter | MISSING | no endpoint, no SQL, no response shape, no cap, no hidden-count rule (S1) (B49-1: offered in both the side panel and the Insights panel; one shared component and endpoint; each placement can be hidden) | H1 |
+| SP-06 | Priority tab | MISSING | not listed anywhere (only Assignees, Labels, Projects, Teams) (B49-1: offered in both the side panel and the Insights panel; one shared component and endpoint; each placement can be hidden) | H1 |
 | SP-07 | "See issues" on hover: filter the list to that value | MISSING | the phrase appears for initiative labels only (F10 RULE-85); no transient quick-filter contract for lists | H2 |
 | SP-08 | Panel on team, project, cycle and label pages, not only on saved views | PARTIAL | surfaces 7 describes the custom view page only | H3 |
 | SP-09 | Project and initiative view sidebars (leads, teams, projects, initiatives, health) | MISSING | no spec for project views (F10 list pages) | H3 |
@@ -143,12 +143,13 @@ Numbering suggestion. The last feature doc is F30 (`docs/features/README.md`: "F
   - UI: tab strip, row component, empty and error states, keyboard (roving tabindex), accessible names, i18n namespace, loading skeleton.
   - Performance: p95 budget at 1M issues (compare counts p95 < 60 ms in F08 11.4), refresh on filter change (debounce) and on realtime change.
   - Mobile: panel becomes a bottom sheet or a separate page.
+- **Decided (B49-1, owner-stated Dec 7 2026).** The tabs (Labels, Priority, Projects, Teams, with counts and "See issues") appear in both the Insights panel and the view details side panel: one shared component, one aggregation endpoint, and a per-workspace (later per-view) setting or entitlement flag per placement so either can be hidden on request. The default is not decided (B49-2).
 - **Suggested location.** F07 new section 8.12 (service) and 9.x (UI), units F07-U35 (API), F07-U36 (UI); contract fragment in `contract/views-search.yaml`.
 - **Questions for the owner.**
   1. Is the panel part of the first release (the details panel is "first", insights is "after")?
   2. Facet list for issue views (Assignees, Labels, Priority, Projects, Teams, Status, Cycle?) and for project and customer views.
   3. Hide zero-count and hidden values, or show a "hidden" row (S1)?
-  4. Note: `docs/features/DECISIONS-ANSWERED.md` B38-1 places the Labels tab with counts and "See issues" in the insights panel, while the observation notes place those tabs in the details panel. Which one is right, or both?
+  4. Placement default (B49-2, assistant proposal awaiting the owner): view details side panel on and Insights panel on. The placement itself is decided: owner-stated B49-1 offers the facet breakdown in both places.
 
 ### H2 "See issues" quick filter from the panel (SP-07)
 - **What Linear does.** Hovering a row shows a link that narrows the list to that value; the narrowing is a temporary filter, not a saved change.
