@@ -53,7 +53,7 @@ File paths of external documents are named where they first appear. Decisions ar
 | From | Interface | Assumption |
 |---|---|---|
 | F2 (contract) | `contract/_base.yaml` (info, servers, `bearerAuth`) and `contract/common.yaml` (shared components `Problem` with an open string `code`, `PageInfo`, `Id`, parameters `First/After/Last/Before/OrderBy/Filter/Include/Fields/IdempotencyKey/WorkspaceHeader`, shared responses `Unauthorized/Forbidden/RateLimited/GateFailed/Conflict/ValidationFailed/EntitlementRequired`) | This feature owns the merge tool and lint; **F00-U56 produces the content** (D-14); until it merges the merge tool ships a stub `_base.yaml` |
-| every module | `contract/<module>.yaml` with `x-permission`, `x-entitlement`, `x-rate-cost`, `x-idempotent`, examples | Conforms to the lint rules in 8.1 |
+| every module | `contract/<module>.yaml` with `x-permissions`, `x-entitlement`, `x-cost`, `x-idempotent`, examples | Conforms to the lint rules in 8.1 |
 | F3 | `authz.Can(ctx, atom, scope) bool`, `entitlements.Has(ctx, key) bool`, `ratelimit.Take(ctx, subject, dim, cost) (Decision, error)`, `idempotency.Claim(ctx, scope, key, hash)`, `audit.Write`, router registration `router.Mount(pattern, handler)` | As F3 interfaces |
 | 01 identity | `auth.Authenticate(ctx, bearer) (Principal, error)`; `Principal{UserID, WorkspaceID, Kind (user\|api_key\|oauth\|app\|explorer), Scopes []string, TeamIDs []uuid, ClientHint string}`; OAuth endpoints `/v1/oauth/authorize`, `/v1/oauth/token`, `/.well-known/oauth-authorization-server`; first-party public OAuth client `dqc_cli` and `dqc_mcp` seeded per instance (**consent screen for every client** (D-04), remembered per (client, workspace, audience, scope set), PKCE only, redirect allow-list, default scope `read`) | Request R-F28-4 in section 3.2 |
 | 02 issues | `GET /v1/issues/{id-or-identifier}` incl. moved-key reply `{ "moved_to": "WEB-9" }` | SDK follows once |
@@ -95,11 +95,11 @@ type UsageSink interface { Record(e McpUsageEntry) }      // non-blocking, flush
 ```
 ```text
 // tools/contract (Go module, binary `dq contract ...`)
-dq contract merge   [--in contract/] [--out contract/openapi.yaml] [--public contract/openapi.public.yaml]
-dq contract lint    [--in contract/openapi.yaml]
+dq contract merge   [--in contract/] [--out contract/out/openapi.yaml] [--public contract/out/openapi.public.yaml]
+dq contract lint    [--in contract/out/openapi.yaml]
 dq contract diff    --base <git-ref|file> [--fail-on breaking]
 dq contract changelog --from <tag> --to <tag> [--out docs-site/src/content/changelog/]
-dq mock             [--spec contract/openapi.public.yaml] [--fixtures contract/examples] [--port 4010] [--stateful]
+dq mock             [--spec contract/out/openapi.public.yaml] [--fixtures contract/examples] [--port 4010] [--stateful]
 ```
 SDK surface (language-neutral; per-language spelling in 8.5-8.7): `Client(apiKey|tokenProvider, workspace, baseUrl, retry, timeout, userAgentSuffix)`; resources mirror tags (`issues`, `comments`, `teams`, `projects`, ...); every list returns a lazy pager; every mutation accepts `idempotencyKey`, `expectedVersion`.
 
@@ -171,10 +171,10 @@ Migration ordering: R-F28-4 with `01` 0010; R-F28-1/2/3 after `06` platform tabl
 
 **Normative status (R2-X4).** Until this fragment passes the paste check (U39) and the drift check (U37), this section is normative for it; the switch date is recorded in `contract/PASTE-LOG.md`. After the switch this section shows "generated from `contract/developer-platform.yaml`" with a link and the embedded YAML is deleted. Extensions used: `x-slice`, `x-write-envelope`, `x-mints-secret`, `x-reveal-once`, `x-escalation-check`.
 
-Module file `contract/developer-platform.yaml`. Everything else the SDKs call is defined by other modules. Errors use shared `Problem` (`application/problem+json`). `x-rate-cost` is the base cost points of the request.
+Module file `contract/developer-platform.yaml`. Everything else the SDKs call is defined by other modules. Errors use shared `Problem` (`application/problem+json`). `x-cost.base` is the base cost points of the request (canonical extension names, B48-1).
 
 ```yaml
-# contract/developer-platform.yaml (module: developer-platform; merged into contract/openapi.yaml)
+# contract/developer-platform.yaml (module: developer-platform; merged into contract/out/openapi.yaml)
 openapi: 3.1.0
 info:
   title: Draqen developer platform (fragment)
@@ -190,9 +190,9 @@ paths:
       tags: [developer-platform]
       summary: API version and SDK compatibility
       security: []
-      x-permission: none
+      x-permissions: [none]
       x-entitlement: none
-      x-rate-cost: 1
+      x-cost: { base: 1 }
       responses:
         '200':
           description: Version info
@@ -214,9 +214,9 @@ paths:
       x-slice: a
       tags: [developer-platform]
       summary: The OpenAPI document of this instance (public surface only, `x-internal` operations removed)
-      x-permission: api.explorer.use
+      x-permissions: [api.explorer.use]
       x-entitlement: api
-      x-rate-cost: 5
+      x-cost: { base: 5 }
       parameters:
         - name: If-None-Match
           in: header
@@ -238,9 +238,9 @@ paths:
       x-write-envelope: bare
       tags: [developer-platform]
       summary: Short-lived scoped token for the in-app explorer (D-06); first-party session only
-      x-permission: api.explorer.use
+      x-permissions: [api.explorer.use]
       x-entitlement: api
-      x-rate-cost: 5
+      x-cost: { base: 5 }
       x-reveal-once: true
       x-audit: log
       x-rate-limit: 10 per session per hour   # proposed (R2-O5), UNVERIFIED
@@ -266,8 +266,8 @@ paths:
       x-slice: a
       tags: [developer-platform]
       summary: Entitlement keys and enabled features of the calling workspace (the embedded public spec carries no per-plan annotation, R2-X6)
-      x-permission: authenticated
-      x-rate-cost: 1
+      x-permissions: [authenticated]
+      x-cost: { base: 1 }
       responses:
         '200':
           description: capabilities
@@ -281,9 +281,9 @@ paths:
       x-slice: a
       tags: [developer-platform]
       summary: Rate-limit and cost usage for the workspace and for me
-      x-permission: api.usage.read
+      x-permissions: [api.usage.read]
       x-entitlement: api
-      x-rate-cost: 5
+      x-cost: { base: 5 }
       parameters:
         - name: window
           in: query
@@ -306,9 +306,9 @@ paths:
       x-slice: b
       tags: [developer-platform]
       summary: MCP server status, endpoint URL and the tools available to me
-      x-permission: mcp.use
+      x-permissions: [mcp.use]
       x-entitlement: mcp
-      x-rate-cost: 2
+      x-cost: { base: 2 }
       responses:
         '200':
           description: Settings
@@ -324,9 +324,9 @@ paths:
       x-write-envelope: issue-family
       tags: [developer-platform]
       summary: Enable or disable MCP, edit the per-scope tool allow-list
-      x-permission: mcp.manage
+      x-permissions: [mcp.manage]
       x-entitlement: mcp
-      x-rate-cost: 5
+      x-cost: { base: 5 }
       x-idempotent: true
       parameters:
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -359,9 +359,9 @@ paths:
       x-slice: b
       tags: [developer-platform]
       summary: Catalogue of compiled-in MCP tools (name, scope, atoms, enabled per allow-list)
-      x-permission: mcp.manage
+      x-permissions: [mcp.manage]
       x-entitlement: mcp
-      x-rate-cost: 3
+      x-cost: { base: 3 }
       responses:
         '200':
           description: Tools
@@ -381,9 +381,9 @@ paths:
       x-slice: b
       tags: [developer-platform]
       summary: MCP usage log (90 days), keyset paginated
-      x-permission: mcp.manage
+      x-permissions: [mcp.manage]
       x-entitlement: mcp
-      x-rate-cost: 10
+      x-cost: { base: 10 }
       x-draqen-paginated: true
       parameters:
         - { $ref: '#/components/parameters/First' }
@@ -421,9 +421,9 @@ paths:
       x-write-envelope: bare
       tags: [developer-platform]
       summary: MCP streamable HTTP endpoint (JSON-RPC 2.0, stateless, JSON responses only)
-      x-permission: mcp.use
+      x-permissions: [mcp.use]
       x-entitlement: mcp
-      x-rate-cost: 1
+      x-cost: { base: 1 }
       x-internal: false
       parameters:
         - name: MCP-Protocol-Version
@@ -452,7 +452,7 @@ paths:
       x-slice: b
       tags: [developer-platform]
       summary: Server-initiated stream is not offered at launch
-      x-permission: none
+      x-permissions: [none]
       security: []
       responses:
         '405': { description: Method not allowed, header Allow POST }
@@ -463,7 +463,7 @@ paths:
       tags: [developer-platform]
       summary: RFC 9728 metadata for /mcp
       security: []
-      x-permission: none
+      x-permissions: [none]
       responses:
         '200':
           description: Metadata
@@ -582,7 +582,7 @@ components:
         title: { type: string }
         description: { type: string }
         scope: { type: string, enum: [read, write, admin] }
-        atoms: { type: array, items: { type: string }, description: derived from operations.json (the backing operation's x-permission), never hand-written (A17) }
+        atoms: { type: array, items: { type: string }, description: derived from operations.json (the backing operation's x-permissions), never hand-written (A17) }
         read_only: { type: boolean, description: MCP tool annotation readOnlyHint (D-05) }
         destructive: { type: boolean, description: MCP tool annotation destructiveHint; true for delete_comment, save_customer and any tool that removes or overwrites (D-05) }
         enabled: { type: boolean }
@@ -635,7 +635,7 @@ The fragments in `draqen-api/contract/*.yaml` stay placeholders until the paste 
 | Operation id | Fragment (owner doc) | Slice | Note |
 |---|---|---|---|
 | `cloneIssue` `POST /v1/issues/{ref}/clone` | `issues.yaml` (F04 4.12, 4.13) | ff | new atom `issue.clone`; `Idempotency-Key` required |
-| `markDuplicate` `POST /v1/issues/{id}/mark-duplicate` | `issues.yaml` (F05 contract; canonical) | a | F04 `markIssueDuplicate` `duplicate-of` is an alias with `x-deprecated: true`; proposal: the paste check accepts the alias path only when it carries `x-alias-of: markDuplicate` (same body, same handler) and counts it once in `operations.json` |
+| `markDuplicate` `POST /v1/issues/{id}/mark-duplicate` | `issues.yaml` (F05 contract; canonical) | a | F04 `markIssueDuplicate` `duplicate-of` is an alias with standard `deprecated: true` plus `x-draqen-deprecated`; proposal: the paste check accepts the alias path only when it carries `x-alias-of: markDuplicate` (same body, same handler) and counts it once in `operations.json` |
 | `getIssueMarkdown` `GET /v1/issues/{id}/markdown` | `issue-detail.yaml` (F05) | a | `text/markdown` response; the explorer shows it as text |
 | `getIssueFieldConfig` query `for=menu` | `fields.yaml` (F06 4.1) | launch | additive query parameter |
 | `getCreateContext` and capabilities `limits.estimate_options` | `issues.yaml`, `issue-detail.yaml` | ff | additive response field |
@@ -645,7 +645,7 @@ The fragments in `draqen-api/contract/*.yaml` stay placeholders until the paste 
 | `queryIssueViewInsights` `POST /v1/issue-views/insights` | `issue-views.yaml` (F08) | after | entitlement `view_insights`, cost 25 |
 | `convertIssueToProject` `POST /v1/issues/{ref}/convert-to-project` | `projects.yaml` (F10) | after | atom `issue.convert`; undoable |
 | `listCycles` params `order`, `fields=picker` | `cycles.yaml` (F11) | launch | additive |
-| `setReminder`, `cancelReminder`, `listReminders` | `notifications.yaml` (F17) | a | `x-permission` changes from `me.favorites.manage` to `me.reminders.manage` (effect: custom roles must grant the new baseline atom; customers and guests no longer hold a reminder atom, which matches the UI because the customer portal has no reminders) |
+| `setReminder`, `cancelReminder`, `listReminders` | `notifications.yaml` (F17) | a | `x-permissions` changes from `me.favorites.manage` to `me.reminders.manage` (effect: custom roles must grant the new baseline atom; customers and guests no longer hold a reminder atom, which matches the UI because the customer portal has no reminders) |
 CLI and MCP names (generated from `operations.json`, nothing hand-written): `dq issue clone`, `dq issue mark-duplicate`, `dq issue markdown`, `dq favorite folder ...`, `dq view duplicate|owner|move|export`, `dq reminder set|cancel|list`; MCP tools follow the operation ids and the write-confirmation rule of 8.9. The contract drift check (U37) fails if a doc operation above is missing from the pasted fragment.
 
 
@@ -676,7 +676,7 @@ Rules: a token's effective permission = owner permissions ∩ scope mapping ∩ 
 ## 7. Business rules and edge cases
 
 **Assembly and contract**
-- RULE-1 `dq contract merge` is deterministic: same inputs, byte-identical `contract/openapi.yaml` (sorted keys per a fixed order, LF, 2 spaces). **`openapi.yaml` is generated in CI and is not committed** (D-14, matches `12-api-conventions.md` top note); CI lints the **merged** file, never the fragments alone, and the SDK and docs jobs consume the CI artefact. A drift check generates the error-code list from `common.yaml` and compares it with conventions section 7 (U37).
+- RULE-1 `dq contract merge` is deterministic: same inputs, byte-identical `contract/out/openapi.yaml` (sorted keys per a fixed order, LF, 2 spaces). **`openapi.yaml` is generated in CI and is not committed** (D-14, matches `12-api-conventions.md` top note); CI lints the **merged** file, never the fragments alone, and the SDK and docs jobs consume the CI artefact. A drift check generates the error-code list from `common.yaml` and compares it with conventions section 7 (U37).
 - RULE-2 A path+method may appear in exactly one module file; a duplicate fails with `E_PATH_CONFLICT <path> <methodA> in <fileA>, <fileB>`.
 - RULE-3 Component names are unique across modules except shared ones defined only in `_base.yaml`; a module component with a clashing name must be renamed with the module prefix (`Issue` stays in `issues`; others reference it with `$ref: 'issues.yaml#/components/schemas/Issue'`, resolved by the merge tool into `#/components/schemas/Issue`). Dangling `$ref` fails the merge.
 - RULE-4 `operationId` is unique, camelCase, `<verb><Noun>` (`listIssues`, `updateIssue`); the tag is the SDK resource; a verb prefix decides the SDK method (`list`, `get`, `create`, `update`, `delete`, `archive`, `restore`, otherwise the verb itself).
@@ -753,13 +753,15 @@ Rules: a token's effective permission = owner permissions ∩ scope mapping ∩ 
 ## 8. Backend design
 
 ### 8.1 Repository layout
+
+Decided batch 48 (B48-1, B48-2): canonical extension names are `x-permissions` (list), `x-cost` (object, `base` is the former `x-rate-cost`), `x-entitlement`, `x-internal`, `x-draqen-paginated`, `x-draqen-filter`, `x-draqen-stability`, `x-draqen-deprecated`, `x-draqen-module`, `x-alias-of`, `x-age`; deprecation uses standard `deprecated: true` plus `x-draqen-deprecated`; `x-rate-limit` stays out until R2-O5 is verified. Merged output is generated in `contract/out/` (git-ignored), never committed. Other feature docs (for example F17, F08) still use the singular alias forms; F00-U74 rewrites them.
 ```text
 draqen-api/
   contract/
     _base.yaml  <module>.yaml ...  developer-platform.yaml
     examples/<module>/<operationId>.<name>.json   seed.json
     breaking-allow.yaml
-    openapi.yaml  openapi.public.yaml  openapi.json     # generated, committed
+    out/   # git-ignored: openapi.yaml, openapi.public.yaml, openapi.json, operations.json are generated here, never committed (B48-2)
   .spectral.yaml                                        # lint ruleset
   tools/contract/                                       # module github.com/draqen/draqen-api/tools/contract
     main.go  merge/{load.go,paths.go,components.go,refs.go,emit.go,public.go}
@@ -807,7 +809,7 @@ Lint = Spectral ruleset (`.spectral.yaml`, `extends: spectral:oas`) plus Go rule
 |---|---|
 | naming | snake_case properties and query params, plural noun path segments, kebab-case path words |
 | ids | every `*_id` and `id` is `format: uuid` (or `Id` ref); issue path params use `IssueRef` (uuid or identifier pattern) |
-| ops | `operationId` camelCase unique; `summary` present; `x-permission` present (atom name exists in `catalogs/permissions.md` seed YAML, or `none`/`self`); `x-entitlement` present; `x-rate-cost` integer 1-10000 |
+| ops | `operationId` camelCase unique; `summary` present; `x-permissions` present (list; each atom exists in `catalogs/permissions.md` seed YAML, or `none`/`self`; the singular `x-permission` is a warned alias until F00-U74); `x-entitlement` present; `x-cost.base` integer 1-10000 (`x-rate-cost` is a warned alias until F00-U74) |
 | lists | collection GET has `first`,`after` (and `last`,`before`), `order_by`, response `{nodes, page_info}`, `x-draqen-paginated: true`; filterable lists reference a `*Filter` schema via `x-draqen-filter` |
 | writes | POST/PATCH have the shared `IdempotencyKey` parameter; PATCH on versioned entities has `expected_version` in body; mutation 2xx is `{success, <entity>, last_sync_id}` **only for the issue family** (conventions section 6: F19 resources return the bare object, X1); `x-reveal-once` operations must not declare a replayable response; the rules are scoped to the conventions and a reviewed exemption list `.spectral-exemptions.yaml` (`operation_id`, `rule`, `reason`) covers the rest (C5) |
 | errors | every operation lists 401, 403 (when permissioned), 429 via shared refs; 422 `gate_failed` where `x-gates: true`; all error bodies `application/problem+json` |
@@ -1048,7 +1050,7 @@ States: loading (skeleton with spinner; chunk lazy via dynamic import, ~700 KB g
 MCP settings and token management, API keys, Applications, usage panel live in `ui/admin-integrations.md` section 6; their data comes from `GET/PATCH /v1/mcp`, `/v1/mcp/tools`, `/v1/mcp/usage-log`, `/v1/api/usage`. They must show: endpoint URL with copy button, the preset selector (`read_only` default, `triage`, `support`, `full`), per-scope allow-list as three checkbox groups (`read`, `write`, `admin`) with the customer-visible write tools marked, default-off `admin`, the two switches `include_restricted` and `include_internal` (default off, each with an acknowledgement dialog and an audit note), usage table filtered by tool, user, outcome, snippet generator per client (from `dq mcp config`), and a warning that tool calls run with the caller's permissions.
 
 ### 9.3 Mock-driven UI development
-UI sessions run `dq mock` (stateless by default) from `contract/openapi.public.yaml` and `contract/examples/**`; Storybook and Playwright set `VITE_API_BASE=http://localhost:4010`. The mock supports `Prefer: code=422` for forms to exercise `gate_failed`, `conflict`, `ratelimited` states.
+UI sessions run `dq mock` (stateless by default) from `contract/out/openapi.public.yaml` and `contract/examples/**`; Storybook and Playwright set `VITE_API_BASE=http://localhost:4010`. The mock supports `Prefer: code=422` for forms to exercise `gate_failed`, `conflict`, `ratelimited` states.
 
 ### 9.4 Developer docs site structure (`draqen-docs/src/content/docs/`)
 ```text

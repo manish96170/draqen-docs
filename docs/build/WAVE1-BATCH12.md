@@ -23,9 +23,9 @@ Written Dec 6 2026. Source: `draqen-api` #85 (`feat/f28-u01-contract-merge`), me
 
 Also noted by the PR: the O12 renames (`f21-data.yaml`, `f22-audit-retention-security.yaml`) are in the docs but not applied in the api repo (the merge only sorts by file name); `operations.json` reads permissions from `x-permissions` and falls back to `x-permission`, to be revisited when U74 fixes the names.
 
-## 3. Extension names: decision brief (PROPOSAL, owner decision; PD-API-1, SKIP-LIST O11 and O12)
+## 3. Extension names: decision brief (**DECIDED Dec 7 2026 as batch 48, B48-1: Option A**; PD-API-1, SKIP-LIST O11 and O12)
 
-This brief does not decide anything. F00-U74 cannot start until the owner states the target names.
+**Decided:** the owner said "on owner decisions let's take your recommended"; Option A below is adopted (`features/DECISIONS-ANSWERED.md` B48-1). F00-U74 is unblocked (no code started). The text below is the original brief.
 
 ### 3.1 Names by source
 
@@ -53,7 +53,7 @@ Correction of a premise: the brief request assumed the fragments and generator "
 
 The assistant's earlier recommendation (Option B) rested on a premise that main does not support; this brief therefore recommends Option A and flags the change for the owner. Awaiting the owner: **no name is decided.**
 
-## 4. Owner confirmations
+## 4. Owner confirmations (items 1 to 4 answered in batch 48: B48-2 and B48-1; OPEN-3 and OPEN-4 accepted as built)
 
 1. **OPEN-2:** merged output goes to `contract/out/` (git-ignored) instead of the F28 path `contract/openapi.yaml`, because `dq gen`, the fragment tests and `spectral lint contract/*.yaml` glob `contract/*.yaml` and would read a merged file as a fragment. Confirm the path (and amend F28 8.1) or choose another.
 2. **RULE-1 / D-14 versus F28 section 8.1:** RULE-1 and D-14 say the merged file is generated and never committed; F28 8.1 says `openapi.yaml` is committed. #85 followed RULE-1 (not committed). Confirm RULE-1 and fix 8.1 (or the reverse).
