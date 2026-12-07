@@ -962,3 +962,15 @@ New totals (script output): counted units 1,234 to 1,239 (+5: F00-U107 added, F0
 ### Still open after batch 48
 - Owner: the elkjs stub licence and the `draqen-ui` lockfile (two questions); counts for the six follow-up units; AWS trust policy, `GITLEAKS_LICENSE`, `draqen.dev`; `deploy-dev` stays deferred.
 - Assistant: F00-U74 (now unblocked), then the `developer-platform.yaml` paste and F28-U39; real-server ports for the open clauses of F00-U26; replacement stateless design for F00-U107 (in progress, PR number to be added).
+
+## Batch 49 (Dec 7 2026, owner answer: facet breakdown in both places; docs only; branch `docs/b49-facet-panel`)
+
+**Provenance:** owner answer of Dec 7 2026 to the open question of `build/PENDING_FEATURE_DOCS.md` H1 (B38-1 puts the Labels, Priority, Projects and Teams tabs in the Insights panel; the observed notes put them in the view details side panel), quoted: "if we can have it at both places we can hide one, where people ask us for it."
+
+| Id | Decision | Status | Applied in |
+|---|---|---|---|
+| B49-1 | **The facet breakdown (tabs Labels, Priority, Projects, Teams with counts and a "See issues" quick filter) is offered in BOTH places: the Insights panel and the view details side panel.** It is built once as a shared component with one aggregation endpoint. Each placement is controlled by a per-workspace setting (later per view) backed by an entitlement flag, so either one can be hidden on request. B38-1 stands for the Insights panel and the observed notes stand for the side panel; both are right | **owner-stated Dec 7 2026** | `build/PENDING_FEATURE_DOCS.md` H1 and SP-04 to SP-06 notes |
+| B49-2 | **Default placement: NOT decided.** Proposal: the view details side panel on by default and the Insights panel on by default (both on until someone asks to hide one). Counts and work units are unchanged; any new unit (shared component, endpoint, placement flags) is a proposal for the owner | **assistant proposal, awaiting the owner** | `build/PENDING_FEATURE_DOCS.md` H1 |
+
+### Still open after batch 49
+- Owner: the default placement of B49-2; the other H1 questions (first release, facet list per entity, hidden values).
