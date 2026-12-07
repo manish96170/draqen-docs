@@ -1294,3 +1294,6 @@ Queue and My issues first paint from the local index and are then reconciled wit
 - [ ] Tenant isolation, IDOR, security-level and customer-role tests green.
 - [ ] Metrics, alarms and dashboards of section 12 deployed; kill-switch flags tested.
 - [ ] Docs of section 13 updated; D-F09-1..9 acknowledged by the reviewer.
+
+## Addenda (Dec 7 2026)
+- `F09b-internal-requests.md`: internal request intake, forms, rotation mode, on-call responsibility, SLA and CSAT applicability (B44-16, B50-4).
