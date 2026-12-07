@@ -1499,3 +1499,4 @@ Slow query log: statements > 1 s with `filter_hash`, `plan`, auto-captured `EXPL
 - `F07b-view-facets-panel.md`: facet counts, the "See issues" chip and the host pages of the view details panel (owner batch 50, B50-10 to B50-14).
 - `F07c-filter-keys-and-quick-filters.md`: relation, cycle, release, auto-closed, link and PR filter keys; quick value filters; the identifier-list route (B50-15).
 - `F08c-insights-additions.md`: the facet tabs inside the Insights panel and the click-to-filter mapping to the "See issues" chips.
+- `F31-ai-filter.md`: filter with AI (natural language to a filter, after the first release; B50-15). Read-only translator; sends only field names and approved vocabulary.
