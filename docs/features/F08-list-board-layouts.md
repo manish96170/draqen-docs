@@ -1293,3 +1293,4 @@ List: group by status -> change status via `S`, row moves group, Undo toast rest
 - `F07b-view-facets-panel.md`: the facet panel placed in the side panel and in the Insights panel; host slots on team, project and cycle lists.
 - `F07c-filter-keys-and-quick-filters.md`: the identifier-list route `/issues/<id>,<id>` and its page (H9).
 - `F08b-display-options-additions.md`: grouping by parent, team, release, SLA status and Focus; group total; "Set as default"; project display extras; the PR chip (B50-16, B50-18).
+- `F08c-insights-additions.md`: Effort and Triage time measures, scatterplot with percentiles, burn-up and cumulative flow series, click-to-filter, insights on project pages (B50-17).
