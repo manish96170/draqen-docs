@@ -2687,7 +2687,7 @@
     "tools/gen/routes/normalise.go"
    ],
    "deps_raw": "U04, U56",
-   "acceptance": "the U04 generator accepts every fragment without rejecting `x-rate-limit-cost`, the prose `x-rate-cost`, `x-internal`, `x-draqen-*` and `x-atom`, and every operation carries `x-entitlement` (key or null); this runs before F28-U01 and before any fragment is merged with the U04 generator (batch 2 question 3, SKIP-LIST O11). Missing specification: the target names (F00 section 4 lists `x-cost` and `x-permissions`, F28 section 8.1 lists `x-rate-cost`; the F28 contract naming rule is open, PD-API-1 and O12), so the unit cannot start until the owner states them; the exact files are named in the PR",
+   "acceptance": "the generator accepts the decided canonical names (owner batch 48, B48-1, Option A: `x-permissions`, `x-cost`, `x-entitlement`, plus `x-internal`, `x-draqen-*`, `x-alias-of` and `x-age`) and deliberately rejects the legacy names (`x-rate-limit-cost`, the prose `x-rate-cost`, `x-atom`, `x-rate-limit`, which stays out until R2-O5), and every operation carries `x-entitlement` (key or null); this runs before F28-U01 and before any fragment is merged with the U04 generator (batch 2 question 3, SKIP-LIST O11); the exact files are named in the PR",
    "size": "M",
    "parallel_with": "F28-U01",
    "source": "features/F00-platform-kit.md:1297",
@@ -4043,7 +4043,7 @@
    "feature": "F00",
    "local_id": "U113",
    "num": 113,
-   "title": "Postgres `flags.Source` (reads the entitlement and settings tables; dbtest). Counted by owner batch 51 (B51-1); size and deps are the assistant's proposal",
+   "title": "Postgres `flags.Source` (reads the `feature_flags` table through the `feature_flags_effective` view; dbtest). Counted by owner batch 51 (B51-1); size and deps are the assistant's proposal",
    "side": "api",
    "files_raw": "`internal/platform/flags/{pg_source.go,pg_source_dbtest_test.go}`",
    "paths": [
@@ -4051,7 +4051,7 @@
     "internal/platform/flags/pg_source_dbtest_test.go"
    ],
    "deps_raw": "U18, U88, U81",
-   "acceptance": "the real server finds its flag source (one of the ports the start-up lists); dbtest reads entitlements and settings through the app role; no write path; no import of a module package",
+   "acceptance": "the real server finds its flag source (one of the ports the start-up lists); dbtest reads flags through the `feature_flags_effective` view with the app role; no write path; wiring into the server binaries is not part of this unit; no import of a module package",
    "size": "S",
    "parallel_with": "U114",
    "source": "features/F00-platform-kit.md:1334",
