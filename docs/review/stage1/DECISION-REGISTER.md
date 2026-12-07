@@ -483,6 +483,8 @@ Class is Not verified unless the finding is a stale statement, then Superseded d
 
 **Batch 44 note (Dec 5 2026):** the owner answered row 1 (ceiling approved, effective only after the `cdk diff` and the estimate), row 2 in part (checks enabled; the IAM trust policy and the secret-scan licence stay open), row 3 (PD-API-1), row 4 (PD-KIT-1), row 5 in part (ADR status edits after the S9 local run; D-MC-12 and D-MC-16 wait; ADRs 004, 005, 006 and 009 stay Proposed), row 6 in part (PD-KIT-4; PD-SEC-4 and PD-SEC-5 stay open), row 7 in part (plan only; the project, keys and limits are owner actions), row 11 in part (Q-ITSM-1 and Q-ITSM-2 only), row 12 (PD-UI-1: "none" until the UI go) and row 15 in part (PD-HIE-1). Rows 8, 9, 10, 13, 14 and 16 are open. The table below is the Dec 4 text and is not edited.
 
+**Batch 50 note (Dec 7 2026):** the owner answered in an interview (`features/DECISIONS-ANSWERED.md` batch 50): PD-INF-6 (configurable environment-to-account map, default one account, B50-2), PD-INF-4 for ADR-004 only (Accepted; ADR-005, 006, 009 stay Proposed, B50-3), Q-ITSM-3 to Q-ITSM-8 (B50-4), Q-TT-3 and Q-TT-5 to Q-TT-12 (B50-5), PD-SEC-3 (bug guard now, signed context before real relay traffic, B50-6), PD-SEC-4 (merged exemptions accepted, reviewed at U97, B50-7), PD-SEC-5 (backlog, B50-8), PD-LEG-1 (counsel before hosted launch, cut tables stay cut, B50-9). The rows below keep their older text and are not edited.
+
 'First production implementation' means the first feature module code (F01 onwards) and the first deploy beyond the dev environment. Ordered by blocking impact (units or releases blocked).
 
 | # | Decision | Blocks | Register IDs |

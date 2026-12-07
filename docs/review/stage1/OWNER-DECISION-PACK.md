@@ -4,6 +4,8 @@ Status: **partly answered (Dec 5 2026, batch 44).** A reading aid for the owner,
 Unblock figures are the report's: "units" are counted units whose own state waits on that decision (with their dependents where stated), "days" are session-days behind them (RR 4.4 and 6.1). Rows overlap, so the figures are **not additive**. They are derived estimates (RR class DC), not forecasts.
 Where to record an answer: as the next numbered batch of `features/DECISIONS-ANSWERED.md` after batch 43 (shown as "next ANS batch"), then update the register row named in the third column of each row.
 
+**Batch 50 note (Dec 7 2026):** rows 11 and 12 are now answered for Q-ITSM-3 to Q-ITSM-8 and Q-TT-3 and Q-TT-5 to Q-TT-12 (`features/DECISIONS-ANSWERED.md` B50-4, B50-5); PD-INF-6, PD-INF-4 (ADR-004 only), PD-SEC-3 to PD-SEC-5 and PD-LEG-1 are answered in the same batch. Row texts are not edited.
+
 ## 1. Ranked decisions
 
 | Rank | Decision (register id) | Exact question | Options as recorded | What it unblocks | Record in |
