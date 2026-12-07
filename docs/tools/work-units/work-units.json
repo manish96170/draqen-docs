@@ -45080,7 +45080,7 @@
    "acceptance": "RULE-1..5: deterministic output (run twice, `cmp`), conflict and dangling `$ref` fixtures fail with the stated error codes; public file drops `x-internal` ops and orphan components; operations.json lists every operationId; output files are generated, never committed (RULE-1); CI lints the merged file",
    "size": "M",
    "parallel_with": "U02, U05",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1080",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1082",
    "slice": "a",
    "deps": [
     "F00:U04"
@@ -45116,7 +45116,7 @@
    "acceptance": "each rule in 8.2 has a failing and passing fixture; new rule (R2-S1): every operation with `x-reveal-once` has `x-mints-secret`, every `x-mints-secret` operation that confers authority has `x-escalation-check`, and both have a `403` response (one failing and one passing fixture); every write operation has `x-write-envelope: issue-family|bare` and `x-slice`; running on merged spec of stub modules passes; atom names validated against `catalogs/permissions.md` seed YAML",
    "size": "M",
    "parallel_with": "U01, U03",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1081",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1083",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -45153,7 +45153,7 @@
    "acceptance": "removing a field -> exit 1 with report; adding an optional field passes; allow-list entry (beta op) downgrades; changelog Markdown snapshot test",
    "size": "M",
    "parallel_with": "U02",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1082",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1084",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -45188,7 +45188,7 @@
    "acceptance": "lint RULE-7 passes for developer-platform; seed validates against schemas; includes error examples `gate_failed`, `conflict`, `ratelimited`, `validation_failed`",
    "size": "M",
    "parallel_with": "U05",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1083",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1085",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -45227,7 +45227,7 @@
    "acceptance": "RULE-45 scenarios: pagination over 120 seeded issues in pages of 50, `Prefer: code=422` returns `gate_failed`, stateful create->get->patch->get, body validation 400; cold start < 300 ms",
    "size": "M",
    "parallel_with": "U04",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1084",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1086",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -45268,7 +45268,7 @@
    "acceptance": "RULE-8,9,10,11,13,15,18,20,21 pass conformance (U16) against stub server; Node 20, Deno, Bun, Workers smoke tests",
    "size": "L",
    "parallel_with": "U10, U13",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1085",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1087",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -45309,7 +45309,7 @@
    "acceptance": "RULE-12,14,16,17,19 via conformance; `for await` iterates 3 pages and stops on `limit`; filter builder type tests (`tsd`) reject `title: {lt: 1}`; webhook vectors (valid, stale, tampered, rotated secret)",
    "size": "L",
    "parallel_with": "U11, U14",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1086",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1088",
    "slice": "a",
    "deps": [
     "F28:U06"
@@ -45345,7 +45345,7 @@
    "acceptance": "`npm pack` installs in clean project, ESM and CJS import both work, size < 40 KB min+gzip",
    "size": "S",
    "parallel_with": "U12, U15",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1087",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1089",
    "slice": "a",
    "deps": [
     "F28:U07"
@@ -45385,7 +45385,7 @@
    "acceptance": "`GET /v1/version` public with cache header; every response has `X-Draqen-Api-Version`; deprecated fixture op returns `Deprecation`, `Sunset`, `Link`; usage query matches golden numbers on seeded `api_usage_hourly`; `POST /v1/explorer/token` (D-06, R2-O5): first-party session only (explorer tokens refused), expires <= 15 min, `write` scope only with `allow_writes`, token dies with the session, rate-limit bucket by credential type, 10 mints per session per hour (proposal), expired explorer rows purged by the session job; `GET /v1/capabilities` returns entitlement keys",
    "size": "M",
    "parallel_with": "U06, U10, U13",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1088",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1090",
    "slice": "a",
    "deps": [
     "F00:U00",
@@ -45426,7 +45426,7 @@
    "acceptance": "same conformance subset as U06 (sync and async); mypy strict clean",
    "size": "L",
    "parallel_with": "U06, U13",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1089",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1091",
    "slice": "b",
    "deps": [
     "F28:U01"
@@ -45463,7 +45463,7 @@
    "acceptance": "RULE-12,14,16,17,19 conformance; `UNSET` vs `None` semantic test; async iterator test",
    "size": "L",
    "parallel_with": "U07, U14",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1090",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1092",
    "slice": "b",
    "deps": [
     "F28:U10"
@@ -45498,7 +45498,7 @@
    "acceptance": "wheel and sdist install on 3.10-3.13; examples run against mock in CI",
    "size": "S",
    "parallel_with": "U08, U15",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1091",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1093",
    "slice": "b",
    "deps": [
     "F28:U11"
@@ -45537,7 +45537,7 @@
    "acceptance": "conformance subset; `go vet`, `staticcheck` clean; race detector clean",
    "size": "L",
    "parallel_with": "U06, U10",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1092",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1094",
    "slice": "b",
    "deps": [
     "F28:U01"
@@ -45575,7 +45575,7 @@
    "acceptance": "iter.Seq2 pagination (stops on break, context cancel); `Optional` set/null/unset JSON test; webhook vectors",
    "size": "L",
    "parallel_with": "U07, U11",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1093",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1095",
    "slice": "b",
    "deps": [
     "F28:U13"
@@ -45610,7 +45610,7 @@
    "acceptance": "`go get` from mirror works in clean module; tag naming verified",
    "size": "S",
    "parallel_with": "U08, U12",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1094",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1096",
    "slice": "b",
    "deps": [
     "F28:U14"
@@ -45655,7 +45655,7 @@
    "acceptance": "each RULE-8..21 has >= 1 case, including webhook vectors with a millisecond timestamp near now and a stale one (a seconds-versus-milliseconds mistake fails CI); scripted server returns 429+Retry-After, 503 then 200, `request_in_progress`, `gate_failed`; the JS SDK passes the cases (Python and Go runners are U42, same cases)",
    "size": "L",
    "parallel_with": "after U06/U10/U13 (starts with stub runners)",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1095",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1097",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -45700,7 +45700,7 @@
    "acceptance": "RULE-22,23,24; `dq auth login --web` completes against test OAuth server using loopback; keychain mock; `dq api GET /v1/version`; credentials bound to host, http only on loopback, `Authorization` stripped on cross-host redirect (RULE-24, test); `auth login --web` shows the consent screen and requests scope `read` by default (D-04); `dq auth login --mcp` runs the `dqc_mcp` flow and stores an `mcp`-audience credential; `DRAQEN_API_KEY` is sent only to listed hosts (`--allow-host` otherwise, AN-17)",
    "size": "L",
    "parallel_with": "U18",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1096",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1098",
    "slice": "b",
    "deps": [
     "F28:U13"
@@ -45735,7 +45735,7 @@
    "acceptance": "every public operation reachable as `dq <tag> <verb>`; `x-write-envelope` read by the generator; `key_minting_disabled` and `escalation_forbidden` shown with the admin hint; `--where 'priority<=2 state.type=started'` compiles to AST; `--all` paginates; golden help output",
    "size": "M",
    "parallel_with": "U19",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1097",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1099",
    "slice": "b",
    "deps": [
     "F28:U01",
@@ -45778,7 +45778,7 @@
    "acceptance": "`dq dev` starts API + DB + mock fallback; `dq doctor` reports missing docker; `dq contract merge|lint|diff` wrap U01-U03; `draqen-ops` is a separate binary with its own release archive (D-10); `dq` has no database import (lint `go list -deps` test)",
    "size": "M",
    "parallel_with": "U18, U20",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1098",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1100",
    "slice": "b",
    "deps": [
     "F00:U06",
@@ -45825,7 +45825,7 @@
    "acceptance": "RULE-26; `import start --dry-run --wait` prints counts; `--private` rejected without atom (403 -> exit 4); `draqen-ops import local` (file `cmd/draqen-ops/import_local.go`) runs the engine on a test DB; `dq` has no `import local`; export downloads file; `import local` exists only in `draqen-ops`, writes `import_jobs.submitted_via='ops'`, needs an import grant, audits the operator id; `dq import` never bypasses gates through a database path",
    "size": "M",
    "parallel_with": "U21",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1099",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1101",
    "slice": "b",
    "deps": [
     "F28:U17"
@@ -45861,7 +45861,7 @@
    "acceptance": "RULE-25; export then import to a second workspace is a no-op diff; `--preview` prints merge preview; secret scan aborts on planted `dq_` string",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1100",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1102",
    "slice": "b",
    "deps": [
     "F28:U17"
@@ -45896,7 +45896,7 @@
    "acceptance": "RULE-27; `admin plan assign` audited; `webhook verify` agrees with SDK vectors; `webhook listen` forwards a delivery; `admin ...` commands exist only in `draqen-ops` (RULE-27)",
    "size": "M",
    "parallel_with": "U20",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1101",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1103",
    "slice": "b",
    "deps": [
     "F28:U17"
@@ -45941,7 +45941,7 @@
    "acceptance": "RULE-28,29,30,37,38; credential-kind by endpoint table-driven test (session, `explorer`, `audience='api'` key and customer token on `/mcp` all `403 key_audience_mismatch`); `internal/mcp/facade` with the visibility ceiling (R2-S4); JSON-RPC conformance with the official MCP inspector (`tools/list`, `tools/call`, errors); 401 header contains resource metadata; every tool carries MCP annotations (`readOnlyHint`, `destructiveHint`) published in `tools/list` (D-05); `Tool.Atoms` is derived from `operations.json`, not hand-written",
    "size": "L",
    "parallel_with": "U24",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1102",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1104",
    "slice": "b",
    "deps": [
     "F00:U00",
@@ -45975,7 +45975,7 @@
    "acceptance": "RULE-31: table-driven tests (ambiguity, invisible object -> not found, candidates and suggestions only through the facade, `me`, `current` cycle, renamed team key); each resolver is one indexed query (EXPLAIN in test)",
    "size": "M",
    "parallel_with": "U23",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1103",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1105",
    "slice": "b",
    "deps": [
     "F00:U00"
@@ -46018,7 +46018,7 @@
    "acceptance": "each read tool has a golden request/response; RULE-34 limits; golden tests \"restricted issue and internal comment never returned with `include_restricted` and `include_internal` false, even for an admin\"; hidden issue never listed; `moved_to`, resolver suggestions, candidates and `search_documentation` use the facade (RULE-31)",
    "size": "L",
    "parallel_with": "U26",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1104",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1106",
    "slice": "b",
    "deps": [
     "F28:U23",
@@ -46059,7 +46059,7 @@
    "acceptance": "RULE-35,36; `include_restricted` and `include_internal` default false, turning either on needs `mcp.manage` plus acknowledgement and is audited (`mcp.settings_changed` diff); presets (`read_only` default, `triage`, `support`, `full`) fill the allow-list; allow-list change effective < 30 s; per-workspace MCP cap and reserved concurrency (proposal); usage row for every outcome; 90-day partition job registered; **default (D-05): MCP off; when enabled, read tools only; every write tool off until opted in per tool; a tool new in a release enters off**; settings page shows annotations; `mcp.settings_changed` carries the diff; usage log stores `target_count` only, no `args_hash`, and a contract test shows no field can hold an identifier",
    "size": "M",
    "parallel_with": "U25",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1105",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1107",
    "slice": "b",
    "deps": [
     "F28:U23",
@@ -46096,7 +46096,7 @@
    "acceptance": "`/.well-known/oauth-protected-resource` correct; a client completes authorize+token using `dqc_mcp`; DCR off by default returns 404/`registration_disabled`; with flag on creates `pending_approval` public app; DCR is the instance flag `oauth.dcr` only (no workspace flag); `dqc_mcp` shows consent, grant bound to workspace and audience `mcp` (D-04, D-16); the DCR default test lives here: `POST /v1/oauth/register` answers `registration_disabled` with the flag off",
    "size": "M",
    "parallel_with": "U28",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1106",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1108",
    "slice": "c",
    "deps": [
     "F28:U23"
@@ -46130,7 +46130,7 @@
    "acceptance": "stdio proxy passes the MCP inspector; `dq mcp config claude|cursor|vscode` prints valid JSON",
    "size": "S",
    "parallel_with": "U27",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1107",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1109",
    "slice": "c",
    "deps": [
     "F28:U17",
@@ -46173,7 +46173,7 @@
    "acceptance": "section 9.1 states; non-GET blocked until switch; token never sent to another origin (test); axe clean; sandboxed opaque-origin iframe, token by `postMessage`, no API-key input (test: the iframe cannot read the host DOM or storage); modal focus test inside the iframe; chunk not in main bundle (budget check); uses the scoped explorer token, never the session token (test: the session token string never appears in any Scalar request); Scalar self-hosted, version-pinned, CSP asserted (D-06, R2-O5); `explorer.enabled` default off",
    "size": "M",
    "parallel_with": "U30",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1108",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1110",
    "slice": "a",
    "deps": [
     "F28:U05",
@@ -46227,7 +46227,7 @@
    "acceptance": "every file of `index.mdx`, getting-started, concepts, policies, changelog and the JS SDK pages exists with real content (webhooks, OAuth, guides and reference are U47; Python, Go, CLI and MCP pages are U43); samples execute against mock in CI; static reference rendered from public spec; link check passes",
    "size": "L",
    "parallel_with": "U29",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1109",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1111",
    "slice": "a",
    "deps": [
     "F28:U01",
@@ -46266,7 +46266,7 @@
    "acceptance": "dry-run pipeline produces the npm tarball and the docs build; SDK drift check blocks release; version rule RULE-41 enforced; drift check of U37 blocks release; no dependency on U19",
    "size": "M",
    "parallel_with": "U30",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1110",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1112",
    "slice": "a",
    "deps": [
     "F28:U03",
@@ -46304,7 +46304,7 @@
    "acceptance": "OpenAPI conformance for the slice a platform endpoints (Schemathesis profile); e2e on Floci: explorer loads in the sandboxed iframe and executes GET (SDK, CLI and MCP e2e are U45)",
    "size": "M",
    "parallel_with": "after the others",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1111",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1113",
    "slice": "a",
    "deps": [
     "F28:U09",
@@ -46340,7 +46340,7 @@
    "acceptance": "on 403 `account_banned` the JS SDK raises `AccountBannedError` with `account_banned`, `data_extraction_prohibited`, `instruction`; never retried; conformance case passes (Python and Go: U46)",
    "size": "S",
    "parallel_with": "U34",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1112",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1114",
    "slice": "a",
    "deps": [
     "F28:U06",
@@ -46377,7 +46377,7 @@
    "acceptance": "MCP tool result sets `isError` and returns the flags and instruction verbatim, no data; CLI prints instruction and exits with code 4; unit tests",
    "size": "S",
    "parallel_with": "U33",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1113",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1115",
    "slice": "b",
    "deps": [
     "F28:U17",
@@ -46413,7 +46413,7 @@
    "acceptance": "API reference and guides load without login; explorer route redirects to login",
    "size": "S",
    "parallel_with": "any",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1114",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1116",
    "slice": "a",
    "deps": [
     "F28:U29",
@@ -46448,7 +46448,7 @@
    "acceptance": "the lint step runs on the **merged** `openapi.yaml` produced in CI (artefact, not committed); the `dq gen --check` placeholder is replaced by the real SDK drift check; the oasdiff `echo \"TODO\"` is replaced by `dq contract diff --fail-on breaking`; a PR that adds an invalid fragment fails the merged lint",
    "size": "S",
    "parallel_with": "U37",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1115",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1117",
    "slice": "a",
    "deps": [
     "F27:I25",
@@ -46489,7 +46489,7 @@
    "acceptance": "generates the error-code list from `common.yaml` and fails when it differs from the table in `12-api-conventions.md` section 7 (parsed from the Markdown); adding a code to one side only fails with the code name; passes on the current docs",
    "size": "S",
    "parallel_with": "U36",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1116",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1118",
    "slice": "a",
    "deps": [
     "F00:U56",
@@ -46528,7 +46528,7 @@
    "acceptance": "cases for every comparator including the null-safe negatives (`neq` = IS DISTINCT FROM, `nin`, `in []`, `every` over empty), nested relations, relative durations; server SQL, the Go evaluator and the JS local engine each run the same cases; owner of the cases F07",
    "size": "M",
    "parallel_with": "U39",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1117",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1119",
    "slice": "a",
    "deps": [
     "F28:U01"
@@ -46567,7 +46567,7 @@
    "acceptance": "the fragments `contract/developer-platform.yaml` (U01), `webhooks-apikeys-oauth.yaml` (F19-01) and `issues.yaml` (F04-U01) are pasted from section 4 of F28, F19 and F04 **after** the cross-doc fixes and in the order foundation, `developer-platform`, `webhooks-apikeys-oauth`, `issues` (the check verifies the order in `PASTE-LOG.md`); every embedded YAML block in the feature docs gets the banner \"non-normative after paste\"; merged lint passes; no placeholder fragment of 5 lines remains for these three modules",
    "size": "M",
    "parallel_with": "U38",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1118",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1120",
    "slice": "a",
    "deps": [
     "F00:U56",
@@ -46607,7 +46607,7 @@
    "acceptance": "states the role of `_base.yaml`, `common.yaml`, module fragments, `operations.json`, `examples/`, `conformance/`; one naming rule `<module>.yaml` kebab-case; owner per file; the legacy names are listed with their renames (`f21-data.yaml` to `import-sync-export.yaml`, `f22-audit-retention-security.yaml` to `audit-retention-security.yaml`, SKIP-LIST O12); link check passes",
    "size": "S",
    "parallel_with": "U39",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1119",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1121",
    "slice": "a",
    "deps": [
     "F00:U56"
@@ -46643,7 +46643,7 @@
    "acceptance": "RULE-32,33; `save_issue` gate failure then retry in one call succeeds; every write tool off until opted in; `save_comment` internal only; `save_comment_public` and `save_customer` separate opt-in; remote images stripped on write; derived idempotency key for every `save_*` (credential, tool, canonical arguments, 60 s bucket; proposal); presets verified",
    "size": "L",
    "parallel_with": "U27",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1120",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1122",
    "slice": "c",
    "deps": [
     "F28:U25",
@@ -46679,7 +46679,7 @@
    "acceptance": "the Python (sync and async) and Go SDKs pass the same cases as the JS SDK",
    "size": "S",
    "parallel_with": "U43",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1121",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1123",
    "slice": "b",
    "deps": [
     "F28:U10",
@@ -46722,7 +46722,7 @@
    "acceptance": "every file exists with real content; samples execute against mock in CI; MCP pages describe presets, `include_restricted` and `include_internal`, and the credential-kind rules",
    "size": "M",
    "parallel_with": "U42",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1122",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1124",
    "slice": "b",
    "deps": [
     "F28:U12",
@@ -46765,7 +46765,7 @@
    "acceptance": "dry-run pipeline produces the wheel, the Go tag mirror and CLI archives with checksums; `draqen-ops` archive separate from `dq`; SDK drift check blocks release",
    "size": "M",
    "parallel_with": "U43",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1123",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1125",
    "slice": "b",
    "deps": [
     "F28:U03",
@@ -46806,7 +46806,7 @@
    "acceptance": "e2e on Floci: SDK create/update with gate, CLI import dry-run, MCP read tools through an `audience='mcp'` key, restricted issue never returned with both settings off",
    "size": "M",
    "parallel_with": "after the others",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1124",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1126",
    "slice": "b",
    "deps": [
     "F28:U10",
@@ -46848,7 +46848,7 @@
    "acceptance": "on 403 `account_banned` each SDK raises `AccountBannedError`; never retried; the conformance case passes in both",
    "size": "S",
    "parallel_with": "U34",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1125",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1127",
    "slice": "b",
    "deps": [
     "F28:U10",
@@ -46890,7 +46890,7 @@
    "acceptance": "every file of the section 9.4 tree under these folders exists with real content; `guides/incremental-sync.md` documents `GET /v1/sync` and `/v1/sync/bootstrap` (`order_by=updated_at` is a listing order only); webhook verification samples use millisecond timestamps",
    "size": "M",
    "parallel_with": "U31",
-   "source": "features/F28-sdks-cli-mcp-explorer.md:1126",
+   "source": "features/F28-sdks-cli-mcp-explorer.md:1128",
    "slice": "a",
    "deps": [
     "F28:U01",
