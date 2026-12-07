@@ -1446,3 +1446,6 @@ Feature folders: `src/features/cycles/`, `src/features/releases/`. Routes (lazy,
 
 ### Batch 27 note: release pipelines (Nov 24 2026, proposal awaiting owner)
 Observed Linear has release pipelines of two kinds: **continuous** and **scheduled** (stages, target dates, freezes). Draqen's F11 "pipeline" so far is only a plan-limit term (a distinct release scope, `releases.max_pipelines`). The product concept is table `release_pipelines` (`data-model/04` 7.4, tier later), units F11-32 and F11-33 (`after`), entitlement `release_pipelines`, off by default. To avoid the name clash UI copy for the limit says "release scopes".
+
+## Addenda (Dec 7 2026)
+- `F34-resource-planning-l5.md`: leave records feed `member_capacity.time_off_days` (owner B50-5, Q-TT-9); RULE-17 is unchanged.

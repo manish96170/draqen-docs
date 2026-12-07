@@ -1356,3 +1356,6 @@ e2e (Playwright): open peek from list -> edit description -> conflict from secon
 
 ### Amendment (Modern web guidance audit, Nov 19): sanitisation of rendered rich text
 All comment, description and peek content renders through the TipTap JSON renderer; diagram (Mermaid SVG) and markdown content inserted as HTML goes through `platform/sanitize` (F26-U42, design-system 6.14, ADR-007). Server email HTML is sanitised server-side (F05-U02). Unit: F05-U30.
+
+## Addenda (Dec 7 2026)
+- `F05b-time-capture-l2.md`: time tracking layer L2 (timers, sessions, idle, recovery, correction, worklog export and audit view; B44-17, B50-5). Owner of L3 to L5: `F32-timesheets-l3.md`, `F33-cost-billing-l4.md`, `F34-resource-planning-l5.md`.
