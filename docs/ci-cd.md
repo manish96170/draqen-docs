@@ -396,7 +396,7 @@ Spikes A, B, C, D documents merged; CI pipeline stages 1-6 and 9-11 live; `dq de
 | D-ci-10 | Tenant-level export/restore tool before launch | yes / later | yes (`dq tenant export|restore`), Wave 2 | Full-DB restore only if absent |
 | D-ci-11 | Public image registry for on-prem | GHCR / ECR Public / Docker Hub | GHCR (+ ECR mirror for AWS users) | Pull limits/availability |
 | D-ci-12 | GCP support level at launch | first-class / supported with monthly smoke / docs only | Supported with monthly smoke (OpenTofu modules + Cloud Run) | Effort vs customer demand |
-| D-ci-13 | Separate AWS accounts per stack | yes / single account with prefixes | Separate accounts (dev/staging/prod) via AWS Organizations | Setup effort; safer billing and blast radius |
+| D-ci-13 | Separate AWS accounts per stack | yes / single account with prefixes | Separate accounts (dev/staging/prod) via AWS Organizations | Setup effort; safer billing and blast radius **Superseded Dec 7 2026 (owner B50-2):** accounts are configurable (map of environments to accounts); default one account with separate stacks. |
 | D-ci-14 | PR preview stacks | per PR / on label only | On label `preview` only (cost control) | More AWS spend if always on |
 | D-ci-15 | **Proposed (Spike patch (Nov 19), S1; owner to confirm)**: Floci adoption despite the strict 80% rule not being met | adopt with the settings of section 17 and nightly real-AWS smoke / fall back to `sam local` + testcontainers + nightly AWS | adopt (GO-WITH-FALLBACK) | Gaps hide behaviours that only real AWS shows; the nightly smoke bounds the risk; re-evaluate after the first 20 CI-runner runs |
 
