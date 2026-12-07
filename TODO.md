@@ -4,6 +4,9 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 
 
 ## 0. Next session: do these first (written Dec 5 2026)
+- [ ] (A) BATCH 14 SYNC (Dec 8 2026): api main `a1b6be37` (#89 U74, #92 U113, #91 U116, #94 U118, #90 merge-tool security fix merged; #93 U114 parked). Counts unchanged. Details: `docs/build/WAVE1-BATCH14.md`.
+- [ ] (O) Decide: U114 `LimiterStore` design (migration with `SECURITY DEFINER` functions, probably S to M); U113 nil-workspace system path; U116 trust boundary and workspace-less events; U118 jobs pointer runner.
+- [ ] (A) Propose a counted wiring unit for `OnCatchUp`, `CatchUpDue`, `DeadRecorder` and `PgSource` in the `cmd/` binaries (no row exists; do not count it before the owner decides).
 - [ ] (A) BATCH 50 SYNC (Dec 7 2026): owner interview recorded as `DECISIONS-ANSWERED.md` batch 50 (B50-1 to B50-19); ten new feature documents and `build/WAVE1-BATCH13.md` merged (see `HANDOFF.md` section 0, block "BATCH 50 SESSION"). Heads: api `ae760802`, docs main = merge of `docs: batch 50 sync`, ui `042c05fb`, mock-ui `0333dcb0`. Counts unchanged (1,239 / 1,450.0 / 28.5).
 - [x] (O) Counts confirmed Dec 7 2026 (batch 51): 1,257 units, 1,465.5 days, critical path 28.5 days; the 41 `after` units are listed, uncounted, provisional.
 - [x] (A) Unit tables rewritten into the tool layout and rows added (batch 51 PRs); `PROPOSAL_DOC_FILES` is empty.
