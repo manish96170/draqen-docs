@@ -106,14 +106,14 @@ Package `internal/timers/` (handlers under 80 lines each): `start.go`, `pause.go
 - **Audit view:** the worklog tab of F05 gains "History" (create, edit, delete with before and after of seconds, started_at, billable, who) reading `issue_events` (`worklog.*`); admin page "Time audit" lists changes across the workspace with filters (`worklog.read` at workspace scope plus `audit.read`).
 Initiative and ancestor rollups: **after launch** (owner B50-5); the F05 RULE-53 versus `data-model/02` 3.6b conflict is settled as "after launch" and F05 RULE-53 is read accordingly (an edit of RULE-53's text is a separate follow-up, flagged in the open points of the batch).
 
-## 10. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
-| ID | Title | Side | Depends on | Acceptance | Size |
-|---|---|---|---|---|---|
-| F05-U38 | API: `worklog_timers` migration, `timer.Service`, start, pause, resume, stop, discard, list, one transaction with `worklog.Create` | api | F05-U10, F05-U21 (migration order rules: `db/migrations-order.md`) | rules 1 to 3, 6, 7, 10, 14; stop equals manual entry (same rollups); RLS and tenant tests | M |
-| F05-U39 | API: heartbeat, stale and expire jobs, recovery endpoints, purge, overlap warning, offline clamp rules | api | F05-U38, F00-U16 (scheduler) | rules 3, 5, 8, 15 with a fake clock; job idempotency; auto-stop at last heartbeat | M |
-| F05-U40 | UI: timer button, active timers bar, stop dialog, history page, mobile chip and sheet | ui | F05-U38, F26-U13 | all states; keyboard and screen reader; phone and tablet | M |
-| F05-U41 | UI: idle prompt, recovery prompt, offline queue and badges | ui | F05-U39, F26 offline queue | rules 4, 5, 15 with a fake idle source; no double count after offline stop | M |
-| F05-U42 | Export CSV and worklog audit view | api+ui | F05-U10, F21 export job | section 9; restricted fixtures; 100,000 row cap | S |
+## 10. Work units (proposals confirmed as listed by the owner in batch 51; slice `after` = uncounted, placement provisional)
+| ID | Title | Side | Slice | Files | Depends on | Acceptance | Size | Parallel |
+|---|---|---|---|---|---|---|---|---|
+| F05-U38 | API: `worklog_timers` migration, `timer.Service`, start, pause, resume, stop, discard, list, one transaction with `worklog.Create` | api | after | `internal/timers/{service.go,start.go,pause.go,stop.go,discard.go,list.go}, db/migrations/issues/<ts>_worklog_timers.sql` | F05-U10, F05-U21 | rules 1 to 3, 6, 7, 10, 14; stop equals manual entry (same rollups); RLS and tenant tests | M | |
+| F05-U39 | API: heartbeat, stale and expire jobs, recovery endpoints, purge, overlap warning, offline clamp rules | api | after | `internal/timers/{heartbeat.go,jobs_stale.go,jobs_purge.go,recovery.go}` | F05-U38, F00-U16 | rules 3, 5, 8, 15 with a fake clock; job idempotency; auto-stop at last heartbeat | M | |
+| F05-U40 | UI: timer button, active timers bar, stop dialog, history page, mobile chip and sheet | ui | after | `src/features/timers/{TimerButton,ActiveTimersBar,StopDialog,TimerHistory}.tsx` | F05-U38, F26-U13 | all states; keyboard and screen reader; phone and tablet | M | |
+| F05-U41 | UI: idle prompt, recovery prompt, offline queue and badges | ui | after | `src/features/timers/{IdlePrompt,RecoveryPrompt,offlineQueue}.tsx` | F05-U39 | rules 4, 5, 15 with a fake idle source; no double count after offline stop | M | |
+| F05-U42 | Export CSV and worklog audit view | api+ui | after | `internal/worklogs/{export_csv.go,audit_view.go}, src/features/timers/TimeAudit.tsx` | F05-U10 | section 9; restricted fixtures; 100,000 row cap | S | |
 Unit ids F05-U38 to U42 are free in the CSV on Dec 7 2026 (F05-U37 is the last).
 
 ## 11. Test plan

@@ -226,14 +226,13 @@ Accessibility: tabs per WAI-ARIA tabs pattern; each row reads "name, count issue
 | Customer or guest views | no | never |
 | Project list and initiative list | project facets | after the first release (H3 sidebar) |
 
-## 10. Proposed units (not read by the work-unit tool until the owner confirms the proposal; all proposals; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`)
-| ID | Title | Side | Slice | Files | Depends on | Acceptance | Size |
-|---|---|---|---|---|---|---|---|
-| F07-U35 | API: `POST /v1/issue-views/facets` (planner, single and multi queries, Other and No value, cache, entitlement) | api | first | `internal/filter/facets/*`, `contract/issue-views.yaml` fragment | F07-U04, F07-U10, F08-U19, F00-U66 | RULE-1 to 14 pass; counts equal list counts on restricted fixtures; viewer predicate, never owner's; p95 recorded at 100k and 1M (target in section 11); contract test; 402/403 per B44-4 | M |
-| F07-U36 | UI: `FacetPanel`, tabs, rows, states, local source, mobile sheet | ui | first | `src/features/view-facets/*` | F07-U35, F07-U33, F26-U13 | all states of section 9; Go and TS parity on the shared fixture; keyboard and screen reader tests; phone and tablet snapshots | L |
-| F07-U37 | UI: "See issues" chip, chip bar, URL `see` params, replace rule | ui | first | `src/features/view-facets/chips/*`, `route/seeParams.ts` | F07-U36, F07-U12 | RULE-8 to 11; one-chip-equals-list-size test; URL round trip; works on a read-only shared view | M |
-| F07-U38 | Placement settings, per-view display key, entitlement wiring and hide tests | api+ui | first | `internal/settings` keys, `display/facetsPanel.ts` | F00-U20, F07-U36 | either placement can be hidden by workspace setting or view key; endpoint still answers; precedence per F08 3.4 | S |
-| F08-U47 | Host slots on team, project and cycle issue lists | ui | first | `route/HostFacetSlot.tsx` (F08), F10 and F11 mounts | F07-U36, U-F10-22, F11-22 | the three pages mount one slot; never on My issues; guests get nothing | S |
+## 10. Work units (proposals confirmed as listed by the owner in batch 51; slice `after` = uncounted, placement provisional)
+| ID | Title | Side | Slice | Files | Depends on | Acceptance | Size | Parallel |
+|---|---|---|---|---|---|---|---|---|
+| F07-U35 | API: `POST /v1/issue-views/facets` (planner, single and multi queries, Other and No value, cache, entitlement) | api |  | `internal/filter/facets/{handler_facets.go,plan.go,query_single.go,query_multi.go,other_none.go,cache.go}` | F07-U04, F07-U10, F08-U19, F00-U66 | RULE-1 to 14 pass; counts equal list counts on restricted fixtures; viewer predicate, never owner's; p95 recorded at 100k and 1M (target in section 11); contract test; 402/403 per B44-4 | M | |
+| F07-U36 | UI: `FacetPanel`, tabs, rows, states, local source, mobile sheet | ui |  | `src/features/view-facets/{FacetPanel,FacetTabs,FacetRow,useFacets}.tsx` | F07-U35, F07-U33, F26-U13 | all states of section 9; Go and TS parity on the shared fixture; keyboard and screen reader tests; phone and tablet snapshots | L | |
+| F07-U37 | UI: "See issues" chip, chip bar, URL `see` params, replace rule | ui |  | `src/features/view-facets/chips/{SeeChipBar.tsx,seeParams.ts}` | F07-U36, F07-U12 | RULE-8 to 11; one-chip-equals-list-size test; URL round trip; works on a read-only shared view | M | |
+| F07-U38 | Placement settings, per-view display key, entitlement wiring and hide tests | api+ui |  | `internal/settings/facets_keys.go, src/features/view-facets/facetsPlacement.ts` | F00-U20, F07-U36 | either placement can be hidden by workspace setting or view key; endpoint still answers; precedence per F08 3.4 | S | |
 
 (Unit ids F07-U35 to U38 and F08-U47 follow the suggestion of the hand-over and are free in the CSV on Dec 7 2026; F07-U34 is a row of F07 section 10 outside the CSV. The dependencies U-F10-22 and F11-22 are the issues-tab units of F10 and F11 as read from the CSV.)
 

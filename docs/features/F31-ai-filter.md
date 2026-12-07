@@ -103,12 +103,12 @@ Mobile and tablet: the box sits at the top of the filters bottom sheet; preview 
 i18n namespace `filter.ai.*`; the explanation text is provider output in the user's locale and is marked as generated.
 Shadow DOM: no portal needed beyond the shared popover root.
 
-## 11. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
-| ID | Title | Side | Depends on | Acceptance | Size |
-|---|---|---|---|---|---|
-| F31-U01 | API: `POST /v1/filters/from-text`, prompt builder with vocabulary levels, parse, one repair, audit, budget and rate hooks | api | F07-U08 (Go parser), F18-31 (proposal row in F18 section 10), F27-I47 (`aiprov` port, merged), F22 audit | RULE-1 to 10; data-minimisation snapshot test; fake provider golden tests; contract test | M |
-| F31-U02 | UI: `AiFilterBox`, preview, apply and edit flow, states, mobile sheet | ui | F31-U01, F07-U12 | all states; keyboard and screen reader; phone sheet; apply is explicit | S |
-| F31-U03 | Conformance and abuse tests: prompt-injection corpus, minimisation proof, no-query proof, budget and rate, entitlement matrix | infra | F31-U01, F31-U02 | every corpus item yields a valid, viewer-bounded filter or an error; request log to the provider contains no row data | S |
+## 11. Work units (proposals confirmed as listed by the owner in batch 51; slice `after` = uncounted, placement provisional)
+| ID | Title | Side | Slice | Files | Depends on | Acceptance | Size | Parallel |
+|---|---|---|---|---|---|---|---|---|
+| F31-U01 | API: `POST /v1/filters/from-text`, prompt builder with vocabulary levels, parse, one repair, audit, budget and rate hooks | api | after | `internal/filterai/{handler.go,prompt.go,translate.go,validate.go,audit.go,budget.go}` | F07-U08, F27-I47 | RULE-1 to 10; data-minimisation snapshot test; fake provider golden tests; contract test | M | |
+| F31-U02 | UI: `AiFilterBox`, preview, apply and edit flow, states, mobile sheet | ui | after | `src/features/filters/ai/{AiFilterBox,AiFilterPreview}.tsx` | F31-U01, F07-U12 | all states; keyboard and screen reader; phone sheet; apply is explicit | S | |
+| F31-U03 | Conformance and abuse tests: prompt-injection corpus, minimisation proof, no-query proof, budget and rate, entitlement matrix | infra | after | `internal/filterai/conformance/{injection_corpus.json,minimisation_test.go}` | F31-U01, F31-U02 | every corpus item yields a valid, viewer-bounded filter or an error; request log to the provider contains no row data | S | |
 
 ## 12. Test plan
 Unit: vocabulary caps, prompt snapshot, parse and repair, error mapping. Contract: 200, 402, 403, 422 codes, 429, 503. Security: injection corpus (instructions in the sentence, requests to show other tenants, requests for secrets), assert the provider payload contains no issue text, no member names, no ids (a recording fake provider); a filter naming a field the viewer cannot filter on fails validation; `view_as` blocked. Performance targets (to measure): p95 server overhead excluding the provider under 30 ms; provider timeout 8 s. Accessibility and i18n: box and preview, pseudo-locale, RTL, non-English sentences (golden set in three languages). E2E: type, preview, apply, edit; over-budget hides the box; provider down message. Mobile: sheet flow.

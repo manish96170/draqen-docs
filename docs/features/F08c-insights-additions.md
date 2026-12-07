@@ -136,14 +136,14 @@ FROM project_snapshots WHERE workspace_id=$1 AND project_id=$2 AND snapshot_date
 - **RULE-7.** A time-series point for today is read live from the rollup's "today row" the way F23 8.4 does it (cached 60 s); the lag field covers the rest.
 - **RULE-8.** No export of other users' hidden data: CSV and Markdown exports are built client side from the response and therefore contain only what the viewer received.
 
-## 12. Proposed units (not read by the work-unit tool until the owner confirms the proposal; none counted until the owner confirms `review/stage1/COUNT-CHANGE-PROPOSAL-B50.md`; all `after`)
-| ID | Title | Side | Depends on | Acceptance | Size |
-|---|---|---|---|---|---|
-| F08-U52 | API: Effort and Triage time measures, mixed-scale guard, footers | api | F08-U42 | definitions of section 5; SQL oracle tests; restricted-fixture parity with the list | S |
-| F08-U53 | API and UI: points, percentiles, sampling, scatter chart, accessible table | api+ui | F08-U52, F08-U43 | RULE-1, RULE-2; sampling determinism; outliers kept; keyboard and screen reader tests | M |
-| F08-U54 | API: `POST /v1/issue-views/insights/series` (team, project, cycle scopes) and the series charts | api+ui | F23 rollup units, F08-U43 | level-sum security test; `scope_unfiltered_only`; lag field; 104 step cap | M |
-| F08-U55 | UI: click-to-filter mapping to F07b chips (bars, cells, date axes, scatter band) | ui | F07-U37, F08-U43 | table above; Other not clickable; date bucket expansion in workspace timezone | S |
-| F10-U (id to be assigned) | UI: insights host on the project issue list, per-user storage of the spec | ui | F08-U43, F10 issues tab unit U-F10-22 | section 8; cycle pages have no panel | S |
+## 12. Work units (proposals confirmed as listed by the owner in batch 51; slice `after` = uncounted, placement provisional)
+| ID | Title | Side | Slice | Files | Depends on | Acceptance | Size | Parallel |
+|---|---|---|---|---|---|---|---|---|
+| F08-U52 | API: Effort and Triage time measures, mixed-scale guard, footers | api | after | `internal/issueviews/{insights_effort.go,insights_triage_time.go}` | F08-U42 | definitions of section 5; SQL oracle tests; restricted-fixture parity with the list | S | |
+| F08-U53 | API and UI: points, percentiles, sampling, scatter chart, accessible table | api+ui | after | `internal/issueviews/{insights_points.go,insights_percentiles.go}, src/features/issue-list/insights/ScatterChart.tsx` | F08-U52, F08-U43 | RULE-1, RULE-2; sampling determinism; outliers kept; keyboard and screen reader tests | M | |
+| F08-U54 | API: `POST /v1/issue-views/insights/series` (team, project, cycle scopes) and the series charts | api+ui | after | `internal/issueviews/{handler_insights_series.go,insights_series.go}, src/features/issue-list/insights/SeriesChart.tsx` | F08-U43 | level-sum security test; `scope_unfiltered_only`; lag field; 104 step cap | M | |
+| F08-U55 | UI: click-to-filter mapping to F07b chips (bars, cells, date axes, scatter band) | ui | after | `src/features/issue-list/insights/clickToFilter.ts` | F07-U37, F08-U43 | table above; Other not clickable; date bucket expansion in workspace timezone | S | |
+| F08-U58 | UI: insights host on the project issue list, per-user storage of the spec | ui | after | `src/features/projects/insights/ProjectInsightsHost.tsx` | F08-U43, U-F10-22 | section 8; cycle pages have no panel | S | |
 Unit ids F08-U52 to U55 follow F08b (F08-U48 to U51) and are free in the CSV on Dec 7 2026.
 
 ## 13. Test plan
