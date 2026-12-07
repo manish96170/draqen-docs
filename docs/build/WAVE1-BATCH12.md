@@ -66,3 +66,10 @@ The assistant's earlier recommendation (Option B) rested on a premise that main 
 - F00-U74: counted (1,239 units) but cannot start until the names are stated.
 - Candidates: F00-U107 fence design (counted, approved); F00-U30 after the real-server ports exist (Postgres `flags.Source`, `authz.SnapshotLoader`, `LimiterStore`); follow-up units needing count approval (Postgres `flags.Source`, `LimiterStore`, S3 adapter, SQS DLQ recorder, migrate entrypoint, events consumer registry); U108 to U111 held on F03-37.
 - Counts unchanged: 1,239 units, 1,450.0 days, critical path 28.5 days (19 units).
+
+## 6. U107 catch-up result (api #88 merged, Dec 7 2026)
+
+- `draqen-api` PR #88 `stateless Postgres-backed catch-up` (head `7f7e0514`) merged into main `08cf6e76` after 9 independent review rounds and green CI. PR #87 (in-memory watch patches) was closed as superseded.
+- Design: one durable `outbox_relay_state` row per stream `catchup:<queue>:<ws>` (tip, cursor, back-off, lease, due, gaps, pend, gap_since, probe flag). Every blocked pass ends at the tip and redelivers (the inbox is idempotent). After 1 h a blocker expires and is recorded as an abandoned position with a 24 h recheck (caps: 100 per expiry, 200 per stream, overflow counted). Rechecks share one budget (a quarter of the call, 10 feeds, gaps and pend half each; tiny-deadline probe). A process-wide `CatchUpLimiter` must be injected by the composition root (one per pool). `CatchUpDue(ctx, limit)` is the retry trigger.
+- Residual risks: instance-stream commit ordering is unproven; the first sight of a stream replays every retained relayed row once (handlers are idempotent); `OnCatchUp` and `CatchUpDue` are NOT wired in the checked-in worker (wiring depends on the counted unit F00-U118); low follow-up: end settlement can use the remaining parent budget, so pending rechecks may exceed their documented half share (the overall quarter-call cap holds).
+- This sync changes no counts.
