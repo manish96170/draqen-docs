@@ -80,7 +80,7 @@ Migration ordering: none.
 
 ## 4. API contract
 
-One endpoint, one fragment in `contract/issue-views.yaml` (the file that already holds `counts` and `insights`; the hand-over suggested `views-search.yaml`, this doc takes the issue-views file because the paths share a prefix; flagged as D-F07b-1).
+One endpoint, one fragment in `contract/issue-views.yaml` (the file that already holds `counts` and `insights`; the hand-over suggested `views-search.yaml`, this doc takes the issue-views file because the paths share a prefix; decided in D-F07b-1, batch 53).
 
 ```yaml
   /issue-views/facets:
@@ -148,7 +148,7 @@ Visibility rules (S1, B50-12):
 6. Placement settings and the entitlement are workspace-wide, so they do not reveal anything per user.
 
 ## 7. Business rules and edge cases (testable)
-- **RULE-1.** Counts are over the view's filter plus the user's own filter. The transient "See issues" chips are **not** part of the facet counts, so a chosen value's count equals the list size when it is the only chip (assistant reading, D-F07b-2).
+- **RULE-1.** Counts are over the view's filter plus the user's own filter. The transient "See issues" chips are **not** part of the facet counts, so a chosen value's count equals the list size when it is the only chip (owner-approved, D-F07b-2, batch 53).
 - **RULE-2.** Per facet: ordering count desc, then casefolded label asc, then key asc (stable for tests). `Other` and `No value` are always last, never clickable except `No value`.
 - **RULE-3.** `Limit` cuts values after ordering; the cut tail is summed into `Other` and `Truncated` is true. For multi-valued facets `Other.Count` is the number of issues having at least one cut value (distinct issues, not a sum).
 - **RULE-4.** Multi-valued facets: counts are distinct issues per value; the sum may exceed `total_issues` (F08 RULE-12). `No value` counts issues with none.
@@ -206,7 +206,7 @@ Feature folder `src/features/view-facets/`. Components:
 - `SeeChipBar` in the list header: chips with an x; keyboard `Backspace` on a focused chip removes it.
 Mutations: none stored. The chip changes the URL (`replace`, not `push`) and the list query.
 Sync-store entities: reads only (issues, labels, projects, teams, members, cycles). Local indexes: `countBy(label)`, `countBy(assignee)`, `countBy(project)`, `countBy(team)`, `countBy(status)`, `countBy(cycle)`, `countBy(priority)` (F26 owns, F07b requests them).
-Keyboard: `Shift+I` stays Insights (F08); `Alt+P` is **not used**; the side panel toggle reuses the details-panel shortcut of the shortcuts catalogue (see `08-keyboard-shortcuts.md`; D-F07b-3 asks the owner to confirm the key because none is assigned in the observed notes).
+Keyboard: `Shift+I` stays Insights (F08); `Alt+P` is **not used**; the side panel toggle reuses the details-panel shortcut of the shortcuts catalogue (see `08-keyboard-shortcuts.md`; D-F07b-3, batch 53: no key is newly assigned; the catalogue lists `Mod+I` for the details sidebar, and if the catalogue is edited later the key is assigned there as the same key as the issue details panel).
 i18n namespace `facets.*` (`facets.tab.label`, `facets.row.seeIssues`, `facets.other`, `facets.none`, `facets.capped`, `facets.error.timeout`, `facets.chip.limit`, `facets.empty`).
 Accessibility: tabs per WAI-ARIA tabs pattern; each row reads "name, count issues, see issues"; the colour dot is decorative (name carries the meaning); counts update through a polite live region only when the user changed the filter, never on background refresh. Shadow DOM: no portal needed (inline panel); the tooltip for "Other" uses the shared portal root.
 
@@ -255,12 +255,12 @@ Entitlement `view_facets` (core), settings `views.facets.side_panel` and `views.
 ## 14. DECISIONS-NEEDED
 | Id | Question | Default used above | Impact if wrong |
 |---|---|---|---|
-| D-F07b-1 | Contract file: `issue-views.yaml` or `views-search.yaml` | `issue-views.yaml` | a move of one fragment |
-| D-F07b-2 | Counts exclude the transient chips; one chip per facet (new value replaces) | yes | UI rule changes only |
-| D-F07b-3 | Keyboard shortcut for the side panel toggle | the details-panel key of the catalogue | shortcut row change |
-| D-F07b-4 | Project and initiative sidebars: which facets (Lead, Team, Status, Health, Initiative?) | as in section 4 | after-release scope |
+| D-F07b-1 (decided, batch 53) | Contract file: `issue-views.yaml` or `views-search.yaml` | `issue-views.yaml` | a move of one fragment |
+| D-F07b-2 (decided, batch 53) | Counts exclude the transient chips; one chip per facet (new value replaces) | yes | UI rule changes only |
+| D-F07b-3 (decided, batch 53) | Keyboard shortcut for the side panel toggle | the details-panel key of the catalogue | shortcut row change |
+| D-F07b-4 (decided, batch 53) | Project and initiative sidebars: which facets (Lead, Team, Status, Health, Initiative?) | as in section 4 | after-release scope |
 | D-F07b-5 | Closed: project facets use the existing `project.read` | `project.read` | none |
-| D-F07b-6 | A readable issue in a private project the viewer cannot read: count in `Other` without a name (default) or in `No value` | `Other` | counts of one row |
+| D-F07b-6 (decided, batch 53) | A readable issue in a private project the viewer cannot read: count in `Other` without a name (default) or in `No value` | `Other` | counts of one row |
 
 ## 15. Definition of done
 - [ ] Endpoint, component and chip built and merged with units U35 to U38 and F08-U47 (after the owner confirmed the proposal).

@@ -1057,3 +1057,20 @@ New totals (script output): counted units 1,234 to 1,239 (+5: F00-U107 added, F0
 - Owner: the AWS role trust policy with the immutable `sub` form, `GITLEAKS_LICENSE`, ownership of `draqen.dev`, the elkjs stub licence, the `draqen-ui` lockfile, F32 to F34 open questions, ADR-005, ADR-006, ADR-009, `deploy-dev`.
 - Owner: facet panel (F07b) questions not answered in batches 49 to 51 (listed in the PR description).
 
+## Batch 53 (Dec 8 2026, owner answers: the five open facet panel questions; docs only; branch `docs/b53-facet-answers`)
+
+**Provenance:** owner message of Dec 8 2026, quoted: "Facet panel questions still open i would like take all your 5 recommended once". The five recommended answers of `features/F07b-view-facets-panel.md` section 14 are adopted. Nothing else is approved. No unit, size or count changes.
+
+| Id | Decision | Status | Applied in |
+|---|---|---|---|
+| B53-1 | **D-F07b-1:** the contract fragment lives in `issue-views.yaml` (not `views-search.yaml`) | **owner-approved** | F07b section 5 and section 14 |
+| B53-2 | **D-F07b-2:** facet counts exclude the transient "See issues" chips; one chip per facet, a new value replaces the old one | **owner-approved** | F07b RULE-1, RULE-8, section 14 |
+| B53-3 | **D-F07b-3:** the side panel toggle reuses the details-panel key of the shortcuts catalogue; no key is newly assigned. The catalogue (`08-keyboard-shortcuts.md`) lists `Mod+I` as "Toggle details sidebar", so the toggle uses `Mod+I`. If the catalogue is edited later, the key is assigned there as the same key as the issue details panel | **owner-approved** | F07b keyboard line and section 14 |
+| B53-4 | **D-F07b-4:** project and initiative sidebar facets are Lead, Team, Status and Health as in F07b section 4; Initiative is left out for now | **owner-approved** | F07b section 4 reference and section 14 |
+| B53-6 | **D-F07b-6:** a readable issue in a private project the viewer cannot read counts under `Other` without a name | **owner-approved** | F07b section 14 |
+
+D-F07b-5 was already closed in the document (`project.read`).
+
+### Still open after batch 53
+- Owner: count the jobs pointer runner as its own unit (assistant recommendation: size M, 1.0 day, not counted until the owner confirms) or fold it into F00-U119 as size L 2.0 (B52-7). SQS job messages carry a pointer payload `{v:1, job_id}`; no unit owns the SQS-side runner.
+- Owner: the AWS role trust policy with the immutable `sub` form, `GITLEAKS_LICENSE`, ownership of `draqen.dev`, the elkjs stub licence, the `draqen-ui` lockfile, F32 to F34 open questions, ADR-005, ADR-006, ADR-009, `deploy-dev`, and the open decisions of the other new documents (D-F07c to D-F09b).
