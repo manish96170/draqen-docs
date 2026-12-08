@@ -4051,7 +4051,7 @@
     "internal/platform/flags/pg_source_dbtest_test.go"
    ],
    "deps_raw": "U18, U88, U81",
-   "acceptance": "the real server finds its flag source (one of the ports the start-up lists); dbtest reads flags through the `feature_flags_effective` view with the app role; no write path; wiring into the server binaries is not part of this unit; no import of a module package",
+   "acceptance": "the real server finds its flag source (one of the ports the start-up lists); dbtest reads flags through the `feature_flags_effective` view with the app role; no write path; the no-actor, nil-workspace instance-default case (`Load(uuid.Nil)`) is served through a system-pool path or a view grant for the system role, wired by F00-U119 (B52-6, point 2 below); wiring into the server binaries is not part of this unit (U119 owns it); no import of a module package",
    "size": "S",
    "parallel_with": "U114",
    "source": "features/F00-platform-kit.md:1334",
@@ -4081,21 +4081,25 @@
    "feature": "F00",
    "local_id": "U114",
    "num": 114,
-   "title": "api-profile `LimiterStore` (transaction-only counterpart of `ratelimit.PgStore`; B46-7). Counted by owner batch 51; size and deps are the assistant's proposal",
+   "title": "api-profile limiter as `SECURITY DEFINER` functions executable by `draqen_app` inside the request transaction, bound to `app.workspace_id` (the real transaction-only counterpart of `ratelimit.PgStore`; B46-7). Counted by owner batch 51; **resized S 0.5 to M 1.0 in batch 52 (B52-3, owner \"choose recommended\"; size is the assistant's proposal inside it); api #93 (in-process limiter) is superseded by a redo**",
    "side": "api",
-   "files_raw": "`internal/platform/ratelimit/{api_store.go,api_store_test.go}`",
+   "files_raw": "`db/migrations/platform/<ts>_api_limiter_functions.sql`, `internal/platform/ratelimit/{api_store.go,api_store_test.go,api_store_dbtest_test.go}`",
    "paths": [
+    "db/migrations/platform/<ts>_api_limiter_functions.sql",
     "internal/platform/ratelimit/api_store.go",
-    "internal/platform/ratelimit/api_store_test.go"
+    "internal/platform/ratelimit/api_store_test.go",
+    "internal/platform/ratelimit/api_store_dbtest_test.go"
    ],
-   "deps_raw": "U19, U97",
-   "acceptance": "the API profile limits through the request transaction and writes nothing outside it; contract tests of U19 pass for it; owner reading on what an API profile may write is recorded in the PR",
-   "size": "S",
+   "deps_raw": "U19, U97, U81, U58",
+   "acceptance": "one migration adds `SECURITY DEFINER` limiter functions (merge and read of a bucket) that `draqen_app` may execute inside the request transaction; each function is bound to `app.workspace_id` (a call for another workspace is refused) and has a fixed `search_path`; the API profile limits through the request transaction and writes nothing outside it; the store passes the U19 `storetest` contract including cross-instance accuracy (two instances share one bucket and the sum of their allowed calls never exceeds the limit); memory is bounded (no per-key map in the process); a replayed batch counts once; usage rolls back with the request transaction (rollback-safe: a rolled-back request leaves no consumed token); dbtest on the real roles script; the owner reading on what an API profile may write is recorded in the PR",
+   "size": "M",
    "parallel_with": "U113",
    "source": "features/F00-platform-kit.md:1335",
    "slice": "",
    "deps": [
     "F00:U19",
+    "F00:U58",
+    "F00:U81",
     "F00:U97"
    ],
    "soft_deps": [],
@@ -4104,12 +4108,14 @@
    "deps_resolved": [
     "F00:U00",
     "F00:U19",
+    "F00:U58",
+    "F00:U81",
     "F00:U97"
    ],
    "level": 7,
    "level_after_spikes": 7,
-   "duration_days": 0.5,
-   "earliest_finish_days": 10.5,
+   "duration_days": 1.0,
+   "earliest_finish_days": 11.0,
    "on_critical_path": false
   },
   {
@@ -4164,7 +4170,7 @@
     "internal/platform/adapters/sqs_dead_test.go"
    ],
    "deps_raw": "U15, U24",
-   "acceptance": "a message at its last receive is recorded as the event (B46-4: a recorder failure returns an invocation error); the catalogue snapshot has the event or the unit adds it",
+   "acceptance": "a message at its last receive is recorded as the event (B46-4: a recorder failure returns an invocation error); the catalogue snapshot has the event or the unit adds it; **trust boundary accepted as built (B52-4, point 3 below)**",
    "size": "S",
    "parallel_with": "U115",
    "source": "features/F00-platform-kit.md:1337",
@@ -4262,6 +4268,57 @@
    "level_after_spikes": 9,
    "duration_days": 1.0,
    "earliest_finish_days": 13.0,
+   "on_critical_path": false
+  },
+  {
+   "id": "F00:U119",
+   "feature": "F00",
+   "local_id": "U119",
+   "num": 119,
+   "title": "Wiring unit: connect the built ports into the `cmd/` binaries (`OnCatchUp`, `CatchUpDue` loop with one shared `CatchUpLimiter` per pool, `DeadRecorder` as `OnDead`, `PgSource` as `flags.Source` with the system-pool path for the nil workspace, the S3 object store into the scheduler, the sealed consumer registry). **Counted by owner batch 52 (B52-2, owner \"if it makes better then we should\"); size M 1.0 is the assistant's proposal inside the approval (about one session-day)**",
+   "side": "api",
+   "files_raw": "`cmd/worker/wiring.go`, `cmd/scheduler/wiring.go`, `cmd/server/wiring.go`, `cmd/lambda/wiring.go`, `cmd/internal/boot/{catchup.go,flags_source.go,dead_recorder.go,object_store.go}`, `db/migrations/platform/<ts>_flags_system_read.sql`",
+   "paths": [
+    "cmd/worker/wiring.go",
+    "cmd/scheduler/wiring.go",
+    "cmd/server/wiring.go",
+    "cmd/lambda/wiring.go",
+    "cmd/internal/boot/catchup.go",
+    "cmd/internal/boot/flags_source.go",
+    "cmd/internal/boot/dead_recorder.go",
+    "cmd/internal/boot/object_store.go",
+    "db/migrations/platform/<ts>_flags_system_read.sql"
+   ],
+   "deps_raw": "U107, U113, U116, U118, U115, U24",
+   "acceptance": "each built port is wired behind explicit config and is off unless configured (fail closed); the four binaries start with a fake config and with the ports on; `CatchUpDue(ctx, 50)` runs about every 10 s from the worker or scheduler loop with ONE shared `CatchUpLimiter` per pool whose size is below the pool size; `OnCatchUp`, `CatchUpDue` and the limiter are wired together or not at all (B50-19) and only for events with a registered consumer; `DeadRecorder` is `OnDead`; `PgSource` is `flags.Source` and serves the no-actor, nil-workspace instance-default case (Engine start-up and background loads) through a system-pool path or a view grant for the system role (B52-6); the S3 store is handed to the scheduler; the Leaked orphan alert metric is exposed on the worker and scheduler metrics endpoint; nothing is enabled without a registered consumer (a delivery with none stays a permanent failure); boot tests per binary and a dbtest for the nil-workspace flag read; the SQS jobs pointer runner is NOT in this unit (point 5 below)",
+   "size": "M",
+   "parallel_with": "none",
+   "source": "features/F00-platform-kit.md:1340",
+   "slice": "",
+   "deps": [
+    "F00:U24",
+    "F00:U107",
+    "F00:U113",
+    "F00:U115",
+    "F00:U116",
+    "F00:U118"
+   ],
+   "soft_deps": [],
+   "external": [],
+   "unresolved": [],
+   "deps_resolved": [
+    "F00:U00",
+    "F00:U107",
+    "F00:U113",
+    "F00:U115",
+    "F00:U116",
+    "F00:U118",
+    "F00:U24"
+   ],
+   "level": 10,
+   "level_after_spikes": 10,
+   "duration_days": 1.0,
+   "earliest_finish_days": 14.0,
    "on_critical_path": false
   },
   {
@@ -46452,7 +46509,7 @@
     "cmd/draqen-ops/migrate.go"
    ],
    "deps_raw": "U17, F00-U26, F00-U06, F1",
-   "acceptance": "`dq dev` starts API + DB + mock fallback; `dq doctor` reports missing docker; `dq contract merge|lint|diff` wrap U01-U03; `draqen-ops` is a separate binary with its own release archive (D-10); `dq` has no database import (lint `go list -deps` test)",
+   "acceptance": "`dq dev` starts API + DB + mock fallback; `dq doctor` reports missing docker; `dq contract merge|lint|diff` wrap U01-U03; `draqen-ops` is a separate binary with its own release archive (D-10); the public `dq` build has no database import (lint `go list -deps` test); migrations (`migrate`, F00-U117) ship in the internal `draqen-ops` build or a build-tagged `dq`, never in the public `dq` (B52-5)",
    "size": "M",
    "parallel_with": "U18, U20",
    "source": "features/F28-sdks-cli-mcp-explorer.md:1100",
@@ -49308,8 +49365,8 @@
  ],
  "critical_path_days": 28.5,
  "simulation_days": {
-  "5": 294.0,
-  "10": 147.5,
+  "5": 294.5,
+  "10": 148.0,
   "20": 74.5,
   "40": 38.0,
   "80": 28.5
