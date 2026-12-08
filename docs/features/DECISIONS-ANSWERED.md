@@ -1086,3 +1086,25 @@ D-F07b-5 was already closed in the document (`project.read`).
 ### Still open after batch 54
 - Closed: the jobs pointer runner (B52-7) is counted (B54-1).
 - Owner: the AWS role trust policy with the immutable `sub` form, `GITLEAKS_LICENSE`, ownership of `draqen.dev`, the elkjs stub licence, the `draqen-ui` lockfile, F32 to F34 open questions, ADR-005, ADR-006, ADR-009, `deploy-dev`, and the open decisions of the other new documents (D-F07c to D-F09b).
+
+## Batch 55 (Dec 8 2026, owner answer: retention values R1 to R10; docs only; branch `docs/b55-retention-decisions`)
+
+**Provenance:** owner message of Dec 8 2026 answering the ten questions R1 to R10 of `build/WAVE1-BATCH14.md` section 15 (PR #57), quoted: "take all recommended". Every recommended answer of that section is adopted exactly. **All numbers below remain PROVISIONAL until counsel review under B50-9, before any hosted launch; counsel may only shorten them; no number here is a compliance claim.** Numbering note: the ids below follow the owner's R-list of this request; in section 15 the same topics are R1 to R4 (same), R5 (same), R6 (same), R7 (blanking, folded into B55-1), R8 (idempotency, here B55-7), R9 (tombstones, here B55-8) and R10 (precedence; the `notifications_read` text fix is here B55-9). No unit is added or resized; counts unchanged.
+
+| Id | Decision | Status | Applied in |
+|---|---|---|---|
+| B55-1 | **Webhook delivery log: 90 days fixed (R1).** `webhook_deliveries` and `webhook_event_payloads` are class M, 90 d, not workspace-configurable. The 7-day blanking by the workspace policy `webhook_payload_days` is removed | **owner-approved** ("take all recommended"); provisional until counsel review | 06 14.1, 24.4, section 4.3 text; 06b 28.13.2; F19 RULE-19; events.md and merged catalogue; `db/tables` |
+| B55-2 | **`incoming_webhook_receipts`: 90 days fixed (R2)**, class M | **owner-approved**; provisional | 06 14.1, 4.5 text; 06b; reference matrix row |
+| B55-3 | **`integration_event_receipts`: 90 days fixed (R3)**, class M (dedupe is by `idempotency_keys`; receipts are diagnostic) | **owner-approved**; provisional | 06 14.1, 5.3 text; 06b; `jobs-and-schedulers.md`; reference matrix row |
+| B55-4 | **`consumer_inbox`: 2 days (R4).** Matches the 48 hour claim window; a partition is dropped by upper bound | **owner-approved**; provisional | 24.4 (3 d removed); `jobs-and-schedulers.md` |
+| B55-5 | **Configurable set (R5).** Workspace-configurable retention only for `notifications_read` and `audit_log`, plus five named exceptions: `deleted_items`, `email_raw`, `closed_issue_archive`, `identity.access_reviews`, `issue_events.detach`. Every other `C` becomes fixed (`webhook_deliveries`, `incoming_webhook_receipts`, `rule_runs`, `notifications_unread`, `export_files`, `import_logs`, `sync_errors`, `translation_cache`, `channel_route_posts`, `jobs`, `import_source_files`). The F00-U69 matrix test asserts that the set `is_workspace_configurable = true` equals these seven | **owner-approved**; provisional | 06 14.1, 24.4; F00 rows U69 and U110; F21 RULE-53 (`export_files` is fixed 7 d); F22 RULE-34a |
+| B55-6 | **`audit.payload_days` dropped (R6).** `audit_payloads` follows the `audit_log` policy; erasure of personal fields is the `erasure.redact` job, not a shorter age | **owner-approved** | 06 `audit_payloads` table text and 14.1; F22 RULE-34a; `db/tables` |
+| B55-7 | **`idempotency_keys`, stated per scope (R7).** 24 hours for ordinary scopes; 35 days for scope `system` limiter receipts (34 d age bound); the purge job `system.idempotency_purge` uses `expires_at`, no code change | **owner-approved**; provisional | 06 14.1 and 24.4; reference matrix row |
+| B55-8 | **`sync_tombstones`: 35 days (R8)** (`change_log` is 30 d, so an older client already gets `410 resync_required`) | **owner-approved**; provisional | 06 14.1 and 24.4; F22 R-7 and the two 410 statements; F26 RULE-17 already said 35 d |
+| B55-9 | **`notifications_read`: 60 days (R9)**; the stale 90-day text of `events.md` (D-evt-9, notification retention row, store notes) is corrected | **owner-approved** (60 d was already D-auto-7) | `events.md`, `events.merged.md`, `events.merged.yaml` |
+| B55-10 | **Precedence (R10).** `data-model/06` 14.1 wins wherever it names a key; 24.4 keeps only the keys 14.1 does not name. The seed of `retention_targets` takes the 14.1 row for every key it names | **owner-approved** | 06 24.4 (duplicates removed, rule stated), 14.0; F00-U110 row |
+
+### Still open after batch 55
+- Counsel review of every retention number under B50-9, before a hosted launch (owner task).
+- F00-U69 is READY once F00-U110 is built.
+- Everything else stays as in batch 54.

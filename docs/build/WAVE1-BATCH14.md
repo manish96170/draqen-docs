@@ -117,11 +117,13 @@ Method: units of `work-units.csv` on the api side whose prerequisites are all bu
 | F24-03 Protect, Restore, validate, retry | M | `internal/translation/glossary/{protect,restore,translate_segment}.go` | F24-01, F24-02 and F24-04 are built; use the segment helpers; pseudocode 8.4 verbatim |
 | F18-04 Registries (triggers, actions skeleton, namespaces) and `/rules` registry route | S | `internal/rules/registry/*`, `internal/rules/http/registry.go` | F18-02 and F18-03 built; no overlap with `internal/rules/smart` |
 | F24-05 Provider interface, registry, errors, chain and breaker | S | `internal/translation/providers/*` | disjoint from F24-03 (other directory) |
-| F00-U69 `audit_payloads` writer and retention matrix test | M | `internal/platform/audit/payload.go`, matrix test | **Not READY (Dec 8 2026):** it needs the tables of U110 and an owner answer to section 15 (edge U110 added, same date); U64 is built |
+| F00-U69 `audit_payloads` writer and retention matrix test | M | `internal/platform/audit/payload.go`, matrix test | **READY once F00-U110 is built (updated Dec 8 2026, batch 55):** the owner answered section 15 ("take all recommended"), so the values are decided (provisional until counsel review, B50-9); it still needs the tables of U110 (edge U110 added, same date); U64 is built |
 
 The four share no files. Not proposed: F02-48, F03-37 and the other base migration units (owner order), F28 SDK units (UI closed), and units whose tables are not yet migrated.
 
-## 15. Retention values: open owner decision
+## 15. Retention values: owner decision (answered Dec 8 2026, batch 55)
+**Answered Dec 8 2026:** the owner replied "take all recommended" to R1 to R10; every recommended answer below is adopted (`features/DECISIONS-ANSWERED.md` batch 55). The wording below is the analysis as written before the answer and is kept as the record. All numbers stay provisional until counsel review (B50-9) before a hosted launch.
+
 Written Dec 8 2026 after the implementer of F00-U69 stopped. **Docs analysis only: no retention value is changed in `data-model/06`, the unit tables or the seeds until the owner answers.** The only edit made with this section is the dependency below.
 
 ### 15.1 Plan gap (count-neutral fix applied)

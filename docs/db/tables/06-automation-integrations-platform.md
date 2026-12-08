@@ -581,7 +581,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 
 - RLS: **tenant**
 - Partitioning: PART-M: range-partitioned by month on created_at; partitions pre-created 3 months ahead (06 section 0, 14.3); PK includes created_at
-- Retention: partition drop after 30 days (policy `webhook_deliveries`, range 7..90); payloads of succeeded deliveries blanked after 7 days (`payload = '{}'`, hash kept) when policy `webhook_payload_days` set
+- Retention: partition drop after 90 days (class M, fixed, 14.1; no workspace policy, no early blanking of succeeded payloads)
 - Events: `webhook_delivery.succeeded`, `webhook_delivery.failed`, `webhook_delivery.dead`, `webhook_delivery.redelivered`
 - Permission atoms: `webhook.read`, `webhook.redeliver`
 - JSONB columns: `payload`, `attempt_log`
@@ -2729,7 +2729,7 @@ Source: [`06-automation-integrations-platform.md`](../../data-model/06-automatio
 
 - RLS: **tenant**
 - Partitioning: PART-M: range-partitioned by month on created_at; partitions pre-created 3 months ahead (06 section 0, 14.3); PK includes created_at
-- Retention: class L, same partitions and drop rule as `audit_log`; `audit_payloads` may also be dropped earlier by plan setting `audit.payload_days` (default equal to the log)
+- Retention: class L, same partitions and drop rule as `audit_log`; `audit_payloads` follows the `audit_log` policy and has no second setting
 - JSONB columns: `before`, `after`
 - Diagram: [Audit, retention, translation, AI, flags](../er/06-automation-integrations-platform-audit-retention-platform.md)
 

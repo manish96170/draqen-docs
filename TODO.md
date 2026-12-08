@@ -135,8 +135,8 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 ## 7. Owner decisions waiting (deduplicated, each with the recommended answer)
 Answered items are not repeated. "Rec" is the recommended answer.
 
-### 7.0 Retention values (Dec 8 2026, batch 14 section 15): OPEN
-- [ ] (O) R1 to R10 in `docs/build/WAVE1-BATCH14.md` section 15, each with a recommended answer: rec 90 d fixed for `webhook_deliveries`, `webhook_event_payloads`, `incoming_webhook_receipts`, `integration_event_receipts` (14.1 wins over 24.4); rec `consumer_inbox` 2 d; rec only `notifications_read` and `audit_log` as retention knobs plus named exceptions (`deleted_items`, `email_raw`, `closed_issue_archive`, `identity.access_reviews`, `issue_events.detach`); rec drop `audit.payload_days` and `webhook_payload_days`; rec `idempotency_keys` 24 h with 35 d for scope `system`; rec `sync_tombstones` 35 d. Blocks F00-U69 (edge U110 added).
+### 7.0 Retention values (Dec 8 2026, batch 14 section 15): ANSWERED Dec 8 2026, all recommended (batch 55, B55-1 to B55-10); numbers provisional until counsel review (B50-9)
+- [x] (O) R1 to R10 closed: owner "take all recommended" (`docs/features/DECISIONS-ANSWERED.md` batch 55). Applied in `data-model/06` 14.1 and 24.4 and the other documents; F00-U69 is READY once F00-U110 is built. Open only: counsel review of every number before a hosted launch (B50-9).
 
 ### 7.1 Batch 38 (issue labels on initiatives, delete with Convert, conversions): ANSWERED Dec 3 2026, all recommended (batch 39, B39-1 to B39-6)
 1. Mechanism for the owner's five-minute idea. **Rec: computed rollup, one link row, detach instant** (not moving or copying issues).
