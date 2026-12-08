@@ -31,7 +31,7 @@ api #93 (F00-U114 `LimiterStore`, draft). An independent review found six defect
 1. U114 design (see section 2).
 2. U113: the system path for a nil workspace (`Load(uuid.Nil)` fails closed for a workspace-bound actor; which actor may load instance flags is not decided).
 3. U116: the trust boundary (IAM-restricted producers) and events without a workspace.
-4. U118: SQS job messages carry a pointer payload `{v:1, job_id}` and the system role cannot read `jobs.payload`; the SQS-side runner is not part of the unit. Review note: a spill above 64 MiB written earlier would now fail permanently; no such data exists.
+4. U118: SQS job messages carry a pointer payload `{v:1, job_id}` and the system role cannot read `jobs.payload`; the SQS-side runner is not part of the unit (counted later as F00-U120, batch 54). Review note: a spill above 64 MiB written earlier would now fail permanently; no such data exists.
 5. **Proposal, not counted:** a wiring unit that connects `OnCatchUp`, `CatchUpDue`, `DeadRecorder` and `PgSource` into the `cmd/` binaries has no unit row today. Proposed as a new row for the owner to count; no row or count was added here.
 
 # Part 2: results of api #95 and #96 (documentation only)
@@ -62,7 +62,7 @@ Dependencies: four AWS modules added for #96; see `DEPENDENCY-LICENCE-AUDIT.md`.
 1. U114 design (section 2): `SECURITY DEFINER` limiter migration; row scope and size.
 2. U113: which actor may load instance flags (nil workspace).
 3. U116: trust boundary (IAM-restricted producers) and events without a workspace.
-4. U118: SQS-side runner and the pointer payload.
+4. U118: SQS-side runner and the pointer payload (closed: counted as F00-U120, batch 54).
 5. Proposal: a wiring unit for `OnCatchUp`, `CatchUpDue`, `DeadRecorder`, `PgSource` and S3 (not counted).
 6. U117: F28-U19 says "no database import", but `dq migrate` links pgx.
 7. U117: F00 section 11 says `MIGRATE_ON_BOOT` defaults to true in dev; the server acts only on an explicit `true` (fail closed; `dq dev` runs `dq migrate up` itself). Owner to confirm.

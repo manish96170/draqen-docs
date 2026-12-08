@@ -5,7 +5,7 @@ What is built, what is planned, in what order. Companion files: `HANDOFF.md` (st
 
 **Batch 14 part 2 (Dec 8 2026):** api main `51d287d2`; merged #95 U117 (migrate entrypoint) and #96 U115 (S3 object-store adapter, not wired). Counts unchanged. F00-U30 remains blocked on real-server ports; the F07 and F08 first-release units follow the base units. Open owner items: `docs/build/WAVE1-BATCH14.md` section 9.
 
-**Batch 52 (Dec 8 2026):** owner answers recorded; F00-U119 (wiring) counted, U114 resized to M. Counts: 1,258 units, 1,467.0 session-days, critical path 28.5 days (19 units), 0 problems.
+**Batch 52 (Dec 8 2026):** owner answers recorded; F00-U119 (wiring) counted, U114 resized to M. Counts: 1,258 units, 1,467.0 session-days, critical path 28.5 days (19 units), 0 problems. **Batch 54 (Dec 8 2026):** the SQS jobs pointer runner is counted as F00-U120 (M 1.0, after U119, before SQS queue mode); counts 1,259 units, 1,468.0 session-days.
 
 **Batch 14 (Dec 8 2026):** api main `a1b6be37`; merged #89 U74, #92 U113, #91 U116, #94 U118 and #90 (merge tool security fix); `PgSource`, `DeadRecorder`, `OnCatchUp` and `CatchUpDue` are built but not wired (wiring unit proposed, not counted); #93 U114 parked pending an owner decision on the design. Counts unchanged (1,257 / 1,465.5 / 28.5). See `docs/build/WAVE1-BATCH14.md`.
 
