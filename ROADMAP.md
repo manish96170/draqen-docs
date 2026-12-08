@@ -3,6 +3,8 @@
 What is built, what is planned, in what order. Companion files: `HANDOFF.md` (state and rules), `TODO.md` (checklist with owners), `docs/build/SEQUENCE.md` and `docs/build/SKIP-LIST.md` (generated unit tables), `docs/04-phases.md` (phase scope), `docs/19-build-order.md` (units by feature and dependency level). Anything not marked "owner-approved" is a proposal awaiting owner. Numbers come from `python3 tools/work-units/build.py` and `skiplist.py` (from `docs/`) on Dec 3 2026.
 
 
+**Batch 14 part 2 (Dec 8 2026):** api main `51d287d2`; merged #95 U117 (migrate entrypoint) and #96 U115 (S3 object-store adapter, not wired). Counts unchanged. F00-U30 remains blocked on real-server ports; the F07 and F08 first-release units follow the base units. Open owner items: `docs/build/WAVE1-BATCH14.md` section 9.
+
 **Batch 14 (Dec 8 2026):** api main `a1b6be37`; merged #89 U74, #92 U113, #91 U116, #94 U118 and #90 (merge tool security fix); `PgSource`, `DeadRecorder`, `OnCatchUp` and `CatchUpDue` are built but not wired (wiring unit proposed, not counted); #93 U114 parked pending an owner decision on the design. Counts unchanged (1,257 / 1,465.5 / 28.5). See `docs/build/WAVE1-BATCH14.md`.
 
 **U107 catch-up (Dec 7 2026, after batch 51):** api main `08cf6e76`; #88 stateless catch-up merged (9 review rounds), #87 closed as superseded; `OnCatchUp` and `CatchUpDue` are not wired yet (F00-U118). The batch 48 and 50 lines below that call it in progress are superseded.

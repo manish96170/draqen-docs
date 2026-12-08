@@ -75,7 +75,17 @@ Added by F00-U24 (api #81, main `b2d90fa8`), used only in `internal/platform/ada
 | github.com/aws/aws-sdk-go-v2/service/sts | v1.54.0 | indirect |
 
 - Licence: Apache-2.0 for the modules read in the earlier probe (aws-sdk-go-v2 v1.49.0, sqs v1.53.3, ssm v1.84.3, config v1.33.26, credentials v1.21.7, smithy-go v1.28.11; LICENSE files read, same text). The other ten modules in the table (imds, configsources, endpoints/v2, v4a, accept-encoding, presigned-url, signin, sso, ssooidc, sts) were declared Apache-2.0 in the api PR body and are expected identical; their LICENSE files were NOT re-read in this docs pass (UNVERIFIED here). Re-read them in the next audit pass.
-- The earlier probe also resolved `secretsmanager` v1.51.3, `s3` v1.117.1 and `scheduler` v1.27.3; these are NOT in `go.mod` (no adapter uses them yet). An S3 object-store adapter (open item, see `docs/build/WAVE1-BATCH11.md`) would add `service/s3` and its internal modules: re-run this check then.
+- Batch 14 part 2 (api #96, F00-U115, main `51d287d2`) added four modules for the S3 object-store adapter (read from `go.mod` at `51d287d2`):
+
+| Module | Version | go.mod |
+|---|---|---|
+| github.com/aws/aws-sdk-go-v2/service/s3 | v1.117.1 | direct |
+| github.com/aws/aws-sdk-go-v2/service/internal/s3shared | v1.20.15 | indirect |
+| github.com/aws/aws-sdk-go-v2/service/internal/checksum | v1.11.16 | indirect |
+| github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream | v1.7.29 | indirect |
+
+  All four are Apache-2.0, with a LICENSE text hash identical to the SDK core licence (`cfc7749b...523d30`) and no NOTICE files, as reported by the api review (NOT re-read in this docs pass). No non-AWS module was added. `THIRD-PARTY-NOTICES.md` in the api repo was updated by the PR.
+- The earlier probe also resolved `secretsmanager` v1.51.3, `s3` v1.117.1 and `scheduler` v1.27.3; `secretsmanager` and `scheduler` are still NOT in `go.mod`; `s3` was added by api #96 (see above).
 - NOTICE.txt (aws-sdk-go-v2): "AWS SDK for Go. Copyright 2015 Amazon.com, Inc. or its affiliates. All Rights Reserved. Copyright 2014-2015 Stripe, Inc." NOTICE (smithy-go): "Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved."
 - Embedded BSD-3-Clause code (Copyright (c) 2009 The Go Authors) in `internal/sync/singleflight` (both repos) and smithy-go `transport/http/protocol/internal/json/internal/stdlib`: reproduce those notices in binary distributions.
 - Apache-2.0 requires the licence text and NOTICE content to accompany a distribution. Compatible with the proprietary licence (no copyleft, no patent-retaliation issue beyond the standard Apache grant).
