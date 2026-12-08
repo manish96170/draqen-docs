@@ -2516,26 +2516,28 @@
     "internal/platform/audit/matrix_test.go",
     "docs/runbooks/retention-classes.md"
    ],
-   "deps_raw": "U64",
-   "acceptance": "personal fields are written to `audit_payloads` only; the class table of `data-model/06` 14.1 equals the seeded `retention_targets`; per-workspace knobs exist only for `notifications_read` and `audit_log`",
+   "deps_raw": "U64, U110",
+   "acceptance": "personal fields are written to `audit_payloads` only; the class table of `data-model/06` 14.1 equals the seeded `retention_targets`; per-workspace knobs exist only for `notifications_read` and `audit_log`; **dependency U110 added Dec 8 2026 (assistant proposal for awareness, count-neutral, precedent B47-5):** `retention_targets`, `retention_policies` and `purge_runs` are created by U110 (`<ts>_retention.sql`), so the matrix test cannot run before it; the retention values themselves are an open owner decision (`build/WAVE1-BATCH14.md` section 15)",
    "size": "M",
    "parallel_with": "U68",
    "source": "features/F00-platform-kit.md:1292",
    "slice": "",
    "deps": [
-    "F00:U64"
+    "F00:U64",
+    "F00:U110"
    ],
    "soft_deps": [],
    "external": [],
    "unresolved": [],
    "deps_resolved": [
     "F00:U00",
+    "F00:U110",
     "F00:U64"
    ],
-   "level": 6,
-   "level_after_spikes": 6,
+   "level": 9,
+   "level_after_spikes": 9,
    "duration_days": 1.0,
-   "earliest_finish_days": 10.0,
+   "earliest_finish_days": 12.0,
    "on_critical_path": false
   },
   {
@@ -2568,10 +2570,10 @@
     "F00:U00",
     "F00:U69"
    ],
-   "level": 7,
-   "level_after_spikes": 7,
+   "level": 10,
+   "level_after_spikes": 10,
    "duration_days": 2.0,
-   "earliest_finish_days": 12.0,
+   "earliest_finish_days": 14.0,
    "on_critical_path": false
   },
   {

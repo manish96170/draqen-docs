@@ -117,6 +117,77 @@ Method: units of `work-units.csv` on the api side whose prerequisites are all bu
 | F24-03 Protect, Restore, validate, retry | M | `internal/translation/glossary/{protect,restore,translate_segment}.go` | F24-01, F24-02 and F24-04 are built; use the segment helpers; pseudocode 8.4 verbatim |
 | F18-04 Registries (triggers, actions skeleton, namespaces) and `/rules` registry route | S | `internal/rules/registry/*`, `internal/rules/http/registry.go` | F18-02 and F18-03 built; no overlap with `internal/rules/smart` |
 | F24-05 Provider interface, registry, errors, chain and breaker | S | `internal/translation/providers/*` | disjoint from F24-03 (other directory) |
-| F00-U69 `audit_payloads` writer and retention matrix test | M | `internal/platform/audit/payload.go`, matrix test | U64 built; touches only the audit package |
+| F00-U69 `audit_payloads` writer and retention matrix test | M | `internal/platform/audit/payload.go`, matrix test | **Not READY (Dec 8 2026):** it needs the tables of U110 and an owner answer to section 15 (edge U110 added, same date); U64 is built |
 
 The four share no files. Not proposed: F02-48, F03-37 and the other base migration units (owner order), F28 SDK units (UI closed), and units whose tables are not yet migrated.
+
+## 15. Retention values: open owner decision
+Written Dec 8 2026 after the implementer of F00-U69 stopped. **Docs analysis only: no retention value is changed in `data-model/06`, the unit tables or the seeds until the owner answers.** The only edit made with this section is the dependency below.
+
+### 15.1 Plan gap (count-neutral fix applied)
+U69 says the class table of `data-model/06` 14.1 must equal the seeded `retention_targets`. Those tables (`retention_targets`, `retention_policies`, `purge_runs`) are created by F00-U110 (`<ts>_retention.sql`), which was not a prerequisite of U69. **Assistant proposal for awareness (precedent B47-5), applied:** edge `F00:U69 -> F00:U110` in the F00 unit table. Result of `build.py`: 1,259 units, 0 problems, 1,468.0 session-days, **critical path unchanged (28.5 days, 19 units)**. Generated files changed for real: U69 moves from level 6 to 9 and U70 (its dependant) from level 7 to 10, so the level tables of `19-build-order.md` shift; no unit is added or removed. A run without the edge flips two tied critical-path members in the JSON (non-deterministic noise, reverted, not committed).
+
+### 15.2 What the code does today (`draqen-api` main)
+- `consumer_inbox` is partitioned daily; the claim function `ops.claim_consumer_inbox` treats a claim younger than **48 hours** as a duplicate (migration `20260101000650_consumer_inbox_window.sql`).
+- **No purge or partition-drop job exists** (U67 is not built; `system.partitions` is text only). So no row of `consumer_inbox` is purged today and no retention value is enforced for any class. The only guard is a test (`eventqueue/inbox_retention_dbtest_test.go`) that pins the rule a future job must follow: drop a daily partition only when its **upper** bound is at least the retention old, so a row lives between 48 and 72 hours with a 2-day retention.
+- The migration comment requires window <= retention. With 2 days the window (48 h) equals the guaranteed minimum life, which is enough; it leaves no room to widen the window.
+- Separate fact: `ops.limiter_merge` receipts are rows of `idempotency_keys` with `expires_at = now() + 35 days` (U114), while the key class says 24 h (see 15.3, item 9).
+
+### 15.3 Every retention class in the docs, with all values found
+Sources: A = 14.1 table (DEC-3, later: it states it reverses older settings), B = 24.4 (R18 contribution, earlier), O = other docs or code. `fixed` = not workspace-configurable. Rows marked **CONFLICT** need an answer.
+
+| Class | A (14.1) | B (24.4) | O | Status |
+|---|---|---|---|---|
+| `webhook_deliveries`, `webhook_event_payloads` | M, 90 d fixed | 30 d, mode C | 30 d, policy range 7 to 90: 06 section 5 table text, F19 RULE-19, 06b 28.13.2, `db/tables`, events.md D-evt-9; succeeded payload blanked after 7 d by workspace policy `webhook_payload_days` | **CONFLICT** (1) |
+| `incoming_webhook_receipts` | M, 90 d fixed | 30 d, mode C | 30 d in 06b 28.13.2; F18 section 12: drop > 90 d; generated reference matrix: "dies with the parent" | **CONFLICT** (2) |
+| `integration_event_receipts` | M, 90 d fixed | 14 d, mode S | 14 d in 06 5.3 and 06b 28.13.2; generated matrix: "dies with the parent" | **CONFLICT** (3) |
+| `consumer_inbox` | S, 2 d | 3 d, mode S | 2 d in 06 9.7 (owner decision Dec 4, U85) and F22 RULE-34a; the U80 note records 2 vs 3 as open; code window 48 h, no purge job | **CONFLICT** (4) |
+| `rule_runs`, `rule_run_actions` | M, 90 d fixed | 90 d, mode C | 90 d in F18, events.md, 06b; dry-run rows 30 d (`rules.dry_runs`, F18 RULE-30, 24.4 F-docs row, mode S) | values agree; **mode label CONFLICT** (5) |
+| `notification_deliveries`, `mcp_usage_log` | M, 90 d fixed | `mcp_usage_log` 90 d (F28, S) | 06b 90 d | agree |
+| `outbox` | S, 7 d | 7 d after relay, S | 06 outbox table text: daily partitions dropped 7 d after the last row was relayed | agree (basis differs: after relay; a matrix test must say which) |
+| `change_log`, `sync_log` | S, 30 d | 30 d, S | events.md 30 d | agree |
+| `notifications_read` | L, 60 d, **configurable** 7 to 730 (setting `retention.notification_days`) | 60 d, C | events.md D-evt-9 says 90 d (older; D-auto-7 resolved 60 on Nov 17) | stale text only (10) |
+| `notifications_unread` | L, 365 d fixed (partition drop at 13 months) | 365 d, C | D-auto-7, 14.4: 365 d | label CONFLICT (5); 365 d row rule vs 13 month partition drop is by design |
+| `audit_log`, `audit_payloads` | L, plan `audit.retention_days`, configurable 30 to plan limit | audit_log: plan, C | F22 RULE-34a and `db/tables`: `audit_payloads` also has its own setting `audit.payload_days` (default = the log) | **CONFLICT** (6): second knob not allowed by "only two knobs" |
+| `deleted_items` | batch, 30 d, configurable 1 to 365 (setting `issues.trash_retention_days`) | 30 d, C | aliases `issues.trash`, `planning.trash`, 05 `*_deleted` (30 d) | agree; but breaks the "only two knobs" sentence (5) |
+| `closed_issue_archive` | batch, off, configurable 30 to 3650 | off, C | | agree; breaks the "only two knobs" sentence (5) |
+| `email_raw` | via setting `retention.email_raw_days`, 180 d, admin-configurable (14.1 prose, 14.4) | 180 d, S with T | 05 | breaks the "only two knobs" sentence (5) |
+| `export_files` | batch, 7 d fixed | 7 d, C | F21 RULE-53: "7 days (`export_files` retention, configurable)" | **label CONFLICT** (5) |
+| `import_logs` | batch, 180 d fixed | 180 d, C | | label CONFLICT (5) |
+| `sync_errors` | batch, 90 d fixed | 90 d, C | 06b 90 d | label CONFLICT (5) |
+| `translation_cache` | batch, 90 d idle, fixed | 90 d idle, C | | label CONFLICT (5) |
+| `channel_route_posts` | batch, 180 d fixed | 180 d, C | 06 channel route posts text: 180 d | label CONFLICT (5) |
+| `import_source_files` | batch, 30 d after job finish, fixed | 30 d, **C** (F-docs row) | F21 | label CONFLICT (5) |
+| `jobs` | not in 14.1 | 1 d succeeded / 14 d failed, C | 06 jobs table text, 06b | label CONFLICT (5) |
+| `idempotency_keys` | not in 14.1 | 24 h, S | 06b 24 h; U114 receipts of scope `system` use 35 d (`expires_at`) | **CONFLICT** (9) |
+| `usage_counters` 25 months; `api_usage_hourly` 35 d; `rule_delays_resolved` 30 d; `audit_verifications` 2 y; `reminders` 90 d after fired; `notification_digests` 90 d | not in 14.1 | as listed, S | 06b same values | agree (generated reference matrix says `api_usage_hourly`, `idempotency_keys`, `sync_errors`, `translation_cache` live "for the life of the workspace": mechanical defaults, not decisions; see 15.5) |
+| 01 `identity.invitations` 180 d, `access_requests` 2 y, `elevations` 2 y, `role_assignments` 2 y, `view_as` 1 y, `api_keys` 1 y, `sessions` 90 d, `shares` 1 y, `access_reviews` 2 y (up to 7 y), `users_gc` 180 d | not in 14.1 | S; `access_reviews` C | | label: `access_reviews` C (5) |
+| 02 `issues.undo_entries` 24 h, `drafts` 30 d, `text_versions` thinning, `comment_bodies` 30 d after delete, `files.deleted_objects` 7 d, `files.pending_orphans` 24 h, `external_refs.old_key` 1 y; `issue_events.detach` off | not in 14.1 | S; `issue_events.detach` C | | label: `issue_events.detach` C (5) |
+| 03 `config.drafts` 30 d, `versions` last 50 + 12 months, `status_deletion_plans` 2 y, `field_change_jobs` 1 y, `field_change_backups` until the rollback window ends | not in 14.1 | S | | agree |
+| 04 `planning.*` (events keep, project_snapshots active + 2 y, cycle_completion_items 30 d, share_links 90 d after expiry, view_versions 50 or 30 d, view_subscription_seen 90 d, recent_items 100 per user and 90 d, recent_searches 20 per user, dashboard_schedule_runs 90 d, report_files 30 d), `analytics.rollups` 800 d, `docs.updates` 24 h, `docs.snapshots` newest 2, `docs.versions` 7 d / 90 d daily / monthly, `kb.articles_trash` 90 d, `kb.search_log` 180 d, `kb.feedback` 2 y, `kb.deflections` 365 d | not in 14.1 | S | | agree |
+| 05 `email_quarantine` 30 d, `csat_*` 2 y, `customer_merges` 1 y, `sla_overrides` 2 y, `template_usage_daily` 400 d, `email_suppressions_released` 1 y, `holidays_past` 5 y, `email_loop_state` 24 h | not in 14.1 | S | | agree |
+| F-docs: `auth.refresh_tokens` 30 d after expiry, `auth.challenges` 1 d, `rules.dry_runs` 30 d, `planning.bi_credentials` 180 d (revoked), aliases | not in 14.1 | S | | agree |
+| `sync_tombstones` (client delete markers) | not in 14.1 | not in 24.4 | F22 R-7 and F22 section 6: 90 d; F26 RULE-17: 35 d (change_log 30 d + margin) | **CONFLICT** (7) |
+| `workspace_addons`, `docs_editor_seconds` | | life of workspace / 25 months | | agree |
+| F30 archive copies | | | non-current object versions at most 30 d, backups at most 35 d: proposals, counsel sign-off (R3B-R1, B50-9) | not a `retention_targets` row; counsel item (8) |
+
+### 15.4 Recommendations and the questions for the owner
+Principle behind every recommendation: **14.1 is authoritative where it names a key.** It is the later text (DEC-3, a binding owner batch; it says in so many words that it reverses the earlier 365-day `rule_runs` and 3 to 90 day `webhook_deliveries` settings), the U69 test compares exactly that table, and one drop rule per partition family is only possible if the class value is one number. 24.4 (R18) keeps the earlier contributions and should shrink to keys that 14.1 does not name. Legal: B50-9 sends the retention numbers to counsel **before any hosted launch**, so every number below is provisional until then and counsel may only shorten them; no answer here is a compliance claim.
+
+| # | Question for the owner | Recommended answer and reasons |
+|---|---|---|
+| R1 | `webhook_deliveries` and `webhook_event_payloads`: 90 d fixed (14.1) or 30 d (24.4, F19, 06b, events.md)? | **90 d fixed.** DEC-3 reversed the 7 to 90 day setting on purpose; the two tables share one monthly partition family with `rule_runs`. Cost: bodies (encrypted) live 60 days longer; counsel may later request a shorter fixed value for the family. Fix F19 RULE-19, 06 section 5 text, 06b, events.md D-evt-9 and `db/tables` in the PR that applies the answer. |
+| R2 | `incoming_webhook_receipts`: 90 d fixed or 30 d? | **90 d fixed**, same family as `rule_runs` (F18 already drops at more than 90 d). Remove the "30 d, mode C" entries. |
+| R3 | `integration_event_receipts`: 90 d fixed (14.1) or 14 d (24.4, 06 5.3, 06b)? | **90 d fixed.** Dedupe is done by `idempotency_keys` (24 h), so the receipts are diagnostic only and a shorter value gains little; a 14 d rule would need a batch-delete job outside the monthly M family. If the owner prefers data minimisation, answer 14 d and move the key out of class M (new job, one more row to seed). |
+| R4 | `consumer_inbox`: 2 d (14.1, 06 9.7, F22, owner decision Dec 4) or 3 d (24.4)? | **2 d.** Already decided on Dec 4 (U85) and built as a 48 h window; with the upper-bound drop rule a row lives 48 to 72 h, so a 48 h window is always covered. 3 d is only needed if the window is later widened beyond 48 h (then change both together). Close the open note on U80 (M01 retention days) and correct 24.4. |
+| R5 | Which targets are workspace-configurable? The row says "only `notifications_read` and `audit_log`", yet 14.1 itself marks `deleted_items`, `closed_issue_archive` and `email_raw` configurable, and 24.4 marks about 15 keys `C`. | **Keep two retention-policy knobs (`notifications_read`, `audit_log`) plus three named, setting-backed or feature-backed exceptions: `deleted_items` (setting), `email_raw` (setting), `closed_issue_archive` (archive action).** Every other `C` in 24.4 becomes `S`: `webhook_deliveries`, `incoming_webhook_receipts`, `rule_runs`, `notifications_unread`, `export_files`, `import_logs`, `sync_errors`, `translation_cache`, `channel_route_posts`, `jobs`, `import_source_files`. Open: `identity.access_reviews` (up to 7 y) and `issue_events.detach` are product switches; keep them `C` as named exceptions (rec). The U69 matrix test then asserts the set `is_workspace_configurable = true` equals this list of five plus those two; the U69 acceptance sentence must name them. Also F21 RULE-53 "configurable" for `export_files` is wrong under this answer. |
+| R6 | `audit_payloads` has a second knob `audit.payload_days` (F22, `db/tables`), against "only two knobs". | **Drop the second knob:** `audit_payloads` follows the `audit_log` policy (14.1 already pairs them in one row, and partitions share the drop rule). Erasure of personal fields is the `erasure.redact` job (14.5), not a shorter age. |
+| R7 | `webhook_payload_days` (blank succeeded payloads after 7 d when a workspace sets it). | **Remove the workspace policy.** Payloads are encrypted and live under R1. If counsel wants earlier blanking, add one fixed instance rule then. |
+| R8 | `idempotency_keys`: 24 h or the 35 days that U114 writes for `system` receipts? | **Both, stated by scope:** 24 h for request idempotency; 35 d for scope `system` limiter receipts (34 d age bound). Write the per-scope values in 24.4 and in the seed; purge job `system.idempotency_purge` uses `expires_at`, so no code change. |
+| R9 | `sync_tombstones`: 90 d (F22) or 35 d (F26)? | **35 d.** `change_log` (the sync window) is 30 d, so a client older than 30 d already gets `410 resync_required`; 90 d of tombstones protects nothing. Counsel check applies (B50-9 mentions the 30 and 35 day numbers). |
+| R10 | Does 24.4 lose the keys that 14.1 names? | **Yes (precedence rule):** the seed of `retention_targets` takes the 14.1 row for every key it names and 24.4 only for the rest; the duplicates in 24.4 are deleted and the table in 14.1 gains the batch keys it lacks (`jobs`, `idempotency_keys`, `import_source_files` already listed) so U69's "14.1 equals the seed" is testable. `notifications_read` 60 d stands (D-auto-7, newer than events.md D-evt-9 90 d). |
+
+### 15.5 Not decided here
+- No value in `data-model/06` 14.1 or 24.4, the unit tables, DDL or seeds was edited. The only unit-table edit is the dependency in 15.1.
+- The generated reference matrix at the end of `data-model/06` section 27 ("Reference decisions", rows with kind `retention` and decision `default`) records mechanical defaults ("life of the workspace", "dies with the parent") that contradict the values above for `api_usage_hourly`, `idempotency_keys`, `sync_errors`, `translation_cache`, `channel_route_posts` and the receipts. Treat it as non-authoritative; regenerate it after the answers.
+- Until the owner answers, U69 stays not READY; U110 can be built on its own (its acceptance copies the DDL, not the values).
