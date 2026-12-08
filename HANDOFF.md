@@ -188,6 +188,8 @@ The first block is the long-standing set (batches 1 to 16, re-verified in the No
 - **Process rules:** Linear names win in user-facing text (batch 28); a person in two workspaces is one seat in each; manual checks are build-phase test cases; the four repositories are public on GitHub under the owner account since Dec 4 2026 (batch 41; `main` protected, only the owner merges); the Goldfish re-review precedes later waves.
 
 ## 5. Open decisions
+**Retention values (Dec 8 2026, open):** `data-model/06` 14.1 and 24.4 disagree for `webhook_deliveries`, `incoming_webhook_receipts`, `integration_event_receipts`, `consumer_inbox` and the workspace-configurable mode; F00-U69 waits for the answers and now depends on U110. Questions R1 to R10 with recommended answers: `docs/build/WAVE1-BATCH14.md` section 15.
+
 All open owner questions (batches 31 to 38, the older D-MC, D-PRC, Goldfish, legal and spike items) are collected and deduplicated, each with a recommended answer, in **`TODO.md` section 7**. Ask them in batches of five and record the answers as the next numbered batch in `features/DECISIONS-ANSWERED.md`. Resolved lists that used to sit here (D-DB-1..9, D-BDB, API docs reviews D-01..D-19 and R2, UI library spikes) stay recorded in their batches and in section 4 of this file.
 
 ## 6. AWS spike runbook (execute in the next session after showing the plan)
