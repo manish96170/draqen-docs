@@ -1315,6 +1315,8 @@ Source: `09-automation-rules-and-loops.md` Layer 2, catalogs C11 to C14 and K1 t
 
 **As built (batch 14 part 3, F18-03, `draqen-api` PR #100):** `internal/rules/smart` with `Provider.Lookup(ctx, path)` and `MaxInflightLookups` 32 process-wide (F18-08 must keep its concurrency below it). `SinkHTML` allows text and quoted attribute values only; any expression in a template whose literal text contains `script`, `style`, `svg`, `math`, `noscript`, `template`, `iframe`, `object`, `embed`, `applet`, `frame`, `frameset`, `noembed`, `noframes`, `xmp`, `plaintext`, `base`, `meta`, `link`, `<!` or `<?` is refused. URL attributes need `urlencode` last and a safe static prefix, or the expression must start the value followed by `/`, `?`, `#` or the end; `Eval` checks the scheme of the final value. F18-06 must call `SinkErrors` for HTML params. Follow-ups: strict test model against static hosts containing `:` or `@`; a template ending inside an open URL value is accepted at publish and fails at every evaluation; `srcset` is refused wholesale.
 
+**As built (batch 14 part 4, F18-04, `draqen-api` PR #107):** registries (triggers, actions skeleton, namespaces) are read from `contract/rules.yaml`, served by `GET /v1/rules/registry`. Taints are static and fail closed. The route sends no cache header. Owner confirmation is needed for the git fields and the `rule.name` taints. Follow-ups: pin the 402 and 403 statuses in a test; add a customer and guest actor test when the real authorizer is wired.
+
 ## 11. Test plan
 
 ### 11.1 Unit

@@ -1132,6 +1132,8 @@ Conventions: contract path `contract/developer-platform.yaml` is merged first (U
 
 47 units (U36-U40 are the contract tooling added in batch 15, U41-U47 the slice splits of batch 18; the sixth tooling piece is F00-U56); U01-U05 land first (tooling), then the slice a units, then slice b and c.
 
+**As built (batch 14 part 4, F28-U01, `draqen-api` PR #111, contract paste):** `contract/developer-platform.yaml` carries 11 operations and the root marker `x-draqen-stability: designed`, so no routes are generated from it; `contract/PASTE-LOG.md` records the paste. Follow-ups: the `x-permissions` pseudo-atoms `[none]` and `[authenticated]` need a convention (public is `[]`); mixed absolute and `/v1`-relative paths with a path-item `servers` override (check the SDK generator); the public file advertises unimplemented operations (add a per-operation stability marker or a note in the contract README); the `designed` value is not validated against an allowed set; the `/v1/version` shape against the F00 `Version` schema; the U39 and U37 checks were not run.
+
 ## 11. Test plan
 
 **Unit.** Merge tool golden files (conflicts, dangling refs, determinism); lint rule fixtures; retry delay math (table of `Retry-After`, reset epochs, jitter bounds with seeded RNG); filter builders (every comparator, nested `or`, relative durations `-P2W`, `custom_fields.sev`); identifier parsing (`dq-123`, `DQ-0` invalid, `DQ-123x` invalid, UUID untouched); optional/unset/null encoding; webhook verification vectors (valid, one-byte tamper, stale 61 s, future 61 s, rotated secret, missing header, non-hex signature); MCP scope matrix (read key calling `save_issue`, write key with `write` allow-list missing the tool); ref resolver ambiguity.

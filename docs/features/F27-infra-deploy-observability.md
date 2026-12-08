@@ -342,17 +342,17 @@ components:
 No `gate_failed`, pagination, `expected_version` or idempotency behaviour apply (read-only, no entities).
 
 ### 4.2 CDK config schema (the real "API" of this feature)
-`deploy/cdk/lib/config/schema.ts` (zod). Merge order, lowest to highest: `cdk.json` `context` defaults, `config/<stage>.json`, `-c key=value` CLI flags. Unknown keys fail synth.
+`deploy/cdk/lib/config/schema.ts` (zod). Merge order, lowest to highest: `cdk.json` `context` defaults, the matching entry of `config/environments.json` (the environment map: `default` plus `environments`, free names, each `{stage, accountId?, primaryRegion?, secondaryRegions?, stackLayout? split|single, tags?}`), `-c key=value` CLI flags. Select with `-c env=<name>` (alias `-c stage=<name>`) or `-c env=all`; without it the `default` environment is used. Tag keys with the prefix `aws:` or `dq:` are reserved and rejected. As built in F27-I01 (api #114): synth only, no AWS calls. Unknown keys fail synth.
 
 | Key | Values (default in bold) | Effect |
 |---|---|---|
-| `stage` | `dev|staging|prod` (required) | stack prefix `dq-<stage>-*`, account selection |
+| `stage` | `dev|staging|prod` (required, per environment entry) | class that drives policy (removal policy, idle-cost rules); stack names use the environment name: `dq-<name>-*` (`split` layout: `dq-<name>-security|data|compute`; `single`: `dq-<name>-all`) |
 | `primaryRegion` | **`us-west-2`** (D-F27-2 answered: region is configurable per deployment; our production is multi-region, primarily `us-west-2`) | main region for compute, DB, storage, SES, queues; the edge stack (CloudFront ACM cert, CloudFront WAF) is always `us-east-1` regardless. `region` is accepted as a deprecated alias of `primaryRegion` |
 | `secondaryRegions` | **`[]`**; our prod: `["us-east-1"]` | DR regions (Section 6.10). Non-empty enables cross-region backup replication, S3 replication, KMS multi-Region replica keys and the synthesizable pilot-light stack. Self-hosters leave it empty |
 | `haReplica` | `false` | `rds`: cross-region read replica in the first secondary region (Section 11.1). `neon`: **warm standby project** in the DR region fed by Neon-to-Neon logical replication (Section 11.1); prerequisite of `failover: auto` |
 | `failover` | **`manual`**, `auto` | switchable DR profile (D-F27-10 answered): `manual` = two-person runbook C (RTO 4 h), `auto` = health-checked automatic promote and DNS switch (Section 11.5a); `auto` requires `haReplica: true` and `secondaryRegions` non-empty (synth error otherwise); flip any time with a normal deploy |
 | `dbEngine` | **`neon`** (with `dbAccess=neon`), `rds`, `aurora-global` | `aurora-global` reserved (Section 6.10, D-F27-16): not built in v1 |
-| `accountId` | per stage in `config/<stage>.json` | |
+| `accountId` | the entry's `accountId`, else env `DRAQEN_ACCOUNT_ID_<NAME>`, else `DRAQEN_ACCOUNT_ID` (never committed; `CDK_DEFAULT_ACCOUNT` is not read) | |
 | `dbAccess` | **`neon`**, `rds`, `rds-proxy` | ADR-011 section 5 (default changed Nov 20 2026 by owner decision); `neon` creates no VPC unless `networkMode` forces one |
 | `apiShape` | **`single`**, `module`, `route` | ADR-011 section 2; `apiPins` map moves chosen routes to own function |
 | `observability.level` | **`minimal`**, `standard`, `full` | Section 12.1 |
@@ -460,9 +460,9 @@ deploy/cdk/
   bin/draqen.ts
   cdk.json                           # context defaults (Section 6.9)
   package.json  tsconfig.json  jest.config.js
-  config/dev.json  config/staging.json  config/prod.json
+  config/environments.json
   lib/config/schema.ts               # zod schema (Section 4.2)
-  lib/config/load.ts                 # merge cdk.json < config/<stage>.json < -c
+  lib/config/load.ts                 # merge cdk.json < the `config/environments.json` entry < -c
   lib/config/queues.ts               # table from events.md 5.1 and 5.2
   lib/config/ticks.ts                # table from events.md 6 (cadence groups)
   lib/config/lambdas.ts              # memory, timeout, concurrency, db user, policies per function
@@ -670,7 +670,7 @@ Cost is linear: about USD 0.00075 per client-hour at 1 s on the HTTP API (**use 
   }
 }
 ```
-`config/prod.json` overrides (Neon default since Nov 20 2026: `dbAccess: neon`, `neon.plan: scale`, `neon.maxCu: 4`, `neon.historyDays: 30`, `neon.regionId: aws-us-west-2`, DR project in `aws-us-east-1`): `"features.push": "ws"` (our own prod only), `primaryRegion: "us-west-2"`, `secondaryRegions: ["us-east-1"]`, `waf: true`, `canary: "Canary10Percent5Minutes"`, `kmsMode: "cmk"`, `monthlyBudgetUsd: 150`, `domain`, `hostedZoneId`, `alarmEmails`. `config/staging.json`: `dbAccess: "neon"`, `neon.plan: "launch"`, `networkMode: "none"`, `canary: "AllAtOnce"`. `config/dev.json`: `dbAccess: "neon"`, `networkMode: "none"`, `observability.level: "minimal"`.
+The `prod` entry of `config/environments.json` overrides (Neon default since Nov 20 2026: `dbAccess: neon`, `neon.plan: scale`, `neon.maxCu: 4`, `neon.historyDays: 30`, `neon.regionId: aws-us-west-2`, DR project in `aws-us-east-1`): `"features.push": "ws"` (our own prod only), `primaryRegion: "us-west-2"`, `secondaryRegions: ["us-east-1"]`, `waf: true`, `canary: "Canary10Percent5Minutes"`, `kmsMode: "cmk"`, `monthlyBudgetUsd: 150`, `domain`, `hostedZoneId`, `alarmEmails`. The `staging` entry: `dbAccess: "neon"`, `neon.plan: "launch"`, `networkMode: "none"`, `canary: "AllAtOnce"`. The `dev` entry: `dbAccess: "neon"`, `networkMode: "none"`, `observability.level: "minimal"`.
 
 ### 6.10 Regions and multi-region (D-F27-2 answered Nov 17)
 **Principle.** The region is configuration (`primaryRegion`, `secondaryRegions`), never hard-coded; all ARNs, endpoints and prices derive from it (`naming.ts` takes the region). Our production: primary `us-west-2`, secondary `us-east-1` (also where the CloudFront-bound resources must live, so the secondary doubles as the home of the global edge stack). Bedrock and image generation are also `us-west-2`, so same-region calls need no cross-region traffic. Any region may be chosen for a customer deployment (data residency: all customer data stays in `primaryRegion` plus its listed `secondaryRegions`; the list is documented in the privacy statement and `GET /v1/instance` `regions`).
@@ -766,7 +766,7 @@ The default deployment must keep every item at the value on the right; turning o
 - [ ] no VPC interface endpoints, no Secrets Manager secrets (Neon DSNs in SSM), no CloudWatch Synthetics
 - [ ] canary `AllAtOnce` outside prod (no extra alias traffic or alarms)
 - [ ] `monthlyBudgetUsd` set per stage with the 50/80/100% alarms (6.12 safety net)
-`dq cost idle --stage <s>` reads `config/<stage>.json`, prints this checklist with the actual values and the 6.12 lines that are on, and exits 1 when a default-off switch is on in `dev` or `staging` without an `allowIdleCost` justification string in the config; the jest test `idle-cost.test.ts` asserts the same on the synthesised templates.
+`dq cost idle --stage <s>` reads the `config/environments.json` entry of that environment, prints this checklist with the actual values and the 6.12 lines that are on, and exits 1 when a default-off switch is on in `dev` or `staging` without an `allowIdleCost` justification string in the config; the jest test `idle-cost.test.ts` asserts the same on the synthesised templates.
 
 
 ---
@@ -952,7 +952,7 @@ jobs:
 | `dq migrate new <module> <name>` / `up` / `status` / `run <stage>` / `check-contract <stage>` / `rehearse` | file scaffolding with timestamp; `run` invokes the `migrate` Lambda; `rehearse` restores a snapshot (or Neon branch) and runs pending migrations |
 | `dq build lambda|image|ui` | Section 8.1 / 8.2 |
 | `dq gen routes|queues|ticks` | routes JSON from OpenAPI; `queues.ts` and `ticks.ts` consistency check against `catalogs/events.md` (parses tables; CI fails on drift) |
-| `dq deploy <stage> [infra|compute|<stack>...]` / `diff` / `synth` | wraps `cdk` with context from `config/<stage>.json` |
+| `dq deploy <stage> [infra|compute|<stack>...]` / `diff` / `synth` | wraps `cdk` with context from the `config/environments.json` entry |
 | `dq cdk-guard <stage>` | parses `cdk diff --json`; fails on replacement/removal of stateful resources |
 | `dq rollback <stage> [--to <version>]` | Section 9.5 |
 | `dq maintenance on|off <stage>` | API stage throttle 0 / restore |
@@ -1180,7 +1180,7 @@ Neon has **no cross-region read replica** (read replicas are computes on the sam
 ### 11.5a Runbook D: automatic failover (`failover: auto`)
 **What it does.** Route 53 health checks (from at least 3 AWS probe regions, string match on `/v1/health/ready`) on the primary `origin`; CloudWatch alarm `dq-prod-primary-down` (health check unhealthy for 3 consecutive minutes) triggers a Step Functions state machine `dq-prod-failover` in the secondary region (EventBridge cross-region rule is not used because it would depend on the failing region): (1) **fence** (Neon: revoke `CONNECT` from `draqen_app` and `draqen_system` on the primary project through the API if reachable; RDS: set the primary DB read-only if reachable) and write a fence record in an SSM parameter in the secondary (`/draqen/prod/failover/active=secondary`, which the API in either region checks at start to refuse writes if not active); (2) promote the read replica (Neon: stop the subscription on the standby project); (3) update DB host parameter, bump `CONFIG_EPOCH`, enable Scheduler groups; (4) flip Route 53 records (the same health check also does this for `origin`/`ws` independently); (5) notify via SNS `dq-prod-alarms` (page) and Slack. CloudFront origin group already fails over per request on 5xx.
 **Guards against split brain and flapping.** Needs both: health check unhealthy >= 3 min **and** a second independent signal (CloudWatch synthetic canary from the secondary region failing, or AWS Health event); one automatic failover per 24 h (`failover.cooldown`), after which it stays on the secondary until a human runs failback (11.5 step 7); `failover: manual` at any time disables the state machine (flag in SSM, takes effect in < 1 min). Expected data loss = replication lag at the failure (seconds).
-**Switching profiles.** `failover: auto` is just config: set `haReplica: true` + `failover: auto` in `config/prod.json`, `dq deploy prod`, then `dq failover test --dry-run` (state machine runs against the staging pair, no DNS change); switching back to `manual` deletes only the state machine and health-check alarm actions. Replica and health checks keep running only while `haReplica: true`.
+**Switching profiles.** `failover: auto` is just config: set `haReplica: true` + `failover: auto` in the `prod` entry of `config/environments.json`, `dq deploy prod`, then `dq failover test --dry-run` (state machine runs against the staging pair, no DNS change); switching back to `manual` deletes only the state machine and health-check alarm actions. Replica and health checks keep running only while `haReplica: true`.
 **Drill.** Quarterly in staging pair (restore drill pipeline extension), yearly in prod game day.
 
 ### 11.6 S3 restore
@@ -1450,7 +1450,7 @@ Paths under `draqen-api/` unless noted. Size S <= 0.5 day, M ~ 1 day, L ~ 2 days
 
 | ID | Title | Side | Slice | Files to create | Depends on | Acceptance criteria | Size | Parallel with |
 |---|---|---|---|---|---|---|---|---|
-| I01 | CDK app scaffold and config schema | infra |  | `deploy/cdk/bin/draqen.ts`, `cdk.json`, `package.json`, `tsconfig.json`, `jest.config.js`, `config/{dev,staging,prod}.json`, `lib/config/schema.ts`, `lib/config/load.ts`, `lib/shared/naming.ts`, `lib/shared/tags.ts`, `lib/shared/removal.ts` | none | `cdk synth -c stage=dev` produces empty stacks named `dq-dev-*`; schema errors on unknown/invalid keys; merge order tested | M | I02, I10, I12 |
+| I01 | CDK app scaffold and config schema | infra |  | `deploy/cdk/bin/draqen.ts`, `cdk.json`, `package.json`, `tsconfig.json`, `jest.config.js`, `config/environments.json`, `lib/config/schema.ts`, `lib/config/load.ts`, `lib/shared/naming.ts`, `lib/shared/tags.ts`, `lib/shared/removal.ts` | none | `cdk synth -c stage=dev` produces empty stacks named `dq-dev-*`; schema errors on unknown/invalid keys; merge order tested | M | I02, I10, I12 |
 | I02 | `migrate` bootstrap action for the DB roles (the SQL script is F00-U58, merged batch 6) | infra |  | `internal/platform/migrate/roles.go` | F3 migrate interface, F00-U58 | the bootstrap action sets role passwords from Secrets Manager (never from SQL files), grants `rds_iam` to the login roles when `DB_AUTH=iam`, creates the roles itself where the migration role may not (cluster objects) and verifies that the roles of F00-U58 exist with `db.AssertRoles`; idempotent; the file `20260101000000_roles.sql` is dropped (version collides with U06's schema file); **batch 6 split, as merged:** U58 owns `deploy/sql/draqen_roles.sql` and the roles migration; this action must (1) run the roles script as the CREATEROLE bootstrap principal on every deployment, (2) set the migration principals with `ALTER DATABASE ... SET draqen.migration_roles` when the migration owner is not `draqen_migrate` or `draqen_owner` and run the single printed `GRANT draqen_definer TO <owner> WITH SET TRUE, INHERIT FALSE, ADMIN FALSE`, (3) accept the creator ADMIN-only edges of a non-superuser CREATEROLE principal (the principal can then administer the draqen roles; the script accepts it only for an approved principal), (4) never grant a draqen role to anyone else (the audit fails on every run), (5) call `db.AssertRoleGraph` after setting credentials; behaviour on Neon and RDS is UNVERIFIED (W1B6-2, owner-approved: explicit approved principal set, graph verified after no-op migrations, stock PostgreSQL 16 CREATEROLE path tested); proposal awaiting owner for the exact bootstrap order | S | I01, I10 |
 | I03 | Security stack | infra |  | `lib/stacks/security-stack.ts`, `lib/constructs/kms-keys.ts`, `permission-boundary.ts`, `alarm-topic.ts`, `ci-deploy-role.ts`, `test/security.test.ts` | I01 | 3 CMKs (or aws-managed per `kmsMode`), boundary policy denies listed actions, topic with email subs, OIDC deploy role scoped by `sub` | M | I04, I06, I08 |
 | I04 | Network stack and NAT instance | infra |  | `lib/stacks/network-stack.ts`, `lib/constructs/nat-instance.ts`, `vpc-endpoints.ts`, `security-groups.ts`, `test/network.test.ts` | I01 | 2 AZ, 3 subnet tiers, S3 gateway endpoint, NAT ASG self-heals (terminate test on staging), skipped for `neon` | M | I03, I06 |
@@ -1541,7 +1541,7 @@ Order for a team (I43 early in wave A/B because every gate reads it; I44-I46 in 
 |---|---|---|---|---|
 | D-F27-1 | CDK language | TypeScript / Python / Go | **TypeScript** (best construct ecosystem, cdk-nag, jest) | Rewriting stacks later; Go app team must read TS |
 | D-F27-2 | Prod region | configurable per deployment; our prod multi-region | **ANSWERED Nov 17: `primaryRegion` configurable (default `us-west-2`), our production multi-region, primary `us-west-2`, secondary `us-east-1`; edge always `us-east-1`** (6.10) | SES inbound availability per region **(verify)**; India-user latency; replication cost (Section 15) |
-| D-F27-3 | AWS accounts | one / two (nonprod, prod) / three | **Two** | Blast radius and billing separation; cost nil. **Superseded Dec 7 2026 (owner B50-2):** the CDK app takes an environment-to-account map (any number of accounts, one or many stacks per account); the shipped default is **one account with separate stacks per environment**; two or three accounts are configuration, not code changes. Needed in F27-I01: `accounts` context map, per-account bootstrap, one OIDC role per account (immutable `sub` format, owner action), tag-based teardown per account |
+| D-F27-3 | AWS accounts | one / two (nonprod, prod) / three | **Two** | Blast radius and billing separation; cost nil. **Superseded Dec 7 2026 (owner B50-2):** the CDK app takes an environment-to-account map (any number of accounts, one or many stacks per account); the shipped default is **one account with separate stacks per environment**; two or three accounts are configuration, not code changes. Needed in F27-I01 (as built, api #114: `config/environments.json` map, account resolved from the entry, `DRAQEN_ACCOUNT_ID_<NAME>`, then `DRAQEN_ACCOUNT_ID`; stacks `dq-<name>-*`): per-account bootstrap, one OIDC role per account (immutable `sub` format, owner action), tag-based teardown per account |
 | D-F27-4 | Lambda networking | VPC + NAT instance / public RDS / VPC endpoints / Neon without VPC | **VPC + NAT instance** (prod), no VPC with Neon (dev/staging) | NAT instance is a single point of failure in standard profile (auto-recovers in ~2 min **(unverified)**); alternative NAT Gateway +$29/mo |
 | D-F27-5 | Realtime default | poll / SSE / WebSocket | **ANSWERED Nov 17: hybrid** (push for open issue, inbox, active comment thread over WebSocket by default; poll for the rest; < 1 s subscribed, < 5 s lists) | `ws` fan-out latency/cost unproven until spike S-RT; fallback `pushTransport: sse` costs ~$210/mo at 200 users |
 | D-F27-6 | Authorizer DB role | `draqen_app` now / dedicated `draqen_authn` | **`draqen_app` now**, dedicated role as hardening request to 01 | Over-broad credentials on a hot path; low risk short term |
