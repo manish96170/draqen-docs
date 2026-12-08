@@ -203,15 +203,15 @@ Every purge kind has `retention_key` set, `supports_dry_run = true`, and runs as
 | `outbox`, `change_log`, `consumer_inbox`, `rule_runs` partitions, `mcp_usage_log` (90 d) | `system.partitions`, `system.change_log_purge` (06) | `tick-retention` 02:00 |
 | `rule_delays_resolved` (30 d) | `rules.purge_delays` (06, new) | step of `system.retention` |
 | `rules.dry_runs` (30 d) | `rules.purge_dry_runs` (06) | I-slot 03:49 |
-| `webhook_deliveries` (30 d) | `webhooks.purge_deliveries` (06, new) | step of `system.retention` |
-| `incoming_webhook_receipts` (30 d) | `webhooks.purge_receipts` (06, new) | step of `system.retention` |
+| `webhook_deliveries` (90 d) | `webhooks.purge_deliveries` (06, new) | step of `system.retention` |
+| `incoming_webhook_receipts` (90 d) | `webhooks.purge_receipts` (06, new) | step of `system.retention` |
 | `reminders` (90 d after fired) | `notifications.purge_reminders` (06, new) | step of `system.retention` |
 | `notification_digests` (90 d) | `notifications.purge_digests` (06, new) | step of `system.retention` |
 | `notifications_read`, `notifications_unread` | `notifications.purge` (06) | step of `system.retention` |
 | `usage_counters` (25 months) | `usage.purge_counters` (06, new) | I-slot 03:37 (acts only on the 1st of a month) |
 | `api_usage_hourly` (35 d) | `apikeys.purge_usage` (06, new) | I-slot 02:47 |
 | `audit_verifications` (2 y) | `audit.purge_verifications` (06, new) | I-slot 02:50 |
-| `integration_event_receipts` (14 d) | `integrations.purge_receipts` (06, new) | I-slot 02:53 |
+| `integration_event_receipts` (90 d) | `integrations.purge_receipts` (06, new) | I-slot 02:53 |
 | `sync_log` (30 d), `sync_errors` (90 d) | `sync.purge_log` (06, new; both keys) | step of `system.retention` |
 | `channel_route_posts` (180 d) | `chat.purge_posts` (06, new) | I-slot 02:56 |
 | `import_logs`, `import_source_files` | `import.purge_logs` (06) | I-slot 04:04 |

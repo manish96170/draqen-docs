@@ -78714,7 +78714,7 @@
     "PART-M: range-partitioned by month on created_at; partitions pre-created 3 months ahead (06 section 0, 14.3); PK includes created_at"
    ],
    "retention": [
-    "Retention: partition drop after 30 days (policy `webhook_deliveries`, range 7..90); payloads of succeeded deliveries blanked after 7 days (`payload = '{}'`, hash kept) when policy `webhook_payload_days` set"
+    "Retention: partition drop after 90 days (class M, fixed, 14.1; no workspace policy, no early blanking of succeeded payloads)"
    ],
    "jsonb": [
     {
@@ -94941,7 +94941,7 @@
     "PART-M: range-partitioned by month on created_at; partitions pre-created 3 months ahead (06 section 0, 14.3); PK includes created_at"
    ],
    "retention": [
-    "Retention: class L, same partitions and drop rule as `audit_log`; `audit_payloads` may also be dropped earlier by plan setting `audit.payload_days` (default equal to the log)"
+    "Retention: class L, same partitions and drop rule as `audit_log`; `audit_payloads` follows the `audit_log` policy and has no second setting"
    ],
    "jsonb": [
     {

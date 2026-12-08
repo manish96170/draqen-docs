@@ -4978,8 +4978,8 @@ events:
     consumers_other: "RT (user channel) channel dispatchers AN"
     idempotency: "`notif:{user_id}:{source_event_id}:{type}`"
     ordering: "U"
-    store: "`notifications` (read: 90 d)"
-    retention: "`notifications` (read: 90 d)"
+    store: "`notifications` (read: 60 d)"
+    retention: "`notifications` (read: 60 d)"
     enum_extensions: [{"source": "addenda/F17-events.md", "kind": "enum_extension", "text": "`channels_planned` is computed after prefs, locks, quiet hours, digest and storm guard; payload `notification.payload.also str[]` lists notification types merged into the row (RULE-2)."}]
     sources: ["events.md"]
   - type: "notification.read"
@@ -5811,8 +5811,8 @@ events:
     consumers_other: "—"
     idempotency: "`delivery:{id}:{attempt}`"
     ordering: "E"
-    store: "`webhook_deliveries` (30 d, retention policy)"
-    retention: "`webhook_deliveries` (30 d, retention policy)"
+    store: "`webhook_deliveries` (90 d, fixed class M)"
+    retention: "`webhook_deliveries` (90 d, fixed class M)"
     enum_extensions: []
     sources: ["events.md"]
   - type: "webhook_delivery.failed"
