@@ -188,8 +188,8 @@ Longest chain by estimated duration: **28.5 session-days**, **19 units**. No amo
 | 1 | F00:U00 | Freeze interfaces (stubs + fakes) | M | 1.0 | 1.0 |
 | 2 | F00:U02 | reqctx and apperr | M | 1.0 | 2.0 |
 | 3 | F00:U05 | DB layer | L | 2.0 | 4.0 |
-| 4 | F00:U06 | Migration runner and lint | L | 2.0 | 6.0 |
-| 5 | F00:U81 | Platform queue, idempotency, entitlement and limit tables | M | 1.0 | 7.0 |
+| 4 | F00:U55 | Neon DB mode specifics (`dbAccess=neon` default) | M | 1.0 | 5.0 |
+| 5 | F00:U58 | Roles, grants and RLS migration (DEC-1; split of F27-I02, fi | L | 2.0 | 7.0 |
 | 6 | F00:U112 | Translation, billing, instance secrets and audit sinks (spli | M | 1.0 | 8.0 |
 | 7 | F14:U-44 | Service desk base migrations: data-model 05 section 13 steps | L | 2.0 | 10.0 |
 | 8 | F16:F16-U12 | Inbound pipeline (parse, thread, sender, stub, body, attach, | L | 2.0 | 12.0 |
