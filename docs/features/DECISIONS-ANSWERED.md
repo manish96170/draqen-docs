@@ -1074,3 +1074,15 @@ D-F07b-5 was already closed in the document (`project.read`).
 ### Still open after batch 53
 - Owner: count the jobs pointer runner as its own unit (assistant recommendation: size M, 1.0 day, not counted until the owner confirms) or fold it into F00-U119 as size L 2.0 (B52-7). SQS job messages carry a pointer payload `{v:1, job_id}`; no unit owns the SQS-side runner.
 - Owner: the AWS role trust policy with the immutable `sub` form, `GITLEAKS_LICENSE`, ownership of `draqen.dev`, the elkjs stub licence, the `draqen-ui` lockfile, F32 to F34 open questions, ADR-005, ADR-006, ADR-009, `deploy-dev`, and the open decisions of the other new documents (D-F07c to D-F09b).
+
+## Batch 54 (Dec 8 2026, owner answer: the jobs pointer runner; docs only; branch `docs/b54-jobs-pointer-runner`)
+
+**Provenance:** owner message of Dec 8 2026 answering the open item B52-7, quoted: "Count it as its own unit, M, 1.0 day (recommended)." Marking: **owner-approved** is the choice to count the runner as its own unit; **assistant proposal** is the id, the size breakdown, the file boundaries, the dependencies and the acceptance wording written inside that choice. Nothing else is approved.
+
+| Id | Decision | Status | Applied in |
+|---|---|---|---|
+| B54-1 | **The SQS jobs pointer runner is counted as its own unit.** Owner: "Count it as its own unit, M, 1.0 day (recommended)." It is not folded into F00-U119 (which stays M 1.0). **Assistant proposal inside it:** id F00-U120 (next free after U119), side api, size M 1.0 day; files: a `SECURITY DEFINER` claim-by-id migration (the system role fetches exactly one job by id under tenant rules and still cannot read `jobs.payload` directly), the Go runner (`internal/platform/queue`, `internal/platform/jobs`, `cmd/worker` SQS mode) and tests; dependencies U14 (Postgres claim), U15 (SQS adapter), U24 (binaries), U118 (consumer registry, `tick-jobs` republish), U119 (wiring); acceptance: message `{v:1, job_id}` resolved by the definer function, token-fenced like U14, at-least-once safe and idempotent on redelivery, lease and heartbeat consistent with U14, unknown, cancelled or finished job acked without running, permanent versus transient classification, tenant context from the job row and not from the message, dbtest and SQS adapter test, no payload in the queue, no raw payload in logs. Wiring toggles stay in U119. Scheduled after U119 and before SQS queue mode is enabled; until then SQS job delivery stays off (fail closed) and the Postgres claim path serves jobs | count and size class **owner-approved**; id, files, deps, acceptance **assistant proposal** | F00 unit table row U120; F00 note point 5; work-units tables |
+
+### Still open after batch 54
+- Closed: the jobs pointer runner (B52-7) is counted (B54-1).
+- Owner: the AWS role trust policy with the immutable `sub` form, `GITLEAKS_LICENSE`, ownership of `draqen.dev`, the elkjs stub licence, the `draqen-ui` lockfile, F32 to F34 open questions, ADR-005, ADR-006, ADR-009, `deploy-dev`, and the open decisions of the other new documents (D-F07c to D-F09b).

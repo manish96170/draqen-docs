@@ -6,7 +6,8 @@ Prioritised checklist of everything open. **Who:** `A` = assistant (a session), 
 ## 0. Next session: do these first (written Dec 5 2026)
 - [ ] (A) BATCH 14 PART 2 (Dec 8 2026): api main `51d287d2`; #95 U117 and #96 U115 merged (S3 adapter not wired). F00-U30 still blocked (LimiterStore parked, SnapshotLoader needs F02-48, wiring unit proposed not counted); U108 to U111 held on F03-37; UI closed. Owner items: `docs/build/WAVE1-BATCH14.md` section 9.
 - [x] (O) Batch 52 (Dec 8 2026): U114 resized M 1.0 and redone (api #93 superseded), U119 wiring unit counted (M 1.0), nil-workspace path, DLQ trust boundary and `MIGRATE_ON_BOOT` answered. Counts 1,258 units, 1,467.0 days, critical path 28.5 days.
-- [ ] (O) Decide the jobs pointer runner: own unit (recommended, M 1.0 to 1.5, uncounted) or fold into U119 as L 2.0 (+1.0 day). SQS job delivery stays off until then.
+- [x] (O) Jobs pointer runner counted as its own unit F00-U120 (M 1.0, batch 54; scheduled after U119, before enabling SQS queue mode). Counts 1,259 units, 1,468.0 days. SQS job delivery stays off until U120 is built.
+- [ ] (A) Implement U120 after U119 (claim-by-id `SECURITY DEFINER` migration, runner, dbtest and SQS test).
 - [ ] (A) Implement U119 (wiring) and the U114 redo; add the `pgx`-free build tag for the public `dq` (inside U119).
 - [x] (O) Facet panel (F07b) questions D-F07b-1, 2, 3, 4, 6 answered with the recommended readings (batch 53).
 - [ ] (A) BATCH 14 SYNC (Dec 8 2026): api main `a1b6be37` (#89 U74, #92 U113, #91 U116, #94 U118, #90 merge-tool security fix merged; #93 U114 parked). Counts unchanged. Details: `docs/build/WAVE1-BATCH14.md`.
