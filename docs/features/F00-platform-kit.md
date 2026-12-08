@@ -286,6 +286,10 @@ func TxInfoFrom(ctx context.Context) (TxInfo, bool)               // false outsi
 - **U100 (#55):** `make lint-golangci` (pinned `golangci-lint` v2.15.0 in the PR `lint` job, fixtures self-test, zero findings, no baseline); the real count was **242**, not 101.
 - **Merged later:** U85 (rescoped, batch 8, PR #65, merge `18ec32db`, Dec 4).
 
+**As built and clarified (batch 14 part 4, Dec 9 2026, `draqen-api` main `83d10707`):**
+- **U110 (#113):** migration `20260101000759_retention.sql` creates `retention_targets` (seeded with the 94 keys of batch 55), `retention_policies` (one row kind for each of the seven configurable keys) and `purge_runs`. Foreign keys to `teams`, `users` and `workspaces` wait for F02-48. `audit_payloads` is seeded **fixed** (min 30, max 2555, no default). Open for U67: the purge or estimate job needs a grant or a definer function to write `retention_policies.last_estimate` and `estimate_ack_at`.
+- **U69 wording (clarification, no row text changed):** the configurable set (`is_workspace_configurable = true`) is exactly **seven keys**: `notifications_read`, `audit_log`, `deleted_items`, `email_raw`, `closed_issue_archive`, `identity.access_reviews`, `issue_events.detach`. The U69 phrase "`audit_log` (with `audit_payloads`)" means that `audit_payloads` is a separate **fixed** row that follows the `audit_log` policy; it is not a member of the configurable set and has no knob of its own.
+
 
 #### `platform/pgtx` (sync id, helpers every module uses)
 ```go

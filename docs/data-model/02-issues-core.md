@@ -142,6 +142,15 @@ PK `(team_id)`; tenant FK `(workspace_id, team_id) -> teams`. Row created lazily
 | 7a | limiter class (`ops.limiter_merge`, `Engine.Attach` hooks) | api-profile limiter (api #98) | after steps 1 to 7, before step 8; `Attach` must be the first call of a read-write tenant transaction; the `PgStore` and `APIStore` opposite-order deadlock is an open follow-up |
 | 8 | `workspace_sync` via `NextSyncID` | every write that is visible to sync | **last statement** of the transaction; one id per chunk, never per row; only inserts into history, outbox and `change_log` may follow |
 
+**Advisory lock classes outside the issue path (added Dec 9 2026, batch 14 part 4; review needed).** Both classes live in their own transactions and never combine with steps 1 to 8 or with each other:
+
+| Class | Key | Taken by | Position |
+|---|---|---|---|
+| `translation-budget:<ws>:<yyyy-mm>` | `pg_advisory_xact_lock(hashtextextended(key, 0))` | `Reserve` in `internal/translation/store` (F24-09, api #112) | first statement of the Reserve transaction; then the `translation_usage` row of `(workspace, month, provider)` through one `INSERT ... ON CONFLICT` that does the cap check and the update, and the refusal read under the same lock. `Commit` takes only the `translation_usage` row lock (one upsert) and **never** the advisory lock. No other lock is held while waiting. |
+| `usage.cross:<ws>:<resource>:<period>` | same function | `stageCrossings` in `internal/platform/usage` (`pg_cross.go`) | inside the usage flush transaction, after the `usage_counters` upserts of the batch and before the read of the stored total and the `usage_events` insert; several specs of one batch are taken sorted by `(resource, period)`. Serialises two flushes that add to different component metrics of one limit. |
+
+Open: confirm that no code path holds a `usage.cross` or `translation-budget` lock while taking a step 3 to 8 lock, and add both classes to the lock-order CI test pairs. The advisory key strings are the contract; a rename changes the serialisation domain.
+
 Consumers (`usage_counters`, `consumer_inbox`) run in their own transactions, upsert sorted by key and never combine with steps 3 to 8. User-private state (read, unread, snooze) uses a per-user cursor row, not `workspace_sync` (built by U65 as the table `user_cursors`, 06 9.7a). **As of Dec 4 2026 the per-user cursor is NOT built** (F00-U65 is open in batch 8 as PR #66, not merged; no per-user cursor table exists on main). CI: a lock-order test runs pairs of the six transaction shapes (create, move, bulk status change, comment, access change, publish) concurrently under `lock_timeout = 2s` and expects no deadlock; a lint rejects a call to `NextSyncID` that precedes `audit.write` or any step-3/4 statement in the same function.
 
 ### 3.1b `team_issue_counts` (exact counters for sidebar and team counts)

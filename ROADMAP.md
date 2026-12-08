@@ -3,6 +3,8 @@
 What is built, what is planned, in what order. Companion files: `HANDOFF.md` (state and rules), `TODO.md` (checklist with owners), `docs/build/SEQUENCE.md` and `docs/build/SKIP-LIST.md` (generated unit tables), `docs/04-phases.md` (phase scope), `docs/19-build-order.md` (units by feature and dependency level). Anything not marked "owner-approved" is a proposal awaiting owner. Numbers come from `python3 tools/work-units/build.py` and `skiplist.py` (from `docs/`) on Dec 3 2026.
 
 
+**Batch 14 part 4 (Dec 9 2026):** api main `83d10707`; merged #105 F24-05, #106 F24-03, #107 F18-04, #108 to #110 and #101 (test and CI reliability), #111 F28-U01 (developer-platform paste, designed marker), #112 F24-09, #113 F00-U110 (retention tables), #114 F27-I01 (CDK scaffold with an environment map). F00-U69 in progress. Counts unchanged (1,259 / 1,468.0). See `docs/build/WAVE1-BATCH14.md` sections 16 to 21.
+
 **Batch 14 part 3 (Dec 8 2026):** api main `c71817cf`; merged #97 U119 (wiring), #98 U114 (limiter functions), #99 F24-02, #100 F18-03, #101 obs fix, #102 U120 (SQS jobs pointer runner), #103 F05-U02, #104 F24-04. Counts unchanged (1,259 / 1,468.0). See `docs/build/WAVE1-BATCH14.md` sections 10 to 14.
 
 **Batch 14 part 2 (Dec 8 2026):** api main `51d287d2`; merged #95 U117 (migrate entrypoint) and #96 U115 (S3 object-store adapter, not wired). Counts unchanged. F00-U30 remains blocked on real-server ports; the F07 and F08 first-release units follow the base units. Open owner items: `docs/build/WAVE1-BATCH14.md` section 9.

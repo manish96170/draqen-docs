@@ -193,3 +193,64 @@ Principle behind every recommendation: **14.1 is authoritative where it names a 
 - No value in `data-model/06` 14.1 or 24.4, the unit tables, DDL or seeds was edited. The only unit-table edit is the dependency in 15.1.
 - The generated reference matrix at the end of `data-model/06` section 27 ("Reference decisions", rows with kind `retention` and decision `default`) records mechanical defaults ("life of the workspace", "dies with the parent") that contradict the values above for `api_usage_hourly`, `idempotency_keys`, `sync_errors`, `translation_cache`, `channel_route_posts` and the receipts. Treat it as non-authoritative; regenerate it after the answers.
 - Until the owner answers, U69 stays not READY; U110 can be built on its own (its acceptance copies the DDL, not the values).
+
+# Part 4: results of api #105 to #114 (documentation only)
+
+Heads read with `git ls-remote`: `draqen-api` main `83d10707` (part 3 was `c71817cf`). **No unit count or row changed** (1,259 units, 1,468.0 session-days); the only unit-table text edit is the F27-I01 row (paths: `config/environments.json` instead of three per-stage files). F00-U69 (`audit_payloads` writer) is being built and is not in this part.
+
+## 16. Merged
+| PR | Unit | Result |
+|---|---|---|
+| #105 | F24-05 | Providers (`internal/translation/providers`): `Translator` interface, registry, chain, circuit breaker and a privacy filter in front of every provider call. |
+| #106 | F24-03 | Glossary protect, restore, validate and retry on top of the F24-04 segment helpers; the result carries a `Retried` flag. |
+| #107 | F18-04 | Registries (triggers, actions skeleton, namespaces) from `contract/rules.yaml` and `GET /v1/rules/registry`. Taints are static and fail closed. No cache header on the route. |
+| #108, #109, #110, #101 | test and CI reliability | `lockorderlint` heavy tests skip under `-short` and run through `make lint-lockorder-full` in `platform-checks`; one shared `GO_TEST_TIMEOUT` of 30 minutes (#109 fixed the unit job timeout); timing tests converted to counters and polling (#108, #110); the obs reload race fix (#101, already in part 3). |
+| #111 | F28-U01 | Developer-platform contract paste: 11 operations merged with a root `x-draqen-stability: designed` marker, so no routes are generated; `contract/PASTE-LOG.md` records the paste. |
+| #112 | F24-09 | Translation cache, budget and usage metering. Dedupe keys cover hits and commit or close. Reserve takes an advisory lock `translation-budget:<ws>:<yyyy-mm>`; Commit never does (lock-order note: `data-model/02` section 3.1). |
+| #113 | F00-U110 | Migration `20260101000759_retention.sql`: `retention_targets` seeded with the 94 keys of batch 55, `retention_policies` for the seven configurable keys, `purge_runs`. Foreign keys to `teams`, `users` and `workspaces` wait for F02-48. `audit_payloads` is seeded fixed (min 30, max 2555, no default). |
+| #114 | F27-I01 | CDK scaffold in `deploy/cdk` (TypeScript). `config/environments.json` is `default` plus a free-named `environments` map `{stage, accountId?, primaryRegion?, secondaryRegions?, stackLayout? split|single, tags?}`. Account from the entry, then `DRAQEN_ACCOUNT_ID_<NAME>`, then `DRAQEN_ACCOUNT_ID`. Select with `-c env=<name>|all` (`-c stage=` is an alias). Stacks `dq-<name>-security|data|compute`. Tag prefixes `aws:` and `dq:` are rejected. Synth only, no AWS calls. The `cdk-synth` CI job is real. `go.mod` has `ignore ./deploy/cdk/node_modules`. |
+
+## 17. Follow-ups (none counted)
+**Engineering follow-ups**
+1. F24-05: an unsettled breaker probe ticket wedges the half-open state after a panic or hang: add a probe lease and settle in a `defer`. A provider that ignores `ctx` blocks the chain (adapters must honour `ctx`; F24-06 to F24-08 must test it). Provider error text may carry segment text: document the adapter contract or wrap and truncate. `Request.Hint`, `Source` and `NativeGlossaryID` skip the privacy filter (callers must pass no user content). Caps are not enforced in the chain (F24-10).
+2. F24-03: more than 10,000 matches of one term exceed the segment token scan limit (protect fewer or none). `Validate` accepts whitespace-tolerant tokens: confirm that `Rebuild` normalises them.
+3. F18-04: pin the 402 and 403 statuses in a test; add a customer and guest actor test when the real authorizer is wired.
+4. F28-U01: mixed absolute and `/v1`-relative paths with a path-item `servers` override (check the SDK generator); the public file advertises unimplemented operations (carry a per-operation stability marker, or a note in the contract README); the `designed` value is not validated against an allowed set; `/v1/version` shape against the F00 `Version` schema; the F28-U39 and F28-U37 checks were not run.
+5. F24-09: add the advisory lock `translation-budget:<ws>:<yyyy-mm>` and `usage.cross` to the lock-order table (done in this docs PR, marked review needed).
+6. F00-U110: U69 wording `audit_log (with audit_payloads)` clarified in the F00 unit text (this PR). U67 may need a grant or a definer function to write `retention_policies.last_estimate` and `estimate_ack_at`.
+7. F27-I01: `npm audit` on the lockfile: the PR tracked 2 `minimatch` advisories with no fix inside the pinned aws-cdk-lib major; a re-run on Dec 9 reports 19 (mostly dev, the jest, `glob` and `minimatch` chain). See `DEPENDENCY-LICENCE-AUDIT.md`. Add a CI audit step with a reviewed exception list.
+
+**Owner decisions** are in section 20.
+
+## 18. Process lessons
+- The OpenAI reviewer models refuse prompts about injection or credentials with a `cyber_policy` error. Use neutral correctness wording, or the default model.
+- A machine restart happened under heavy CPU stress loops. Limit stress loops (few iterations, one package at a time).
+- Unit job timeouts were fixed by #109 (`lockorderlint` heavy tests behind `-short`, one shared `GO_TEST_TIMEOUT`).
+- Fixers sometimes pushed after a failed fuzz run. Tell them not to push until the run passes.
+
+## 19. Docs changed by this part
+F27 section 4.2 and its file and stack naming lines now use the environment map (no per-stage config files); `DEPENDENCY-LICENCE-AUDIT.md` lists the `deploy/cdk` npm tree and goldmark; `data-model/02` section 3.1 lists the two advisory lock classes; F00, F24, F18 and F28 feature docs got short as-built notes; `data-model/03` line on `features.*` points at the environment map.
+
+## 20. Open owner questions
+1. Translation request-id idempotency (F24-09) is process-local. Make it durable (consumer inbox of `translation.completed`, or a new table)?
+2. Which plan-usage source does the translation cap read: the ledger or `usage.Meter`?
+3. F18-04: confirm the git fields and the `rule.name` taints.
+4. `x-permissions`: a convention for public (`[]`) and authenticated-only operations (the `[none]` and `[authenticated]` pseudo-atoms in the F28-U01 paste).
+5. SDK path convention (absolute against `/v1`-relative paths with path-item `servers`).
+6. F00-U67: grants or a definer function for writing `retention_policies.last_estimate` and `estimate_ack_at`.
+7. F24-04: protect `ftp:`, `tel:` and `sms:` URLs (carried over from part 3).
+8. F05-U37: a `ToMarkdown` resolver variant (carried over from part 3).
+
+## 21. Next READY units (api side, proposal for the owner)
+Method as in section 14, re-run on main `83d10707` (dependencies read from `work-units.csv`; the built set comes from commit text, so check each unit against main before starting). F00-U69 is excluded because it is being built; F00-U67 follows after U69 (partition and retention job; same `internal/platform` area).
+
+| Unit | Size | Package | Conflict surface and note |
+|---|---|---|---|
+| F24-06 LibreTranslate and DeepL adapters | M | `internal/translation/providers/libretranslate`, `.../deepl` | Only new directories under the F24-05 package; adapters must honour `ctx` and keep segment text out of error strings (section 17, item 1). F24-07 and F24-08 (Google, AWS, Bedrock) are the same shape and can follow. |
+| F27-I48 Runtime config `draqen.yaml` | M | `internal/platform/runtimecfg`, `contract/draqen-config.schema.json`, `deploy/examples/*` | New package and a new schema file; no overlap with the adapters. Needs the capability matrix of `portability.md` 3.12. |
+| F27-I51 Local filesystem object store | S | `internal/platform/adapters/localfs` | New directory. Acceptance says "passes I49" (conformance suites, unit F27-I49, L): write the adapter against the `ports` interface and run the conformance once I49 lands, or build the object-store suite first. |
+| F27-I58 Local-key and Vault keybox adapters | M | `internal/platform/adapters/localkey`, `internal/platform/adapters/vault` | New directories; same I49 note for the keybox suite. Shares nothing with I51 except that both appear in the I59 allow list. |
+| F27-I59 Lint: no provider SDK outside adapters | S | `tools/lint/providerimports` (plus `dq lint` and CI stage 1 wiring) | New directory; the CI workflow and `allow.txt` are shared with units that add adapters, so merge it before or after I51 and I58 rather than beside them. Existing tree violations are listed in its first run. |
+| F20-U01 Integrations contract and DTOs | S | `contract/integrations.yaml`, `internal/integrations/api` | Side is `docs/api`. `contract/integrations.yaml` already exists on main from the initial import: check what is left to build. Contract files are merged by the contract tool, so avoid parallel edits to other `contract/*.yaml`. |
+
+Also ready, not proposed now: F00-U69 after its PR, then F00-U67 (purge job; see section 20 item 6), F24-07, F24-08, F27-I49, F27-I50. Blocked as before: F02-48, F03-37 and the other base migration units (owner order), and F28 SDK units (UI closed).

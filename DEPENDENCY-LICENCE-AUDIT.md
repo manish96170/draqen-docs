@@ -1,4 +1,4 @@
-# Dependency licence audit (re-audit Dec 5, 2026; AWS SDK section updated for batch 11)
+# Dependency licence audit (re-audit Dec 5, 2026; AWS SDK section updated for batch 11; deploy/cdk and goldmark added Dec 9, 2026)
 
 Context: Draqen uses a strict proprietary licence (DRAFT, see LICENSE in each repo) and distributes binaries and a browser bundle. Copyleft dependencies could undermine that. Per-repo detail with every package and version: `THIRD-PARTY-NOTICES.md` in each repo. Not legal advice. Supersedes the Nov 24, 2026 audit.
 
@@ -104,6 +104,33 @@ Added to `go.mod`, `go.sum` and `THIRD-PARTY-NOTICES.md` by api #82 (licence fil
 | go.yaml.in/yaml/v4 | v4.0.0 | Apache-2.0, libyaml port files MIT (NOTICE) | indirect, test builds only |
 
 In the module graph only (not compiled): gorilla/mux v1.8.0 (BSD-3-Clause), go-openapi/testify/v2 v2.4.0 (Apache-2.0); `kr/text` (MIT) moved out of the indirect block by `go mod tidy`. Test-only use means no binary distribution obligation today (the Apache NOTICE and MIT texts matter only if the test build is distributed); the totals table above is not updated for these modules. The `dq` CLI (#83) adds no module. MinIO (AGPL-3.0) is used by `dq dev` only as a separate local container, not linked or vendored.
+
+## deploy/cdk npm dependencies (draqen-api `83d10707`, batch 14 part 4, F27-I01, api #114)
+
+`deploy/cdk` is a TypeScript CDK app that only synthesises CloudFormation (no AWS calls, nothing from it is linked into a Go binary or a browser bundle). Versions and `license` fields read from `deploy/cdk/package.json` and `package-lock.json` (registry metadata; LICENSE files not re-read in this pass). The lockfile has 366 packages: 32 not flagged `dev` and 334 `dev`. The Go side ignores the tree (`ignore ./deploy/cdk/node_modules` in `go.mod`).
+
+| Package | Version | Licence | Kind |
+|---|---|---|---|
+| aws-cdk-lib | 2.278.0 | Apache-2.0 | direct, runtime of the app |
+| constructs | 10.8.1 | Apache-2.0 | direct, runtime of the app |
+| zod | 4.6.7 | MIT | direct, runtime of the app |
+| aws-cdk (CLI) | 2.1149.0 | Apache-2.0 | direct, dev |
+| typescript | 5.9.3 | Apache-2.0 | direct, dev |
+| jest | 30.5.2 | MIT | direct, dev |
+| ts-jest | 29.4.15 | MIT | direct, dev |
+| ts-node | 10.9.2 | MIT | direct, dev |
+| @types/jest | 30.0.0 | MIT | direct, dev |
+| @types/node | 22.20.7 | MIT | direct, dev |
+
+- **Direct dependencies are Apache-2.0 or MIT only.** Licence mix of the full lockfile, not-dev: MIT 15, Apache-2.0 8, ISC 4, BlueOak-1.0.0 4, one dual `(MIT OR GPL-3.0-or-later)`; dev: MIT 276, ISC 29, BSD-3-Clause 11, BlueOak-1.0.0 8, Apache-2.0 5, BSD-2-Clause 2, `(MIT OR CC0-1.0)` 2, CC-BY-4.0 1. No GPL-only, AGPL, LGPL, MPL, SSPL or unknown licence.
+- **`case` 1.6.3 (MIT OR GPL-3.0-or-later)** is bundled inside aws-cdk-lib (`bundleDependencies`). Use it under **MIT**; do not elect the GPL option. Record the election in the notice file if the CDK app is ever redistributed.
+- **caniuse-lite 1.0.30001832 (CC-BY-4.0)**: browser data used by dev tooling only, not distributed. Credit it if ever redistributed (same position as 1.0.30001827 in the ui audit above).
+- **aws-cdk-lib NOTICE**: Apache-2.0 requires its NOTICE content to accompany a redistribution of the library or its bundled dependencies (the bundled set includes `minimatch`, `semver`, `yaml`, `fs-extra`, `jsonschema`, `punycode`, `ignore`, `mime-types`). The NOTICE file was NOT read in this pass (node_modules not installed); read it from the installed package before any distribution. Today the app is a build-time tool, so there is no distribution obligation.
+- **Security advisories (not licence):** the PR tracked 2 low/moderate `minimatch` advisories with no fix inside the pinned aws-cdk-lib major. `npm audit --package-lock-only` run on Dec 9 2026 against the lockfile reports 19 (1 low, 18 moderate), all in the `minimatch`/`glob` chain: the three `minimatch` advisories (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4, GHSA-3924-r96c-gp9w; copies at 11.0.9 inside aws-cdk-lib, 10.2.6 and 9.0.9) plus `glob` (<=14.0.5, via jest, dev only). The count differs from the PR because the advisory database moved; **review needed**: re-run `npm audit` in CI and decide an exception list. The only copy outside dev tooling is the bundled one inside aws-cdk-lib, which is used for synth-time glob matching on repo-controlled input.
+
+## Go test-only: goldmark (draqen-api `83d10707`, F05-U02 follow-up)
+
+github.com/yuin/goldmark v1.8.7, MIT (Copyright (c) 2019 Yusuke Inuzuka), direct in `go.mod`, imported only by `_test.go` files of `internal/richtext` (Markdown round-trip test). Not in any `go list -deps ./cmd/...` output, so not shipped; listed in api `THIRD-PARTY-NOTICES.md`. Licence text not re-read in this docs pass.
 
 ## Docs-referenced candidates (spikes SL1 to SL3b)
 
