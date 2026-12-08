@@ -69,3 +69,54 @@ Dependencies: four AWS modules added for #96; see `DEPENDENCY-LICENCE-AUDIT.md`.
 8. U117: the CDK Provider owns the ResponseURL response and the timeout margin against the advisory lock. The "schema unchanged on failure" guarantee holds per transactional migration file.
 9. U115: F27 must restrict writers under lock prefixes (plain Put and Delete check is best effort).
 10. U115: CI policy. The emulator conformance test uses the build tag `s3emu` because the vacuous-jobs guard treats integration-tagged files as making `integration-postgres` real. Owner or assistant to decide; later, add a tagged integration test before 2027-01-31 and the allow rows.
+
+# Part 3: results of api #97 to #104 (documentation only)
+
+Heads read with `git ls-remote`: `draqen-api` main `c71817cf` (part 2 was `51d287d2`). **No unit count or row changed** (1,259 units, 1,468.0 session-days).
+
+## 10. Merged
+| PR | Unit | Result |
+|---|---|---|
+| #97 | F00-U119 | Wiring. Catch-up (`EVENTS_CATCHUP`), the DLQ recorder as `OnDead`, `FLAGS_SOURCE=pg` through a system-pool path (migration `20260101000755_flags_system_read.sql`: exact `SELECT` grant on `feature_flags_effective` to `draqen_system`; `migrationlint` third window), `OBJECT_STORE=s3` with lock-bucket validation in the scheduler. The default `dq` build links no pgx; `-tags ops` adds `dq migrate`. `lockorderlint` budget raised 8M to 24M; four obs redaction helpers are acknowledged in `unanalysed.allow` (P2 follow-up: replace with a structural proof). |
+| #98 | F00-U114 (redo) | Migration `20260101000757_limiter_tenant_functions.sql`: `SECURITY DEFINER` `ops.limiter_merge`, executable by `draqen_app`, bound to `app.workspace_id`. Receipts kept 35 days (34-day age bound). `APIStore` is a `TxStore`; `Engine.Attach` gives before-commit and on-commit hooks; new lock-order class `limiter`. #93 and #87 closed as superseded. |
+| #99 | F24-02 | Glossary automaton (`internal/translation/glossary`). `Match` returns `([]Match, error)`; `ErrTooManyCandidates` cap `min(250000, 8*runes+64)`; equal-span dedup. |
+| #100 | F18-03 | Smart-value engine (`internal/rules/smart`). `Provider.Lookup(ctx, path)`; `MaxInflightLookups` 32 process-wide; `SinkHTML` contract: text and quoted attribute values only; conservative opener rule; URL attributes need `urlencode` last and a safe static prefix; final-value scheme check in `Eval`. |
+| #101 | obs test | Reload test determinism. A real race: the reloader released its in-flight flag after publishing. Ordering fixed, plus a test seam. |
+| #102 | F00-U120 | SQS jobs pointer runner. Migration `20260101000758_jobs_claim_by_id.sql`: `SECURITY DEFINER` `ops.claim_job_by_id` for the system role, token-fenced like U14, payload only to the claimant, tenant from the job row. `tick-jobs` publishes only due jobs; requeue, nack and release clear `dispatched_at`; the scheduler runs `tick-reap` every minute in SQS mode and Platform refuses `tick-jobs` without it. `JOBS_SQS_POINTER` is off by default and needs `JOBS_SQS_VISIBILITY_TIMEOUT` between the 5 min lease and 12 h. |
+| #103 | F05-U02 | Markdown and email-HTML serialisers (`internal/richtext`, `service_markdown*.go`, `service_email_html*.go`). goldmark v1.8.7 (MIT) is a test-only dependency, recorded in `THIRD-PARTY-NOTICES.md`. |
+| #104 | F24-04 | Segment extract and rebuild (`internal/translation/segment`). Unicode-aware URL, email, handle and hashtag protection; URL cap 8 KiB; limits 1 MiB per text node, 10,000 matches per rule, 2 MiB per document, 20,000 nodes, depth 32. `ValidateBlock` and `RequireText` helpers. |
+
+## 11. Contracts later units must keep
+- **F24-13** must pass `clock.System()` to `ValidateRegex`.
+- **F18-08** must keep its concurrency below `MaxInflightLookups` (32, process-wide).
+- **F18-06** must call `SinkErrors` for HTML params.
+- **F05-U37** needs a resolved Markdown variant: `ToMarkdown` has no resolver parameter (owner decision).
+- **Limiter use (U114):** `Attach` must be the first call in a read-write tenant transaction.
+
+## 12. Follow-ups (none counted)
+1. U119: replace the `unanalysed.allow` acknowledgements with a structural proof (P2).
+2. U114: a fresh instance admits from an empty local bucket until its first write transaction; global buckets are not persisted in the api profile; `PgStore` and `APIStore` taking locks in opposite order could deadlock.
+3. F24-02: none beyond the contracts in section 11.
+4. F18-03: the strict test model against static hosts containing `:` or `@`; a template that ends inside an open URL value is accepted at publish and fails at every evaluation; `srcset` is refused wholesale.
+5. U120: `TestDefinerFunctionsReadingJobsPayloadFilterThemselves` guards the obvious case only (follow-up: a `pg_catalog`-based dbtest). The dedicated `run_at` index was dropped (a `notx` migration limitation): add a partial index on `run_at`. The producer IAM policy is the trust boundary.
+6. F05-U02: marks CommonMark cannot express are dropped; panic recovery catches all panics (narrow it).
+7. F24-04: other schemes (`ftp:`, `tel:`, `file:`, `//host`) are not protected (owner question: add `ftp:`, `tel:`, `sms:`?); RULE-16 deviation: `image.alt`, `link.title` and table captions are not translated; XML unescape decodes `&quot;`, `&apos;` and numeric references, which changed one F24-01 `TestEscape` assertion.
+
+## 13. Process lessons
+- The OpenAI reviewer models refuse prompts about injection or credentials with a `cyber_policy` error. Use neutral correctness wording, or the default model.
+- Reviews took 2 to 5 rounds per pull request.
+- Many pull requests needed an empty commit or a merge of main to start Actions.
+- golangci-lint, staticcheck and gosec findings (QF, G602, G101) appear only in CI, not in a local run.
+- A fixer session must not push when a fuzz or soak run failed.
+
+## 14. Next READY units (api side, proposal for the owner)
+Method: units of `work-units.csv` on the api side whose prerequisites are all built (built = named in a `draqen-api` main commit), not blocked by an owner decision and not held on F03-37 or F02-48. Check each against main before starting (the built set comes from commit text, not from a status column).
+
+| Unit | Size | Conflict surface | Note |
+|---|---|---|---|
+| F24-03 Protect, Restore, validate, retry | M | `internal/translation/glossary/{protect,restore,translate_segment}.go` | F24-01, F24-02 and F24-04 are built; use the segment helpers; pseudocode 8.4 verbatim |
+| F18-04 Registries (triggers, actions skeleton, namespaces) and `/rules` registry route | S | `internal/rules/registry/*`, `internal/rules/http/registry.go` | F18-02 and F18-03 built; no overlap with `internal/rules/smart` |
+| F24-05 Provider interface, registry, errors, chain and breaker | S | `internal/translation/providers/*` | disjoint from F24-03 (other directory) |
+| F00-U69 `audit_payloads` writer and retention matrix test | M | `internal/platform/audit/payload.go`, matrix test | U64 built; touches only the audit package |
+
+The four share no files. Not proposed: F02-48, F03-37 and the other base migration units (owner order), F28 SDK units (UI closed), and units whose tables are not yet migrated.
