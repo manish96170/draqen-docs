@@ -3,6 +3,8 @@
 What is built, what is planned, in what order. Companion files: `HANDOFF.md` (state and rules), `TODO.md` (checklist with owners), `docs/build/SEQUENCE.md` and `docs/build/SKIP-LIST.md` (generated unit tables), `docs/04-phases.md` (phase scope), `docs/19-build-order.md` (units by feature and dependency level). Anything not marked "owner-approved" is a proposal awaiting owner. Numbers come from `python3 tools/work-units/build.py` and `skiplist.py` (from `docs/`) on Dec 3 2026.
 
 
+**Batch 14 part 5 (Dec 9 2026):** api main `b35b46eb`; merged #115 F00-U69, #116 F24-06, #117 F27-I48, #118 F00-U67, #119 F27-I51 and I58, #120 F27-I59. Counts unchanged (1,259 / 1,468.0). See `docs/build/WAVE1-BATCH14.md` sections 22 to 27.
+
 **Batch 14 part 4 (Dec 9 2026):** api main `83d10707`; merged #105 F24-05, #106 F24-03, #107 F18-04, #108 to #110 and #101 (test and CI reliability), #111 F28-U01 (developer-platform paste, designed marker), #112 F24-09, #113 F00-U110 (retention tables), #114 F27-I01 (CDK scaffold with an environment map). F00-U69 in progress. Counts unchanged (1,259 / 1,468.0). See `docs/build/WAVE1-BATCH14.md` sections 16 to 21.
 
 **Batch 14 part 3 (Dec 8 2026):** api main `c71817cf`; merged #97 U119 (wiring), #98 U114 (limiter functions), #99 F24-02, #100 F18-03, #101 obs fix, #102 U120 (SQS jobs pointer runner), #103 F05-U02, #104 F24-04. Counts unchanged (1,259 / 1,468.0). See `docs/build/WAVE1-BATCH14.md` sections 10 to 14.

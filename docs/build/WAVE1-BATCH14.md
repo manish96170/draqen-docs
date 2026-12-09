@@ -254,3 +254,69 @@ Method as in section 14, re-run on main `83d10707` (dependencies read from `work
 | F20-U01 Integrations contract and DTOs | S | `contract/integrations.yaml`, `internal/integrations/api` | Side is `docs/api`. `contract/integrations.yaml` already exists on main from the initial import: check what is left to build. Contract files are merged by the contract tool, so avoid parallel edits to other `contract/*.yaml`. |
 
 Also ready, not proposed now: F00-U69 after its PR, then F00-U67 (purge job; see section 20 item 6), F24-07, F24-08, F27-I49, F27-I50. Blocked as before: F02-48, F03-37 and the other base migration units (owner order), and F28 SDK units (UI closed).
+
+
+# Part 5: results of api #115 to #120 (documentation only)
+
+Heads read with `git ls-remote`: `draqen-api` main `b35b46eb` (part 4 was `83d10707`). **No unit count or row changed** (1,259 units, 1,468.0 session-days).
+
+## 22. Merged
+| PR | Unit | Result |
+|---|---|---|
+| #115 | F00-U69 | `audit_payloads` writer. Migration `20260101000810_audit_payload_writer.sql`: 13-argument `audit.write` overload, `SECURITY DEFINER` for `draqen_app`, workspace from context; the database computes `payload_hash` through `audit.canon_json`; `audit.payload_canonical` covers before and after. Bounds: 256 characters (labels, user agent), 16 KB (before, after). Secret-key redaction with one parts list (Go `secretKeyParts` = SQL `audit.secret_key`; 84 parts, English and about 25 languages, NFKC fold, script-mixing rule) and a parity test. Replay with different content raises 23505; the idempotency id needs READ COMMITTED (else 0A000). Truncation shrinks the longest strings and keeps the hash valid. Retention matrix test typed from the docs (94 keys, exactly 7 configurable). |
+| #116 | F24-06 | LibreTranslate and DeepL adapters. |
+| #117 | F27-I48 | Runtime config `draqen.yaml`: `internal/platform/runtimecfg`, schema `contract/draqen-config.schema.json`, examples. |
+| #118 | F00-U67 | Partition job as written in the row: classes S, M, L; 30-day creation (daily), 3 months (monthly); DEFAULT partition gate (migration `20260101000820_partition_classes.sql`: `partition_gate`, trigger counting rows, counter starts from the catalog size: empty heap 0, else blocked); the creator needs the table OWNER; `lock_timeout` retries; bounds verification. |
+| #119 | F27-I51, I58 | Local filesystem ObjectStore and local-key keybox (`internal/platform/adapters/{localfs,localkey}`). Vault, the I49 conformance suite, `cmd/server` wiring and the single-replica startup refusal are NOT done. |
+| #120 | F27-I59 | Provider-imports lint (`tools/lint/providerimports`, `allow.txt`, rule table). |
+
+**Naming lesson.** Earlier notes used "U67" loosely for "the partition and retention job". The row says otherwise: U67 is the partition job; the retention PURGE job is **F22 U-10** (retention tick, purge age jobs, partitions), blocked on F22 U-3 (`audit.delete_prefix`, `draqen_retention` role) and U-9 (retention service, policies, estimate). The same happened with U110, U69 and U67 before. Unit rows can be misnamed in notes: always read the row.
+
+**The 2026-12-23 cliff.** Bootstrap daily partitions end 2026-12-23. A follow-up (uncounted hardening) PR must run the creator from the migrate entrypoint and alert below 14 days of coverage.
+
+## 23. Follow-ups (none counted)
+- **#115:** truncation marker not in metadata (`audit.check_metadata` allows ids and enums only: needs a migration and an owner decision); Go and PG normalisation tables may differ for new code points; token-shaped values under innocent keys are redacted in Go only; the `erasure.redact` grant is U70's.
+- **#116:** glossary TSV newline-only test gap; LibreTranslate html mode for XML-marked segments needs a real-instance check; `allow_http` for self-hosted is unsupported (safehttp is https-only); `NativeGlossary` has no language pair; hints must not carry user content.
+- **#117:** `objects.path` `..` check; https-only and metadata-host warning for endpoints; `kek_ref` validation for KMS providers; `Compile` denied filter untested. Values needing sign-off: `mail.out.provider`, observability kinds, `queue.url_prefix`, `objects.path`, replicas, `scheduler.tick_secret_ref`. The `portability.md` 6.3 sample dropped `migrate_dsn_ref`; the push default for the `lambda` profile is marked "confirm".
+- **#118:** the cliff above; the creator needs the table OWNER (migrate role).
+- **#119:** `BestEffortRetention` is an opt-in deviation from the port doc (owner decision); `MasterKeyEnv` must be `DRAQEN_*` and not `PG*`, `DB_MIGRATE_DSN*` or `AWS_*`; upload tokens optionally create-only.
+- **#120:** segment-aware match for `cloud.google.com/go`; add `hashicorp/vault` with the vault adapter; document the literal-only env detection; restrict the `node_modules` skip to `deploy/**`; decide the `allow.baseline`.
+
+## 24. Process lessons
+- A machine restart happened under heavy stress loops: no stress loops now.
+- Always check migration timestamps (HHMMSS must be valid) and remote branches.
+- Fixers must not push after a failed fuzz run.
+- Unit rows can be misnamed in notes (U110, U69, U67): read the row first.
+
+## 25. Docs changed by this part
+F00 as-built notes (U69, U67); F24 note (F24-06); F27 section 20 note (I48, I51, I58, I59); `portability.md` 6.3 sample (no `migrate_dsn_ref`) and the 3.12 push cell for `lambda` ("confirm"); `data-model/06` partition job line names F00-U67 and F22 U-10; HANDOFF, TODO, ROADMAP section 0 lines.
+
+## 26. Open owner questions
+1. Translation request-id idempotency (F24-09): make it durable?
+2. Plan-usage source for the translation cap: ledger or `usage.Meter`?
+3. F18-04: git fields and `rule.name` taints.
+4. `x-permissions` convention for public and authenticated-only operations.
+5. SDK path convention (absolute against `/v1`-relative paths).
+6. U67 grants for the estimate flow (`retention_policies.last_estimate`, `estimate_ack_at`), when F22 U-9 is scoped.
+7. F22 U-3, U-9 and U-10 (the purge job): build the F22 retention now or after F02?
+8. F24-04: protect `ftp:`, `tel:` and `sms:` URLs.
+9. F05-U37: a `ToMarkdown` resolver variant.
+10. `allow_http` for a self-hosted LibreTranslate.
+11. `BestEffortRetention` for localfs.
+12. `allow.txt` baseline (I59).
+13. The audit truncation marker and the metadata migration.
+14. Counsel review of the retention numbers.
+
+## 27. Next READY units (api side, proposal)
+Read from `work-units.csv` on main `b35b46eb`; the built set comes from commit text, so check each unit against main before starting.
+
+| Unit | Size | Note |
+|---|---|---|
+| F24-10 Service orchestration and detect | L | Its dependencies F24-03, F24-04, F24-05 and F24-09 are built; the caps of the chain land here (part 4, section 17). |
+| F24-07, F24-08 Google, AWS Translate and Bedrock adapters | M, S | Same shape as F24-06; honour `ctx`. |
+| F27-I49 Adapter conformance suites | L | Unblocks the I51 and I58 acceptance and the I50 run. |
+| F27-I50 S3-compatible ObjectStore adapter | L | Needs the ports package (built). |
+| F20-U01 Integrations contract and DTOs | S | `contract/integrations.yaml` exists: check what is left. Avoid parallel edits of other `contract/*.yaml`. |
+| F27-I02 `migrate` bootstrap action for the DB roles | S | Close to the cliff hardening (migrate entrypoint). |
+
+Also ready, not proposed now: F04-U01 and F19-F19-01 contract pastes (after the F28 PASTE-LOG); the base migrations F03-37, F02-48, F04-U50, F10-92 and F14-44 (ready by dependency but they need a design note on timestamps and module order: owner and assistant decision); F18-05 and later are blocked; F05-U03 and later need F04-U50. Held: F00-U30.
