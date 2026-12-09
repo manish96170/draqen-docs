@@ -347,7 +347,7 @@ Already specified: F00-U41 (`tools/gen/registries`, backend) and F26-U09 (`scrip
 | Side | Per-feature file | Aggregated output | Failure modes |
 |---|---|---|---|
 | API | `internal/<m>/registry/{permissions,settings,events,retention,rollups,syncprov,providers,jobs}.yaml` | `internal/gen/registries_gen.go` (F00-U41) | duplicate key across modules, unknown atom/event, schema violation |
-| UI | `src/features/<f>/registry/{fields,columns,filters,actions,entities,events,enums,notices,widgets,admin-menu}.js` and `pages/*.page.json` | `src/features/index.js` + `src/platform/registries/*.gen.js` (F26-U09) | duplicate id, missing i18n key, dangling registry reference |
+| UI | `src/features/<f>/registry/{fields,columns,filters,actions,entities,events,enums,notices,widgets,admin-menu}.js` and `pages/*.page.json` | `src/features/index.generated.js` + `src/platform/registries/*.gen.js` (F26-U09) | duplicate id, missing i18n key, dangling registry reference |
 | Both | `contract/<m>.yaml` | merged `openapi.yaml` + `contract/_shared.yaml` refs (F28 `tools/contract/merge`) | inline Problem enum, unknown `x-permission` |
 
 ### C.5 Migration path: unit -> shared block

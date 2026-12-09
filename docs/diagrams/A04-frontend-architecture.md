@@ -49,7 +49,7 @@ flowchart TB
     f2["feature.js: routes, entities, shortcuts.json, i18n"]
   end
 
-  reg["src/features/index.js<br/>GENERATED registry"]
+  reg["src/features/index.generated.js<br/>GENERATED registry"]
 
   subgraph plat["src/platform (F26)"]
     shell["shell<br/>Sidebar, TopBar, layouts: Staff, Customer, Phone"]

@@ -145,14 +145,14 @@ The generated palette runs the pair list in CI (unit F26-U05, `contrast-pairs.js
 | `--dq-bg-scrim` | rgb(16 17 20 / .40) | rgb(0 0 0 / .60) | dialog backdrop |
 | `--dq-border-subtle` | neutral-5 | neutral-5 | dividers in lists |
 | `--dq-border-default` | neutral-6 | neutral-6 | control borders |
-| `--dq-border-strong` | neutral-8 | neutral-8 | hover borders, 3:1 non-text |
+| `--dq-border-strong` | neutral-9 | neutral-9 | hover borders, 3:1 non-text (neutral-8 measured 2.1:1 on white, so it is neutral-9) |
 | `--dq-text-primary` | neutral-12 | neutral-12 | body, titles |
 | `--dq-text-secondary` | neutral-11 | neutral-11 | metadata |
 | `--dq-text-tertiary` | neutral-10 | neutral-10 | placeholder, disabled (decorative only, never sole content) |
 | `--dq-text-on-accent` | #FFFFFF | #FFFFFF | on `accent-solid` |
 | `--dq-text-link` | accent-11 | accent-11 | links (underline by pref/always in prose) |
 | `--dq-accent-solid` | accent-9 | accent-9 | primary button, focus |
-| `--dq-accent-solid-hover` | accent-10 | accent-10 | hover |
+| `--dq-accent-solid-hover` | accent-10 | #4F5BC4 | hover (dark: a lighter step fails 4.5:1 for the white label) |
 | `--dq-accent-subtle` | accent-3 | accent-3 | tinted bg |
 | `--dq-accent-text` | accent-11 | accent-11 | accent text on bg |
 | `--dq-focus-ring` | accent-9 | accent-11 | 2 px outline (see 2.9) |
