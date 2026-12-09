@@ -5,6 +5,9 @@ Remaining: ~261 session-days (Dec 9 2026 snapshot). Migration hours 20 to 23.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
 
 ## Entries
+### Dec 9 2026 sync 4: F24-10 follow-ups (api #124)
+Source: PR body of api #124. Budget calls use a fresh internal ledger id per call (**F24-10 ledger id fix** after review round 1), so a client `RequestID` can no longer leak reservations; `Budget.Settle` reporting applied=false is counted in `Degraded()` and released under another id. Tests added: repeated and concurrent ids, cancel after success and during settle, stored source language; 23 mutations killed (one equivalent survivor). Request-id idempotency of events stays process-local (OWNER question in `DECISIONS.md`). Not hooked in: scope-switch gate (F24-27), regional target normalisation. The 0.6 detector threshold (RULE-27) rejects some clear short texts.
+
 ### Dec 9 2026 sync 3: router hardening (draqen-ui #15)
 `draqen-ui` main `a801ba7d`. Counts unchanged.
 - **ui #15 router hardening** (the #8 follow-ups): the hash is part of the location (kept on a standalone start, `Link`, `navigate`, `useSearchParams`, the route property and events); a pathname outside `base-path` starts at `/` and raises a non-fatal `draqen:error` (`outside_base_path`); a failed `popstate` navigation restores the previous URL and raises `chunk_load_failed`; `router.setBasePath` applies a `base-path` change after boot (links, events, address bar); `Link` ignores `download`, `target` and modifier keys; `prefetch` is a no-op after dispose; `/a//b` no longer matches `/a/b`; a route set during async boot is applied; `revalidate()` supersedes an in-flight navigation. Lint, 755 unit tests and 94 e2e green. First load 126.5 KB gz (limit 180).

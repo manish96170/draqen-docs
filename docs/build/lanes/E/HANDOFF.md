@@ -5,6 +5,13 @@ Remaining: ~225 session-days (Dec 9 2026 snapshot). Migration hours 16 to 19.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
 
 ## Entries
+### Dec 9 2026 sync 4: F20 and F19 contract follow-ups (api #128, #131)
+Source: PR bodies of api #128 and #131 plus review notes; items marked UNVERIFIED were not re-checked against the YAML.
+- **F20-U01 (api #128), from the PR:** `x-permissions` for operations whose atom depends on the path `type` lists all atoms and all-of versus any-of is undecided; `x-entitlement: null` on `connectIntegration`; SDK path convention (relative to `/v1` here, absolute with a servers override in developer-platform); the extension test read the media type `application/x-www-form-urlencoded` as an extension (worked around with a YAML escape on 3 keys; #131 changed the regex instead); the claim file was not created by the PR.
+- **F20 review follow-ups (UNVERIFIED):** `client_secret` should be `writeOnly`; `IncomingEndpoint` should be split into a create and a read shape; URL fields need `https` patterns; the F20 doc YAML must be valid; the `updateChannelRoute` request lacks `expected_version` (a defect in the F20 doc, to fix in the doc and then in the contract).
+- **F19-01 (api #131), from the PR:** `getApiUsage`, `getOpenApi` and `ApiUsage` are owned by `developer-platform.yaml`, so this fragment carries slices a and b only (F19 4.2 declares them as slice c: reconcile); `/.well-known/oauth-authorization-server` is in F19 4.1 but 4.2 has no operation for it; which webhook operations besides list and create need entitlement `webhooks`; `[none]` for public operations is reused from F28-U01; `internal/openapi/embed.go` and the mock server are not built (belong to F19-15 and the F28 pipeline).
+- **F19 review follow-ups (UNVERIFIED):** constrain `redirect_uri`; keep token introspection a documented **non-goal** (F19 section 1 lists it), so no operation is added.
+
 ### Dec 9 2026 sync 2 (api merges after #127)
 `draqen-api` main `bdc4ff61`. F20-U01 integrations contract paste and DTOs: #128 (`contract/integrations.yaml`, 40 operations, 36 schemas, `x-draqen-stability: designed`, DTOs in `internal/integrations/api/types*.go`, paste log `contract/PASTE-LOG/integrations.md`). F19-01 contract paste: #131 (`contract/webhooks-apikeys-oauth.yaml`, 42 operations; `getApiUsage` and `ApiUsage` stay in `developer-platform.yaml`; `403` added to every `x-mints-secret` operation and `409` to reveal-once operations). Neither changes `internal/gen` (designed fragments emit no routes). No handlers yet.
 
