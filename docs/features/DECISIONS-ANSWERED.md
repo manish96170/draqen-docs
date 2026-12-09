@@ -1110,3 +1110,21 @@ D-F07b-5 was already closed in the document (`project.read`).
 - Counsel review of every retention number under B50-9, before a hosted launch (owner task).
 - F00-U69 is READY once F00-U110 is built.
 - Everything else stays as in batch 54.
+
+## Batch 56 (Dec 9 2026, owner answer: UI component foundation and native app route; docs only; branch `docs/b56-ui-component-foundation`)
+
+**Provenance:** owner approval of Dec 9 2026 after the Chromium shadow-root spike. Written down in `adr/016-ui-component-foundation.md`. No unit is added or resized; counts unchanged.
+
+| Id | Decision | Status | Applied in |
+|---|---|---|---|
+| B56-1 | **Component foundation: React Aria Components (Apache-2.0) with plain CSS per component and our tokens.** The earlier "own thin primitives only, no headless library" rule is amended. Rejected alternative: Radix plus an own focus trap | **owner-approved** | ADR-016; ADR-003 amendment; design-system D-ds-1 and headless row |
+| B56-2 | **Tailwind and MUI are out.** Only RAC kept a dialog focus trap inside the shadow root; Radix, MUI and shadcn-style guards escape to `document.body`; Tailwind v4 `@property` is ignored in shadow stylesheets and `rem` follows the host; MUI about +100 KB gz, RAC about +71 KB over React 67 KB, Radix about +38 KB | **owner-approved** | ADR-016; design-system D-ds-13 |
+| B56-3 | **Native route: PWA first, then Capacitor (iOS, Android) and Tauri 2 (Windows, macOS, Linux)** wrapping the standalone build. Native push through APNs/FCM plugins, web push for the PWA. Apple Developer Program, Google Play one-off fee and a Windows signing certificate are owner-queue costs | **owner-approved**; costs not yet confirmed | ADR-016 |
+| B56-4 | **Tech stack otherwise unchanged:** React 19, plain JS + JSDoc, Redux Toolkit + RTK Query for non-synced endpoints + own sync engine and IndexedDB (ADR-012), own router, feature registry (`draqen-ui` PR 4), Module Federation rejected, multi-tab via Web Locks + BroadcastChannel | **owner-approved** | ADR-016; CLAUDE.md; PARALLEL-LANES section 11 |
+| B56-5 | **Mount-mode policy (standalone, Capacitor, Tauri light DOM by default; embedded shadow with auto fallback) is PROPOSED**, to be confirmed by the running cross-browser spike | **proposed, not decided** | ADR-016 section 5 |
+
+### Still open after batch 56
+- RAC risks to review (ADR-016 section 4): private `enableShadowDOM()` path and `UNSAFE_PortalProvider` (pin and test), body announcer and `aria-hidden` and head style in embedded mode, tooltip hover, font wrapper, `container-type` on the portal container, and the +71 KB gz budget review.
+- The cross-browser spike result and the mount-mode policy.
+- Owner: store and signing costs for the native route.
+- Everything else stays as in batch 55.

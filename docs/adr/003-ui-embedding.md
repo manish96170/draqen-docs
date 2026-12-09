@@ -2,6 +2,8 @@
 
 Status: **Accepted** (Nov 20, owner: "take your picks"; it was binding since the Nov 17 build decisions and is now written down with its alternatives; the decision itself is unchanged).
 
+Amended by ADR-016 (Dec 9 2026): the headless-library and overlay-primitives lines below are changed (React Aria Components replaces the own thin primitives). The Shadow DOM decision is unchanged; the mount-mode policy of ADR-016 section 5 is only proposed.
+
 ## Stack
 React 19 + Redux Toolkit 2 (RTK Query for server cache and optimistic updates), plain JavaScript (JSDoc types optional, decided), Vite library build. API client generated from OpenAPI.
 
@@ -36,7 +38,7 @@ What the comparison shows: A gives isolation without a second document and keeps
 
 ## Known gotchas (design for them now)
 - Inject our CSS into the shadow root (Vite `?inline`); fonts are registered on the document with the `FontFace` API, not `@font-face` or injected `<style>` (design-system 1.5).
-- Modals, popovers, tooltips, toasts must portal into the shadow root, not `document.body`. Overlays use the kit's own thin primitives plus `@floating-ui/dom` (design-system section 4, D-ds-1); Radix and Ariakit are only the documented fallback.
+- Modals, popovers, tooltips, toasts must portal into the shadow root, not `document.body`. Overlays use React Aria Components with `UNSAFE_PortalProvider` pointing at the layer root, plus our own layer root and LayerManager (ADR-016; amends design-system D-ds-1); Radix and Ariakit are rejected.
 - Focus management and keyboard shortcuts: handle `composedPath()`, avoid global listeners that ignore the shadow boundary.
 - CSS-in-JS must target the shadow root; CSS strategy is design-system D-ds-13: plain CSS per component, no CSS Modules, no Tailwind, no CSS-in-JS runtime.
 - Bundle ships its own React, so no version coupling with the host (cost: React 19 is about 66 KB gz of the 180 KB first-load budget, design-system 7.5).
@@ -49,7 +51,7 @@ Standalone mode (`index.html` rendering the same element) for dev and on-prem (L
 
 ## Amendment (integration pass, aligns with `design-system.md`; the design system wins on these points)
 - **Token naming.** Internal design tokens are `--dq-*` (Discovery R2.3), declared in constructed stylesheets (design-system 1.3, 2.13) and never read from the host. The `--draqen-*` custom properties of this ADR remain as the documented **host input surface** only (9 `--draqen-*` properties plus the standard `color-scheme`, design-system 3.2: `--draqen-accent`, `--draqen-neutral-tint`, `--draqen-font-family`, `--draqen-radius-scale`, `--draqen-density`, `--draqen-bg-app`, `--draqen-fullscreen-z`, `--draqen-header-offset`, `--draqen-max-width`); they cross the Shadow DOM boundary and map into `--dq-*`. Any other host property is ignored.
-- **Headless library.** The suggestion "Radix or Ariakit" is replaced by the kit's **own thin primitives** (layer root, LayerManager, focus, positioner, DnD, virtual list; design-system section 4) plus `@floating-ui/dom` for positioning, because of the 180 KB first-load budget (D-ds-4) and Shadow DOM focus defects. Radix/Ariakit stay the documented fallback (design-system D-ds-1).
+- **Headless library.** Amended by ADR-016: **React Aria Components** with plain CSS per component and our tokens (it is the only candidate whose dialog focus trap stayed inside the shadow root in the spike). Own primitives remain for the layer root, LayerManager, DnD, virtual list and positioning where RAC does not cover them. Earlier text (Nov 20): the kit's own thin primitives plus `@floating-ui/dom`, because of the 180 KB budget (D-ds-4) and Shadow DOM focus defects; Radix/Ariakit as fallback.
 - **Portal target.** Overlays portal into the *nearest layer root of the trigger*: an open modal `<dialog>` if there is one, else the `.dq-layer-root` inside the shadow root (native `popover`/top layer used when available). Never `document.body`.
 - **Consumers.** F26 mounts the layer root and exposes `usePortalContainer()` as an alias of `getLayerRoot`; feature docs import only `@/ui-kit`.
 
