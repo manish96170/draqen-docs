@@ -320,3 +320,40 @@ Read from `work-units.csv` on main `b35b46eb`; the built set comes from commit t
 | F27-I02 `migrate` bootstrap action for the DB roles | S | Close to the cliff hardening (migrate entrypoint). |
 
 Also ready, not proposed now: F04-U01 and F19-F19-01 contract pastes (after the F28 PASTE-LOG); the base migrations F03-37, F02-48, F04-U50, F10-92 and F14-44 (ready by dependency but they need a design note on timestamps and module order: owner and assistant decision); F18-05 and later are blocked; F05-U03 and later need F04-U50. Held: F00-U30.
+
+
+# Part 6: results of api #121 to #123 (documentation only)
+
+Heads read with `git ls-remote`: `draqen-api` main `632c0b93` (part 5 was `b35b46eb`). **No unit count or row changed** (1,259 units, 1,468.0 session-days).
+
+## 28. Merged
+| PR | Unit | Result |
+|---|---|---|
+| #121 | F00-U67 hardening (uncounted) | `migrate.Up` runs the partition creator after the migration files, on the owner connection. Fail closed (code `partition_step_failed`); skipped when `partition_registry` is missing; 2-minute budget. `dq migrate partitions` (ops tag) runs only that step. `partitions.Coverage` and `ReportCoverage` raise an alert for daily tables with under 14 days of coverage. The write gate and tick moved to package `partitions/gate`. `LockTimeout` is clamped to half of `Step`. Runbook `docs/runbooks/partitions.md`. Correction: the bootstrap partitions end 2026-12-24 00:00 UTC (last partition `_2026_12_23`). |
+| #122 | F27-I49 (PARTIAL) | `internal/platform/ports/conformance` with `RunObjectStore`, `RunKeybox`, `RunPushFan`, `RunAIProv`. Wired for fakes, localfs (unsigned and signed), localkey and the awssdk S3 adapter through an in-process stand-in (Floci run once by hand; MinIO not run; neither is in CI). NOT built: queue, scheduler, mailout and mailin suites and the three `.eml` fixtures (no Go port interfaces exist), the Postgres queue suite, the secretstore suite, Keybox on awssdk (no KMS adapter), Vault. |
+| #123 | F24-07, F24-08 | Google (plain HTTPS v3, service account only, no SDK), AWS Translate (SDK, per segment, concurrency 4 by default and 16 at most, `ImportTerminology`; Detect bills a translation) and Bedrock (Converse, strict JSON, hint allowlist; no price table, so cost is nil unless configured). Two `providerimports` allow rows; SDK bumps. |
+
+## 29. Open after #121 and follow-ups (none counted)
+- **#121 OPEN:** no scheduled owner job between deploys (the creator runs only at migrate time); re-homing is only outlined; the coverage alert is not wired to the outbox or to `system.partition_default_used`. Follow-ups: confirm the Lambda or custom-resource timeout is above about 8 minutes plus the file time; `Up` adds no context timeout of its own around the partition step; the `gate` package has no unit tests. The retention PURGE job stays F22 U-10 (not U67).
+- **#122:** localfs best-effort retention past-date `KindInvalid` and the `Head` retain-date checks are no longer covered by tests.
+- **#123:** the adapter cannot verify that placeholders survive (the engine does); token exchange queues concurrent callers.
+
+## 30. Docs changed by this part
+F00 as-built note (U67 hardening, cliff corrected); F27 as-built note (I49 partial); F24 as-built note (F24-07, F24-08); HANDOFF, TODO and ROADMAP lines.
+
+## 31. Open owner questions (new)
+1. Google API key option: unsupported (v3 needs OAuth). Accept service account only?
+2. Assume-role (`role_arn`) for AWS Translate and Bedrock: not built (needs STS). Build it?
+3. Bedrock price and model defaults.
+4. Should the I49 queue suite target `internal/platform/queue` now (no Go port interfaces exist for the other channels)?
+5. A scheduled owner job for partitions between deploys: build now or with F22 U-10?
+
+## 32. Next READY units (api side, proposal)
+| Unit | Size | Note |
+|---|---|---|
+| F24-10 Service orchestration and detect | L | Being built. |
+| F27-I50 S3-compatible ObjectStore adapter | L | Conformance wiring exists for the awssdk stand-in. |
+| F20-U01 Integrations contract and DTOs | S | Check what is left in `contract/integrations.yaml`. |
+| F27-I02 `migrate` bootstrap action for the DB roles | S | Next to the partition step in `migrate`. |
+| F04-U01 and F19-01 contract pastes | S | After the F28 PASTE-LOG. |
+| Base migrations F03-37, F02-48, F04-U50, F10-92, F14-44 | | Ready by dependency; need a design note (timestamps, module order). |
