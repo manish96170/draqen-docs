@@ -1,6 +1,6 @@
 # Base migrations design note: F03-37, F02-48, F04-U50, F10-92, F14-44
 
-Written Dec 9 2026. Scope: how the five base migration units fit the migration rules before any lane builds them. **This note changes no unit count, size, row or decision.** Proposals are marked PROPOSED and need the owner (section 9). Facts come from the unit rows (`docs/tools/work-units/work-units.csv`), `docs/data-model/01` to `05`, `docs/db/migrations-order.md`, `docs/review/stage1/COUNT-CHANGE-PROPOSAL.md`, `DECISIONS-ANSWERED.md` (B47-2, B47-3, B47-5) and `draqen-api` main `dc2972c` (read-only clone).
+Written Dec 9 2026, updated the same day after the owner answered questions 1 and 2 (section 9). Scope: how the five base migration units fit the migration rules before any lane builds them. **This note changes no unit count, size, row or decision.** Proposals are marked PROPOSED and need the owner (section 9). Facts come from the unit rows (`docs/tools/work-units/work-units.csv`), `docs/data-model/01` to `05`, `docs/db/migrations-order.md`, `docs/review/stage1/COUNT-CHANGE-PROPOSAL.md`, `DECISIONS-ANSWERED.md` (B47-2, B47-3, B47-5) and `draqen-api` main `bdc4ff6` (read-only clone; the earlier findings were re-checked against it, nothing in `db/migrations`, `tools/lint/migrationlint` or `internal/platform/migrate` changed since `dc2972c`).
 
 Unit ids as the table writes them: `F02:F02-48`, `F03:F03-37`, `F04:F04-U50`, `F10:U-F10-92`, `F14:U-44`. Each row still says "Proposed / awaiting owner approval (Dec 5 2026, A1)" in its title; the counts were confirmed on Dec 5 2026 (HANDOFF, "confirmed merge and move forward"), the row text was not updated. Sizes, split options and the file lists stay as they are.
 
@@ -10,10 +10,10 @@ All five are `api`, size L, 2.0 days, level 5 or 6. They create the base tables 
 | Unit | Lane | Module folder(s) named in the row | Source steps | Tables | Files |
 |---|---|---|---|---|---|
 | F02-48 | B | `identity` | 01 section 9, steps 2 to 18 | 43 of domain 01 (26 launch, 10 GA, 7 later), without `invitation_shares` and `access_review_items` (F02-02) | 17 |
-| F03-37 | B | `wfc` (not in `modules.yaml`, see 4.1) | 03 section 12, steps 1, 3 to 6, 8, 11 to 14 | 25 of domain 03 (18 launch, 6 GA, 1 later); `workflow_gates` without the `gate_type` FK (B47-3) | 10 `.sql` plus a `config.bump` file (see 5) |
+| F03-37 | B | `config` (answer 1; row says `wfc`) | 03 section 12, steps 1, 3 to 6, 8, 11 to 14 | 25 of domain 03 (18 launch, 6 GA, 1 later); `workflow_gates` without the `gate_type` FK (B47-3) | 10 `.sql` plus a `config.bump` file (see 4) |
 | F04-U50 | B | `issues` | 02 section 11, steps 001 to 014 and 002a | 33 (30 launch, 3 GA), without `rich_text_file_refs` (F05-U03) | 15 |
-| F10-92 | D | `planning`, `views`, `dashboards`, `analytics`, `docs`, `kb` | 04 section 19, steps 1 to 20, 041a, 041b | 71 of domain 04 (15 launch, 52 GA, 4 later) | 8 in `planning`, the rest spread over five modules |
-| F14-44 | D | `service_desk` (not in `modules.yaml`, see 4.1) | 05 section 13, steps 1 to 13 | 40 of domain 05 (23 launch, 17 GA), without `customer_projects`, `email_templates`, `queue_rr_state` | 13 |
+| F10-92 | D | `planning`, `cycles`, `releases`, `views`, `dashboards`, `analytics`, `docs`, `collab`, `kb` (section 5.1; row lists six) | 04 section 19, steps 1 to 20, 041a, 041b | 71 of domain 04 (15 launch, 52 GA, 4 later) | 8 in `planning`, the rest spread over five modules |
+| F14-44 | D | `customers`, `sla`, `desk`, `email` (answer 1; row says `service_desk`) | 05 section 13, steps 1 to 13 | 40 of domain 05 (23 launch, 17 GA), without `customer_projects`, `email_templates`, `queue_rr_state` | 13 |
 
 What else each creates, beyond tables:
 - **F02-48:** triggers `trg_bump_authz_version`, `trg_ensure_owner_exists`, the protected-atom triggers; ENABLE and FORCE RLS; the deferred FKs of step 14; the RLS suite of step 17. Also adds the FKs the platform migrations promised: `workspace_id -> workspaces(id)` on `config_epochs` (`20260101000710`) and on the billing and secret tables (`20260101000730`, "added by the identity base unit (F02-48)"), plus `glossaries.team_id` and `user` references (B47-5, OPEN-FK-1 to OPEN-FK-4 of api #84).
@@ -44,13 +44,13 @@ There is **no row dependency between the five units.** The data-model order (`do
 | F10-92 `issue_planning_fks` | FKs from `issues` to cycles, projects, releases | file name in F10-92 paths |
 | F00-U108 (not one of the five) | adds `workflow_gates.gate_type -> gate_types(key)` after F03-37 (B47-3) | DECISIONS-ANSWERED B47-3 |
 
-Any edge that a build order needs must be an explicit dependency in the table (an owner decision, section 9, question 3). Not changed here.
+Any edge that a build order needs must be an explicit dependency in the table (an owner decision, section 9, question B). Not changed here.
 
 ## 3. What exists in `draqen-api` now
 - `db/migrations/platform/` has 27 files, `20260101000000` to `20260101000820` (U06 baseline, U58 roles and grants, U67 `partition_classes`, U80 `events_sync_audit`, U105 `config_tables`, U112 `billing_vouchers`, `instance_admin_secrets`, `audit_sinks_verifications`, and others). `20260101000500` is `grantBlockAfter` for the lint (section 4).
 - Every other module directory under `db/migrations/` exists with only a `.gitkeep` (58 modules in `modules.yaml`, platform included). **No file of identity, config, issues, planning, views, dashboards, analytics, docs, kb, customers, sla, desk or email is merged yet**, so the first file of each module has no lower bound except the lint format.
-- `modules.yaml` has no entry `wfc` and none named `service_desk`. Existing entries and owners: `identity` F02, `config` F03, `issues` F04, `workflow`, `fields`, `gates` F06, `views` F07, `planning` F10, `docs` F12, `kb` F13, `customers` F14, `sla` F15, `desk` and `email` F16, `dashboards` and `analytics` F23. Every module depends on `platform` only.
-- The runner order is "module order of `modules.yaml`, then version", expand files before any contract file (`internal/platform/migrate/plan.go`, `load.go`). Module order is the order of declaration. **Timestamps order files only inside one module.**
+- `modules.yaml` has no entry `wfc` and none named `service_desk` (rows renamed per section 5.1). Existing entries and owners: `identity` F02, `config` F03, `issues` F04, `workflow`, `fields`, `gates` F06, `views` F07, `planning` F10, `docs` F12, `kb` F13, `customers` F14, `sla` F15, `desk` and `email` F16, `dashboards` and `analytics` F23. Every module depends on `platform` only.
+- The runner order is "module order of `modules.yaml`, then version", expand files before any contract file (`internal/platform/migrate/plan.go`, `load.go`). Module order is a depth-first walk of `modules.yaml` in listing order that emits each module's `depends` first (`LoadModules`), so with `depends: [platform]` everywhere it equals the listing order. **Timestamps order files only inside one module.**
 - U67 (partitions) is merged: `partition_registry` holds `outbox`, `change_log`, `consumer_inbox`, `audit_log`, `audit_payloads` (each with its DEFAULT partition and bootstrap partitions to 2026-12-23 daily and 2027-02 monthly). `20260101000820` added `partition_gate` (one row per partitioned parent) and the function `ops.partition_default_guard()`. The creator runs in every `migrate up` and extends monthly tables 3 months and daily tables 30 days ahead; a failure fails the run. See `docs/runbooks/partitions.md` in `draqen-api`.
 
 ## 4. What `migrationlint` enforces
@@ -61,7 +61,7 @@ Ordering, timestamp and naming rules:
 - **Headers:** `-- +module: <folder name>` must equal the folder; `-- +phase: expand|contract` must equal the file name (`.contract` means contract); `-- +goose Up` required; unknown or repeated markers fail; `-- +release:` must look like `1.4.0`. A contract file has no Down section and must `-- +depends: module@version`.
 - **Unique version per module.** Duplicate versions in one folder fail (the lint and the runner agree).
 - **`timestamp-order` (with `-base origin/main`):** a new file's version must be greater than every version of its module on base. `merged-file-edited` and `merged-file-removed`: a merged file is never edited or removed. This is the rule that makes the "renumber on rebase" instruction of PARALLEL-LANES section 6 mandatory.
-- **`unknown-module`:** a folder under `db/migrations/` that `modules.yaml` does not list fails (this is what `wfc` and `service_desk` would hit). **`stray-file`/loader:** only `.sql` files and `.gitkeep` are allowed in a module folder.
+- **`unknown-module`:** a folder under `db/migrations/` that `modules.yaml` does not list fails (correct for `wfc` and `service_desk`; the rows are renamed, section 5.1). **`stray-file`/loader:** only `.sql` files and `.gitkeep` are allowed in a module folder.
 - **Dependencies:** `+depends` may only name a module in the file's own module closure (`modules.yaml` `depends`), and the target must be applied or planned earlier. Today every module depends on `platform` only.
 
 Content rules that shape these five units:
@@ -71,55 +71,123 @@ Content rules that shape these five units:
 - `function-body`, `unknown-call`, `unsafe-call`, `unclassified`, `policy-alter`, `rls-disable`, `timeout`, `tx-control`: SECURITY DEFINER bodies are analysed fail-closed; ALTER POLICY and RLS disabling are refused; a statement the tokenizer cannot classify is a finding.
 
 Consequences for the units:
-- `config.bump` (F03-37 paths) is not a `.sql` file, so the loader would refuse it. It is a marker in the row; it needs a different place or an owner decision (question 6).
-- F10-92 `<ts>_extensions_and_helpers.sql` (`CREATE EXTENSION btree_gist`, roles `draqen_rollup` and `draqen_public`) meets the closed role matrix (DEC-1); role creation may be refused or belong to lane A (question 7).
-- F14-44 step 5 (`ALTER TABLE issues ADD COLUMN`, in a module other than `issues`) must satisfy `expand-constraint` and the grant block, and it touches F04's table (question 5).
+- `config.bump` (F03-37 paths) is not a `.sql` file, so the loader would refuse it. It is a marker in the row; it needs a different place or an owner decision (question F).
+- F10-92 `<ts>_extensions_and_helpers.sql` (`CREATE EXTENSION btree_gist`, roles `draqen_rollup` and `draqen_public`) meets the closed role matrix (DEC-1); role creation may be refused or belong to lane A (question G).
+- F14-44 step 5 (`ALTER TABLE issues ADD COLUMN`, in a module other than `issues`) must satisfy `expand-constraint` and the grant block, and it touches F04's table (question E).
 
-## 5. Module order, the hour-band rule and deferred FKs
-Hour bands (PARALLEL-LANES section 6): B 04 to 07, C 08 to 11, D 12 to 15, E 16 to 19, F 20 to 23. The rule gives an owner lane one band per module, and the first rule is "a version strictly greater than the newest of that module on `origin/main`".
+## 5. Module names, module order and deferred FKs (owner answers 1 and 2, Dec 9 2026)
 
-Facts that follow from the runner (section 3), and are not in the lane guide:
-1. **Cross-module order is `modules.yaml` order, not timestamp.** The hour band cannot make a file in `identity` run after a file in `issues`. The current order is: platform, auth, identity, config, issues, issuedetail, comments, timelog, attachments, richtext, workflow, fields, gates, filter, views, search, issueviews, sortkey, triage, navigation, myissues, home, planning, cycles, releases, docs, collab, kb, customers, sla, desk, email, ..., dashboards, analytics, ...
-2. **A deferred FK cannot be added from an earlier module.** F02-48 step 14 (FKs to 02, 03, 04, 05 tables) in module `identity` would run before `issues` and `customers` exist, whatever its timestamp. `+depends` on a later module is refused (not in the closure; the target is not planned earlier). So the FK must live in a file of the module that creates the target (the "later migration" rule), or the modules must be reordered or declare dependencies, or the FK must be a contract file that depends on expand files. Same for F04-U50 step 009, F10-92 `issue_planning_fks`, F14-44 step 2.
-3. **Cross-lane module files.** F03-37 (lane B) writes `workflow`, `fields` and `gates` tables (domain 03 statuses, transitions, custom fields), modules owned by F06 (lane C). F10-92 (lane D) writes `views` (F07, C), `dashboards` and `analytics` (F23, F). F14-44 (lane D) writes `sla` (F15, E), `desk` and `email` (F16, E). PARALLEL-LANES says a module belongs to one lane and a lane touches only its own modules. A unit that writes there either breaks that rule or must be re-homed (question 4).
+### 5.1 Module names (ANSWERED: rename, do not add)
+`modules.yaml` has no `wfc` and no `service_desk`; `unknown-module` is right. The rows' paths are renamed to existing modules, chosen by the tables a migration creates (data-model docs and the feature docs' ownership statements), not by feature id. This note renames only in its own text; the unit rows still carry the old paths until the sync session edits them (section 9, question A).
 
-## 6. Proposed timestamps (PROPOSED, needs owner approval)
-Rule used: the first free date after the claim PR merges, hour band of the lane that implements the unit, one file per minute in the step order of the data-model migration plan (so SS is `00`), and every module of the unit uses the same time of day. The date `20261210` is a placeholder: the builder checks `origin/main` before committing and uses a later date if a newer file is already merged (the lint refuses otherwise). Later feature units in the same module use a **later date or later hour** than the base unit; a base unit must therefore merge before the first F02-02, F06-01, F14-U-01, F16-U01 style unit of its module.
+| Unit | Module(s) by tables | Tables | Finding |
+|---|---|---|---|
+| F02-48 | `identity` | all 43 | 01 section 9 names `db/migrations/identity/`. The 01 tables of F01 (`auth_*`, sessions), F19 (`api_keys`, `oauth_*`), F25 (`instance_*`) and F22 (`access_reviews`) have modules (`auth`, `apikeys`, `oauth`, `instance`, `security`) but the row puts them in `identity`; kept, because they are 01 tables created by one base unit and the docs say `identity/`. |
+| F03-37 | `config` (owner answer) | all 25 | Includes `workflow_transitions`, `workflow_transition_acl`, `workflow_gates`, `status_visibility`, `status_deletion_plans`, `custom_field_*`, `field_configs`: names that sound like `workflow` and `fields` (F06). They stay in `config` by the owner answer. `workflows`, `statuses` and the two `*_role_defaults` tables are F06-01 (steps 2 and 7), so they go to `workflow`. `setting_defs`, `settings`, `config_epochs`, `config_drafts`, `config_versions` are already in `platform`. |
+| F14-44 | `customers` 10, `sla` 13, `desk` 9, `email` 8 (40) | see section 1 | Not one module. F15 doc: "F15 owns SLA policies, calendars, holidays ... (module `sla`); customers and tiers are F14 and the agent desk is F16". F16 section 3.1 puts canned responses, macros, CSAT and presence under the desk, email tables under `email`. `csat` appears in 05 as a service-contract module name but has no `modules.yaml` entry; its three tables go to `desk` (F16 section 3.1). `customers`: `customer_tiers`, `customers`, `customer_health_configs`, `customer_domains`, `customer_contacts`, `customer_requests`, `customer_request_issues`, `customer_notes`, `customer_merges`, `customer_merge_items`. `sla`: `calendars`, `calendar_hours`, `holidays`, `sla_calendar_assignments`, the six `sla_*` policy tables, `issue_sla`, `issue_sla_pauses`, `sla_overrides`. |
+| F10-92 | `planning`, `cycles`, `releases`, `views`, `dashboards`, `analytics`, `docs`, `collab`, `kb` | 71 | The row names planning, views, dashboards, analytics, docs, kb. By tables, `cycles` (and `cycle_*`, `member_capacity`) belong to module `cycles` and `versions`, `issue_versions`, `releases` to `releases` (both F11), and `doc_updates`, `doc_snapshots`, `doc_rooms`, `collab_connections` to `collab` (F12). 04 section 19 itself files them under `planning/` (steps 4, 6) and `docs/` (step 15). |
+| F04-U50 | `issues` | all 33 | No change. `rich_text_file_refs` (F05-U03) is `richtext`. |
+
+**New modules:** none proposed. Candidates looked at and rejected: `csat` (3 tables, F16, fits `desk`), `presence` (1 table, fits `desk`). Any new entry would be a separate small lane A PR with owner and `depends`; none is listed here.
+
+### 5.2 How the runner orders (re-verified against api `bdc4ff6`)
+- Order is `modules.yaml` order after a depth-first pass: `LoadModules` visits modules in listing order and emits each module's `depends` first, so **declaring `depends` moves a parent before its child without editing the listing**. Then version inside a module. Today every module depends only on `platform`, so order is the listing order.
+- Per-file `-- +depends: module@version` is for contract files only (`parse.go`), and the planner needs the target module in the file's module closure, so it is no way around module order. Contract files are not used for baseline FKs: they run only with `Options.Contract`, are gated by `min_compatible_release`, and a fresh install must have the FK.
+
+### 5.3 FK rule (ANSWERED)
+(a) parent first (default): the referenced module sorts earlier, the child module lists it in `depends`, the FK sits in the child's own `CREATE TABLE`. (b) mutual or cyclic references: the FK is added in the later module's own migration as `ALTER TABLE ... ADD CONSTRAINT ... NOT VALID`, then `VALIDATE CONSTRAINT` (the lint already requires `NOT VALID` on an existing table). No contract files.
+
+Analysis: FKs of the tables of the five units (and the F06-01 tables they touch) from `docs/db/schema.json`, tables assigned to modules as in 5.1. The FK graph of the unit modules is **one cycle group** (identity, config, issues, workflow, planning, cycles, docs, customers, sla, email are mutually reachable), so a pure parent-first order does not exist and (b) is unavoidable for some FKs. Counting backward FKs (the child's module sorts before the parent's):
+- **R0, no reorder (today's listing): 44 FKs need (b).**
+- **R1, proposed minimal reorder: 21 FKs need (b).** R1 is five `depends` declarations that move `config` after `workflow` and `sla`, `sla` after `workflow`, `planning` right after `identity`, `customers` after `config`, `desk` after `email`. An exhaustive search of the ten-module cycle group found no order below 21 backward FKs by count (the optimum is as far from today's order as R1 is), so R1 is the smallest change that gets there. The count is of FKs, not importance.
+
+R1 resulting order of the relevant modules: platform, auth, identity, planning, issues, issuedetail, comments, timelog, attachments, richtext, workflow, sla, config, customers, fields, gates, filter, views, search, issueviews, sortkey, triage, navigation, myissues, home, cycles, releases, docs, collab, kb, email, desk, then the rest as listed today (dashboards and analytics keep their place, after everything they reference).
+
+R1 `depends` to declare (only edges that are forward under R1; each also keeps `platform`): planning [identity]; issues [identity, planning]; workflow [identity, planning, issues]; sla [identity, issues, workflow]; config [identity, issues, workflow, sla]; customers [identity, issues, sla, config]; views [identity, issues, customers]; cycles [identity, issues, workflow]; releases [identity, planning, issues]; docs [identity, planning, customers, cycles]; collab [identity, docs]; kb [identity, issues, releases]; email [identity, issues, customers]; desk [identity, issues, config, customers, email]. These come from the FKs of the tables listed in 5.1 only; FKs of tables of other units (F05, F06 beyond F06-01, F07 to F09, F11 to F13, F15 to F23) may add more edges and must be re-checked when each lands.
+
+**A reorder shifts the run order of every module after the moved ones. It is an owner decision and is only presented here; `modules.yaml` is not touched, and no unit count changes.**
+
+FK table (groups by module pair; counts from the schema; "R1 reorder needed" says whether option (a) works only because of R1; "writer" is the unit whose module holds the file for (b), that is the later module's unit):
+
+| FKs (child table → parent) | Referencing module | Referenced module | Option under R1 | R1 reorder needed | Option under R0 | (b) file lives in / writer |
+|---|---|---|---|---|---|---|
+| team_issue_types→issue_types, issue_templates; field_configs, effective_field_configs→issue_types; branding→files; field_change_backups→issues (8) | config | issues | a | yes (config after issues; today also after) | a | none (already ordered) |
+| status_deletion_plans, status_visibility, team_issue_types, workflow_gates, workflow_transitions→workflows, statuses (8) | config | workflow | a | yes (workflow before config) | b | R0: `workflow` (F06-01) |
+| team_issue_types→sla_policies (1) | config | sla | a | yes | b | R0: `sla` (F14-44) |
+| customer_tiers→calendars, sla_policies; customers→sla_policies (3) | customers | sla | a | yes | b | R0: `sla` (F14-44) |
+| csat_surveys→email_messages (1) | desk | email | a | yes | b | R0: `email` (F14-44) |
+| documents→customers (1) | docs | customers | a | yes (customers before docs) | b | R0: `customers` (F14-44) |
+| share_links→customers (1) | views | customers | a | yes | b | R0: `customers` (F14-44) |
+| issues→projects, milestones; security_default_rules→projects (3) | issues | planning | a | yes (planning before issues) | b | R0: `planning` (F10-92) |
+| project_role_defaults→projects (1) | workflow | planning | a | yes | b | R0: `planning` (F10-92) |
+| project_resources→files; projects→issues (2) | planning | issues | **b** | no | a | `issues` (F04-U50) |
+| team_role_defaults, project_role_defaults→custom_field_defs (2) | workflow | config | **b** | no | a | `config` (F03-37) |
+| issues→statuses (1) | issues | workflow | **b** | no | b | `workflow` (F06-01) |
+| teams→workflows (1) | identity | workflow | **b** | no | b | `workflow` (F06-01) |
+| domain_join_rules, workspace_members, invitations, groups, view_as_sessions, issue_shares→customers (6) | identity | customers | **b** | no | b | `customers` (F14-44) |
+| invitation_shares, issue_shares→issues (2) | identity | issues | **b** | no | b | `issues` (F04-U50); `invitation_shares` is created by F02-02 |
+| issues→customers, customer_contacts (2) | issues | customers | **b** | no | b | `customers` (F14-44) |
+| issues→cycles (1) | issues | cycles | **b** | no | b | `cycles` (F10-92) |
+| issues→intake_sources; comments→email_messages (2) | issues | email | **b** | no | b | `email` (F14-44) |
+| customer_requests→email_messages (1) | customers | email | **b** | no | b | `email` (F14-44) |
+| cycles→documents (1) | cycles | docs | **b** | no | b | `docs` (F10-92) |
+| 18 FKs of platform tables (`settings`, `config_drafts`, ... →`users`, `workspaces`) | platform | identity | **b** | no (platform is always first) | b | `identity` (F02-48), as the platform file headers promise |
+| `glossaries`→customers (1) | platform | customers | **b** | no | b | `customers` (F14-44) (B47-5) |
+
+Notes on the table: (1) the table lists only FKs between the five units' tables, the F06-01 tables and platform. FKs to tables that other units create (for example `*→import_jobs`, `*→integrations`, `workflow_gates→gate_types`, `issues→archive_manifests`, `webhooks→oauth_apps`) point at `platform` (F00 units U108 to U111, not merged yet) or at later modules; a child in a non-platform module referencing a platform table is always (a). The ones whose parent is a later module need the same (b) treatment by the unit that creates the parent. (2) `managed_secrets→versions` in the extracted graph is an extraction artefact (a platform table's own version table), not `releases`; the platform migrations already own it. (3) Because the platform runs first, the B47-3 reason "03 is applied before 06" no longer holds in the runner (platform is first, so `gate_types` exists before `config`); once U108 is merged F03-37 could add the `gate_type` FK itself. B47-3 is unchanged here (section 9, question D).
+
+Consequences for the units: F02-48 step 14 shrinks to FKs whose parent is earlier (platform→identity stays in `identity`); F04-U50 step 009 shrinks to the (b) FKs *into* `issues` plus the (a) ones; F10-92 `issue_planning_fks` disappears as a separate file under R1 (planning precedes issues, so F04-U50 owns those FKs inline) but `issues→cycles` becomes a (b) file in `cycles`; F14-44 step 2 FKs (customers to sla) become inline (a) under R1. Each (b) file is a small `<ts>_fk_<child>_<parent>.sql` in the later module with `NOT VALID` then `VALIDATE`, in one transaction per file (small tables on a fresh install).
+
+### 5.4 PROPOSED lint rule `fk-module-order` (not built)
+Fail when a foreign key (inline `REFERENCES` or `ADD CONSTRAINT ... FOREIGN KEY`) in a file of module C references a table created in module P and:
+1. P sorts after C in the `LoadModules` order (the runner would apply the child first); or
+2. P is not `platform`, P is not C, and P is not in C's `depends` closure (order would then hold only by accident of the listing); or
+3. C is `platform` and P is not `platform` (a platform file cannot reference a later module; the FK belongs in P's migration).
+The rule needs table-to-module, which `tenants` already tracks per file (`table.file`, `fk.ref`), and the module closure from `migrate.Closure`. A table created in the same module is exempt; an `ADD CONSTRAINT` in P's own file that references a table of an earlier module is fine. Tests: forward FK, backward FK, FK to an undeclared module, FK to `platform`, platform file referencing a module, ALTER in the later module (pass). It is a lane A change in `tools/lint/migrationlint` (not in these units) and its rows would be a new unit or part of an existing lint unit (owner decision, not counted here).
+
+## 6. Proposed timestamps (PROPOSED, needs owner approval; updated for sections 5.1 and 5.3)
+Rule used: the first free date after the claim PR merges (placeholder `20261210`; the builder checks `origin/main` and takes a later date if the module already has a newer file, because `timestamp-order` refuses otherwise), the hour band of the **module owner's** lane where the module is not the implementing lane's (open, question C), one file per minute in step order (SS `00`), the same time of day in every module of one unit. Timestamps order files only inside a module, so the (b) FK files are ordered after the tables they constrain by living in the later module and being newer than its create files. Later feature units in a module use a later date or hour than the base unit, so a base unit merges before the first other unit of its modules.
 
 | Unit | Module | Files | Proposed versions | Notes |
 |---|---|---|---|---|
-| F02-48 | `identity` | 17 (steps 2 to 18) | `20261210040000` to `20261210041600`, step n at minute n-2 | Step 14 FKs split per section 5 fact 2. F02-02 later continues at a later date. |
-| F03-37 | `config` (name of `wfc` is open) | 10 | `20261210050000` to `20261210050900` | If the files must go to `workflow`, `fields`, `gates` (lane C), same times, but the lane problem of section 5 fact 3 applies. |
-| F04-U50 | `issues` | 15 (steps 001 to 014, 002a) | `20261210060000` to `20261210061400` | The `CONCURRENTLY` index file is `-- +notx`; U36 `012_issues_restrictive_policy` name clash unresolved. |
-| F14-44 | `customers`, `sla`, `desk`, `email` (name of `service_desk` is open) | 13 | `20261210130000` to `20261210131200` | Starts after F04-U50 and F03-37 (step 5 and 12). |
-| F10-92 | `planning`, `views`, `dashboards`, `analytics`, `docs`, `kb` | 8 in `planning`, the rest per module | `20261210120000` to `20261210120700` in `planning`; same times in the others | Placed last in domain order. Needs F04-U50 for `issue_planning_fks`. |
+| F02-48 | `identity` | 17 create files (steps 2 to 18, step 14 reduced to the FKs of 5.3) | `20261210040000` to `20261210041600` (step n at minute n-2) | Lane B. Also the (b) files `fk_*_identity` for the 18 platform FKs (after the create files, `...0417` onward). Under R1, `identity` has no (a) parent besides `platform`. |
+| F03-37 | `config` | 10 `.sql` (one per step 1, 3 to 6, 8, 11 to 14) | `20261210050000` to `20261210050900` | Lane B, all in `config`. `config.bump` is not a `.sql` file (question F). Plus the (b) file for `workflow` role defaults→`custom_field_defs` is F06-01's, in `config` after the create files (`...0910`, lane C writer, or lane B: question C). |
+| F04-U50 | `issues` | 15 (steps 001 to 014, 002a) | `20261210060000` to `20261210061400` | Lane B. (b) files into `issues` (planning→issues, identity→issues): `...0615`, `...0616`. Name clash of F04-U36 `012_issues_restrictive_policy` still open. |
+| F14-44 | `customers` (10 tables), `sla` (13), `desk` (9), `email` (8) | 13 steps spread over four modules | `customers` `20261210130000`..; `sla` `20261210131000`..; `desk`/`email` same day; exact minute per step | Lane D owns `customers` (F14); `sla`, `desk`, `email` belong to lane E (F15, F16). Under the module answer this is the largest cross-lane case (question C). (b) files into `customers` (identity→customers 6, issues→customers 2, platform `glossaries`) and into `email` (issues, customers). |
+| F10-92 | `planning` (hour 12), then `cycles`, `releases`, `views`, `dashboards`, `analytics`, `docs`, `collab`, `kb` | 8 in `planning`, the rest per module | `20261210120000` to `20261210120700` in `planning`; same times in the others | Lane D. `cycles`, `releases`, `views` are lane C modules; `dashboards`, `analytics` lane F. Under R1 `planning` precedes `issues`, so F10-92 does not depend on F04-U50 for the planning-to-issues FKs. (b) files into `cycles` (issues→cycles) and `docs` (cycles→documents). |
 
-Why this works under the rule: the five units write no common module (once the module names are fixed), so no pair can fail `timestamp-order` against another, and different bands cannot collide in a shared module (for example `issues`: lane B 06h, F14-44 step 5 in lane D band 13h would be greater, which is also what the lint needs).
+Suggested claim order (unchanged except the new reason): F02-48, F03-37 (needs `identity` for `teams`), F04-U50, F10-92, F14-44. Under R1 the run order is identity, planning, issues, workflow, sla, config, customers, ..., so F10-92's `planning` files must land before F04-U50's FKs into `projects` are exercised in the integration test, even though row dependencies do not say so (section 2).
 
 ## 7. Partitions (U67) and the base units
 - **Partitioned tables in these units:** `issue_events` (02, monthly, first 3 partitions in the unit); in 04 `planning_events`, `dashboard_schedule_runs`, `daily_issue_stats`, `daily_time_stats` and `daily_issue_level_counts` are monthly range partitioned (the other rollup tables of section 12 need the same check by the F10 builder). Domain 05 has no partitioned table named in the docs I read (to be checked by the F14 builder).
 - **What each such table must add:** the `INSERT INTO partition_registry` (rule `partition-registry`) with class S, M or L; a DEFAULT partition with ENABLE and FORCE RLS; a `partition_gate` row; and the `ops.partition_default_guard` trigger on the DEFAULT partition (the pattern of `20260101000820`; the lend-EXECUTE note in that file's header applies). `partition_registry` only knows platform tables today, so these are the first non-platform registrations.
-- **Bootstrap window:** the two platform daily tables' bootstrap partitions end on 2026-12-23. The base units will merge around that date; their monthly tables get 3 months from the creator on the first deploy. No unit has a date-sensitive bootstrap of its own beyond "first three monthly partitions" (F04-U50), which should be created for the months of the merge date, not hard-coded 2026 months. Open question 8.
+- **Bootstrap window:** the two platform daily tables' bootstrap partitions end on 2026-12-23. The base units will merge around that date; their monthly tables get 3 months from the creator on the first deploy. No unit has a date-sensitive bootstrap of its own beyond "first three monthly partitions" (F04-U50), which should be created for the months of the merge date, not hard-coded 2026 months. Open question H.
 
 ## 8. Conflicts and risks across lanes B to D
-1. **Module names do not exist** (`wfc`, `service_desk`): the lint fails with `unknown-module`. Fix is a docs row/paths decision plus a lane A `modules.yaml` change, or a rename in the rows. Not done here (shared file and row change).
-2. **Deferred FKs** cannot be ordered by timestamp (section 5). Four of the five units have them. Wrong handling shows only when the whole tree is applied on an empty database (a dbtest), not in per-unit CI, so it can pass review and fail at integration.
-3. **Cross-lane writes** (section 5 fact 3): three of the five units touch modules of lanes C, E and F. Two lanes then edit one module folder, which `timestamp-order` serialises (second PR must renumber).
-4. **One file name per ts per module.** F10-92 and F14-44 name files with the placeholder `<ts>_*.sql`, which also means two builders that pick "now" can collide by second inside one module. Using the proposed minute steps avoids it.
-5. **F04 name clash:** F04-U36 names `db/migrations/02/012_issues_restrictive_policy.sql` (an obsolete layout: `02`, three digits, no timestamp) while step 012 of 02 is `reassign_user`. Real names must be `<14 digits>_<name>.sql` under `issues/`; which step wins is the row's own "Missing specification".
-6. **Size and review load:** each unit is 15 to 71 tables, 8 to 17 files, in one PR (CLAUDE: one unit per PR). F10-92 is called "the least credible size" in COUNT-CHANGE-PROPOSAL (about 5 days at the U81 rate), with a split listed there. Counts stay.
-7. **Order dependence on F00:** F03-37 does not depend on U108 (B47-3) and U108 depends on F03-37; if the owner reverses that, F03-37 waits for F00 units of lane A.
-8. **Lane F modules** (`dashboards`, `analytics`) will be written by F10-92 before lane F's F23 units start; F23-U19 and its siblings must wait for F10-92 or the base files must be renumbered. Same for `docs` (F12-U01) and `kb` (KB-01).
-9. **Grant block and role matrix:** F10-92 step 1 creates roles; the lint's closed role matrix refuses role creation outside the platform module and `grant-block` demands per-table grants for roles that do not exist yet if the role migration is late.
+1. **Module names** (was risk 1): resolved by rename (5.1); the rows' paths still say `wfc` and `service_desk` until the owner approves a row edit (question A).
+2. **Module order and FKs:** 44 backward FKs under today's order, 21 under R1; each backward FK needs a `NOT VALID` plus `VALIDATE` file in the later module, written by the unit that creates the parent module. Wrong handling shows only when the whole tree is applied on an empty database (a dbtest), not in per-unit CI. The proposed `fk-module-order` lint rule (5.4) would catch it per PR.
+3. **Cross-lane writes:** F03-37 now stays in lane B (`config`). F14-44 writes `sla`, `desk`, `email` (lane E), F10-92 writes `cycles`, `releases`, `views` (lane C), `dashboards`, `analytics` (lane F). `timestamp-order` serialises two PRs in one module (the second renumbers).
+4. **A `modules.yaml` reorder is shared and global:** it changes the run order of modules between the moved ones and every module that depends on them; any lane's unit tests that apply the whole tree are affected. Lane A should land it before the first base unit merges.
+5. **Same-second file names** in one module (placeholder `<ts>`): the minute steps of section 6 avoid it.
+6. **F04 name clash:** F04-U36 names `db/migrations/02/012_issues_restrictive_policy.sql` (old layout) while 02 step 012 is `reassign_user`; real names are `<14 digits>_<name>.sql` under `issues/`.
+7. **Size and review load:** 15 to 71 tables and 8 to 17 files per PR; F10-92 is the least credible size (COUNT-CHANGE-PROPOSAL). Counts stay. The (b) FK files add files to some units (not rows, not counts).
+8. **F00 order:** B47-3 makes U108 depend on F03-37; the runner's order (platform first) would allow the reverse (question D).
+9. **Grants and roles:** F10-92 step 1 creates roles; the closed role matrix and `grant-block` apply, and only lane A touches `platform` (question G).
 
-## 9. OPEN QUESTIONS for the owner
-1. **Module names.** Rename `wfc` to the existing modules (`config`, `workflow`, `fields`, `gates`), or add `wfc`; and `service_desk` to (`customers`, `sla`, `desk`, `email`) or add it. Which? (The rows and `modules.yaml` disagree; `modules.yaml` is a shared lane A file.)
-2. **Deferred FKs.** Choose: (a) each FK lives in the later module that creates the target, (b) `modules.yaml` order or `depends` is changed so the earlier module may depend on later ones (a cycle between identity and issues is impossible), or (c) one integration module or contract-phase files for all cross-domain FKs. Which, and who owns the FK files of F02-48 step 14 and F04-U50 step 009?
-3. **Explicit unit edges.** Should the table get dependencies for the edges in section 2 (F04-U50 after F03-37 and F02-48; F14-44 after F04-U50 and F03-37; F10-92 after F04-U50)? That changes rows and possibly the critical path (28.5 days), so it needs your decision, as B47-5 did.
-4. **Cross-lane module writes.** May a unit of lane B, D write into a module owned by lane C, E, F for the base files (one-time, with the module owner's lane told in its DECISIONS), or must the units be split by module owner (a count change), or should the base files be re-homed to the owner lane's hour band?
-5. **F14-44 step 5** (columns on `issues`): file in module `issues` (lane B) or in F14's module? It affects who may edit the table definition.
-6. **`config.bump`** of F03-37: what is it (a settings epoch bump?) and where does it live, since the loader accepts only `.sql`?
-7. **Roles in F10-92 step 1** (`draqen_rollup`, `draqen_public`): created in `platform` by lane A (U58 matrix) or allowed in the `planning` module? The closed role matrix decides, and only lane A touches `platform`.
-8. **Partition bootstrap:** one rule for the first three monthly partitions (relative to the migration date, created by the U67 creator, not hard-coded months) and who registers `issue_events` and the 04 tables in `partition_registry` and `partition_gate`?
-9. **Date and order of the five claims.** Confirm the order F02-48, F03-37, F04-U50, F14-44, F10-92 and the placeholder date and hours of section 6, or give your own.
-10. **Row text.** The rows still say "Proposed / awaiting owner approval (Dec 5 2026, A1)". Update the wording (a row edit) or leave it? No count changes in either case.
+## 9. Owner questions
+**Answered Dec 9 2026 (recorded here as given; remaining owner action stated):**
+1. **Module names: ANSWERED, rename, do not add.** F03-37 goes into `config`. F14-44 goes into `customers`, `sla`, `desk`, `email` by table (5.1). No new module proposed. *Remaining for the owner:* approve the row edit (path text only, no counts), see A.
+2. **Deferred FKs: ANSWERED, fix module order first, fall back to `ADD CONSTRAINT ... NOT VALID` then `VALIDATE` in the later module, no contract files.** The FK table and the proposed reorder R1 are in 5.3. *Remaining for the owner:* approve R1 (five `depends` additions in `modules.yaml`, 44 to 21 backward FKs), or choose R0 (no reorder, 44 (b) FKs), or name another order. The reorder is not done here.
+
+**Open (3 to 10 of the first version, kept, renumbered where the answers changed them):**
+- **A. Row edit.** The five rows still name `wfc`, `service_desk` and (F10-92) put cycles and releases in `planning`. May the sync session change the path text of the rows to the modules of 5.1? No count changes.
+- **B. Explicit unit edges.** Add dependencies for the implicit edges of section 2 and, under R1, "F10-92 planning files before F04-U50 FKs into `projects`"? This changes rows and possibly the critical path (28.5 days).
+- **C. Cross-lane module writes.** May F14-44 (D) write `sla`, `desk`, `email` (lane E), and F10-92 (D) write `cycles`, `releases`, `views` (C), `dashboards`, `analytics` (F)? Or split the units by module owner (a count change), or give the base files to the owner lane's hour band? Same question for the (b) FK files: which unit writes them (the parent module's unit, as proposed) and which hour band they use.
+- **D. B47-3.** Keep "F00-U108 adds `workflow_gates.gate_type`" or let F03-37 depend on U108 and keep the FK (the runner puts platform first)?
+- **E. F14-44 step 5** (columns on `issues`): file in `customers`/`desk` or in `issues`? It affects who may edit the table definition. Under (b) the FKs on those columns go to `customers` and `email` anyway.
+- **F. `config.bump`** of F03-37: what is it and where does it live, since only `.sql` files load?
+- **G. Roles in F10-92 step 1** (`draqen_rollup`, `draqen_public`): created in `platform` by lane A or allowed in `planning`? The closed role matrix decides.
+- **H. Partition bootstrap:** one rule for the first three monthly partitions (relative to the migration date, created by the U67 creator, not hard-coded months), and who registers `issue_events` and the 04 tables in `partition_registry` and `partition_gate`?
+- **I. Claim order and dates:** confirm the order and the placeholder dates and hours of section 6.
+- **J. Lint rule:** may lane A add `fk-module-order` (5.4) and who owns it (a new unit or an existing lint unit)?
+- **K. Row text.** The rows still say "Proposed / awaiting owner approval (Dec 5 2026, A1)". Update or leave?
