@@ -5,6 +5,8 @@ Remaining: ~261 session-days (Dec 9 2026 snapshot). Migration hours 20 to 23.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
 
 ## Open
+- **F24-10 (api #124):** batch first-attempt segments; split oversized segments into sentences; hook in the scope-switch gate (F24-27) and regional target normalisation; add `whatlanggo` v1.0.1 (MIT) to the licence audit.
+
 - **Router nits (after ui #15):** normalise the leading slash of `base-path`; dedupe repeated `outside_base_path` events; `validateBranding` should be stricter. Closed in ui #15: hash on a standalone start, failed `popstate` history, `base-path` read once, `Link` with `download`. Boot chunk is at its 26.3 KB limit (zero headroom; OWNER to confirm).
 - **UI unit slices not done (rows stay open):** F26-U07 shortcut help dialog, `build-shortcuts`, prefs UI; F26-U09 real SDK client, worker token RPC, slices `ui`, `prefs`, `nav`, `i18n`; F26-U21 collapsible and resizable rail, sidebar customisation and prefs, workspace and user menus, history buttons, settings shell page, customer layout; F26-U25 telemetry, perf, HUD, route fallback for chunk-load failures; F01-U20 real provider (F01-U21).
 - **Mock identity provider** ships as a lazy chunk until F01-U21 replaces it; host-mode `currentProfile` uses it.

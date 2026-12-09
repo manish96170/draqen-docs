@@ -7,4 +7,5 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
-(none yet)
+- OWNER (F04 contract, sync 4): batch size 250 (F04 batch text, RULE-41, U14) or 500 (F04 4.11 cost line)? Also: conditional or multi-atom `x-permissions` convention; Idempotency-Key on which mutations.
+
