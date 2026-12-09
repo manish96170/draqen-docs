@@ -1,5 +1,7 @@
 # Feature-doc decisions answered by the product owner (running log)
 
+> **Lane sessions (from Dec 9 2026):** new entries from lane sessions go to the per-lane files `docs/build/lanes/<A..F>/{HANDOFF,TODO,DECISIONS}.md` (see `docs/build/PARALLEL-LANES.md`). The sync session consolidates them into this file.
+
 Applied by a patch pass over the F docs, design-system, ci-cd and data model after all batches. Source list: `DECISIONS-FDOCS.md`.
 
 ## Batch 1 (Nov 17)

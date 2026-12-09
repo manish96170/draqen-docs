@@ -1,0 +1,8 @@
+# Default owner. Lanes are documented in docs/build/PARALLEL-LANES.md.
+# Lane A: platform, infra, SDKs, billing (F00, F25, F27, F28)
+# Lane B: identity and issues core (F01 to F05)
+# Lane C: workflow, views, triage, cycles (F06 to F09, F11)
+# Lane D: planning, docs, knowledge base, customers (F10, F12, F13, F14)
+# Lane E: desk, automation, integrations (F15 to F20)
+# Lane F: data, analytics, UI shell, translation (F21 to F24, F26, F29)
+* @manish96170
