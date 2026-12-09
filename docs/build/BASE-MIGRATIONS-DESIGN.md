@@ -1,6 +1,6 @@
 # Base migrations design note: F03-37, F02-48, F04-U50, F10-92, F14-44
 
-Written Dec 9 2026, updated the same day after the owner answered questions 1 and 2, approved the defaults for the rest and answered question F (section 9). Scope: how the five base migration units fit the migration rules before any lane builds them. **This note changes no unit count, size, row or decision.** Proposals are marked PROPOSED and need the owner (section 9). Facts come from the unit rows (`docs/tools/work-units/work-units.csv`), `docs/data-model/01` to `05`, `docs/db/migrations-order.md`, `docs/review/stage1/COUNT-CHANGE-PROPOSAL.md`, `DECISIONS-ANSWERED.md` (B47-2, B47-3, B47-5) and `draqen-api` main `bdc4ff6` (read-only clone; the earlier findings were re-checked against it, nothing in `db/migrations`, `tools/lint/migrationlint` or `internal/platform/migrate` changed since `dc2972c`).
+Written Dec 9 2026, updated the same day after the owner answered questions 1 and 2, approved the defaults for the rest and answered question F (section 9). Scope: how the five base migration units fit the migration rules before any lane builds them. **This note changes no unit count, size, row or decision.** Proposals are marked PROPOSED and need the owner (section 9). Facts come from the unit rows (`docs/tools/work-units/work-units.csv`), `docs/data-model/01` to `05`, `docs/db/migrations-order.md`, `docs/review/stage1/COUNT-CHANGE-PROPOSAL.md`, `DECISIONS-ANSWERED.md` (B47-2, B47-3, B47-5) and `draqen-api` main `20176800` (read-only clone; the earlier findings were re-checked against it; since `dc2972c` only api #132 changed `db/migrations/modules.yaml` and `tools/lint/migrationlint`, section 5.7).
 
 Unit ids as the table writes them: `F02:F02-48`, `F03:F03-37`, `F04:F04-U50`, `F10:U-F10-92`, `F14:U-44`. Each row still says "Proposed / awaiting owner approval (Dec 5 2026, A1)" in its title; the counts were confirmed on Dec 5 2026 (HANDOFF, "confirmed merge and move forward"), the row text was not updated. Sizes, split options and the file lists stay as they are.
 
@@ -42,7 +42,7 @@ There is **no row dependency between the five units.** The data-model order (`do
 | F14-44 step 5 columns on `issues` | needs `issues` from F04-U50 | F14-44 acceptance |
 | F14-44 step 12 blueprint | needs `blueprints` from F03-37 | F14-44 acceptance |
 | F10-92 `issue_planning_fks` | FKs from `issues` to cycles, projects, releases | file name in F10-92 paths |
-| F00-U108 (not one of the five) | adds `workflow_gates.gate_type -> gate_types(key)` after F03-37 (B47-3) | DECISIONS-ANSWERED B47-3 |
+| F00-U108 (not one of the five) | creates `gate_types`; F03-37 adds `workflow_gates.gate_type -> gate_types(key)` itself (decision D, section 9; B47-3 reversed) | section 9, D |
 
 Any edge that a build order needs must be an explicit dependency in the table (decided as the minimal set of 5.5; the rows are not edited here, section 9, B).
 
@@ -51,7 +51,7 @@ Any edge that a build order needs must be an explicit dependency in the table (d
 - Every other module directory under `db/migrations/` exists with only a `.gitkeep` (58 modules in `modules.yaml`, platform included). **No file of identity, config, issues, planning, views, dashboards, analytics, docs, kb, customers, sla, desk or email is merged yet**, so the first file of each module has no lower bound except the lint format.
 - `modules.yaml` has no entry `wfc` and none named `service_desk` (rows renamed per section 5.1). Existing entries and owners: `identity` F02, `config` F03, `issues` F04, `workflow`, `fields`, `gates` F06, `views` F07, `planning` F10, `docs` F12, `kb` F13, `customers` F14, `sla` F15, `desk` and `email` F16, `dashboards` and `analytics` F23. Every module depends on `platform` only.
 - The runner order is "module order of `modules.yaml`, then version", expand files before any contract file (`internal/platform/migrate/plan.go`, `load.go`). Module order is a depth-first walk of `modules.yaml` in listing order that emits each module's `depends` first (`LoadModules`), so with `depends: [platform]` everywhere it equals the listing order. **Timestamps order files only inside one module.**
-- U67 (partitions) is merged: `partition_registry` holds `outbox`, `change_log`, `consumer_inbox`, `audit_log`, `audit_payloads` (each with its DEFAULT partition and bootstrap partitions to 2026-12-23 daily and 2027-02 monthly). `20260101000820` added `partition_gate` (one row per partitioned parent) and the function `ops.partition_default_guard()`. The creator runs in every `migrate up` and extends monthly tables 3 months and daily tables 30 days ahead; a failure fails the run. See `docs/runbooks/partitions.md` in `draqen-api`.
+- U67 (partitions) is merged: `partition_registry` holds `outbox`, `change_log`, `consumer_inbox`, `audit_log`, `audit_payloads` (each with its DEFAULT partition and bootstrap partitions to 2026-12-23 daily and 2027-02 monthly). `20260101000820_partition_classes.sql` added `partition_gate` (one row per partitioned parent) and the function `ops.partition_default_guard()`. The creator runs in every `migrate up` and extends monthly tables 3 months and daily tables 30 days ahead; a failure fails the run. See `docs/runbooks/partitions.md` in `draqen-api`.
 
 ## 4. What `migrationlint` enforces
 Source: `tools/lint/migrationlint` (rules in `main.go`, `rules*.go`, `git.go`, `tenant*.go`, `grantblock.go`, `policy.go`) and `internal/platform/migrate/parse.go` (the same file checks run in the runner).
@@ -90,7 +90,7 @@ Consequences for the units:
 
 **New modules:** none proposed. Candidates looked at and rejected: `csat` (3 tables, F16, fits `desk`), `presence` (1 table, fits `desk`). Any new entry would be a separate small lane A PR with owner and `depends`; none is listed here.
 
-### 5.2 How the runner orders (re-verified against api `bdc4ff6`)
+### 5.2 How the runner orders (re-verified against api `20176800`)
 - Order is `modules.yaml` order after a depth-first pass: `LoadModules` visits modules in listing order and emits each module's `depends` first, so **declaring `depends` moves a parent before its child without editing the listing**. Then version inside a module. Today every module depends only on `platform`, so order is the listing order.
 - Per-file `-- +depends: module@version` is for contract files only (`parse.go`), and the planner needs the target module in the file's module closure, so it is no way around module order. Contract files are not used for baseline FKs: they run only with `Options.Contract`, are gated by `min_compatible_release`, and a fresh install must have the FK.
 
@@ -138,7 +138,7 @@ Notes on the table: (1) the table lists only FKs between the five units' tables,
 
 Consequences for the units: F02-48 step 14 shrinks to FKs whose parent is earlier (platform→identity stays in `identity`); F04-U50 step 009 shrinks to the (b) FKs *into* `issues` plus the (a) ones; F10-92 `issue_planning_fks` disappears as a separate file only under full R1 (planning precedes issues, so F04-U50 owns those FKs inline); under R0 and R1' it stays, as the (b) file in `planning` but `issues→cycles` becomes a (b) file in `cycles`; F14-44 step 2 FKs (customers to sla) become inline (a) under R1. Each (b) file is a small `<ts>_fk_<child>_<parent>.sql` in the later module with `NOT VALID` then `VALIDATE`, in one transaction per file (small tables on a fresh install).
 
-### 5.4 PROPOSED lint rule `fk-module-order` (not built)
+### 5.4 Lint rule `fk-module-order` (proposed here; built in api #132, section 5.7)
 Fail when a foreign key (inline `REFERENCES` or `ADD CONSTRAINT ... FOREIGN KEY`) in a file of module C references a table created in module P and:
 1. P sorts after C in the `LoadModules` order (the runner would apply the child first); or
 2. P is not `platform`, P is not C, and P is not in C's `depends` closure (order would then hold only by accident of the listing); or
@@ -166,7 +166,7 @@ The result is a chain F02-48, F03-37, F04-U50, F06-01, F10-92, F14-44 of L units
 
 **Flag, step 1 of F03-37:** the unit's step 1 is `languages` + `config.bump` + the other shared helpers only. `setting_defs` is F00-U96 and `config_epochs` is F00-U105 (migration `20260101000710`, merged, with the extra `id` column of B46-8); they are not created again.
 
-Decisions (checked against `draqen-api` main `e58698b`):
+Decisions (checked against `draqen-api` main `20176800`):
 
 | Point | Decision |
 |---|---|
@@ -182,6 +182,9 @@ Decisions (checked against `draqen-api` main `e58698b`):
 | Callers | 01 (`roles`), 06 (`rules`), F06 (`workflow`, `fields`), F03 services (`terminology`, `settings`, `branding`, `regional`), blueprint apply (all kinds). All run as `draqen_app` in a workspace transaction. |
 
 Lint notes for the F03-37 step-1 file: `function-body` analysis (no dynamic SQL, only builtins `current_setting`, `nullif`, `now`), `grant-block` (REVOKE PUBLIC and GRANT EXECUTE), `unknown-call` (calls only defined or builtin functions). The F03-37 acceptance gains one check: unknown kind, zero-row and cross-workspace calls fail with the coded errors above, and all eight kinds increment exactly their column.
+
+### 5.7 State after api #132 (docs sync 3, Dec 9 2026)
+api #132 (main `20176800`) applied **R1'**, not full R1: in `modules.yaml` only `sla` moved before `customers` and `desk` after `email`; full R1 stays deferred pending the owner. The `fk-module-order` lint rule (5.4) is built in `tools/lint/migrationlint/fkorder.go`. Known gap: FKs written inside `DO` blocks are not checked. An order-pin test covers the first 32 modules. The `depends` edges of full R1 that were not applied are listed in the PR. Everything in 5.3 that says R1 means full R1; R1' counts (40 backward FKs, 5.5) apply to the built order.
 
 ## 6. Proposed timestamps (PROPOSED, needs owner approval; updated for sections 5.1 and 5.3)
 Confirmed placeholders (decision I). Rule used: the first free date after the claim PR merges (placeholder `20261210`; the builder checks `origin/main` and takes a later date if the module already has a newer file, because `timestamp-order` refuses otherwise), the hour band of the implementing unit's lane for all its modules (decided C: base files may cross lanes, and the lane that owns the module reviews them), one file per minute in step order (SS `00`), the same time of day in every module of one unit. Timestamps order files only inside a module, so the (b) FK files are ordered after the tables they constrain by living in the later module and being newer than its create files. Later feature units in a module use a later date or hour than the base unit, so a base unit merges before the first other unit of its modules.
@@ -221,15 +224,15 @@ Claim order (confirmed, decision I): F02-48, F03-37, F04-U50, F10-92, F14-44, wi
 | 2 | Deferred FKs | DECIDED (answered earlier) | Parent first via `depends`, else `NOT VALID` + `VALIDATE` in the later module, no contract files (5.3). |
 | R1 | Module reorder | DECIDED (approved), **caveat 5.5** | R1 approved, built in a separate lane A PR (`modules.yaml` `depends`); not done here. Section 5.5 shows two moves of R1 (`planning` before `issues`, `sla` before `config`) make the unit order circular; lane A should apply R1' (5.5) unless the owner objects. |
 | A | Row path text | DECIDED, done | The five rows' paths are edited in the feature docs (this PR). The counts did not change: `build.py` gives units=1259 problems=0 and 1,468.0 days. The generated `work-units.csv`, `.json` and `19-build-order.md` are not committed (they carry unrelated drift, and only the sync session regenerates them). |
-| B | Explicit dependencies | DECIDED: minimal set, listed, rows not edited | See 5.5 list. Not edited because each changes the critical path (28.5 days) and the sync session regenerates the tables. |
+| B | Explicit dependencies | DECIDED: minimal set, listed; only the D edge is in the rows | See 5.5 list. Edge 1 (F03-37 after U108) is written (decision D, critical path unchanged). The other edges (F03-37 after F02-48, F04-U50 after F02-48 and F03-37, F06-01 after F03-37 and F04-U50, F10-92 after F04-U50 and F06-01, F14-44 after F02-48, F03-37, F04-U50 and F10-92) are NOT written: they turn the five units into one chain of L units and the effect on the 28.5-day critical path and the schedule table was not measured with the owner's knowledge. Listed under owner decisions in HANDOFF. |
 | C | Cross-lane base files | DECIDED | Base files (baseline only) may be written across lanes. The lane that owns the module reviews them. The (b) FK files are written by the unit of the parent (later) module. |
-| D | B47-3 | DECIDED | F03-37 depends on F00-U108 and keeps `workflow_gates.gate_type -> gate_types(key)` itself. **Follow-up row edits (not done):** add `F00:U108` to F03-37, remove `F03:F03-37` from U108's dependencies (it would otherwise be a cycle), and delete the B47-3 sentences in both rows. U108 is lane A's, so lane A must be ready before F03-37 can merge; the critical path may rise. |
+| D | B47-3 | DECIDED | F03-37 depends on F00-U108 and keeps `workflow_gates.gate_type -> gate_types(key)` itself. **Row edits done (docs sync 3):** `F00:U108` added to F03-37, `F03:F03-37` removed from U108's dependencies (it would otherwise be a cycle), the B47-3 sentences deleted in both rows. `build.py` still gives units=1259, problems=0, 1,468.0 days, critical path 28.5 days (19 units). U108 is lane A's, so lane A must have U108 merged before F03-37 can merge. |
 | E | F14-44 step 5 | DECIDED, done in the row path | The `issues` columns of F14-44 step 5 live in `db/migrations/issues/<ts>_alter_issues_service_desk_columns.sql` (module `issues`, reviewed by lane B). |
-| G | Roles | DECIDED | Lane A creates `draqen_rollup` and `draqen_public` in a small `platform` migration. **Follow-up row edit (not done):** remove the role creation from F10-92 step 1 and add a lane A unit or note (not counted here). |
+| G | Roles | DECIDED | Lane A creates `draqen_rollup` and `draqen_public` in a small `platform` migration. **Row edit done (docs sync 3):** the F10-92 row no longer creates roles. `draqen_public` already exists (`20260101000500_roles_and_grants.sql`); only `draqen_rollup` is missing, and lane A creates it in a small `platform` migration (a note in lane A TODO, not a counted unit). |
 | H | Partitions | DECIDED | The owning module's base migration registers its partitioned tables (`partition_registry`, `partition_gate`, DEFAULT partition guard). The U67 creator job makes the first three months; no hard-coded month in a base file. |
 | I | Claim order, timestamps | DECIDED | Order F02-48, F03-37, F04-U50, F10-92, F14-44 and the placeholders of section 6. |
 | J | `fk-module-order` lint | DECIDED | Lane A adds and owns it (5.4). |
 | K | Row text | DECIDED, done | "Proposed / awaiting owner approval (Dec 5 2026, A1);" removed from the five row titles. |
 | F | `config.bump` | DECIDED (owner, Dec 9 2026) | A shared SQL helper function `config.bump(ws uuid, kind text)` created in the F03-37 step-1 file; SECURITY INVOKER; eight kinds; details in 5.6. |
 
-No owner question remains open from this note. Open items are implementation checks for the builders (5.6: whether `CREATE SCHEMA config` passes `migrationlint` outside `platform`), the follow-up row edits of B, D and G, and the lane A reorder PR (R1 or R1', 5.5).
+No owner question remains open from this note. Open items are implementation checks for the builders (5.6: whether `CREATE SCHEMA config` passes `migrationlint` outside `platform`), the remaining dependency edges of B, the `draqen_rollup` platform migration (G) and the choice between R1' (built) and full R1 (5.5, 5.7).
