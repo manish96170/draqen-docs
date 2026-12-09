@@ -7,4 +7,5 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
-(none yet)
+- OWNER: should event request-id idempotency for translation be durable instead of process-local (F24-10)?
+- OWNER: rem versus anchored font base for the text scale (ui #6 OPEN 1).

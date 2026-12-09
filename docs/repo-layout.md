@@ -133,7 +133,7 @@ Other contracts: `_base`, `platform`, `common` (F00), `ops` (F27), `kb-public` (
 | `src/app/` | boot, providers, error boundaries | F26 |
 | `src/platform/` | `index.js` public barrel; `api/ store/ sync/ (engine, adapters) query/ router/ keymap/ command/ theme/ i18n/ shell/ prefs-ui/ chrome/ pwa/ perf/ telemetry/` | F26 |
 | `src/ui-kit/` | tokens, primitives, components, patterns, icons (barrel `index.js`) | design-system.md |
-| `src/features/<name>/` | one folder per UI feature (table below); generated registry `src/features/index.js` | feature owner |
+| `src/features/<name>/` | one folder per UI feature (table below); generated registry `src/features/index.generated.js` | feature owner |
 | `e2e/` | Playwright fixtures and `tests/<feature>/` specs | F26 harness, feature owners |
 | `scripts/`, `tools/mock-server/`, `testdata/`, `dev/` | build scripts, mock API, fixtures, host demo | F26 |
 | `size-limit.json`, `perf-budget.json` | bundle budget: first load <= 180 KB gz (warn 160) | F26, ci-cd |
