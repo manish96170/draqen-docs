@@ -124,6 +124,8 @@ UI lane rules after PR 3: a feature declares its **routes, navItems, i18n namesp
 
 **UI stack (ADR-016).** Components are React Aria Components with plain CSS per component (`Component.css`, `dq-` classes, `@layer`) and `--dq-*` tokens. No Tailwind, MUI, Radix or CSS-in-JS. Code is plain JavaScript + JSDoc, React 19, one feature folder per feature (via `defineFeature`), imports of UI only through `@/ui-kit`. Pin the React Aria versions; do not add a dependency over 5 KB gz without a size note. Native apps (Capacitor, Tauri) wrap the standalone build later.
 
+**Mount mode and device tests (ADR-016 section 5).** One mount mode per page; follow the ADR for styles. Owner-queue manual device tests, not run by the lane: real iOS WKWebView 16.4 to 18 (keyboard, viewport, fixed overlays, focus, scroll lock, CJK IME); Android WebView old and current (Gboard, autofill); password managers; Tauri on WKWebView, WebView2, WebKitGTK; VoiceOver and TalkBack with a shadow root; a host page with CSP and `all: unset` on `*`.
+
 ## 12. Machine setup (new machine or teammate)
 - **Identity:** your own GitHub account, added as collaborator on the three repos, or a fine-grained token scoped to those three repositories only (contents, pull requests, workflows as needed). Never share or paste tokens; never reuse someone else's login or commit identity. Commit with your GitHub noreply address.
 - **Model credentials:** your own. Do not copy another person's configuration.

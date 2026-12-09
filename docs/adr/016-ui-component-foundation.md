@@ -1,6 +1,6 @@
 # ADR-016: UI component foundation (React Aria Components + plain CSS) and native app route
 
-Status: **Accepted** for decisions 1 to 4 (owner, Dec 9 2026, batch 56). The mount-mode policy in section 5 is **Proposed** and is not decided: a cross-browser spike confirms it first.
+Status: **Accepted** for decisions 1 to 4 (owner, Dec 9 2026, batch 56). The mount-mode policy in section 5 is **Accepted, pending device tests**: the cross-browser spike confirmed it; real-device checks remain.
 
 Amends: ADR-003 (headless library line), `design-system.md` D-ds-1 and D-ds-13 and the headless-library row. Related: ADR-012 (sync engine), `ui/responsive-pwa.md`, `ui/shell.md`, F26.
 
@@ -27,8 +27,36 @@ Tokens, themes, layer root and LayerManager, the DnD engine (SL1), the virtual l
 - Do not put `container-type` on the portal container: it breaks `position: fixed` overlays.
 - **Size budget:** about +71 KB gz is roughly 40% of the 180 KB first-load budget (D-ds-4). A budget review is needed: lazy-load widgets and import only used RAC components. The budget stays 180 KB until the owner changes it.
 
-## 5. Mount-mode policy (PROPOSED, not decided)
-Proposal: standalone, Capacitor and Tauri mount the app in the light DOM by default; embedded mode uses the shadow root with automatic fallback. A cross-browser spike (Chromium, Firefox, WebKit; shadow and light-DOM mounts) is running and will confirm or change this. Until it reports, ADR-003 (Shadow DOM for `<draqen-app>`) stands unchanged.
+## 5. Mount-mode policy (ACCEPTED-PENDING-DEVICE-TESTS)
+### Spike evidence
+The same suite ran on Chromium 159, Firefox 159 and WebKit 27.2 (the Safari engine, not iOS WKWebView) in 6 variants: shadow with `adoptedStyleSheets`; shadow with a `<style>` fallback; light with `@layer` + `@scope`; light without `@scope` (prefix); light without `@layer`; light legacy. React Aria Components 1.23 was used. All checks passed: focus trap, Escape and focus return, click-outside, menu and combobox keyboard, tooltip, tabs, portal location, style isolation both ways against a hostile host, textarea, IME composition events, sticky and scroll, scroll lock, contenteditable, auto-mode resolution. Bundle: 139.3 KB gz for RAC widgets in either mode; the mode code is under 0.02 KB.
+
+### Policy
+- **Auto mode:** `embedded` attribute present and `attachShadow` available: open shadow root; otherwise light DOM. Standalone, Capacitor and Tauri default to light DOM.
+- **Shadow styles:** `adoptedStyleSheets`, else `<style>` elements.
+- **Light styles:** `@layer` only if `CSSLayerBlockRule` exists; `@scope` only if `CSSScopeRule` exists, else a `.dq-root` prefix. ALL declarations are `!important` (a layered `!important` beats an unlayered host `!important`), applied by a build-time PostCSS step, not runtime string replace.
+- Never set `position`, `top` or `left` in our CSS (RAC positions overlays inline). Each component declares its full property set (safe against a host `all: unset`).
+- **One mount mode per page** (`enableShadowDOM` is a global flag). Two apps in different modes are unsupported.
+- Do not use `@property`, `container-type` on the portal container, or `:host-context`. Put the font stack on an inner wrapper.
+- Selection code uses `getComposedRanges` where available (Chrome 137, Firefox 142, Safari 17), with a Chromium-only `shadowRoot.getSelection()` fallback.
+
+### Known gotchas
+- RAC appends a live-announcer div to `document.body` in both modes, sets `aria-hidden` on host siblings while overlays are open, and injects a head `<style>`.
+- Focus return after Escape is asynchronous.
+- The first tooltip hover after load does not show (warm-up quirk).
+
+### Browser floors (inferred from caniuse and MDN; only current versions were run)
+Safari and iOS 16.4+ (`adoptedStyleSheets`, `@layer`, container queries); Chrome and Android WebView 109+; Firefox ESR 115+. Below Safari 16.4, shadow works via `<style>`; light needs the no-`@layer` path (iOS 15.0 to 15.3).
+
+### Manual device test list (owner queue)
+- Real iOS WKWebView 16.4 to 18: keyboard and viewport, fixed overlays, focus, scroll lock, real CJK IME.
+- Android WebView, old and current, with Gboard and autofill.
+- Password managers.
+- Tauri on WKWebView, WebView2 and WebKitGTK.
+- VoiceOver and TalkBack behaviour with a shadow root.
+- A real host page with CSP and `all: unset` on `*`.
+
+ADR-003 (Shadow DOM for `<draqen-app>`) stands for embedded mode.
 
 ## 6. Consequences
 - ADR-003 text about overlays and headless libraries is amended; the Shadow DOM decision itself is unchanged.
