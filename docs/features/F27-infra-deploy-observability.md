@@ -1613,6 +1613,11 @@ Purpose: the same release runs on AWS Lambda, containers, a single VM, Kubernete
 - Post-launch: I55 (Pub/Sub), I57 (OCI Queue, decision gate), I66 (inbound SMTP).
 Effort: about 25 session-days in total, 22.5 at launch scope. Lower bound; add review time as in `19-build-order.md`.
 
+**As built (batch 14 part 5, `draqen-api` PRs #117, #119 and #120, main `b35b46eb`):**
+- **I48 (#117):** `internal/platform/runtimecfg`, schema `contract/draqen-config.schema.json`, examples. Follow-ups: `objects.path` `..` check; https-only and metadata-host warning for endpoints; `kek_ref` validation for KMS providers; the `Compile` denied filter is untested. Values needing sign-off: `mail.out.provider`, observability kinds, `queue.url_prefix`, `objects.path`, replicas, `scheduler.tick_secret_ref`. The sample in `portability.md` 6.3 no longer carries `migrate_dsn_ref`; the push default for the `lambda` profile is marked "confirm".
+- **I51 and I58 (#119):** `internal/platform/adapters/localfs` and `localkey`. `BestEffortRetention` is an opt-in deviation from the port doc (owner decision). `MasterKeyEnv` must be `DRAQEN_*` and not `PG*`, `DB_MIGRATE_DSN*` or `AWS_*`. Upload tokens can be create-only. Not done: Vault adapter, the I49 conformance suite, `cmd/server` wiring and the single-replica startup refusal.
+- **I59 (#120):** `tools/lint/providerimports` with `allow.txt` and a rule table. Follow-ups: segment-aware match for `cloud.google.com/go`; add `hashicorp/vault` with the vault adapter; document that env detection is literal-only; restrict the `node_modules` skip to `deploy/**`; decide the `allow.baseline`.
+
 ### 20.4 Idle and free-tier cost switches
 `dq cost idle` (I44) must include the new profiles: `vm` has a fixed VM line (EUR 0 on OCI Always Free if the tenancy keeps the instance, otherwise a few EUR), `container` on Cloud Run counts the `min-instances` line, `fargate` counts the service and ALB hours. Prices are UNVERIFIED until the cost model is regenerated.
 

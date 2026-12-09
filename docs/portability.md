@@ -222,7 +222,7 @@ Adapters: `bedrock`, `openai-compatible` (OpenAI, Azure OpenAI, vLLM, Ollama, Li
 ### 3.12 Compatibility matrix (checked at startup by `runtimecfg.Validate`)
 | Profile | queue | scheduler | objects | keys | push | collab | inbound mail |
 |---|---|---|---|---|---|---|---|
-| `lambda` (AWS) | sqs, postgres | eventbridge | s3compat(aws) | aws-kms | ws, sse, off | apigw, container, off | ses, imap |
+| `lambda` (AWS) | sqs, postgres | eventbridge | s3compat(aws) | aws-kms | ws, sse, off (default to confirm with the owner) | apigw, container, off | ses, imap |
 | `fargate` (AWS) | postgres, sqs | inproc, eventbridge | s3compat(aws) | aws-kms | inproc-sse, off | inproc-ws, off | ses, imap |
 | `container` (Cloud Run, OCI CI, ACA) | postgres, pubsub | inproc, http | s3compat, localfs(no) | gcp-kms, oci-vault, vault, localfile | inproc-sse, off | inproc-ws, off | imap, smtp-listener(no on Cloud Run) |
 | `vm` | postgres | inproc, systemd, http | s3compat, localfs | localfile, vault, oci-vault, gcp-kms, aws-kms | inproc-sse, off | inproc-ws, off | imap, smtp-listener |
@@ -345,7 +345,6 @@ db:
   mode: pg                       # pg | rds | rds-proxy | neon
   app_dsn_ref: file:///etc/draqen/secrets/db_app_dsn
   system_dsn_ref: file:///etc/draqen/secrets/db_system_dsn
-  migrate_dsn_ref: file:///etc/draqen/secrets/db_migrate_dsn
   ssl_mode: verify-full          # verify-full | require | disable (disable only on loopback)
   pool: { max: 10 }
 queue:     { provider: postgres }                       # postgres | sqs | pubsub | ociqueue
