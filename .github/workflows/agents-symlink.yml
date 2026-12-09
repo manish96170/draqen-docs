@@ -1,0 +1,20 @@
+name: agents-symlink
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: AGENTS.md is a symlink to CLAUDE.md
+        run: |
+          test -L AGENTS.md || { echo "AGENTS.md must be a symlink"; exit 1; }
+          test "$(readlink AGENTS.md)" = "CLAUDE.md" || { echo "AGENTS.md must point to CLAUDE.md"; exit 1; }
+          test -f CLAUDE.md
+      - name: Work-unit tables build without problems
+        run: |
+          out="$(python3 docs/tools/work-units/build.py)"
+          echo "$out"
+          echo "$out" | grep -q 'problems=0' || { echo "work-units build.py reported problems"; exit 1; }

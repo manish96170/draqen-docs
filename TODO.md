@@ -1,5 +1,7 @@
 # Draqen TODO (written Dec 3 2026)
 
+> **Lane sessions (from Dec 9 2026):** new entries from lane sessions go to the per-lane files `docs/build/lanes/<A..F>/{HANDOFF,TODO,DECISIONS}.md` (see `docs/build/PARALLEL-LANES.md`). The sync session consolidates them into this file.
+
 Prioritised checklist of everything open. **Who:** `A` = assistant (a session), `O` = owner. `[ ]` open. Companion: `HANDOFF.md` (state and rules), `ROADMAP.md` (phases and order). Every recommendation below is the assistant's proposal awaiting owner unless the line says owner-approved. Record each answer as the next numbered batch (40, ...; batch 39 recorded the answers to 7.1 and 7.2) in `docs/features/DECISIONS-ANSWERED.md`, then patch the docs it touches.
 
 

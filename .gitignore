@@ -11,3 +11,5 @@ dist/
 LOCAL-PRIVATE.md
 *.local
 .env
+__pycache__/
+*.pyc

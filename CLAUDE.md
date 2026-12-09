@@ -1,0 +1,61 @@
+# CLAUDE.md: rules for agents working on Draqen
+
+This file is the source of truth for coding agents. `AGENTS.md` is a symlink to it (CI checks this). Keep it short; details live in the linked files.
+
+## What Draqen is
+Draqen is a Linear-style issue tracker with a support desk, knowledge base, customers, automation, integrations and analytics. Backend in Go (PostgreSQL), UI as a web component (`<draqen-app>`), local-first sync. All repositories are public. Scope, numbers and decisions are in this repo.
+
+## Repo map (three repositories, lanes inside each)
+| Repo | Content |
+|---|---|
+| `draqen-docs` (this repo) | specs, feature docs `docs/features/F00..F34`, decisions, work-unit tables, build process |
+| `draqen-api` | Go backend, migrations, CDK deploy, SDKs, CLI |
+| `draqen-ui` | web UI and mock server |
+
+There are no sibling repositories. Parallel work happens as lanes (A to F, plus a UI lane) inside these three repos.
+
+## Read first
+1. `docs/build/PARALLEL-LANES.md` (lane map, claims, migrations, shared files, machine setup, start prompts).
+2. `HANDOFF.md` (state) and your lane files `docs/build/lanes/<lane>/{HANDOFF,TODO,DECISIONS}.md`.
+3. `docs/tools/work-units/work-units.csv` (unit rows) and the feature doc of your unit (`docs/features/Fnn-*.md`, section 10).
+4. `docs/features/DECISIONS-ANSWERED.md` for owner decisions.
+
+## Rules
+- One unit per PR. Read the unit ROW (CSV or feature doc section 10) first: notes and handoffs may misname units.
+- Claim the unit before starting (`docs/build/claims/<unit-id>.md`, a tiny docs PR). Branch: `lane-X/<unit-id>-<slug>`.
+- Every PR gets an independent review (a different session or person than the author) with a written verdict.
+- Merge only on green CI. Never merge your own PR without the review verdict and the owner's merge rule.
+- Never invent owner approvals. Anything that changes a count, size, scope or decision goes to the owner queue (lane `DECISIONS.md`, marked OWNER), not into code or tables.
+- Do not change unit counts or rows (1,259 units, 1,468.0 session-days) unless the owner decided it in `DECISIONS-ANSWERED.md`.
+- Stay in your lane's paths and migration modules. Do not edit shared or generated files (see PARALLEL-LANES.md section 7).
+- Write new handoff, todo and decision entries to your lane files, not to the root `HANDOFF.md`, `TODO.md`, `ROADMAP.md` or `DECISIONS-ANSWERED.md`. The sync session consolidates them.
+
+## Public-repo hygiene
+No secrets, tokens, employer or customer names, cloud account ids, private hostnames or absolute local paths. Write `<DRAQEN_ROOT>` for the checkout root. Test fixtures that look like secrets are assembled at run time (gitleaks flags literals).
+
+## Identity
+Commit with your own identity: your GitHub noreply address (`<id>+<login>@users.noreply.github.com`) and your own name. Set it in the repo's local git config before the first commit. Never reuse someone else's identity or credentials, and never commit an employer email address. Check with `git log --format='%ae %ce'` before pushing.
+
+## Scratch, disk and docker hygiene
+- Use your own scratch directory under the system temp dir, with your own name prefix (for example `dq-<lane>-<session>-`). Per agent: `GOCACHE`, `GOMODCACHE`, `TMPDIR` inside it. Delete it at the end and report free disk.
+- Docker: create containers, networks and volumes with your own name prefix. Remove by exact name with `docker rm -f -v <name>`. Never run `prune` (it removes other lanes' state).
+- Clone fresh for verification; do not reuse another session's working tree.
+
+## CPU and load
+`go test -p 4 ./...`; database tests `-p 1`. No stress loops, no `-count=N` flaky hunts on a shared machine. About 3 to 4 heavy lanes fit on a 10-core, 16 GB machine.
+
+## CI quirks learned
+- GitHub Actions sometimes does not start on a push: push one empty commit (`git commit --allow-empty`).
+- gitleaks flags fake secrets in tests: build the string at run time.
+- golangci-lint, gosec and staticcheck findings appear only in CI. Run golangci-lint v2.15 locally before pushing.
+- Migration timestamps must be real `YYYYMMDDHHMMSS` values: HH < 24, MM < 60, SS < 60. Use your lane's hour band (PARALLEL-LANES.md section 6).
+- Repo lints (api): file names `module_*` / `service_*`, files at most 150 code lines, functions at most 60 lines.
+
+## Docs hygiene
+- Run `python3 docs/tools/work-units/build.py` after touching feature docs section 10. Expect `problems=0`.
+- `build.py` rewrites `docs/19-build-order.md`, `work-units.csv` and `work-units.json` in a nondeterministic order. Commit them only when rows or counts changed; otherwise `git checkout` them.
+- `__pycache__/` is ignored; never commit it.
+- Use hyphens, not em dashes, in resource names and descriptions.
+
+## PR checklist
+Unit id and claim link; acceptance mapped to tests; CI green; review verdict; hygiene (no secrets, no local paths, own identity); lane log updated.

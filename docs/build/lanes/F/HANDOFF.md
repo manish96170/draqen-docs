@@ -1,0 +1,8 @@
+# Handoff, Lane F: data, analytics, UI shell, translation
+
+Scope: F21 import, sync, export (44.5), F22 audit, retention, security levels (42), F23 dashboards, analytics (42), F24 translation, glossary (18), F26 UI shell, sync engine (52.5), F29 code reviews (61.5).
+Remaining: ~261 session-days (Dec 9 2026 snapshot). Migration hours 20 to 23.
+Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
+
+## Entries
+(none yet)
