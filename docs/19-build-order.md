@@ -66,12 +66,12 @@ Level = longest chain of prerequisites (0 = no prerequisites). Units READY at le
 | 2 | 162 | 246 | 191.5 | F22:12, F19:10, F01:9, F27:9, F14:8, F21:8 |
 | 3 | 213 | 459 | 265.0 | F00:20, F21:15, F10:14, F28:14, F06:12, F25:12 |
 | 4 | 178 | 637 | 228.5 | F00:20, F02:14, F10:10, F25:10, F03:9, F12:9 |
-| 5 | 146 | 783 | 157.0 | F00:27, F28:11, F10:9, F14:9, F25:9, F04:8 |
-| 6 | 95 | 878 | 105.0 | F00:11, F27:10, F25:7, F01:6, F07:6, F10:6 |
-| 7 | 80 | 958 | 97.0 | F27:14, F10:8, F11:6, F00:5, F01:5, F04:5 |
-| 8 | 55 | 1013 | 61.0 | F27:8, F07:6, F00:5, F05:5, F01:4, F10:3 |
-| 9 | 44 | 1057 | 43.5 | F00:7, F07:6, F27:6, F29:5, F08:3, F16:2 |
-| 10 | 21 | 1078 | 24.0 | F29:5, F00:3, F16:2, F27:2, F01:1, F05:1 |
+| 5 | 147 | 784 | 158.0 | F00:28, F28:11, F10:9, F14:9, F25:9, F04:8 |
+| 6 | 98 | 882 | 108.0 | F00:14, F27:10, F25:7, F01:6, F07:6, F10:6 |
+| 7 | 80 | 962 | 97.0 | F27:14, F10:8, F11:6, F00:5, F01:5, F04:5 |
+| 8 | 53 | 1015 | 60.0 | F27:8, F07:6, F05:5, F01:4, F00:3, F10:3 |
+| 9 | 43 | 1058 | 42.5 | F00:6, F07:6, F27:6, F29:5, F08:3, F16:2 |
+| 10 | 20 | 1078 | 22.0 | F29:5, F00:2, F16:2, F27:2, F01:1, F05:1 |
 | 11 | 25 | 1103 | 37.5 | F26:3, F28:3, F29:3, F02:2, F12:2, F16:2 |
 | 12 | 39 | 1142 | 44.0 | F26:13, F29:6, F12:4, F04:3, F07:2, F08:2 |
 | 13 | 28 | 1170 | 29.0 | F26:6, F12:4, F04:3, F08:2, F17:2, F18:2 |
@@ -171,7 +171,7 @@ Step B: **82 units** are ready as soon as `F00:U00` is merged (about day 1 after
 | F26:F26-U26 | Backend: `GET /v1/me/navigation` | api | M | `internal/shell/handler_me_navigation.go`, `internal/shell/nav_builder.go`, `internal/shell/nav_items.go`, `internal/shell/nav_etag.go` |
 | F26:F26-U27 | Backend: `GET/PATCH /v1/me/prefs` | api | M | `internal/shell/handler_me_prefs_get.go`, `internal/shell/handler_me_prefs_patch.go`, `internal/shell/prefs_service.go`, `internal/shell/prefs_validate.go` ... (+2) |
 | F26:F26-U28 | Backend: `POST /v1/telemetry/ui` | api | S | `internal/shell/handler_telemetry_ui.go`, `internal/shell/telemetry_sink.go` |
-| F27:I01 | CDK app scaffold and config schema | infra | M | `deploy/cdk/bin/draqen.ts`, `deploy/cdk/bin/cdk.json`, `deploy/cdk/bin/package.json`, `deploy/cdk/bin/tsconfig.json` ... (+9) |
+| F27:I01 | CDK app scaffold and config schema | infra | M | `deploy/cdk/bin/draqen.ts`, `deploy/cdk/bin/cdk.json`, `deploy/cdk/bin/package.json`, `deploy/cdk/bin/tsconfig.json` ... (+7) |
 | F27:I10 | Go `obs` package | api | M | `internal/platform/obs/init.go`, `internal/platform/obs/fields.go`, `internal/platform/obs/middleware.go`, `internal/platform/obs/emf.go` ... (+4) |
 | F27:I47 | Ports package: capability types, ObjectStore, Keybox, S | api | M | `internal/platform/ports/caps.go`, `internal/platform/ports/adapter.go`, `internal/platform/ports/errors.go`, `internal/platform/ports/objectstore/port.go` ... (+10) |
 | F28:U24 | MCP reference resolver | api | M | `internal/mcp/refs/*.go` |
@@ -305,9 +305,9 @@ Derived from the 40-session simulation (section 6): sessions launched per workin
 | 0-1 | 1 | 1 | F00:1 |
 | 1-3 | 92 | 40 | F05:10, F00:9, F27:8, F20:7, F03:7, F29:5, F04:5, F18:5 |
 | 3-6 | 84 | 40 | F00:10, F20:7, F27:5, F11:5, F13:5, F25:5, F02:5, F07:5 |
-| 6-10 | 112 | 40 | F00:16, F11:9, F07:7, F14:6, F27:6, F04:6, F06:6, F10:6 |
-| 10-15 | 144 | 40 | F27:12, F29:9, F02:8, F14:8, F13:7, F15:7, F21:7, F22:7 |
-| 15-20 | 140 | 40 | F26:16, F29:10, F06:10, F14:8, F23:8, F25:7, F00:7, F04:6 |
+| 6-10 | 112 | 40 | F00:17, F11:9, F07:7, F14:6, F27:6, F04:6, F06:6, F10:6 |
+| 10-15 | 143 | 40 | F27:12, F29:10, F02:8, F13:7, F15:7, F21:7, F22:7, F14:7 |
+| 15-20 | 141 | 40 | F26:16, F29:10, F06:10, F14:9, F23:8, F25:7, F00:7, F04:6 |
 | 20-30 | 318 | 40 | F10:24, F08:22, F00:20, F25:18, F12:17, F04:16, F19:15, F09:14 |
 | 30-40 | 368 | 40 | F00:43, F28:28, F27:22, F26:17, F19:16, F08:15, F25:15, F04:14 |
 
