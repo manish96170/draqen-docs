@@ -122,6 +122,8 @@ The UI lane first lands the base, in this order, one PR each. Feature UI lanes o
 
 UI lane rules after PR 3: a feature declares its **routes, navItems, i18n namespace and reducer only inside its own feature folder**, through `defineFeature`. No feature edits the router, store, nav, or locale files directly; the generator picks features up. Shared shell files belong to the shell owner (lane F, F26).
 
+**UI stack (ADR-016).** Components are React Aria Components with plain CSS per component (`Component.css`, `dq-` classes, `@layer`) and `--dq-*` tokens. No Tailwind, MUI, Radix or CSS-in-JS. Code is plain JavaScript + JSDoc, React 19, one feature folder per feature (via `defineFeature`), imports of UI only through `@/ui-kit`. Pin the React Aria versions; do not add a dependency over 5 KB gz without a size note. Native apps (Capacitor, Tauri) wrap the standalone build later.
+
 ## 12. Machine setup (new machine or teammate)
 - **Identity:** your own GitHub account, added as collaborator on the three repos, or a fine-grained token scoped to those three repositories only (contents, pull requests, workflows as needed). Never share or paste tokens; never reuse someone else's login or commit identity. Commit with your GitHub noreply address.
 - **Model credentials:** your own. Do not copy another person's configuration.

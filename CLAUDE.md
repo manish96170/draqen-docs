@@ -5,6 +5,10 @@ This file is the source of truth for coding agents. `AGENTS.md` is a symlink to 
 ## What Draqen is
 Draqen is a Linear-style issue tracker with a support desk, knowledge base, customers, automation, integrations and analytics. Backend in Go (PostgreSQL), UI as a web component (`<draqen-app>`), local-first sync. All repositories are public. Scope, numbers and decisions are in this repo.
 
+## UI stack (ADR-016)
+React 19, plain JS + JSDoc (no TypeScript), Redux Toolkit + own sync engine (ADR-012), own router, feature registry.
+Components: React Aria Components + plain CSS per component and `--dq-*` tokens. No Tailwind, MUI, Radix or CSS-in-JS. Native route: PWA, then Capacitor and Tauri 2.
+
 ## Repo map (three repositories, lanes inside each)
 | Repo | Content |
 |---|---|
