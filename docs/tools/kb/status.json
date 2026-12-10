@@ -5,8 +5,8 @@
  ],
  "features": {
   "F00": {
-   "built": 86,
-   "in_progress": 1,
+   "built": 87,
+   "in_progress": 0,
    "not_confirmed": 25,
    "status": "partly_built",
    "undecidable": 0,
@@ -622,11 +622,11 @@
    "status": "built"
   },
   "F00:U43": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F00",
-   "status": "in_progress"
+   "status": "built"
   },
   "F00:U44": {
    "feature": "F00",
