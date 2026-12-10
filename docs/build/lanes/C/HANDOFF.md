@@ -5,6 +5,11 @@ Remaining: ~219 session-days (Dec 9 2026 snapshot). Migration hours 08 to 11.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 11 2026 sync 8: nothing merged in lane C; open PRs and handed-over items
+`draqen-api` main `16721c9e`, `draqen-ui` main `b3951000`, `draqen-docs` main `5ad6609e` (before this sync PR). Counts unchanged (1,259 units, 1,468.0 days); no row was edited. Facts come from the PR bodies; open PRs are as of Dec 10 2026 21:30 UTC.
+- Open as of Dec 10 2026 21:30 UTC: api #172 (F07-U01 views-search paste), #173 (F09-01 triage-home paste), #174 (F11-19 cycles-releases paste, paste only), #175 (`x-permissions-mode` sweep of workflow, fields, issue-views); docs claim PRs #98 (F06-01), #100 (F07-U01), #102 (F09-01), #104 (F11-19). None is merged; do not read them as built.
+- From api #165 (F10-92): `cycle_completion_items.prev_status_id -> statuses` and `project_role_defaults.project_id -> projects` are for F06-01 (NOT VALID, then VALIDATE); no FK to `statuses` exists yet.
+- Owner decision Q4 stands: F06-01 replaces `issues_status_guard` and ships tests of every transition outcome.
 ### Dec 11 2026 handover to Simon (workflow, views, triage, cycles)
 `draqen-api` main `d99f2cfa`. Merged and built by Michael: F06-17 (api #155, `workflow.yaml` and `fields.yaml`), F08-U01 (api #154, `issue-views.yaml`). Claim PRs open in draqen-docs: **#98 F06-01** and **#100 F07-U01** (merge the claim first, then start). You own the `workflow` migration module (hour band 08 to 11).
 - **F06-01 acceptance additions (owner decision Q4):** the migration replaces the `issues_status_guard` stub of api #153 and ships tests of every transition outcome; it must not grant DELETE on `statuses` (F03-37 OPEN 1); no F04 writer ships before it. Deferred FKs from config and issues to workflow tables (workflows, statuses, issue_types, issue_templates) land in your module with NOT VALID, then VALIDATE.

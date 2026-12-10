@@ -5,6 +5,7 @@ Remaining: ~224 session-days (Dec 9 2026 snapshot). Migration hours 04 to 07.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Open
+- **Sync 8 (Dec 11):** sweep identity.yaml (26 first-atom operations), issues.yaml (8) and issue-detail.yaml (13) for `x-permissions-mode` (A3, A4); follow the pattern of api #176 and #177 and add the three `item_param: first` fixes in the same PR. The other Dec 11 handover items stay open.
 - **Dec 11 handover (Chanel):**
   - F05-U03 `rich_text_file_refs` migration (issues module); F05-U08 to U11.
   - F04-U04 and F04-U05 (no writer before F06-01 and the partition creator bootstrap; owner decisions Q2 and Q4).

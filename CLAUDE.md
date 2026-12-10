@@ -34,6 +34,7 @@ Who owns which lane (Michael, Britani, Chanel, Simon, Alan, Denis, Taylor, Manis
 - Every PR gets an independent review (a different agent session than the author's) with a written verdict.
 - Merge only on green CI. Never merge your own PR without the review verdict and the owner's merge rule.
 - Never invent owner approvals. Anything that changes a count, size, scope or decision goes to the owner queue (lane `DECISIONS.md`, marked OWNER), not into code or tables.
+- Contract permissions: list all atoms in `x-permissions` and set `x-permissions-mode: any|all` (default `all`) with two or more; `[none]` for public operations, `[authenticated]` for any signed-in user (`docs/build/PARALLEL-LANES.md` section 10).
 - Do not change unit counts or rows (1,259 units, 1,468.0 session-days) unless the owner decided it in `DECISIONS-ANSWERED.md`.
 - Stay in your lane's paths and migration modules. Do not edit shared or generated files (see PARALLEL-LANES.md section 7).
 - Write new handoff, todo and decision entries to your lane files, not to the root `HANDOFF.md`, `TODO.md`, `ROADMAP.md` or `DECISIONS-ANSWERED.md`. Michael consolidates them (docs sync).

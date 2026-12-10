@@ -7,6 +7,11 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 sync 8: DECIDED A3 and A4 apply to your fragments (sweep open as api #175)
+- **DECIDED A3, A4 (Dec 10 2026):** all atoms listed, `x-permissions-mode: any|all`, `[none]`, `[authenticated]`. Your sweep of `workflow.yaml`, `fields.yaml` and `issue-views.yaml` is open as api #175 (not merged as of Dec 10 2026 21:30 UTC). Contract pastes F07-U01 (api #172), F09-01 (#173) and F11-19 (#174) are open; their claims are docs #100, #102 and #104, F06-01 is docs #98.
+- Q4 stands (DECIDED, Dec 10 2026): F06-01 replaces `issues_status_guard` and ships tests of every transition outcome; no DELETE on `statuses`; no F04 writer before it.
+- From api #165 (open question for lane C): `project_role_defaults.project_id -> projects` (workflow module, F06-01) is not written because the table does not exist yet; whoever lands second adds the FK (`NOT VALID`, then `VALIDATE`). Also `cycle_completion_items.prev_status_id -> statuses` is also for F06-01.
+
 ### Dec 11 2026 owner decisions that touch lane C (given Dec 10; full list `docs/features/DECISIONS-ANSWERED.md` batch 57)
 - Q4: F06-01 replaces the `issues_status_guard` stub and ships tests of every transition outcome; no F04 writer before it. A3 and A4: `x-permissions-mode`, `[none]`, `[authenticated]`; sweep your own fragments.
 - Still open (board section b): issue-type and batch operation ownership, `GateFailed` shape (M04), `expected_version` versus `If-Match`.

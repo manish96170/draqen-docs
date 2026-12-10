@@ -5,6 +5,13 @@ Remaining: ~224 session-days (Dec 9 2026 snapshot). Migration hours 04 to 07.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 11 2026 sync 8: nothing merged in lane B; convention and open-question changes that touch it
+`draqen-api` main `16721c9e`, `draqen-ui` main `b3951000`, `draqen-docs` main `5ad6609e` (before this sync PR). Counts unchanged (1,259 units, 1,468.0 days); no row was edited. Facts come from the PR bodies; open PRs are as of Dec 10 2026 21:30 UTC.
+- No lane B unit merged since sync 7. Sweep of identity, issues and issue-detail for `x-permissions-mode` (decision A3) is still open and is with Chanel: see the sync 8 entry of `DECISIONS.md`.
+- **api #163** (merge `d94b4981`): the designed-fragment validator found three `item_param: first` rows in identity.yaml (`GET /roles`, `GET /issues/{issue_id}/shares`, `GET /organizations`), held in an allowlist that expires 2027-03-01.
+- **api #165 (F10-92, lane D) touches lane B modules:** `modules.yaml` `depends` now include issues (planning), identity and issues (dashboards), identity (analytics); the deferred FKs from `issues` to projects, milestones and cycles are added by lane D (NOT VALID, then VALIDATE).
+- **api #171 (lane D)** left three duplicate cascade FKs on the snapshot tables for a later contract file (not lane B).
+- Claims: none changed in lane B.
 ### Dec 11 2026 handover to Chanel (identity and issues core)
 `draqen-api` main `d99f2cfa`. Lane B base work was built by Michael before the handover and is merged: F02-48 (api #142), F03-37 (#144), F04-U50 (#153), F02-01 (#146), F02-02 (#147), F02-03 (#145), F05-U14 (#156), plus #150 and #162. The facts and open items of each are in the sync 5 to 7 entries below (the PR bodies are the source). Module ownership: you own the `identity`, `config` and `issues` migration modules (hour band 04 to 07) except `workflow` (lane C).
 - **Start order:** (1) F05-U03 (`rich_text_file_refs`, the one table not in #153); (2) `invitation_shares.issue_id` FK; (3) F02 services; (4) F05-U08 to U11; (5) F04-U04 and F04-U05, but no F04 writer ships before F06-01 replaces `issues_status_guard` (Simon) and the partition creator bootstrap lands (Britani).

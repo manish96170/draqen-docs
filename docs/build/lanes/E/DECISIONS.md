@@ -7,8 +7,13 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 sync 8: DECIDED A3, A4, A5 (given Dec 10 2026, batch 57; landed)
+- **DECIDED A5:** `sla.policies.max` (Pro 3, Plus 20, Enterprise unlimited) and `sla.calendars.max` (Pro 1, Plus and Enterprise unlimited) are in the catalogue snapshot (api #168). `sla.yaml` keeps the route gate `sla` because `x-entitlement` takes one key and the limits are counts checked in the handler.
+- **DECIDED A3, A4:** swept in api #176: `integrations.yaml` (connect, update, testIntegration, listProviderChannels get mode `any`; public OAuth callback `[none]`; signed edge operations keep `[]`) and `webhooks-apikeys-oauth.yaml` (the six ApiKey operations and `decideAuthorizationRequest` get mode `any`, doc text is "own | broader"). The `sla.yaml` sweep (4 first-atom operations) is in flight.
+- Still OWNER: `per_object` base 0 versus 1, audit class and write envelope for sla, the path parameter name `{issue_id}` versus `{ref}`/`{id}`.
+
 ### Dec 11 2026 owner decisions that touch lane E (given Dec 10; full list `docs/features/DECISIONS-ANSWERED.md` batch 57)
 - A5: catalogue keys `sla.policies.max`, `sla.calendars.max` (api #168). A3 and A4: `x-permissions-mode`, `[none]`, `[authenticated]`; sweep your own fragments.
 
 ### Dec 10 2026 sync 7 owner-queue additions (no owner answers recorded)
-- OWNER (api #160, F15): `sla.policies.max` and `sla.calendars.max` are missing catalogue keys; second-atom convention for the four operations; `per_object` base 0 versus 1; audit class and write envelope; the path parameter name `{issue_id}` versus `{ref}`/`{id}`.
+- OWNER (api #160, F15; the two catalogue keys are DECIDED A5, Dec 10 2026, api #168): `sla.policies.max` and `sla.calendars.max` were missing catalogue keys; second-atom convention for the four operations; `per_object` base 0 versus 1; audit class and write envelope; the path parameter name `{issue_id}` versus `{ref}`/`{id}`.
