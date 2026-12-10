@@ -1129,9 +1129,9 @@ D-F07b-5 was already closed in the document (`project.read`).
 - Owner: store and signing costs for the native route.
 - Everything else stays as in batch 55.
 
-## Batch 57 (Dec 10 2026, owner answers: F04-U50 review questions Q1 to Q7 and the platform and convention answers A1 to A7; docs only; branch `docs/ceo-board`)
+## Batch 57 (Dec 10 to 11 2026, owner answers: F04-U50 review questions Q1 to Q7, the platform and convention answers A1 to A7, and the Dec 11 Knowledge Base GO; docs only; branch `docs/ceo-board`)
 
-**Provenance:** the owner's answers of Dec 10 2026, given in the previous orchestrator's sessions and recorded in its handoff notes (the Q questions were asked one by one on api #153; A1 and A2 came first, A3 to A7 in a second message that took the recommended answers). No unit is added or resized; counts unchanged. Only the items below were answered; every other open item stays open (see `docs/build/CEO-BOARD.md` section b).
+**Provenance:** the owner's answers of Dec 10 to 11 2026, given in the previous orchestrator's sessions and recorded in its handoff notes (the Q questions were asked one by one on api #153; A1 and A2 came first, A3 to A7 in a second message that took the recommended answers; B57-KB-GO was given on Dec 11). No unit is added or resized; counts unchanged. Only the items below were answered; every other open item stays open (see `docs/build/CEO-BOARD.md` section b).
 
 | Id | Decision | Status | Applied in |
 |---|---|---|---|
@@ -1149,6 +1149,7 @@ D-F07b-5 was already closed in the document (`project.read`).
 | B57-Q5 | **`security.actor_context` and `issues.reassign_user` approximations accepted**; full logic with the security-level unit and with F02-21; not called by any service until then; each ships tests | **owner-approved** | F04-U50 follow-ups |
 | B57-Q6 | **`issue_merges` DELETE for `draqen_app` and the cascades on `team_counters` and `team_issue_counts` accepted**; narrow to a purge-only path with F22; no service deletes merge rows until then | **owner-approved** | F22 |
 | B57-Q7 | **Small items accepted:** seed function signatures and template texts are the implementer's; docs say the rich-text save bumps `content_version` only; `INCLUDE(...)` indexes stay plain key columns until a small migrationlint fix | **owner-approved** | F04-U50 follow-ups |
+| B57-KB-GO | **Knowledge Base programme: GO for phases 0 and 1 (Dec 11 2026).** KB-0 (doc front matter and truth status) and KB-1 (engineering knowledge index and MCP tool) are UNCOUNTED proposals; counts stay 1,259 units and 1,468.0 days until the owner confirms. Phases 2 and 3 are future and not approved | **owner-approved** (phases 0 and 1 only) | `docs/build/CEO-BOARD.md` section h; claims KB-0, KB-1 |
 
 ### Still open after batch 57
 - Everything in `docs/build/CEO-BOARD.md` section b (28 items), the external owner actions (AWS trust policy, `GITLEAKS_LICENSE`, `draqen.dev`) and the items of batch 56.

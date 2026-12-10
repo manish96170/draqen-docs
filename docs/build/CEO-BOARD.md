@@ -1,6 +1,6 @@
 # CEO board (owned by Michael)
 
-Updated Dec 11 2026. Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
+Updated Dec 11 2026. Repo state and open-PR lists are as of 2026-12-10 18:39 UTC (re-fetch with `gh pr list` before relying on them). Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
 
 Contents: (a) lanes, (b) owner-question queue, (c) owner decisions log, (d) handoff of Dec 11, (e) repo heads, (f) machine layout, (g) main-CI watch list, (h) Knowledge Base programme.
 
@@ -45,7 +45,8 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 |---|---|---|---|---|---|
 | F13-KB-02, F12-U02, F14-U-03 contract pastes | built by Michael | merged | api #157, #164, #161 | none | Dec 10 |
 | F10-92 base migrations (71 tables, 9 modules) | built by Michael | merged (claim file still says `claimed`; fixed by this PR) | api #165 | follow-ups below | Dec 10 |
-| F10-92 follow-ups (DELETE grants per A7, `draqen_rollup` for KB daily stats, `kb_public_search` search_path, open questions of the PR body) | Alan | not started | none | already merged migrations are immutable: new expand migration | Dec 11 |
+| F10-92 follow-up for A7 (no app DELETE on history tables, KB stats via the rollup role) | Alan (lane D) | open PR | api #171 (open) | review; merged migrations are immutable, so this is a new expand migration | Dec 10 |
+| F10-92 other follow-ups (`kb_public_search` search_path, open questions of api #165) | Alan | not started | none | none known | Dec 11 |
 | F14-44 base migrations | Alan | not started | none | claim first; heavy; needs F10-92 (merged) | Dec 11 |
 | F12 and F14 units | Alan | not started | none | none known | Dec 11 |
 | F10-U-F10-02 paste | Alan | not started | none | needs the most remapping | Dec 11 |
@@ -147,7 +148,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 |---|---|
 | Britani | x-permissions-mode tooling follow-ups; catalogue keys PR (api #168); flaky `tools/contract/merge` test fix (api #167); CI PRs api #169 and #170; partition creator bootstrap (Q2); F00-U44 and F00-U30 stay gated behind the AWS and Neon spikes; F27, F28, F25 units; delta review and merge of F00-U43 (api #158) |
 | Simon | F06-01 (replaces the status guard stub, no DELETE on `statuses`); F07-U01; remaining F07, F09, F11 contract pastes |
-| Alan | F10-92 follow-ups (A7 and the open points of api #165); F14-44; F12 and F14 units |
+| Alan | F10-92 follow-up PR api #171 (A7: review and land) and the other open points of api #165; F14-44; F12 and F14 units |
 | Denis | F15, F18, F20 units; F16-U02 paste |
 | Taylor | F21 to F24, F29 units; F23-U1 paste |
 | Manish | UI boot chunk limit (~32 KB) and `publish-dev` gating are already merged (ui #27); F26 remainder and all UI feature units |
@@ -156,7 +157,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 
 Per-lane detail: `docs/build/lanes/<X>/{HANDOFF,TODO,DECISIONS}.md` (new top entries dated Dec 11 2026).
 
-## (e) Repo heads (Dec 11 2026, checked with `git ls-remote`)
+## (e) Repo heads (as of 2026-12-10 18:39 UTC, checked with `git ls-remote`)
 
 | Repo | Head | Date of head commit |
 |---|---|---|
@@ -164,7 +165,7 @@ Per-lane detail: `docs/build/lanes/<X>/{HANDOFF,TODO,DECISIONS}.md` (new top ent
 | `draqen-docs` | `d8da8c97` (merge of #99, before this PR) | Dec 10 2026 |
 | `draqen-ui` | `b3951000` (merge of #27) | Dec 10 2026 |
 
-Open PRs: api #158, #167, #168, #169, #170; docs #98 and #100 (claims); ui none.
+Open PRs as of 2026-12-10 18:39 UTC: api #158, #167, #168, #169, #170, **#171** (F10-92 follow-up for A7: no app DELETE on history tables, KB stats via the rollup role); docs #98 and #100 (claims) and #101 (this board); ui none. The list changes quickly: re-run `gh pr list --state open` in each repo.
 
 ## (f) Machine layout
 
