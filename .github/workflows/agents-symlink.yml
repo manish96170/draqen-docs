@@ -18,3 +18,13 @@ jobs:
           out="$(python3 docs/tools/work-units/build.py)"
           echo "$out"
           echo "$out" | grep -q 'problems=0' || { echo "work-units build.py reported problems"; exit 1; }
+      - name: KB tools unit tests
+        run: python3 -m unittest discover -s docs/tools/kb/tests
+      - name: KB front matter is valid
+        run: python3 docs/tools/kb/validate_frontmatter.py --check
+      - name: KB status has no new undecidable units (offline snapshot)
+        run: python3 docs/tools/kb/status.py --check
+      - name: KB status.json is current
+        run: |
+          python3 docs/tools/kb/status.py
+          git diff --exit-code -- docs/tools/kb/status.json || { echo "status.json is stale: run docs/tools/kb/status.py and commit"; exit 1; }
