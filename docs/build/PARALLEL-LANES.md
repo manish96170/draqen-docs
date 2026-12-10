@@ -50,6 +50,7 @@ Notes:
 - Branch: lane-B/F04-U12-issue-create-handler
 - Status: claimed | in-review | merged | released
 ```
+- Isolation protocol (four checks before starting, claim first, ownership and capacity rules): `docs/build/claims/README.md`.
 - The claim PR changes only its own file. On merge of the work PR, the author sets `Status: merged` and adds the PR link in the same PR or a follow-up docs PR.
 
 ## 5. Path ownership by feature id

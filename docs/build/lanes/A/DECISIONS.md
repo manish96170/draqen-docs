@@ -7,6 +7,11 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 10 2026 sync 6 owner-queue additions (no owner answers recorded)
+- OWNER (F00-U89, F00-U90, F00-U92, F00-U93; api #133, #134): the rows are labelled PROPOSAL awaiting owner and were built as recommended (option (a) for the Owner exception). Confirm or change; `authz.TermUnset` extends the closed term vocabulary additively.
+- OWNER (api #133): may a personal API key hold `security.level.override` (U11)?
+- OWNER (F00-U108, api #140): should `workspace_id` of the new integrations and rules tables reference `workspaces`; surrogate `id` convention for tables whose model key has no `id`.
+
 ### Dec 9 2026 sync 4 owner-queue additions (no owner answers recorded)
 - OWNER (F27-I02, api #129): `DB_AUTH=iam` fails closed. Options: allow exactly `rds_iam` in `deploy/sql/draqen_roles.sql` plus a new `ops.role_report` migration, or another IAM design.
 - OWNER (F27-I02): row item 2 (`ALTER DATABASE ... SET draqen.migration_roles`, printed `GRANT draqen_definer` for a non-standard migration owner) stays manual; accept, or add a unit.
