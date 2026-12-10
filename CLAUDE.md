@@ -41,7 +41,7 @@ Who owns which lane (Michael, Britani, Chanel, Simon, Alan, Denis, Taylor, Manis
 No secrets, tokens, employer or customer names, cloud account ids, private hostnames or absolute local paths. Write `<DRAQEN_ROOT>` for the checkout root. Test fixtures that look like secrets are assembled at run time (gitleaks flags literals).
 
 ## Identity
-Commit with your own identity: your GitHub noreply address (`<id>+<login>@users.noreply.github.com`) and your own name. Set it in the repo's local git config before the first commit. Never reuse someone else's identity or credentials, and never commit an employer email address. Check with `git log --format='%ae %ce'` before pushing.
+Every team member runs under the single GitHub account `manish96170` (owner decision), with the commit identity `Manish Sharma <30901306+manish96170@users.noreply.github.com>`. Set it in the repo's local git config before the first commit. Your name goes in the claim `Session:` field and the PR body. Never use another GitHub login, and never commit an employer email address. Check with `git log --format='%ae %ce'` before pushing.
 
 ## Scratch, disk and docker hygiene
 - Use your own scratch directory `$TMPDIR/opencode/draqen/<name>/` (your lowercase team name). Per agent: `GOCACHE`, `GOMODCACHE`, `TMPDIR` inside it. Delete it at the end and report free disk.

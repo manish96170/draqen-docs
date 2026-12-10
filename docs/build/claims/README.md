@@ -2,6 +2,8 @@
 
 One file per claimed unit: `docs/build/claims/<unit-id>.md` (for example `F04-U12.md`), created by a tiny docs PR that changes only that file. Format and rules: `docs/build/PARALLEL-LANES.md` section 4.
 
+Note: F02-01 and F02-02 (lane B) were built by Michael before the handoff to Chanel.
+
 Fields: unit id, lane, owner (team name), date, branch (`lane-X/<unit-id>-<slug>`), status (`claimed`, `in-review`, `merged`, `released`).
 
 Before claiming, list this directory and check open PRs for the same unit id. Michael sets stale claims to `released`.
