@@ -5,6 +5,12 @@ Remaining: ~224 session-days (Dec 9 2026 snapshot). Migration hours 04 to 07.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
 
 ## Entries
+### Dec 10 2026 sync 5: F02-48 merged by another session; contract hygiene (api #136)
+`draqen-api` main `a7b93011`. Another session merged **F02-48** identity base migrations as api #142 and has **F00-U108** (api #140, `gate_types`) open (claims `F02-48` and `F00-U108` exist). Base migration units are done by that session. A duplicate F02-48 attempt (api #143) was closed.
+- **Candidate gaps of the closed #143 (for follow-up, not verified against #142):** platform FKs added `NOT VALID` then `VALIDATE` to workspace and user keys on the billing, retention and glossary tables; testkit isolation seeds for the identity tables and the grant-matrix branches; `definerlint` accepting `CREATE CONSTRAINT TRIGGER`; seeds for the new workspace FKs in the existing platform dbtests.
+- **Open questions:** who bumps the authz epoch (trigger or Go helper); `reassign_user`, `seat_units` and `instance_recovery_links`; DELETE grants on `roles`, `teams`, `workspace_members` and `oauth_apps`; `citext` and `pg_trgm` are not installed.
+- **api #136 effect on F04:** `issue.clone` is now in the catalogs snapshot (closes that follow-up); the RichText limits 200000 and 16 are PROPOSED (OWNER); 7 first-atom-only operations stay allowlisted (the eighth is in another fragment).
+
 ### Dec 9 2026 sync 4: F04 contract follow-ups (api #130)
 Source: PR body of api #130 plus review notes; items marked UNVERIFIED were not re-checked against `contract/issues.yaml`.
 - **First atom only:** `x-permissions` holds only the first atom for 7 operations (the rest is in a comment); only `setIssueAssignees` lists both. Needs a conditional-permission extension or an any-of/all-of rule (OWNER). `undoChange` uses `issue.restore`; the undone action's atom is checked in the handler.
