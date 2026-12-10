@@ -18,6 +18,9 @@ Components: React Aria Components + plain CSS per component and `--dq-*` tokens.
 
 There are no sibling repositories. Parallel work happens as lanes (A to F, plus a UI lane) inside these three repos.
 
+## Team
+Who owns which lane (Michael, Britani, Chanel, Simon, Alan, Denis, Taylor, Manish) and the machine layout: `docs/build/PARALLEL-LANES.md` section 2a.
+
 ## Read first
 1. `docs/build/PARALLEL-LANES.md` (lane map, claims, migrations, shared files, machine setup, start prompts).
 2. `HANDOFF.md` (state) and your lane files `docs/build/lanes/<lane>/{HANDOFF,TODO,DECISIONS}.md`.
@@ -27,12 +30,12 @@ There are no sibling repositories. Parallel work happens as lanes (A to F, plus 
 ## Rules
 - One unit per PR. Read the unit ROW (CSV or feature doc section 10) first: notes and handoffs may misname units.
 - Claim the unit before starting (`docs/build/claims/<unit-id>.md`, a tiny docs PR). Branch: `lane-X/<unit-id>-<slug>`.
-- Every PR gets an independent review (a different session or person than the author) with a written verdict.
+- Every PR gets an independent review (a different agent session than the author's) with a written verdict.
 - Merge only on green CI. Never merge your own PR without the review verdict and the owner's merge rule.
 - Never invent owner approvals. Anything that changes a count, size, scope or decision goes to the owner queue (lane `DECISIONS.md`, marked OWNER), not into code or tables.
 - Do not change unit counts or rows (1,259 units, 1,468.0 session-days) unless the owner decided it in `DECISIONS-ANSWERED.md`.
 - Stay in your lane's paths and migration modules. Do not edit shared or generated files (see PARALLEL-LANES.md section 7).
-- Write new handoff, todo and decision entries to your lane files, not to the root `HANDOFF.md`, `TODO.md`, `ROADMAP.md` or `DECISIONS-ANSWERED.md`. The sync session consolidates them.
+- Write new handoff, todo and decision entries to your lane files, not to the root `HANDOFF.md`, `TODO.md`, `ROADMAP.md` or `DECISIONS-ANSWERED.md`. Michael consolidates them (docs sync).
 
 ## Public-repo hygiene
 No secrets, tokens, employer or customer names, cloud account ids, private hostnames or absolute local paths. Write `<DRAQEN_ROOT>` for the checkout root. Test fixtures that look like secrets are assembled at run time (gitleaks flags literals).
@@ -41,9 +44,9 @@ No secrets, tokens, employer or customer names, cloud account ids, private hostn
 Commit with your own identity: your GitHub noreply address (`<id>+<login>@users.noreply.github.com`) and your own name. Set it in the repo's local git config before the first commit. Never reuse someone else's identity or credentials, and never commit an employer email address. Check with `git log --format='%ae %ce'` before pushing.
 
 ## Scratch, disk and docker hygiene
-- Use your own scratch directory under the system temp dir, with your own name prefix (for example `dq-<lane>-<session>-`). Per agent: `GOCACHE`, `GOMODCACHE`, `TMPDIR` inside it. Delete it at the end and report free disk.
-- Docker: create containers, networks and volumes with your own name prefix. Remove by exact name with `docker rm -f -v <name>`. Never run `prune` (it removes other lanes' state).
-- Clone fresh for verification; do not reuse another session's working tree.
+- Use your own scratch directory `$TMPDIR/opencode/draqen/<name>/` (your lowercase team name). Per agent: `GOCACHE`, `GOMODCACHE`, `TMPDIR` inside it. Delete it at the end and report free disk.
+- Docker: create containers, networks and volumes with your own name prefix. Remove by exact name with `docker rm -f -v <name>`. Never run `prune` (it removes other people's state).
+- Clone fresh for verification; do not reuse another person's working tree.
 
 ## CPU and load
 `go test -p 4 ./...`; database tests `-p 1`. No stress loops, no `-count=N` flaky hunts on a shared machine. About 3 to 4 heavy lanes fit on a 10-core, 16 GB machine.
