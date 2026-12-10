@@ -6,7 +6,7 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync
 
 ## Entries
 ### Dec 10 2026 sync 5: contract hygiene (api #136)
-`draqen-api` main `a7b93011`. Closed in api #136: `client_secret` is `writeOnly`; `IncomingEndpoint` is split (`IncomingEndpointCreated` for the create response); `https` patterns on URL fields except webhook endpoint URLs (they must allow http because of `webhooks.allow_http`); the `\x78` YAML workaround is removed. Still open: all-of versus any-of for type-dependent `x-permissions` (eight first-atom-only operations are allowlisted until the conditional-permission convention exists); `expected_version` on `updateChannelRoute`; the `view_insights` entitlement stays catalogue-only until the owner confirms seeding.
+`draqen-api` main `a7b93011`. Closed in api #136: `client_secret` is `writeOnly`; `IncomingEndpoint` is split (`IncomingEndpointCreated` for the create response); `https` patterns on URL fields except webhook endpoint URLs (they must allow http because of `webhooks.allow_http`); the `\x78` YAML workaround is removed. Still open: all-of versus any-of for type-dependent `x-permissions` (eight first-atom-only operations are allowlisted until the conditional-permission convention exists); `expected_version` on `updateChannelRoute`; the `view_insights` entitlement stays catalogue-only until the owner confirms seeding (source: the implementer's dbtest comment, not the #136 body).
 
 ### Dec 9 2026 sync 4: F20 and F19 contract follow-ups (api #128, #131)
 Source: PR bodies of api #128 and #131 plus review notes; items marked UNVERIFIED were not re-checked against the YAML.
