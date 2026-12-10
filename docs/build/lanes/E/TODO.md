@@ -2,7 +2,7 @@
 
 Scope: F15 SLA, calendars (34.5), F16 support desk, email (40), F17 notifications, realtime (36), F18 rules engine (29.5), F19 webhooks, API keys, OAuth (38.5), F20 integrations (46.5).
 Remaining: ~225 session-days (Dec 9 2026 snapshot). Migration hours 16 to 19.
-Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
+Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Open
 - **Sync 7 (api #160):** add the catalogue limit keys `sla.policies.max` and `sla.calendars.max`; settle how `x-cost` expresses a body-dependent cost; generate DTOs when the generator exists; align the issue-contract SLA fields with F04.

@@ -2,7 +2,7 @@
 
 Scope: F00 platform kit (34.5 days), F25 billing, plans, instance admin (67), F27 infra, deploy, observability (74), F28 SDKs, CLI, MCP, explorer (52).
 Remaining: ~228 session-days (Dec 9 2026 snapshot). Migration hours 00 to 03.
-Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
+Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
 ### Dec 10 2026 sync 7: platform follow-ups (api #148, #149), seed hooks (#151), claim helper (#152), contract validation (#163), F00-U43 hold (#158)

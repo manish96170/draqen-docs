@@ -2,7 +2,7 @@
 
 Scope: F00 platform kit (34.5 days), F25 billing, plans, instance admin (67), F27 infra, deploy, observability (74), F28 SDKs, CLI, MCP, explorer (52).
 Remaining: ~228 session-days (Dec 9 2026 snapshot). Migration hours 00 to 03.
-Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
+Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Open
 - **Sync 7:** (a) F00-U43 (api #158) waits for the owner (SKIP-LIST H11/H12); F00-U44 not started. (b) lane A decides who ships `PlatformApply` (api #151 OPEN 1) and whether F28 adds contract examples or the mock synthesizes bodies. (c) Resolve the `knownUntil` 2027-03-01 allowlist of `tools/gen/routes/catalogue_known_test.go` (six rows: three `item_param`, three `authenticated`) and delete the file. (d) Add the catalogue keys `sla.policies.max`, `sla.calendars.max` and `docs.collab` (or decide they are not entitlement keys). (e) Approve or split the `lint.allow` row for `Verifier.checkPayloads` (api #152). (f) Record the S4 step 12 Neon pooler measurement. (g) Teach the partition creator to bootstrap a table registered with its DEFAULT partition alone (`issue_events`, api #153 rule H). (h) `issue_events` guard window: review the one added condition of `guardLendFile` in `migrationlint/roleswitch.go` (api #153 OPEN 2). (i) `x-cost` cannot express body-dependent cost (SLA recalculate 25 or 100) nor 0.1 per scalar reads.

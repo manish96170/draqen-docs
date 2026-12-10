@@ -1,6 +1,6 @@
 # Draqen ROADMAP (written Dec 3 2026)
 
-> **Lane sessions (from Dec 9 2026):** new entries from lane sessions go to the per-lane files `docs/build/lanes/<A..F>/{HANDOFF,TODO,DECISIONS}.md` (see `docs/build/PARALLEL-LANES.md`). The sync session consolidates them into this file.
+> **Lane sessions (from Dec 9 2026):** new entries from lane sessions go to the per-lane files `docs/build/lanes/<A..F>/{HANDOFF,TODO,DECISIONS}.md` (see `docs/build/PARALLEL-LANES.md`). Michael consolidates them into this file (docs sync).
 
 What is built, what is planned, in what order. Companion files: `HANDOFF.md` (state and rules), `TODO.md` (checklist with owners), `docs/build/SEQUENCE.md` and `docs/build/SKIP-LIST.md` (generated unit tables), `docs/04-phases.md` (phase scope), `docs/19-build-order.md` (units by feature and dependency level). Anything not marked "owner-approved" is a proposal awaiting owner. Numbers come from `python3 tools/work-units/build.py` and `skiplist.py` (from `docs/`) on Dec 3 2026.
 

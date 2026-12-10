@@ -2,7 +2,7 @@
 
 Scope: F01 auth realms, sessions (40), F02 members, roles, access (52), F03 workspace, teams, blueprints (45.5), F04 issues core (50.5), F05 issue detail, collaboration (35.5).
 Remaining: ~224 session-days (Dec 9 2026 snapshot). Migration hours 04 to 07.
-Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
+Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Open
 - **Sync 7:** (a) F04-U50 open items (api #153 OPEN 1 to 9, a, c, d): the partition creator for `issue_events` (lane A), mode role grants, FKs to later modules (statuses, projects, milestones, cycles, customers, contacts, intake, import jobs) via NOT VALID then VALIDATE in their own modules. (b) Move `config.branding_public` and `config.list_blueprints` into a config migration later (api #148; they are in platform for now). (c) Add `PlatformApply` for the testkit seed hook (api #151). (d) Write a purge path for `auth_realms` and `oauth_apps` (SECURITY DEFINER, after the identity services exist; recommended, not decided). (e) Follow-up for `invitation_shares.issue_id` is covered by the #153 cross-domain FKs: verify. (f) Wire `team.inherit.access` into `authzcache.Config.Inherit` and call `Invalidate` when the setting changes (api #145 OPEN 2); `workflow_transition_acl` edges once the loader can read the config table. (g) F05-U14: no mock or examples; decide the duplicate and subscriber routes with F04. (h) `expected_version` versus `If-Match`: decide the transport and whether a missing value is refused (428 or 422) or skips the check (api #150).

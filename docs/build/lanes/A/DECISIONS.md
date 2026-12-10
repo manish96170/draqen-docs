@@ -2,7 +2,7 @@
 
 Scope: F00 platform kit (34.5 days), F25 billing, plans, instance admin (67), F27 infra, deploy, observability (74), F28 SDKs, CLI, MCP, explorer (52).
 Remaining: ~228 session-days (Dec 9 2026 snapshot). Migration hours 00 to 03.
-Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
+Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
@@ -13,7 +13,7 @@ Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 - OWNER (catalogue gaps): `sla.policies.max` and `sla.calendars.max` (limit keys, not entitlement keys; `x-limit` is not an allowed extension) and `docs.collab` (RULE-41; `createCollabTicket` uses `documents` with a comment) are not in the catalogue snapshot. Docs entitlement gating (`listDocuments` gated by the source, other writes ungated) versus RULE-10 (writing and creation answer `402` below `documents`, reading stays allowed): decide.
 - OWNER (conventions): `x-source` is not canonical (moved into descriptions in the reviews paste); `x-audit` classes beyond the single ones set (reviews writes `log`, code access and purge `security`; kb publish and delete; customers `log`); `x-write-envelope` for non-issue families (`{success, <entity>, last_sync_id}` of kb, docs, customers). Decide whether they become canonical.
 - OWNER (F04 4.11): batch maximum 500 versus 250 (`batchUpdateIssues`); also still open from sync 5.
-- OWNER (api #148): the two config readers (`config.branding_public`, `config.list_blueprints`) live in `platform` because of the migration hour band. Move them into the config module later (session B task, a config migration newer than the newest config version). `auth.resolve_kb_site` (host-based) must set the workspace context before calling `branding_public`: note for the handler unit; the alternative is a workspace-row definer policy in a config migration.
+- OWNER (api #148): the two config readers (`config.branding_public`, `config.list_blueprints`) live in `platform` because of the migration hour band. Move them into the config module later (lane B task for Chanel, a config migration newer than the newest config version). `auth.resolve_kb_site` (host-based) must set the workspace context before calling `branding_public`: note for the handler unit; the alternative is a workspace-row definer policy in a config migration.
 - OWNER (api #152): approve the `lint.allow` row (1 to 2) for `Verifier.checkPayloads`; Neon pooler measurement (S4 step 12) before any `set-local-role` switch.
 - OWNER (api #158): F00-U43 hold (OWNER-DECISION-PACK row 5, WAVE1-BATCH7, SKIP-LIST H11/H12); error mapping for suspended and pending_deletion writes.
 - OWNER (api #151): who ships `PlatformApply`; the member count reconciliation (`extra_members`).
