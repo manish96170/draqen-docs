@@ -7,6 +7,11 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 sync 8: DECIDED A3 and A4 apply to your fragments (sweep not started)
+- **DECIDED A3, A4 (Dec 10 2026):** list all atoms, set `x-permissions-mode: any|all` (default `all`) on every operation with two or more atoms, `[none]` for public, `[authenticated]` for any signed-in user. Tool support is merged (api #166). Your fragments `identity.yaml` (26 first-atom operations), `issues.yaml` (8) and `issue-detail.yaml` (13) are not swept yet; the other lanes' sweeps (api #176, #177) are the pattern, with `contract/permmode_test.go` pinning atoms and modes (api #177). Doc text for identity says ANY-of for some operations: read each row.
+- The three identity `item_param: first` findings (`GET /roles`, `GET /issues/{issue_id}/shares`, `GET /organizations`) stay in the allowlist of api #163 (expires 2027-03-01): add the `First` parameter or drop `item_param` in the same sweep.
+- Not changed by the owner answers: the other items of the sync 7 list below stay OWNER.
+
 ### Dec 11 2026 owner decisions that touch lane B (given Dec 10; full list `docs/features/DECISIONS-ANSWERED.md` batch 57)
 - Q1 (roleswitch.go exception accepted), Q2 (partition creator bootstrap before any F04 writer), Q3 (mode roles stay empty; exact grants plus a test per later unit), Q4 (F06-01 replaces `issues_status_guard`; no F04 writer before), Q5 (actor_context and reassign_user approximations accepted until the security-level unit and F02-21), Q6 (`issue_merges` DELETE accepted; purge-only with F22), Q7 (small items accepted; rich-text save bumps `content_version` only). A3 and A4 (x-permissions-mode and the `[none]` and `[authenticated]` conventions; sweep your own fragments).
 - Still open (owner queue, board section b): archived groups, `expected_version` versus `If-Match`, issue-type and batch ownership, rich-text limit, realm and oauth delete paths, cascade versus retention, blueprint FKs and instance rows, 43 versus 44 tables.
@@ -27,5 +32,5 @@ Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 - OWNER (F03-37, OPEN 3): FK for `workspace_blueprint_applications.blueprint_id` and `blueprint_version_id` (built-in blueprints have a NULL workspace).
 - OWNER (F02-48, api #142, OPEN 1): does the row mean 43 tables or 44 (`api_key_teams`)? Still open from sync 5.
 
-- OWNER (F04 contract, sync 4): batch size 250 (F04 batch text, RULE-41, U14) or 500 (F04 4.11 cost line)? Also: conditional or multi-atom `x-permissions` convention; Idempotency-Key on which mutations.
+- OWNER (F04 contract, sync 4; the multi-atom part is DECIDED A3, Dec 10 2026): batch size 250 (F04 batch text, RULE-41, U14) or 500 (F04 4.11 cost line)? Also: conditional or multi-atom `x-permissions` convention; Idempotency-Key on which mutations.
 

@@ -5,6 +5,7 @@ Remaining: ~261 session-days (Dec 9 2026 snapshot). Migration hours 20 to 23.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Open
+- **Sync 8 (Dec 11):** ui #27 and #28 are merged (boot limit 32 kB; `publish-dev` skips without the region). Reviews sweep is done (api #177). Re-review the boot chunk when headroom is under 3 kB (A2). The AWS trust policy for `publish-dev` stays an owner item (A6).
 - **Dec 11 handover:**
   - **Taylor:** F21 to F24 and F29 units; F23-U1 paste; sweep for `x-permissions-mode` (A3): `reviews.yaml` (2 first-atom operations). F24 external inputs (Google API key, assume-role, Bedrock price table) are owner items (board section b, item 26). F24-10 follow-ups below stay open.
   - **Manish (UI):** F26 remainder, F01-U21 login views, F26-U22 prefs UI, F26-U23, F26-U21 rail and settings, the sync chain (U11 and later); investigate the scheduled `stories-vrt` failure on main; boot chunk limit is now about 32 KB (A2). Unit slices that remain open are listed in the Sync 7 and Sync 5 items below. Owner-queue items that stay open: DOMPurify waiver (12.6 kB against the row's 8 kB), mock identity provider lazy chunk until F01-U21, telemetry privacy enum.

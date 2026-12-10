@@ -123,6 +123,13 @@ Michael runs it through a docs-only subagent:
 - Merge method follows the repo setting; delete the branch after merge.
 - **Merged-tree rule (red-main lesson, Dec 10 2026):** before merging any contract or migration PR, merge current `origin/main` into the branch and re-run the merged-tree checks (`dq contract merge --check`, migrationlint, fragment tests, `go test` of the touched modules). Two contract PRs that each passed on a stale base once defined the same schema (`Comment`) and turned main red. After each merge, check main's fast CI jobs (`contract`, `unit`, `generate-and-lint`) and tell the lane when main is red; the lane that caused it fixes it first.
 
+### Contract permission convention (owner decisions A3 and A4, Dec 10 2026; tool support api #166)
+- `x-permissions` lists ALL atoms an operation needs or accepts. Never keep only the first atom plus a comment.
+- With two or more atoms set `x-permissions-mode: any|all` (canonical extension; default `all`; use `any` where the doc says ANY-of or "own | broader"). The mode is invalid on a single atom, and `dq gen` rejects any other value.
+- Public operations use `[none]` (only with `x-auth: public` or `security: []`). Operations any signed-in user may call use `[authenticated]` (only with `x-auth: bearer`; it is not an atom). Both must be the only entry of the list.
+- Where the atom depends on a body value and neither any nor all fits, record the stricter `all` and note the reading in `contract/PASTE-LOG/<fragment>.md`; a convention for body-dependent atoms (`x-permissions-conditional`) is not decided.
+- Each lane sweeps the fragments it owns (api #176 and #177 are the pattern; `contract/permmode_test.go` pins atoms and modes). Catalogue keys needed by a sweep come through lane A (`make catalog-sync`).
+
 ## 11. UI lane: base ordering (draqen-ui)
 The UI lane first lands the base, in this order, one PR each. Feature UI lanes open after PR 3.
 1. Lockfile and CI green (install, lint, type check, test, build).

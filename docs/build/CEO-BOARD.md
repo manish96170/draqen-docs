@@ -1,6 +1,6 @@
 # CEO board (owned by Michael)
 
-Updated Dec 11 2026. Repo state and open-PR lists are as of 2026-12-10 18:39 UTC (re-fetch with `gh pr list` before relying on them). Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
+Updated Dec 11 2026 (docs sync 8). Repo state and open-PR lists are as of 2026-12-10 21:30 UTC (re-fetch with `gh pr list` before relying on them). Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
 
 Contents: (a) lanes, (b) owner-question queue, (c) owner decisions log, (d) handoff of Dec 11, (e) repo heads, (f) machine layout, (g) main-CI watch list, (h) Knowledge Base programme.
 
@@ -11,12 +11,12 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 ### Lane A: platform, infra, SDKs, billing (Britani)
 | Unit | Owner | Status | PR | Blockers | Last update |
 |---|---|---|---|---|---|
-| F00-U43 tenant resolver | Britani | claimed, owner hold released (A1); code reviewed, race fixed at `a5335927`; needs a delta review and a merge-current-main check | api #158 (open) | none from the owner; merge main into the branch first (lesson in section g) | Dec 10 |
-| x-permissions-mode extension, `[authenticated]`, designed-fragment keys | Britani (follow-on tooling); built by Michael | merged | api #166 | none | Dec 10 |
-| Catalogue keys `sla.policies.max`, `sla.calendars.max`, `docs.collab` (snapshot sync) | Britani | open PR (docs side merged in docs #97) | api #168 (open) | CI green and review | Dec 10 |
-| Flaky `tools/contract/merge` fail-fast test (count work, share merged contract) | Britani | open PR | api #167 (open) | review | Dec 10 |
-| CI: shard dbtest | Britani | open PR | api #169 (open) | review | Dec 10 |
-| CI: nightly security and integration-floci jobs | Britani | open PR | api #170 (open) | review; fixes the red nightly runs of section g | Dec 10 |
+| F00-U43 tenant resolver | Britani | merged (owner hold released, A1) | api #158 | error mapping for suspended and pending_deletion writes stays OWNER | Dec 10 |
+| x-permissions-mode extension, `[authenticated]`, designed-fragment keys | Britani (follow-on tooling); built by Michael | merged | api #166, sweeps #176 and #177 | none | Dec 10 |
+| Catalogue keys `sla.policies.max`, `sla.calendars.max`, `docs.collab` (snapshot sync) | Britani | merged (docs side docs #97) | api #168 | none | Dec 10 |
+| Flaky `tools/contract/merge` fail-fast test (count work, share merged contract) | Britani | merged | api #167 | none | Dec 10 |
+| CI: shard dbtest | Britani | merged (4 shards, aggregate job `dbtest`) | api #169 | none | Dec 10 |
+| CI: nightly security and integration-floci jobs | Britani | merged | api #170 | floci job not verified end to end (merge queue and nightly only) | Dec 10 |
 | Partition creator bootstrap (table with only a DEFAULT partition) | Britani | not started | none | must land before any F04 writer (Q2) | Dec 10 |
 | F00-U44, F00-U30 | Britani | gated | none | AWS and Neon spikes (A1) | Dec 10 |
 | F27, F28, F25 units | Britani | not started | none | none known | Dec 10 |
@@ -38,14 +38,14 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | F06-01 workflow base migrations | Simon | claim open | docs #98 (claim, open) | must replace `issues_status_guard` with tests of every transition outcome; must not grant DELETE on `statuses` (Q4) | Dec 10 |
 | F07-U01 | Simon | claim open | docs #100 (claim, open) | none known | Dec 10 |
 | Remaining F07, F09, F11 contract pastes | Simon | not started | none | none known | Dec 11 |
-| Sweep own fragments (workflow, fields, issue-views) | Simon | not started | none | tool support merged in api #166 | Dec 11 |
+| Sweep own fragments (workflow, fields, issue-views) | Simon | open PR | api #175 | review; F07-U01, F09-01, F11-19 pastes are api #172, #173, #174 (open) | Dec 11 |
 
 ### Lane D: planning, docs, KB, customers (Alan)
 | Unit | Owner | Status | PR | Blockers | Last update |
 |---|---|---|---|---|---|
 | F13-KB-02, F12-U02, F14-U-03 contract pastes | built by Michael | merged | api #157, #164, #161 | none | Dec 10 |
-| F10-92 base migrations (71 tables, 9 modules) | built by Michael | merged (claim file still says `claimed`; fixed by this PR) | api #165 | follow-ups below | Dec 10 |
-| F10-92 follow-up for A7 (no app DELETE on history tables, KB stats via the rollup role) | Alan (lane D) | open PR | api #171 (open) | review; merged migrations are immutable, so this is a new expand migration | Dec 10 |
+| F10-92 base migrations (71 tables, 9 modules) | built by Michael | merged (claim `merged`) | api #165 | follow-ups below | Dec 10 |
+| F10-92 follow-up for A7 (no app DELETE on history tables, KB stats via the rollup role) | Alan (lane D) | merged | api #171 | later contract file drops three duplicate cascade FKs | Dec 10 |
 | F10-92 other follow-ups (`kb_public_search` search_path, open questions of api #165) | Alan | not started | none | none known | Dec 11 |
 | F14-44 base migrations | Alan | not started | none | claim first; heavy; needs F10-92 (merged) | Dec 11 |
 | F12 and F14 units | Alan | not started | none | none known | Dec 11 |
@@ -115,7 +115,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 ### A1 to A7
 | Id | Decision |
 |---|---|
-| A1 | F00-U43 (tenant resolver) is released by the owner. F00-U44 and F00-U30 stay gated until the AWS and Neon spikes run. |
+| A1 | F00-U43 (tenant resolver) is released by the owner (merged, api #158). F00-U44 and F00-U30 stay gated until the AWS and Neon spikes run. |
 | A2 | UI boot chunk limit raised from about 26.4 KB to about 32 KB (done in ui #27). The 180 KB hard first-load budget stays. Each new shell piece is lazy-loaded. Review again when headroom drops under 3 KB. |
 | A3 | Multi-atom `x-permissions`: list all atoms. New canonical extension `x-permissions-mode: any|all` (default `all`; `any` where the doc says ANY-of). One-time sweep: each lane sweeps the fragments it owns after tool support landed (api #166). |
 | A4 | `[none]` for public operations; `[authenticated]` for operations any signed-in user may call (no atom). |
@@ -146,7 +146,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 
 | To | Items |
 |---|---|
-| Britani | x-permissions-mode tooling follow-ups; catalogue keys PR (api #168); flaky `tools/contract/merge` test fix (api #167); CI PRs api #169 and #170; partition creator bootstrap (Q2); F00-U44 and F00-U30 stay gated behind the AWS and Neon spikes; F27, F28, F25 units; delta review and merge of F00-U43 (api #158) |
+| Britani | partition creator bootstrap (Q2); the `knownUntil` allowlist; F00-U44 and F00-U30 stay gated behind the AWS and Neon spikes; F27, F28, F25 units; KB-1 (api #158 to #170 are merged) |
 | Simon | F06-01 (replaces the status guard stub, no DELETE on `statuses`); F07-U01; remaining F07, F09, F11 contract pastes |
 | Alan | F10-92 follow-up PR api #171 (A7: review and land) and the other open points of api #165; F14-44; F12 and F14 units |
 | Denis | F15, F18, F20 units; F16-U02 paste |
@@ -157,15 +157,15 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 
 Per-lane detail: `docs/build/lanes/<X>/{HANDOFF,TODO,DECISIONS}.md` (new top entries dated Dec 11 2026).
 
-## (e) Repo heads (as of 2026-12-10 18:39 UTC, checked with `git ls-remote`)
+## (e) Repo heads (as of 2026-12-10 21:30 UTC, checked with `git ls-remote`)
 
 | Repo | Head | Date of head commit |
 |---|---|---|
-| `draqen-api` | `d99f2cfa` (merge of #166) | Dec 10 2026 |
-| `draqen-docs` | `d8da8c97` (merge of #99, before this PR) | Dec 10 2026 |
+| `draqen-api` | `16721c9e` (merge of #177) | Dec 10 2026 |
+| `draqen-docs` | `5ad6609e` (merge of #103, before the sync 8 PR) | Dec 10 2026 |
 | `draqen-ui` | `b3951000` (merge of #27) | Dec 10 2026 |
 
-Open PRs as of 2026-12-10 18:39 UTC: api #158, #167, #168, #169, #170, **#171** (F10-92 follow-up for A7: no app DELETE on history tables, KB stats via the rollup role); docs #98 and #100 (claims) and #101 (this board); ui none. The list changes quickly: re-run `gh pr list --state open` in each repo.
+Open PRs as of 2026-12-10 21:30 UTC: api #172, #173, #174 (contract pastes) and #175 (lane C sweep); docs #98, #100, #102, #104 (claims); ui none. The sla and docs sweep is in flight without a PR. The list changes quickly: re-run `gh pr list --state open` in each repo.
 
 ## (f) Machine layout
 
@@ -179,12 +179,12 @@ Rule (learned Dec 10): before merging any contract or migration PR, merge curren
 
 | Repo | What to watch | State on Dec 11 |
 |---|---|---|
-| api | push CI on `d99f2cfa`: lint, contract, unit, cdk-synth, build-arm64 green | green; the scheduled run of the same head failed `security` (gitleaks) and `integration-floci`, fixed by api #170 (open) |
-| api | `tools/contract/merge` fail-fast test is time-based and grows with every fragment (about 120 s package) | flakes until api #167 merges (one failure seen on Dec 10, re-run passed) |
+| api | push CI on `d99f2cfa`: lint, contract, unit, cdk-synth, build-arm64 green | green; the scheduled run of `d99f2cfa` failed `security` (gitleaks) and `integration-floci`, fixed by api #170 (merged; the floci fix is not verified end to end) |
+| api | `tools/contract/merge` fail-fast test is time-based and grows with every fragment (about 120 s package) | fixed by api #167 (counts work, not time) |
 | api | red main after two contract PRs defined the same schema (`Comment`), fixed by api #162 | prevention is the rule above |
-| api | dbtest duration | api #169 shards it |
+| api | dbtest duration | sharded by api #169 (4 shards) |
 | ui | scheduled run on `b3951000`: `stories-vrt` failed (push run green) | watch; not yet investigated |
-| ui | `publish-dev` failed twice before ui #27 | fixed (skips without the aws-region input) |
+| ui | `publish-dev` failed twice before ui #27 | fixed (skips without the aws-region input); the WebKit locale-switch flake is fixed by ui #28 |
 | ui | boot chunk size limit 32 KB; first-load budget 180 KB | headroom review at under 3 KB |
 | docs | CI `check` job on every PR | green on main |
 
