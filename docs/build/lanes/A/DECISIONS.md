@@ -7,6 +7,17 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 10 2026 sync 7 owner-queue additions (no owner answers recorded)
+- OWNER (convention, all contract pastes): multi-atom `x-permissions`: all-of or any-of? The pastes keep the first atom plus a comment (identity 26 operations, issue-detail 13, kb 9, docs 7, customers 6, F06 6, sla 4, issue-views 3, issues 8, reviews 2). The identity and issues fragments carry the first atom only; `webhooks-apikeys-oauth.yaml` (and `integrations.yaml`) list all atoms, so the fragments are inconsistent today. The first-atom lists are in `tools/gen/routes/catalogue_firstatom_*_test.go`; the doc text for identity says ANY-of. Also decide an `x-permissions-conditional` extension for body-dependent atoms (F06 `patchWorkflowDraft`, `createField`).
+- OWNER (convention): public operations `[none]` versus authenticated-only `[authenticated]`. Three operations use the atom `authenticated`, which is not in the catalogue (`acceptInvitation`, `getCapabilities`, `getMyPermissions`; api #163 allowlist, expires 2027-03-01): use `none` plus a bearer convention, or add the atom.
+- OWNER (catalogue gaps): `sla.policies.max` and `sla.calendars.max` (limit keys, not entitlement keys; `x-limit` is not an allowed extension) and `docs.collab` (RULE-41; `createCollabTicket` uses `documents` with a comment) are not in the catalogue snapshot. Docs entitlement gating (`listDocuments` gated by the source, other writes ungated) versus RULE-10 (writing and creation answer `402` below `documents`, reading stays allowed): decide.
+- OWNER (conventions): `x-source` is not canonical (moved into descriptions in the reviews paste); `x-audit` classes beyond the single ones set (reviews writes `log`, code access and purge `security`; kb publish and delete; customers `log`); `x-write-envelope` for non-issue families (`{success, <entity>, last_sync_id}` of kb, docs, customers). Decide whether they become canonical.
+- OWNER (F04 4.11): batch maximum 500 versus 250 (`batchUpdateIssues`); also still open from sync 5.
+- OWNER (api #148): the two config readers (`config.branding_public`, `config.list_blueprints`) live in `platform` because of the migration hour band. Move them into the config module later (session B task, a config migration newer than the newest config version). `auth.resolve_kb_site` (host-based) must set the workspace context before calling `branding_public`: note for the handler unit; the alternative is a workspace-row definer policy in a config migration.
+- OWNER (api #152): approve the `lint.allow` row (1 to 2) for `Verifier.checkPayloads`; Neon pooler measurement (S4 step 12) before any `set-local-role` switch.
+- OWNER (api #158): F00-U43 hold (OWNER-DECISION-PACK row 5, WAVE1-BATCH7, SKIP-LIST H11/H12); error mapping for suspended and pending_deletion writes.
+- OWNER (api #151): who ships `PlatformApply`; the member count reconciliation (`extra_members`).
+
 ### Dec 10 2026 sync 6 owner-queue additions (no owner answers recorded)
 - OWNER (F00-U89, F00-U90, F00-U92, F00-U93; api #133, #134): the rows are labelled PROPOSAL awaiting owner and were built as recommended (option (a) for the Owner exception). Confirm or change; `authz.TermUnset` extends the closed term vocabulary additively.
 - OWNER (api #133): may a personal API key hold `security.level.override` (U11)?

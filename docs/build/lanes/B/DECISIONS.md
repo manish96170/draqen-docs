@@ -7,6 +7,17 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 10 2026 sync 7 owner-queue additions (no owner answers recorded)
+- OWNER (api #145 OPEN 4): are archived groups non-members? Built fail closed: an archived group is excluded from the snapshot, so its grants stop.
+- OWNER (api #150): `expected_version` (optional) on `updateRoleAssignment`, `updateIssueShare`, `updateCustomerMember`: is a missing value refused (428 or 422) or does it skip the check, and is `If-Match` an alternative transport?
+- OWNER (api #145 OPEN 6): the row names `Loader.Get/ActorView/Invalidate/WithDraft` but the frozen F00 interface (Workspace/Actor/Epochs) was built; decide whether the row text is renamed to match the frozen interface or the interface is extended.
+- OWNER (realm and oauth deletes, api #148 and #149): no delete path exists for `auth_realms` and `oauth_apps`; docs list it only as lane B OPEN 9 ("purge needs its own retention grant"). Recommended, not decided: definer purge functions for both in lane B after the identity services exist.
+- OWNER (cascades): `ON DELETE CASCADE` on `workspace_id` versus soft delete and retention; `ON DELETE RESTRICT` composite FKs to `workspace_members` (assignee, reporter, created_by) and `parent_id` RESTRICT versus member retention (api #153 OPEN c; same question as identity and config).
+- OWNER (blueprint FKs and instance rows): from sync 6 (F03-37 OPEN 2 and 3) stay open. Instance-row read policy: api #148 added the definer readers `config.branding_public` and `config.list_blueprints` as a stop-gap; decide whether the policy form (workspace-row definer policy, barrier view) replaces them.
+- OWNER (api #153): grants of the three mode roles; `issue_merges` DELETE for `draqen_app`; rich text columns bump `content_version` and `updated_at` but not `version` (R2-O1 versus 3.6.4).
+- OWNER (F05-U14, api #156): contract-first reading of the CSV dependencies (also F06-17 and F08-U01 in lane C); canonical route for duplicates; rich text 1 MiB versus 200000.
+- OWNER (F02-01, api #146): `per_object` cost base 0 versus 1; one-key entitlements of `createInvitations` and `createIssueShare` set to null.
+
 ### Dec 10 2026 sync 6 owner-queue additions (no owner answers recorded)
 - OWNER (F03-37, api #144, OPEN 2): instance rows of `branding`, `languages` and `ui_string_overrides`: extend migrationlint `tenant-policy-form` for a tenant SELECT policy over `workspace_id IS NULL`, or serve them through a definer function or barrier view; which role writes instance rows.
 - OWNER (F03-37, OPEN 3): FK for `workspace_blueprint_applications.blueprint_id` and `blueprint_version_id` (built-in blueprints have a NULL workspace).

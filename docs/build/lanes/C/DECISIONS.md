@@ -7,4 +7,8 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 10 2026 sync 7 owner-queue additions (no owner answers recorded)
+- OWNER (api #155): issue types: which fragment owns the four operations and which shape wins; a convention for body-dependent atoms (`x-permissions-conditional`).
+- OWNER (api #154): `batchUpdateIssues` and `undoIssueChange` ownership; contract-first reading of the F06-17 and F08-U01 dependencies.
+
 (none yet)

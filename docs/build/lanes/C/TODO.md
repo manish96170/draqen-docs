@@ -5,4 +5,5 @@ Remaining: ~219 session-days (Dec 9 2026 snapshot). Migration hours 08 to 11.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
 
 ## Open
+- **Sync 7:** F06 and F08 contract follow-ups: decide issue-type ownership between `issues.yaml` and `workflow.yaml` (DELETE versus POST archive, `allowed_parent_ids`); decide `batchUpdateIssues` and `undoIssueChange` ownership between `issues.yaml` and `issue-views.yaml`; replace the `IssueViewFilter` placeholder with the F07 `FilterAst`; conditional-permission convention for `patchWorkflowDraft`, `createField`, `issue.transition`, `field.<key>.edit`, `me.prefs.edit`; gate payload (M04); F06-01 must not grant DELETE on `statuses` and replaces `issues_status_guard` (api #153).
 (none yet)

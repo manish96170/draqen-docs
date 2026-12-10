@@ -5,4 +5,5 @@ Remaining: ~213 session-days (Dec 9 2026 snapshot). Migration hours 12 to 15.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
 
 ## Open
+- **Sync 7:** (a) F13: mocks and handlers do not exist; decide the KB public-origin conventions (`kb_public` entitlement, absolute `{path}`). (b) F12: add `docs.collab` to the catalogue or drop it; decide the entitlement gating versus RULE-10. (c) F14: reconcile `JobRef` with `import_job_id`. (d) F10-92 (base migrations) in progress: it grants to `draqen_rollup` and does not create it.
 (none yet)

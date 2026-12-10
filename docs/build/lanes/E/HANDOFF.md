@@ -5,6 +5,12 @@ Remaining: ~225 session-days (Dec 9 2026 snapshot). Migration hours 16 to 19.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
 
 ## Entries
+### Dec 10 2026 sync 7: F15 SLA contract paste (api #160)
+`draqen-api` main `f3ea8a31`. Counts unchanged. Facts come from the PR body.
+- **#160 F15-U18:** `contract/sla.yaml` (38 operations), contract only, `designed`, `internal/gen` unchanged. Four operations name a second atom and keep the first plus a `# also` comment (`catalogue_firstatom_sla_test.go`); `/v1` prefix dropped (`servers: [{url: /v1}]`); local `Problem`, `PageInfo`, `First`, `After`, `IdempotencyKey` replaced by `common.yaml` refs; `IdempotencyKey` on every POST, PUT, PATCH; `PublishResult` renamed `SlaPublishResult` (clash with `identity.yaml`); request strings and arrays bounded with proposed limits; three source defects fixed. Gaps for lane A DECISIONS: the limit keys `sla.policies.max` and `sla.calendars.max` are not in the entitlement catalogue snapshot (`x-limit` is not an allowed extension; they sit in a comment and the description); `x-cost` cannot express the body-dependent cost of the two recalculate operations (25 dry run, 100 otherwise): 100 declared. Open (owner): second-atom convention, `per_object` base 0 versus 1, audit classes beyond the override (`x-audit: security`), write envelope, generic schema names, `{issue_id}` versus `{ref}`/`{id}` path parameter. The issue object fields (`sla_state`, `sla_due_at`, `include=sla`, filters) belong to the issues contract. No Go DTOs (the row's "generated types" need a generator).
+- Claim set to `merged`: F15-U18.
+- The `expected_version` on `updateChannelRoute` stays open from sync 5; it is not part of this PR.
+
 ### Dec 10 2026 sync 5: contract hygiene (api #136)
 `draqen-api` main `a7b93011`. Closed in api #136: `client_secret` is `writeOnly`; `IncomingEndpoint` is split (`IncomingEndpointCreated` for the create response); `https` patterns on URL fields except webhook endpoint URLs (they must allow http because of `webhooks.allow_http`); the `\x78` YAML workaround is removed. Still open: all-of versus any-of for type-dependent `x-permissions` (eight first-atom-only operations are allowlisted until the conditional-permission convention exists); `expected_version` on `updateChannelRoute`; the `view_insights` entitlement stays catalogue-only until the owner confirms seeding (source: the implementer's dbtest comment, not the #136 body).
 
