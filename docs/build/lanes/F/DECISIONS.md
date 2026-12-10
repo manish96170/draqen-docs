@@ -7,5 +7,13 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 10 2026 sync 7 owner-queue additions (no owner answers recorded)
+- OWNER (ui #21, #22, #24, #25): sizes. Boot chunk limit **26.4 KB** (raised from 26.3 in #21; measured 26.22 kB, about zero headroom); rac chunk limit 68.5 KB (measured 68.37 kB); Menus chunk limit 6.6 KB; sanitize 2.4 KB; observability 5.8 KB; engine 6 KB. Confirm or ask for lazy splitting.
+- OWNER (ui #24, F26-U42): DOMPurify chunk 12.6 kB gz against the row's 8 kB (the row text asks for at most 8 kB; DOMPurify 3.5.1 alone is 12.4 kB; limit 13 kB; lazy, loaded only where `Element.setHTML` is missing, i.e. Safari). Approve the waiver; the F26-U42 row text is NOT edited because that would change the generated tables.
+- OWNER (ui, CI): the `publish-dev` job fails on `draqen-ui` main (input `aws-region` missing): the AWS trust policy for the job is an owner action.
+- OWNER (ui #21, #23): the mock identity gate: `mock:<email>` is honoured only in dev builds; confirm that a production build must never ship the mock identity provider chunk.
+- OWNER (ui #25): telemetry privacy enum follow-ups (UNVERIFIED review note, details not in the PR body). Telemetry is opt-in by the host `telemetry` attribute; nothing is sent without it.
+- OWNER (api #159, F29): `x-source` canonical or not; more `x-audit` classes (writes `log`, code access and purge `security`); `IdempotencyKey` required or optional; `x-cost` 5 for provider writes.
+
 - OWNER: should event request-id idempotency for translation be durable instead of process-local (F24-10)?
 - OWNER: rem versus anchored font base for the text scale (ui #6 OPEN 1).

@@ -7,4 +7,9 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 10 2026 sync 7 owner-queue additions (no owner answers recorded)
+- OWNER (api #164, F12): docs entitlement gating (`listDocuments` gated by the source, other writes ungated) versus RULE-10; catalogue key `docs.collab` (RULE-41, plan Enterprise or add-on `docs_collab`).
+- OWNER (api #161, F14): identity `JobRef` lacks `import_job_id`; make the import start response keep it (extend `JobRef` or a local schema) or confirm it equals `job_id`.
+- OWNER (api #157, F13): `x-audit` classes for publish, unpublish, archive, delete and public-site changes; `x-write-envelope` for `KbArticleWrite`; rich text limits; public `{path}` slashes; `kb_public` as an operation entitlement.
+
 (none yet)

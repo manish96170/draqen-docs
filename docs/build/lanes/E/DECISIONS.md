@@ -7,4 +7,5 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
-(none yet)
+### Dec 10 2026 sync 7 owner-queue additions (no owner answers recorded)
+- OWNER (api #160, F15): `sla.policies.max` and `sla.calendars.max` are missing catalogue keys; second-atom convention for the four operations; `per_object` base 0 versus 1; audit class and write envelope; the path parameter name `{issue_id}` versus `{ref}`/`{id}`.
