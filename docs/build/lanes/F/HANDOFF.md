@@ -5,6 +5,14 @@ Remaining: ~261 session-days (Dec 9 2026 snapshot). Migration hours 20 to 23.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; the sync session consolidates into the root files.
 
 ## Entries
+### Dec 10 2026 sync 5: shortcut help, chunk-load fallback, router nits (draqen-ui #16)
+`draqen-ui` main `61551f61`. Counts unchanged. Merged: the shortcut help dialog, the route chunk-load fallback, base-path normalisation and the `outside_base_path` dedupe.
+- **Behaviour change:** a chunk-load failure sets the route status `chunk_failed`; the popped location keeps its URL and shows the fallback.
+- `base-path` is normalised (leading slash); repeated `outside_base_path` events are deduped. `queryCommands` moved to a lazy chunk.
+- **Size:** the numbers `26.3`, `56.2` and `2.4` KB are the `.size-limit.json` limits, not measurements (OWNER still to confirm the boot limit). Measured: boot 26.17 kB (limit 26.3), `rac` 56.06 kB (limit 56.2), `ShortcutHelp` 2.21 kB (limit 2.4).
+- **Nits:** the help dialog `setTimeout` is not cleared on unmount; a host navigation to the same failed location cannot retry.
+- Still open slices: `build-shortcuts`, prefs UI, telemetry and HUD, rail, menus (see TODO).
+
 ### Dec 9 2026 sync 4: F24-10 follow-ups (api #124)
 Source: PR body of api #124. Budget calls use a fresh internal ledger id per call (**F24-10 ledger id fix** after review round 1), so a client `RequestID` can no longer leak reservations; `Budget.Settle` reporting applied=false is counted in `Degraded()` and released under another id. Tests added: repeated and concurrent ids, cancel after success and during settle, stored source language; 23 mutations killed (one equivalent survivor). Request-id idempotency of events stays process-local (OWNER question in `DECISIONS.md`). Not hooked in: scope-switch gate (F24-27), regional target normalisation. The 0.6 detector threshold (RULE-27) rejects some clear short texts.
 
