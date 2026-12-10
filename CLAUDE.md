@@ -22,6 +22,7 @@ There are no sibling repositories. Parallel work happens as lanes (A to F, plus 
 Who owns which lane (Michael, Britani, Chanel, Simon, Alan, Denis, Taylor, Manish) and the machine layout: `docs/build/PARALLEL-LANES.md` section 2a.
 
 ## Read first
+0. `docs/build/CEO-BOARD.md` (lane table, owner-question queue, owner decisions, main-CI watch list).
 1. `docs/build/PARALLEL-LANES.md` (lane map, claims, migrations, shared files, machine setup, start prompts).
 2. `HANDOFF.md` (state) and your lane files `docs/build/lanes/<lane>/{HANDOFF,TODO,DECISIONS}.md`.
 3. `docs/tools/work-units/work-units.csv` (unit rows) and the feature doc of your unit (`docs/features/Fnn-*.md`, section 10).
@@ -56,6 +57,7 @@ Every team member runs under the single GitHub account `manish96170` (owner deci
 - gitleaks flags fake secrets in tests: build the string at run time.
 - golangci-lint, gosec and staticcheck findings appear only in CI. Run golangci-lint v2.15 locally before pushing.
 - Migration timestamps must be real `YYYYMMDDHHMMSS` values: HH < 24, MM < 60, SS < 60. Use your lane's hour band (PARALLEL-LANES.md section 6).
+- Red main lesson (Dec 10 2026): two contract PRs merged without rebasing defined the same schema in different fragments and main went red. Before merging any contract or migration PR, merge current `origin/main` into the branch and re-run `dq contract merge --check`, migrationlint and the fragment tests on the merged tree; a green CI on a stale base proves nothing. After each merge check main's fast jobs (`contract`, `unit`, `generate-and-lint`) and tell the lane when main is red.
 - Repo lints (api): file names `module_*` / `service_*`, files at most 150 code lines, functions at most 60 lines.
 
 ## Docs hygiene

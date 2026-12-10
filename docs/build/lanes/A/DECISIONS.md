@@ -7,6 +7,9 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 owner decisions that touch lane A (given Dec 10; full list `docs/features/DECISIONS-ANSWERED.md` batch 57)
+- A1: F00-U43 released; F00-U44 and F00-U30 gated until the AWS and Neon spikes run. A3 and A4: `x-permissions-mode: any|all`, `[none]`, `[authenticated]`. A5: catalogue keys `sla.policies.max`, `sla.calendars.max`, `docs.collab` (lane A). Q1: `roleswitch.go` exception accepted, narrow and named. Q2: partition creator bootstrap before any F04 writer.
+
 ### Dec 10 2026 sync 7 owner-queue additions (no owner answers recorded)
 - OWNER (convention, all contract pastes): multi-atom `x-permissions`: all-of or any-of? The pastes keep the first atom plus a comment (identity 26 operations, issue-detail 13, kb 9, docs 7, customers 6, F06 6, sla 4, issue-views 3, issues 8, reviews 2). The identity and issues fragments carry the first atom only; `webhooks-apikeys-oauth.yaml` (and `integrations.yaml`) list all atoms, so the fragments are inconsistent today. The first-atom lists are in `tools/gen/routes/catalogue_firstatom_*_test.go`; the doc text for identity says ANY-of. Also decide an `x-permissions-conditional` extension for body-dependent atoms (F06 `patchWorkflowDraft`, `createField`).
 - OWNER (convention): public operations `[none]` versus authenticated-only `[authenticated]`. Three operations use the atom `authenticated`, which is not in the catalogue (`acceptInvitation`, `getCapabilities`, `getMyPermissions`; api #163 allowlist, expires 2027-03-01): use `none` plus a bearer convention, or add the atom.

@@ -7,6 +7,10 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 owner decisions that touch lane B (given Dec 10; full list `docs/features/DECISIONS-ANSWERED.md` batch 57)
+- Q1 (roleswitch.go exception accepted), Q2 (partition creator bootstrap before any F04 writer), Q3 (mode roles stay empty; exact grants plus a test per later unit), Q4 (F06-01 replaces `issues_status_guard`; no F04 writer before), Q5 (actor_context and reassign_user approximations accepted until the security-level unit and F02-21), Q6 (`issue_merges` DELETE accepted; purge-only with F22), Q7 (small items accepted; rich-text save bumps `content_version` only). A3 and A4 (x-permissions-mode and the `[none]` and `[authenticated]` conventions; sweep your own fragments).
+- Still open (owner queue, board section b): archived groups, `expected_version` versus `If-Match`, issue-type and batch ownership, rich-text limit, realm and oauth delete paths, cascade versus retention, blueprint FKs and instance rows, 43 versus 44 tables.
+
 ### Dec 10 2026 sync 7 owner-queue additions (no owner answers recorded)
 - OWNER (api #145 OPEN 4): are archived groups non-members? Built fail closed: an archived group is excluded from the snapshot, so its grants stop.
 - OWNER (api #150): `expected_version` (optional) on `updateRoleAssignment`, `updateIssueShare`, `updateCustomerMember`: is a missing value refused (428 or 422) or does it skip the check, and is `If-Match` an alternative transport?
