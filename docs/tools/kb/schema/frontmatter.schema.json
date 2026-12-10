@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Draqen knowledge base doc front matter",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "audience", "status", "features", "entitlement", "verified_against", "owner"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$", "description": "Unique across all docs"},
+    "title": {"type": "string", "minLength": 1},
+    "audience": {"enum": ["internal", "customer"]},
+    "status": {"enum": ["built", "designed", "proposed", "mixed"]},
+    "features": {"type": "array", "items": {"type": "string", "pattern": "^F(0[0-9]|[12][0-9]|3[0-4])$"}, "uniqueItems": true},
+    "entitlement": {"type": "string", "pattern": "^(none|[a-z][a-z0-9_.-]*)$", "description": "Plan key or none"},
+    "verified_against": {"type": "string", "pattern": "^([0-9a-f]{7,40}|[0-9]{4}-[0-9]{2}-[0-9]{2})$", "description": "api commit sha or ISO date"},
+    "owner": {"type": "string", "minLength": 1, "description": "Team name"}
+  }
+}

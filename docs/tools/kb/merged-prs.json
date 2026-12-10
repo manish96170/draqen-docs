@@ -1,0 +1,650 @@
+[
+ {
+  "number": 1,
+  "title": "F00-U00: freeze platform interfaces"
+ },
+ {
+  "number": 2,
+  "title": "F00-U02: reqctx and apperr"
+ },
+ {
+  "number": 3,
+  "title": "F00-U01: clock, ids, sqlb, fracindex"
+ },
+ {
+  "number": 4,
+  "title": "F00-U04: routes and platform contract generator"
+ },
+ {
+  "number": 5,
+  "title": "F00-U03: event and permission catalogue generators"
+ },
+ {
+  "number": 6,
+  "title": "F00-U42: freeze tenancy interfaces"
+ },
+ {
+  "number": 7,
+  "title": "F00-U73: Freeze tenant cache key"
+ },
+ {
+  "number": 8,
+  "title": "F00-U72: Freeze fan-out interfaces"
+ },
+ {
+  "number": 9,
+  "title": "F00-U41: Per-feature registry aggregation codegen"
+ },
+ {
+  "number": 10,
+  "title": "F00-U56: Foundation contract components"
+ },
+ {
+  "number": 11,
+  "title": "F27-I47: Ports package (interfaces and fakes)"
+ },
+ {
+  "number": 12,
+  "title": "F00-U25: Lints"
+ },
+ {
+  "number": 13,
+  "title": "F00-U08: Router core and middleware"
+ },
+ {
+  "number": 14,
+  "title": "F00-U05: DB layer"
+ },
+ {
+  "number": 15,
+  "title": "F00-U75: Contract dedupe"
+ },
+ {
+  "number": 16,
+  "title": "F00-U48: Tenant KMS and cache keys"
+ },
+ {
+  "number": 17,
+  "title": "F00-U22: Observability"
+ },
+ {
+  "number": 18,
+  "title": "F00-U09: Auth and tenancy middleware"
+ },
+ {
+  "number": 19,
+  "title": "F00-U12: events.Unit, outbox, change_log, sync id"
+ },
+ {
+  "number": 20,
+  "title": "F00-U06: Migration runner and lint"
+ },
+ {
+  "number": 21,
+  "title": "F00-U10: authz engine"
+ },
+ {
+  "number": 22,
+  "title": "F00-U40: Detached event emission"
+ },
+ {
+  "number": 23,
+  "title": "F00-U82: permcat emits an authz.Catalog adapter"
+ },
+ {
+  "number": 24,
+  "title": "F00-U80: Platform events, sync and audit tables"
+ },
+ {
+  "number": 25,
+  "title": "F00-U07: testkit: testdb, server, seed hooks"
+ },
+ {
+  "number": 26,
+  "title": "F00-U18: Entitlements, usage meter, flags"
+ },
+ {
+  "number": 27,
+  "title": "F00-U17: Idempotency store and middleware"
+ },
+ {
+  "number": 28,
+  "title": "F00-U52: Tenancy lints"
+ },
+ {
+  "number": 29,
+  "title": "F00-U11: Visibility composer and layers"
+ },
+ {
+  "number": 30,
+  "title": "F00-U77: CI wiring for generators and lints"
+ },
+ {
+  "number": 31,
+  "title": "F00-U76: Shared registry decoder"
+ },
+ {
+  "number": 32,
+  "title": "F00-U55: Neon DB mode specifics (neonlint, pooler suite, spikes smoke)"
+ },
+ {
+  "number": 33,
+  "title": "F00-U81: Platform queue, idempotency, entitlement and limit tables"
+ },
+ {
+  "number": 34,
+  "title": "test(platform): tenant isolation and RLS security suite (F00-U29)"
+ },
+ {
+  "number": 35,
+  "title": "F00-U62: Lock-order lint and NextSyncID reconciliation"
+ },
+ {
+  "number": 36,
+  "title": "F00-U19: Rate limit and cost accounting"
+ },
+ {
+  "number": 37,
+  "title": "perf(lint): make tenantctxlint and cachekeylint fast"
+ },
+ {
+  "number": 38,
+  "title": "F00-U14: Queue interface, Postgres adapter, jobs"
+ },
+ {
+  "number": 39,
+  "title": "fix(testkit): stop leaking Docker volumes"
+ },
+ {
+  "number": 40,
+  "title": "F00-U87: Idempotency boot checks"
+ },
+ {
+  "number": 41,
+  "title": "F00-U79: Allow-list burn-down"
+ },
+ {
+  "number": 42,
+  "title": "F00-U95: testkit hardening"
+ },
+ {
+  "number": 43,
+  "title": "feat(scheduler): F00-U16 scheduler with fenced leader election and real-role gate"
+ },
+ {
+  "number": 44,
+  "title": "F00-U63: Lock-order concurrency test"
+ },
+ {
+  "number": 45,
+  "title": "F00-U88: Usage and entitlement database adapters"
+ },
+ {
+  "number": 46,
+  "title": "F00-U13: Relay, consumer runtime, inbox"
+ },
+ {
+  "number": 47,
+  "title": "F00-U58: Roles, grants and RLS migration"
+ },
+ {
+  "number": 48,
+  "title": "fix(tools): generator tests must not write into the source tree"
+ },
+ {
+  "number": 49,
+  "title": "fix(queue): grant scheduler dispatch metadata"
+ },
+ {
+  "number": 50,
+  "title": "fix(ci): scope golangci to new PR findings"
+ },
+ {
+  "number": 51,
+  "title": "fix(platform): limiter and relay definer interfaces (F00-U58 follow-up)"
+ },
+ {
+  "number": 52,
+  "title": "test(db): F00-U98 real WithTx wake-retry counter over PgBouncer on the real roles"
+ },
+ {
+  "number": 53,
+  "title": "ci(lint): require generated code, gate lockorderlint and neonlint fixtures (F00-U99)"
+ },
+ {
+  "number": 54,
+  "title": "feat(lint): definer-function inventory and partition contract lint (F00-U59)"
+ },
+ {
+  "number": 55,
+  "title": "fix(lint): zero golangci-lint findings and a pinned gate without baseline (F00-U100)"
+ },
+ {
+  "number": 56,
+  "title": "feat(authzepoch): segmented authorization epochs read by app.set_context"
+ },
+ {
+  "number": 57,
+  "title": "feat(ratelimit): Postgres store for the rate limiter, end of the U29 exemptions (F00-U97)"
+ },
+ {
+  "number": 58,
+  "title": "feat(platform): settings tables setting_defs and settings (F00-U96)"
+ },
+ {
+  "number": 59,
+  "title": "feat(audit): async audit sealer, anchor writer and verifier (F00-U64)"
+ },
+ {
+  "number": 60,
+  "title": "feat(authz): credential expires_at in reqctx and plan cache expiry (F00-U83)"
+ },
+ {
+  "number": 61,
+  "title": "test(db): clean up PgBouncer helper containers and networks on every exit path"
+ },
+ {
+  "number": 62,
+  "title": "feat(testkit): add visibility oracle suite (hidden equals absent)"
+ },
+ {
+  "number": 63,
+  "title": "fix(lint): loaders of lockorderlint and typedkit return every type error (F00-U103)"
+ },
+ {
+  "number": 64,
+  "title": "feat(settings): settings framework (F00-U20)"
+ },
+ {
+  "number": 65,
+  "title": "feat(platform): consumer-inbox claim window from 24 to 48 hours (F00-U85)"
+ },
+ {
+  "number": 66,
+  "title": "feat(platform): per-user cursor for user-private state (F00-U65)"
+ },
+ {
+  "number": 67,
+  "title": "chore: prepare the repository for public visibility"
+ },
+ {
+  "number": 68,
+  "title": "feat(translation): normalise, token syntax and tolerant scanner (F24-01)"
+ },
+ {
+  "number": 69,
+  "title": "feat(rules): definition model, JSON Schema v1 and canonical hash (F18-02)"
+ },
+ {
+  "number": 70,
+  "title": "feat(richtext): schema v1 normalise, text derive and etag (F05-U01)"
+ },
+ {
+  "number": 71,
+  "title": "feat(integrations): safehttp SSRF guard, CA, address pinning (F20-U05)"
+ },
+ {
+  "number": 72,
+  "title": "fix(db): park the bouncer test goroutine while the signal path cleans up"
+ },
+ {
+  "number": 73,
+  "title": "fix(queue): release a claim whose commit outcome is lost"
+ },
+ {
+  "number": 74,
+  "title": "ci: make the two vacuous jobs honest and track them with an expiring allow file"
+ },
+ {
+  "number": 75,
+  "title": "ci: address PR #74 review follow-ups"
+ },
+ {
+  "number": 76,
+  "title": "feat(platform): SQS queue adapter and Lambda adapters (F00-U15)"
+ },
+ {
+  "number": 77,
+  "title": "feat(platform): config epochs, drafts and versions tables (F00-U105)"
+ },
+ {
+  "number": 78,
+  "title": "feat(platform): config drafts and versions engine (F00-U21)"
+ },
+ {
+  "number": 79,
+  "title": "feat(platform): bootstrap and module wiring (F00-U23)"
+ },
+ {
+  "number": 80,
+  "title": "docs: refresh third-party notices (licence audit Dec 5 2026)"
+ },
+ {
+  "number": 81,
+  "title": "feat(platform): binaries server, lambda, worker, scheduler (F00-U24)"
+ },
+ {
+  "number": 82,
+  "title": "feat(platform): contract and conformance harness (F00-U27)"
+ },
+ {
+  "number": 83,
+  "title": "feat(devtool): dq CLI with gen --check, dev, up, lint (F00-U26)"
+ },
+ {
+  "number": 84,
+  "title": "feat(platform): translation, billing, voucher, secret and audit sink base tables (F00-U112)"
+ },
+ {
+  "number": 85,
+  "title": "feat(contract): merge tool and dq contract merge (F28-U01)"
+ },
+ {
+  "number": 86,
+  "title": "feat(events): ordered SQS relay fence and consumer inbox contract (F00-U107)"
+ },
+ {
+  "number": 88,
+  "title": "feat(events): stateless durable consumer catch-up (F00-U107, supersedes #87)"
+ },
+ {
+  "number": 89,
+  "title": "feat(gen): F00-U74 fragment extension normalisation"
+ },
+ {
+  "number": 90,
+  "title": "fix(contract): never leak x-internal operations through $ref path items"
+ },
+ {
+  "number": 91,
+  "title": "feat(events): SQS DLQ recorder (F00-U116)"
+ },
+ {
+  "number": 92,
+  "title": "feat(flags): Postgres flags.Source (F00-U113)"
+ },
+ {
+  "number": 94,
+  "title": "feat(events): module consumer registry, spill resolver, tick-jobs republish (F00-U118)"
+ },
+ {
+  "number": 95,
+  "title": "feat(migrate): migrate entrypoint and single dq migrate owner (F00-U117)"
+ },
+ {
+  "number": 96,
+  "title": "feat(adapters): S3 object store with object lock and conditional put (F00-U115)"
+ },
+ {
+  "number": 97,
+  "title": "feat(boot): wire catch-up, DLQ recorder, flags source and S3 store into the binaries (F00-U119)"
+ },
+ {
+  "number": 98,
+  "title": "feat(ratelimit): definer-function LimiterStore for the api profile (F00-U114 redo)"
+ },
+ {
+  "number": 99,
+  "title": "feat(translation): glossary longest-match automaton (F24-02)"
+ },
+ {
+  "number": 100,
+  "title": "feat(rules): smart-value engine with sinks and taint (F18-03)"
+ },
+ {
+  "number": 101,
+  "title": "test(obs): make the reload tests deterministic"
+ },
+ {
+  "number": 102,
+  "title": "feat(queue): SQS jobs pointer runner with definer claim-by-id (F00-U120)"
+ },
+ {
+  "number": 103,
+  "title": "feat(richtext): Markdown and email-HTML serialisers (F05-U02)"
+ },
+ {
+  "number": 104,
+  "title": "feat(translation): rich-text segment extract and rebuild with inline protection (F24-04)"
+ },
+ {
+  "number": 105,
+  "title": "feat(translation): provider registry, chain, breaker and privacy filter (F24-05)"
+ },
+ {
+  "number": 106,
+  "title": "feat(translation): glossary protect, restore, validate and retry (F24-03)"
+ },
+ {
+  "number": 107,
+  "title": "feat(rules): registries and the /rules registry route (F18-04)"
+ },
+ {
+  "number": 108,
+  "title": "test(rules): make the smart filter-work test deterministic"
+ },
+ {
+  "number": 109,
+  "title": "ci: stop the unit job timing out in lockorderlint"
+ },
+ {
+  "number": 110,
+  "title": "test: make the remaining timing-sensitive tests deterministic"
+ },
+ {
+  "number": 111,
+  "title": "feat(contract): paste the developer platform contract (F28-U01)"
+ },
+ {
+  "number": 112,
+  "title": "feat(translation): cache, budget and usage metering (F24-09)"
+ },
+ {
+  "number": 113,
+  "title": "feat(retention): retention policy, target and purge-run tables with seeded matrix (F00-U110)"
+ },
+ {
+  "number": 114,
+  "title": "feat(infra): CDK app scaffold with a configurable environment and account map (F27-I01)"
+ },
+ {
+  "number": 115,
+  "title": "feat(audit): audit_payloads writer and retention matrix test (F00-U69)"
+ },
+ {
+  "number": 116,
+  "title": "feat(translation): LibreTranslate and DeepL provider adapters (F24-06)"
+ },
+ {
+  "number": 117,
+  "title": "feat(config): runtime configuration file draqen.yaml with schema and examples (F27-I48)"
+ },
+ {
+  "number": 118,
+  "title": "feat(partitions): partition classes, 30-day pre-creation and default-partition gate (F00-U67)"
+ },
+ {
+  "number": 119,
+  "title": "feat(adapters): local filesystem object store and local key keybox (F27-I51, I58)"
+ },
+ {
+  "number": 120,
+  "title": "feat(lint): provider-imports lint with allow list (F27-I59)"
+ },
+ {
+  "number": 121,
+  "title": "feat(partitions): run the partition creator from the migrate entrypoint and alert on low coverage (F00-U67 follow-up)"
+ },
+ {
+  "number": 122,
+  "title": "feat(adapters): adapter conformance suites (F27-I49)"
+ },
+ {
+  "number": 123,
+  "title": "feat(translation): cloud provider adapters (F24-07, F24-08)"
+ },
+ {
+  "number": 124,
+  "title": "feat(translation): service orchestration (F24-10)"
+ },
+ {
+  "number": 125,
+  "title": "feat(adapters): S3-compatible object store (F27-I50)"
+ },
+ {
+  "number": 126,
+  "title": "chore: lane-proof shared files and add CLAUDE.md (AGENTS.md symlink)"
+ },
+ {
+  "number": 127,
+  "title": "chore(ci): lane-proofing 2 (gen diff check, per-lane allow files, per-module security inventories)"
+ },
+ {
+  "number": 128,
+  "title": "feat(contract): integrations contract and DTOs (F20-U01)"
+ },
+ {
+  "number": 129,
+  "title": "feat(migrate): DB role bootstrap action (F27-I02)"
+ },
+ {
+  "number": 130,
+  "title": "feat(contract): issues contract paste (F04-U01)"
+ },
+ {
+  "number": 131,
+  "title": "feat(contract): F19 contract paste (F19-01)"
+ },
+ {
+  "number": 132,
+  "title": "feat(migrations): module order R1' + fk-module-order lint (lane A)"
+ },
+ {
+  "number": 133,
+  "title": "feat(authz): owner flag in ActorSnapshot and conditional atom gate (F00-U92, F00-U90)"
+ },
+ {
+  "number": 134,
+  "title": "fix(platform): typed renderer-missing error and Terms() same-customer visibility (F00-U89, F00-U93)"
+ },
+ {
+  "number": 135,
+  "title": "feat(issues,richtext): issues ports/mocks and richtext normalise (F04-U03, F05-U01)"
+ },
+ {
+  "number": 136,
+  "title": "chore(contract): hygiene follow-ups from the F20/F04/F19 pastes"
+ },
+ {
+  "number": 137,
+  "title": "feat(partitions): scheduled creator job, re-homing, coverage alert"
+ },
+ {
+  "number": 138,
+  "title": "test(conformance): queue port suite + localfs best-effort retention (F27-I49 follow-ups)"
+ },
+ {
+  "number": 139,
+  "title": "feat(platform): draqen_rollup role"
+ },
+ {
+  "number": 140,
+  "title": "feat(platform): gate_types registry (F00-U108)"
+ },
+ {
+  "number": 141,
+  "title": "fix(conformance): flaky queue fake group delivery"
+ },
+ {
+  "number": 142,
+  "title": "feat(identity): identity base migrations (F02-48)"
+ },
+ {
+  "number": 144,
+  "title": "feat(config): workflow, fields and config base migrations (F03-37)"
+ },
+ {
+  "number": 145,
+  "title": "feat(identity): authz snapshot loader and versioned cache (F02-03)"
+ },
+ {
+  "number": 146,
+  "title": "feat(contract): identity contract paste (F02-01)"
+ },
+ {
+  "number": 147,
+  "title": "feat(identity): invitation shares and access review migrations (F02-02)"
+ },
+ {
+  "number": 148,
+  "title": "feat(platform): partition default guards and config instance-row read functions"
+ },
+ {
+  "number": 149,
+  "title": "test(platform): fresh-install and single-instance-row checks for the config read functions"
+ },
+ {
+  "number": 150,
+  "title": "fix(identity): authzcache SameTx guard and F02-01 contract follow-ups"
+ },
+ {
+  "number": 151,
+  "title": "feat(testkit): default seed hooks, platform fixtures and contract mock server (F00-U28)"
+ },
+ {
+  "number": 152,
+  "title": "feat(db): two-step claim helper and systemrolelint (F00-U60)"
+ },
+ {
+  "number": 153,
+  "title": "feat(issues): issues base migrations (F04-U50)"
+ },
+ {
+  "number": 154,
+  "title": "feat(contract): F07-F09 contract paste (F08-U01)"
+ },
+ {
+  "number": 155,
+  "title": "feat(contract): F06 contract paste (F06-17)"
+ },
+ {
+  "number": 156,
+  "title": "feat(contract): F05 contract paste (F05-U14)"
+ },
+ {
+  "number": 157,
+  "title": "feat(contract): F13 KB contract paste (F13-KB-02)"
+ },
+ {
+  "number": 159,
+  "title": "feat(contract): F29 reviews contract paste (F29-U01)"
+ },
+ {
+  "number": 160,
+  "title": "feat(contract): F15 SLA contract paste (F15-U18)"
+ },
+ {
+  "number": 161,
+  "title": "feat(contract): F14 customers contract paste (F14-U-03)"
+ },
+ {
+  "number": 162,
+  "title": "fix(contract): rename issue-detail Comment schema to avoid clash with reviews.yaml"
+ },
+ {
+  "number": 163,
+  "title": "fix(gen): validate atoms, entitlements, x-cost and item_param of designed fragments"
+ },
+ {
+  "number": 164,
+  "title": "feat(contract): F12 docs contract paste (F12-U02)"
+ },
+ {
+  "number": 165,
+  "title": "feat(planning): F10 base migrations (F10-92)"
+ },
+ {
+  "number": 166,
+  "title": "feat(gen): x-permissions-mode canonical extension, [authenticated] convention, designed-fragment keys"
+ }
+]

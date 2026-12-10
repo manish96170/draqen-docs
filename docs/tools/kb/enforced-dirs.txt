@@ -1,0 +1,2 @@
+# Directories (relative to the repo root) where a doc WITHOUT front matter is an error.
+# Empty during the KB-0 schema PR; one line per directory is added by each rollout batch PR.
