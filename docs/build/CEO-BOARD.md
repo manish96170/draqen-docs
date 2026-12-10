@@ -1,0 +1,218 @@
+# CEO board (owned by Michael)
+
+Updated Dec 11 2026. Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
+
+Contents: (a) lanes, (b) owner-question queue, (c) owner decisions log, (d) handoff of Dec 11, (e) repo heads, (f) machine layout, (g) main-CI watch list, (h) Knowledge Base programme.
+
+## (a) Lane table
+
+Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`, `not started`, `gated`. Last update is the newest PR or claim date I could see (Dec 10 2026 unless marked). Counts are unchanged: 1,259 units, 1,468.0 session-days.
+
+### Lane A: platform, infra, SDKs, billing (Britani)
+| Unit | Owner | Status | PR | Blockers | Last update |
+|---|---|---|---|---|---|
+| F00-U43 tenant resolver | Britani | claimed, owner hold released (A1); code reviewed, race fixed at `a5335927`; needs a delta review and a merge-current-main check | api #158 (open) | none from the owner; merge main into the branch first (lesson in section g) | Dec 10 |
+| x-permissions-mode extension, `[authenticated]`, designed-fragment keys | Britani (follow-on tooling); built by Michael | merged | api #166 | none | Dec 10 |
+| Catalogue keys `sla.policies.max`, `sla.calendars.max`, `docs.collab` (snapshot sync) | Britani | open PR (docs side merged in docs #97) | api #168 (open) | CI green and review | Dec 10 |
+| Flaky `tools/contract/merge` fail-fast test (count work, share merged contract) | Britani | open PR | api #167 (open) | review | Dec 10 |
+| CI: shard dbtest | Britani | open PR | api #169 (open) | review | Dec 10 |
+| CI: nightly security and integration-floci jobs | Britani | open PR | api #170 (open) | review; fixes the red nightly runs of section g | Dec 10 |
+| Partition creator bootstrap (table with only a DEFAULT partition) | Britani | not started | none | must land before any F04 writer (Q2) | Dec 10 |
+| F00-U44, F00-U30 | Britani | gated | none | AWS and Neon spikes (A1) | Dec 10 |
+| F27, F28, F25 units | Britani | not started | none | none known | Dec 10 |
+
+### Lane B: identity and issues core (Chanel)
+| Unit | Owner | Status | PR | Blockers | Last update |
+|---|---|---|---|---|---|
+| F02-48, F02-01, F02-02, F02-03, F03-37, F04-U50, F05-U14 | built by Michael before handoff | merged | api #142, #146, #147, #145, #144, #153, #156 | none | Dec 10 |
+| F05-U03 (`rich_text_file_refs`), F05-U08 to U11 | Chanel | not started | none | F05-U03 is the only unit not covered by the F04-U50 files | Dec 11 |
+| F04-U04, F04-U05 | Chanel | not started | none | no F04 writer may ship before F06-01 replaces `issues_status_guard` (Q4) and the partition creator bootstrap lands (Q2) | Dec 11 |
+| F02 services (seats, invitations) | Chanel | not started | none | `identity.seat_units` and definer functions are not built (F02-48 OPEN 5) | Dec 11 |
+| `invitation_shares.issue_id` FK (NOT VALID then VALIDATE) | Chanel | not started | none | issues module exists now | Dec 11 |
+| Sweep own fragments for x-permissions-mode (identity, issues, issue-detail) | Chanel | not started | none | tool support merged in api #166 | Dec 11 |
+
+### Lane C: workflow, views, triage, cycles (Simon)
+| Unit | Owner | Status | PR | Blockers | Last update |
+|---|---|---|---|---|---|
+| F06-17, F08-U01 contract pastes | built by Michael | merged | api #155, #154 | none | Dec 10 |
+| F06-01 workflow base migrations | Simon | claim open | docs #98 (claim, open) | must replace `issues_status_guard` with tests of every transition outcome; must not grant DELETE on `statuses` (Q4) | Dec 10 |
+| F07-U01 | Simon | claim open | docs #100 (claim, open) | none known | Dec 10 |
+| Remaining F07, F09, F11 contract pastes | Simon | not started | none | none known | Dec 11 |
+| Sweep own fragments (workflow, fields, issue-views) | Simon | not started | none | tool support merged in api #166 | Dec 11 |
+
+### Lane D: planning, docs, KB, customers (Alan)
+| Unit | Owner | Status | PR | Blockers | Last update |
+|---|---|---|---|---|---|
+| F13-KB-02, F12-U02, F14-U-03 contract pastes | built by Michael | merged | api #157, #164, #161 | none | Dec 10 |
+| F10-92 base migrations (71 tables, 9 modules) | built by Michael | merged (claim file still says `claimed`; fixed by this PR) | api #165 | follow-ups below | Dec 10 |
+| F10-92 follow-ups (DELETE grants per A7, `draqen_rollup` for KB daily stats, `kb_public_search` search_path, open questions of the PR body) | Alan | not started | none | already merged migrations are immutable: new expand migration | Dec 11 |
+| F14-44 base migrations | Alan | not started | none | claim first; heavy; needs F10-92 (merged) | Dec 11 |
+| F12 and F14 units | Alan | not started | none | none known | Dec 11 |
+| F10-U-F10-02 paste | Alan | not started | none | needs the most remapping | Dec 11 |
+
+### Lane E: desk, automation, integrations (Denis)
+| Unit | Owner | Status | PR | Blockers | Last update |
+|---|---|---|---|---|---|
+| F15-U18 SLA contract paste | built by Michael | merged | api #160 | catalogue keys in api #168 | Dec 10 |
+| F15, F18, F20 units | Denis | not started | none | none known | Dec 11 |
+| F16-U02 paste | Denis | not started | none | known YAML defect in the doc block | Dec 11 |
+
+### Lane F: data, analytics, translation (Taylor)
+| Unit | Owner | Status | PR | Blockers | Last update |
+|---|---|---|---|---|---|
+| F29-U01 reviews contract paste | built by Michael | merged | api #159 | none | Dec 10 |
+| F21 to F24, F29 units | Taylor | not started | none | F24 external keys (Google API key, assume-role, Bedrock price table) are owner items | Dec 11 |
+| F23-U1 paste | Taylor | not started | none | none known | Dec 11 |
+
+### UI lane (Manish)
+| Unit | Owner | Status | PR | Blockers | Last update |
+|---|---|---|---|---|---|
+| F26-U42, U44, U45, U53, U54, U57, U10, U25 (telemetry), U07 (build-shortcuts) | Manish | merged | ui #17 to #26 | none | Dec 10 |
+| Boot chunk limit raised to 32 KB; `publish-dev` skips without the aws-region input | Manish | merged (A2, A6) | ui #27 | AWS trust policy stays an owner item | Dec 10 |
+| i18n locale-switch e2e de-flake | Manish | merged | ui #28 | none | Dec 10 |
+| F26 remainder, F01-U21 login views, F26-U22 prefs UI, U21 rail and settings, sync chain | Manish | not started | none | boot chunk headroom: lazy-load every new shell piece; review again when headroom is under 3 KB (A2) | Dec 11 |
+
+## (b) Owner-question queue (open only)
+
+Each item has a one-line context and my recommendation. Nothing here is decided. Items answered on Dec 10 are in section c and are not repeated.
+
+1. Archived groups: are they non-members in the authz snapshot? (api #145; built fail closed.) Recommend: yes, fail closed, and document it.
+2. `expected_version` versus `If-Match` on identity updates and on reorder (`expected_version` versus `expected_versions`); is a missing value refused (428 or 422) or does it skip the check? Recommend: `expected_version` in the body is required on updates that can lose data, 428 when missing, `If-Match` accepted as an alternative transport later.
+3. `batchUpdateIssues` and `undoIssueChange`: which fragment owns them, F04 `issues.yaml` or F08 `issue-views.yaml`? (Bodies differ.) Recommend: F04 owns them, F08 references.
+4. Duplicate and subscribe operations: F04 shape (`/duplicate-of`) or F05 shape (`/mark-duplicate`)? Recommend: F04 shape, F05 callers adapt.
+5. Issue types: which fragment owns the four operations (F04 or F06)? Also `issue_types_custom` entitlement, archive DELETE versus POST, `allowed_parent_ids` versus `allowed_parent_type_ids`. Recommend: F04 owns, POST archive, one parent-id name chosen by Chanel and Simon together.
+6. Rich text size limit: 200000 characters in `issues.yaml` versus 1 MiB in the F05 doc. Recommend: one number from F05 (the doc owner), applied to both.
+7. Batch maximum: 250 ids in chunks of 50 (F04 batch text, RULE-41, U14) versus 500 (F04 4.11 cost line). Recommend: 250.
+8. Which mutations carry `Idempotency-Key` (4 of 24 in the F04 paste)? Recommend: all mutations that create or batch.
+9. Create cost: 5 plus 1 per sub-issue row cannot be expressed today. Recommend: keep 5 as an upper bound for now.
+10. `GateFailed` shape and the `gates[]` payload (decision M04). Recommend: decide with the F06-01 unit.
+11. No delete path exists for `auth_realms` and `oauth_apps`. Recommend: definer purge functions in lane B after the identity services exist.
+12. `ON DELETE CASCADE` on `workspace_id` and RESTRICT composite FKs to `workspace_members` versus soft delete and retention (identity, config, issues). Recommend: keep as built until F22 (purge) defines the retention path, then review once for all modules.
+13. Config instance rows (`branding`, `languages`, `ui_string_overrides`): lint extension for a tenant SELECT policy or a definer function or barrier view; who writes instance rows. Recommend: definer functions (as built in api #148) and an instance write role from lane A.
+14. `workspace_blueprint_applications` FKs to built-in blueprints (NULL workspace). Recommend: a definer-checked trigger or a nullable-workspace composite key.
+15. Contract-first reading of F05-U14, F06-17 and F08-U01 (units built before their CSV dependencies). Recommend: accept; the dependencies were read as implementation dependencies, as for earlier pastes.
+16. F02-48: is the table count 43 or 44 (`api_key_teams`)? Recommend: 44, fix the row text.
+17. `per_object` cost base 0 versus 1 and null one-key entitlements for `createInvitations` and `createIssueShare` (api #146). Recommend: base 1 only where the row says so; otherwise as built.
+18. F05 error codes (`file_too_large`, `scan_pending`, `edit_window_closed`) are not in the shared `Problem`. Recommend: add to the shared problem catalogue.
+19. F14 `JobRef` lacks `import_job_id`; docs entitlement gating (`documents`) versus RULE-10; `x-source`, `x-audit`, `x-write-envelope` conventions. Recommend: extend `JobRef` additively; gate per RULE-10; register the three extensions as canonical like x-permissions-mode.
+20. DOMPurify chunk 12.6 kB gz against the F26-U42 row's 8 kB (lazy, Safari only). Recommend: approve the waiver, keep the row text.
+21. Mock identity provider ships as a lazy chunk until F01-U21; telemetry privacy enum. Recommend: accept until F01-U21.
+22. Retention changes from the catalogue refresh (`notification.created` 90d to 60d, `webhook_delivery.succeeded` 30d to 90d) and the past-`RetainUntil` behaviour (refuse, clamp or accept). Recommend: confirm both values; refuse past `RetainUntil`.
+23. Branch protection and a merge queue (never requested yet). Recommend: ask the owner first; enable required `check` job and merge queue once Main-CI stays green for a week.
+24. `DB_AUTH=iam` for database roles (fails closed today). Recommend: defer until the AWS spike.
+25. MinIO object-lock run and verification on real R2, GCS and OCI (F27-I50, I65). Recommend: run MinIO in CI nightly; cloud checks after the AWS spike.
+26. F24 external inputs: Google API key, assume-role, Bedrock price table. Recommend: owner supplies through the secret store, never in the repo.
+27. Counsel review of every retention number before a hosted launch (B50-9). Recommend: schedule before any hosted launch.
+28. External owner actions: AWS trust policy (immutable `sub` claim), `GITLEAKS_LICENSE`, `draqen.dev` ownership; `deploy-dev` stays deferred. Recommend: do the trust policy and licence first (they unblock CI jobs).
+
+The older Dec 7 interview list (`PENDING-INTERVIEW`) was answered in batch 50; it is superseded and not repeated.
+
+## (c) Owner decisions log (final)
+
+Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS-ANSWERED.md` batch 57. Two series existed in the owner's session record: **A1 to A7** (relayed answers on the platform and convention questions) and **Q1 to Q7** (the seven review questions of the F04-U50 migration PR, api #153). The numbering is as in that record.
+
+### A1 to A7
+| Id | Decision |
+|---|---|
+| A1 | F00-U43 (tenant resolver) is released by the owner. F00-U44 and F00-U30 stay gated until the AWS and Neon spikes run. |
+| A2 | UI boot chunk limit raised from about 26.4 KB to about 32 KB (done in ui #27). The 180 KB hard first-load budget stays. Each new shell piece is lazy-loaded. Review again when headroom drops under 3 KB. |
+| A3 | Multi-atom `x-permissions`: list all atoms. New canonical extension `x-permissions-mode: any|all` (default `all`; `any` where the doc says ANY-of). One-time sweep: each lane sweeps the fragments it owns after tool support landed (api #166). |
+| A4 | `[none]` for public operations; `[authenticated]` for operations any signed-in user may call (no atom). |
+| A5 | Catalogue keys `sla.policies.max`, `sla.calendars.max` and `docs.collab` are added (entitlement keys with the limits the docs give), in lane A. |
+| A6 | The UI `publish-dev` job skips cleanly when the aws-region input is missing (done in ui #27). The AWS trust policy stays an owner item. |
+| A7 | F10-92: no DELETE for `draqen_app` on `*_versions`, `*_snapshots`, `kb_feedback` (retention role only); KB daily stats through `draqen_rollup`. Merged migrations are immutable: any change is a new expand migration (lane D). |
+
+### Q1 to Q7 (F04-U50 review, api #153)
+| Id | Decision |
+|---|---|
+| Q1 | The `roleswitch.go` exception in migrationlint for the `issue_events` guard triggers is accepted as a narrow, named exception with extra tests (exact module, version, name, phase; only lend and take-back of EXECUTE). Lane A may review it later. |
+| Q2 | The partition creator bootstraps a table that has only a DEFAULT partition, using the registry's class and period for the current and next periods (no hard-coded month). Lands before any F04 writer; later it lets the hard-coded months of F00-U108 be dropped. Lane A. |
+| Q3 | The mode roles `draqen_security_assign`, `draqen_bulk_import`, `draqen_security_override` stay empty. Each later unit names its exact grants and ships a test that the role can do only that; the `current_user` check stays the guard. |
+| Q4 | The `issues_status_guard` stub stays. F06-01 replaces it and ships tests of every transition outcome. No F04 writer ships before that. |
+| Q5 | `security.actor_context` and `issues.reassign_user` approximations are accepted. Full logic arrives with the security-level unit and F02-21. Not called by any service until then. |
+| Q6 | `issue_merges` DELETE for `draqen_app` and the team cascades are accepted. Narrow to a purge-only path with F22. |
+| Q7 | Small items accepted: seed function signatures and template texts are the implementer's; docs say the rich-text save bumps `content_version` only; `INCLUDE(...)` indexes stay plain key columns until a small migrationlint fix. |
+
+### Dec 11 2026
+| Id | Decision |
+|---|---|
+| KB-GO | The owner gave GO for the Draqen Knowledge Base programme, phases 0 and 1 only (section h). KB-0 and KB-1 are uncounted proposals until the owner confirms counts; phases 2 and 3 are future and not approved. |
+
+### Earlier decisions that stay valid
+- Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
+
+## (d) Handoff of Dec 11 2026 (what moved to whom)
+
+| To | Items |
+|---|---|
+| Britani | x-permissions-mode tooling follow-ups; catalogue keys PR (api #168); flaky `tools/contract/merge` test fix (api #167); CI PRs api #169 and #170; partition creator bootstrap (Q2); F00-U44 and F00-U30 stay gated behind the AWS and Neon spikes; F27, F28, F25 units; delta review and merge of F00-U43 (api #158) |
+| Simon | F06-01 (replaces the status guard stub, no DELETE on `statuses`); F07-U01; remaining F07, F09, F11 contract pastes |
+| Alan | F10-92 follow-ups (A7 and the open points of api #165); F14-44; F12 and F14 units |
+| Denis | F15, F18, F20 units; F16-U02 paste |
+| Taylor | F21 to F24, F29 units; F23-U1 paste |
+| Manish | UI boot chunk limit (~32 KB) and `publish-dev` gating are already merged (ui #27); F26 remainder and all UI feature units |
+| Chanel | F05-U03; F05-U08 to U11; F04-U04 and F04-U05; F02 services; `invitation_shares.issue_id` FK |
+| Michael | board, owner queue, docs syncs, review of every handoff; sets stale claims to `released` or `merged` |
+
+Per-lane detail: `docs/build/lanes/<X>/{HANDOFF,TODO,DECISIONS}.md` (new top entries dated Dec 11 2026).
+
+## (e) Repo heads (Dec 11 2026, checked with `git ls-remote`)
+
+| Repo | Head | Date of head commit |
+|---|---|---|
+| `draqen-api` | `d99f2cfa` (merge of #166) | Dec 10 2026 |
+| `draqen-docs` | `d8da8c97` (merge of #99, before this PR) | Dec 10 2026 |
+| `draqen-ui` | `b3951000` (merge of #27) | Dec 10 2026 |
+
+Open PRs: api #158, #167, #168, #169, #170; docs #98 and #100 (claims); ui none.
+
+## (f) Machine layout
+
+- Machine 1 (16 GB): Michael, Britani, Simon.
+- Machine 2 (16 GB) from Dec 11: Chanel, Alan, Denis, Taylor, Manish, as the owner starts them.
+- Each machine has its own heavy-slot lock directory (at most 2 database-heavy agents per machine). Shared state between machines is GitHub only: claims, this board and the lane files. Local handoff folders are per machine and not shared.
+
+## (g) Main-CI watch list
+
+Rule (learned Dec 10): before merging any contract or migration PR, merge current main into it and re-run the merged-tree checks; after every merge check main's fast jobs (`contract`, `unit`, `generate-and-lint`) and tell the lane when main is red.
+
+| Repo | What to watch | State on Dec 11 |
+|---|---|---|
+| api | push CI on `d99f2cfa`: lint, contract, unit, cdk-synth, build-arm64 green | green; the scheduled run of the same head failed `security` (gitleaks) and `integration-floci`, fixed by api #170 (open) |
+| api | `tools/contract/merge` fail-fast test is time-based and grows with every fragment (about 120 s package) | flakes until api #167 merges (one failure seen on Dec 10, re-run passed) |
+| api | red main after two contract PRs defined the same schema (`Comment`), fixed by api #162 | prevention is the rule above |
+| api | dbtest duration | api #169 shards it |
+| ui | scheduled run on `b3951000`: `stories-vrt` failed (push run green) | watch; not yet investigated |
+| ui | `publish-dev` failed twice before ui #27 | fixed (skips without the aws-region input) |
+| ui | boot chunk size limit 32 KB; first-load budget 180 KB | headroom review at under 3 KB |
+| docs | CI `check` job on every PR | green on main |
+
+## (h) Knowledge Base programme
+
+Owner decision Dec 11 2026: GO for phases 0 and 1. **KB-0 and KB-1 are UNCOUNTED PROPOSALS.** `work-units.csv` and the counts are not edited; the plan stays at 1,259 units and 1,468.0 session-days until the owner confirms counts. Goal: one trustworthy, searchable knowledge base about Draqen that always says whether a thing is built, designed or only proposed.
+
+| Phase | Name | Owner | Status | Claim |
+|---|---|---|---|---|
+| 0 | KB-0 Doc front matter and truth status | Michael (docs-only agents, light) | claimed, approved | `docs/build/claims/KB-0.md` |
+| 1 | KB-1 Engineering knowledge index and MCP tool | Britani (lane A tooling) | claimed; starts after the KB-0 schema PR merges | `docs/build/claims/KB-1.md` |
+| 2 | Customer-facing article generation | not assigned | FUTURE, not approved | none |
+| 3 | Per-workspace support agent | not assigned | FUTURE, not approved | none |
+
+### KB-0: Doc front matter and truth status (docs only)
+- **Front matter:** a small YAML block on every doc under `docs/features`, `docs/data-model`, `docs/adr`, `docs/ui`, `docs/build` (lane and handoff files are exempt) with `id`, `title`, `audience` (`internal` or `customer`), `status` (`built`, `designed`, `proposed`, `mixed`), `features` (list of `F..` ids), `entitlement` (plan key or `none`), `verified_against` (api commit or date), `owner` (team name).
+- **Script `docs/tools/kb/status.py`:** derives status per unit and per feature. A unit is built when its claim file status is `merged` or `released`, or its work-units row text says MERGED, or a merged api PR title contains the unit id (the existing heuristic is reused). Units it cannot decide are reported, never guessed. Output `docs/tools/kb/status.json` is deterministic and committed only when its content changed.
+- **Truth rules `docs/build/KB-TRUTH-RULES.md`:** built code beats contract, contract beats feature doc, feature doc beats proposal. Known conflicts are listed there (issue-type shapes, rich-text limit, batch maximum 500 versus 250, and the other open items of section b).
+- **CI:** the docs `check` workflow validates front matter (schema, known feature ids, status values) and runs `status.py --check` (fails only on newly undecidable units).
+- **Rollout:** batches, one PR per directory, only adding front matter; `audience` defaults to `internal`; customer candidates are marked in phase 2.
+- **Acceptance:** every in-scope doc has valid front matter; CI fails on missing or invalid front matter; `status.json` matches merged units in a reviewed sample of 30 units; hygiene scan; `build.py` unchanged (units=1259 problems=0).
+
+### KB-1: Engineering knowledge index and MCP tool (code, lane A tooling)
+- **Index `docs/tools/kb/index/`:** a read-only search index built from draqen-docs (all in-scope docs, contract fragments, catalogue, work-units table, `status.json`). Chunks by heading with metadata: doc id, section path, feature ids, status, audience, entitlement, source file and line, repo commit. SQLite FTS5 with BM25 first; embeddings optional later behind a flag (no paid calls in CI). Deterministic and incremental rebuild; runs on every docs merge in CI and publishes the index as a build artifact (not committed).
+- **MCP stdio server (read-only, no network):** `kb_search(query, filters feature, status, audience, limit)`, `kb_get(doc_id or file#section)`, `kb_status(unit or feature)`, `kb_related(feature)`. Every answer carries source file, section, status and commit. When status is not `built` the answer says "designed/proposed, not built".
+- **Eval `docs/tools/kb/eval/questions.yaml`:** at least 40 real questions with expected sources; the runner reports hit@3 and status correctness and fails CI under thresholds (start: hit@3 at least 0.8).
+- **Safety:** public content only, hygiene scan on outputs, no secrets, documents the truth rules and the "I cannot confirm this is built" behaviour, logs nothing sensitive.
+- **Acceptance:** tests, eval thresholds, README, a 10-minute demo script, independent review, public-hygiene scan.
+
+### Future phases (not approved, no claim)
+- **Phase 2:** customer-facing article generation into the F13 knowledge base, with plan and entitlement badges, after the UI mock and the product features exist.
+- **Phase 3:** a per-workspace support agent inside Draqen: tenant-scoped, plan-aware, hands off to humans, feedback goes into `kb_feedback`; includes embedding-based retrieval.

@@ -7,6 +7,9 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 owner decisions that touch lane F and the UI lane (given Dec 10; full list `docs/features/DECISIONS-ANSWERED.md` batch 57)
+- A2: UI boot chunk limit raised to about 32 KB; 180 KB first-load budget stays; lazy-load new shell pieces; review again under 3 KB headroom. A6: `publish-dev` skips when the aws-region input is missing; the AWS trust policy stays an owner item. A3 and A4: `x-permissions-mode`, `[none]`, `[authenticated]`.
+
 ### Dec 10 2026 sync 7 owner-queue additions (no owner answers recorded)
 - OWNER (ui #21, #22, #24, #25): sizes. Boot chunk limit **26.4 KB** (raised from 26.3 in #21; measured 26.22 kB, about zero headroom); rac chunk limit 68.5 KB (measured 68.37 kB); Menus chunk limit 6.6 KB; sanitize 2.4 KB; observability 5.8 KB; engine 6 KB. Confirm or ask for lazy splitting.
 - OWNER (ui #24, F26-U42): DOMPurify chunk 12.6 kB gz against the row's 8 kB (the row text asks for at most 8 kB; DOMPurify 3.5.1 alone is 12.4 kB; limit 13 kB; lazy, loaded only where `Element.setHTML` is missing, i.e. Safari). Approve the waiver; the F26-U42 row text is NOT edited because that would change the generated tables.

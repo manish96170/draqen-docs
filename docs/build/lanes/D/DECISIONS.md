@@ -7,6 +7,9 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 owner decisions that touch lane D (given Dec 10; full list `docs/features/DECISIONS-ANSWERED.md` batch 57)
+- A7: F10-92, no DELETE for `draqen_app` on `*_versions`, `*_snapshots`, `kb_feedback`; KB daily stats via `draqen_rollup`; change only by a new expand migration. A5: `docs.collab` catalogue key. A3 and A4: `x-permissions-mode`, `[none]`, `[authenticated]`; sweep your own fragments.
+
 ### Dec 10 2026 sync 7 owner-queue additions (no owner answers recorded)
 - OWNER (api #164, F12): docs entitlement gating (`listDocuments` gated by the source, other writes ungated) versus RULE-10; catalogue key `docs.collab` (RULE-41, plan Enterprise or add-on `docs_collab`).
 - OWNER (api #161, F14): identity `JobRef` lacks `import_job_id`; make the import start response keep it (extend `JobRef` or a local schema) or confirm it equals `job_id`.

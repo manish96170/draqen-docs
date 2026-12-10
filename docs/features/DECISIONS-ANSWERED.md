@@ -1128,3 +1128,27 @@ D-F07b-5 was already closed in the document (`project.read`).
 - The cross-browser spike result and the mount-mode policy.
 - Owner: store and signing costs for the native route.
 - Everything else stays as in batch 55.
+
+## Batch 57 (Dec 10 2026, owner answers: F04-U50 review questions Q1 to Q7 and the platform and convention answers A1 to A7; docs only; branch `docs/ceo-board`)
+
+**Provenance:** the owner's answers of Dec 10 2026, given in the previous orchestrator's sessions and recorded in its handoff notes (the Q questions were asked one by one on api #153; A1 and A2 came first, A3 to A7 in a second message that took the recommended answers). No unit is added or resized; counts unchanged. Only the items below were answered; every other open item stays open (see `docs/build/CEO-BOARD.md` section b).
+
+| Id | Decision | Status | Applied in |
+|---|---|---|---|
+| B57-A1 | **F00-U43 (tenant resolver) hold: released.** F00-U44 and F00-U30 stay gated until the AWS and Neon spikes run | **owner-approved** (recommended) | api #158; lane A |
+| B57-A2 | **UI boot chunk limit raised from about 26.4 KB to about 32 KB**; the 180 KB hard first-load budget stays; each new shell piece is lazy-loaded; review again when headroom drops under 3 KB | **owner-approved** (recommended) | ui #27 |
+| B57-A3 | **Multi-atom `x-permissions`: list all atoms; canonical extension `x-permissions-mode: any\|all`** (default `all`; `any` where the doc says ANY-of). One-time sweep of existing fragments by the lane that owns each, after tool support landed | **owner-approved** (recommended) | api #166; lanes B to F |
+| B57-A4 | **`[none]` for public operations; `[authenticated]` for operations any signed-in user may call** (no atom) | **owner-approved** (recommended) | api #166 |
+| B57-A5 | **Catalogue keys `sla.policies.max`, `sla.calendars.max`, `docs.collab`** are added as entitlement keys with the limits the docs give (lane A) | **owner-approved** (recommended) | docs #97; api #168 |
+| B57-A6 | **UI `publish-dev` job skips cleanly when the aws-region input is missing**; the AWS trust policy stays an owner item | **owner-approved** (recommended) | ui #27 |
+| B57-A7 | **F10-92: no DELETE for `draqen_app` on `*_versions`, `*_snapshots`, `kb_feedback`** (retention role only); KB daily stats through `draqen_rollup`. Merged migrations are immutable: a change is a new expand migration (lane D) | **owner-approved** (recommended) | lane D |
+| B57-Q1 | **`migrationlint` `roleswitch.go` exception** for the `issue_events` guard triggers accepted as narrow and named, with the extra tests (exact module, version, name, phase; only lend and take-back of EXECUTE); lane A may review it later | **owner-approved** | api #153 |
+| B57-Q2 | **Partition creator bootstraps a table that has only a DEFAULT partition** from the registry's class and period (current and next period, no hard-coded month); lands before any F04 writer; later lets the hard-coded months of F00-U108 be dropped (lane A) | **owner-approved** | lane A |
+| B57-Q3 | **Mode roles `draqen_security_assign`, `draqen_bulk_import`, `draqen_security_override` stay empty**; each later unit names its exact grants and ships a test that the role can do only that; the `current_user` check stays the guard | **owner-approved** | F04-U50 follow-ups |
+| B57-Q4 | **`issues_status_guard` stub stays; F06-01 replaces it** and ships tests of every transition outcome; no F04 writer ships before F06-01 replaces it | **owner-approved** | F06-01 acceptance; lane C |
+| B57-Q5 | **`security.actor_context` and `issues.reassign_user` approximations accepted**; full logic with the security-level unit and with F02-21; not called by any service until then; each ships tests | **owner-approved** | F04-U50 follow-ups |
+| B57-Q6 | **`issue_merges` DELETE for `draqen_app` and the cascades on `team_counters` and `team_issue_counts` accepted**; narrow to a purge-only path with F22; no service deletes merge rows until then | **owner-approved** | F22 |
+| B57-Q7 | **Small items accepted:** seed function signatures and template texts are the implementer's; docs say the rich-text save bumps `content_version` only; `INCLUDE(...)` indexes stay plain key columns until a small migrationlint fix | **owner-approved** | F04-U50 follow-ups |
+
+### Still open after batch 57
+- Everything in `docs/build/CEO-BOARD.md` section b (28 items), the external owner actions (AWS trust policy, `GITLEAKS_LICENSE`, `draqen.dev`) and the items of batch 56.

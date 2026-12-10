@@ -1,5 +1,7 @@
 # Parallel lanes: how the team and several machines build Draqen at once
 
+Board (lanes, owner queue, decisions, main-CI watch list): `docs/build/CEO-BOARD.md`.
+
 Written Dec 9 2026. Rules for agents are in `CLAUDE.md` (root; `AGENTS.md` is a symlink). This guide is the detail behind it. The work is organised as **lanes inside three repositories** (`draqen-api`, `draqen-docs`, `draqen-ui`). There are no sibling repositories. All three are public, so standard GitHub-hosted runners are free.
 
 ## 1. Principles
@@ -119,6 +121,7 @@ Michael runs it through a docs-only subagent:
 - Merge only when CI is green and the verdict is approve for the current head. Never invent an owner approval; if the unit needs one, the PR stays open.
 - If Actions does not start, push one empty commit. If CI finds something local runs missed, fix it, do not weaken the check.
 - Merge method follows the repo setting; delete the branch after merge.
+- **Merged-tree rule (red-main lesson, Dec 10 2026):** before merging any contract or migration PR, merge current `origin/main` into the branch and re-run the merged-tree checks (`dq contract merge --check`, migrationlint, fragment tests, `go test` of the touched modules). Two contract PRs that each passed on a stale base once defined the same schema (`Comment`) and turned main red. After each merge, check main's fast CI jobs (`contract`, `unit`, `generate-and-lint`) and tell the lane when main is red; the lane that caused it fixes it first.
 
 ## 11. UI lane: base ordering (draqen-ui)
 The UI lane first lands the base, in this order, one PR each. Feature UI lanes open after PR 3.
