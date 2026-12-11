@@ -5,6 +5,10 @@ Remaining: ~261 session-days (Dec 9 2026 snapshot). Migration hours 20 to 23.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 11 2026 sync 10: UI CI selector (ui #29), stories-vrt fix (ui #30)
+`draqen-api` main `1cfda350` (merge of #179), `draqen-ui` main `c4f1753f` (merge of #30), `draqen-docs` main `e0512882` (before this sync PR). Counts unchanged (1,259 units, 1,468.0 days); no row was edited. Facts come from the PR bodies; open PRs as of Dec 11 2026 about 11:00 UTC.
+- **ui #29, #30:** `CI_IMPACT_MODE=select` is on for `draqen-ui` (Dec 11). **TODO (OWNER or lane F):** the `stories-vrt` baselines are not committed; run the `ci` workflow with `workflow_dispatch` and `update-vrt-baselines`, then commit the images in a PR. Until then the VRT spec warns on a missing baseline and fails on any diff. A new top-level path in the UI needs a rule in `tools/ci/impact/rules.mjs`; a test that reads files by path goes into `PATH_TESTS` or `FS_ALLOWLIST` (guard test). `.size-limit.json` is build-only in the selector.
+- B58-PERM1 (api #186) changed `submitReview`: lane F's F29 handler unit needs the negative 403 tests listed in PASTE-LOG `reviews.md`.
 ### Dec 11 2026 sync 8: ui #27 (boot limit, publish-dev), ui #28 (WebKit flake), reviews sweep (api #177)
 `draqen-api` main `16721c9e`, `draqen-ui` main `b3951000`, `draqen-docs` main `5ad6609e` (before this sync PR). Counts unchanged (1,259 units, 1,468.0 days); no row was edited. Facts come from the PR bodies; open PRs are as of Dec 10 2026 21:30 UTC.
 - **ui #27 (merge `b3951000`), decisions A2 and A6:** boot chunk limit 26.4 kB to 32 kB (the 180 kB first-load budget stays); CONTRIBUTING documents the rule that new shell code stays lazy and that headroom is re-reviewed under 3 kB. `publish-dev` checks `vars.AWS_REGION` in a first step and skips the AWS steps (job stays green) when it is empty; gated by a step output because environment-scoped vars are not visible to a job-level `if`; no region, role or account values added; PR runs unchanged (the job only runs on push to main).
