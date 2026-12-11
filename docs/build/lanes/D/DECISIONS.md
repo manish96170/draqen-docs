@@ -7,6 +7,10 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 sync 9: OWNER items from api #178 and #182 (no owner answer recorded)
+- **OWNER (api #178, PASTE-LOG `docs.md`):** `updateDocument` is `all` of `[doc.edit, doc.create]`, but `doc.create` applies only to a cross-scope move (RULE-4), so a static `all` over-restricts the common path once the runtime reads the mode. Options: keep; one required atom (`doc.edit`, the handler checks `doc.create`); a future `x-permissions-conditional`. Not decided.
+- **OWNER (api #182):** step 12 of the base migrations note (Support blueprint JSON) is not built (no built-in blueprints and no signing key from F03-37); unique index versus plain index on `email_messages (provider, provider_message_id)` for `email.resolve_email_provider_message`.
+- Not owner: lane B confirms the step 5 hand-off (no `ALTER TABLE issues` needed); the five definer rows in `docs/data-model/01` section 3.0.3 are a docs follow-up.
 ### Dec 11 2026 sync 8: DECIDED A3, A4, A5, A7 (given Dec 10 2026, batch 57; landed)
 - **DECIDED A7:** F10-92: no DELETE for `draqen_app` on `*_versions`, `*_snapshots` and `kb_feedback` (retention role only); KB daily stats (`kb_daily_stats`, `kb_article_stats_daily`) are written through `draqen_rollup`; merged migrations are immutable. Landed in api #171 as the expand migration `kb/20261210120400_history_grants_followup.sql`. No retention role exists yet, so purge of these rows is owner-run until F22.
 - **DECIDED A5:** `docs.collab` exists in the catalogue (docs #97, api #168); `createCollabTicket` now has `x-entitlement: docs.collab`.

@@ -7,6 +7,9 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 sync 9: OWNER item from api #178 and #182 (no owner answer recorded)
+- **OWNER:** `createSlaPolicy`, `publishSlaPolicyVersion` and `listSlaOverrides` are `all` over atoms needed only for a body value or case; keep, single required atom (handler checks the rest), or a future `x-permissions-conditional`. Whether `sla.override` is required or an alternative to `sla.report.read` for `listSlaOverrides` is also open.
+- **OWNER (api #182):** unique index on `email_messages (provider, provider_message_id)` (a redelivered ingestion would fail instead of dedupe) or keep the plain partial index; Support blueprint JSON (step 12 of the base migrations note).
 ### Dec 11 2026 sync 8: DECIDED A3, A4, A5 (given Dec 10 2026, batch 57; landed)
 - **DECIDED A5:** `sla.policies.max` (Pro 3, Plus 20, Enterprise unlimited) and `sla.calendars.max` (Pro 1, Plus and Enterprise unlimited) are in the catalogue snapshot (api #168). `sla.yaml` keeps the route gate `sla` because `x-entitlement` takes one key and the limits are counts checked in the handler.
 - **DECIDED A3, A4:** swept in api #176: `integrations.yaml` (connect, update, testIntegration, listProviderChannels get mode `any`; public OAuth callback `[none]`; signed edge operations keep `[]`) and `webhooks-apikeys-oauth.yaml` (the six ApiKey operations and `decideAuthorizationRequest` get mode `any`, doc text is "own | broader"). The `sla.yaml` sweep (4 first-atom operations) is in flight.
