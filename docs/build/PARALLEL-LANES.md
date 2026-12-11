@@ -46,7 +46,7 @@ Machines (16 GB each): machine 1 runs Michael, Britani and Simon now. Machine 2,
 
 ## 3. How a person starts
 1. Read `CLAUDE.md`, this guide, the root `HANDOFF.md`, and your lane files in `docs/build/lanes/<lane>/`.
-2. Pick the next READY unit of your lane: dependencies merged, not claimed (`ls docs/build/claims/`). Read the unit ROW in `docs/tools/work-units/work-units.csv` and the feature doc section 10, not a note about it.
+2. Pick the next READY unit of your lane: dependencies merged, not claimed (`ls docs/build/claims/`). Find things fast with `python3 docs/tools/find/find.py unit <ID>` (also `where <words>`, `atom`, `rule`, `table`, `owner`; deterministic, no LLM; `docs/tools/find/SKILL.md`). Read the unit ROW in `docs/tools/work-units/work-units.csv` and the feature doc section 10, not a note about it.
 3. Claim it (section 4), wait for the claim PR to merge (a docs PR; tiny and fast).
 4. Branch `lane-<X>/<unit-id>-<slug>` (for example `lane-B/F04-U12-issue-create-handler`) in the repo that owns the unit.
 5. Build, test, open one PR with the template, request an independent review (section 10).

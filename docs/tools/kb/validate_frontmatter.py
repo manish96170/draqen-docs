@@ -17,7 +17,7 @@ SCHEMA_PATH = os.path.join(HERE, "schema", "frontmatter.schema.json")
 ENFORCED_PATH = os.path.join(HERE, "enforced-dirs.txt")
 
 SCOPE_DIRS = ["docs/features", "docs/data-model", "docs/adr", "docs/ui", "docs/build"]
-EXEMPT_PREFIXES = ["docs/build/lanes/", "docs/build/claims/"]
+EXEMPT_PREFIXES = ["docs/build/lanes/", "docs/build/claims/", "docs/tools/"]
 EXEMPT_NAME = re.compile(r"handoff", re.I)
 KNOWN_FEATURES = ["F%02d" % i for i in range(35)]
 
