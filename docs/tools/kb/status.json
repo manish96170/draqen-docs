@@ -55,34 +55,34 @@
    "units": 32
   },
   "F06": {
-   "built": 1,
+   "built": 2,
    "in_progress": 0,
-   "not_confirmed": 33,
+   "not_confirmed": 32,
    "status": "partly_built",
    "undecidable": 0,
    "units": 34
   },
   "F07": {
-   "built": 0,
+   "built": 1,
    "in_progress": 0,
-   "not_confirmed": 40,
-   "status": "not_confirmed",
+   "not_confirmed": 39,
+   "status": "partly_built",
    "undecidable": 0,
    "units": 40
   },
   "F08": {
-   "built": 1,
+   "built": 2,
    "in_progress": 0,
-   "not_confirmed": 47,
+   "not_confirmed": 46,
    "status": "partly_built",
    "undecidable": 0,
    "units": 48
   },
   "F09": {
-   "built": 0,
+   "built": 1,
    "in_progress": 0,
-   "not_confirmed": 31,
-   "status": "not_confirmed",
+   "not_confirmed": 30,
+   "status": "partly_built",
    "undecidable": 0,
    "units": 31
   },
@@ -95,10 +95,10 @@
    "units": 61
   },
   "F11": {
-   "built": 0,
+   "built": 1,
    "in_progress": 0,
-   "not_confirmed": 32,
-   "status": "not_confirmed",
+   "not_confirmed": 31,
+   "status": "partly_built",
    "undecidable": 0,
    "units": 32
   },
@@ -1787,8 +1787,11 @@
    "status": "not_confirmed"
   },
   "F06:F06-01": {
+   "evidence": [
+    "claim:merged"
+   ],
    "feature": "F06",
-   "status": "not_confirmed"
+   "status": "built"
   },
   "F06:F06-02": {
    "feature": "F06",
@@ -1927,8 +1930,11 @@
    "status": "not_confirmed"
   },
   "F07:F07-U01": {
+   "evidence": [
+    "claim:merged"
+   ],
    "feature": "F07",
-   "status": "not_confirmed"
+   "status": "built"
   },
   "F07:F07-U02": {
    "feature": "F07",
@@ -2175,8 +2181,11 @@
    "status": "not_confirmed"
   },
   "F08:F08-U22": {
+   "evidence": [
+    "claim:merged"
+   ],
    "feature": "F08",
-   "status": "not_confirmed"
+   "status": "built"
   },
   "F08:F08-U23": {
    "feature": "F08",
@@ -2283,8 +2292,11 @@
    "status": "not_confirmed"
   },
   "F09:F09-01": {
+   "evidence": [
+    "claim:merged"
+   ],
    "feature": "F09",
-   "status": "not_confirmed"
+   "status": "built"
   },
   "F09:F09-02": {
    "feature": "F09",
@@ -2727,8 +2739,11 @@
    "status": "not_confirmed"
   },
   "F11:F11-19": {
+   "evidence": [
+    "claim:merged"
+   ],
    "feature": "F11",
-   "status": "not_confirmed"
+   "status": "built"
   },
   "F11:F11-20": {
    "feature": "F11",
