@@ -48,8 +48,13 @@ Notes:
 - **dbtest.** The sharded job (api #169, four shards) keeps one aggregate check named `dbtest`. The shards run when the plan contains a `db/migrations` change (rule 4), a change under `internal/**`, `tools/lint/**`, `testkit`, or `tests/**`, or FULL. A PR that touches none of those skips all shards and `dbtest` reports success (section 6).
 - **Reverse dependents** make a change in a leaf package (`internal/platform/apperr`) select a large part of the tree. That is correct; it is the point of the rule.
 - **Lints** (golangci-lint, lockorderlint, neonlint, migrationlint, definerlint, `make lint-platform`) are cheap relative to dbtest and stay on every code PR. Only a docs-only PR skips them (rule 5).
-- **Security** (govulncheck, gitleaks, trivy) stays on every PR; the heavy nightly parts (integration-floci) run in the scheduled full run.
+- **Security** (govulncheck, gitleaks, trivy) stays on every PR; the heavy nightly parts (integration-floci) run in the scheduled full run (and, until it is proven, in the existing 02:00 UTC nightly, section 3.1).
 - A new top-level directory needs a rule in `tools/ci/impact` in the same PR (rule 6 would make it FULL until then, which is safe but slow).
+
+### 3.1 Reconciliation with the CI that exists today (`draqen-api` `ci.yml`)
+- **The selector REPLACES the `changes` job.** `ci.yml` has a `changes` job with `dorny/paths-filter` (coarse path filters). Once `mode: select` is switched on, `tools/ci/impact` is the only place that decides what runs and the `changes` job is removed (its `pull-requests: read` permission goes with it); during the shadow period (section 8) both exist and the filter still drives the jobs. Two sources of selection are never kept in parallel.
+- **`tools/dbshard` splitting is exempt from the "no `-run` filters" rule.** `tools/dbshard` assigns packages to shards and splits the two heaviest packages (`testkit/security`, `tests/roles`) by test name so that each shard fits its time limit. That is partitioning of a full run, not skipping: the union of all shards runs every test. Any other `-run` or `-skip` filter in a workflow is still forbidden (PARALLEL-LANES section 14).
+- **The nightly cron stays for now (PROPOSED).** `ci.yml` has `schedule: cron "0 2 * * *"` that runs the nightly extras, `integration-floci` and `security`. Proposal: the 02:00 UTC nightly **stays unchanged** until the scheduled full run (section 9, 03:00 and 18:00 UTC) has been proven for **two weeks** (no missed run, the issue flow worked at least once, no job missing compared with the nightly). After that the nightly jobs are folded into `full-scheduled.yml` and the 02:00 cron is removed in a PR of lane A. Until then both run; the nightly is not report-only issue-driven. Owner has not answered this; it is a lane A proposal.
 
 ## 4. Selection rules (`draqen-ui`, equivalent PR later)
 
