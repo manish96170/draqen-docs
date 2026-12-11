@@ -80,3 +80,12 @@ Every team member runs under the single GitHub account `manish96170` (owner deci
 
 ## PR checklist
 Unit id and claim link; acceptance mapped to tests; CI green; review verdict; hygiene (no secrets, no local paths, own identity); lane log updated.
+
+## Code intelligence (GitNexus, Phase A, advisory)
+- GitNexus is advisory: callers, execution flows and file-import blast radius for Go and JS. It never decides which tests run.
+- It does not see SQL, YAML, contract or build-tag couplings. Those stay with `tools/ci/impact` and the CI selector.
+- Index only in your own worktree or clone, never in the shared main checkout. The index (`.gitnexus/`) is local and never committed.
+- (Re)index with: `gitnexus clean --force && gitnexus analyze --index-only`. Re-index fresh after the commit changes; incremental re-index across commits gave wrong results.
+- Never run plain `gitnexus analyze`: it rewrites CLAUDE.md/AGENTS.md and creates `.claude/skills`.
+- Before deleting a worktree run `gitnexus clean --force` to drop its registry entry.
+- Do NOT write index statistics or counts (nodes, edges, symbols, flows, clusters, sizes, timings) into CLAUDE.md, docs or PR text as facts: they differ per developer machine, branch and moment. Query the live index instead.

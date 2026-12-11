@@ -13,3 +13,4 @@ LOCAL-PRIVATE.md
 .env
 __pycache__/
 *.pyc
+/.gitnexus/
