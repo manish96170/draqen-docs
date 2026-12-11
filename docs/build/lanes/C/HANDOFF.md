@@ -5,6 +5,10 @@ Remaining: ~219 session-days (Dec 9 2026 snapshot). Migration hours 08 to 11.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 11 2026 sync 9: nothing merged in lane C
+`draqen-api` main `3010c9f9`, `draqen-ui` main `b3951000`, `draqen-docs` main `abce6176` (before this sync PR). Counts unchanged (1,259 units, 1,468.0 days); no row was edited. Facts come from the PR bodies; open PRs are as of Dec 11 2026 03:50 UTC.
+- Still open (not built): api #172, #173, #174, #175, #179 (F06-01 base migrations and real status guard) and #180 (F08-U22 display override); docs claims #98, #100, #102, #104 and #106 (F08-U22).
+- F14-44 (api #182) left no FK to `statuses` (`sla_pause_rules.status_id`, `issue_sla_pauses.status_id`, `intake_sources.initial_status_id`); the `sla` and `email` owners add them after F06-01 merges.
 ### Dec 11 2026 sync 8: nothing merged in lane C; open PRs and handed-over items
 `draqen-api` main `16721c9e`, `draqen-ui` main `b3951000`, `draqen-docs` main `5ad6609e` (before this sync PR). Counts unchanged (1,259 units, 1,468.0 days); no row was edited. Facts come from the PR bodies; open PRs are as of Dec 10 2026 21:30 UTC.
 - Open as of Dec 10 2026 21:30 UTC: api #172 (F07-U01 views-search paste), #173 (F09-01 triage-home paste), #174 (F11-19 cycles-releases paste, paste only), #175 (`x-permissions-mode` sweep of workflow, fields, issue-views); docs claim PRs #98 (F06-01), #100 (F07-U01), #102 (F09-01), #104 (F11-19). None is merged; do not read them as built.

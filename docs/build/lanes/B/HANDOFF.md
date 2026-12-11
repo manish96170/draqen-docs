@@ -5,6 +5,10 @@ Remaining: ~224 session-days (Dec 9 2026 snapshot). Migration hours 04 to 07.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 11 2026 sync 9: nothing merged in lane B; F14-44 asks you for a confirmation
+`draqen-api` main `3010c9f9`, `draqen-ui` main `b3951000`, `draqen-docs` main `abce6176` (before this sync PR). Counts unchanged (1,259 units, 1,468.0 days); no row was edited. Facts come from the PR bodies; open PRs are as of Dec 11 2026 03:50 UTC.
+- No lane B unit merged since sync 8. The `x-permissions-mode` sweep of identity, issues and issue-detail is still open. The sweeps of lanes A, D, E and F are done (api #176, #177, #178); lane C's is api #175 (open).
+- **api #182 (F14-44) asks the issues module owner:** confirm that no further columns and not the two concurrent indexes of step 5 are expected (the `ALTER TABLE issues` file was not needed: `customer_id`, `requester_contact_id`, `intake_source_id`, `channel`, `visibility`, `issue_support` already exist). The merged F14-44 FKs from `issues` go to customers, contacts and the email tables (`NOT VALID`, then `VALIDATE`).
 ### Dec 11 2026 sync 8: nothing merged in lane B; convention and open-question changes that touch it
 `draqen-api` main `16721c9e`, `draqen-ui` main `b3951000`, `draqen-docs` main `5ad6609e` (before this sync PR). Counts unchanged (1,259 units, 1,468.0 days); no row was edited. Facts come from the PR bodies; open PRs are as of Dec 10 2026 21:30 UTC.
 - No lane B unit merged since sync 7. Sweep of identity, issues and issue-detail for `x-permissions-mode` (decision A3) is still open and is with Chanel: see the sync 8 entry of `DECISIONS.md`.

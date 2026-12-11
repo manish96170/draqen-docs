@@ -1,6 +1,6 @@
 # CEO board (owned by Michael)
 
-Updated Dec 11 2026 (docs sync 8). Repo state and open-PR lists are as of 2026-12-10 21:30 UTC (re-fetch with `gh pr list` before relying on them). Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
+Updated Dec 11 2026 (docs sync 9). Repo state and open-PR lists are as of 2026-12-11 03:50 UTC (re-fetch with `gh pr list` before relying on them). Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
 
 Contents: (a) lanes, (b) owner-question queue, (c) owner decisions log, (d) handoff of Dec 11, (e) repo heads, (f) machine layout, (g) main-CI watch list, (h) Knowledge Base programme.
 
@@ -17,6 +17,7 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | Flaky `tools/contract/merge` fail-fast test (count work, share merged contract) | Britani | merged | api #167 | none | Dec 10 |
 | CI: shard dbtest | Britani | merged (4 shards, aggregate job `dbtest`) | api #169 | none | Dec 10 |
 | CI: nightly security and integration-floci jobs | Britani | merged | api #170 | floci job not verified end to end (merge queue and nightly only) | Dec 10 |
+| Go toolchain go1.26.12 (govulncheck stdlib findings) | Britani | merged | api #181 | none | Dec 11 |
 | Partition creator bootstrap (table with only a DEFAULT partition) | Britani | not started | none | must land before any F04 writer (Q2) | Dec 10 |
 | F00-U44, F00-U30 | Britani | gated | none | AWS and Neon spikes (A1) | Dec 10 |
 | F27, F28, F25 units | Britani | not started | none | none known | Dec 10 |
@@ -29,7 +30,8 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | F04-U04, F04-U05 | Chanel | not started | none | no F04 writer may ship before F06-01 replaces `issues_status_guard` (Q4) and the partition creator bootstrap lands (Q2) | Dec 11 |
 | F02 services (seats, invitations) | Chanel | not started | none | `identity.seat_units` and definer functions are not built (F02-48 OPEN 5) | Dec 11 |
 | `invitation_shares.issue_id` FK (NOT VALID then VALIDATE) | Chanel | not started | none | issues module exists now | Dec 11 |
-| Sweep own fragments for x-permissions-mode (identity, issues, issue-detail) | Chanel | not started | none | tool support merged in api #166 | Dec 11 |
+| Sweep own fragments for x-permissions-mode (identity, issues, issue-detail) | Chanel | not started (sweeps of lanes A, D, E, F are merged: api #176, #177, #178) | none | tool support merged in api #166 | Dec 11 |
+| Confirm F14-44 step 5 (no `ALTER TABLE issues` needed; no further columns or concurrent indexes expected) | Chanel | not started | none | asked in api #182 | Dec 11 |
 
 ### Lane C: workflow, views, triage, cycles (Simon)
 | Unit | Owner | Status | PR | Blockers | Last update |
@@ -38,7 +40,7 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | F06-01 workflow base migrations | Simon | claim open | docs #98 (claim, open) | must replace `issues_status_guard` with tests of every transition outcome; must not grant DELETE on `statuses` (Q4) | Dec 10 |
 | F07-U01 | Simon | claim open | docs #100 (claim, open) | none known | Dec 10 |
 | Remaining F07, F09, F11 contract pastes | Simon | not started | none | none known | Dec 11 |
-| Sweep own fragments (workflow, fields, issue-views) | Simon | open PR | api #175 | review; F07-U01, F09-01, F11-19 pastes are api #172, #173, #174 (open) | Dec 11 |
+| Sweep own fragments (workflow, fields, issue-views) | Simon | open PR | api #175 | review; F07-U01, F09-01, F11-19 pastes are api #172, #173, #174 (open); F06-01 is api #179 and F08-U22 api #180 (open; claim docs #106) | Dec 11 |
 
 ### Lane D: planning, docs, KB, customers (Alan)
 | Unit | Owner | Status | PR | Blockers | Last update |
@@ -47,7 +49,8 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | F10-92 base migrations (71 tables, 9 modules) | built by Michael | merged (claim `merged`) | api #165 | follow-ups below | Dec 10 |
 | F10-92 follow-up for A7 (no app DELETE on history tables, KB stats via the rollup role) | Alan (lane D) | merged | api #171 | later contract file drops three duplicate cascade FKs | Dec 10 |
 | F10-92 other follow-ups (`kb_public_search` search_path, open questions of api #165) | Alan | not started | none | none known | Dec 11 |
-| F14-44 base migrations | Alan | not started | none | claim first; heavy; needs F10-92 (merged) | Dec 11 |
+| F14-44 base migrations (40 tables: sla 13, customers 10, email 8, desk 9; five definer functions) | Alan | merged (claim `merged`) | api #182 | open points: step 12 Support blueprint (OWNER), `email.resolve_email_provider_message` index (OWNER), FKs to `statuses` and `import_jobs`, five docs inventory rows (data-model 01 section 3.0.3), issues step 5 confirmation by lane B | Dec 11 |
+| x-permissions-mode sweep of sla and docs | Alan and Denis | merged | api #178 | OWNER: static `all` for `createSlaPolicy`, `publishSlaPolicyVersion`, `listSlaOverrides`, `updateDocument` | Dec 11 |
 | F12 and F14 units | Alan | not started | none | none known | Dec 11 |
 | F10-U-F10-02 paste | Alan | not started | none | needs the most remapping | Dec 11 |
 
@@ -105,6 +108,9 @@ Each item has a one-line context and my recommendation. Nothing here is decided.
 26. F24 external inputs: Google API key, assume-role, Bedrock price table. Recommend: owner supplies through the secret store, never in the repo.
 27. Counsel review of every retention number before a hosted launch (B50-9). Recommend: schedule before any hosted launch.
 28. External owner actions: AWS trust policy (immutable `sub` claim), `GITLEAKS_LICENSE`, `draqen.dev` ownership; `deploy-dev` stays deferred. Recommend: do the trust policy and licence first (they unblock CI jobs).
+29. Static `all` in `x-permissions-mode` over atoms the doc requires only for a body value or case: `createSlaPolicy`, `publishSlaPolicyVersion`, `listSlaOverrides` (also: is `sla.override` a requirement or an alternative to `sla.report.read`) and `updateDocument` (`doc.create` only for a cross-scope move) (api #178). Recommend: keep `all` until the runtime reads the mode, then use a single required atom with a handler check; `x-permissions-conditional` only if more cases appear.
+30. `email.resolve_email_provider_message`: unique partial index on `(provider, provider_message_id)` or the plain index (api #182). Recommend: keep the plain index (a redelivery must dedupe, not fail).
+31. Step 12 of the base migrations note (Support blueprint JSON) is not built; F03-37 created `blueprints` but no built-in blueprints or signing key (api #182). Recommend: build it with the unit that ships built-in blueprints and the product signing key.
 
 The older Dec 7 interview list (`PENDING-INTERVIEW`) was answered in batch 50; it is superseded and not repeated.
 
@@ -161,11 +167,11 @@ Per-lane detail: `docs/build/lanes/<X>/{HANDOFF,TODO,DECISIONS}.md` (new top ent
 
 | Repo | Head | Date of head commit |
 |---|---|---|
-| `draqen-api` | `16721c9e` (merge of #177) | Dec 10 2026 |
-| `draqen-docs` | `5ad6609e` (merge of #103, before the sync 8 PR) | Dec 10 2026 |
+| `draqen-api` | `3010c9f9` (merge of #182) | Dec 11 2026 |
+| `draqen-docs` | `abce6176` (merge of #107, before the sync 9 PR) | Dec 11 2026 |
 | `draqen-ui` | `b3951000` (merge of #27) | Dec 10 2026 |
 
-Open PRs as of 2026-12-10 21:30 UTC: api #172, #173, #174 (contract pastes) and #175 (lane C sweep); docs #98, #100, #102, #104 (claims); ui none. The sla and docs sweep is in flight without a PR. The list changes quickly: re-run `gh pr list --state open` in each repo.
+Open PRs as of 2026-12-11 03:50 UTC: api #172, #173, #174 (contract pastes), #175 (lane C sweep), #179 (F06-01) and #180 (F08-U22); docs #98, #100, #102, #104, #106 (claims); ui none. The sla and docs sweep is merged (api #178). The list changes quickly: re-run `gh pr list --state open` in each repo.
 
 ## (f) Machine layout
 
@@ -179,6 +185,7 @@ Rule (learned Dec 10): before merging any contract or migration PR, merge curren
 
 | Repo | What to watch | State on Dec 11 |
 |---|---|---|
+| api | go1.26.12 (api #181) clears the stdlib `govulncheck` findings | merged; re-run `govulncheck` after any toolchain bump |
 | api | push CI on `d99f2cfa`: lint, contract, unit, cdk-synth, build-arm64 green | green; the scheduled run of `d99f2cfa` failed `security` (gitleaks) and `integration-floci`, fixed by api #170 (merged; the floci fix is not verified end to end) |
 | api | `tools/contract/merge` fail-fast test is time-based and grows with every fragment (about 120 s package) | fixed by api #167 (counts work, not time) |
 | api | red main after two contract PRs defined the same schema (`Comment`), fixed by api #162 | prevention is the rule above |
