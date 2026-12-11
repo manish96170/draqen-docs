@@ -75,7 +75,11 @@ class ComputeTests(unittest.TestCase):
     def test_undecidable(self):
         d = self.st(claims=[claim("F00-U04", "weird"), claim("F00-U05", "released")],
                     prs=[pr(1, "Revert F00-U01")])
-        self.assertEqual(d["undecidable"], ["F00:U01", "F00:U04", "F00:U05"])
+        self.assertEqual(d["undecidable"], ["F00:U01", "F00:U04"])
+
+    def test_released_alone_is_not_confirmed(self):
+        d = self.st(claims=[claim("F00-U05", "released")])
+        self.assertEqual(d["units"]["F00:U05"]["status"], "not_confirmed")
 
     def test_released_with_pr_is_built(self):
         d = self.st(claims=[claim("F00-U05", "released")], prs=[pr(1, "F00-U05 x")])

@@ -8,7 +8,7 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
 ### Dec 11 2026 sync 10: owner answers and implementations
-- **DECIDED B58-PERM1 (owner "ok", Dec 11 2026):** implemented in api #186. Owner still to confirm two readings: `submitReview` `any` over `[review.comment, review.approve]` and `listSlaOverrides` `[sla.report.read]` with `sla.override` as a scope filter.
+- **DECIDED B58-PERM1 (owner "ok", Dec 11 2026):** implemented in api #186. The owner CONFIRMED both readings on Dec 11 2026 (B58-PERM1-CONFIRM): `submitReview` `any` over `[review.comment, review.approve]` and `listSlaOverrides` `[sla.report.read]` with `sla.override` as a scope filter.
 - **DECIDED B58-CI3:** implemented by api #183 and ui #29; `CI_IMPACT_MODE=select` set on both repositories (Dec 11).
 - **DECIDED B58-EMAIL1:** implemented in api #185. **OWNER:** approve the narrow role-switch allowlist entry `f16ResolverFile` / `providerResolverWindow`.
 - **APPROVED-pending-access B58-SPIKES ("ok for spikes", Dec 11):** week of Dec 21; owner provides a dev AWS account and role and a Neon project.
