@@ -186,6 +186,7 @@ Design and rules: `docs/build/CI-IMPACT-AND-SCHEDULED-FULL.md` (owner idea of De
 - **Today's CI (api and ui, Dec 11 2026).** `CI_IMPACT_MODE=select` is on in both repositories (owner, B58-CI3; api #183, ui #29). In `draqen-ui` the selector is `tools/ci/impact.mjs`; `.size-limit.json` is build-only there; `stories-vrt` baselines are not committed yet (CI note section 13). Every push to `main` and every merge group runs the FULL pipeline, so a missed mapping is caught about 30 minutes after merge; the scheduled full run is the second net. The impact plan is still uploaded as an artifact for audit. The 02:00 UTC nightly was replaced by the scheduled run (api #183). Details: `CI-IMPACT-AND-SCHEDULED-FULL.md` sections 3.1 and 8.
 - **Rollback.** One switch makes the selector always run everything: set the repository variable `CI_IMPACT_MODE=full` (it is `select` today).
 - **Owner of the tooling:** lane A (Britani). Selection rules change only by a reviewed PR with a test table.
+- **Code intelligence.** GitNexus is advisory only and never selects tests; usage rules are in each repo guide (`CLAUDE.md`, ui `CONTRIBUTING.md`).
 
 ## 15. Docs-currency rule
 Plans and docs must contain the decisions and the guides that let people work smoothly (owner idea of Dec 11 2026).
