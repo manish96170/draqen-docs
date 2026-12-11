@@ -148,8 +148,7 @@ def compute(units, claims, prs):
             if s not in OPEN_CLAIM | BUILT_CLAIM | {"released"}:
                 reasons.append("unrecognised claim status %r" % s)
         positive = ("merged" in claim_status) or e["row"] or bool(e["prs"])
-        if "released" in claim_status and not positive:
-            reasons.append("claim status released has two meanings (built per board, abandoned per claims README)")
+        # released = stale claim set free (owner answer B58-RELEASED): not evidence of a build
         if e["suspect"]:
             reasons.append("merged PR title says revert/partial: " + ", ".join("#%d" % n for n in e["suspect"]))
         reasons.extend(e["notes"])

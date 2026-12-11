@@ -22,7 +22,7 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | CI: impact selection and scheduled full run (api) | Britani | merged, `CI_IMPACT_MODE=select` set | api #183 | first scheduled run expected red (security, integration-floci) | Dec 11 |
 | CI: UI selector, stories-vrt fix (ui) | Manish | merged, `CI_IMPACT_MODE=select` set | ui #29, #30 | `stories-vrt` baselines not committed (OWNER or lane F) | Dec 11 |
 | Email provider message uniqueness (B58-EMAIL1) | Britani | merged | api #185 | OWNER: narrow role-switch allowlist entry awaits approval | Dec 11 |
-| B58-PERM1 contract changes | Britani | merged | api #186 | owner to confirm `submitReview` `any` and the `listSlaOverrides` reading | Dec 11 |
+| B58-PERM1 contract changes | Britani | merged | api #186 | none (owner confirmed both readings, B58-PERM1-CONFIRM) | Dec 11 |
 | Research: GitNexus evaluation (running), then PageIndex trial | Britani | in progress (no claim, uncounted) | none | results to be logged in lane A TODO | Dec 11 |
 | F00-U44, F00-U30 | Britani | gated | none | AWS and Neon spikes (A1) | Dec 10 |
 | F27, F28, F25 units | Britani | not started | none | none known | Dec 10 |
@@ -114,7 +114,6 @@ Each item has a one-line context and my recommendation. Nothing here is decided.
 26. F24 external inputs: Google API key, assume-role, Bedrock price table. Recommend: owner supplies through the secret store, never in the repo.
 27. Counsel review of every retention number before a hosted launch (B50-9). Recommend: schedule before any hosted launch.
 28. External owner actions: AWS trust policy (immutable `sub` claim), `GITLEAKS_LICENSE`, `draqen.dev` ownership; `deploy-dev` stays deferred. Recommend: do the trust policy and licence first (they unblock CI jobs).
-29. (DECIDED B58-PERM1, owner "ok" Dec 11 2026, implemented in api #186.) Body-dependent permission atoms are in the description, `x-permissions` lists the always-required atom. Still to confirm by the owner: `submitReview` `any` over `[review.comment, review.approve]`, and `listSlaOverrides` `[sla.report.read]` with `sla.override` as a scope filter.
 30. (DECIDED B58-EMAIL1, Dec 11 2026, implemented in api #185.) `email.resolve_email_provider_message`: unique per workspace, provider and provider message id; the resolver returns a row only when exactly one match exists. **OWNER:** approve the narrow role-switch allowlist entry (`f16ResolverFile` / `providerResolverWindow`, `tools/lint/migrationlint/roleswitch.go`).
 31. (RECOMMENDATION awaiting owner OK, B58-SUPPORT-BP, Dec 11 2026: defer until the F03 blueprint units land; explained in DECISIONS-ANSWERED batch 58.) Step 12 of the base migrations note (Support blueprint JSON) is not built; F03-37 created `blueprints` but no built-in blueprints or signing key (api #182). Recommend: build it with the unit that ships built-in blueprints and the product signing key.
 
@@ -150,6 +149,8 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | Id | Decision |
 |---|---|
 | KB-GO | The owner gave GO for the Draqen Knowledge Base programme, phases 0 and 1 only (section h). KB-0 and KB-1 are uncounted proposals until the owner confirms counts; phases 2 and 3 are future and not approved. |
+| B58-PERM1-CONFIRM | The owner confirmed both B58-PERM1 readings: `submitReview` `any` over `[review.comment, review.approve]`; `listSlaOverrides` `[sla.report.read]` with `sla.override` as a scope filter. |
+| B58-RELEASED | Claim status `released` means a stale claim set free, NOT confirmed built. `status.py` treats it as `not_confirmed`. |
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
@@ -215,7 +216,7 @@ Owner decision Dec 11 2026: GO for phases 0 and 1. **KB-0 and KB-1 are UNCOUNTED
 
 ### KB-0: Doc front matter and truth status (docs only)
 - **Front matter:** a small YAML block on every doc under `docs/features`, `docs/data-model`, `docs/adr`, `docs/ui`, `docs/build` (lane and handoff files are exempt) with `id`, `title`, `audience` (`internal` or `customer`), `status` (`built`, `designed`, `proposed`, `mixed`), `features` (list of `F..` ids), `entitlement` (plan key or `none`), `verified_against` (api commit or date), `owner` (team name).
-- **Script `docs/tools/kb/status.py`:** derives status per unit and per feature. A unit is built when its claim file status is `merged` or `released`, or its work-units row text says MERGED, or a merged api PR title contains the unit id (the existing heuristic is reused). Units it cannot decide are reported, never guessed. Output `docs/tools/kb/status.json` is deterministic and committed only when its content changed.
+- **Script `docs/tools/kb/status.py`:** derives status per unit and per feature. A unit is built when its claim file status is `merged` (`released` means a stale claim set free, not built; B58-RELEASED), or its work-units row text says MERGED, or a merged api PR title contains the unit id (the existing heuristic is reused). Units it cannot decide are reported, never guessed. Output `docs/tools/kb/status.json` is deterministic and committed only when its content changed.
 - **Truth rules `docs/build/KB-TRUTH-RULES.md`:** built code beats contract, contract beats feature doc, feature doc beats proposal. Known conflicts are listed there (issue-type shapes, rich-text limit, batch maximum 500 versus 250, and the other open items of section b).
 - **CI:** the docs `check` workflow validates front matter (schema, known feature ids, status values) and runs `status.py --check` (fails only on newly undecidable units).
 - **Rollout:** batches, one PR per directory, only adding front matter; `audience` defaults to `internal`; customer candidates are marked in phase 2.

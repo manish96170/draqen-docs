@@ -6,7 +6,7 @@ Note: F02-01 and F02-02 (lane B) were built by Michael before the handoff to Cha
 
 Fields: unit id, lane, owner (team name), date, branch (`lane-X/<unit-id>-<slug>`), status (`claimed`, `in-review`, `merged`, `released`).
 
-Before claiming, list this directory and check open PRs for the same unit id. Michael sets stale claims to `released`.
+Before claiming, list this directory and check open PRs for the same unit id. Michael sets stale claims to `released`. `released` means the claim was set free and the unit is NOT confirmed built (owner answer B58-RELEASED); a built unit has status `merged`.
 
 ## Isolation protocol (several people working at once)
 Before starting any unit run these four checks. Start only if all four are empty:
