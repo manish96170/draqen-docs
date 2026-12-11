@@ -183,8 +183,8 @@ Design and rules: `docs/build/CI-IMPACT-AND-SCHEDULED-FULL.md` (owner idea of De
   4. When you touch shared behaviour that the import graph cannot see (environment configuration, SQL called by name, build tags, generator inputs, shared testdata), add the label `ci:full` (or `[ci full]` in the PR title) and wait for the full run. Use `workflow_dispatch` with `full: true` for a full run on any ref.
   5. Keep the merged-tree rule of section 10 for contract and migration PRs; selection does not replace it.
 - **Scheduled full pipeline (report-only).** Twice a day (03:00 and 18:00 UTC) a full pipeline runs on `main`. It never gates a merge. When it fails it opens or updates one issue, `Scheduled full pipeline failing`, with the commits since the last green run and the suspects. **A red scheduled run is everyone's problem:** if your commit is named as a suspect, look first and say so in the issue; the owner asks a session to take it when nobody does.
-- **Today's CI.** `ci.yml` still has the `changes` path-filter job and a nightly cron at 02:00 UTC (`integration-floci`, `security`). The selector replaces the `changes` job when it is switched on; the nightly stays until the scheduled full run has been proven for two weeks, then it is folded in (PROPOSED by lane A; details in `CI-IMPACT-AND-SCHEDULED-FULL.md` section 3.1).
-- **Rollback.** One switch makes the selector always run everything (`CI_IMPACT_MODE=full`).
+- **Today's CI (api, Dec 11 2026).** `CI_IMPACT_MODE=select` is on (owner, B58-CI3). Every push to `main` and every merge group runs the FULL pipeline, so a missed mapping is caught about 30 minutes after merge; the scheduled full run is the second net. The impact plan is still uploaded as an artifact for audit. The 02:00 UTC nightly was replaced by the scheduled run (api #183). Details: `CI-IMPACT-AND-SCHEDULED-FULL.md` sections 3.1 and 8.
+- **Rollback.** One switch makes the selector always run everything: set the repository variable `CI_IMPACT_MODE=full` (it is `select` today).
 - **Owner of the tooling:** lane A (Britani). Selection rules change only by a reviewed PR with a test table.
 
 ## 15. Docs-currency rule
