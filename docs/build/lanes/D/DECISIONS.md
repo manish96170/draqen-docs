@@ -7,6 +7,10 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 sync 10: DECIDED B58-PERM1 and B58-EMAIL1, implemented
+- **DECIDED B58-PERM1 (owner "ok", Dec 11 2026), implemented in api #186:** the `updateDocument`, `updateCustomer`, `acquireEditLock`, `putDocumentContent` operations list only the always-required atom. Owner to confirm: `submitReview` `any`; `listSlaOverrides` reading.
+- **DECIDED B58-EMAIL1, implemented in api #185.** **OWNER:** role-switch allowlist entry for the resolver file.
+- B58-SUPPORT-BP stays a RECOMMENDATION (no answer).
 ### Dec 11 2026 sync 9: OWNER items from api #178 and #182 (no owner answer recorded)
 - **PROPOSED-BY-LANE-A, awaiting owner OK (B58-PERM1, Dec 11 2026; the owner asked for an explanation, see DECISIONS-ANSWERED batch 58) (api #178, PASTE-LOG `docs.md`):** recommendation: `x-permissions` lists only always-required atoms, the handler checks `doc.create` for a cross-scope move, later `x-permissions-conditional`. TODO lane D: follow-up PR in api after the OK. `updateDocument` is `all` of `[doc.edit, doc.create]`, but `doc.create` applies only to a cross-scope move (RULE-4), so a static `all` over-restricts the common path once the runtime reads the mode. Options: keep; one required atom (`doc.edit`, the handler checks `doc.create`); a future `x-permissions-conditional`. Not decided.
 - **RECOMMENDATION awaiting owner OK (B58-SUPPORT-BP, Dec 11 2026):** step 12 of the base migrations note (Support blueprint JSON, a built-in "Support desk" workspace template) is not built (no built-in blueprints and no signing key from F03-37); defer until the F03 blueprint units land; who authors and signs built-in blueprints is a later decision.

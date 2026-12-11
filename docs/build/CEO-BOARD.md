@@ -1,6 +1,6 @@
 # CEO board (owned by Michael)
 
-Updated Dec 11 2026 (docs sync 9). Repo state and open-PR lists are as of 2026-12-11 03:50 UTC (re-fetch with `gh pr list` before relying on them). Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
+Updated Dec 11 2026 (docs sync 10). Repo state and open-PR lists are as of 2026-12-11 about 11:00 UTC (re-fetch with `gh pr list` before relying on them). Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
 
 Contents: (a) lanes, (b) owner-question queue, (c) owner decisions log, (d) handoff of Dec 11, (e) repo heads, (f) machine layout, (g) main-CI watch list, (h) Knowledge Base programme.
 
@@ -18,7 +18,12 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | CI: shard dbtest | Britani | merged (4 shards, aggregate job `dbtest`) | api #169 | none | Dec 10 |
 | CI: nightly security and integration-floci jobs | Britani | merged | api #170 | floci job not verified end to end (merge queue and nightly only) | Dec 10 |
 | Go toolchain go1.26.12 (govulncheck stdlib findings) | Britani | merged | api #181 | none | Dec 11 |
-| Partition creator bootstrap (table with only a DEFAULT partition) | Britani | not started | none | must land before any F04 writer (Q2) | Dec 10 |
+| Partition creator bootstrap (table with only a DEFAULT partition) | Britani | merged | api #184 | hard-coded U108 months keep (owner answer) | Dec 11 |
+| CI: impact selection and scheduled full run (api) | Britani | merged, `CI_IMPACT_MODE=select` set | api #183 | first scheduled run expected red (security, integration-floci) | Dec 11 |
+| CI: UI selector, stories-vrt fix (ui) | Manish | merged, `CI_IMPACT_MODE=select` set | ui #29, #30 | `stories-vrt` baselines not committed (OWNER or lane F) | Dec 11 |
+| Email provider message uniqueness (B58-EMAIL1) | Britani | merged | api #185 | OWNER: narrow role-switch allowlist entry awaits approval | Dec 11 |
+| B58-PERM1 contract changes | Britani | merged | api #186 | owner to confirm `submitReview` `any` and the `listSlaOverrides` reading | Dec 11 |
+| Research: GitNexus evaluation (running), then PageIndex trial | Britani | in progress (no claim, uncounted) | none | results to be logged in lane A TODO | Dec 11 |
 | F00-U44, F00-U30 | Britani | gated | none | AWS and Neon spikes (A1) | Dec 10 |
 | F27, F28, F25 units | Britani | not started | none | none known | Dec 10 |
 
@@ -37,10 +42,10 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | Unit | Owner | Status | PR | Blockers | Last update |
 |---|---|---|---|---|---|
 | F06-17, F08-U01 contract pastes | built by Michael | merged | api #155, #154 | none | Dec 10 |
-| F06-01 workflow base migrations | Simon | claim open | docs #98 (claim, open) | must replace `issues_status_guard` with tests of every transition outcome; must not grant DELETE on `statuses` (Q4) | Dec 10 |
-| F07-U01 | Simon | claim open | docs #100 (claim, open) | none known | Dec 10 |
+| F06-01 workflow base migrations | Simon | merged (claim PR docs #98 still open) | api #179 | must replace `issues_status_guard` with tests of every transition outcome; must not grant DELETE on `statuses` (Q4) | Dec 10 |
+| F07-U01, F09-01, F11-19 contract pastes | Simon | merged (claim PRs docs #100, #102, #104 still open) | api #172, #173, #174 | F11-19: releases entitlement key, `updateVersion` atom | Dec 11 |
 | Remaining F07, F09, F11 contract pastes | Simon | not started | none | none known | Dec 11 |
-| Sweep own fragments (workflow, fields, issue-views) | Simon | open PR | api #175 | review; F07-U01, F09-01, F11-19 pastes are api #172, #173, #174 (open); F06-01 is api #179 and F08-U22 api #180 (open; claim docs #106) | Dec 11 |
+| Sweep own fragments (workflow, fields, issue-views, issue-detail) | Simon | merged | api #175 | F08-U22 is api #180 (open; claim docs #106) | Dec 11 |
 
 ### Lane D: planning, docs, KB, customers (Alan)
 | Unit | Owner | Status | PR | Blockers | Last update |
@@ -74,6 +79,7 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | F26-U42, U44, U45, U53, U54, U57, U10, U25 (telemetry), U07 (build-shortcuts) | Manish | merged | ui #17 to #26 | none | Dec 10 |
 | Boot chunk limit raised to 32 KB; `publish-dev` skips without the aws-region input | Manish | merged (A2, A6) | ui #27 | AWS trust policy stays an owner item | Dec 10 |
 | i18n locale-switch e2e de-flake | Manish | merged | ui #28 | none | Dec 10 |
+| UI CI selector (ui #29); stories-vrt fix (ui #30) | Manish | merged | ui #29, #30 | baselines not committed | Dec 11 |
 | F26 remainder, F01-U21 login views, F26-U22 prefs UI, U21 rail and settings, sync chain | Manish | not started | none | boot chunk headroom: lazy-load every new shell piece; review again when headroom is under 3 KB (A2) | Dec 11 |
 
 ## (b) Owner-question queue (open only)
@@ -103,13 +109,13 @@ Each item has a one-line context and my recommendation. Nothing here is decided.
 21. Mock identity provider ships as a lazy chunk until F01-U21; telemetry privacy enum. Recommend: accept until F01-U21.
 22. Retention changes from the catalogue refresh (`notification.created` 90d to 60d, `webhook_delivery.succeeded` 30d to 90d) and the past-`RetainUntil` behaviour (refuse, clamp or accept). Recommend: confirm both values; refuse past `RetainUntil`.
 23. Branch protection and a merge queue (never requested yet). Recommend: ask the owner first; enable required `check` job and merge queue once Main-CI stays green for a week.
-24. (See also B58-SPIKES, Dec 11 2026: RECOMMENDATION awaiting owner OK, run the AWS and Neon spikes the week of Dec 21 2026.) `DB_AUTH=iam` for database roles (fails closed today). Recommend: defer until the AWS spike.
+24. (B58-SPIKES: owner "ok for spikes" Dec 11 2026, APPROVED-pending-access: week of Dec 21 2026; the owner provides a dev AWS account and role and a Neon project.) `DB_AUTH=iam` for database roles (fails closed today). Recommend: defer until the AWS spike.
 25. MinIO object-lock run and verification on real R2, GCS and OCI (F27-I50, I65). Recommend: run MinIO in CI nightly; cloud checks after the AWS spike.
 26. F24 external inputs: Google API key, assume-role, Bedrock price table. Recommend: owner supplies through the secret store, never in the repo.
 27. Counsel review of every retention number before a hosted launch (B50-9). Recommend: schedule before any hosted launch.
 28. External owner actions: AWS trust policy (immutable `sub` claim), `GITLEAKS_LICENSE`, `draqen.dev` ownership; `deploy-dev` stays deferred. Recommend: do the trust policy and licence first (they unblock CI jobs).
-29. (PROPOSED-BY-LANE-A, B58-PERM1, Dec 11 2026: awaiting owner OK; the owner asked for an explanation, given in DECISIONS-ANSWERED batch 58.) Static `all` in `x-permissions-mode` over atoms the doc requires only for a body value or case: `createSlaPolicy`, `publishSlaPolicyVersion`, `listSlaOverrides` (also: is `sla.override` a requirement or an alternative to `sla.report.read`) and `updateDocument` (`doc.create` only for a cross-scope move) (api #178). Recommend: keep `all` until the runtime reads the mode, then use a single required atom with a handler check; `x-permissions-conditional` only if more cases appear.
-30. (DECIDED B58-EMAIL1, Dec 11 2026, delegated to lane A: unique per workspace, provider and provider message id, `ON CONFLICT DO NOTHING`; the plain-index recommendation below is superseded.) `email.resolve_email_provider_message`: unique partial index on `(provider, provider_message_id)` or the plain index (api #182). Recommend: keep the plain index (a redelivery must dedupe, not fail).
+29. (DECIDED B58-PERM1, owner "ok" Dec 11 2026, implemented in api #186.) Body-dependent permission atoms are in the description, `x-permissions` lists the always-required atom. Still to confirm by the owner: `submitReview` `any` over `[review.comment, review.approve]`, and `listSlaOverrides` `[sla.report.read]` with `sla.override` as a scope filter.
+30. (DECIDED B58-EMAIL1, Dec 11 2026, implemented in api #185.) `email.resolve_email_provider_message`: unique per workspace, provider and provider message id; the resolver returns a row only when exactly one match exists. **OWNER:** approve the narrow role-switch allowlist entry (`f16ResolverFile` / `providerResolverWindow`, `tools/lint/migrationlint/roleswitch.go`).
 31. (RECOMMENDATION awaiting owner OK, B58-SUPPORT-BP, Dec 11 2026: defer until the F03 blueprint units land; explained in DECISIONS-ANSWERED batch 58.) Step 12 of the base migrations note (Support blueprint JSON) is not built; F03-37 created `blueprints` but no built-in blueprints or signing key (api #182). Recommend: build it with the unit that ships built-in blueprints and the product signing key.
 
 The older Dec 7 interview list (`PENDING-INTERVIEW`) was answered in batch 50; it is superseded and not repeated.
@@ -157,7 +163,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | Alan | F10-92 follow-up PR api #171 (A7: review and land) and the other open points of api #165; F14-44; F12 and F14 units |
 | Denis | F15, F18, F20 units; F16-U02 paste |
 | Taylor | F21 to F24, F29 units; F23-U1 paste |
-| Manish | UI boot chunk limit (~32 KB) and `publish-dev` gating are already merged (ui #27); F26 remainder and all UI feature units |
+| Manish | `stories-vrt` baselines (workflow_dispatch `update-vrt-baselines`); UI boot chunk limit (~32 KB) and `publish-dev` gating are already merged (ui #27); F26 remainder and all UI feature units |
 | Chanel | F05-U03; F05-U08 to U11; F04-U04 and F04-U05; F02 services; `invitation_shares.issue_id` FK |
 | Michael | board, owner queue, docs syncs, review of every handoff; sets stale claims to `released` or `merged` |
 
@@ -167,11 +173,11 @@ Per-lane detail: `docs/build/lanes/<X>/{HANDOFF,TODO,DECISIONS}.md` (new top ent
 
 | Repo | Head | Date of head commit |
 |---|---|---|
-| `draqen-api` | `3010c9f9` (merge of #182) | Dec 11 2026 |
-| `draqen-docs` | `abce6176` (merge of #107, before the sync 9 PR) | Dec 11 2026 |
-| `draqen-ui` | `b3951000` (merge of #27) | Dec 10 2026 |
+| `draqen-api` | `1cfda350` (merge of #179) | Dec 11 2026 |
+| `draqen-docs` | `e0512882` (merge of #111, before the sync 10 PR) | Dec 11 2026 |
+| `draqen-ui` | `c4f1753f` (merge of #30) | Dec 11 2026 |
 
-Open PRs as of 2026-12-11 03:50 UTC: api #172, #173, #174 (contract pastes), #175 (lane C sweep), #179 (F06-01) and #180 (F08-U22); docs #98, #100, #102, #104, #106 (claims); ui none. The sla and docs sweep is merged (api #178). The list changes quickly: re-run `gh pr list --state open` in each repo.
+Open PRs as of 2026-12-11 about 11:00 UTC: api #180 (F08-U22) and #187 (F00-U108 deferred FKs); docs #98, #100, #102, #104, #106 (claims); ui none. The list changes quickly: re-run `gh pr list --state open` in each repo.
 
 ## (f) Machine layout
 
@@ -190,7 +196,8 @@ Rule (learned Dec 10): before merging any contract or migration PR, merge curren
 | api | `tools/contract/merge` fail-fast test is time-based and grows with every fragment (about 120 s package) | fixed by api #167 (counts work, not time) |
 | api | red main after two contract PRs defined the same schema (`Comment`), fixed by api #162 | prevention is the rule above |
 | api | dbtest duration | sharded by api #169 (4 shards) |
-| ui | scheduled run on `b3951000`: `stories-vrt` failed (push run green) | watch; not yet investigated |
+| ui | scheduled run on `b3951000`: `stories-vrt` failed (push run green) | fixed by ui #30 (Ladle config); baselines not committed (OWNER or lane F) |
+| api, ui | first scheduled full runs (03:00 and 18:00 UTC) after `CI_IMPACT_MODE=select` | the issue `Scheduled full pipeline failing` is expected on the first run (api `security`, `integration-floci`); a red first run is a finding, not a selector fault |
 | ui | `publish-dev` failed twice before ui #27 | fixed (skips without the aws-region input); the WebKit locale-switch flake is fixed by ui #28 |
 | ui | boot chunk size limit 32 KB; first-load budget 180 KB | headroom review at under 3 KB |
 | docs | CI `check` job on every PR | green on main |

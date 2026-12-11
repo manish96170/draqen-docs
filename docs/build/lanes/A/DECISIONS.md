@@ -7,6 +7,14 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 sync 10: owner answers and implementations
+- **DECIDED B58-PERM1 (owner "ok", Dec 11 2026):** implemented in api #186. Owner still to confirm two readings: `submitReview` `any` over `[review.comment, review.approve]` and `listSlaOverrides` `[sla.report.read]` with `sla.override` as a scope filter.
+- **DECIDED B58-CI3:** implemented by api #183 and ui #29; `CI_IMPACT_MODE=select` set on both repositories (Dec 11).
+- **DECIDED B58-EMAIL1:** implemented in api #185. **OWNER:** approve the narrow role-switch allowlist entry `f16ResolverFile` / `providerResolverWindow`.
+- **APPROVED-pending-access B58-SPIKES ("ok for spikes", Dec 11):** week of Dec 21; owner provides a dev AWS account and role and a Neon project.
+- **RECOMMENDATION awaiting owner OK B58-SUPPORT-BP:** unchanged, no answer.
+- **OWNER or lane F:** commit the `stories-vrt` baselines of ui #30.
+
 ### Dec 11 2026 owner answer: U108 hard-coded months KEEP
 - **DECIDED (owner answer given by Michael on Dec 11 2026):** the hard-coded partition months 2026_12 to 2027_02 of F00-U108 (`integrations_core`, `rule_runs`) KEEP. No contract-phase drop now. Revisit when the contract phase for `platform` is opened. Context: the partition creator bootstrap (api #184) leaves them in place; DROP is refused in an expand file by migrationlint (`expand-drop`).
 

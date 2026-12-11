@@ -58,9 +58,9 @@ Notes:
 - **`tools/dbshard` splitting is exempt from the "no `-run` filters" rule.** `tools/dbshard` assigns packages to shards and splits the two heaviest packages (`testkit/security`, `tests/roles`) by test name so that each shard fits its time limit. That is partitioning of a full run, not skipping: the union of all shards runs every test. Any other `-run` or `-skip` filter in a workflow is still forbidden (PARALLEL-LANES section 14).
 - **The 02:00 nightly is gone (api #183).** `draqen-api` #183 REPLACED the `schedule: cron "0 2 * * *"` nightly of `ci.yml` with the scheduled full run (`full-scheduled.yml`, 03:00 and 18:00 UTC); `integration-floci` and `security` now run there. The earlier proposal to keep the 02:00 nightly for two weeks is withdrawn.
 
-## 4. Selection rules (`draqen-ui`, equivalent PR later)
+## 4. Selection rules (`draqen-ui`, built in ui #29)
 
-The UI repository gets its own PR with the same shape. The rules are:
+The UI repository has its own selector (`tools/ci/impact.mjs`, plain JS, merged Dec 11 2026). The table below is the original design; **ui #29 deviates** where the owner decided later (see the list under the table). The design rules were:
 
 | Changed path | Plan |
 |---|---|
@@ -71,6 +71,8 @@ The UI repository gets its own PR with the same shape. The rules are:
 | Docs or markdown only | lint only |
 | Unmapped path or selector error | **FULL** |
 | `ci:full`, `[ci full]`, `workflow_dispatch` | **FULL** |
+
+**What ui #29 does differently (Dec 11 2026):** `src/platform/**` is not all FULL: `platform/dnd`, `platform/sanitize`, sync, telemetry, router, menus, command, keymap and auth map selectively to their e2e specs and to unit tests by import graph; `platform/store`, `http`/`api` and `i18n` select unit tests by import graph and run every spec on Chromium (no spec mapping, so the fallback is all specs). Still FULL: `src/app/**`, `src/element/**`, `src/main.js`, `src/ui-kit/tokens|styles/**`, config, `scripts/**`, `tools/**`, `.github/**`. The import graph is a static scan; unresolved or computed imports in `src` run everything. Tests that read files by path are selected through an explicit `PATH_TESTS` map, and `tools/ci/impact/guard.test.js` fails when a path-scanning test is in neither the map nor `FS_ALLOWLIST`. `.size-limit.json` and `perf-budget.json` are build only: the build and size budget run, with no unit or e2e selection change. `e2e-browsers` (Firefox, WebKit) runs on full runs only. Stories and visual regression are not selected per component: `stories-vrt` is a separate job (see the follow-ups in section 13).
 
 The scheduled run in the UI repository runs all unit tests, all Playwright specs in **all browsers** (Chromium, Firefox, WebKit), the visual regression and the size budget. The required checks keep their names; a skipped suite reports success.
 
@@ -110,7 +112,7 @@ Decision B58-CI3 (owner, Dec 11 2026): the planned one-week shadow period is rep
 
 What this trades: a PR can merge on a green selected plan and turn main red 30 minutes later. The merged-tree rule of PARALLEL-LANES section 10 and the red-main watch (CEO board) stay in force. The old shadow-period steps (compare plans with full runs for a week, at least 30 PRs, zero misses) are not run.
 
-UI: the selector PR for `draqen-ui` is still to come; the same default (select now, FULL on push to main and merge group) is to be decided when that PR is made.
+UI: the selector merged as ui #29 and `CI_IMPACT_MODE=select` is set on `draqen-ui` too (Dec 11 2026). The same safety nets apply (FULL on push to `main`, merge group, `workflow_dispatch` and schedule). Until the variable is set, or when it is unset or has an unknown value, every run is full (the selector still computes and reports the plan); `shadow` behaves the same and `full` is the rollback. The variable was set on `draqen-api` after api #183 and on `draqen-ui` after ui #29.
 
 ## 9. Scheduled full pipeline
 
@@ -175,6 +177,12 @@ The third part of the owner idea: plans and docs hold the decisions and the guid
 | 1 | Should the scheduled full run ever gate merges (for example by pausing the merge queue while the issue is open)? | **Decided (B58-CI4, Dec 11 2026): report-only, confirmed by the owner; it never gates a merge.** Revisit after one month of data (how often it is red, how long it stays red). |
 | 2 | Is the shadow period one week or a number of PRs? | **Closed (B58-CI3): no shadow period; `select` now, FULL on push to `main` and merge group.** |
 | 3 | Does the merge queue run the selected plan or FULL? | **Decided (B58-CI3): FULL** on `merge_group` and on every push to `main`. |
-| 4 | UI: which import-graph tool selects importers (bundler graph or a static scan)? And the UI default mode? | UI lane decides in the UI PR; the mode default is decided then. |
+| 4 | UI: which import-graph tool selects importers (bundler graph or a static scan)? And the UI default mode? | **Closed (ui #29, B58-CI3):** static scan; `CI_IMPACT_MODE=select` on `draqen-ui` (Dec 11 2026). |
 
-Implementation status (Dec 11 2026): the api tooling is built and switched on (`CI_IMPACT_MODE=select`; api #183 added `full-scheduled.yml` and removed the 02:00 nightly); UI PR: later.
+Implementation status (Dec 11 2026): **select is live on both repositories.** api #183 (selector, `full-scheduled.yml`, 02:00 nightly removed) and ui #29 (UI selector, same schedule and report) are merged and `CI_IMPACT_MODE=select` is set on `draqen-api` and `draqen-ui`. ui #30 fixed `stories-vrt` (Ladle used the library `vite.config.js`; `tools/ladle/vite.config.mjs`, one IME story, a Playwright VRT spec; a missing baseline is a warning only, any diff fails; `workflow_dispatch` with the `update-vrt-baselines` input) and makes `feature.js` also select `check-i18n.test.js`.
+
+Follow-ups (not decided differently; nothing here changes a decision):
+- **First scheduled runs.** The first scheduled full run is expected to open the `Scheduled full pipeline failing` issue: the scheduled `ci` run of api main `d99f2cfa` (Dec 10) failed `security` and `integration-floci` (api #170 body; api #170 fixes both, the floci fix is not verified end to end); whether the later scheduled runs are green is UNVERIFIED, and the UI scheduled run failed `stories-vrt` (now fixed by ui #30). A red first run is a finding, not a selector fault; check the issue before assuming the selector missed something.
+- **`stories-vrt` baselines (OWNER or lane F TODO).** No baseline images are committed yet, so the VRT spec only warns. Someone with access runs the `ci` workflow with `workflow_dispatch` and `update-vrt-baselines` set, then commits the images in a PR.
+- **`.size-limit.json` is build-only in the UI selector.** Editing it runs the build and size budget but no unit or e2e selection.
+- **Full UI mapping audit.** The audit of path-reading tests lives in `tools/ci/impact/rules.mjs` (`FS_ALLOWLIST`); keep it in step when a test starts reading a path.

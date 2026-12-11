@@ -7,6 +7,9 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 sync 10: DECIDED B58-PERM1, implemented in api #186
+- **DECIDED (owner "ok", Dec 11 2026):** the three SLA operations list one required atom; the conditional atoms are in the description and checked by the handler. The OWNER item of sync 9 about static `all` is closed. Still to confirm: `sla.override` as a scope filter on `listSlaOverrides`.
+- **DECIDED B58-EMAIL1, implemented in api #185:** the unique index question of sync 9 is closed.
 ### Dec 11 2026 sync 9: OWNER item from api #178 and #182 (no owner answer recorded)
 - **PROPOSED-BY-LANE-A, awaiting owner OK (B58-PERM1, Dec 11 2026; explanation in DECISIONS-ANSWERED batch 58); TODO lane E: follow-up api PR after the OK:** recommendation: single always-required atom, the handler checks the rest, later `x-permissions-conditional`. `createSlaPolicy`, `publishSlaPolicyVersion` and `listSlaOverrides` are `all` over atoms needed only for a body value or case; keep, single required atom (handler checks the rest), or a future `x-permissions-conditional`. Whether `sla.override` is required or an alternative to `sla.report.read` for `listSlaOverrides` is also open.
 - **DECIDED (B58-EMAIL1, Dec 11 2026, delegated to lane A; api PR number to be filled by the next sync):** unique per (workspace, provider, provider message id) with `ON CONFLICT DO NOTHING` for ingestion dedupe; the resolver must not pick arbitrarily when providers reuse ids.
