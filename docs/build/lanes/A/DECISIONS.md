@@ -7,6 +7,9 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 11 2026 owner answer: U108 hard-coded months KEEP
+- **DECIDED (owner answer given by Michael on Dec 11 2026):** the hard-coded partition months 2026_12 to 2027_02 of F00-U108 (`integrations_core`, `rule_runs`) KEEP. No contract-phase drop now. Revisit when the contract phase for `platform` is opened. Context: the partition creator bootstrap (api #184) leaves them in place; DROP is refused in an expand file by migrationlint (`expand-drop`).
+
 ### Dec 11 2026 sync 8: DECIDED owner decisions A1, A3, A4, A5 (given Dec 10 2026, batch 57; landed)
 - **DECIDED A1:** F00-U43 (tenant resolver) is released by the owner and is merged (api #158). F00-U44 and F00-U30 stay gated until the AWS and Neon spikes run. Still OWNER from #158: the error mapping for suspended and pending_deletion writes (built as `ErrTenantReadOnly`, `ErrPlacementFailed` added).
 - **DECIDED A3:** multi-atom `x-permissions` lists ALL atoms; `x-permissions-mode: any|all` (default `all`, valid only with two or more atoms) is a canonical extension (api #166). Every lane sweeps its own fragments; swept so far: kb, reviews, customers (api #177), integrations, webhooks-apikeys-oauth, platform, developer-platform, rules (api #176). Open: lane C sweep (api #175), the sla and docs sweep (in flight), identity, issues, issue-detail (lane B, not started).
