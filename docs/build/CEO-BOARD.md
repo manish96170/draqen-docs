@@ -201,7 +201,6 @@ Rule (learned Dec 10): before merging any contract or migration PR, merge curren
 | api, ui | first scheduled full runs (03:00 and 18:00 UTC) after `CI_IMPACT_MODE=select` | the issue `Scheduled full pipeline failing` is expected on the first run (api `security`, `integration-floci`); a red first run is a finding, not a selector fault |
 | ui | `publish-dev` failed twice before ui #27 | fixed (skips without the aws-region input); the WebKit locale-switch flake is fixed by ui #28 |
 | ui | boot chunk size limit 32 KB; first-load budget 180 KB | headroom review at under 3 KB |
-| api | push CI on main `95c1886d` | `platform-checks` green; the `ci` run is waiting |
 | docs | CI `check` job on every PR | green on main |
 
 ## (h) Knowledge Base programme
