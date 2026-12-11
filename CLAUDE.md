@@ -39,6 +39,17 @@ Who owns which lane (Michael, Britani, Chanel, Simon, Alan, Denis, Taylor, Manis
 - Stay in your lane's paths and migration modules. Do not edit shared or generated files (see PARALLEL-LANES.md section 7).
 - Write new handoff, todo and decision entries to your lane files, not to the root `HANDOFF.md`, `TODO.md`, `ROADMAP.md` or `DECISIONS-ANSWERED.md`. Michael consolidates them (docs sync).
 
+## Testing guide (CI selects tests; details in `docs/build/PARALLEL-LANES.md` section 14)
+- Design: `docs/build/CI-IMPACT-AND-SCHEDULED-FULL.md`. A PR runs only the tests its change can affect (changed packages plus reverse dependents; `contract/` runs contract, routes and tools/contract tests; `db/migrations` runs all dbtest shards; markdown only runs lint). Shared infra and any path or error the selector does not know run FULL. The selector is computed by CI (`tools/ci/impact`), not by flags you set.
+- Never hand-skip a test (`t.Skip`, workflow `-run` filters, removed jobs) to get green. Required check names stay stable and a skipped suite reports success.
+- A new top-level directory needs a rule in `tools/ci/impact` in the same PR. When you touch shared behaviour the import graph cannot see, add the label `ci:full` (or `[ci full]` in the title); `workflow_dispatch` with `full: true` runs everything on any ref.
+- A full pipeline runs on `main` twice a day (03:00 and 18:00 UTC) and is report-only: it never gates a merge. If it fails it opens or updates the issue `Scheduled full pipeline failing` with the suspect commits. A red scheduled run is everyone's problem; the owner asks a session to look.
+
+## Docs-currency rule (details: PARALLEL-LANES.md section 15)
+- Every PR that changes behaviour, a convention or a decision updates the doc that owns it, or its claim says why not.
+- Session A's docs sync lists decisions that lack doc text and fixes stale sections (without changing unit counts or rows).
+- Every owner decision is recorded with its date, where it applies and the PR that implemented it, in `docs/features/DECISIONS-ANSWERED.md` (or the lane `DECISIONS.md` first).
+
 ## Public-repo hygiene
 No secrets, tokens, employer or customer names, cloud account ids, private hostnames or absolute local paths. Write `<DRAQEN_ROOT>` for the checkout root. Test fixtures that look like secrets are assembled at run time (gitleaks flags literals).
 

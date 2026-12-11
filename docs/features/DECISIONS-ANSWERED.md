@@ -1153,3 +1153,26 @@ D-F07b-5 was already closed in the document (`project.read`).
 
 ### Still open after batch 57
 - Everything in `docs/build/CEO-BOARD.md` section b (28 items), the external owner actions (AWS trust policy, `GITLEAKS_LICENSE`, `draqen.dev`) and the items of batch 56.
+
+## Batch 58 (Dec 11 2026, owner idea: impact-based CI, scheduled full run, docs currency; docs only; branch `docs/ci-impact-and-scheduled-full`)
+
+**Provenance:** the owner's idea of Dec 11 2026, approved in the orchestrating session and relayed to the docs session (session A). No unit is added or resized; counts unchanged (1,259 units, 1,468.0 days). The tooling is built by a separate api PR.
+
+| Id | Decision | Status | Applies to | Owning doc | Applied in |
+|---|---|---|---|---|---|
+| B58-CI1 | **PRs run only the tests that can be affected;** the selection is computed by CI from the diff (changed Go packages plus reverse dependents, contract, migrations, shared infra, UI importers), not by per-file flags. Unmapped path or selector error runs the FULL pipeline. Required check names stay stable; skipped suites report success | **owner-approved** (Dec 11 2026) | `draqen-api` (`tools/ci/impact`), later `draqen-ui` | `docs/build/CI-IMPACT-AND-SCHEDULED-FULL.md`; `docs/build/PARALLEL-LANES.md` section 14; `docs/ci-cd.md` | this docs PR (design); api tooling PR (in progress by another session); UI PR later |
+| B58-CI2 | **A scheduled full pipeline runs on `main` about every 15 hours** (03:00 and 18:00 UTC), **report-only**: it opens or updates one issue `Scheduled full pipeline failing` with the commits since the last green run, and never gates a merge. The owner asks a session to look at the issue | **owner-approved** (Dec 11 2026; "never gates" is the decision for now, revisit after a month of data) | `draqen-api` (`.github/workflows/full-scheduled.yml`), later `draqen-ui` | same as above | same as above |
+| B58-DOC1 | **Docs must always be up to date:** plans and docs hold the decisions and the guides that let people work smoothly. Rule: every PR that changes behaviour, a convention or a decision updates the doc that owns it (or its claim says why not); the docs sync lists decisions lacking doc text and fixes stale sections; every owner decision is recorded with date, scope and implementing PR | **owner-approved** (Dec 11 2026) | all three repositories | `CLAUDE.md` (DOCS-CURRENCY RULE); `docs/build/PARALLEL-LANES.md` section 15 | this docs PR |
+
+### Doc text added by the staleness sweep of Dec 11 2026 (decisions of Dec 10 to 11 and the doc that now states them)
+| Decision | Owning doc where the text now lives |
+|---|---|
+| B57-A3, A4 (`x-permissions-mode`, `[none]`, `[authenticated]`) | `docs/12-api-conventions.md` section 1; `F00` vendor-extensions paragraph (OpenAPI conventions); `F02` 4.3; `F04` section 4 |
+| B57-A5 (catalogue keys `sla.policies.max`, `sla.calendars.max`, `docs.collab`) | `F15` RULE-37; `F12` R-F12-17 |
+| B57-A2 (UI boot limit about 32 KB, lazy rule), DOMPurify 12.6 KB waiver, mock identity provider, router, shortcut and telemetry follow-ups | `F26` after section 9.15 |
+| dbtest sharding (api #169), nightly jobs (api #170), go1.26.12 (api #181) | `docs/ci-cd.md` (update of Dec 10 to 11); `docs/testing-strategy.md` section 27 |
+| B57-A1 (U43 released, U44 and U30 gated), rule H and the creator job, B57-Q2, `draqen_rollup` by the roles script (api #139), config readers in `platform` (api #148) | `F00` as-built note after the U69 wording bullet; `F27` partition bullet; `data-model/01` role list |
+| Five definer functions of F14-44, the four `planning.claim_*` functions, `ops.raise_partition_default_used`, the two config readers | `data-model/01` section 3.0.3 |
+
+### Still open after batch 58
+- Everything in `docs/build/CEO-BOARD.md` section b. Whether the scheduled run should ever gate merges (decided report-only for now). Shadow-period length and merge-queue behaviour (`CI-IMPACT-AND-SCHEDULED-FULL.md` section 13).

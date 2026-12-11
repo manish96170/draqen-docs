@@ -16,6 +16,7 @@ Linear facts below come from Linear's developer docs (pagination, filtering, rat
 - **A credential belongs to one workspace.** The workspace comes from the credential, or from `X-Draqen-Workspace: <slug|id>`. A header that names another workspace and a header that names an unknown slug answer the **same** `403 forbidden`, so the status never reveals whether the other workspace exists (R2-O11).
 - Applications with **actor authorization** (app acts as an app user or on behalf of a user), as Linear (F19).
 - Timestamps in headers are integer milliseconds since the Unix epoch, UTC (for example `Draqen-Timestamp`).
+- **Operation permissions in the contract.** `x-permissions` lists all atoms of an operation; with two or more atoms `x-permissions-mode: any|all` (default `all`); `[none]` for public operations; `[authenticated]` for any signed-in user (decisions A3 and A4 of Dec 10 2026, `DECISIONS-ANSWERED.md` B57-A3 and B57-A4; `docs/build/PARALLEL-LANES.md` section 10).
 
 ## 2. IDs
 - `id` UUIDv7 string; issues also have `identifier` (`DQ-123`), `number`, `url`. Issue numbers are unique and increasing within a team and may have gaps (a rolled-back create can skip a number).

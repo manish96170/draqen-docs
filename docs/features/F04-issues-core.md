@@ -219,6 +219,8 @@ F04 adds no migration to `db/migrations/issues/` beyond 02's plan (steps 001-014
 
 Shapes and rules below; the full machine-readable fragment is in 4.12 (`contract/issues.yaml`).
 
+**Permission convention for the `x-permission` lines below (owner decisions A3 and A4, Dec 10 2026; tool support api #166; sweeps api #176, #177, #178):** `x-permissions` lists ALL atoms an operation needs or accepts, never only the first atom plus a comment. With two or more atoms set `x-permissions-mode: any|all` (canonical extension, default `all`; `any` where the doc says ANY-of or "own | broader"); the mode is invalid on a single atom and `dq gen` rejects any other value. Public operations use `[none]` (only with `x-auth: public` or `security: []`); operations any signed-in user may call use `[authenticated]` (only with `x-auth: bearer`; it is not an atom). Both must be the only entry of the list. Where the atom depends on a body value, record the stricter `all` and note the reading in `contract/PASTE-LOG/<fragment>.md`; `x-permissions-conditional` is not decided (OWNER). Detail: `docs/build/PARALLEL-LANES.md` section 10. The `x-permission:` lines in this section are prose (an atom, or an atom plus a condition); in the contract, list every atom and set the mode. The 8 operations of `contract/issues.yaml` that kept only the first atom (api #130, allowlisted in api #136) are swept by lane B (not started as of Dec 11 2026).
+
 ### 4.1 Issue object (response)
 ```json
 {

@@ -73,6 +73,14 @@ Pull request #50 (`fix/ci-pr-baseline`, merged Dec 1) repaired the pipeline afte
 - **Docker volumes (#39).** See the previous section; `docker system df` and `df -h` are recorded before and after every merge job.
 - Not verified here: a green GitHub Actions run of the whole pipeline on `a840573` and the branch-protection settings (owner action: require `platform-checks`, `dbtest`, `smallfiles`).
 
+### Wave 1 CI as built, update (Dec 10 to 11 2026, `draqen-api` main `3010c9f9`)
+- **dbtest is sharded (api #169).** `tools/dbshard` assigns every package with the `dbtest` tag to exactly one of N shards. `platform-checks` runs `dbtest-shard` as a matrix of **4** jobs (40 minutes each); the job named **`dbtest`** aggregates them, so the required check `platform-checks / dbtest` keeps its name. `make test-db SHARDS=4 SHARD=0` runs one shard locally. The two heaviest packages (`testkit/security` about 32 minutes, `tests/roles` about 23 minutes) each fill a shard, so more shards would not shorten the run until those two are split. `tools/dbshard` is shared infra: a change to it runs the full pipeline.
+- **Scheduled and merge-queue jobs (api #170).** The nightly `security` job (gitleaks no longer flags the fake AWS key in `internal/platform/obs/redact_test.go`, which is assembled at run time) and `integration-floci` (`make up` falls back to an empty `.env`) were repaired. Not verified end to end: the floci job runs on the merge queue and nightly only.
+- **Contract merge test (api #167).** The fail-fast test of `tools/contract/merge` counts work instead of wall time, and fragment tests share one merged contract (the package had grown to about 120 s).
+- **Toolchain (api #181).** `go.mod` says `go 1.26.12` (clears five stdlib `govulncheck` findings of go1.26.11: GO-2026-7037, 7039, 7049, 7051, 7052). The "Go floor" bullet above (1.26.11) is superseded.
+- **Merged-tree rule (red main of Dec 10).** Before merging a contract or migration PR, merge current `main` and re-run the merged-tree checks; after a merge check `contract`, `unit` and `generate-and-lint` on `main` (`docs/build/PARALLEL-LANES.md` section 10).
+- **Planned (owner idea of Dec 11 2026, not built yet):** impact-based test selection on PRs (`tools/ci/impact`) and a scheduled full pipeline on `main` twice a day, report-only, with one issue `Scheduled full pipeline failing`. Design, rules, shadow period and rollback: `docs/build/CI-IMPACT-AND-SCHEDULED-FULL.md`. Required check names, including `dbtest`, stay as they are; a skipped suite reports success.
+
 ### Lambda artifact size budgets (CI fails above)
 `api` <= 25 MB zipped (ADR-011 says ~15-25 MB binary), `worker-events` <= 20 MB, `worker-jobs` <= 25 MB, `scheduler` <= 10 MB, `email-in` <= 12 MB, `stream` <= 12 MB, `authorizer` <= 8 MB. Large deps (e.g. AWS SDK modules, pgx) imported per function only (build tags / separate `cmd` main packages) so small functions stay small. UI entry chunk <= 150 KB gz.
 

@@ -1232,7 +1232,7 @@ Rule IDs are test IDs (`RULE-n` appears in test names).
 - RULE-34 Calendar-mode timers ignore time zones and holidays (UTC seconds). Business mode with a 24x7 calendar behaves as calendar mode.
 - RULE-35 DST: interval start in a gap begins at the first instant after the gap; end inside a gap ends at the gap start; overlap start = first occurrence, end = last occurrence (05 4.12). Section 8.2 vectors are normative.
 - RULE-36 `Adv` beyond 400 local days returns `sla_horizon_exceeded`; the engine falls back to calendar-mode arithmetic for that timer, sets `time_mode` unchanged but flags the audit log `sla.horizon_fallback`, and raises metric `sla_horizon_exceeded_total`. The preview endpoint returns 422.
-- RULE-37 Limits: `sla.calendars.max` counts non-archived non-24x7 calendars; `sla.policies.max` counts non-archived policies; exceeding returns `402 entitlement_required` with `extensions.limit`.
+- RULE-37 Limits: `sla.calendars.max` counts non-archived non-24x7 calendars; `sla.policies.max` counts non-archived policies; exceeding returns `402 entitlement_required` with `extensions.limit`. **Catalogue keys registered (owner decision A5, Dec 10 2026; docs #97, snapshot api #168):** `sla.policies.max` (Pro 3, Plus 20, Enterprise unlimited) and `sla.calendars.max` (Pro 1, Plus and Enterprise unlimited) are limit keys of the entitlement catalogue (`docs/catalogs/addenda/F15-permissions.md`); the feature key `sla` must also be present. Handlers and the contract (`x-limit`) use these exact names.
 
 **Overrides**
 - RULE-38 Reason is required, trimmed length 5..1000 (`sla_override_reason_required`). `extend`/`reduce` need `delta_s` 60..2,592,000; effective target (`target_s + extension_s`) never drops below 60 s.

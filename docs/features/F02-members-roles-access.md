@@ -215,6 +215,8 @@ Standard: `forbidden`, `not_found`, `conflict`, `validation_failed`, `entitlemen
 List endpoints: 1 per object returned (cap by `first`). Single read 1. Writes 5. `POST /invitations` 5 per invitation; `bulk` 20 + 0.2 per row; draft `PUT` 20; publish 50; explain 10; access-review generate 100; CSV export 50.
 
 ### 4.3 `contract/identity.yaml` (OpenAPI 3.1 fragment; merged by tooling)
+**Permission convention for this fragment (owner decisions A3 and A4, Dec 10 2026; tool support api #166; sweeps api #176, #177, #178):** `x-permissions` lists ALL atoms an operation needs or accepts, never only the first atom plus a comment. With two or more atoms set `x-permissions-mode: any|all` (canonical extension, default `all`; `any` where the doc says ANY-of or "own | broader"); the mode is invalid on a single atom and `dq gen` rejects any other value. Public operations use `[none]` (only with `x-auth: public` or `security: []`); operations any signed-in user may call use `[authenticated]` (only with `x-auth: bearer`; it is not an atom). Both must be the only entry of the list. Where the atom depends on a body value, record the stricter `all` and note the reading in `contract/PASTE-LOG/<fragment>.md`; `x-permissions-conditional` is not decided (OWNER). Detail: `docs/build/PARALLEL-LANES.md` section 10. The as-built `contract/identity.yaml` (api #146, 26 multi-atom operations) is swept by lane B (not started as of Dec 11 2026); until then an operation that lists one atom here may need a second atom and a mode in the contract.
+
 ```yaml
 openapi: 3.1.0
 info: { title: Draqen identity and access, version: 0.1.0 }
