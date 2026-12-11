@@ -42,7 +42,7 @@ Notes:
 | Taylor | lane F | data, analytics, translation: F21 to F24, F29 |
 | Manish | UI lane (`draqen-ui`) | F26 shell and all UI feature units |
 
-Machines (16 GB each): machine 1 runs Michael, Britani and Simon now. Machine 2, from Dec 11, adds Chanel, Alan, Denis, Taylor and Manish as the owner starts them. Capacity rules are in section 12.
+Machines (16 GB each): machine 1 runs Michael, Britani and Simon now. Machine 2, from Dec 11, adds Chanel, Alan, Denis, Taylor and Manish as the owner starts them. Capacity rules are in section 12. Per machine at most 2 database-heavy agents; per lane session at most 2 light agents. Shared state between machines is GitHub only (claims, the board, lane files).
 
 ## 3. How a person starts
 1. Read `CLAUDE.md`, this guide, the root `HANDOFF.md`, and your lane files in `docs/build/lanes/<lane>/`.
@@ -192,6 +192,6 @@ Design and rules: `docs/build/CI-IMPACT-AND-SCHEDULED-FULL.md` (owner idea of De
 Plans and docs must contain the decisions and the guides that let people work smoothly (owner idea of Dec 11 2026).
 - **Every PR that changes behaviour, a convention or a decision updates the doc that owns it** (the feature doc `docs/features/Fnn-*.md`, the data-model doc, `docs/ci-cd.md`, `docs/12-api-conventions.md`, this guide or `CLAUDE.md`). If it does not, the claim file or the PR body says why not (for example "no doc text exists; the lane DECISIONS entry of <date> is the record").
 - **Where text goes.** Lane people write to their own feature docs and lane files (section 7). Shared docs and the root files are updated by the docs sync.
-- **Session A's docs sync** (section 9, docs-only subagent) does two extra things on every run: (1) lists the decisions of lane `DECISIONS.md` files and merged PR bodies that have no text in the owning doc, and (2) fixes stale sections it finds (without changing unit counts or rows; those go to the owner queue). The result goes into the sync PR body as "fixed" and "still open".
+- **Michael's docs sync** (section 9, docs-only subagent) does two extra things on every run: (1) lists the decisions of lane `DECISIONS.md` files and merged PR bodies that have no text in the owning doc, and (2) fixes stale sections it finds (without changing unit counts or rows; those go to the owner queue). The result goes into the sync PR body as "fixed" and "still open".
 - **Every owner decision is recorded** with its date, where it applies and the PR that implemented it, in `docs/features/DECISIONS-ANSWERED.md` (the sync consolidates) or, before that, in the lane `DECISIONS.md`. The row says the owning doc and section that now states it.
 - **Never invent an owner approval.** A decision without the owner's answer stays marked OWNER.

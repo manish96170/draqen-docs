@@ -1,10 +1,18 @@
 # Handoff, Lane B: identity and issues core
 
+Owner: Chanel (lane B). Michael (CEO, no code) consolidates; team and machines: `docs/build/PARALLEL-LANES.md` section 2a.
+
 Scope: F01 auth realms, sessions (40), F02 members, roles, access (52), F03 workspace, teams, blueprints (45.5), F04 issues core (50.5), F05 issue detail, collaboration (35.5).
 Remaining: ~224 session-days (Dec 9 2026 snapshot). Migration hours 04 to 07.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 11 2026 sync 11: handover copy for Chanel on machine 2 (copied from a local handoff folder of machine 1)
+`draqen-api` main `3ca035be`, `draqen-ui` main `e55e7af2`, `draqen-docs` main `46ec851c` (before this sync PR). No open PRs in any repo. Counts unchanged (1,259 units, 1,468.0 days). Machine 2 (16 GB) runs Chanel; shared state is GitHub only (claims, `docs/build/CEO-BOARD.md`, lane files). At most 2 database-heavy agents per machine (slot lock directories) and 2 light agents per lane session.
+- **Next units, in order:** (1) F05-U03 `rich_text_file_refs`; (2) F05-U08 to U11; (3) F04-U04 and F04-U05 (key counter and resolver, event writer; these need a database; F06-01 is merged (api #179) and the partition creator bootstrap is merged (api #184), so the two blockers of Q2 and Q4 are met); (4) F02 services (F02-05 seats first); (5) the `invitation_shares.issue_id` FK file (NOT VALID, then VALIDATE).
+- **Follow-ups to schedule:** authzcache: teams `deleted_at` epoch bump, and `mutations.sh` is not run in CI. F02-48: `owner_missing` ignores `expires_at` and deactivated members; FK validation should run in the same transaction.
+- **Lessons (all lanes):** before merging any contract or migration PR merge current `main` into it and re-run merged-tree checks (`dq contract merge --check`, migrationlint, fragment tests); check main's fast CI after each merge (api main went red once from a duplicate schema name). Never `pkill` or `killall` with patterns. Scratch only in `$TMPDIR/opencode/draqen/<name>/`; subagents must not write into the main checkout.
+- Owner decisions that touch lane B are in `DECISIONS.md` and in board section c. The four deferred FKs of F00-U108 into identity were added by Britani (api #187); do not duplicate them.
 ### Dec 11 2026 sync 9: nothing merged in lane B; F14-44 asks you for a confirmation
 `draqen-api` main `3010c9f9`, `draqen-ui` main `b3951000`, `draqen-docs` main `abce6176` (before this sync PR). Counts unchanged (1,259 units, 1,468.0 days); no row was edited. Facts come from the PR bodies; open PRs are as of Dec 11 2026 03:50 UTC.
 - No lane B unit merged since sync 8. The `x-permissions-mode` sweep of identity, issues and issue-detail is still open. The sweeps of lanes A, D, E and F are done (api #176, #177, #178); lane C's is api #175 (open).

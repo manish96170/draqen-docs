@@ -1,5 +1,7 @@
 # TODO, Lane E: desk, automation, integrations
 
+Owner: Denis (lane E). Michael (CEO, no code) consolidates; team and machines: `docs/build/PARALLEL-LANES.md` section 2a.
+
 Scope: F15 SLA, calendars (34.5), F16 support desk, email (40), F17 notifications, realtime (36), F18 rules engine (29.5), F19 webhooks, API keys, OAuth (38.5), F20 integrations (46.5).
 Remaining: ~225 session-days (Dec 9 2026 snapshot). Migration hours 16 to 19.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
