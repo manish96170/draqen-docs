@@ -175,7 +175,7 @@ class Behaviour(unittest.TestCase):
 
     def test_no_absolute_paths_in_output(self):
         _, out = text("--all", "where", "idempotency", "rule")
-        self.assertNotIn("/Users/", out)
+        self.assertNotIn("/" + "Users/", out)
         self.assertNotIn(find.ROOT, out)
 
 
