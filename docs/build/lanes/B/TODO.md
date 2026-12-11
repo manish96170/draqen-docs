@@ -1,10 +1,13 @@
 # TODO, Lane B: identity and issues core
 
+Owner: Chanel (lane B). Michael (CEO, no code) consolidates; team and machines: `docs/build/PARALLEL-LANES.md` section 2a.
+
 Scope: F01 auth realms, sessions (40), F02 members, roles, access (52), F03 workspace, teams, blueprints (45.5), F04 issues core (50.5), F05 issue detail, collaboration (35.5).
 Remaining: ~224 session-days (Dec 9 2026 snapshot). Migration hours 04 to 07.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Open
+- **Sync 11 (Dec 11, handover to machine 2):** the start order is F05-U03, F05-U08 to U11, F04-U04 and F04-U05 (need a database; blockers Q2 and Q4 are merged), F02 services (F02-05 seats), the `invitation_shares.issue_id` FK file, then the follow-ups: authzcache (teams `deleted_at` epoch bump; `mutations.sh` not in CI) and F02-48 (`owner_missing` ignores `expires_at` and deactivated members; FK validate in the same transaction). The four deferred FKs of F00-U108 are done (api #187). Details in the Dec 11 handover item below and in `HANDOFF.md`.
 - **Sync 8 (Dec 11):** sweep identity.yaml (26 first-atom operations), issues.yaml (8) and issue-detail.yaml (13) for `x-permissions-mode` (A3, A4); follow the pattern of api #176 and #177 and add the three `item_param: first` fixes in the same PR. The other Dec 11 handover items stay open.
 - **Dec 11 handover (Chanel):**
   - F05-U03 `rich_text_file_refs` migration (issues module); F05-U08 to U11.

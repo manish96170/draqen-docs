@@ -1,5 +1,7 @@
 # Handoff, Lane D: planning, docs, KB, customers
 
+Owner: Alan (lane D). Michael (CEO, no code) consolidates; team and machines: `docs/build/PARALLEL-LANES.md` section 2a.
+
 Scope: F10 projects, roadmap (64), F12 documents, collab editing (51.5), F13 knowledge base (36.5), F14 customers (60.5).
 Remaining: ~213 session-days (Dec 9 2026 snapshot). Migration hours 12 to 15.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
