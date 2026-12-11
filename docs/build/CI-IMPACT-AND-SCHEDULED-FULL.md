@@ -13,6 +13,8 @@ owner: Britani
 
 Design note of Dec 11 2026. The owner approved the idea on Dec 11 2026 (`docs/features/DECISIONS-ANSWERED.md` batch 58). It is a design: the tooling is built in `draqen-api` (`tools/ci/impact`, `.github/workflows/full-scheduled.yml`) and later in `draqen-ui`. Until a PR in those repositories says "merged", treat every rule below as the plan, not as the behaviour of CI.
 
+**Owner answers of Dec 11 2026 (batch 58, B58-CI3 and B58-CI4):** `CI_IMPACT_MODE` is `select` NOW on `draqen-api` (the repository variable was set on Dec 11 2026; the planned one-week shadow period is replaced, section 8). Every push to `main` and every merge group still runs the FULL pipeline, so a missed mapping shows within one main run. The scheduled full run is report-only and never gates a merge (confirmed).
+
 ## 1. Goals
 
 1. A pull request runs only the tests that its change can affect. The selection is computed by CI from the diff, never by flags that authors set per file.
@@ -48,13 +50,13 @@ Notes:
 - **dbtest.** The sharded job (api #169, four shards) keeps one aggregate check named `dbtest`. The shards run when the plan contains a `db/migrations` change (rule 4), a change under `internal/**`, `tools/lint/**`, `testkit`, or `tests/**`, or FULL. A PR that touches none of those skips all shards and `dbtest` reports success (section 6).
 - **Reverse dependents** make a change in a leaf package (`internal/platform/apperr`) select a large part of the tree. That is correct; it is the point of the rule.
 - **Lints** (golangci-lint, lockorderlint, neonlint, migrationlint, definerlint, `make lint-platform`) are cheap relative to dbtest and stay on every code PR. Only a docs-only PR skips them (rule 5).
-- **Security** (govulncheck, gitleaks, trivy) stays on every PR; the heavy nightly parts (integration-floci) run in the scheduled full run (and, until it is proven, in the existing 02:00 UTC nightly, section 3.1).
+- **Security** (govulncheck, gitleaks, trivy) stays on every PR; the heavy nightly parts (integration-floci) run in the scheduled full run (api #183 replaced the 02:00 UTC nightly with that schedule, section 3.1).
 - A new top-level directory needs a rule in `tools/ci/impact` in the same PR (rule 6 would make it FULL until then, which is safe but slow).
 
 ### 3.1 Reconciliation with the CI that exists today (`draqen-api` `ci.yml`)
-- **The selector REPLACES the `changes` job.** `ci.yml` has a `changes` job with `dorny/paths-filter` (coarse path filters). Once `mode: select` is switched on, `tools/ci/impact` is the only place that decides what runs and the `changes` job is removed (its `pull-requests: read` permission goes with it); during the shadow period (section 8) both exist and the filter still drives the jobs. Two sources of selection are never kept in parallel.
+- **The selector REPLACES the `changes` job.** `ci.yml` has a `changes` job with `dorny/paths-filter` (coarse path filters). Once `mode: select` is switched on, `tools/ci/impact` is the only place that decides what runs and the `changes` job is removed (its `pull-requests: read` permission goes with it); the `changes` job goes in the PR that switches the mode on (or a follow-up of lane A); two sources of selection are never kept in parallel.
 - **`tools/dbshard` splitting is exempt from the "no `-run` filters" rule.** `tools/dbshard` assigns packages to shards and splits the two heaviest packages (`testkit/security`, `tests/roles`) by test name so that each shard fits its time limit. That is partitioning of a full run, not skipping: the union of all shards runs every test. Any other `-run` or `-skip` filter in a workflow is still forbidden (PARALLEL-LANES section 14).
-- **The nightly cron stays for now (PROPOSED).** `ci.yml` has `schedule: cron "0 2 * * *"` that runs the nightly extras, `integration-floci` and `security`. Proposal: the 02:00 UTC nightly **stays unchanged** until the scheduled full run (section 9, 03:00 and 18:00 UTC) has been proven for **two weeks** (no missed run, the issue flow worked at least once, no job missing compared with the nightly). After that the nightly jobs are folded into `full-scheduled.yml` and the 02:00 cron is removed in a PR of lane A. Until then both run; the nightly is not report-only issue-driven. Owner has not answered this; it is a lane A proposal.
+- **The 02:00 nightly is gone (api #183).** `draqen-api` #183 REPLACED the `schedule: cron "0 2 * * *"` nightly of `ci.yml` with the scheduled full run (`full-scheduled.yml`, 03:00 and 18:00 UTC); `integration-floci` and `security` now run there. The earlier proposal to keep the 02:00 nightly for two weeks is withdrawn.
 
 ## 4. Selection rules (`draqen-ui`, equivalent PR later)
 
@@ -75,7 +77,7 @@ The scheduled run in the UI repository runs all unit tests, all Playwright specs
 ## 5. What is not selected away
 
 - Contract, generation and lint checks that protect merged-tree correctness (the red-main lesson of Dec 10 2026: `contract`, `unit`, `generate-and-lint` stay fast and always run on code and contract PRs).
-- The merge queue and push-to-main runs: until the shadow period ends (section 8), push to `main` runs the full pipeline as today.
+- The merge queue and push-to-main runs: every push to `main` and every `merge_group` run the FULL pipeline, not the selected plan (B58-CI3, section 8). This is the safety net of the early `select` switch.
 
 ## 6. Required check names stay stable
 
@@ -96,14 +98,19 @@ Branch protection and the merge queue (an open owner item, board section b item 
 
 Use `ci:full` when a change alters shared behaviour that the import graph cannot see: configuration read through the environment, SQL that other modules call by name, build tags, generated code inputs, testdata shared by several packages, or a change in how tests are started.
 
-## 8. Shadow period (about one week)
+## 8. Select now, with post-merge full verification (replaces the shadow period)
 
-Before the selector is allowed to skip anything:
+Decision B58-CI3 (owner, Dec 11 2026): the planned one-week shadow period is replaced. `CI_IMPACT_MODE` is `select` from Dec 11 2026 (repository variable on `draqen-api`). The safety nets are:
 
-1. Merge `tools/ci/impact` with `mode: shadow`. Every PR run still runs the full pipeline, and a job `impact-shadow` computes the plan and posts it to the job summary.
-2. For each PR, compare the plan with the full run: a **miss** is a test that failed in the full run but belonged to a suite or package the plan skipped. Misses are logged in a table in the lane A handoff.
-3. After about one week with **zero misses** over all merged PRs (and at least 30 PRs seen), Britani proposes the switch to `mode: select`. Any miss is fixed first by adding a rule, and the week restarts.
-4. The owner is told before the switch (queue item, no gating decision is invented).
+1. **Every push to `main` and every `merge_group` runs the FULL pipeline.** A mapping that wrongly skipped a test on a PR is caught by the first main run after the merge, about 30 minutes later, not only by the schedule.
+2. **The scheduled full run** (section 9, 03:00 and 18:00 UTC) is the second net.
+3. **The impact plan is still produced as an artifact** on every PR run (job `impact` summary and plan file) for audit: compare a plan with a later red main run to find the rule that missed.
+4. **A miss is fixed by adding a rule** (with a row in the test table of the selector), then the red run is re-run. A miss is not a reason to skip tests by hand.
+5. **Rollback:** set the repository variable `CI_IMPACT_MODE=full` (section 11). Every PR run is then full again.
+
+What this trades: a PR can merge on a green selected plan and turn main red 30 minutes later. The merged-tree rule of PARALLEL-LANES section 10 and the red-main watch (CEO board) stay in force. The old shadow-period steps (compare plans with full runs for a week, at least 30 PRs, zero misses) are not run.
+
+UI: the selector PR for `draqen-ui` is still to come; the same default (select now, FULL on push to main and merge group) is to be decided when that PR is made.
 
 ## 9. Scheduled full pipeline
 
@@ -149,13 +156,13 @@ How to reproduce
 
 | Risk | Mitigation |
 |---|---|
-| The selector skips a test that would have failed (missed dependency: reflection, SQL by name, generated code, env config) | conservative rules, FULL fallback, shadow period with zero misses, scheduled full run catches the rest within ~15 h |
-| A red `main` found up to ~15 h late | the issue names suspect commits; the merged-tree rule of PARALLEL-LANES section 10 stays |
+| The selector skips a test that would have failed (missed dependency: reflection, SQL by name, generated code, env config) | conservative rules, FULL fallback, FULL on every push to `main` and merge group (caught about 30 minutes after merge), scheduled full run as second net |
+| A red `main` found about 30 minutes after merge (the main run), at the latest at the next scheduled run | the issue names suspect commits; the merged-tree rule of PARALLEL-LANES section 10 stays |
 | Branch protection waits for a check that never reports | skipped suites report success (section 6) |
 | The selector itself breaks | rule 7: any error is FULL |
 | Authors learn to ignore the issue | owner asks a session to look; board section g lists the issue |
 
-**Rollback:** set the selector to always-full with one switch: the repository variable `CI_IMPACT_MODE=full` (or `mode: full` in `tools/ci/impact/config.yaml`). Then every PR run is as before the change. The scheduled workflow can be disabled in the Actions settings; nothing else depends on it.
+**Rollback:** set the selector to always-full with one switch: the repository variable `CI_IMPACT_MODE=full` (it is `select` today) (or `mode: full` in `tools/ci/impact/config.yaml`). Then every PR run is as before the change. The scheduled workflow can be disabled in the Actions settings; nothing else depends on it.
 
 ## 12. Docs and plans stay current
 
@@ -165,9 +172,9 @@ The third part of the owner idea: plans and docs hold the decisions and the guid
 
 | # | Question | Status |
 |---|---|---|
-| 1 | Should the scheduled full run ever gate merges (for example by pausing the merge queue while the issue is open)? | **Decided for now: report-only.** Revisit after one month of data (how often it is red, how long it stays red). |
-| 2 | Is the shadow period one week or a number of PRs? | Proposal: both (about one week and at least 30 PRs, zero misses). |
-| 3 | Does the merge queue run the selected plan or FULL? | Proposal: the selected plan after the shadow period; FULL until then. |
-| 4 | UI: which import-graph tool selects importers (bundler graph or a static scan)? | UI lane decides in the UI PR. |
+| 1 | Should the scheduled full run ever gate merges (for example by pausing the merge queue while the issue is open)? | **Decided (B58-CI4, Dec 11 2026): report-only, confirmed by the owner; it never gates a merge.** Revisit after one month of data (how often it is red, how long it stays red). |
+| 2 | Is the shadow period one week or a number of PRs? | **Closed (B58-CI3): no shadow period; `select` now, FULL on push to `main` and merge group.** |
+| 3 | Does the merge queue run the selected plan or FULL? | **Decided (B58-CI3): FULL** on `merge_group` and on every push to `main`. |
+| 4 | UI: which import-graph tool selects importers (bundler graph or a static scan)? And the UI default mode? | UI lane decides in the UI PR; the mode default is decided then. |
 
-Implementation status: not built when this note was written. API tooling PR: `tools/ci/impact` and `full-scheduled.yml` (in progress by another session); UI PR: later.
+Implementation status (Dec 11 2026): the api tooling is built and switched on (`CI_IMPACT_MODE=select`; api #183 added `full-scheduled.yml` and removed the 02:00 nightly); UI PR: later.

@@ -32,5 +32,5 @@ Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 - OWNER (F03-37, OPEN 3): FK for `workspace_blueprint_applications.blueprint_id` and `blueprint_version_id` (built-in blueprints have a NULL workspace).
 - OWNER (F02-48, api #142, OPEN 1): does the row mean 43 tables or 44 (`api_key_teams`)? Still open from sync 5.
 
-- OWNER (F04 contract, sync 4; the multi-atom part is DECIDED A3, Dec 10 2026): batch size 250 (F04 batch text, RULE-41, U14) or 500 (F04 4.11 cost line)? Also: conditional or multi-atom `x-permissions` convention; Idempotency-Key on which mutations.
+- OWNER (F04 contract, sync 4; the multi-atom part is DECIDED A3, Dec 10 2026): batch size 250 (F04 batch text, RULE-41, U14) or 500 (F04 4.11 cost line)? Also: conditional `x-permissions` convention (PROPOSED-BY-LANE-A, B58-PERM1, awaiting owner OK; the multi-atom part is DECIDED A3); Idempotency-Key on which mutations.
 
