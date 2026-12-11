@@ -20,6 +20,8 @@ jobs:
           echo "$out" | grep -q 'problems=0' || { echo "work-units build.py reported problems"; exit 1; }
       - name: KB tools unit tests
         run: python3 -m unittest discover -s docs/tools/kb/tests
+      - name: Docs finder tests
+        run: python3 -m unittest discover -s docs/tools/find
       - name: KB front matter is valid
         run: python3 docs/tools/kb/validate_frontmatter.py --check
       - name: KB status has no new undecidable units (offline snapshot)

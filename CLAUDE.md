@@ -49,6 +49,7 @@ Who owns which lane (Michael, Britani, Chanel, Simon, Alan, Denis, Taylor, Manis
 - Every PR that changes behaviour, a convention or a decision updates the doc that owns it, or its claim says why not.
 - Session A's docs sync lists decisions that lack doc text and fixes stale sections (without changing unit counts or rows).
 - Every owner decision is recorded with its date, where it applies and the PR that implemented it, in `docs/features/DECISIONS-ANSWERED.md` (or the lane `DECISIONS.md` first).
+- Finding things: `python3 docs/tools/find/find.py where <words>`; deterministic, no LLM (`docs/tools/find/SKILL.md`). Subcommands `unit`, `atom`, `rule`, `decision`, `table`, `owner`, `claim`, `grep`.
 
 ## Public-repo hygiene
 No secrets, tokens, employer or customer names, cloud account ids, private hostnames or absolute local paths. Write `<DRAQEN_ROOT>` for the checkout root. Test fixtures that look like secrets are assembled at run time (gitleaks flags literals).
