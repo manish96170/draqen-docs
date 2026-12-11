@@ -6,4 +6,4 @@
 - Date: 2026-12-11
 - Branch: lane-A/KB-1-engineering-index
 - Status: claimed
-- Note: start after the KB-0 schema PR merges.
+- Note: the KB-0 schema PR (docs #103) is merged, so this unit may start. The claim is on main; no code PR is open yet. Status stays `claimed` until work starts.

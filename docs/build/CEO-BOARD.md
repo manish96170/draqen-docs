@@ -181,15 +181,15 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 
 Per-lane detail: `docs/build/lanes/<X>/{HANDOFF,TODO,DECISIONS}.md` (new top entries dated Dec 11 2026).
 
-## (e) Repo heads (checked with `git ls-remote` on Dec 11 2026 about 18:00 UTC; re-check before relying on them)
+## (e) Repo heads (checked with `git ls-remote` on Dec 11 2026 at 18:05 UTC; re-check before relying on them)
 
 | Repo | Head | Date of head commit |
 |---|---|---|
 | `draqen-api` | `3ca035be` (api #190 merged; at least) | Dec 11 2026 |
-| `draqen-docs` | `46ec851c` (merge of #117, before the sync 11 PR) | Dec 11 2026 |
+| `draqen-docs` | `537875de` (merge of #118) | Dec 11 2026 |
 | `draqen-ui` | `e55e7af2` (ui #32 merged; at least) | Dec 11 2026 |
 
-No open pull requests in `draqen-api`, `draqen-ui` and `draqen-docs` on Dec 11 2026 about 18:00 UTC. The list changes quickly: re-run `gh pr list --state open` in each repo.
+No open pull requests in `draqen-api`, `draqen-ui` and `draqen-docs` on Dec 11 2026 at 18:05 UTC. The list changes quickly: re-run `gh pr list --state open` in each repo.
 
 ## (f) Machine layout
 
@@ -212,6 +212,8 @@ Rule (learned Dec 10): before merging any contract or migration PR, merge curren
 | api, ui | first scheduled full runs (03:00 and 18:00 UTC) after `CI_IMPACT_MODE=select` | the issue `Scheduled full pipeline failing` is expected on the first run (api `security`, `integration-floci`); a red first run is a finding, not a selector fault |
 | ui | `publish-dev` failed twice before ui #27 | fixed (skips without the aws-region input); the WebKit locale-switch flake is fixed by ui #28 |
 | ui | boot chunk size limit 32 KB; first-load budget 180 KB | headroom review at under 3 KB |
+| api | main `3ca035be`: `platform-checks` green. The `ci` workflow run 48826809266 has been in state waiting since 16:43 UTC (job start 16:43:35 UTC); the waiting job is `deploy-dev` (the environment approval gate). Never approve `deploy-dev`. | all other jobs of the run succeeded or were skipped |
+| ui | main `e55e7af2`: `ci` green | green |
 | docs | CI `check` job on every PR | green on main |
 
 ## (h) Knowledge Base programme
@@ -220,8 +222,8 @@ Owner decision Dec 11 2026: GO for phases 0 and 1. **KB-0 and KB-1 are UNCOUNTED
 
 | Phase | Name | Owner | Status | Claim |
 |---|---|---|---|---|
-| 0 | KB-0 Doc front matter and truth status | Michael (docs-only agents, light) | claimed, approved | `docs/build/claims/KB-0.md` |
-| 1 | KB-1 Engineering knowledge index and MCP tool | Britani (lane A tooling) | claimed; starts after the KB-0 schema PR merges | `docs/build/claims/KB-1.md` |
+| 0 | KB-0 Doc front matter and truth status | Michael (docs-only agents, light) | schema merged (docs #103, status rules docs #116), rollout not started | `docs/build/claims/KB-0.md` |
+| 1 | KB-1 Engineering knowledge index and MCP tool | Britani (lane A tooling) | claimed; KB-0 schema is merged, so it may start; no code PR open | `docs/build/claims/KB-1.md` |
 | 2 | Customer-facing article generation | not assigned | FUTURE, not approved | none |
 | 3 | Per-workspace support agent | not assigned | FUTURE, not approved | none |
 
