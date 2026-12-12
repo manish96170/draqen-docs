@@ -204,7 +204,8 @@ def path_variants():
     return [u + "/someone/project/file.go", u + "/<name>/repo/x", "/private" + v + "/ls/abc/T/opencode/x",
             v + "/zz/yy/T/out", h + "/runner/work/x", h + "/<user>/.config/a", t + "/user-scratch/f.txt",
             "C:" + "\\" + "Us" + "ers" + "\\" + "bob" + "\\" + "x", "C:/Us" + "ers/bob/x", "`" + u + "/quoted/p`",
-            "(" + u + "/paren/p)"]
+            "(" + u + "/paren/p)", "~" + "/.cache/tool/x", "~" + "/.config/dq/credentials.json", "~" + "/Library/Caches/pw",
+            "~" + "/<name>/stuff", "~bob" + "/work/x", "$" + "HOME/.aws/cfg", "$" + "{HOME}/.ssh/id", "`~" + "/.local/share/x`"]
 
 
 def secret_variants():
@@ -232,7 +233,7 @@ class HygieneTests(unittest.TestCase):
             self.assertGreaterEqual(n, 1, p)
             self.assertIn("<LOCAL_PATH>", out)
             self.assertFalse(hygiene.find_paths(out), (p, out))
-        for ok in ("/v1/me/home/data", "internal/home/**", "src/features/home/", "/v1/users/me", "see /tmp", "the tmp dir"):
+        for ok in ("~~struck/out~~", "about ~/s each", "~5/day", "cost ~10/month", "x~/y", "a ~ b / c", "~/ alone", "/v1/me/home/data", "internal/home/**", "src/features/home/", "/v1/users/me", "see /tmp", "the tmp dir"):
             self.assertEqual(hygiene.redact_paths(ok), (ok, 0), ok)
 
     def test_end_to_end_no_path_or_secret_in_index(self):

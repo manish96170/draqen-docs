@@ -1,7 +1,7 @@
 """Output hygiene for the KB index: drop chunks that look like secrets, redact local absolute paths."""
 import re
 
-HYGIENE_VERSION = "2"
+HYGIENE_VERSION = "3"
 
 SECRET_PATTERNS = [
     ("aws-access-key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
@@ -22,6 +22,9 @@ PATH_PATTERNS = [
     ("local-path", re.compile(r"(?<![\w.~-])(?:/private)?/var/folders/" + _TAIL)),
     ("local-path", re.compile(r"(?<![\w.~-])/tmp/[^\s\"'`)\]},;|]+")),
     ("local-path", re.compile(r"\b[A-Za-z]:(?:\\+|/)Users(?:\\+|/)" + _TAIL)),
+    # ~/x and ~user/x: a word boundary before ~, a path char after the slash, and not a one-letter unit such as ~/s
+    ("local-path", re.compile(r"(?<![\w~.-])~(?:[A-Za-z][A-Za-z0-9._-]*)?/(?:<[^>\s]*>|[A-Za-z0-9._@-]{2,}|[A-Za-z0-9._@-](?=/))" + _TAIL)),
+    ("local-path", re.compile(r"\$\{?HOME\}?/" + _TAIL)),
 ]
 PLACEHOLDER = "<LOCAL_PATH>"
 

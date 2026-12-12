@@ -9,6 +9,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import status as s  # noqa: E402
 
 
+def _load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def unit(uid, feature, **extra):
     row = {"id": uid, "feature": feature, "title": "t", "acceptance": "a"}
     row.update(extra)
@@ -137,7 +142,7 @@ class MainTests(unittest.TestCase):
         s.main(args, out=o2)
         self.assertNotIn("wrote", o2.getvalue())
         self.assertEqual(mt, os.path.getmtime(outp))
-        self.assertEqual(json.load(open(outp))["units"]["F00:U01"]["status"], "built")
+        self.assertEqual(_load(outp)["units"]["F00:U01"]["status"], "built")
 
 
 if __name__ == "__main__":
