@@ -166,7 +166,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 ### Dec 12 2026
 | Id | Decision |
 |---|---|
-| D12-1 (B59-TICK1) | Dotted names such as `system.daily` and `usage.rollover` are job kinds run by ticks (`tick-jobs`, `tick-1h`, `tick-daily-0330`), not schedulable ticks. The scheduler tick-name rule is not widened; the eight CDK schedules and the golden file stay unchanged. Lane A reverts the widening and registers the dotted names as job kinds. |
+| D12-1 (B59-TICK1) | Dotted names such as `system.daily` and `usage.rollover` are job kinds run by ticks (`tick-jobs`, `tick-1h`, `tick-daily-0330`), not schedulable ticks. The scheduler tick-name rule is not widened; the eight CDK schedules and the golden file stay unchanged. Lane A reverts the widening and registers the dotted names as job kinds; the dispatching ticks (`system.daily` by `tick-1h`, `usage.rollover` by `tick-daily-0330`) are derived from the docs, not owner words. |
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
