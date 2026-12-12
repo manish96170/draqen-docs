@@ -18,10 +18,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, ".."))
 import hygiene  # noqa: E402
+import statusdb  # noqa: E402
 import validate_frontmatter as vf  # noqa: E402
 
 BUILDER_VERSION = "2"
-SCHEMA_VERSION = "2"
+SCHEMA_VERSION = "3"
 CHUNK_CAP = 1800
 STATUSES = ("built", "designed", "proposed", "mixed")
 DOC_REPO = "draqen-docs"
@@ -45,6 +46,9 @@ CREATE TABLE chunks (
   audience TEXT NOT NULL, entitlement TEXT NOT NULL, source_file TEXT NOT NULL, line_start INTEGER NOT NULL,
   line_end INTEGER NOT NULL, repo TEXT NOT NULL, commit_sha TEXT NOT NULL, source_kind TEXT NOT NULL,
   keys TEXT NOT NULL, body TEXT NOT NULL);
+CREATE TABLE unit_status (unit_id TEXT PRIMARY KEY, feature TEXT NOT NULL, status TEXT NOT NULL, info TEXT NOT NULL);
+CREATE TABLE feature_status (feature TEXT PRIMARY KEY, status TEXT NOT NULL, info TEXT NOT NULL);
+CREATE TABLE merged_prs (number INTEGER PRIMARY KEY, title TEXT NOT NULL);
 CREATE INDEX chunks_doc ON chunks(doc_id);
 CREATE INDEX chunks_file ON chunks(source_file);
 CREATE TABLE skipped (source_file TEXT NOT NULL, line_start INTEGER NOT NULL, line_end INTEGER NOT NULL, reason TEXT NOT NULL);
@@ -628,6 +632,7 @@ def build(docs_root, out, api_root=None, api_ref=None, prev_path=None, commit=No
     db.executemany("INSERT INTO chunks (id, %s) VALUES (?, %s)" % (cols, ",".join("?" * len(COLUMNS))),
                    [(i + 1,) + tuple(r[c] for c in COLUMNS) for i, r in enumerate(all_rows)])
     db.executemany("INSERT INTO skipped VALUES (?,?,?,?)", all_skipped)
+    statusdb.write(db, docs_root)
     db.execute("INSERT INTO chunks_fts(rowid, title, section_path, body, keys) "
                "SELECT id, title, section_path, body, keys FROM chunks ORDER BY id")
     db.execute("INSERT INTO chunks_fts(chunks_fts) VALUES('optimize')")
@@ -661,7 +666,7 @@ def dump_hash(path):
     """Hash of the logical content of every table (used by tests and CI to prove determinism)."""
     db = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
     h = hashlib.sha256()
-    for t in ("meta", "files", "chunks", "skipped"):
+    for t in ("meta", "files", "chunks", "skipped", "unit_status", "feature_status", "merged_prs"):
         for row in db.execute("SELECT * FROM %s ORDER BY 1, 2, 3, 4" % t if t == "skipped" else "SELECT * FROM %s ORDER BY 1" % t):
             h.update(repr(row).encode("utf-8"))
     for row in db.execute("SELECT rowid, title, section_path, body, keys FROM chunks_fts ORDER BY rowid"):

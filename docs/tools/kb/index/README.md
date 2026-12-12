@@ -11,7 +11,7 @@ owner: Docs team
 
 # KB engineering knowledge index
 
-KB-1 PR 1 (`docs/build/claims/KB-1.md`, programme in `docs/build/CEO-BOARD.md` section h). A read-only SQLite FTS5 index of the engineering knowledge, ranked with BM25. PR 2 wraps `search.py` in an MCP stdio server; PR 3 adds the eval. Python 3 standard library only, no network, no paid calls.
+KB-1 PR 1 (`docs/build/claims/KB-1.md`, programme in `docs/build/CEO-BOARD.md` section h). A read-only SQLite FTS5 index of the engineering knowledge, ranked with BM25. PR 2 wraps `search.py` in an MCP stdio server (`docs/tools/kb/mcp/README.md`); PR 3 adds the eval. Python 3 standard library only, no network, no paid calls.
 
 ## Build locally
 
@@ -34,7 +34,7 @@ python3 docs/tools/kb/index/build.py --docs-root . --api-root <DRAQEN_API_ROOT> 
 | `unit` | `docs/tools/work-units/work-units.csv` | one per unit row, status from `status.json` |
 | `status` | `docs/tools/kb/status.json` | one per feature |
 
-Each chunk stores `chunk_id` (stable hash of file, section and position), `doc_id`, `title`, `section_path`, `feature_ids`, `status` (effective), `declared_status`, `status_basis`, `audience`, `entitlement`, `source_file`, `line_start`, `line_end`, `repo`, `commit_sha`, `source_kind`, `keys` (ids that should match exactly) and `body`. Tables: `chunks`, `chunks_fts` (FTS5, `porter unicode61`; `bm25` weights title 4, section 3, body 1, keys 6), `files` (content hash per source, drives incremental builds), `skipped`, `meta`.
+Each chunk stores `chunk_id` (stable hash of file, section and position), `doc_id`, `title`, `section_path`, `feature_ids`, `status` (effective), `declared_status`, `status_basis`, `audience`, `entitlement`, `source_file`, `line_start`, `line_end`, `repo`, `commit_sha`, `source_kind`, `keys` (ids that should match exactly) and `body`. Tables: `chunks`, `unit_status`, `feature_status` and `merged_prs` (copies of `status.json` and `merged-prs.json`, written by `statusdb.py`, so status answers need only the index), `chunks_fts` (FTS5, `porter unicode61`; `bm25` weights title 4, section 3, body 1, keys 6), `files` (content hash per source, drives incremental builds), `skipped`, `meta`.
 
 ## Truth rules
 
@@ -60,7 +60,7 @@ No timestamps, sorted inputs, stable ids. Two builds of the same inputs have the
 
 ## Search helpers (`search.py`)
 
-`connect`, `search(db, query, feature, status, audience, source_kind, limit)`, `get_chunk`, `get_doc` (id, path, or `path#Section`), `status_of(unit_or_feature)` (reads `status.json`; unknown or not confirmed answers "I cannot confirm ... is built"), `related(feature)`.
+`connect`, `search(db, query, feature, status, audience, source_kind, limit)`, `get_chunk`, `get_doc` (id, path, or `path#Section`), `status_from_index(db, ref)` (status with evidence from the stored tables), `status_of(unit_or_feature)` (reads `status.json`; unknown or not confirmed answers "I cannot confirm ... is built"), `related(feature)`.
 
 ## CI
 

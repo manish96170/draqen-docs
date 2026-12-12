@@ -6,6 +6,7 @@ import json
 import os
 import re
 import sqlite3
+import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATUS_PATH = os.path.join(HERE, "..", "status.json")
@@ -19,8 +20,10 @@ FIELDS = ("chunk_id", "doc_id", "title", "section_path", "feature_ids", "status"
 
 
 def connect(path):
-    db = sqlite3.connect("file:%s?mode=ro" % path, uri=True)
+    """Open the index read-only (URI mode=ro plus PRAGMA query_only), so no statement can write."""
+    db = sqlite3.connect("file:%s?mode=ro" % urllib.parse.quote(os.path.abspath(path)), uri=True)
     db.row_factory = sqlite3.Row
+    db.execute("PRAGMA query_only=ON")
     return db
 
 
@@ -145,14 +148,114 @@ def _unconfirmed(ref):
     return "I cannot confirm %s is built; status.json has no evidence that it is." % ref
 
 
+def _has_table(db, name):
+    return db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone() is not None
+
+
+def unit_candidates(ref):
+    """Spellings of a unit id that map to the stored form: 'F00-U43', 'f00:u43', 'F04-U02' (stored F04:F04-U02)."""
+    ref = (ref or "").strip()
+    cands = [ref, ref.upper(), ref.upper().replace("-", ":", 1)]
+    m = re.match(r"^(F\d\d)[-:](.+)$", ref, re.I)
+    if m:
+        f, rest = m.group(1).upper(), m.group(2).upper()
+        cands += ["%s:%s" % (f, rest), "%s:%s-%s" % (f, f, rest)]
+    return list(dict.fromkeys(cands))
+
+
+def _evidence_items(evidence, prs):
+    out = []
+    for e in evidence:
+        item = {"token": e}
+        if e == "claim:merged":
+            item.update(kind="claim", detail="claim file for this unit says Status: merged")
+        elif e == "row:MERGED":
+            item.update(kind="row", detail="the work-units row text says MERGED")
+        elif e.startswith("pr:#") and e[4:].isdigit():
+            n = int(e[4:])
+            item.update(kind="pr", number=n, title=prs.get(n, ""),
+                        detail="merged api PR #%d: %s" % (n, prs.get(n) or "(title not in the snapshot)"))
+        else:
+            item.update(kind="other", detail=e)
+        out.append(item)
+    return out
+
+
+def status_from_index(db, ref, unit_limit=20):
+    """Like status_of, but reads the status tables stored in the index. Returns a dict with 'found' (bool).
+
+    Unit status is one of built, in_progress, not_confirmed, undecidable. Unknown refs are not found, never guessed.
+    """
+    ref = (ref or "").strip()
+    if not _has_table(db, "unit_status"):
+        return {"ref": ref, "found": False, "error": "index-has-no-status-tables"}
+    prs = {n: t for n, t in db.execute("SELECT number, title FROM merged_prs")}
+    if re.fullmatch(r"[Ff]\d\d", ref):
+        r = db.execute("SELECT * FROM feature_status WHERE feature = ?", (ref.upper(),)).fetchone()
+        if not r:
+            return {"ref": ref.upper(), "kind": "feature", "found": False}
+        info = json.loads(r["info"])
+        rows = db.execute("SELECT unit_id, status FROM unit_status WHERE feature = ? AND status != 'built' "
+                          "ORDER BY unit_id", (r["feature"],)).fetchall()
+        return {"ref": r["feature"], "kind": "feature", "found": True, "status": r["status"], "counts": info,
+                "not_built_units": [{"unit_id": u, "status": st} for u, st in rows[:unit_limit]],
+                "not_built_total": len(rows)}
+    for c in unit_candidates(ref):
+        r = db.execute("SELECT * FROM unit_status WHERE unit_id = ?", (c,)).fetchone()
+        if r:
+            info = json.loads(r["info"])
+            t = db.execute("SELECT title, source_file, line_start, line_end, commit_sha FROM chunks "
+                           "WHERE source_kind = 'unit' AND doc_id = ?", (r["unit_id"],)).fetchone()
+            return {"ref": r["unit_id"], "kind": "unit", "found": True, "status": r["status"], "feature": r["feature"],
+                    "title": t["title"] if t else "", "evidence": _evidence_items(info.get("evidence", []), prs),
+                    "claim": info.get("claim", []), "reasons": info.get("reasons", []),
+                    "location": dict(t) if t else None}
+    return {"ref": ref, "kind": "unknown", "found": False}
+
+
+_WORST = ("unconfirmed", "unknown", "proposed", "designed", "mixed", "contract", "built")
+
+
+def _worst(statuses):
+    for s in _WORST:
+        if s in statuses:
+            return s
+    return sorted(statuses)[0] if statuses else "unknown"
+
+
+def _c(d):
+    d["commit"] = d.pop("commit_")
+    return d
+
+
 def related(db, feature, limit=20):
-    """Docs, contract operations and units that mention the feature, plus co-occurring features."""
+    """Docs, contract operations and units of a feature, plus co-occurring features. Lists are capped by limit."""
     feature = str(feature).upper()
+    limit = max(1, min(int(limit), 100))
     like = "%%,%s,%%" % feature
-    docs = [dict(r) for r in db.execute(
-        "SELECT doc_id, title, source_file, source_kind, status, COUNT(*) AS chunks FROM chunks "
-        "WHERE (',' || feature_ids || ',') LIKE ? AND source_kind IN ('doc','contract') "
-        "GROUP BY doc_id, source_file ORDER BY source_kind, source_file, doc_id LIMIT ?", (like, int(limit)))]
+    agg = {}
+    for r in db.execute("SELECT doc_id, title, source_file, source_kind, status, declared_status, line_start, line_end, "
+                        "commit_sha FROM chunks WHERE (',' || feature_ids || ',') LIKE ? AND source_kind = 'doc' "
+                        "ORDER BY source_file, line_start, id", (like,)):
+        a = agg.setdefault((r["source_kind"], r["source_file"], r["doc_id"]), dict(
+            doc_id=r["doc_id"], title=r["title"], source_file=r["source_file"], source_kind=r["source_kind"],
+            declared_status=r["declared_status"], line_start=r["line_start"], line_end=r["line_end"],
+            commit=r["commit_sha"], chunks=0, _st=set()))
+        a["chunks"] += 1
+        a["_st"].add(r["status"])
+        a["line_end"] = max(a["line_end"], r["line_end"])
+    docs = []
+    for k in sorted(agg):
+        a = agg[k]
+        a["status"] = _worst(a.pop("_st"))
+        docs.append(a)
+    ops = [_c(dict(r)) for r in db.execute(
+        "SELECT chunk_id, doc_id, title, section_path, status, declared_status, source_file, line_start, line_end, "
+        "commit_sha AS commit_ FROM chunks WHERE (',' || feature_ids || ',') LIKE ? AND source_kind = 'contract' "
+        "AND doc_id NOT LIKE 'schema:%' ORDER BY source_file, line_start, id", (like,))]
+    units = [_c(dict(r)) for r in db.execute(
+        "SELECT doc_id AS unit_id, title, status, status_basis, source_file, line_start, line_end, commit_sha AS commit_ "
+        "FROM chunks WHERE source_kind = 'unit' AND feature_ids = ? ORDER BY id", (feature,))]
     counts = {}
     for r in db.execute("SELECT source_kind, COUNT(*) AS n FROM chunks WHERE (',' || feature_ids || ',') LIKE ? "
                         "GROUP BY source_kind ORDER BY source_kind", (like,)):
@@ -170,5 +273,6 @@ def related(db, feature, limit=20):
                 others[d] = others.get(d, 0) + 1
                 deps.append(d)
     top = sorted(others.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
-    return {"feature": feature, "docs": docs, "chunk_counts": counts, "related_features": [f for f, _ in top],
-            "depends_on": sorted(set(deps))}
+    return {"feature": feature, "docs": docs[:limit], "docs_total": len(docs), "operations": ops[:limit],
+            "operations_total": len(ops), "units": units[:limit], "units_total": len(units), "chunk_counts": counts,
+            "related_features": [f for f, _ in top], "depends_on": sorted(set(deps))}
