@@ -11,7 +11,7 @@ owner: Docs team
 
 # KB engineering knowledge index
 
-KB-1 PR 1 (`docs/build/claims/KB-1.md`, programme in `docs/build/CEO-BOARD.md` section h). A read-only SQLite FTS5 index of the engineering knowledge, ranked with BM25. PR 2 wraps `search.py` in an MCP stdio server (`docs/tools/kb/mcp/README.md`); PR 3 adds the eval. Python 3 standard library only, no network, no paid calls.
+KB-1 PR 1 (`docs/build/claims/KB-1.md`, programme in `docs/build/CEO-BOARD.md` section h). A read-only SQLite FTS5 index of the engineering knowledge, ranked with BM25. PR 2 wraps `search.py` in an MCP stdio server (`docs/tools/kb/mcp/README.md`); PR 3 adds the eval (`docs/tools/kb/eval/README.md`). Python 3 standard library only, no network, no paid calls.
 
 ## Build locally
 
@@ -65,6 +65,21 @@ No timestamps, sorted inputs, stable ids. Two builds of the same inputs have the
 ## CI
 
 `.github/workflows/agents-symlink.yml` (job `check`) runs the tests and a build with a determinism check on every PR. `.github/workflows/kb-index.yml` builds on every push to main and uploads artifact `kb-index` (not committed, 14 days). The artifact is docs only; adding the api checkout in CI needs a read token for the private api repo, which is an open item.
+
+## Excluded from the index
+
+`INDEX_EXCLUDE` in `build.py` lists tooling docs about the KB itself: `docs/tools/kb/eval/` and `docs/tools/kb/DEMO.md`. They repeat the eval and demo queries word for word, so they would outrank the real sources for exactly those queries, and they are not product knowledge. A trailing slash means a directory. `docs/tools/kb/README.md` and `docs/tools/kb/mcp/README.md` stay indexed. Add a path to the list (and a test) to exclude another tooling doc.
+
+## Ranking details (added with the eval, builder version 3)
+
+- Question words (`what`, `which`, `how`, ...) are dropped from the match when other words remain, so they cannot outrank content words.
+- Words that ask for an API operation (`operation`, `endpoint`, `route`) are dropped from the match and lift contract chunks in the ranking (`CONTRACT_BONUS`), so a question that asks which operation makes a given resource lists `createWebhook` before prose that mentions it.
+- The `keys` column of a contract chunk also holds the operation id split into words (`createIssue` and `create Issue`), so plain words match it. `F00-U43` style ids are unchanged.
+- Results that are further chunks of the same section as a better result are collapsed (the index over-fetches four times the limit), so a long section cannot fill the top 3.
+- `kb_search` adds a prefix when no single result has all distinctive query terms within 6 words of each other: "No source mentions <terms>" (the term occurs in no result) or "No single passage mentions <terms> together". Both start with "I cannot confirm this is built." This is a heuristic: it can fire on a good query whose words are spread over a section (a false alarm that errs on the side of caution).
+- Phrase matching: adjacent query word pairs (at least one content word) are added as phrases, so "lane A" or "range partitioned" match as units, not as scattered words. Skipped when the query asks for an operation (identifier lookups).
+- Document-kind prior: chunks of lane logs, claims, batch proposals, review notes, research, spikes, diagrams and generated table references keep their rank score scaled down by `PRIOR_W` (0.5), so reference docs (features, ADRs, data model, build rules) win ties against repetitive logs; the logs stay findable.
+- These are the only ranking levers (field weights, tokenisation, a small synonym and stopword set). Eval questions are never edited to fit the engine.
 
 ## Limits
 
