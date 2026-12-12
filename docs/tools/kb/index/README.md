@@ -34,13 +34,13 @@ python3 docs/tools/kb/index/build.py --docs-root . --api-root <DRAQEN_API_ROOT> 
 | `unit` | `docs/tools/work-units/work-units.csv` | one per unit row, status from `status.json` |
 | `status` | `docs/tools/kb/status.json` | one per feature |
 
-Each chunk stores `chunk_id` (stable hash of file, section and position), `doc_id`, `title`, `section_path`, `feature_ids`, `status`, `status_basis`, `audience`, `entitlement`, `source_file`, `line_start`, `line_end`, `repo`, `commit_sha`, `source_kind`, `keys` (ids that should match exactly) and `body`. Tables: `chunks`, `chunks_fts` (FTS5, `porter unicode61`; `bm25` weights title 4, section 3, body 1, keys 6), `files` (content hash per source, drives incremental builds), `skipped`, `meta`.
+Each chunk stores `chunk_id` (stable hash of file, section and position), `doc_id`, `title`, `section_path`, `feature_ids`, `status` (effective), `declared_status`, `status_basis`, `audience`, `entitlement`, `source_file`, `line_start`, `line_end`, `repo`, `commit_sha`, `source_kind`, `keys` (ids that should match exactly) and `body`. Tables: `chunks`, `chunks_fts` (FTS5, `porter unicode61`; `bm25` weights title 4, section 3, body 1, keys 6), `files` (content hash per source, drives incremental builds), `skipped`, `meta`.
 
 ## Truth rules
 
 Status follows `docs/build/KB-TRUTH-RULES.md`. The index never invents `built`.
 
-- `doc`: the front matter `status`; without front matter `proposed` under `docs/research`, `docs/spikes`, `docs/review`, else `designed` (`status_basis` says `path` or `default`). Status is a claim by the owner and is subject to the source hierarchy.
+- `doc`: `declared_status` is the owner claim (front matter, else `proposed` under `docs/research`, `docs/spikes`, `docs/review`, else `designed`). The effective `status` is evidence-based: `designed`, `proposed` and `mixed` stay as declared; a doc declaring `built` is `built` only when every feature it names is `built` in `status.json`, otherwise it is `unconfirmed` (declared built, no evidence): answers must say "I cannot confirm this is built". `status_basis` says why.
 - `unit`: `built` only when `status.json` says built; all other states are `designed` and the body says "I cannot confirm this is built".
 - `contract`: the api repo marks fragments that have no handler with `x-draqen-stability: designed` (see `tools/gen/routes` in draqen-api). Those are `designed`. Other fragments read from the api git ref are `built` (merged contract). Read from a working tree they are `contract`. This is a mirror of the api convention; it proves the contract is merged, not that every handler is complete.
 - `catalogue`: status `contract` (a generated snapshot is not code proof).
@@ -52,7 +52,11 @@ No timestamps, sorted inputs, stable ids. Two builds of the same inputs have the
 
 ## Output hygiene
 
-`hygiene.py` drops any chunk matching secret-looking patterns (cloud keys, tokens, private key blocks, credential assignments) or local absolute paths. Dropped chunks are listed in the `skipped` table and counted in `meta.skipped_total`. Search text is sanitised: every token is quoted, so user text never raises an FTS5 syntax error; ids such as `F00-U43` stay one token.
+`hygiene.py` drops any chunk matching secret-looking patterns (cloud keys, tokens, private key blocks, credential assignments); dropped chunks are listed in the `skipped` table and counted in `meta.skipped_total`. Local absolute paths (user home, temp and runner folders, Windows user paths, placeholder forms such as a user-name token) are redacted to `<LOCAL_PATH>` in every stored text field; the count is in `meta.path_redactions_total` and per file in `files.redactions`. The builder never edits the source docs.
+
+## Extraction check
+
+`files.op_lines` counts `operationId` lines in each contract fragment and `files.op_extracted` the operations extracted. A difference prints a WARNING on stderr and is listed in `meta.contract_op_mismatches`, so silent omission cannot recur. Path keys may be unquoted, single or double quoted. Tests against the real fragments run with `KB_API_ROOT=<api checkout> [KB_API_REF=origin/main]`. Search text is sanitised: every token is quoted, so user text never raises an FTS5 syntax error; ids such as `F00-U43` stay one token.
 
 ## Search helpers (`search.py`)
 

@@ -155,12 +155,40 @@ class ChunkingTests(unittest.TestCase):
 
 
 class StatusRuleTests(unittest.TestCase):
+    SJ = json.loads(STATUS)
+
     def test_never_invents_built(self):
-        self.assertEqual(build.doc_status("docs/research/a.md", {}), ("proposed", "path"))
-        self.assertEqual(build.doc_status("docs/spikes/a.md", {}), ("proposed", "path"))
-        self.assertEqual(build.doc_status("docs/features/a.md", {}), ("designed", "path"))
-        self.assertEqual(build.doc_status("docs/other.md", {}), ("designed", "default"))
-        self.assertEqual(build.doc_status("docs/features/a.md", {"status": "built"}), ("built", "front_matter"))
+        self.assertEqual(build.doc_status("docs/research/a.md", {}), ("proposed", "proposed", "path"))
+        self.assertEqual(build.doc_status("docs/spikes/a.md", {}), ("proposed", "proposed", "path"))
+        self.assertEqual(build.doc_status("docs/features/a.md", {}), ("designed", "designed", "path"))
+        self.assertEqual(build.doc_status("docs/other.md", {}), ("designed", "designed", "default"))
+        self.assertEqual(build.doc_status("docs/features/a.md", {"status": "mixed"})[:2], ("mixed", "mixed"))
+
+    def test_declared_built_needs_evidence(self):
+        fm = {"status": "built"}
+        self.assertEqual(build.doc_status("docs/features/a.md", fm, ["F04"], self.SJ)[:2], ("unconfirmed", "built"))
+        self.assertEqual(build.doc_status("docs/features/a.md", fm, [], self.SJ)[:2], ("unconfirmed", "built"))
+        self.assertEqual(build.doc_status("docs/features/a.md", fm, ["F00"], None)[:2], ("unconfirmed", "built"))
+        self.assertEqual(build.doc_status("docs/features/a.md", fm, ["F00"], self.SJ)[:2], ("built", "built"))
+        self.assertEqual(build.doc_status("docs/features/a.md", fm, ["F00", "F04"], self.SJ)[:2], ("unconfirmed", "built"))
+
+    def test_declared_built_end_to_end(self):
+        root = tempfile.mkdtemp()
+        try:
+            make_repo(root)
+            for name, feats in (("claim", "[F04]"), ("proof", "[F00]")):
+                write(root, "docs/features/%s.md" % name, DOC.replace("status: designed", "status: built").replace(
+                    "id: f04-issues", "id: " + name).replace("features: [F04]", "features: " + feats))
+            out = os.path.join(root, "o.sqlite")
+            build.build(root, out, commit="c", log=io.StringIO())
+            db = sqlite3.connect(out)
+            q = "SELECT DISTINCT status, declared_status FROM chunks WHERE doc_id = ?"
+            self.assertEqual(db.execute(q, ("claim",)).fetchall(), [("unconfirmed", "built")])
+            self.assertEqual(db.execute(q, ("proof",)).fetchall(), [("built", "built")])
+            hit = S.search(S.connect(out), "rich-text limits", feature="F04")[0]
+            self.assertEqual((hit["status"], hit["declared_status"]), ("unconfirmed", "built"))
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
 
     def test_unit_rows_from_status_json(self):
         rows = {r["doc_id"]: r for r in build.unit_rows(CSV, STATUS)}
@@ -171,36 +199,166 @@ class StatusRuleTests(unittest.TestCase):
         self.assertEqual(rows["F00:U01"]["line_start"], 2)
 
 
+def path_variants():
+    u, h, v, t = "/Us" + "ers", "/ho" + "me", "/var/" + "folders", "/t" + "mp"
+    return [u + "/someone/project/file.go", u + "/<name>/repo/x", "/private" + v + "/ls/abc/T/opencode/x",
+            v + "/zz/yy/T/out", h + "/runner/work/x", h + "/<user>/.config/a", t + "/user-scratch/f.txt",
+            "C:" + "\\" + "Us" + "ers" + "\\" + "bob" + "\\" + "x", "C:/Us" + "ers/bob/x", "`" + u + "/quoted/p`",
+            "(" + u + "/paren/p)"]
+
+
+def secret_variants():
+    return ["AK" + "IA" + "A" * 16, "gh" + "p_" + "a1" * 20, "xo" + "xb-" + "1234567890-abcdef",
+            "pass" + "word" + ": " + "Zz9" * 8, "-----BEGIN " + "RSA PRIVATE" + " KEY-----"]
+
+
 class HygieneTests(unittest.TestCase):
-    def test_secrets_and_paths(self):
+    def test_secrets(self):
         fake = {
-            "aws-access-key": "AK" + "IA" + "A" * 16,
-            "private-key-block": "-----BEGIN " + "RSA PRIVATE" + " KEY-----",
-            "github-token": "gh" + "p_" + "a1" * 20,
-            "slack-token": "xo" + "xb-" + "1234567890-abcdef",
+            "aws-access-key": secret_variants()[0],
+            "private-key-block": secret_variants()[4],
+            "github-token": secret_variants()[1],
+            "slack-token": secret_variants()[2],
             "jwt": ".".join(["ey" + "J" + "a" * 12, "ey" + "J" + "b" * 12, "c" * 12]),
-            "credential-assignment": "pass" + "word" + ": " + "Zz9" * 8,
-            "local-path": "/" + "Users" + "/someone/project/file.go",
+            "credential-assignment": secret_variants()[3],
         }
         for name, text in fake.items():
             self.assertIn(name, hygiene.scan("see " + text + " here"), name)
         self.assertEqual(hygiene.scan("the password column is hashed; see docs/features/x.md and /v1/users/me"), [])
 
-    def test_skipped_in_meta(self):
-        path_text = "/" + "Users" + "/someone/x"
-        write_root = tempfile.mkdtemp()
+    def test_redact_paths(self):
+        for p in path_variants():
+            out, n = hygiene.redact_paths("see %s now" % p)
+            self.assertGreaterEqual(n, 1, p)
+            self.assertIn("<LOCAL_PATH>", out)
+            self.assertFalse(hygiene.find_paths(out), (p, out))
+        for ok in ("/v1/me/home/data", "internal/home/**", "src/features/home/", "/v1/users/me", "see /tmp", "the tmp dir"):
+            self.assertEqual(hygiene.redact_paths(ok), (ok, 0), ok)
+
+    def test_end_to_end_no_path_or_secret_in_index(self):
+        root = tempfile.mkdtemp()
         try:
-            make_repo(write_root)
-            write(write_root, "docs/leak.md", "# Leak\n\nsee %s now\n\n## Fine\n\nok text\n" % path_text)
-            out = os.path.join(write_root, "o.sqlite")
-            meta = build.build(write_root, out, commit="c", log=io.StringIO())
-            self.assertEqual(meta["skipped_total"], "1")
+            make_repo(root)
+            body = "\n\n".join("## S%d\n\nline with %s here and F04 issue" % (i, p) for i, p in enumerate(path_variants()))
+            write(root, "docs/paths.md", "# Paths\n\n" + body + "\n")
+            write(root, "docs/title.md", "# Title with %s\n\ntext\n" % path_variants()[0])
+            sec = secret_variants()
+            write(root, "docs/secrets.md", "# Secrets\n\n" + "\n\n".join(
+                "## K%d\n\nvalue %s here" % (i, x) for i, x in enumerate(sec)) + "\n\n## Fine\n\nplain text\n")
+            write(root, "docs/tools/work-units/work-units.csv", CSV + "F04:F04-U09,F04,,Path unit,api,S,0.5,1,,,%s,ok,f.md:1\n" % path_variants()[0])
+            out = os.path.join(root, "o.sqlite")
+            meta = build.build(root, out, commit="c", log=io.StringIO())
+            self.assertGreaterEqual(int(meta["path_redactions_total"]), len(path_variants()) + 2)
+            self.assertEqual(meta["skipped_total"], str(len(sec)))
             db = sqlite3.connect(out)
-            self.assertEqual(db.execute("SELECT source_file, reason FROM skipped").fetchall(), [("docs/leak.md", "local-path")])
-            self.assertEqual(db.execute("SELECT count(*) FROM chunks WHERE body LIKE '%someone%'").fetchone()[0], 0)
-            self.assertEqual(db.execute("SELECT count(*) FROM chunks WHERE source_file='docs/leak.md'").fetchone()[0], 1)
+            reasons = " ".join(r[0] for r in db.execute("SELECT reason FROM skipped"))
+            self.assertIn("aws-access-key", reasons)
+            texts = []
+            for col in ("title", "section_path", "body", "keys", "doc_id"):
+                texts += [r[0] for r in db.execute("SELECT %s FROM chunks" % col)]
+            texts += [r[0] for r in db.execute("SELECT body FROM chunks_fts")]
+            texts += [r[0] for r in db.execute("SELECT section_path FROM chunks_fts")]
+            blob = "\n".join(texts)
+            for p in path_variants() + sec:
+                core = p.strip("`()")
+                self.assertNotIn(core, blob, core)
+            self.assertIn("<LOCAL_PATH>", blob)
+            sdb = S.connect(out)
+            res = []
+            for q in ("paths", "someone", "project file", "LOCAL_PATH", "runner", "bob", "plain", "Title", "Path unit"):
+                res += S.search(sdb, q, snippet=False, limit=100)
+                res += S.search(sdb, q, limit=100)
+            doc = S.get_doc(sdb, "docs/paths.md")
+            res += doc["chunks"]
+            res += [S.get_chunk(sdb, c["chunk_id"]) for c in doc["chunks"]]
+            rb = repr(res)
+            for p in path_variants() + sec:
+                self.assertNotIn(p.strip("`()").replace("\\", "\\\\"), rb)
+                self.assertNotIn(p.strip("`()"), rb)
+            self.assertFalse(hygiene.find_paths(blob))
         finally:
-            shutil.rmtree(write_root, ignore_errors=True)
+            shutil.rmtree(root, ignore_errors=True)
+
+
+FIXTURE_FRAGMENT = """openapi: 3.1.0
+paths:
+  "/dq/things":
+    parameters: [ { $ref: '#/components/parameters/X' } ]
+    get:
+      operationId: listDq
+    "post":
+      operationId: createDq
+  '/sq/things/{id}':
+    parameters:
+      - { name: id, in: path }
+    patch:
+      operationId: patchSq
+    delete:
+      operationId: deleteSq
+  /plain/things: {}
+  /plain/other:
+    get:
+      operationId: plainOther
+      parameters:
+        - name: q
+          in: query
+  /ref/item:
+    $ref: 'other.yaml#/paths/~1x'
+  /flow/item: { get: { operationId: flowOp } }
+  /tail/slash/:
+    put:
+      operationId: putSlash  # trailing comment
+components:
+  schemas:
+    Thing: { type: object }
+"""
+
+
+class ExtractionTests(unittest.TestCase):
+    def test_path_key_forms(self):
+        rows = build.contract_rows("contract/fix.yaml", FIXTURE_FRAGMENT)
+        ops = {r["doc_id"]: r for r in rows if not r["doc_id"].startswith("schema:")}
+        self.assertEqual(set(ops), {"listDq", "createDq", "patchSq", "deleteSq", "plainOther", "putSlash"})
+        self.assertIn("POST /dq/things", ops["createDq"]["body"])
+        self.assertIn("PATCH /sq/things/{id}", ops["patchSq"]["body"])
+        self.assertIn("PUT /tail/slash/", ops["putSlash"]["body"])
+        self.assertIn("schema:Thing", {r["doc_id"] for r in rows})
+
+    def test_mismatch_warns_and_is_recorded(self):
+        # the flow-style item is not extractable by the line scanner, so the builder must say so
+        root = tempfile.mkdtemp()
+        try:
+            make_repo(root)
+            api = os.path.join(root, "api")
+            write(api, "contract/fix.yaml", FIXTURE_FRAGMENT)
+            log = io.StringIO()
+            meta = build.build(root, os.path.join(root, "o.sqlite"), api_root=api, commit="c", log=log)
+            self.assertIn("WARNING: api:contract/fix.yaml has 7 operationId lines but 6 extracted", log.getvalue())
+            self.assertEqual(json.loads(meta["contract_op_mismatches"]), ["contract/fix.yaml:operationId=7,extracted=6"])
+            db = sqlite3.connect(os.path.join(root, "o.sqlite"))
+            self.assertEqual(db.execute("SELECT op_lines, op_extracted FROM files WHERE source_file='api:contract/fix.yaml'").fetchone(), (7, 6))
+            write(api, "contract/fix.yaml", FIXTURE_FRAGMENT.replace("  /flow/item: { get: { operationId: flowOp } }\n", ""))
+            log = io.StringIO()
+            meta = build.build(root, os.path.join(root, "o.sqlite"), api_root=api, commit="c", log=log)
+            self.assertNotIn("WARNING", log.getvalue())
+            self.assertEqual(meta["contract_op_mismatches"], "[]")
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    @unittest.skipUnless(os.environ.get("KB_API_ROOT"), "set KB_API_ROOT to a draqen-api checkout to run against real fragments")
+    def test_real_fragments_every_operation_extracted(self):
+        api = build.ApiSource(os.environ["KB_API_ROOT"], os.environ.get("KB_API_REF") or None)
+        bad, total = [], 0
+        for rel in api.list():
+            if not rel.startswith("contract/"):
+                continue
+            text = api.read(rel)
+            lines, got = build.contract_stats(rel, text, build.contract_rows(rel, text))
+            total += got
+            if lines != got:
+                bad.append((rel, lines, got))
+        self.assertEqual(bad, [])
+        self.assertGreater(total, 0)
 
 
 class BuildTests(Base):

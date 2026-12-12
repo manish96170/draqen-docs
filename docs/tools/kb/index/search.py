@@ -14,7 +14,7 @@ SNIPPET_LEN = 240
 BM25_WEIGHTS = (4.0, 3.0, 1.0, 6.0)
 _TOKEN = re.compile(r"[^\W_]+(?:[-.:][^\W_]+)*", re.UNICODE)
 MAX_TOKENS = 24
-FIELDS = ("chunk_id", "doc_id", "title", "section_path", "feature_ids", "status", "status_basis", "audience",
+FIELDS = ("chunk_id", "doc_id", "title", "section_path", "feature_ids", "status", "declared_status", "status_basis", "audience",
           "entitlement", "source_file", "line_start", "line_end", "repo", "commit_sha", "source_kind", "body")
 
 

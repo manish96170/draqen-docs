@@ -1,7 +1,7 @@
-"""Output hygiene for the KB index: refuse text that looks like a secret or a local absolute path."""
+"""Output hygiene for the KB index: drop chunks that look like secrets, redact local absolute paths."""
 import re
 
-HYGIENE_VERSION = "1"
+HYGIENE_VERSION = "2"
 
 SECRET_PATTERNS = [
     ("aws-access-key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
@@ -15,17 +15,30 @@ SECRET_PATTERNS = [
         r"(?i)\b(?:password|passwd|secret|api[_-]?key|token)\b\s*[:=]\s*[\"']?[A-Za-z0-9+/_\-]{20,}[\"']?(?=\s|$|[,;)])")),
 ]
 
+_TAIL = r"[^\s\"'`)\]}>,;|]*"
 PATH_PATTERNS = [
-    ("local-path", re.compile(r"(?<![\w.~-])/(?:Users|home)/[A-Za-z0-9._-]+/")),
-    ("local-path", re.compile(r"(?<![\w.-])/(?:private/)?var/folders/")),
-    ("local-path", re.compile(r"\b[A-Za-z]:\\+Users\\+")),
+    ("local-path", re.compile(r"(?<![\w.~-])(?:/private)?/Users/(?:<[^>\s]*>|[^\s\"'`)\]},;|/]+)" + _TAIL)),
+    ("local-path", re.compile(r"(?<![\w.~-])(?:/private)?/home/(?:<[^>\s]*>|[^\s\"'`)\]},;|/]+)/" + _TAIL)),
+    ("local-path", re.compile(r"(?<![\w.~-])(?:/private)?/var/folders/" + _TAIL)),
+    ("local-path", re.compile(r"(?<![\w.~-])/tmp/[^\s\"'`)\]},;|]+")),
+    ("local-path", re.compile(r"\b[A-Za-z]:(?:\\+|/)Users(?:\\+|/)" + _TAIL)),
 ]
+PLACEHOLDER = "<LOCAL_PATH>"
 
 
 def scan(text):
-    """Return a sorted list of distinct reason names; empty when the text is clean."""
-    hits = set()
-    for name, rx in SECRET_PATTERNS + PATH_PATTERNS:
-        if rx.search(text):
-            hits.add(name)
-    return sorted(hits)
+    """Return a sorted list of distinct secret reason names; empty when the text has no secret-looking content."""
+    return sorted({name for name, rx in SECRET_PATTERNS if rx.search(text)})
+
+
+def find_paths(text):
+    return any(rx.search(text) for _n, rx in PATH_PATTERNS)
+
+
+def redact_paths(text):
+    """Replace local absolute paths with <LOCAL_PATH>. Returns (text, number of replacements)."""
+    total = 0
+    for _name, rx in PATH_PATTERNS:
+        text, n = rx.subn(PLACEHOLDER, text)
+        total += n
+    return text, total

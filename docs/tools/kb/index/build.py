@@ -20,8 +20,8 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 import hygiene  # noqa: E402
 import validate_frontmatter as vf  # noqa: E402
 
-BUILDER_VERSION = "1"
-SCHEMA_VERSION = "1"
+BUILDER_VERSION = "2"
+SCHEMA_VERSION = "2"
 CHUNK_CAP = 1800
 STATUSES = ("built", "designed", "proposed", "mixed")
 DOC_REPO = "draqen-docs"
@@ -31,15 +31,17 @@ STATUS_REL = "docs/tools/kb/status.json"
 CATALOGUE_FILES = ("catalogs-snapshot/README.md", "catalogs-snapshot/permissions.merged.md",
                    "catalogs-snapshot/events.merged.md")
 
-COLUMNS = ("chunk_id", "doc_id", "title", "section_path", "feature_ids", "status", "status_basis", "audience",
+COLUMNS = ("chunk_id", "doc_id", "title", "section_path", "feature_ids", "status", "declared_status", "status_basis", "audience",
            "entitlement", "source_file", "line_start", "line_end", "repo", "commit", "source_kind", "keys", "body")
 
 SCHEMA_SQL = """
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-CREATE TABLE files (source_file TEXT PRIMARY KEY, source_kind TEXT NOT NULL, sha256 TEXT NOT NULL, chunks INTEGER NOT NULL);
+CREATE TABLE files (source_file TEXT PRIMARY KEY, source_kind TEXT NOT NULL, sha256 TEXT NOT NULL, chunks INTEGER NOT NULL,
+  redactions INTEGER NOT NULL DEFAULT 0, op_lines INTEGER NOT NULL DEFAULT -1, op_extracted INTEGER NOT NULL DEFAULT -1);
 CREATE TABLE chunks (
   id INTEGER PRIMARY KEY, chunk_id TEXT NOT NULL UNIQUE, doc_id TEXT NOT NULL, title TEXT NOT NULL,
-  section_path TEXT NOT NULL, feature_ids TEXT NOT NULL, status TEXT NOT NULL, status_basis TEXT NOT NULL,
+  section_path TEXT NOT NULL, feature_ids TEXT NOT NULL, status TEXT NOT NULL, declared_status TEXT NOT NULL,
+  status_basis TEXT NOT NULL,
   audience TEXT NOT NULL, entitlement TEXT NOT NULL, source_file TEXT NOT NULL, line_start INTEGER NOT NULL,
   line_end INTEGER NOT NULL, repo TEXT NOT NULL, commit_sha TEXT NOT NULL, source_kind TEXT NOT NULL,
   keys TEXT NOT NULL, body TEXT NOT NULL);
@@ -213,12 +215,13 @@ def chunk_id(source_file, path, occ, k):
 def base_row(**kw):
     row = {c: "" for c in COLUMNS}
     row.update(line_start=0, line_end=0)
+    row["declared_status"] = ""
     row.update(kw)
     return row
 
 
-def doc_status(rel, fm):
-    """Return (status, basis) per docs/build/KB-TRUTH-RULES.md; never invents built."""
+def doc_declared(rel, fm):
+    """Return (declared status, basis): what the owner front matter says, or a path default."""
     st = fm.get("status") if fm else None
     if st in STATUSES:
         return st, "front_matter"
@@ -229,13 +232,34 @@ def doc_status(rel, fm):
     return "designed", "default"
 
 
+def built_evidence(feats, sj):
+    """A doc may be 'built' only when it names features and status.json says every one of them is built."""
+    if not feats or not sj:
+        return False
+    fs = sj.get("features") or {}
+    return all((fs.get(f) or {}).get("status") == "built" for f in feats)
+
+
+def doc_status(rel, fm, feats=(), sj=None):
+    """Return (effective status, declared status, basis) per docs/build/KB-TRUTH-RULES.md.
+
+    Declared built without evidence is 'unconfirmed': declared built, nothing proves it.
+    """
+    declared, basis = doc_declared(rel, fm)
+    if declared == "built":
+        if built_evidence(list(feats), sj):
+            return "built", declared, "front_matter+status.json"
+        return "unconfirmed", declared, "front_matter:no-evidence"
+    return declared, declared, basis
+
+
 def features_of(fm, rel):
     if fm and isinstance(fm.get("features"), list):
         return sorted({f for f in fm["features"] if re.fullmatch(r"F\d\d", f)})
     return sorted(set(re.findall(r"F\d\d", os.path.basename(rel))))
 
 
-def doc_rows(rel, text):
+def doc_rows(rel, text, sj=None):
     block, _err = vf.split_front_matter(text)
     fm = {}
     if block is not None:
@@ -244,19 +268,21 @@ def doc_rows(rel, text):
     h1, pieces = chunk_markdown(text, stem)
     title = fm.get("title") if isinstance(fm.get("title"), str) and fm.get("title") else (h1 or stem)
     doc_id = fm.get("id") if isinstance(fm.get("id"), str) and fm.get("id") else rel[len("docs/"):-3]
-    status, basis = doc_status(rel, fm)
+    feats = features_of(fm, rel)
+    status, declared, basis = doc_status(rel, fm, feats, sj)
     audience = fm.get("audience") if fm.get("audience") in ("internal", "customer") else "internal"
     ent = fm.get("entitlement") if isinstance(fm.get("entitlement"), str) else ""
-    feats = features_of(fm, rel)
     rows = []
     for path, occ, k, body, ls, le in pieces:
         rows.append(base_row(chunk_id=chunk_id(rel, path, occ, k), doc_id=doc_id, title=title, section_path=path,
-                             feature_ids=",".join(feats), status=status, status_basis=basis, audience=audience,
+                             feature_ids=",".join(feats), status=status, declared_status=declared, status_basis=basis, audience=audience,
                              entitlement=ent, source_file=rel, line_start=ls, line_end=le, repo=DOC_REPO,
                              source_kind="doc", keys=" ".join([doc_id] + feats), body=body))
     return rows
 
 
+_PATH_KEY = re.compile(r"^  (?:\"(/[^\"]*)\"|'(/[^']*)'|(/[^\s\"']*?))\s*:\s*(?:\{.*\}\s*)?(?:#.*)?$")
+_OP_ID = re.compile(r"^[^#\n]*?[\"']?\boperationId[\"']?\s*:", re.M)
 _OP_KEYS = ("operationId", "summary", "description", "x-permissions", "x-cost", "x-entitlement", "x-idempotent")
 _METHODS = ("get", "put", "post", "patch", "delete", "head", "options")
 
@@ -300,12 +326,12 @@ def contract_rows(rel, text, kind="contract", on_main=True):
             continue
         if top == "paths":
             if ind == 2:
-                m = re.match(r"^  (/\S*?):\s*$", ln)
-                path_key = m.group(1) if m else None
+                m = _PATH_KEY.match(ln)
+                path_key = (m.group(1) or m.group(2) or m.group(3)) if m else None
                 method = None
                 marks.append(i)
             elif ind == 4 and path_key:
-                m = re.match(r"^    (get|put|post|patch|delete|head|options):", ln)
+                m = re.match(r"^    [\"']?(get|put|post|patch|delete|head|options)[\"']?\s*:", ln)
                 if m:
                     ops.append((path_key, m.group(1), i))
                 marks.append(i)
@@ -433,14 +459,24 @@ def unit_rows(csv_text, status_text):
 
 
 def hygiene_filter(rows, source_file):
-    keep, skipped = [], []
+    """Redact local paths in place; drop chunks that look like secrets. Returns (rows, skipped, redactions)."""
+    keep, skipped, red = [], [], 0
     for r in rows:
+        for f in ("title", "section_path", "body", "keys", "doc_id"):
+            r[f], n = hygiene.redact_paths(r[f])
+            red += n
         reasons = hygiene.scan(r["body"] + "\n" + r["title"] + "\n" + r["section_path"])
         if reasons:
             skipped.append((source_file, r["line_start"], r["line_end"], ",".join(reasons)))
         else:
             keep.append(r)
-    return keep, skipped
+    return keep, skipped, red
+
+
+def contract_stats(rel, text, rows):
+    lines = len(_OP_ID.findall(text))
+    got = sum(1 for r in rows if not r["doc_id"].startswith("schema:"))
+    return lines, got
 
 
 # ---------------------------------------------------------------- inputs
@@ -481,20 +517,29 @@ def read_text(path):
 def collect(docs_root, api):
     """Return sorted list of (key, kind, sha, loader) where loader() -> rows."""
     items = []
+    csv_p, st_p = os.path.join(docs_root, CSV_REL), os.path.join(docs_root, STATUS_REL)
+    sj = None
+    if os.path.exists(st_p):
+        try:
+            sj = json.loads(read_text(st_p))
+        except ValueError:
+            sj = None
     for rel in vf.list_docs(docs_root):
         text = read_text(os.path.join(docs_root, rel))
-        items.append((rel, "doc", sha256(text), (lambda r=rel, t=text: doc_rows(r, t))))
-    csv_p, st_p = os.path.join(docs_root, CSV_REL), os.path.join(docs_root, STATUS_REL)
+        blk, _e = vf.split_front_matter(text)
+        fm = vf.parse_block(blk)[0] if blk is not None else {}
+        ev = "1" if built_evidence(features_of(fm, rel), sj) else "0"
+        items.append((rel, "doc", sha256(ev + "\0" + text), (lambda r=rel, t=text: doc_rows(r, t, sj)), None))
     if os.path.exists(csv_p) and os.path.exists(st_p):
         ct, stx = read_text(csv_p), read_text(st_p)
-        items.append((CSV_REL, "unit", sha256(ct + "\0" + stx), (lambda: unit_rows(ct, stx))))
+        items.append((CSV_REL, "unit", sha256(ct + "\0" + stx), (lambda: unit_rows(ct, stx)), None))
     if api:
         for rel in api.list():
             text = api.read(rel)
             if rel.startswith("contract/"):
-                items.append(("api:" + rel, "contract", sha256(("main\0" if api.ref else "tree\0") + text), (lambda r=rel, t=text: contract_rows(r, t, on_main=bool(api.ref)))))
+                items.append(("api:" + rel, "contract", sha256(("main\0" if api.ref else "tree\0") + text), (lambda r=rel, t=text: contract_rows(r, t, on_main=bool(api.ref))), text))
             else:
-                items.append(("api:" + rel, "catalogue", sha256(text), (lambda r=rel, t=text: catalogue_rows(r, t))))
+                items.append(("api:" + rel, "catalogue", sha256(text), (lambda r=rel, t=text: catalogue_rows(r, t)), None))
     return sorted(items, key=lambda x: x[0])
 
 
@@ -519,8 +564,9 @@ def load_prev(path, cfg):
             return {}
         prev = {}
         cols = ", ".join("commit_sha" if c == "commit" else c for c in COLUMNS)
-        for key, sha, _kind in db.execute("SELECT source_file, sha256, source_kind FROM files"):
-            prev[key] = [sha, [], []]
+        for key, sha, _kind, red, ol, oe in db.execute(
+                "SELECT source_file, sha256, source_kind, redactions, op_lines, op_extracted FROM files"):
+            prev[key] = [sha, [], [], (red, ol, oe)]
         for row in db.execute("SELECT %s FROM chunks ORDER BY id" % cols):
             r = dict(zip(COLUMNS, row))
             prev_key = _file_key(r["source_kind"], r["source_file"])
@@ -545,17 +591,26 @@ def build(docs_root, out, api_root=None, api_ref=None, prev_path=None, commit=No
     items = collect(docs_root, api)
     all_rows, all_skipped, files = [], [], []
     reused = rebuilt = 0
-    for key, kind, sha, loader in items:
+    mismatches = []
+    for key, kind, sha, loader, ctext in items:
         if key in prev and prev[key][0] == sha:
-            rows, skipped = prev[key][1], prev[key][2]
+            rows, skipped, (red, ol, oe) = prev[key][1], prev[key][2], prev[key][3]
             reused += 1
         else:
-            rows, skipped = hygiene_filter(loader(), key[4:] if key.startswith("api:") else key)
+            raw = loader()
+            ol = oe = -1
+            if ctext is not None:
+                ol, oe = contract_stats(key, ctext, raw)
+            rows, skipped, red = hygiene_filter(raw, key[4:] if key.startswith("api:") else key)
             rebuilt += 1
-        files.append((key, kind, sha, len(rows)))
+        if ol != oe:
+            mismatches.append("%s:operationId=%d,extracted=%d" % (key[4:], ol, oe))
+            print("WARNING: %s has %d operationId lines but %d extracted operations" % (key, ol, oe), file=log)
+        files.append((key, kind, sha, len(rows), red, ol, oe))
         all_rows.extend(rows)
         all_skipped.extend(skipped)
     for r in all_rows:
+        r["declared_status"] = r["declared_status"] or r["status"]
         r["commit"] = api.commit if (api and r["repo"] == API_REPO) else docs_commit
     all_rows.sort(key=lambda r: (r["source_file"], r["line_start"], r["line_end"], r["chunk_id"]))
     all_skipped.sort()
@@ -568,7 +623,7 @@ def build(docs_root, out, api_root=None, api_ref=None, prev_path=None, commit=No
     db = sqlite3.connect(tmp)
     db.executescript("PRAGMA page_size=16384; PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;")
     db.executescript(SCHEMA_SQL)
-    db.executemany("INSERT INTO files VALUES (?,?,?,?)", files)
+    db.executemany("INSERT INTO files VALUES (?,?,?,?,?,?,?)", files)
     cols = ", ".join("commit_sha" if c == "commit" else c for c in COLUMNS)
     db.executemany("INSERT INTO chunks (id, %s) VALUES (?, %s)" % (cols, ",".join("?" * len(COLUMNS))),
                    [(i + 1,) + tuple(r[c] for c in COLUMNS) for i, r in enumerate(all_rows)])
@@ -580,7 +635,7 @@ def build(docs_root, out, api_root=None, api_ref=None, prev_path=None, commit=No
     for r in all_rows:
         counts[r["source_kind"]] = counts.get(r["source_kind"], 0) + 1
     srcs = {}
-    for _k, kind, _s, _n in files:
+    for _k, kind, _s, _n, _r, _a, _b in files:
         srcs[kind] = srcs.get(kind, 0) + 1
     meta = {
         "schema_version": SCHEMA_VERSION, "builder_version": BUILDER_VERSION, "config_hash": cfg,
@@ -589,6 +644,9 @@ def build(docs_root, out, api_root=None, api_ref=None, prev_path=None, commit=No
         "source_files": json.dumps(srcs, sort_keys=True), "chunks_by_kind": json.dumps(counts, sort_keys=True),
         "chunks_total": str(len(all_rows)), "skipped_total": str(len(all_skipped)),
         "hygiene_version": hygiene.HYGIENE_VERSION,
+        "path_redactions_total": str(sum(f[4] for f in files)),
+        "contract_op_mismatches": json.dumps(sorted(mismatches)),
+        "contract_ops_total": str(sum(f[6] for f in files if f[6] >= 0)),
     }
     db.executemany("INSERT INTO meta VALUES (?,?)", sorted(meta.items()))
     db.commit()
