@@ -21,7 +21,7 @@ import hygiene  # noqa: E402
 import statusdb  # noqa: E402
 import validate_frontmatter as vf  # noqa: E402
 
-BUILDER_VERSION = "3"
+BUILDER_VERSION = "4"
 SCHEMA_VERSION = "3"
 CHUNK_CAP = 1800
 STATUSES = ("built", "designed", "proposed", "mixed")
@@ -55,6 +55,16 @@ CREATE TABLE skipped (source_file TEXT NOT NULL, line_start INTEGER NOT NULL, li
 CREATE VIRTUAL TABLE chunks_fts USING fts5(title, section_path, body, keys, content='chunks', content_rowid='id',
   tokenize='porter unicode61');
 """
+
+
+# Tooling docs about the KB itself (the eval questions, the demo script) repeat the demo and eval queries word for word, so they
+# would rank first for exactly those queries. They are not product knowledge and are not indexed. Entries are repo-relative
+# paths; a trailing slash means a directory. docs/tools/kb/README.md and docs/tools/kb/mcp/README.md stay indexed.
+INDEX_EXCLUDE = ("docs/tools/kb/eval/", "docs/tools/kb/DEMO.md")
+
+
+def excluded(rel):
+    return any(rel == e or (e.endswith("/") and rel.startswith(e)) for e in INDEX_EXCLUDE)
 
 
 def sha256(data):
@@ -534,6 +544,8 @@ def collect(docs_root, api):
         except ValueError:
             sj = None
     for rel in vf.list_docs(docs_root):
+        if excluded(rel):
+            continue
         text = read_text(os.path.join(docs_root, rel))
         blk, _e = vf.split_front_matter(text)
         fm = vf.parse_block(blk)[0] if blk is not None else {}

@@ -28,9 +28,9 @@ python3 docs/tools/kb/index/build.py --docs-root . --out kb-index.sqlite
 ```
 Result (about 5 seconds):
 ```
-chunks=14131 skipped=0 files=470 reused=0 rebuilt=470 api=no
+chunks=14118 skipped=0 files=468 reused=0 rebuilt=468 api=no
 ```
-Say: docs, work units and feature status are indexed; `api=no` means the contract is not in this index (see question 5). A second build reuses unchanged files and gives the same hash.
+Say: the demo and eval files themselves are not indexed (`INDEX_EXCLUDE` in the builder), so the demo queries cannot find their own script. Docs, work units and feature status are indexed; `api=no` means the contract is not in this index (see question 5). A second build reuses unchanged files and gives the same hash.
 
 ## 2. Register the server (1 minute)
 
@@ -62,13 +62,14 @@ Say: the index never turns missing evidence into "not built" or into "built". It
 
 **Q3. Which ADR chose the UI component library? A designed-not-built answer.** Call `kb_search {"query": "Which ADR chose the UI component library", "limit": 2}`.
 ```
+I cannot confirm this is built. No source mentions chose, so I cannot confirm it exists.
 designed/proposed, not built: docs/adr/016-ui-component-foundation.md.
 
 1. ADR-016: UI component foundation (React Aria Components + plain CSS) and native app route
-   docs/adr/016-ui-component-foundation.md:3-5 | section: ADR-016: ... | status: designed | kind: doc | commit: ac2342be37c2
+   docs/adr/016-ui-component-foundation.md:3-5 | section: ADR-016: ... | status: designed | kind: doc | commit: 4e24a92f4866
    Status: **Accepted** for decisions 1 to 4 (owner, Dec 9 2026, batch 56). ...
 ```
-Say: the decision is accepted by the owner, so the answer is right. But a doc is not code: the status line says `designed`, not `built`, until the units that implement it are built. Every hit has file, line range, section and commit.
+Say: the right document is first, with file, lines, section and commit. It is `designed`, not `built`: an accepted decision is not code. Be honest about the first line: it is a false alarm. The word "chose" does not appear in the two hits, and the prefix rule (a query term found in no hit) fires. The rule is deliberately cautious and can be wrong on natural-language questions; the hits below it are still the right ones.
 
 **Q4. Negative questions: things that do not exist.** Call `kb_status {"ref": "F99-U01"}`.
 ```
@@ -77,22 +78,26 @@ No unit or feature 'F99-U01' in the index. Nothing is guessed. Use kb_search to 
 ```
 Then `kb_search {"query": "Does Draqen have a blockchain audit ledger?", "limit": 2}`:
 ```
+I cannot confirm this is built. No source mentions blockchain, so I cannot confirm it exists.
 designed/proposed, not built: docs/review/simplification-evidence-ledger.md.
 
 1. Simplification evidence ledger
    docs/review/simplification-evidence-ledger.md:48-48 | ... | status: proposed | kind: doc | ...
 ```
-Say: keyword search returns the nearest text (a word match on "ledger", nothing about a blockchain). The answer is only trustworthy because the status prefix says "not built" and the hit is a review note. The reader must look at the hit before concluding anything; the eval checks that no built result is returned for such questions.
+Say: the first line is the verdict: no source mentions "blockchain". The hit below is only a word match on "ledger" in a review note. The eval requires this verdict for every negative question and also fails if a built result shows up that does not name the subject.
 
 **Q5. The contract-less limitation.** Call `kb_search {"query": "createIssue operation permission", "limit": 2}` on this docs-only index:
 ```
+I cannot confirm this is built. No source mentions permission, so I cannot confirm it exists.
 designed/proposed, not built: docs/review/ui-design-round2/APPLY-PLAN.md, docs/ui/issue-create.md.
 
 1. UI: Create issue (modal, inline, sub-issue) (draft v0.1)
    docs/ui/issue-create.md:61-64 | ... | status: designed | kind: doc | ...
 ```
-Say honestly: without the api checkout there is no `contract/issues.yaml` in the index, so the answer comes from UI and feature docs, not from the operation. With `--api-root` the contract is indexed and the operation is found; with the contract in the index the question "which operation creates a webhook" returns:
+Say honestly: without the api checkout there is no `contract/issues.yaml` in the index, so the answer comes from UI docs, not from the operation, and the verdict line says so by naming the word that nothing matched. With `--api-root` the contract is indexed; the question "Which operation creates a webhook?" then returns:
 ```
+designed/proposed, not built: contract/webhooks-apikeys-oauth.yaml.
+
 1. createWebhook
    contract/webhooks-apikeys-oauth.yaml:25-45 | section: webhooks-apikeys-oauth > POST /webhooks | status: designed | kind: contract | ...
    POST /webhooks operationId: createWebhook ... x-permissions: [webhook.manage] x-cost: { base: 5 } ...
@@ -104,15 +109,15 @@ Say honestly: without the api checkout there is no `contract/issues.yaml` in the
 ```
 python3 docs/tools/kb/eval/run_eval.py --db kb-index.sqlite
 ```
-Result on the docs-only index:
+Result on the docs-only index at this commit (the gate is RED today: hit@3 is under 0.80, see the PR):
 ```
 KB eval: 70 questions, 64 evaluated (api contract not in this index)
 positive search questions: 46 | status questions: 13 | negative questions: 6
-hit@1 0.6739  hit@3 0.8478  hit@5 0.8478  MRR 0.7464
+hit@1 0.5435  hit@3 0.7391  hit@5 0.7826  MRR 0.6366
 status correctness 1.0  negative correctness 1.0
 skipped (need the api contract): NG07, CT01, CT02, CT03, CT04, CT05
 ...
-RESULT: PASS
+RESULT: FAIL (hit@3 0.7391 is below 0.8)
 ```
 Say: the failing questions are listed with their top three results, and CI fails when hit@3 drops under 0.80, status correctness under 0.90, or any negative question is answered as if the thing existed. Add `--api-root <DRAQEN_API_ROOT> --api-ref origin/main` to include the six contract questions.
 

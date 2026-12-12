@@ -19,10 +19,13 @@ MAX_TOKENS = 24
 # they lift contract chunks, so "which operation creates a webhook" finds createWebhook before prose that mentions it.
 CONTRACT_HINTS = frozenset(("operation", "operations", "endpoint", "endpoints", "operationid", "route", "routes"))
 CONTRACT_BONUS = 4.0
+# Several chunks of one section (long sections are split) count as one result; fetch extra rows so the list is still full.
+OVERFETCH = 4
 # Question words carry no signal in an OR query and drown the content words; dropped only when something else remains.
 STOPWORDS = frozenset("a an and are as at be been by can could did do does for from has have how i if in is it its of on or "
                       "should so than that the their there these this to us was we were what when where which who whom whose why "
-                      "will with would you your".split())
+                      "will with would you your "
+                      "built exist exists implemented available shipped done have has".split())
 FIELDS = ("chunk_id", "doc_id", "title", "section_path", "feature_ids", "status", "declared_status", "status_basis", "audience",
           "entitlement", "source_file", "line_start", "line_end", "repo", "commit_sha", "source_kind", "body")
 
@@ -37,6 +40,51 @@ def connect(path):
 
 def contract_intent(query):
     return isinstance(query, str) and any(t.lower() in CONTRACT_HINTS for t in (m.group(0) for m in _TOKEN.finditer(query)))
+
+
+def distinctive_terms(query):
+    """Lower-cased content words of a query (no question words, no operation words), in order, without duplicates."""
+    if not isinstance(query, str):
+        return []
+    toks = [m.group(0).lower() for m in _TOKEN.finditer(query)][:MAX_TOKENS]
+    out = [t for t in toks if t not in STOPWORDS and t not in CONTRACT_HINTS]
+    return list(dict.fromkeys(out))
+
+
+def term_in(term, text):
+    """True when text (lower case) contains the term or a word sharing its stem (first 5 characters)."""
+    stem = term[:5] if len(term) > 5 else term
+    return stem in text
+
+
+PROXIMITY = 6
+_WORD = re.compile(r"[^\W_]+", re.UNICODE)
+CORPUS_NAMES = frozenset(("draqen",))
+
+
+def _near(terms, text):
+    """True when every term (by stem) occurs within PROXIMITY consecutive words of the text."""
+    words = _WORD.findall(text)
+    pos = {t: [i for i, w in enumerate(words) if term_in(t, w)] for t in terms}
+    if any(not v for v in pos.values()):
+        return False
+    first = min(terms, key=lambda t: len(pos[t]))
+    for i in pos[first]:
+        if all(any(abs(j - i) <= PROXIMITY for j in pos[t]) for t in terms):
+            return True
+    return False
+
+
+def missing_terms(query, texts):
+    """Distinctive query terms (the product name excluded) not found together: [] when some text has all of them within
+    PROXIMITY words, else the terms no text has at all, else all of them (they occur only apart from each other)."""
+    terms = [t for t in distinctive_terms(query) if t not in CORPUS_NAMES]
+    if not terms:
+        return []
+    low = [t.lower() for t in texts]
+    if any(_near(terms, x) for x in low):
+        return []
+    return [t for t in terms if not any(term_in(t, x) for x in low)] or terms
 
 
 def sanitize(query):
@@ -85,9 +133,16 @@ def search(db, query, feature=None, status=None, audience=None, source_kind=None
     bonus = " - CASE WHEN c.source_kind = 'contract' THEN %s ELSE 0 END" % CONTRACT_BONUS if contract_intent(query) else ""
     sql = ("SELECT c.*, bm25(chunks_fts, %s)%s AS rank FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
            "WHERE %s ORDER BY rank, c.id LIMIT ?" % (", ".join(str(w) for w in BM25_WEIGHTS), bonus, " AND ".join(where)))
-    out = []
-    for r in db.execute(sql, args + [limit]):
+    out, seen = [], set()
+    for r in db.execute(sql, args + [limit * OVERFETCH]):
+        key = (r["source_file"], r["section_path"])
+        if key in seen:
+            continue
+        seen.add(key)
+        if len(out) >= limit:
+            break
         d = _row(r, with_body=not snippet)
+        d["_text"] = " ".join((r["title"], r["section_path"], r["body"], r["keys"])).lower()
         if snippet:
             d["snippet"] = _snippet(r["body"])
         d["score"] = round(-r["rank"], 6)

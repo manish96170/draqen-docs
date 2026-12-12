@@ -375,6 +375,19 @@ class BuildTests(Base):
                          "WHERE section_path = 'Issues core > Create'").fetchone()
         self.assertEqual(row, ("f04-issues", "designed", "internal", "none", "draqen-docs", "c0ffee", "doc"))
 
+    def test_index_exclude_list(self):
+        write(self.root, "docs/tools/kb/DEMO.md", "# Demo\n\nZebracorn demo query.\n")
+        write(self.root, "docs/tools/kb/eval/README.md", "# Eval\n\nZebracorn eval query.\n")
+        write(self.root, "docs/tools/kb/README.md", "# KB overview\n\nOverview text.\n")
+        self.assertTrue(build.excluded("docs/tools/kb/eval/questions.yaml") and build.excluded("docs/tools/kb/DEMO.md"))
+        self.assertFalse(build.excluded("docs/tools/kb/README.md") or build.excluded("docs/tools/kb/mcp/README.md"))
+        db = sqlite3.connect(self.build())
+        files = {r[0] for r in db.execute("SELECT DISTINCT source_file FROM chunks")}
+        self.assertIn("docs/tools/kb/README.md", files)
+        self.assertNotIn("docs/tools/kb/DEMO.md", files)
+        self.assertNotIn("docs/tools/kb/eval/README.md", files)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM chunks WHERE body LIKE '%Zebracorn%'").fetchone()[0], 0)
+
     def test_deterministic(self):
         a = self.build("a.sqlite")
         b = self.build("b.sqlite")

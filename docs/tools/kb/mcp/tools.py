@@ -12,6 +12,9 @@ SEARCH_DEFAULT, SEARCH_MAX = 5, 20
 RELATED_DEFAULT, RELATED_MAX = 10, 30
 GET_MAX_CHARS = 20000
 REF_MAX = 300
+NO_MATCH = "I cannot confirm this is built. No source mentions %s, so I cannot confirm it exists."
+NO_MATCH_APART = ("I cannot confirm this is built. No single passage mentions %s together (they occur only in different places), "
+                     "so treat the hits below as nearby text, not as proof.")
 STATUSES = ["built", "designed", "proposed", "mixed", "contract", "unconfirmed"]
 AUDIENCES = ["internal", "customer"]
 FEATURE_RX = re.compile(r"[Ff]\d\d")
@@ -118,14 +121,21 @@ def kb_search(db, a):
         i["snippet"] = h["snippet"]
         i["score"] = h["score"]
         items.append(i)
+    missing = S.missing_terms(a["query"], [h["_text"] for h in hits]) if hits else []
     if not items:
         return ("No match in the knowledge base index. Nothing found is not evidence that something is built or not built.",
                 {"query": a["query"], "count": 0, "results": []})
     lines = []
     for n, i in enumerate(items, 1):
         lines.append("%d. %s\n   %s\n   %s%s" % (n, i["title"], _cite(i), i["snippet"], ("\n   truth: " + i["truth"]) if i["truth"] else ""))
-    text = _wrap(T.prefix_for(items), "\n".join(lines))
-    return text, {"query": a["query"], "count": len(items), "limit": limit, "results": items}
+    prefix = T.prefix_for(items)
+    if missing:
+        texts = [h["_text"] for h in hits]
+        absent = [t for t in missing if not any(S.term_in(t, x) for x in texts)]
+        note = (NO_MATCH % ", ".join(absent)) if absent else (NO_MATCH_APART % ", ".join(missing))
+        prefix = note + ("\n" + prefix if prefix else "")
+    text = _wrap(prefix, "\n".join(lines))
+    return text, {"query": a["query"], "count": len(items), "limit": limit, "results": items, "no_match_terms": missing}
 
 
 def _chunk_text(c):

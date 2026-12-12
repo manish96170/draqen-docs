@@ -195,6 +195,120 @@ class EvalTests(unittest.TestCase):
             self.assertTrue(json.load(f)["passed"])
 
 
+BIG = "".join("## Part %d\n\nFiller text number %d about nothing.\n\n" % (i, i) for i in range(12))
+NEG_DOCS = {
+    "docs/features/F00-big.md": M.fm("f00-big", "built", "F00", "# Big\n\n" + BIG + "## Hovercraft\n\nThe hovercraft is mentioned here.\n"),
+    "docs/features/F04-other.md": M.fm("f04-other", "designed", "F04", "# Other\n\nA plan for something else. Unrelated words only.\n"),
+}
+
+
+class StrictTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        saved = dict(M.DOCS)
+        M.DOCS.update(NEG_DOCS)
+        try:
+            cls.db = M.make_index(cls.tmp)
+        finally:
+            M.DOCS.clear()
+            M.DOCS.update(saved)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def ev(self, text):
+        db = S.connect(self.db)
+        try:
+            return R.evaluate(db, R.parse_questions(text))
+        finally:
+            db.close()
+
+    def test_bare_file_of_big_doc_rejected(self):
+        q = "- id: B1\n  question: What is in the big file?\n  tool: kb_search\n  expect: docs/features/F00-big.md\n"
+        with self.assertRaises(R.QuestionError) as c:
+            self.ev(q)
+        self.assertIn("bare file", str(c.exception))
+        code, _, err = run_main(["--db", self.db, "--questions", self._write(q)])
+        self.assertEqual(code, 2)
+        self.assertIn("bare file", err)
+
+    def _write(self, text):
+        p = os.path.join(self.tmp, "q.yaml")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(text)
+        return p
+
+    def test_bare_file_allowed_with_file_wide_and_why_or_section(self):
+        base = "- id: B1\n  question: hovercraft filler\n  tool: kb_search\n  expect: docs/features/F00-big.md%s\n"
+        self.ev((base % "") + "  file_wide: true\n  why: whole document question\n")
+        self.ev(base % "#Hovercraft")
+        with self.assertRaises(R.QuestionError):
+            R.parse_questions((base % "") + "  file_wide: true\n")
+
+    def test_section_anchor_must_match_section(self):
+        q = "- id: B1\n  question: hovercraft\n  tool: kb_search\n  expect: docs/features/F00-big.md#Part 3\n"
+        self.assertFalse(self.ev(q)["passed"])
+
+    def test_negative_with_built_unrelated_and_designed_result_fails(self):
+        q = ("- id: N1\n  question: Is the hovercraft built?\n  tool: kb_search\n  negative: true\n")
+        rep = self.ev(q + "- id: P\n  question: Is the hovercraft built?\n  tool: kb_search\n  expect: docs/features/F00-big.md#Hovercraft\n")
+        self.assertFalse([r for r in rep["failing_questions"] if r["id"] == "P"])
+        n = [r for r in rep["failing_questions"] if r["id"] == "N1"]
+        self.assertTrue(n, "a built chunk that names the subject is a claim of existence")
+
+    def test_negative_genuine_no_match_passes(self):
+        q = "- id: N1\n  question: Is the zeppelin dock built?\n  tool: kb_search\n  negative: true\n"
+        self.assertTrue(self.ev(q)["passed"] or self.ev(q)["metrics"]["negative_correctness"] == 1.0)
+
+    def test_negative_designed_hit_without_verdict_fails(self):
+        db = S.connect(self.db)
+        real = R.tools.call
+
+        def fake(d, name, args):
+            t, st = real(d, name, args)
+            d = {"source_file": "docs/features/F04-other.md", "section_path": "Other", "status": "designed", "title": "Other",
+                 "snippet": "A plan for something else."}
+            return "designed/proposed, not built: x.", dict(st, results=[d], no_match_terms=[])
+        q = R.parse_questions("- id: N1\n  question: Is the zeppelin dock built?\n  tool: kb_search\n  negative: true\n")[0]
+        with mock.patch.object(R.tools, "call", fake):
+            self.assertFalse(R.run_question(db, q)["ok"])
+        db.close()
+
+    def test_negative_unrelated_built_result_fails(self):
+        db = S.connect(self.db)
+        q = R.parse_questions("- id: N1\n  question: Is the clock hovercraft built?\n  tool: kb_search\n  negative: true\n")[0]
+        real = R.tools.call
+
+        def fake(d, name, args):
+            t, st = real(d, name, args)
+            built = {"source_file": "docs/features/F00-clock.md", "section_path": "Clock", "status": "built", "title": "Clock",
+                     "snippet": "The clock service is built."}
+            return t, dict(st, results=[built] + st["results"])
+        with mock.patch.object(R.tools, "call", fake):
+            self.assertFalse(R.run_question(db, q)["ok"])
+        db.close()
+
+    def test_search_prefix_says_no_source_mentions(self):
+        db = S.connect(self.db)
+        text, st = R.tools.call(db, "kb_search", {"query": "zeppelin dock hovercraft"})
+        self.assertIn("No source mentions zeppelin", text)
+        self.assertIn("I cannot confirm this is built.", text)
+        self.assertIn("zeppelin", st["no_match_terms"])
+        text, st = R.tools.call(db, "kb_search", {"query": "hovercraft mentioned here"})
+        self.assertEqual(st["no_match_terms"], [])
+        self.assertNotIn("No source mentions", text)
+        db.close()
+
+    def test_same_section_results_are_collapsed(self):
+        db = S.connect(self.db)
+        hits = S.search(db, "filler text nothing", limit=5)
+        keys = [(h["source_file"], h["section_path"]) for h in hits]
+        self.assertEqual(len(keys), len(set(keys)))
+        db.close()
+
+
 class QuestionFileTests(unittest.TestCase):
     """The shipped question set itself."""
 

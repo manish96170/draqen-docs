@@ -26,10 +26,12 @@ import tools  # noqa: E402
 DEFAULT_QUESTIONS = os.path.join(HERE, "questions.yaml")
 THRESHOLDS = {"hit3": 0.80, "status": 0.90, "negative": 1.0}
 TOOLS = ("kb_search", "kb_status")
-KEYS = ("id", "question", "tool", "args", "expect", "status", "negative", "api", "absent")
+KEYS = ("id", "question", "tool", "args", "expect", "status", "negative", "api", "absent", "file_wide", "why")
 STATUS_WORDS = ("built", "designed", "proposed", "mixed", "contract", "unconfirmed", "in_progress", "not_confirmed", "undecidable",
                 "unknown", "partly_built")
 SEARCH_LIMIT = 5
+MAX_BARE_FILE_CHUNKS = 8
+IGNORED_SUBJECT = frozenset(("draqen", "have", "there", "exist", "exists", "built", "build"))
 ID_RX = re.compile(r"[A-Za-z][A-Za-z0-9_-]*")
 
 
@@ -97,7 +99,7 @@ def _check(q, seen):
     seen.add(q["id"])
     if q["tool"] not in TOOLS:
         errs.append("tool must be one of %s" % ", ".join(TOOLS))
-    for k in ("negative", "api"):
+    for k in ("negative", "api", "file_wide"):
         if k in q:
             if q[k] not in ("true", "false"):
                 errs.append("%r must be true or false" % k)
@@ -120,6 +122,8 @@ def _check(q, seen):
         errs.append("status must be one of %s" % ", ".join(STATUS_WORDS))
     q["absent"] = [p.strip().lower() for p in q["absent"].split("|") if p.strip()] if "absent" in q else []
     q["expect"] = [p.strip() for p in q["expect"].split("|") if p.strip()] if "expect" in q else []
+    if q["file_wide"] and not q.get("why"):
+        errs.append("file_wide: true needs a why: explanation")
     if q["absent"] and not q["negative"]:
         errs.append("absent is only for negative questions")
     if q["negative"]:
@@ -154,7 +158,7 @@ def run_question(db, q):
         status = st["status"] if st.get("found") else "unknown"
         r["got_status"] = status
         if q["negative"]:
-            r["ok"] = (not st.get("found")) and T.CANNOT_CONFIRM in text
+            r["ok"] = (not st.get("found") or status in ("not_confirmed", "unknown")) and T.CANNOT_CONFIRM in text
         else:
             r["expected_status"] = q["status"]
             r["ok"] = status == q["status"] and _truth_ok(status, text)
@@ -170,7 +174,10 @@ def run_question(db, q):
             claims = [x for x in top if any(t in " ".join((x["title"], x["section_path"], x["snippet"])).lower() for t in q["absent"])]
         else:
             claims = [x for x in top if x["status"] == "built"]
-        r["ok"] = not claims and (not res or T.CANNOT_CONFIRM in text or T.NOT_BUILT in text)
+        verdict = (not res) or bool(st.get("no_match_terms"))
+        subject = [t for t in S.distinctive_terms(q["args"].get("query", "")) if t not in IGNORED_SUBJECT]
+        built = [x for x in top if x["status"] == "built" and not all(S.term_in(t, x["snippet"].lower()) for t in subject)]
+        r["ok"] = verdict and not built and not claims and (not res or T.CANNOT_CONFIRM in text)
         return r
     rank = next((i + 1 for i, x in enumerate(res) if any(matches(x, p) for p in q["expect"])), None)
     r["rank"] = rank
@@ -187,7 +194,25 @@ def _rate(n, d):
     return round(n / d, 4) if d else None
 
 
+def check_expectations(db, questions):
+    """Reject a bare-file expectation for a file with more than MAX_BARE_FILE_CHUNKS chunks unless the question is file_wide."""
+    errs = []
+    for q in questions:
+        if q["negative"] or q["file_wide"]:
+            continue
+        for p in q["expect"]:
+            if "#" in p or "*" in p:
+                continue
+            n = db.execute("SELECT COUNT(*) FROM chunks WHERE source_file = ?", (p,)).fetchone()[0]
+            if n > MAX_BARE_FILE_CHUNKS:
+                errs.append("%s: bare file %s has %d chunks (more than %d); use file#section or set file_wide: true with why:"
+                            % (q["id"], p, n, MAX_BARE_FILE_CHUNKS))
+    if errs:
+        raise QuestionError("\n".join(errs))
+
+
 def evaluate(db, questions, thresholds=None):
+    check_expectations(db, questions)
     th = dict(THRESHOLDS, **(thresholds or {}))
     api = (db.execute("SELECT value FROM meta WHERE key='api_included'").fetchone() or ["no"])[0] == "yes"
     run, skipped = [], []
@@ -267,6 +292,11 @@ def main(argv=None):
         return 2
     try:
         db = S.connect(db_path)
+        try:
+            check_expectations(db, questions)
+        except QuestionError as e:
+            print("question file problem:\n%s" % e, file=sys.stderr)
+            return 2
         rep = evaluate(db, questions, {"hit3": a.min_hit3, "status": a.min_status, "negative": a.min_negative})
         db.close()
     finally:

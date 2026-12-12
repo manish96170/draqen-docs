@@ -1,5 +1,6 @@
 # KB eval questions. Format and rules: docs/tools/kb/eval/README.md. Expected sources come from the true source of the answer.
 # Strict subset of YAML: '- key: value' then '  key: value'. 'expect' lists alternatives separated by ' | '; any one in the top 3 counts.
+# Bare-file expectations are allowed only for files with at most 8 chunks; larger files need file#section (or file_wide with why). No question uses file_wide.
 
 # --- units and status (kb_status) ---
 - id: ST01
@@ -105,7 +106,7 @@
 - id: UN01
   question: Which unit adds the tenant resolver and placement cache?
   tool: kb_search
-  expect: docs/tools/work-units/work-units.csv#F00:U43 | docs/features/F00-platform-kit.md | docs/multi-company-deployment.md
+  expect: docs/tools/work-units/work-units.csv#F00:U43 | docs/multi-company-deployment.md#4.3 Placement cache and invalidation | docs/features/F00-platform-kit.md#10. Work units
 - id: UN02
   question: What does the fleet migration runner do?
   tool: kb_search
@@ -113,74 +114,74 @@
 - id: UN03
   question: Where is the partition creator described, and how many days ahead does it create partitions?
   tool: kb_search
-  expect: docs/features/F27-infra-deploy-observability.md | docs/build/lanes/A/HANDOFF.md | docs/db/README.md
+  expect: docs/features/F27-infra-deploy-observability.md#Round 3 alignment | docs/build/lanes/A/HANDOFF.md#partition creator bootstrap
 - id: UN04
   question: Which unit builds the Python SDK?
   tool: kb_search
-  expect: docs/tools/work-units/work-units.csv#F28:U10 | docs/features/F28-sdks-cli-mcp-explorer.md
+  expect: docs/tools/work-units/work-units.csv#F28:U10 | docs/features/F28-sdks-cli-mcp-explorer.md#8.6 Python SDK
 - id: UN05
   question: What tables does the F04 base migration cover for issues core?
   tool: kb_search
-  expect: docs/build/BASE-MIGRATIONS-DESIGN.md | docs/data-model/02-issues-core.md
+  expect: docs/build/BASE-MIGRATIONS-DESIGN.md#1. What each unit creates
 - id: UN06
   question: Which unit is the isolation negative suite N1 to N14?
   tool: kb_search
-  expect: docs/tools/work-units/work-units.csv#F00:U51 | docs/multi-company-deployment.md
+  expect: docs/tools/work-units/work-units.csv#F00:U51 | docs/multi-company-deployment.md#7.1 Negative test suite
 - id: UN07
   question: What is the admission gate and per-company limits unit?
   tool: kb_search
-  expect: docs/tools/work-units/work-units.csv#F00:U47 | docs/multi-company-deployment.md
+  expect: docs/tools/work-units/work-units.csv#F00:U47 | docs/multi-company-deployment.md#10.2 Per-company limits
 
 # --- data model and decisions ---
 - id: DM01
   question: How is tenancy enforced on every business table?
   tool: kb_search
-  expect: docs/data-model/00-conventions.md | docs/adr/001-database.md | docs/data-model/01-identity-access.md
+  expect: docs/data-model/00-conventions.md | docs/multi-company-deployment.md#7. Isolation guarantees
 - id: DM02
   question: Which tables are range partitioned by month?
   tool: kb_search
-  expect: docs/data-model/06-automation-integrations-platform.md | docs/db/README.md | docs/features/F27-infra-deploy-observability.md
+  expect: docs/data-model/06-automation-integrations-platform.md#(PART-M | docs/db/README.md#Conventions summary
 - id: DM03
   question: What is the default sub-issue depth limit?
   tool: kb_search
-  expect: docs/adr/015-work-hierarchy.md | docs/features/F04-issues-core.md
+  expect: docs/adr/015-work-hierarchy.md#5.2 Defaults | docs/adr/015-work-hierarchy.md#2. What the docs already say | docs/features/F04-issues-core.md#7. Business rules
 - id: DM04
   question: Why is there a workspace_members table and who joins it?
   tool: kb_search
-  expect: docs/data-model/01-identity-access.md
+  expect: docs/data-model/01-identity-access.md#3.9 `workspace_members`
 - id: AD01
   question: Which ADR chose the UI component library and what was rejected?
   tool: kb_search
-  expect: docs/adr/016-ui-component-foundation.md
+  expect: docs/adr/016-ui-component-foundation.md#2. Decisions
   status: designed
 - id: AD02
   question: Why did we drop Tailwind and MUI?
   tool: kb_search
-  expect: docs/adr/016-ui-component-foundation.md
+  expect: docs/adr/016-ui-component-foundation.md#2. Decisions
 - id: AD03
   question: What is the authorization model, RBAC with scoped grants?
   tool: kb_search
-  expect: docs/adr/008-authorization.md
+  expect: docs/adr/008-authorization.md#Decision
 - id: AD04
   question: Which database is the default in production, Neon or RDS?
   tool: kb_search
-  expect: docs/adr/011-serverless-architecture.md | docs/adr/001-addendum-neon.md | docs/features/DECISIONS-ANSWERED.md
+  expect: docs/adr/011-serverless-architecture.md#5. Database access modes | docs/adr/011-serverless-architecture.md#11. Amendment Nov 20 | docs/adr/001-addendum-neon.md | docs/features/DECISIONS-ANSWERED.md#Batch 9 (Nov 20)
 - id: AD05
   question: What are the three tenancy tiers, pooled, schema and silo?
   tool: kb_search
-  expect: docs/adr/013-multi-company-tenancy-tiers.md | docs/multi-company-deployment.md
+  expect: docs/adr/013-multi-company-tenancy-tiers.md#2. Decision | docs/multi-company-deployment.md#3.1 Tier definitions
 - id: AD06
   question: What is the local-first sync engine decision?
   tool: kb_search
-  expect: docs/adr/012-ui-sync-engine.md
+  expect: docs/adr/012-ui-sync-engine.md#Decision
 - id: AD07
   question: What does the work hierarchy of initiative, project, epic and issue look like?
   tool: kb_search
-  expect: docs/adr/015-work-hierarchy.md
+  expect: docs/adr/015-work-hierarchy.md#5. Decision (proposed)
 - id: AD08
   question: Which backend language did we choose and why?
   tool: kb_search
-  expect: docs/adr/002-backend-language.md | docs/adr/011-serverless-architecture.md
+  expect: docs/adr/002-backend-language.md#Why Go | docs/adr/002-backend-language.md#Decision | docs/adr/011-serverless-architecture.md#1. Decisions
 
 # --- contract (needs the api repo in the index) ---
 - id: CT01
@@ -206,7 +207,7 @@
 - id: CT05
   question: Which entitlement gates live co-editing of documents, docs.collab?
   tool: kb_search
-  expect: docs/catalogs/permissions.merged.md | docs/16-editions-and-plans.md | catalogs-snapshot/permissions.merged.md
+  expect: docs/catalogs/permissions.merged.md#Plan entitlement keys | docs/16-editions-and-plans.md#Add-ons and live co-editing | catalogs-snapshot/permissions.merged.md#Plan entitlement keys
   api: true
 
 # --- owner decisions and queue ---
@@ -217,7 +218,7 @@
 - id: OQ02
   question: Did the owner approve the AWS and Neon spikes, and when?
   tool: kb_search
-  expect: docs/build/CEO-BOARD.md | docs/features/DECISIONS-ANSWERED.md | docs/build/lanes/A/DECISIONS.md
+  expect: docs/build/CEO-BOARD.md#Owner-question queue | docs/features/DECISIONS-ANSWERED.md#Batch 9 (Nov 20)
 - id: OQ03
   question: What is the question about archived groups in the authz snapshot?
   tool: kb_search
@@ -263,7 +264,7 @@
 - id: PR06
   question: What is the merged-tree rule for contract PRs?
   tool: kb_search
-  expect: docs/build/PARALLEL-LANES.md#Review and merge | docs/build/CI-IMPACT-AND-SCHEDULED-FULL.md
+  expect: docs/build/PARALLEL-LANES.md#Review and merge
 
 # --- testing, CI, truth rules ---
 - id: TS01
@@ -281,7 +282,7 @@
 - id: CI01
   question: How does CI choose which tests to run for a PR?
   tool: kb_search
-  expect: docs/build/CI-IMPACT-AND-SCHEDULED-FULL.md | docs/build/PARALLEL-LANES.md#Testing guide
+  expect: docs/build/CI-IMPACT-AND-SCHEDULED-FULL.md#3. Selection rules | docs/build/PARALLEL-LANES.md#Testing guide
 - id: CI02
   question: What happens when the scheduled full pipeline fails?
   tool: kb_search
@@ -289,7 +290,7 @@
 - id: CI03
   question: What are the CI stages and which ones are required?
   tool: kb_search
-  expect: docs/ci-cd.md#CI stages | docs/ci-cd.md
+  expect: docs/ci-cd.md#3. CI stages
 - id: KT01
   question: What does not_confirmed mean in the KB status?
   tool: kb_search
@@ -303,24 +304,24 @@
 - id: IF01
   question: Which CDK stacks does the deployment have and in what order?
   tool: kb_search
-  expect: docs/features/F27-infra-deploy-observability.md#Stacks and dependency order | docs/ci-cd.md
+  expect: docs/features/F27-infra-deploy-observability.md#6.1 Stacks and dependency order | docs/ci-cd.md#4. Environments and stacks
 - id: IF02
   question: What Lambda runtime and architecture do we use?
   tool: kb_search
-  expect: docs/adr/011-serverless-architecture.md | docs/features/F27-infra-deploy-observability.md
+  expect: docs/adr/011-serverless-architecture.md#1. Decisions | docs/adr/011-serverless-architecture.md#4. Runtime shape on AWS | docs/features/F27-infra-deploy-observability.md#6.5 Compute
 - id: IF03
   question: Which schedules run daily and what do they trigger?
   tool: kb_search
-  expect: docs/features/F27-infra-deploy-observability.md | docs/jobs-and-schedulers.md
+  expect: docs/features/F27-infra-deploy-observability.md#6.4 Queues and schedules | docs/jobs-and-schedulers.md#4. The catalogue
 - id: SD01
   question: Which SDK languages do we ship?
   tool: kb_search
-  expect: docs/features/F28-sdks-cli-mcp-explorer.md | docs/adr/011-serverless-architecture.md | docs/12-api-conventions.md
+  expect: docs/features/F28-sdks-cli-mcp-explorer.md#1. Summary and scope | docs/adr/011-serverless-architecture.md#1. Decisions | docs/12-api-conventions.md#13. SDKs and tools
 - id: SD02
   question: How does the JS SDK handle pagination and what is its package name?
   tool: kb_search
-  expect: docs/features/F28-sdks-cli-mcp-explorer.md
+  expect: docs/features/F28-sdks-cli-mcp-explorer.md#8.5 JS SDK
 - id: SD03
   question: How long is an Idempotency-Key honoured?
   tool: kb_search
-  expect: docs/12-api-conventions.md#Writes | docs/12-api-conventions.md
+  expect: docs/12-api-conventions.md#6. Writes

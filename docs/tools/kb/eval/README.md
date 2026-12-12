@@ -29,7 +29,7 @@ Exit code 0 passes, 1 is under a threshold, 2 is a malformed question file or a 
 | hit@1, hit@3, hit@5 | positive `kb_search` questions: any expected source in the first 1, 3 or 5 results | hit@3 at least 0.80 |
 | MRR | the same questions, 1 / rank of the first expected source | reported |
 | status correctness | questions with `status`: `kb_status` returns that status, or the best expected hit has that effective status, and the answer text carries the truth note ("I cannot confirm this is built" or "designed/proposed, not built") whenever the status is not built | at least 0.90 |
-| negative correctness | questions with `negative: true`: the thing does not exist, so `kb_status` must report not found with "I cannot confirm this is built", and `kb_search` must not return a built result (or, with `absent`, a top 3 result whose title, section or snippet names the thing) | 100 percent |
+| negative correctness | questions with `negative: true`: the thing does not exist. Both parts must hold. (a) The tool's own verdict says so: `kb_status` reports not found or `not_confirmed` with "I cannot confirm this is built."; `kb_search` answers with the prefix "I cannot confirm this is built. No source mentions <terms> together ..." (produced when no returned chunk has all the distinctive query terms within 6 words of each other) or returns nothing. (b) No top 3 result is `built` unless its snippet contains the subject terms, and, with `absent`, no top 3 result names an absent word | 100 percent |
 
 Questions marked `api: true` need an index built with `--api-root`; without it they are listed as skipped, not failed. Thresholds can be tightened or relaxed for a run with `--min-hit3`, `--min-status`, `--min-negative`; CI uses the defaults.
 
@@ -54,7 +54,8 @@ Questions marked `api: true` need an index built with `--api-root`; without it t
 | `expect` | sources, separated by ` \| `; any one in the top 3 is a hit. Forms: `file`, `file#section` (case-insensitive part of the section path), or a glob on the file |
 | `status` | expected effective status: `built`, `designed`, `proposed`, `mixed`, `contract`, `unconfirmed`, `in_progress`, `not_confirmed`, `undecidable`, `partly_built`, `unknown` |
 | `negative` | `true` when the thing does not exist (no `expect`) |
-| `absent` | for negative `kb_search`: words (` \| ` separated) that must not appear in a top 3 result |
+| `absent` | for negative `kb_search`: extra check on top of (a) and (b): words (` \| ` separated) that must not appear in a top 3 result |
+| `file_wide` and `why` | `file_wide: true` allows a bare-file `expect` for a file with more than 8 chunks and needs `why:` (only for questions about a whole document). Otherwise such an `expect` is a config error (exit 2): use `file#section` |
 | `api` | `true` when the answer lives in the api contract |
 
 Values must not contain `: ` or ` #` (this keeps the file valid YAML for other tools). A malformed file exits with code 2 and lists every problem with its line.
@@ -62,6 +63,7 @@ Values must not contain `: ` or ` #` (this keeps the file valid YAML for other t
 ## Rules for the questions
 
 - Write them the way an engineer or the CEO asks, not by copying a heading.
+- Prefer `file#section` anchors; they must name the section that really holds the answer.
 - Set `expect` from the true source of the answer, after reading the repo. Never from what the engine returned.
 - Do not weaken or delete an honest question to make the gate pass. If hit@3 falls, fix the index (field weights, tokenisation, synonyms, stopwords) with a test, or fix the doc so the answer is findable.
 - Add a negative question for each thing that someone might wrongly assume exists.
