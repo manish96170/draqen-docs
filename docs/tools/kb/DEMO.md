@@ -28,7 +28,7 @@ python3 docs/tools/kb/index/build.py --docs-root . --out kb-index.sqlite
 ```
 Result (about 5 seconds):
 ```
-chunks=14118 skipped=0 files=468 reused=0 rebuilt=468 api=no
+chunks=14119 skipped=0 files=468 reused=0 rebuilt=468 api=no
 ```
 Say: the demo and eval files themselves are not indexed (`INDEX_EXCLUDE` in the builder), so the demo queries cannot find their own script. Docs, work units and feature status are indexed; `api=no` means the contract is not in this index (see question 5). A second build reuses unchanged files and gives the same hash.
 
