@@ -21,6 +21,13 @@ CONTRACT_HINTS = frozenset(("operation", "operations", "endpoint", "endpoints", 
 CONTRACT_BONUS = 4.0
 # Several chunks of one section (long sections are split) count as one result; fetch extra rows so the list is still full.
 OVERFETCH = 4
+# Re-ranking of the BM25 candidate pool (generic retrieval principles, see the index README):
+PHRASE_ON = True   # adjacent query words also match as a phrase (bigram bonus)
+POOL = 80            # candidates taken from BM25 before re-ranking
+PRIOR_W = 0.5        # bm25 score is scaled down by this fraction for logs, proposals and generated reference (still findable)
+LOW_PRIOR = ("docs/build/lanes/", "docs/build/claims/", "docs/build/WAVE1-", "docs/review/", "docs/research/", "docs/spikes/",
+             "docs/diagrams/", "docs/db/tables/", "docs/PLAN-FOR-REVIEW", "docs/review-findings", "docs/REVIEW-PACK",
+             "docs/SANITISE-REPORT")
 # Question words carry no signal in an OR query and drown the content words; dropped only when something else remains.
 STOPWORDS = frozenset("a an and are as at be been by can could did do does for from has have how i if in is it its of on or "
                       "should so than that the their there these this to us was we were what when where which who whom whose why "
@@ -87,6 +94,12 @@ def missing_terms(query, texts):
     return [t for t in terms if not any(term_in(t, x) for x in low)] or terms
 
 
+def _phrase_ok(a, b, terms):
+    """Adjacent pair worth matching as a phrase: at least one content word, no stopword-only pairs, no operation words."""
+    return (a.lower() not in STOPWORDS or b.lower() not in STOPWORDS) and (a in terms or b in terms) and not (
+        a.lower() in CONTRACT_HINTS or b.lower() in CONTRACT_HINTS)
+
+
 def sanitize(query):
     """Turn arbitrary user text into a safe FTS5 query (quoted tokens joined by OR), or '' when nothing is searchable.
 
@@ -100,8 +113,11 @@ def sanitize(query):
         if len(toks) >= MAX_TOKENS:
             break
     content = [t for t in toks if t.lower() not in STOPWORDS and t.lower() not in CONTRACT_HINTS]
-    toks = content or toks
-    return " OR ".join('"%s"' % t.replace('"', '""') for t in toks)
+    terms = content or toks
+    parts = ['"%s"' % t.replace('"', '""') for t in terms]
+    if PHRASE_ON and content and not any(t.lower() in CONTRACT_HINTS for t in toks):
+        parts += ['"%s"' % (a + " " + b).replace('"', '""') for a, b in zip(toks, toks[1:]) if _phrase_ok(a, b, terms)]
+    return " OR ".join(dict.fromkeys(parts))
 
 
 def _row(r, with_body=True):
@@ -133,8 +149,10 @@ def search(db, query, feature=None, status=None, audience=None, source_kind=None
     bonus = " - CASE WHEN c.source_kind = 'contract' THEN %s ELSE 0 END" % CONTRACT_BONUS if contract_intent(query) else ""
     sql = ("SELECT c.*, bm25(chunks_fts, %s)%s AS rank FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
            "WHERE %s ORDER BY rank, c.id LIMIT ?" % (", ".join(str(w) for w in BM25_WEIGHTS), bonus, " AND ".join(where)))
+    rows = db.execute(sql, args + [max(limit * OVERFETCH, POOL)]).fetchall()
+    rows = _rerank(rows)
     out, seen = [], set()
-    for r in db.execute(sql, args + [limit * OVERFETCH]):
+    for r in rows:
         key = (r["source_file"], r["section_path"])
         if key in seen:
             continue
@@ -148,6 +166,20 @@ def search(db, query, feature=None, status=None, audience=None, source_kind=None
         d["score"] = round(-r["rank"], 6)
         out.append(d)
     return out
+
+
+def doc_prior(source_file):
+    """1.0 for reference docs, below 1.0 for logs, proposals and generated reference (still findable, ranked after)."""
+    return 0.0 if any(source_file.startswith(p) for p in LOW_PRIOR) else 1.0
+
+
+def _rerank(rows):
+    """Order BM25 rows by bm25 scaled by the document-kind prior (bm25 is negative: a larger magnitude is better)."""
+    if not PRIOR_W or not rows:
+        return rows
+    scored = [(r["rank"] * (1 - PRIOR_W * (1 - doc_prior(r["source_file"]))), r["id"], r) for r in rows]
+    scored.sort(key=lambda x: (x[0], x[1]))
+    return [x[2] for x in scored]
 
 
 def _snippet(body):

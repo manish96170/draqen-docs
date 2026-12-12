@@ -309,6 +309,57 @@ class StrictTests(unittest.TestCase):
         db.close()
 
 
+PRIOR_DOCS = {
+    "docs/features/F04-issues.md": M.fm("f04-issues", "designed", "F04", "# Issues\n\nThe lane owner approves the migration window.\n"),
+    "docs/build/lanes/A/HANDOFF.md": "# Handoff\n\nThe lane owner approves the migration window. The lane owner approves the migration window.\n",
+    "docs/features/F00-clock.md": M.fm("f00-clock", "built", "F00", "# Clock\n\nGlobal Mission control. Lane A handles the platform.\n\n# Other\n\nA lane for cars; A road.\n"),
+}
+
+
+class RetrievalPrincipleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        saved = dict(M.DOCS)
+        M.DOCS.update(PRIOR_DOCS)
+        try:
+            cls.db = S.connect(M.make_index(cls.tmp))
+        finally:
+            M.DOCS.clear()
+            M.DOCS.update(saved)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.db.close()
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_log_docs_rank_after_reference_docs_but_stay_findable(self):
+        hits = S.search(self.db, "lane owner approves migration window", limit=5)
+        files = [h["source_file"] for h in hits]
+        self.assertEqual(files[0], "docs/features/F04-issues.md")
+        self.assertIn("docs/build/lanes/A/HANDOFF.md", files)
+
+    def test_prior_off_lets_the_repetitive_log_win(self):
+        with mock.patch.object(S, "PRIOR_W", 0.0):
+            hits = S.search(self.db, "lane owner approves migration window", limit=5)
+        self.assertEqual(hits[0]["source_file"], "docs/build/lanes/A/HANDOFF.md")
+
+    def test_doc_prior_values(self):
+        self.assertEqual(S.doc_prior("docs/adr/016-x.md"), 1.0)
+        self.assertEqual(S.doc_prior("docs/build/lanes/B/TODO.md"), 0.0)
+        self.assertEqual(S.doc_prior("docs/review/x.md"), 0.0)
+
+    def test_phrase_terms_are_added_and_single_letter_ids_kept(self):
+        q = S.sanitize("Who owns lane A")
+        self.assertIn('"lane A"', q)
+        with mock.patch.object(S, "PHRASE_ON", False):
+            self.assertNotIn('"lane A"', S.sanitize("Who owns lane A"))
+
+    def test_phrase_match_beats_scattered_words(self):
+        hits = S.search(self.db, "Who owns lane A", limit=3)
+        self.assertEqual(hits[0]["source_file"], "docs/features/F00-clock.md")
+
+
 class QuestionFileTests(unittest.TestCase):
     """The shipped question set itself."""
 
@@ -339,7 +390,8 @@ class QuestionFileTests(unittest.TestCase):
 
 class RankingChangeTests(unittest.TestCase):
     def test_stopwords_dropped_only_when_content_remains(self):
-        self.assertEqual(S.sanitize("What is the flaky test policy"), '"flaky" OR "test" OR "policy"')
+        self.assertEqual(S.sanitize("What is the flaky test policy"),
+                         '"flaky" OR "test" OR "policy" OR "the flaky" OR "flaky test" OR "test policy"')
         self.assertEqual(S.sanitize("what is the"), '"what" OR "is" OR "the"')
 
     def test_contract_hint_words_dropped_and_detected(self):

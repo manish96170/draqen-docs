@@ -66,7 +66,7 @@ I cannot confirm this is built. No source mentions chose, so I cannot confirm it
 designed/proposed, not built: docs/adr/016-ui-component-foundation.md.
 
 1. ADR-016: UI component foundation (React Aria Components + plain CSS) and native app route
-   docs/adr/016-ui-component-foundation.md:3-5 | section: ADR-016: ... | status: designed | kind: doc | commit: 4e24a92f4866
+   docs/adr/016-ui-component-foundation.md:3-5 | section: ADR-016: ... | status: designed | kind: doc | commit: <short sha>
    Status: **Accepted** for decisions 1 to 4 (owner, Dec 9 2026, batch 56). ...
 ```
 Say: the right document is first, with file, lines, section and commit. It is `designed`, not `built`: an accepted decision is not code. Be honest about the first line: it is a false alarm. The word "chose" does not appear in the two hits, and the prefix rule (a query term found in no hit) fires. The rule is deliberately cautious and can be wrong on natural-language questions; the hits below it are still the right ones.
@@ -78,23 +78,22 @@ No unit or feature 'F99-U01' in the index. Nothing is guessed. Use kb_search to 
 ```
 Then `kb_search {"query": "Does Draqen have a blockchain audit ledger?", "limit": 2}`:
 ```
-I cannot confirm this is built. No source mentions blockchain, so I cannot confirm it exists.
-designed/proposed, not built: docs/review/simplification-evidence-ledger.md.
+I cannot confirm this is built. No single passage mentions blockchain, audit, ledger together (they occur only in different places), so treat the hits below as nearby text, not as proof.
+designed/proposed, not built: docs/data-model/06b-account-lifecycle.md, docs/ui/issue-list-surfaces.md.
 
-1. Simplification evidence ledger
-   docs/review/simplification-evidence-ledger.md:48-48 | ... | status: proposed | kind: doc | ...
+1. Data model: 06b account lifecycle (section 28)
+   docs/data-model/06b-account-lifecycle.md:78-96 | ... | status: proposed | kind: doc | ...
 ```
-Say: the first line is the verdict: no source mentions "blockchain". The hit below is only a word match on "ledger" in a review note. The eval requires this verdict for every negative question and also fails if a built result shows up that does not name the subject.
+Say: the first line is the verdict: nothing covers blockchain, audit and ledger together, and the hits are only partial word matches. The eval requires this verdict for every negative question and also fails if a built result shows up that does not name the subject.
 
 **Q5. The contract-less limitation.** Call `kb_search {"query": "createIssue operation permission", "limit": 2}` on this docs-only index:
 ```
-I cannot confirm this is built. No source mentions permission, so I cannot confirm it exists.
-designed/proposed, not built: docs/review/ui-design-round2/APPLY-PLAN.md, docs/ui/issue-create.md.
+designed/proposed, not built: docs/features/F04-issues-core.md, docs/ui/issue-create.md.
 
 1. UI: Create issue (modal, inline, sub-issue) (draft v0.1)
    docs/ui/issue-create.md:61-64 | ... | status: designed | kind: doc | ...
 ```
-Say honestly: without the api checkout there is no `contract/issues.yaml` in the index, so the answer comes from UI docs, not from the operation, and the verdict line says so by naming the word that nothing matched. With `--api-root` the contract is indexed; the question "Which operation creates a webhook?" then returns:
+Say honestly: without the api checkout there is no `contract/issues.yaml` in the index, so the answer comes from UI docs, not from the operation, . With `--api-root` the contract is indexed; the question "Which operation creates a webhook?" then returns:
 ```
 designed/proposed, not built: contract/webhooks-apikeys-oauth.yaml.
 
@@ -109,15 +108,15 @@ designed/proposed, not built: contract/webhooks-apikeys-oauth.yaml.
 ```
 python3 docs/tools/kb/eval/run_eval.py --db kb-index.sqlite
 ```
-Result on the docs-only index at this commit (the gate is RED today: hit@3 is under 0.80, see the PR):
+Result on the docs-only index at this commit (passes the 0.80 gate):
 ```
 KB eval: 70 questions, 64 evaluated (api contract not in this index)
 positive search questions: 46 | status questions: 13 | negative questions: 6
-hit@1 0.5435  hit@3 0.7391  hit@5 0.7826  MRR 0.6366
+hit@1 0.587  hit@3 0.8261  hit@5 0.8696  MRR 0.7101
 status correctness 1.0  negative correctness 1.0
 skipped (need the api contract): NG07, CT01, CT02, CT03, CT04, CT05
 ...
-RESULT: FAIL (hit@3 0.7391 is below 0.8)
+RESULT: PASS
 ```
 Say: the failing questions are listed with their top three results, and CI fails when hit@3 drops under 0.80, status correctness under 0.90, or any negative question is answered as if the thing existed. Add `--api-root <DRAQEN_API_ROOT> --api-ref origin/main` to include the six contract questions.
 

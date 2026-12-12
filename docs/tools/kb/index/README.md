@@ -73,10 +73,12 @@ No timestamps, sorted inputs, stable ids. Two builds of the same inputs have the
 ## Ranking details (added with the eval, builder version 3)
 
 - Question words (`what`, `which`, `how`, ...) are dropped from the match when other words remain, so they cannot outrank content words.
-- Words that ask for an API operation (`operation`, `endpoint`, `route`) are dropped from the match and lift contract chunks in the ranking (`CONTRACT_BONUS`), so "which operation creates a webhook" lists `createWebhook` before prose that mentions it.
+- Words that ask for an API operation (`operation`, `endpoint`, `route`) are dropped from the match and lift contract chunks in the ranking (`CONTRACT_BONUS`), so a question that asks which operation makes a given resource lists `createWebhook` before prose that mentions it.
 - The `keys` column of a contract chunk also holds the operation id split into words (`createIssue` and `create Issue`), so plain words match it. `F00-U43` style ids are unchanged.
 - Results that are further chunks of the same section as a better result are collapsed (the index over-fetches four times the limit), so a long section cannot fill the top 3.
 - `kb_search` adds a prefix when no single result has all distinctive query terms within 6 words of each other: "No source mentions <terms>" (the term occurs in no result) or "No single passage mentions <terms> together". Both start with "I cannot confirm this is built." This is a heuristic: it can fire on a good query whose words are spread over a section (a false alarm that errs on the side of caution).
+- Phrase matching: adjacent query word pairs (at least one content word) are added as phrases, so "lane A" or "range partitioned" match as units, not as scattered words. Skipped when the query asks for an operation (identifier lookups).
+- Document-kind prior: chunks of lane logs, claims, batch proposals, review notes, research, spikes, diagrams and generated table references keep their rank score scaled down by `PRIOR_W` (0.5), so reference docs (features, ADRs, data model, build rules) win ties against repetitive logs; the logs stay findable.
 - These are the only ranking levers (field weights, tokenisation, a small synonym and stopword set). Eval questions are never edited to fit the engine.
 
 ## Limits
