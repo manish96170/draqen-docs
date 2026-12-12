@@ -5,4 +5,5 @@
 - Session: Britani
 - Date: 2026-12-12
 - Branch: lane-A/F27-I08-ticks-revert
-- Status: claimed
+- Status: merged
+- PR: draqen-api#199 (merged Dec 13 2026, merge commit e1a6ff24)
