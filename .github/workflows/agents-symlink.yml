@@ -30,3 +30,10 @@ jobs:
         run: |
           python3 docs/tools/kb/status.py
           git diff --exit-code -- docs/tools/kb/status.json || { echo "status.json is stale: run docs/tools/kb/status.py and commit"; exit 1; }
+      - name: KB index builds, is deterministic and incremental
+        run: |
+          python3 docs/tools/kb/index/build.py --docs-root . --out "$RUNNER_TEMP/kb-a.sqlite" --hash | tail -n 1 > "$RUNNER_TEMP/h1"
+          python3 docs/tools/kb/index/build.py --docs-root . --out "$RUNNER_TEMP/kb-b.sqlite" --hash | tail -n 1 > "$RUNNER_TEMP/h2"
+          cmp "$RUNNER_TEMP/h1" "$RUNNER_TEMP/h2" || { echo "KB index is not deterministic"; exit 1; }
+          python3 docs/tools/kb/index/build.py --docs-root . --out "$RUNNER_TEMP/kb-a.sqlite" --hash | tail -n 1 > "$RUNNER_TEMP/h3"
+          cmp "$RUNNER_TEMP/h1" "$RUNNER_TEMP/h3" || { echo "KB index rebuild differs"; exit 1; }
