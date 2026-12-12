@@ -225,9 +225,9 @@
    "units": 47
   },
   "F27": {
-   "built": 10,
+   "built": 11,
    "in_progress": 1,
-   "not_confirmed": 59,
+   "not_confirmed": 58,
    "status": "partly_built",
    "undecidable": 0,
    "units": 70
@@ -5135,15 +5135,18 @@
    "status": "built"
   },
   "F27:I04": {
+   "evidence": [
+    "claim:merged"
+   ],
+   "feature": "F27",
+   "status": "built"
+  },
+  "F27:I05": {
    "claim": [
     "claimed"
    ],
    "feature": "F27",
    "status": "in_progress"
-  },
-  "F27:I05": {
-   "feature": "F27",
-   "status": "not_confirmed"
   },
   "F27:I06": {
    "feature": "F27",
