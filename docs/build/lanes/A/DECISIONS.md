@@ -7,6 +7,10 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 13 2026: which tick carries the four 02:00 kinds (not an owner question)
+- **LANE PROPOSAL (Britani, Dec 13 2026, not owner words):** F27-I36 seeds `system.partitions`, `system.retention`, `system.change_log_purge` and `notifications.purge` under the schedule `tick-daily-0200`, whose payload is `["tick-daily-0200"]` per the confirmed payload shape (the docs settle the cadence, daily 02:00 UTC, but not a per-kind slot, so no finer slot is invented). This supersedes the earlier open question that pointed at `tick-retention`: the schedule name stays `tick-daily-0200` as built in api #194 and #199. Michael can overrule in the F27-I36 review. No owner answer is needed.
+- **Open, no owner answer needed yet:** unregistered ticks (`tick-10m`, `tick-daily-0330`, `tick-weekly`, `tick-daily`) are skipped via `testdata/ticks/feature_owned.json` until F27-I36 registers them.
+
 ### Dec 12 2026 owner decision: dotted names are job kinds, not ticks
 - **DECIDED B59-TICK1 (owner, Dec 12 2026):** `system.daily`, `usage.rollover` and the other dotted names are JOB KINDS run by ticks (`tick-jobs`, `tick-1h`, `tick-daily-0330`), not schedulable ticks. The scheduler tick-name rule (`tickName` in `internal/platform/scheduler/sched.go`) must NOT accept dotted names. The eight AWS schedules stay; see B59-TICK1b below for the CDK `ticks` arrays and golden payload. Sources: `F27` Schedules table; `docs/jobs-and-schedulers.md` sections 4 and 5.
 - **Britani, action:** the widening (regexp `^[a-z][a-z0-9_.-]{0,62}$`, "dotted tick names", merged with api #194, F27:I08) is reverted, and the dotted names are registered as job kinds dispatched by the right tick (for example `system.daily` by `tick-1h`, `usage.rollover` by `tick-daily-0330`; this mapping is derived from the docs, not owner words). No open api PR does this yet; it is a follow-up unit. Doc and test text that names dotted ticks is corrected in the same PR.
