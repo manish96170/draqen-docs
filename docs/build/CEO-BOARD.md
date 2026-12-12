@@ -163,6 +163,11 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | D10-2 | U108 hard-coded months KEEP; drop only in a later contract phase. Reassign and `actor_context` approximations accepted (Q5); small items accepted (Q7). |
 | B58-RELEASED | Claim status `released` means a stale claim set free, NOT confirmed built. `status.py` treats it as `not_confirmed`. |
 
+### Dec 12 2026
+| Id | Decision |
+|---|---|
+| D12-1 (B59-TICK1) | Dotted names such as `system.daily` and `usage.rollover` are job kinds run by ticks (`tick-jobs`, `tick-1h`, `tick-daily-0330`), not schedulable ticks. The scheduler tick-name rule is not widened; the eight CDK schedules and the golden file stay unchanged. Lane A reverts the widening and registers the dotted names as job kinds. |
+
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
 

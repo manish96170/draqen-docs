@@ -1172,6 +1172,14 @@ D-F07b-5 was already closed in the document (`project.read`).
 | B58-PERM1-CONFIRM | **Owner confirmed both readings of B58-PERM1 (Dec 11 2026):** `submitReview` is `any` over `[review.comment, review.approve]`; `listSlaOverrides` is `[sla.report.read]` with `sla.override` as a scope filter, not a second gate. | **DECIDED** (owner confirmed Dec 11 2026) | api contract fragments `reviews`, `sla` | B58-PERM1 above | api #186 (merged) |
 | B58-RELEASED | **Claim status `released` means a stale claim was set free; it does NOT mean the unit is confirmed built.** A built unit has claim status `merged`. `docs/tools/kb/status.py` treats a unit whose only evidence is `released` as `not_confirmed`; other evidence still makes it `built`. | **DECIDED** (owner answer Dec 11 2026) | `docs/tools/kb/status.py`, `KB-TRUTH-RULES.md`, `docs/build/claims/README.md`, CEO board | `docs/build/KB-TRUTH-RULES.md` | this docs PR |
 
+## Batch 59 (Dec 12 2026, owner decision: dotted names are job kinds, not ticks; docs only; branch `docs/dotted-ticks-decision`)
+
+**Provenance:** the owner's decision of Dec 12 2026, relayed by the orchestrating session. No unit is added or resized; counts unchanged.
+
+| Id | Decision | Status | Applies to | Owning doc | Applied in |
+|---|---|---|---|---|---|
+| B59-TICK1 | **Dotted names such as `system.daily` and `usage.rollover` are JOB KINDS run by ticks, not schedulable ticks.** The ticks are `tick-jobs`, `tick-1h` and `tick-daily-0330` (and the other `tick-*` names of the F27 Schedules table). The scheduler's tick-name rule must NOT be widened to accept dotted names. The CDK schedules (F27 section Schedules, eight schedules) and the golden file stay unchanged. Plain language: a tick is the clock signal, a job kind is the work it starts; only `tick-*` names are clock signals. Lane A (Britani) reverts the widening and registers the dotted names as job kinds dispatched by the right tick (for example `system.daily` by `tick-1h`, `usage.rollover` by `tick-daily-0330`) | **owner-decided** (Dec 12 2026) | `draqen-api` scheduler (`internal/platform/scheduler`), F27 schedules | `docs/features/F27-infra-deploy-observability.md` Schedules table; `docs/jobs-and-schedulers.md` sections 4 and 5 | this docs PR (decision); api follow-up unit in lane A (the widening arrived with api #194, F27:I08) |
+
 ### Doc text added by the staleness sweep of Dec 11 2026 (decisions of Dec 10 to 11 and the doc that now states them)
 | Decision | Owning doc where the text now lives |
 |---|---|
