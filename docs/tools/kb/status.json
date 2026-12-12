@@ -105,8 +105,8 @@
   },
   "F12": {
    "built": 1,
-   "in_progress": 0,
-   "not_confirmed": 41,
+   "in_progress": 1,
+   "not_confirmed": 40,
    "status": "partly_built",
    "undecidable": 0,
    "units": 42
@@ -2809,8 +2809,11 @@
    "status": "not_confirmed"
   },
   "F12:F12-U01": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F12",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F12:F12-U02": {
    "evidence": [
