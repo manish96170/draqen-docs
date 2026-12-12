@@ -43277,7 +43277,7 @@
     "test/ticks.test.ts"
    ],
    "deps_raw": "I01",
-   "acceptance": "22 queues + DLQs (23 with `siemSink`); VT rule; redrive counts per 6.4 (5; `events-rules`, `events-publish`, `notify-push` 3); exactly 8 schedules in group `dq-<stage>`, every tick once (including `tick-jobs`, `tick-synthetic`, `tick-expiry-security`, `tick-expiry-content`), `files.reap_orphans` absent from `tick-daily-0330`, scheduler DLQ; `dq gen queues --check` passes against events.md",
+   "acceptance": "22 queues + DLQs (23 with `siemSink`); VT rule; redrive counts per 6.4 (5; `events-rules`, `events-publish`, `notify-push` 3); exactly 8 schedules in group `dq-<stage>`, `ticks` payloads hold only `tick-*` names (an otherwise empty schedule lists its own name, for example `[\"tick-daily-0330\"]`; `tick-1h` lists `tick-cycles`, `tick-audit-anchor`, `tick-daily`; golden payload test; no `kinds` field) and the physical tick resolves due job kinds from `job_schedules`, every tick once (including `tick-jobs`, `tick-synthetic`, `tick-expiry-security`, `tick-expiry-content`), `files.reap_orphans` absent from `tick-daily-0330`, scheduler DLQ; `dq gen queues --check` passes against events.md",
    "size": "M",
    "parallel_with": "I05, I07",
    "source": "features/F27-infra-deploy-observability.md:1460",
