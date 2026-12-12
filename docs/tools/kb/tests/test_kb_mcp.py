@@ -167,6 +167,17 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(s.read()["error"]["code"], -32600)
         s.send('{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"nope"}}')
         self.assertEqual(s.read()["error"]["code"], -32602)
+        s.send('{"jsonrpc":"2.0","id":null,"method":"ping"}')
+        r = s.read()
+        self.assertEqual((r["id"], r["result"]), (None, {}))
+        s.send('{"jsonrpc":"2.0","id":null,"method":"tools/call","params":{"name":"kb_status","arguments":{"ref":"F00-U01"}}}')
+        r = s.read()
+        self.assertIsNone(r["id"])
+        self.assertFalse(r["result"]["isError"])
+        for bad in ("true", "false", "{}", "[1]", "1.5e0x"):
+            s.send('{"jsonrpc":"2.0","id":%s,"method":"ping"}' % bad)
+            r = s.read()
+            self.assertEqual(r["error"]["code"], -32700 if bad == "1.5e0x" else -32600, bad)
         s.send('{"jsonrpc":"2.0","id":7,"method":"ping","params":[1]}')
         self.assertEqual(s.read()["error"]["code"], -32602)
         self.assertEqual(s.rpc("ping")["result"], {})  # still alive
@@ -209,6 +220,56 @@ class ProtocolTests(unittest.TestCase):
         s = Proc(None, env={"DRAQEN_KB_INDEX": self.db})
         self.assertEqual(s.rpc("ping")["result"], {})
         s.close()
+
+
+PROV = ("source_file", "section_path", "line_start", "line_end", "status", "declared_status", "commit", "source_kind")
+
+
+class ProvenanceTests(Base):
+    def walk(self, st):
+        """Result items: every dict with a source_file key."""
+        if isinstance(st, dict):
+            if "source_file" in st:
+                yield st
+            for v in st.values():
+                yield from self.walk(v)
+        elif isinstance(st, list):
+            for v in st:
+                yield from self.walk(v)
+
+    def test_every_result_item_has_full_provenance(self):
+        calls = [("kb_search", {"query": "keyword issue created clock", "limit": 20}), ("kb_get", {"ref": "f04-issues"}),
+                 ("kb_get", {"ref": "docs/features/F04-issues.md#Create"}), ("kb_get", {"ref": "f04-claims-built"}),
+                 ("kb_status", {"ref": "F00-U01"}), ("kb_status", {"ref": "F04-U02"}), ("kb_status", {"ref": "F04"}),
+                 ("kb_related", {"feature": "F04"}), ("kb_related", {"feature": "F00"})]
+        for name, args in calls:
+            _t, st, err = self.text(name, args)
+            self.assertFalse(err)
+            items = list(self.walk(st))
+            self.assertTrue(items, (name, args))
+            for it in items:
+                for k in PROV:
+                    self.assertIn(k, it, (name, args, k))
+                self.assertIsNotNone(it["source_file"])
+                self.assertIsNotNone(it["commit"])
+        _t, st, _ = self.text("kb_related", {"feature": "F04"})
+        self.assertTrue(st["docs"] and st["units"])
+        kinds = {i["source_kind"] for i in self.walk(st)}
+        self.assertTrue({"doc", "unit"} <= kinds)
+
+    def test_declared_status_null_or_value(self):
+        _t, st, _ = self.text("kb_status", {"ref": "F00-U01"})
+        self.assertIsNone(st["declared_status"])
+        self.assertEqual(st["source_kind"], "unit")
+        _t, st, _ = self.text("kb_search", {"query": "quokka"})
+        self.assertEqual(st["results"][0]["declared_status"], "built")  # equal to status, still present
+        _t, st, _ = self.text("kb_status", {"ref": "F99-U99"})
+        self.assertNotIn("source_file", st)
+
+    def test_not_found_has_no_invented_provenance(self):
+        for name, args in (("kb_get", {"ref": "nope"}), ("kb_status", {"ref": "F77"}), ("kb_related", {"feature": "F31"})):
+            _t, st, _ = self.text(name, args)
+            self.assertFalse(list(self.walk(st)))
 
 
 class ToolTests(Base):

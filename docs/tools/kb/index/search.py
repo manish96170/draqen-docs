@@ -181,6 +181,18 @@ def _evidence_items(evidence, prs):
     return out
 
 
+PROV_KEYS = ("source_file", "section_path", "line_start", "line_end", "status", "declared_status", "commit", "source_kind")
+
+
+def _prov(t):
+    """Provenance of a status answer: where status.json data is indexed. declared_status is None (status.json declares none)."""
+    keys = ("source_file", "section_path", "line_start", "line_end", "source_kind")
+    d = {k: (t[k] if t else None) for k in keys}
+    d["commit"] = t["commit_"] if t else None
+    d["declared_status"] = None
+    return d
+
+
 def status_from_index(db, ref, unit_limit=20):
     """Like status_of, but reads the status tables stored in the index. Returns a dict with 'found' (bool).
 
@@ -197,19 +209,22 @@ def status_from_index(db, ref, unit_limit=20):
         info = json.loads(r["info"])
         rows = db.execute("SELECT unit_id, status FROM unit_status WHERE feature = ? AND status != 'built' "
                           "ORDER BY unit_id", (r["feature"],)).fetchall()
-        return {"ref": r["feature"], "kind": "feature", "found": True, "status": r["status"], "counts": info,
+        t = db.execute("SELECT section_path, source_kind, source_file, line_start, line_end, commit_sha AS commit_ "
+                       "FROM chunks WHERE source_kind = 'status' AND doc_id = ?", ("status:" + r["feature"],)).fetchone()
+        return {"ref": r["feature"], "kind": "feature", "found": True, "status": r["status"], "counts": info, **_prov(t),
                 "not_built_units": [{"unit_id": u, "status": st} for u, st in rows[:unit_limit]],
                 "not_built_total": len(rows)}
     for c in unit_candidates(ref):
         r = db.execute("SELECT * FROM unit_status WHERE unit_id = ?", (c,)).fetchone()
         if r:
             info = json.loads(r["info"])
-            t = db.execute("SELECT title, source_file, line_start, line_end, commit_sha FROM chunks "
-                           "WHERE source_kind = 'unit' AND doc_id = ?", (r["unit_id"],)).fetchone()
+            t = db.execute("SELECT title, section_path, source_kind, source_file, line_start, line_end, commit_sha AS commit_ "
+                           "FROM chunks WHERE source_kind = 'unit' AND doc_id = ?", (r["unit_id"],)).fetchone()
+            prov = _prov(t)
             return {"ref": r["unit_id"], "kind": "unit", "found": True, "status": r["status"], "feature": r["feature"],
                     "title": t["title"] if t else "", "evidence": _evidence_items(info.get("evidence", []), prs),
                     "claim": info.get("claim", []), "reasons": info.get("reasons", []),
-                    "location": dict(t) if t else None}
+                    **prov}
     return {"ref": ref, "kind": "unknown", "found": False}
 
 
@@ -234,11 +249,12 @@ def related(db, feature, limit=20):
     limit = max(1, min(int(limit), 100))
     like = "%%,%s,%%" % feature
     agg = {}
-    for r in db.execute("SELECT doc_id, title, source_file, source_kind, status, declared_status, line_start, line_end, "
+    for r in db.execute("SELECT doc_id, title, section_path, source_file, source_kind, status, declared_status, line_start, line_end, "
                         "commit_sha FROM chunks WHERE (',' || feature_ids || ',') LIKE ? AND source_kind = 'doc' "
                         "ORDER BY source_file, line_start, id", (like,)):
         a = agg.setdefault((r["source_kind"], r["source_file"], r["doc_id"]), dict(
             doc_id=r["doc_id"], title=r["title"], source_file=r["source_file"], source_kind=r["source_kind"],
+            section_path=r["section_path"],
             declared_status=r["declared_status"], line_start=r["line_start"], line_end=r["line_end"],
             commit=r["commit_sha"], chunks=0, _st=set()))
         a["chunks"] += 1
@@ -251,10 +267,11 @@ def related(db, feature, limit=20):
         docs.append(a)
     ops = [_c(dict(r)) for r in db.execute(
         "SELECT chunk_id, doc_id, title, section_path, status, declared_status, source_file, line_start, line_end, "
-        "commit_sha AS commit_ FROM chunks WHERE (',' || feature_ids || ',') LIKE ? AND source_kind = 'contract' "
+        "source_kind, commit_sha AS commit_ FROM chunks WHERE (',' || feature_ids || ',') LIKE ? AND source_kind = 'contract' "
         "AND doc_id NOT LIKE 'schema:%' ORDER BY source_file, line_start, id", (like,))]
     units = [_c(dict(r)) for r in db.execute(
-        "SELECT doc_id AS unit_id, title, status, status_basis, source_file, line_start, line_end, commit_sha AS commit_ "
+        "SELECT doc_id AS unit_id, title, section_path, status, declared_status, status_basis, source_kind, source_file, "
+        "line_start, line_end, commit_sha AS commit_ "
         "FROM chunks WHERE source_kind = 'unit' AND feature_ids = ? ORDER BY id", (feature,))]
     counts = {}
     for r in db.execute("SELECT source_kind, COUNT(*) AS n FROM chunks WHERE (',' || feature_ids || ',') LIKE ? "

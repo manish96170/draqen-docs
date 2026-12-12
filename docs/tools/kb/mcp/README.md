@@ -49,11 +49,11 @@ Generic MCP client config (stdio):
 }
 ```
 
-Protocol: JSON-RPC 2.0, one JSON message per line. `initialize` answers the client's `protocolVersion` when it is `2025-06-18` or `2024-11-05`, else `2025-06-18`. Also `notifications/initialized` (no reply), `ping`, `tools/list`, `tools/call`. Unknown method: error -32601. Malformed JSON: -32700. Bad `params` or unknown tool: -32602. Tool problems (bad input) come back as a result with `isError: true`. Only protocol messages go to stdout; logs go to stderr. A missing or unreadable index makes the server exit with code 2 and a message on stderr that says how to build or download it.
+Protocol: JSON-RPC 2.0, one JSON message per line. `initialize` answers the client's `protocolVersion` when it is `2025-06-18` or `2024-11-05`, else `2025-06-18`. Also `notifications/initialized` (no reply), `ping`, `tools/list`, `tools/call`. Unknown method: error -32601. Malformed JSON: -32700. Request ids may be strings, numbers or null (a null id gets a reply with `"id": null`); boolean, object or array ids get -32600; messages without `id` are notifications and get no reply. Bad `params` or unknown tool: -32602. Tool problems (bad input) come back as a result with `isError: true`. Only protocol messages go to stdout; logs go to stderr. A missing or unreadable index makes the server exit with code 2 and a message on stderr that says how to build or download it.
 
 ## Tools
 
-Every result carries `source_file`, `section_path`, `line_start`, `line_end`, `status` (effective), `declared_status` when it differs, `commit`, `source_kind` and a `truth` note. Results are in `structuredContent`; `content[0].text` is the same information as plain text.
+Every result object (search hits, `kb_get` document and chunks, `kb_related` docs, operations and units, `kb_status` answers) carries the same provenance keys: `source_file`, `section_path`, `line_start`, `line_end`, `status` (effective), `declared_status` (always present; `null` when the source declares none, also present when equal to `status`), `commit`, `source_kind`, plus a `truth` note. For `kb_status`, the provenance points at the work-unit row (or the feature status chunk) that holds the status.json data. A not-found answer has no provenance keys. Results are in `structuredContent`; `content[0].text` is the same information as plain text.
 
 | Tool | Arguments | Returns |
 |---|---|---|

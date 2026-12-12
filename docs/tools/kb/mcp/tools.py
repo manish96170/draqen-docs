@@ -93,15 +93,14 @@ def _args(args, spec):
 def _item(r):
     d = {k: r.get(k) for k in ("chunk_id", "doc_id", "title", "source_file", "section_path", "line_start", "line_end",
                                "status", "commit", "source_kind", "audience", "feature_ids")}
-    if r.get("declared_status") and r["declared_status"] != r["status"]:
-        d["declared_status"] = r["declared_status"]
+    d["declared_status"] = r.get("declared_status") or None
     d["truth"] = T.truth_note(r["status"], r["source_file"], r.get("status_basis", ""), r.get("declared_status", ""))
     return d
 
 
 def _cite(i):
     s = "%s:%s-%s | section: %s | status: %s" % (i["source_file"], i["line_start"], i["line_end"], i["section_path"], i["status"])
-    if "declared_status" in i:
+    if i.get("declared_status") and i["declared_status"] != i["status"]:
         s += " (declared %s)" % i["declared_status"]
     return s + " | kind: %s | commit: %s" % (i["source_kind"], (i.get("commit") or "")[:12])
 
@@ -170,8 +169,10 @@ def kb_get(db, a):
             "truth": T.truth_note(status, doc["source_file"], "", first.get("declared_status", ""))}
     head["commit"] = first["commit"]
     head["source_kind"] = first["source_kind"]
-    if first.get("declared_status"):
-        head["declared_status"] = first["declared_status"]
+    head["declared_status"] = first.get("declared_status")
+    head["section_path"] = first["section_path"] if len(chunks) == 1 else doc["title"]
+    head["line_start"] = min(c["line_start"] for c in chunks)
+    head["line_end"] = max(c["line_end"] for c in chunks)
     notice = ("\n\n[truncated: %d of %d chunks shown (limit %d characters). Ask for a section with 'file#Section path' or a chunk id.]"
               % (len(shown), len(chunks), GET_MAX_CHARS)) if truncated else ""
     meta = "%s | %s | status: %s | commit: %s" % (doc["title"], doc["source_file"], status, (first["commit"] or "")[:12])

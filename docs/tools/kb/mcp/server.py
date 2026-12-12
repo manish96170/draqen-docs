@@ -46,8 +46,8 @@ class Server:
         notification = "id" not in req
         if notification:
             return None
-        if not isinstance(rid, (str, int)) or isinstance(rid, bool):
-            return _err(None, -32600, "Invalid Request: id must be a string or an integer")
+        if rid is not None and (not isinstance(rid, (str, int)) or isinstance(rid, bool)):
+            return _err(None, -32600, "Invalid Request: id must be a string, a number or null")
         params = req.get("params")
         if params is not None and not isinstance(params, dict):
             return _err(rid, -32602, "Invalid params: params must be an object")
