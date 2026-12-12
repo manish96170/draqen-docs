@@ -1,6 +1,7 @@
 {
  "claims_without_unit": [
   "F00-U108-fks.md",
+  "F06-01-fk-cycles.md",
   "F14-44.md",
   "KB-0.md",
   "KB-1.md"
@@ -96,16 +97,16 @@
   },
   "F11": {
    "built": 1,
-   "in_progress": 0,
-   "not_confirmed": 31,
+   "in_progress": 2,
+   "not_confirmed": 29,
    "status": "partly_built",
    "undecidable": 0,
    "units": 32
   },
   "F12": {
    "built": 1,
-   "in_progress": 0,
-   "not_confirmed": 41,
+   "in_progress": 1,
+   "not_confirmed": 40,
    "status": "partly_built",
    "undecidable": 0,
    "units": 42
@@ -2667,8 +2668,11 @@
    "status": "built"
   },
   "F11:F11-01": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F11",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F11:F11-02": {
    "feature": "F11",
@@ -2707,8 +2711,11 @@
    "status": "not_confirmed"
   },
   "F11:F11-11": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F11",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F11:F11-12": {
    "feature": "F11",
@@ -2802,8 +2809,11 @@
    "status": "not_confirmed"
   },
   "F12:F12-U01": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F12",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F12:F12-U02": {
    "evidence": [
