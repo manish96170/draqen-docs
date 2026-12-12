@@ -90,8 +90,8 @@
   },
   "F10": {
    "built": 1,
-   "in_progress": 0,
-   "not_confirmed": 60,
+   "in_progress": 1,
+   "not_confirmed": 59,
    "status": "partly_built",
    "undecidable": 0,
    "units": 61
@@ -2431,8 +2431,11 @@
    "status": "not_confirmed"
   },
   "F10:U-F10-02": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F10",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F10:U-F10-03": {
    "feature": "F10",
