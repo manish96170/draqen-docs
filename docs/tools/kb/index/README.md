@@ -11,7 +11,7 @@ owner: Docs team
 
 # KB engineering knowledge index
 
-KB-1 PR 1 (`docs/build/claims/KB-1.md`, programme in `docs/build/CEO-BOARD.md` section h). A read-only SQLite FTS5 index of the engineering knowledge, ranked with BM25. PR 2 wraps `search.py` in an MCP stdio server (`docs/tools/kb/mcp/README.md`); PR 3 adds the eval. Python 3 standard library only, no network, no paid calls.
+KB-1 PR 1 (`docs/build/claims/KB-1.md`, programme in `docs/build/CEO-BOARD.md` section h). A read-only SQLite FTS5 index of the engineering knowledge, ranked with BM25. PR 2 wraps `search.py` in an MCP stdio server (`docs/tools/kb/mcp/README.md`); PR 3 adds the eval (`docs/tools/kb/eval/README.md`). Python 3 standard library only, no network, no paid calls.
 
 ## Build locally
 
@@ -65,6 +65,13 @@ No timestamps, sorted inputs, stable ids. Two builds of the same inputs have the
 ## CI
 
 `.github/workflows/agents-symlink.yml` (job `check`) runs the tests and a build with a determinism check on every PR. `.github/workflows/kb-index.yml` builds on every push to main and uploads artifact `kb-index` (not committed, 14 days). The artifact is docs only; adding the api checkout in CI needs a read token for the private api repo, which is an open item.
+
+## Ranking details (added with the eval, builder version 3)
+
+- Question words (`what`, `which`, `how`, ...) are dropped from the match when other words remain, so they cannot outrank content words.
+- Words that ask for an API operation (`operation`, `endpoint`, `route`) are dropped from the match and lift contract chunks in the ranking (`CONTRACT_BONUS`), so "which operation creates a webhook" lists `createWebhook` before prose that mentions it.
+- The `keys` column of a contract chunk also holds the operation id split into words (`createIssue` and `create Issue`), so plain words match it. `F00-U43` style ids are unchanged.
+- These are the only ranking levers (field weights, tokenisation, a small synonym and stopword set). Eval questions are never edited to fit the engine.
 
 ## Limits
 

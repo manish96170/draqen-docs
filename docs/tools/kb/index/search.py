@@ -15,6 +15,14 @@ SNIPPET_LEN = 240
 BM25_WEIGHTS = (4.0, 3.0, 1.0, 6.0)
 _TOKEN = re.compile(r"[^\W_]+(?:[-.:][^\W_]+)*", re.UNICODE)
 MAX_TOKENS = 24
+# Words that ask for an API operation. They are meta words, not content: dropped from the match (when other words remain) and
+# they lift contract chunks, so "which operation creates a webhook" finds createWebhook before prose that mentions it.
+CONTRACT_HINTS = frozenset(("operation", "operations", "endpoint", "endpoints", "operationid", "route", "routes"))
+CONTRACT_BONUS = 4.0
+# Question words carry no signal in an OR query and drown the content words; dropped only when something else remains.
+STOPWORDS = frozenset("a an and are as at be been by can could did do does for from has have how i if in is it its of on or "
+                      "should so than that the their there these this to us was we were what when where which who whom whose why "
+                      "will with would you your".split())
 FIELDS = ("chunk_id", "doc_id", "title", "section_path", "feature_ids", "status", "declared_status", "status_basis", "audience",
           "entitlement", "source_file", "line_start", "line_end", "repo", "commit_sha", "source_kind", "body")
 
@@ -27,6 +35,10 @@ def connect(path):
     return db
 
 
+def contract_intent(query):
+    return isinstance(query, str) and any(t.lower() in CONTRACT_HINTS for t in (m.group(0) for m in _TOKEN.finditer(query)))
+
+
 def sanitize(query):
     """Turn arbitrary user text into a safe FTS5 query (quoted tokens joined by OR), or '' when nothing is searchable.
 
@@ -36,10 +48,11 @@ def sanitize(query):
         return ""
     toks = []
     for m in _TOKEN.finditer(query):
-        t = m.group(0)
-        toks.append(t)
+        toks.append(m.group(0))
         if len(toks) >= MAX_TOKENS:
             break
+    content = [t for t in toks if t.lower() not in STOPWORDS and t.lower() not in CONTRACT_HINTS]
+    toks = content or toks
     return " OR ".join('"%s"' % t.replace('"', '""') for t in toks)
 
 
@@ -69,8 +82,9 @@ def search(db, query, feature=None, status=None, audience=None, source_kind=None
         if val:
             where.append("c.%s = ?" % col)
             args.append(val)
-    sql = ("SELECT c.*, bm25(chunks_fts, %s) AS rank FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
-           "WHERE %s ORDER BY rank, c.id LIMIT ?" % (", ".join(str(w) for w in BM25_WEIGHTS), " AND ".join(where)))
+    bonus = " - CASE WHEN c.source_kind = 'contract' THEN %s ELSE 0 END" % CONTRACT_BONUS if contract_intent(query) else ""
+    sql = ("SELECT c.*, bm25(chunks_fts, %s)%s AS rank FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
+           "WHERE %s ORDER BY rank, c.id LIMIT ?" % (", ".join(str(w) for w in BM25_WEIGHTS), bonus, " AND ".join(where)))
     out = []
     for r in db.execute(sql, args + [limit]):
         d = _row(r, with_body=not snippet)

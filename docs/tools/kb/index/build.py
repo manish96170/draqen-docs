@@ -21,7 +21,7 @@ import hygiene  # noqa: E402
 import statusdb  # noqa: E402
 import validate_frontmatter as vf  # noqa: E402
 
-BUILDER_VERSION = "2"
+BUILDER_VERSION = "3"
 SCHEMA_VERSION = "3"
 CHUNK_CAP = 1800
 STATUSES = ("built", "designed", "proposed", "mixed")
@@ -212,6 +212,11 @@ def rev_parse(root, ref="HEAD"):
     return out.strip() if out else "unknown"
 
 
+def split_ident(name):
+    """'createIssue' -> 'create Issue'; so plain words in a question match an operationId. Ids with digits or dashes are kept as is."""
+    return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", name or "")
+
+
 def chunk_id(source_file, path, occ, k):
     return sha256("%s\0%s\0%d\0%d" % (source_file, path, occ, k))[:16]
 
@@ -387,7 +392,7 @@ def contract_rows(rel, text, kind="contract", on_main=True):
                              title=vals.get("summary") or op_id or sp, section_path="%s > %s" % (stem, sp),
                              feature_ids=",".join(feats), status=status, status_basis=basis, audience="internal",
                              entitlement=ent, source_file=rel, line_start=s + 1, line_end=e, repo=API_REPO,
-                             source_kind=kind, keys=" ".join([op_id] + feats), body=body))
+                             source_kind=kind, keys=" ".join([op_id, split_ident(op_id)] + feats), body=body))
     for name, s in schemas:
         e = end_of(s)
         raw = [(lines[j], j + 1) for j in range(s, e)]
@@ -396,7 +401,7 @@ def contract_rows(rel, text, kind="contract", on_main=True):
                                  title="Schema " + name, section_path="%s > schema %s" % (stem, name),
                                  feature_ids=",".join(feats), status=status, status_basis=basis,
                                  audience="internal", entitlement="", source_file=rel, line_start=ls,
-                                 line_end=le, repo=API_REPO, source_kind=kind, keys=" ".join([name] + feats),
+                                 line_end=le, repo=API_REPO, source_kind=kind, keys=" ".join([name, split_ident(name)] + feats),
                                  body=body))
     return rows
 
