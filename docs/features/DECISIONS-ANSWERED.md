@@ -1189,14 +1189,6 @@ D-F07b-5 was already closed in the document (`project.read`).
 |---|---|---|---|---|---|
 | B60-I19 | **Accept the merged F27-I19 contract guard as a first version (Option A).** `check-contract` (api #205) compares the migration ledger and files with `platform.app_releases.min_compatible_release`, as `up with allow_contract` already enforces; the reviewer accepted the gap. The live probes of F27 9.3 (list live Lambda alias versions, query the container fleet's `/v1/version`) become the uncounted follow-up unit F27:I19-probes (lane A, Britani), gated behind the AWS spike (A1, B58-SPIKES) because they need a live AWS target. | answered | F27-I19, F27:I19-probes | `docs/features/F27-infra-deploy-observability.md` section 9.3 | `docs/build/CEO-BOARD.md` (D14-1, lane A rows), lane A DECISIONS and TODO, claim `docs/build/claims/F27-I19-probes.md` |
 
-## Batch 61 (Dec 14 2026, owner answer: role for `collab_tickets_used`; docs only; branch `docs/collab-role-decision`)
-
-**Provenance:** the owner's answer of Dec 14 2026 to board owner-queue item 39, relayed by the orchestrating session. Owner words: "Option A". No unit is counted or resized; counts unchanged.
-
-| Id | Decision | Status | Applies to | Owning doc | Applied in |
-|---|---|---|---|---|---|
-| B61-COLLAB1 | **`collab_tickets_used` is granted to the existing role `draqen_app` as a COLUMN grant on `(jti, expires_at)` only (Option A).** No new `collab` function role is created and the lane A roles script gets no new role. The data model wording "reachable only by the `collab` function role" is replaced accordingly. | answered | F12 R-F12-3, api #196 follow-up | `docs/data-model/04-planning-docs-kb.md` section 13.10 | `docs/build/CEO-BOARD.md` (item 39 removed, D14-2), lane D TODO (grant in the F12 migration), lane A TODO (no role added) |
-
 ### Doc text added by the staleness sweep of Dec 11 2026 (decisions of Dec 10 to 11 and the doc that now states them)
 | Decision | Owning doc where the text now lives |
 |---|---|
@@ -1206,6 +1198,14 @@ D-F07b-5 was already closed in the document (`project.read`).
 | dbtest sharding (api #169), nightly jobs (api #170), go1.26.12 (api #181) | `docs/ci-cd.md` (update of Dec 10 to 11); `docs/testing-strategy.md` section 27 |
 | B57-A1 (U43 released, U44 and U30 gated), rule H and the creator job, B57-Q2, `draqen_rollup` by the roles script (api #139), config readers in `platform` (api #148) | `F00` as-built note after the U69 wording bullet; `F27` partition bullet; `data-model/01` role list |
 | Five definer functions of F14-44, the four `planning.claim_*` functions, `ops.raise_partition_default_used`, the two config readers | `data-model/01` section 3.0.3 |
+
+## Batch 61 (Dec 14 2026, owner answer: role for `collab_tickets_used`; docs only; branch `docs/collab-role-decision`)
+
+**Provenance:** the owner's answer of Dec 14 2026 to board owner-queue item 39, relayed by the orchestrating session. Owner words: "Option A". No unit is counted or resized; counts unchanged.
+
+| Id | Decision | Status | Applies to | Owning doc | Applied in |
+|---|---|---|---|---|---|
+| B61-COLLAB1 | **`collab_tickets_used` is granted to the existing role `draqen_app` as a COLUMN grant on `(jti, expires_at)` only (Option A).** No new `collab` function role is created and the lane A roles script gets no new role. The data model wording "reachable only by the `collab` function role" is replaced accordingly. OPEN QUESTION (not decided): the purge path of expired `collab_tickets_used` rows. Column grants cannot cover DELETE and the docs name no purge role (F12 line 1309 says `doc.sweep_rooms` purges them; api #196 grants the table to nobody and a test asserts no runtime role has any privilege on it, so Alan must adapt that test when the grant lands). Tracked as owner-queue item 44. | answered | F12 R-F12-3, api #196 follow-up | `docs/data-model/04-planning-views-content.md` section 13.10 | `docs/build/CEO-BOARD.md` (item 39 removed, D14-2), lane D TODO (grant in the F12 migration), lane A TODO (no role added) |
 
 ### Still open after batch 58
 - Everything in `docs/build/CEO-BOARD.md` section b. Whether the scheduled run should ever gate merges (decided report-only for now). Shadow-period length and merge-queue behaviour (`CI-IMPACT-AND-SCHEDULED-FULL.md` section 13).
