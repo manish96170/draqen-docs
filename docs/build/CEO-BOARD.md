@@ -29,6 +29,8 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | migrationlint reads `INCLUDE (...)` in CREATE INDEX | Britani | merged | api #188 | none | Dec 11 |
 | GitNexus advisory guide section | Britani | merged | api #190, ui #31, docs #115 | advisory only | Dec 11 |
 | F00-U44, F00-U30 | Britani | gated | none | AWS and Neon spikes (A1) | Dec 10 |
+| F27-I19 migrate stack and runner | Britani | partial: ledger and min_compatible_release guard merged (api #205), live probes open | api #205 | live probes tracked by F27:I19-probes | Dec 14 |
+| F27:I19-probes (list live Lambda alias versions, query container fleet `/v1/version`; uncounted follow-up) | Britani | claimed, blocked | none | AWS spike (A1, B58-SPIKES) | Dec 14 |
 | F27, F28, F25 units | Britani | not started | none | none known | Dec 10 |
 
 ### Lane B: identity and issues core (Chanel)
@@ -169,6 +171,11 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | D12-1 (B59-TICK1) | Dotted names such as `system.daily` and `usage.rollover` are job kinds run by ticks (`tick-jobs`, `tick-1h`, `tick-daily-0330`), not schedulable ticks. The scheduler tick-name rule is not widened; the eight CDK schedules stay, but see D12-1b for the `ticks` arrays and golden payload. Lane A reverts the widening and registers the dotted names as job kinds; the dispatching ticks (`system.daily` by `tick-1h`, `usage.rollover` by `tick-daily-0330`) are derived from the docs, not owner words. |
 | D12-1b (B59-TICK1b) | Clarification, owner answered yes (Dec 12 2026): the revert also removes job kinds from the CDK `ticks` arrays and the golden payload (api #194 put them there). The earlier wording that the golden file is unchanged is superseded; the eight AWS schedules stay. Follow-up unit F27:I08-fix (lane A, uncounted): strict `tick-*` regexp and remove `dotted_names_test.go`; change `lib/config/ticks.ts` and the golden payload; Britani proposes the payload shape, Michael confirms (proposal, not owner words: the physical tick resolves due job kinds from `job_schedules`, so no kind names travel; alternative is a separate `kinds` field). No compatibility translator unless Michael approves. |
 | D12-1c (B59-TICK1b) | Payload shape confirmed by Michael (CEO) on Dec 12 2026, confirming Britani's proposal in api #199 (F27:I08-fix); not a new owner decision. `ticks` holds only `tick-*` names; a schedule that would be empty lists its own name (`tick-daily-0330` sends `["tick-daily-0330"]`, `tick-10m` and `tick-weekly` likewise); `tick-1h` lists `tick-cycles`, `tick-audit-anchor`, `tick-daily`; the physical tick resolves due job kinds from `job_schedules`; the separate `kinds` field is rejected. The `tick-1h` entry `tick-daily` (the events.md tick that dispatches `system.daily`) is derived from the docs, not owner words. F27 section 6.4 and the F27:I08 acceptance row are updated. Open (lane A, not owner queue): which tick carries the four `tick-daily-0200` kinds (see lane A DECISIONS). |
+
+### Dec 14 2026
+| Id | Decision |
+|---|---|
+| D14-1 | F27-I19 contract guard: owner chose Option A. Accept the merged guard (api #205: migration ledger plus `min_compatible_release`, as `up with allow_contract` already enforces; the reviewer accepted the gap) as a first version. The live probes of F27 9.3 (list live Lambda alias versions, query the container fleet's `/v1/version`) become the uncounted follow-up unit F27:I19-probes (lane A, Britani), gated behind the AWS spike (A1, B58-SPIKES) because they need a live AWS target. Counts (1,259 units, 1,468.0 days) unchanged. |
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
