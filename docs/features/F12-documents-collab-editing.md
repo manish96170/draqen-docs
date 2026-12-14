@@ -1306,7 +1306,7 @@ Same `core` with `transport/node.go`: WebSocket server (`github.com/coder/websoc
 | Job kind (04 registry) | Trigger | Work |
 |---|---|---|
 | `doc.compact` | after 200 updates/1 MB, room idle, on demand | calls compactor, dedupe key = document id |
-| `doc.sweep_rooms` | EventBridge Scheduler 1/min -> `scheduler` | claim idle rooms (RULE-14), delete stale connections (`last_seen_at < now()-90 s`), purge `collab_tickets_used`/`collab_chunks` expired, reconcile counts |
+| `doc.sweep_rooms` | EventBridge Scheduler 1/min -> `scheduler` | claim idle rooms (RULE-14), delete stale connections (`last_seen_at < now()-90 s`), purge expired `collab_tickets_used` rows by calling the SECURITY DEFINER function `doc.purge_expired_collab_tickets()` (executed as `draqen_system`, no table DELETE grant; B61-COLLAB2) and expired `collab_chunks`, reconcile counts |
 | `doc.thin_versions` | daily | RULE-26 |
 | `doc.export` | `export_job.requested` kind documents | zip build to S3 |
 | `doc.purge_updates` | daily | drop `doc_updates` partitions older than all snapshots + 24 h (partition manager entry, `docs.updates` retention) |
