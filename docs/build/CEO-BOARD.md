@@ -133,7 +133,6 @@ The older Dec 7 interview list (`PENDING-INTERVIEW`) was answered in batch 50; i
 36. `convertIssueToProject` (api #204): fragment ownership (it lives in the issues path space), response shape (the doc's `{project, moved_issue_ids[], closed_issue, change_group_id}` is not `ProjectWrite`), and `x-slice: after`. Recommend: keep in `projects.yaml`, literal `ProjectWrite`, document the extra fields in the description.
 37. `createRoadmapShare` token (api #204): set `x-mints-secret` and `x-reveal-once`? The doc says "shown once" but names no flags. Recommend: yes.
 38. `exportRoadmap` (POST returning `text/csv` or 204, api #204): `x-idempotent` false? Recommend: false.
-39. Role for `collab_tickets_used` (api #196). Data model 04 section 13.10 says the table is "reachable only by the `collab` function role"; no such role exists and no runtime role has access. Recommend: create a narrow role in the lane A platform roles script, or use `draqen_app` with a column grant on `(jti, expires_at)`; the owner picks one.
 40. `collab_chunks` has an extra `id` column that the 13.11 table does not list (api #196). Recommend: update the doc table.
 41. FK `ON DELETE` for the three status FKs (api #207: `sla_pause_rules.status_id`, `issue_sla_pauses.status_id`, `intake_sources.initial_status_id`): built NO ACTION, or SET NULL? The data model 05 lists all three columns as nullable (not NOT NULL as first assumed), but statuses are never hard-deleted (no DELETE grant on `statuses`, data model 03 section 11). Recommend: NO ACTION.
 42. `email` lacks `workflow` in its `modules.yaml` depends (api #207). Recommend: add it; lane E accepts the one-line `email` module file, route to Denis.
@@ -187,6 +186,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | Id | Decision |
 |---|---|
 | D14-1 | F27-I19 contract guard: owner chose Option A. Accept the merged guard (api #205: migration ledger plus `min_compatible_release`, as `up with allow_contract` already enforces; the reviewer accepted the gap) as a first version. The live probes of F27 9.3 (list live Lambda alias versions, query the container fleet's `/v1/version`) become the uncounted follow-up unit F27:I19-probes (lane A, Britani), gated behind the AWS spike (A1, B58-SPIKES) because they need a live AWS target. Counts (1,259 units, 1,468.0 days) unchanged. |
+| D14-2 | Role for `collab_tickets_used` (old owner-queue item 39, api #196): owner chose Option A. The table is granted to the existing role `draqen_app` as a column grant on `(jti, expires_at)` only; no `collab` function role is created and the lane A roles script gets no new role. Recorded as B61-COLLAB1. Counts unchanged. |
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
