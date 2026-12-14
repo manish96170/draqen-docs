@@ -7,8 +7,8 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
-### Dec 13 2026: OWNER, contract guard of F27-I19 without live version probes
-- **OWNER (open, no owner answer recorded):** `check-contract` (api #205, merge `768150d4`) compares the migration ledger and files with `platform.app_releases.min_compatible_release`. It does not run the live probes of F27 9.3 (live Lambda alias and container `/v1/version`). Question: wait for the probes before the guard counts as done, or accept this first version and add a follow-up unit for the probes? Until answered the gap stays documented in the claim `docs/build/claims/F27-I19.md`.
+### Dec 14 2026: OWNER ANSWERED (Option A), contract guard of F27-I19 without live version probes
+- **OWNER (answered Dec 14 2026, "Option A"; recorded as B60-I19 and D14-1):** accept the merged guard (api #205, merge `768150d4`: migration ledger plus `platform.app_releases.min_compatible_release`, as `up with allow_contract` already enforces) as a first version. The live probes of F27 9.3 (list live Lambda alias versions, query the container fleet's `/v1/version`) are the uncounted follow-up unit F27:I19-probes (lane A, Britani), gated behind the AWS spike (A1, B58-SPIKES). Claim: `docs/build/claims/F27-I19-probes.md`. Counts unchanged.
 
 ### Dec 13 2026: which tick carries the four 02:00 kinds (not an owner question)
 - **LANE PROPOSAL (Britani, Dec 13 2026, not owner words):** F27-I36 seeds `system.partitions`, `system.retention`, `system.change_log_purge` and `notifications.purge` under the schedule `tick-daily-0200`, whose payload is `["tick-daily-0200"]` per the confirmed payload shape (the docs settle the cadence, daily 02:00 UTC, but not a per-kind slot, so no finer slot is invented). This supersedes the earlier open question that pointed at `tick-retention`: the schedule name stays `tick-daily-0200` as built in api #194 and #199. Michael can overrule in the F27-I36 review. No owner answer is needed.
