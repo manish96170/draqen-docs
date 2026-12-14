@@ -110,7 +110,7 @@ Each item has a one-line context and my recommendation. Nothing here is decided.
 16. F02-48: is the table count 43 or 44 (`api_key_teams`)? Recommend: 44, fix the row text.
 17. `per_object` cost base 0 versus 1 and null one-key entitlements for `createInvitations` and `createIssueShare` (api #146). Recommend: base 1 only where the row says so; otherwise as built.
 18. F05 error codes (`file_too_large`, `scan_pending`, `edit_window_closed`) are not in the shared `Problem`. Recommend: add to the shared problem catalogue.
-19. F14 `JobRef` lacks `import_job_id`; docs entitlement gating (`documents`) versus RULE-10; `x-source`, `x-audit`, `x-write-envelope` conventions. Recommend: extend `JobRef` additively; gate per RULE-10; register the three extensions as canonical like x-permissions-mode.
+19. F14 `JobRef` lacks `import_job_id`; docs entitlement gating (`documents`) versus RULE-10; `x-source`, `x-audit`, `x-write-envelope` conventions. Recommend: extend `JobRef` additively; gate per RULE-10; register the three extensions as canonical like x-permissions-mode. Same `x-write-envelope` question for non-issue resources: see item 34.
 20. DOMPurify chunk 12.6 kB gz against the F26-U42 row's 8 kB (lazy, Safari only). Recommend: approve the waiver, keep the row text.
 21. Mock identity provider ships as a lazy chunk until F01-U21; telemetry privacy enum. Recommend: accept until F01-U21.
 22. Retention changes from the catalogue refresh (`notification.created` 90d to 60d, `webhook_delivery.succeeded` 30d to 90d) and the past-`RetainUntil` behaviour (refuse, clamp or accept). Recommend: confirm both values; refuse past `RetainUntil`.
@@ -128,7 +128,18 @@ The older Dec 7 interview list (`PENDING-INTERVIEW`) was answered in batch 50; i
 32. Device-test list for the native route (ADR-016). Recommend: owner lists target devices before the Capacitor and Tauri units start.
 33. Apple, Google and Windows code-signing costs and accounts. Recommend: owner decides budget before the native units start.
 
-Note on numbering: items 1 to 33 keep the numbers of earlier syncs (item 29 is closed above). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
+34. `x-write-envelope` for non-issue resources (api #204 projects, `kb.md`, `identity.md`; the same question, merged with item 19). Recommend: one envelope decision for all non-issue resources, a bare resource for now.
+35. Ownership of `getProjectRoleDefaults` and `putProjectRoleDefaults` (api #204): they are already in `fields.yaml` (F06) with atom `field.config.read` for the read; the F10 doc says `project.read`. Recommend: keep them in `fields.yaml`, atom `field.config.read`.
+36. `convertIssueToProject` (api #204): fragment ownership (it lives in the issues path space), response shape (the doc's `{project, moved_issue_ids[], closed_issue, change_group_id}` is not `ProjectWrite`), and `x-slice: after`. Recommend: keep in `projects.yaml`, literal `ProjectWrite`, document the extra fields in the description.
+37. `createRoadmapShare` token (api #204): set `x-mints-secret` and `x-reveal-once`? The doc says "shown once" but names no flags. Recommend: yes.
+38. `exportRoadmap` (POST returning `text/csv` or 204, api #204): `x-idempotent` false? Recommend: false.
+39. Role for `collab_tickets_used` (api #196). Data model 04 section 13.10 says the table is "reachable only by the `collab` function role"; no such role exists and no runtime role has access. Recommend: create a narrow role in the lane A platform roles script, or use `draqen_app` with a column grant on `(jti, expires_at)`; the owner picks one.
+40. `collab_chunks` has an extra `id` column that the 13.11 table does not list (api #196). Recommend: update the doc table.
+41. FK `ON DELETE` for the three status FKs (api #207: `sla_pause_rules.status_id`, `issue_sla_pauses.status_id`, `intake_sources.initial_status_id`): built NO ACTION, or SET NULL? The data model 05 lists all three columns as nullable (not NOT NULL as first assumed), but statuses are never hard-deleted (no DELETE grant on `statuses`, data model 03 section 11). Recommend: NO ACTION.
+42. `email` lacks `workflow` in its `modules.yaml` depends (api #207). Recommend: add it; lane E accepts the one-line `email` module file, route to Denis.
+43. Which release raises `min_compatible_release` so the api #206 contract file (`kb/20261213120000_snapshot_fk_dup_drop.contract.sql`) can run. Recommend: decide at the next release cut; keep the file gated until then.
+
+Note on numbering: items 1 to 43 keep the numbers of earlier syncs (item 29 is closed above). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
 
 ## (c) Owner decisions log (final)
 
