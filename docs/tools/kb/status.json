@@ -229,8 +229,8 @@
   },
   "F27": {
    "built": 13,
-   "in_progress": 0,
-   "not_confirmed": 57,
+   "in_progress": 1,
+   "not_confirmed": 56,
    "status": "partly_built",
    "undecidable": 0,
    "units": 70
@@ -5174,8 +5174,11 @@
    "status": "not_confirmed"
   },
   "F27:I10": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F27",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F27:I11": {
    "feature": "F27",
