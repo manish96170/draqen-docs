@@ -1199,5 +1199,13 @@ D-F07b-5 was already closed in the document (`project.read`).
 | B57-A1 (U43 released, U44 and U30 gated), rule H and the creator job, B57-Q2, `draqen_rollup` by the roles script (api #139), config readers in `platform` (api #148) | `F00` as-built note after the U69 wording bullet; `F27` partition bullet; `data-model/01` role list |
 | Five definer functions of F14-44, the four `planning.claim_*` functions, `ops.raise_partition_default_used`, the two config readers | `data-model/01` section 3.0.3 |
 
+## Batch 61 (Dec 14 2026, owner answer: role for `collab_tickets_used`; docs only; branch `docs/collab-role-decision`)
+
+**Provenance:** the owner's answer of Dec 14 2026 to board owner-queue item 39, relayed by the orchestrating session. Owner words: "Option A". No unit is counted or resized; counts unchanged.
+
+| Id | Decision | Status | Applies to | Owning doc | Applied in |
+|---|---|---|---|---|---|
+| B61-COLLAB1 | **`collab_tickets_used` is granted to the existing role `draqen_app` as a COLUMN grant on `(jti, expires_at)` only (Option A).** No new `collab` function role is created and the lane A roles script gets no new role. The data model wording "reachable only by the `collab` function role" is replaced accordingly. OPEN QUESTION (not decided): the purge path of expired `collab_tickets_used` rows. Column grants cannot cover DELETE and the docs name no purge role (F12 line 1309 says `doc.sweep_rooms` purges them; api #196 grants the table to nobody and a test asserts no runtime role has any privilege on it, so Alan must adapt that test when the grant lands). Tracked as owner-queue item 44. | answered | F12 R-F12-3, api #196 follow-up | `docs/data-model/04-planning-views-content.md` section 13.10 | `docs/build/CEO-BOARD.md` (item 39 removed, D14-2), lane D TODO (grant in the F12 migration), lane A TODO (no role added) |
+
 ### Still open after batch 58
 - Everything in `docs/build/CEO-BOARD.md` section b. Whether the scheduled run should ever gate merges (decided report-only for now). Shadow-period length and merge-queue behaviour (`CI-IMPACT-AND-SCHEDULED-FULL.md` section 13).

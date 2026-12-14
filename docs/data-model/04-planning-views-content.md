@@ -2512,7 +2512,7 @@ Indexes:
 ### 13.10 `collab_tickets_used` (UNLOGGED, F12 R-F12-3)
 **Tier:** later
 
-Replay protection for the 30 s collab ticket (survives removal of the connection row). PK `jti text`; `expires_at timestamptz not null`. No `workspace_id` and no RLS (the JWT id is a random 128-bit value; table is reachable only by the `collab` function role). `INSERT ... ON CONFLICT DO NOTHING RETURNING` enforces single use. Swept every minute (`doc.sweep_rooms`). Index `(expires_at)`. Never exported or synced.
+Replay protection for the 30 s collab ticket (survives removal of the connection row). PK `jti text`; `expires_at timestamptz not null`. No `workspace_id` and no RLS (the JWT id is a random 128-bit value; table is reachable only through a column grant on `(jti, expires_at)` to the existing role `draqen_app`; no `collab` function role exists, Dec 14 2026, owner Option A, B61-COLLAB1). `INSERT ... ON CONFLICT DO NOTHING RETURNING` enforces single use. Swept every minute (`doc.sweep_rooms`). Index `(expires_at)`. Never exported or synced.
 
 
 **Columns of `collab_tickets_used`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
@@ -2525,7 +2525,7 @@ Replay protection for the 30 s collab ticket (survives removal of the connection
 PK `(jti)`.
 Indexes:
 - `(expires_at)` : swept every minute (`doc.sweep_rooms`)
-RLS: none (no `workspace_id`; reachable only by the `collab` function role). `INSERT ... ON CONFLICT DO NOTHING RETURNING` enforces single use. Never exported or synced.
+RLS: none (no `workspace_id`; reachable only through a column grant on `(jti, expires_at)` to `draqen_app`; no `collab` function role, Dec 14 2026, B61-COLLAB1). `INSERT ... ON CONFLICT DO NOTHING RETURNING` enforces single use. Never exported or synced.
 
 ### 13.11 `collab_chunks` (UNLOGGED, F12 R-F12-4)
 **Tier:** later
