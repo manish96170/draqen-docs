@@ -1201,7 +1201,7 @@ D-F07b-5 was already closed in the document (`project.read`).
 
 ## Batch 61 (Dec 14 2026, owner answers: role and purge path for `collab_tickets_used`; docs only; branch `docs/collab-role-decision`)
 
-**Provenance:** the owner's answer of Dec 14 2026 to board owner-queue item 39, relayed by the orchestrating session. Owner words: "Option A". No unit is counted or resized; counts unchanged.
+**Provenance:** the owner's answer of Dec 14 2026 to board owner-queue items 39 (role) and 44 (purge path), relayed by the orchestrating session. Owner words: "Option A" for both. No unit is counted or resized; counts unchanged.
 
 | Id | Decision | Status | Applies to | Owning doc | Applied in |
 |---|---|---|---|---|---|
