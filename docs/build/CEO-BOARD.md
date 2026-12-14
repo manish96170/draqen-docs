@@ -136,8 +136,9 @@ The older Dec 7 interview list (`PENDING-INTERVIEW`) was answered in batch 50; i
 41. FK `ON DELETE` for the three status FKs (api #207: `sla_pause_rules.status_id`, `issue_sla_pauses.status_id`, `intake_sources.initial_status_id`): built NO ACTION, or SET NULL? The data model 05 lists all three columns as nullable (not NOT NULL as first assumed), but statuses are never hard-deleted (no DELETE grant on `statuses`, data model 03 section 11). Recommend: NO ACTION.
 42. `email` lacks `workflow` in its `modules.yaml` depends (api #207). Recommend: add it; lane E accepts the one-line `email` module file, route to Denis.
 43. Which release raises `min_compatible_release` so the api #206 contract file (`kb/20261213120000_snapshot_fk_dup_drop.contract.sql`) can run. Recommend: decide at the next release cut; keep the file gated until then.
+45. Explicit `x-write-envelope: bare` markers (follow-up of B62-ENV1): Michael's recommendation, to be confirmed by the owner once: explicit `bare` is equivalent to unset at runtime (the generator only stores the value; `contract/README` defines bare as 'returns the resource, no last_sync_id'), so keep merged bare markers and leave the marker unset in new non-issue fragments. Recommend: accept explicit bare as allowed.
 
-Note on numbering: items 1 to 44 keep the numbers of earlier syncs (items 29, 34, 39 and 44 are closed). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
+Note on numbering: items 1 to 45 keep the numbers of earlier syncs (items 29, 34, 39 and 44 are closed). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
 
 ## (c) Owner decisions log (final)
 
