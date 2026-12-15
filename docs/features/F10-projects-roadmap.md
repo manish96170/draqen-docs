@@ -121,7 +121,7 @@ Operation table (atom, entitlement):
 | resources | read `project.read`; write `project.resource.manage` | `core` | |
 | members | read `project.read`; write `project.member.manage` | `core` | |
 | subscribers | self `project.read`; others `project.subscriber.manage` | `core` | |
-| role defaults | read `project.read`; write `role_field.defaults.manage` (scope project) | `core` | |
+| role defaults | read `field.config.read`; write `role_field.defaults.manage` (scope project) | `core` | `GET/PUT /projects/{id}/role-defaults` (`getProjectRoleDefaults`, `putProjectRoleDefaults`) are owned by F06 (`fields.yaml`); this doc does not paste them into `projects.yaml`; the read atom is `field.config.read`, not `project.read` (owner answer, Option A, Dec 15 2026) |
 | project labels | read `project.read`; write `project.label.manage` | `core` | |
 | templates | read `project.read`; write `project.template.manage` | `projects_adv` | |
 | roadmap read | `roadmap.read` | `roadmap` | |
@@ -409,7 +409,7 @@ paths:
     get:
       tags: [projects]
       operationId: getProjectRoleDefaults
-      x-atom: project.read
+      x-atom: field.config.read
       responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RoleDefaults'}}}}}
     put:
       tags: [projects]
