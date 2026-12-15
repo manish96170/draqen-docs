@@ -3040,7 +3040,7 @@ RLS: tenant policy; `draqen_public` reads only through the view `kb_public_redir
 ### 14.13 `kb_event_buffer` (UNLOGGED, F13 R-4)
 **Tier:** later
 
-Buffer for batched stats upserts without in-process memory (Lambda). `id bigserial` PK; `workspace_id uuid not null`, `article_id uuid not null`, `kind text not null check in ('view','helpful_yes','helpful_no','search_click','deflected','inserted','helpful_yes_undo','helpful_no_undo')`, `channel text not null check in ('public','customer','agent')`, `language text`, `session_hash bytea null`, `created_at timestamptz not null default now()`. Index `(created_at)`. RLS ENABLE, FORCE and `ws_isolation` as built (api #210; the drain sets the workspace per batch); `draqen_app` has no privilege; written only by the definer helpers and `kb_public_record_event`, drained by job `kb.aggregate_stats` (the data model names `draqen_system`; **as built (api #210) the grant is SELECT and DELETE for `draqen_rollup`**, the existing writer of the stats tables; owner question: which role drains, recommendation `draqen_system`) into `kb_article_stats_daily` / `kb_daily_stats`, retention 2 days. Not exported, not synced.
+Buffer for batched stats upserts without in-process memory (Lambda). `id bigserial` PK; `workspace_id uuid not null`, `article_id uuid not null`, `kind text not null check in ('view','helpful_yes','helpful_no','search_click','deflected','inserted','helpful_yes_undo','helpful_no_undo')`, `channel text not null check in ('public','customer','agent')`, `language text`, `session_hash bytea null`, `created_at timestamptz not null default now()`. Index `(created_at)`. RLS ENABLE, FORCE and `ws_isolation` as built (api #210; the drain sets the workspace per batch); `draqen_app` has no privilege; written only by the definer helpers and `kb_public_record_event`, drained by job `kb.aggregate_stats` (as built in api #210 and decided by the owner, Option A, Dec 15 2026, B72-KBDRAIN1: the drain role is `draqen_rollup` with SELECT and DELETE, the existing writer of the stats tables) into `kb_article_stats_daily` / `kb_daily_stats`, retention 2 days. Not exported, not synced.
 
 
 **Columns of `kb_event_buffer`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
@@ -3060,7 +3060,7 @@ PK `(id)`.
 No FK (by design): transient buffer (2 days retention), drained by job `kb.aggregate_stats`.
 Indexes:
 - `(created_at)` : drain / purge
-RLS: ENABLE, FORCE and `ws_isolation` as built (api #210), no privilege for `draqen_app`; written only by the definer helpers and `kb_public_record_event`; drained by `draqen_rollup` as built (the data model names `draqen_system`; owner question open, recommendation `draqen_system`). Not exported, not synced.
+RLS: ENABLE, FORCE and `ws_isolation` as built (api #210), no privilege for `draqen_app`; written only by the definer helpers and `kb_public_record_event`; drained by `draqen_rollup` (SELECT and DELETE) as built in api #210; owner decision Option A, Dec 15 2026 (B72-KBDRAIN1). Not exported, not synced.
 
 ## 14a. Domain history: `planning_events`
 **Tier:** GA
