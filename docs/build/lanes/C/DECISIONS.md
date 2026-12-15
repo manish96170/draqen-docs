@@ -5,6 +5,11 @@ Remaining: ~219 session-days (Dec 9 2026 snapshot). Migration hours 08 to 11.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+
+### Dec 15 2026: F07 printer grammar, Option B (OWNER answer recorded as B63-GRAM1)
+- **DECIDED (owner, Dec 15 2026, board item 49, D15-2):** extend the grammar to write every valid filter shape. No Normalize rewrite rules, no tightening of `Validate`.
+- **Simon to do:** propose the concrete syntax additions here and in the api #211 PR body for the shapes listed in B63-GRAM1; Michael confirms; then lane C updates the F07 grammar section (8.4.1 to 8.4.5).
+- **OWNER-free but unconfirmed:** the syntax itself. Nothing is decided about it.
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
 ### Dec 11 2026 sync 8: DECIDED A3 and A4 apply to your fragments (sweep open as api #175)
