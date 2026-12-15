@@ -2525,7 +2525,7 @@ Replay protection for the 30 s collab ticket (survives removal of the connection
 PK `(jti)`.
 Indexes:
 - `(expires_at)` : swept every minute (`doc.sweep_rooms`)
-RLS: none (no `workspace_id`; reachable only through a column grant on `(jti, expires_at)` to `draqen_app`; no `collab` function role, Dec 14 2026, B61-COLLAB1). Expired rows are purged by the SECURITY DEFINER function `doc.purge_expired_collab_tickets()` (precedent `planning.claim_idle_rooms`), executed by the sweep role `draqen_system` (derived from the docs, not owner words); no table DELETE grant and no extra role, Dec 14 2026, B61-COLLAB2. `INSERT ... ON CONFLICT DO NOTHING RETURNING` enforces single use. Never exported or synced.
+RLS: none (no `workspace_id`; reachable only through a column grant on `(jti, expires_at)` to `draqen_app`; no `collab` function role, Dec 14 2026, B61-COLLAB1). Expired rows are purged by the SECURITY DEFINER function `doc.purge_expired_collab_tickets()` (precedent `planning.claim_idle_rooms`), executed by the sweep role `draqen_system` (derived from the docs, not owner words); no RUNTIME role gets DELETE on the table (the function owner `draqen_definer` holds it, same pattern as the claim functions) and no extra role, Dec 14 2026, B61-COLLAB2. Michael's confirmation, derived, not owner words (Dec 15 2026, api #217 accepted): the `doc` schema and the `bigint` return type are accepted implementation details. `INSERT ... ON CONFLICT DO NOTHING RETURNING` enforces single use. Never exported or synced.
 
 ### 13.11 `collab_chunks` (UNLOGGED, F12 R-F12-4)
 **Tier:** later
