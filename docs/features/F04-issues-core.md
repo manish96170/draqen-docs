@@ -2027,7 +2027,7 @@ All names exist in `catalogs/events.md` 3.1/3.2/3.5 or `catalogs/addenda/02-even
 | Delete/restore/purge | `issue.deleted` (`purge_after`, `mode=trash`), `issue.restored`; purge job emits `issue.purged` (06 tick) |
 | Move | `issue.moved` (+ `issue.label_removed`, `issue.component_removed`, `issue.cycle_changed reason=move` for cleared items; `issue.status_changed via=...` only if mapped status differs and is not already described by `mapped_status_id`: **not emitted**, `issue.moved.mapped_status_id` covers it) |
 | Type change | `issue.type_changed` (`workflow_changed`, `status_mapping`) |
-| Clone | `issue.created` (with `source=clone`) for the copy and for each copied sub-issue, then `issue.cloned {source_issue_id, new_issue_id, options, skipped}` (one per request; `issue.converted` is emitted by F10-U45) |
+| Clone | `issue.created` (with `source=clone`) for the copy and for each copied sub-issue, then `issue.cloned {source_issue_id, new_issue_id, options, skipped}` (one per request; `issue.converted` is emitted by F10-U45; the operation `convertIssueToProject`, `POST /v1/issues/{ref}/convert-to-project`, is owned by `issues.yaml` and returns `{project, moved_issue_ids[], closed_issue, change_group_id}`, owner answer Dec 15 2026) |
 | Duplicate | `issue_relation.created`, `issue.duplicate_marked`, `issue.status_changed via=duplicate`, `issue.canceled reason=duplicate`, `issue.resolution_changed`, `subscriber.added reason=duplicate_merge` |
 | Merge | `issue.merged` (target and source rows share group), `subscriber.added`/`removed` as needed; undo: `issue.merge_undone` |
 | Undo | inverse events with `origin = {type: "undo", ref_id: change_group_id}`, `origin_tag='undo'`, new chain; `issue.undo_applied` |
