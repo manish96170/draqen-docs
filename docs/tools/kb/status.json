@@ -1820,8 +1820,11 @@
    "status": "in_progress"
   },
   "F06:F06-05": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F06",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F06:F06-06": {
    "feature": "F06",
