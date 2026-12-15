@@ -213,9 +213,9 @@
   },
   "F25": {
    "built": 0,
-   "in_progress": 0,
-   "not_confirmed": 54,
-   "status": "not_confirmed",
+   "in_progress": 2,
+   "not_confirmed": 52,
+   "status": "partly_built",
    "undecidable": 0,
    "units": 54
   },
@@ -4704,12 +4704,18 @@
    "status": "not_confirmed"
   },
   "F25:U01": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F25",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F25:U02": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F25",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F25:U03": {
    "feature": "F25",
