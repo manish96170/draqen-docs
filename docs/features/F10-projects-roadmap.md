@@ -409,7 +409,7 @@ paths:
     get:
       tags: [projects]
       operationId: getProjectRoleDefaults
-      x-atom: project.read
+      x-atom: field.config.read
       responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '#/components/schemas/RoleDefaults'}}}}}
     put:
       tags: [projects]
