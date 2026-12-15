@@ -1,6 +1,7 @@
 {
  "claims_without_unit": [
   "F00-U108-fks.md",
+  "F00-cursor-key.md",
   "F06-01-fk-cycles.md",
   "F10-92-fk-dup-drop.md",
   "F14-44-status-fks.md",
