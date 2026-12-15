@@ -61,8 +61,8 @@
   },
   "F06": {
    "built": 2,
-   "in_progress": 5,
-   "not_confirmed": 27,
+   "in_progress": 6,
+   "not_confirmed": 26,
    "status": "partly_built",
    "undecidable": 0,
    "units": 34
