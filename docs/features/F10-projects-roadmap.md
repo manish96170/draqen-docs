@@ -129,6 +129,8 @@ Operation table (atom, entitlement):
 | roadmap shares | `roadmap.share.manage` | `roadmap` + `share_links` | token shown once |
 | roadmap export | `roadmap.export` | `roadmap` | |
 
+**Share token (Dec 15 2026).** `createRoadmapShare` carries both `x-mints-secret` and `x-reveal-once` (owner answer, Option A, Dec 15 2026, board item 37, B70-SHARETOKEN1). `x-reveal-once` makes the idempotency layer keep only the status and never the response body, so the share token is not stored and a replay of the same `Idempotency-Key` answers `409 replay_unavailable`. `x-mints-secret` puts the operation in the set that an explorer-token credential may not call (`403`) and marks it for the minting checks of `12-api-conventions.md`. Neither flag is an audit or log setting; `x-audit: security` is separate.
+
 ```yaml
 # contract/projects.yaml
 openapi: 3.1.0
