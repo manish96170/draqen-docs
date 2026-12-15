@@ -122,6 +122,7 @@ Operation table (atom, entitlement):
 | members | read `project.read`; write `project.member.manage` | `core` | |
 | subscribers | self `project.read`; others `project.subscriber.manage` | `core` | |
 | role defaults | read `field.config.read`; write `role_field.defaults.manage` (scope project) | `core` | `GET/PUT /projects/{id}/role-defaults` (`getProjectRoleDefaults`, `putProjectRoleDefaults`) are owned by F06 (`fields.yaml`); this doc does not paste them into `projects.yaml`; the read atom is `field.config.read`, not `project.read` (owner answer, Option A, Dec 15 2026) |
+| convert issue to project | `issue.convert` with `project.create`, `issue.archive` and `issue.read` (all four) | `core` | `POST /v1/issues/{ref}/convert-to-project` (`convertIssueToProject`, `x-slice: after`) is owned by F04 (`issues.yaml`, lane B), not `projects.yaml`; the 201 body is the full `{project, moved_issue_ids[], closed_issue, change_group_id}` (a new response type, not `ProjectWrite`); the handler is still U-F10-45 (owner answer, Option B, Dec 15 2026) |
 | project labels | read `project.read`; write `project.label.manage` | `core` | |
 | templates | read `project.read`; write `project.template.manage` | `projects_adv` | |
 | roadmap read | `roadmap.read` | `roadmap` | |
