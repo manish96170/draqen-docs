@@ -919,7 +919,7 @@ Pipeline is expressed as `dq ci <stage>` commands so GitLab (`.gitlab-ci.yml`) a
 | 12 Perf smoke, 13 Package | `dq ci perf-smoke` (advisory on PR, blocking in queue), `dq ci package` (image, compose, Helm, SDK dry-run) | PR / queue |
 | Deploy dev | `dq ci deploy dev --sha` (CodeDeploy `AllAtOnce`) | auto on merge to `main` |
 | Deploy staging | `dq ci deploy staging --sha` (CodeDeploy `Canary10Percent5Minutes`; then `dq smoke staging`, e2e, k6 smoke) | auto on RC tag |
-| Promote | GitHub Environment `production` / GitLab protected environment, 2 approvers, checklist of `ci-cd.md` section 10 rendered into the request (staging >= 24 h, nightly green, N-1 and migration rehearsal report, SBOM/licence/vuln, restore drill <= 30 days, no freeze) | manual |
+| Promote | GitHub Environment `production` / GitLab protected environment, 2 approvers, checklist of `ci-cd.md` section 7 rendered into the request (staging >= 24 h, nightly green, N-1 and migration rehearsal report, SBOM/licence/vuln, restore drill <= 30 days, no freeze) | manual |
 | Deploy prod | `dq cdk-guard prod`; `dq db snapshot prod --label pre-<sha>` when migrations pending; `dq deploy prod infra`; `dq migrate run prod`; `dq deploy prod compute` (CodeDeploy `Canary10Percent10Minutes` on `api`, alarms `api-5xx-rate`, `api-latency-p95`, `authorizer-errors`, `outbox-lag`, `sqs-dlq-depth`, pre-traffic hook; auto-rollback; 15 min bake, 30 min before "stable"); `dq ui publish prod` | after approval |
 | Scheduled | nightly `cdk diff` drift (read-only role), `large` perf, ZAP, WebKit/Firefox, migration rehearsal; weekly dependency/image scan; quarterly restore drill; monthly `dq cost report` | cron |
 
