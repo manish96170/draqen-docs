@@ -7,6 +7,9 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 15 2026: KB-1 eval gate ratchet (Michael's own call, not an owner decision)
+- **MICHAEL (CEO), Dec 15 2026:** the KB-1 eval gate starts at hit@3 >= 0.8. It may only be raised (ratchet up) by a docs PR that shows the measured score. It is never lowered without an owner decision.
+
 ### Dec 14 2026: OWNER ANSWERED (Option A), contract guard of F27-I19 without live version probes
 - **OWNER (answered Dec 14 2026, "Option A"; recorded as B60-I19 and D14-1):** accept the merged guard (api #205, merge `768150d4`: migration ledger plus `platform.app_releases.min_compatible_release`, as `up with allow_contract` already enforces) as a first version. The live probes of F27 9.3 (list live Lambda alias versions, query the container fleet's `/v1/version`) are the uncounted follow-up unit F27:I19-probes (lane A, Britani), gated behind the AWS spike (A1, B58-SPIKES). Claim: `docs/build/claims/F27-I19-probes.md`. Counts unchanged.
 
