@@ -101,7 +101,7 @@ Each item has a one-line context and my recommendation. Nothing here is decided.
 7. Batch maximum: 250 ids in chunks of 50 (F04 batch text, RULE-41, U14) versus 500 (F04 4.11 cost line). Recommend: 250.
 8. Which mutations carry `Idempotency-Key` (4 of 24 in the F04 paste)? Recommend: all mutations that create or batch.
 9. Create cost: 5 plus 1 per sub-issue row cannot be expressed today. Recommend: keep 5 as an upper bound for now.
-10. `GateFailed` shape and the `gates[]` payload (decision M04). Recommend: decide with the F06-01 unit.
+10. `GateFailed` shape and the `gates[]` payload (decision M04; Simon's Dec 14 report asks for the full 4.3 body). Recommend: build the full 4.3 body as documented, with the F06-01 unit.
 11. No delete path exists for `auth_realms` and `oauth_apps`. Recommend: definer purge functions in lane B after the identity services exist.
 12. `ON DELETE CASCADE` on `workspace_id` and RESTRICT composite FKs to `workspace_members` versus soft delete and retention (identity, config, issues). Recommend: keep as built until F22 (purge) defines the retention path, then review once for all modules.
 13. Config instance rows (`branding`, `languages`, `ui_string_overrides`): lint extension for a tenant SELECT policy or a definer function or barrier view; who writes instance rows. Recommend: definer functions (as built in api #148) and an instance write role from lane A.
@@ -137,7 +137,13 @@ The older Dec 7 interview list (`PENDING-INTERVIEW`) was answered in batch 50; i
 42. `email` lacks `workflow` in its `modules.yaml` depends (api #207). Recommend: add it; lane E accepts the one-line `email` module file, route to Denis.
 43. Which release raises `min_compatible_release` so the api #206 contract file (`kb/20261213120000_snapshot_fk_dup_drop.contract.sql`) can run. Recommend: decide at the next release cut; keep the file gated until then.
 
-Note on numbering: items 1 to 45 keep the numbers of earlier syncs (items 29, 34, 39, 44 and 45 are closed). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
+49. F07 printer grammar (api #211, F07-U08): the doc says every valid filter prints back to itself, but the grammar cannot write some valid filters. Recommend: Simon's proposal: add Normalize rules (one-element `in` becomes `eq`, a title `contains` maps to its ignore-case form, empty `in`/`nin` get a defined meaning) and make empty-group shapes invalid; this unblocks F07-U10, U11, U12 and U28.
+50. `release.*` events for workspace and project versions (api #197): the catalogue orders events by team, which does not fit. Recommend: lane A changes the ordering scope in the catalogue snapshot to the release itself.
+51. Sealed list cursors need a stable server key on `bootstrap.App` plus a per-purpose key derivation helper (the cycles list, api #193, has the same gap). Recommend: lane A builds it as a small F00 follow-up with the key taken from the secrets port.
+52. F06-04 validation codes: five codes the doc does not list plus three new ones need a data-model, contract and i18n decision. Recommend: Simon lists all eight in one table in the lane C DECISIONS file and the owner approves the table once.
+53. Platform jobs and strict workflows: may a platform job (status deletion or rebind) move an issue across a gap in a strict workflow? Recommend: yes for platform jobs only, and audited.
+
+Note on numbering: items 1 to 53 keep the numbers of earlier syncs (items 29, 34, 39, 44 and 45 are closed). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
 
 ## (c) Owner decisions log (final)
 
@@ -189,6 +195,11 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | D14-3 | Purge of expired `collab_tickets_used` rows (old owner-queue item 44): owner chose Option A. A SECURITY DEFINER function `doc.purge_expired_collab_tickets()` (precedent `planning.claim_idle_rooms`) deletes them; the sweep role that executes it is `draqen_system` (derived from the docs, not owner words: F12 line 1272 names `draqen_system` for the definer sweeper claim, and line 1309 `doc.sweep_rooms` is the minute job that purges). No extra role and no DELETE grant; the `draqen_app` grant stays the column grant `(jti, expires_at)` of D14-2. Recorded as B61-COLLAB2. Counts unchanged. |
 | D14-4 | `x-write-envelope` for non-issue resources (old owner-queue item 34, api #204 point 6, merged with the same question in item 19): owner chose Option A. `x-write-envelope` is not set on non-issue resources; their writes return the bare resource (create, update, archive, restore) and deletes return `MutationResult`; the issue-family envelope stays only for issues. Revisit when a shared sync envelope for other resources is designed. Recorded as B62-ENV1. Counts unchanged. |
 | D14-5 | Explicit `x-write-envelope: bare` markers (old owner-queue item 45, follow-up of B62-ENV1): owner chose Option A. An explicit `bare` marker is accepted as allowed on non-issue resources (equivalent to unset at runtime); merged bare markers stay (no churn); in new non-issue fragments the marker may stay unset. Only `issue-family` on a non-issue operation is a violation (`updateMcpSettings` in `developer-platform.yaml` must become bare or unset). Recorded as B62-ENV2. Counts unchanged. |
+
+### Dec 15 2026
+| Id | Decision |
+|---|---|
+| D15-1 | Role-switch allowlist entry of api #210 (F13:KB-01; new item, same rule as the api #185 resolver exception): owner chose Option A. The entry `kbClaimFile` in `tools/lint/migrationlint/roleswitch.go` is approved: a definer window bound to module `kb`, version `20261214120300`, name `kb_claim_scheduled_drafts`, expand phase, allowing only the redefinition of `planning.claim_due_kb_publications(integer)`, its two grants and one exact COMMENT. Recorded as B63-KB1. Alan may now merge api #210 after merging main in and re-running the merged-tree checks (with `--match-head-commit`). Counts unchanged. |
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
