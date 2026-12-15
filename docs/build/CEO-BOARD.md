@@ -128,7 +128,6 @@ The older Dec 7 interview list (`PENDING-INTERVIEW`) was answered in batch 50; i
 32. Device-test list for the native route (ADR-016). Recommend: owner lists target devices before the Capacitor and Tauri units start.
 33. Apple, Google and Windows code-signing costs and accounts. Recommend: owner decides budget before the native units start.
 
-38. `exportRoadmap` (POST returning `text/csv` or 204, api #204): `x-idempotent` false? Recommend: false.
 40. `collab_chunks` has an extra `id` column that the 13.11 table does not list (api #196). Recommend: update the doc table.
 41. FK `ON DELETE` for the three status FKs (api #207: `sla_pause_rules.status_id`, `issue_sla_pauses.status_id`, `intake_sources.initial_status_id`): built NO ACTION, or SET NULL? The data model 05 lists all three columns as nullable (not NOT NULL as first assumed), but statuses are never hard-deleted (no DELETE grant on `statuses`, data model 03 section 11). Recommend: NO ACTION.
 42. `email` lacks `workflow` in its `modules.yaml` depends (api #207). Recommend: add it; lane E accepts the one-line `email` module file, route to Denis.
@@ -139,9 +138,9 @@ The older Dec 7 interview list (`PENDING-INTERVIEW`) was answered in batch 50; i
 48. OTel exporter (api #208): `go.mod` has only the OTel API, so enabling a real exporter needs a dependency decision (binary size, licence). Recommend: keep the exporter off; add the SDK dependency in its own unit with a licence audit and a size note.
 54. Approve the F06-04 validation code table (when Simon has written it in lane C DECISIONS, entry Dec 15 2026). The owner approved the process (item 52, Option A), not the codes; nothing is approved. Recommend: approve if each code maps to a documented rule.
 
-Note on numbering: items 1 to 53 keep the numbers of earlier syncs (items 29, 34, 35, 36, 37, 39, 44, 45, 49, 50, 51, 52 and 53 are closed; item 54 is new). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
+Note on numbering: items 1 to 53 keep the numbers of earlier syncs (items 29, 34, 35, 36, 37, 38, 39, 44, 45 and 49 to 53 are closed; item 54 is new). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
 
-Note on api #204 (F10-U-F10-02): the 17 numbered open points in the PR body are being answered in batches; the rest stay the conservative literal choices in the PR until answered. Answered: point 1 (item 35, D15-7, Option A), point 5 (item 36, D15-8, Option B), point 6 (old item 34, D14-4) and point 8 (item 37, D15-9, Option A). Already in the owner queue: point 10 (item 38). Not yet in the queue (no item number): points 2, 3, 4, 7, 9, 11, 12, 13, 14, 15, 16 and 17. Items 41, 42 and 43 are about api #206 and #207, not #204.
+Note on api #204 (F10-U-F10-02): the 17 numbered open points in the PR body are being answered in batches; the rest stay the conservative literal choices in the PR until answered. Answered: point 1 (item 35, D15-7, Option A), point 5 (item 36, D15-8, Option B), point 6 (old item 34, D14-4), point 8 (item 37, D15-9, Option A) and point 10 (item 38, D15-10, Option A). Not yet in the queue (no item number): points 2, 3, 4, 7, 9, 11, 12, 13, 14, 15, 16 and 17. Items 41, 42 and 43 are about api #206 and #207, not #204.
 
 ## (c) Owner decisions log (final)
 
@@ -206,6 +205,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | D15-7 | Ownership of the project role-defaults operations (api #204 item 1; board item 35 closed): owner chose Option A. `getProjectRoleDefaults` and `putProjectRoleDefaults` stay in `fields.yaml` (F06, lane C) with atoms `field.config.read` (read) and `role_field.defaults.manage` (write); not pasted into `projects.yaml`; the F10 doc gets a pointer and drops its `project.read` statement for this read. Recorded as B68-ROLEDEF1. |
 | D15-8 | Ownership and response of `convertIssueToProject` (api #204 point 5; board item 36 closed): owner chose Option B (Michael recommended Option A). The operation moves to `issues.yaml` (F04, lane B) with the full response body `{project, moved_issue_ids[], closed_issue, change_group_id}` as a new response type, and is removed from `projects.yaml`. Atoms (as pasted: `all` of `issue.convert`, `project.create`, `issue.archive`, `issue.read`), `x-slice: after` and entitlement `core` carry over. Recorded as B69-CONVERT1. |
 | D15-9 | Share token flags of `createRoadmapShare` (api #204 point 8; board item 37 closed): owner chose Option A (Michael recommended Option A). `createRoadmapShare` sets both `x-mints-secret` and `x-reveal-once`. `x-reveal-once` withholds the response body from idempotency storage (replay answers `409 replay_unavailable`); `x-mints-secret` refuses explorer-token credentials on the operation and ties it to the minting checks. Recorded as B70-SHARETOKEN1. |
+| D15-10 | `exportRoadmap` idempotency (api #204 point 10; board item 38 closed): owner chose Option A (Michael recommended Option A). `exportRoadmap` sets `x-idempotent: false`. The idempotency middleware then ignores an `Idempotency-Key` header on the route (no claim, no replay, header not rejected); no other contract rule applies. Recorded as B71-EXPORTIDEM1. |
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.

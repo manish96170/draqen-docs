@@ -129,6 +129,8 @@ Operation table (atom, entitlement):
 | roadmap shares | `roadmap.share.manage` | `roadmap` + `share_links` | token shown once |
 | roadmap export | `roadmap.export` | `roadmap` | |
 
+**Export is not idempotent (Dec 15 2026).** `exportRoadmap` sets `x-idempotent: false` (owner answer, Option A, board item 38, B71-EXPORTIDEM1). The generator then marks the route not idempotent and the idempotency layer does not claim it: an `Idempotency-Key` header, if a client sends one, is ignored (no claim, no replay, no `409 idempotency_key_reuse`; it is not rejected). Each call runs the handler, the `x-rate-cost` of 50 and the audit entry for png again, so a retry is a new export. The operation lists no `Idempotency-Key` parameter.
+
 **Share token (Dec 15 2026).** `createRoadmapShare` carries both `x-mints-secret` and `x-reveal-once` (owner answer, Option A, Dec 15 2026, board item 37, B70-SHARETOKEN1). `x-reveal-once` makes the idempotency layer keep only the status and never the response body, so the share token is not stored and a replay of the same `Idempotency-Key` answers `409 replay_unavailable`. `x-mints-secret` puts the operation in the set that an explorer-token credential may not call (`403`) and marks it for the minting checks of `12-api-conventions.md`. Neither flag is an audit or log setting; `x-audit: security` is separate.
 
 ```yaml
@@ -539,6 +541,7 @@ paths:
       x-atom: roadmap.export
       x-entitlement: roadmap
       x-rate-cost: 50
+      x-idempotent: false
       requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/RoadmapExport'}}}}
       responses:
         '200': {description: csv body, content: {text/csv: {schema: {type: string}}}}
