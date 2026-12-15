@@ -3018,7 +3018,7 @@ Indexes:
 ### 14.12 `kb_slug_redirects` (F13 R-3)
 **Tier:** later
 
-[std without `id`]: PK `(workspace_id, language, old_path)`; `language text not null`, `old_path text not null`, `target_type text not null check in ('article','category')`, `target_id uuid not null` (no FK, polymorphic; dangling rows answer 404), `created_at`. Written when slug, parent or category path changes (SEO: old URLs answer 301). RLS standard; `draqen_public` reads only through view `kb_public_redirects` (14.1). Retention: kept while the target exists. Events none.
+[std; as built (api #210) it also has a surrogate `id uuid` with `UNIQUE (workspace_id, id)` because migrationlint requires that key on every tenant table; the primary key is unchanged]: PK `(workspace_id, language, old_path)`; `language text not null`, `old_path text not null`, `target_type text not null check in ('article','category')`, `target_id uuid not null` (no FK, polymorphic; dangling rows answer 404), `created_at`. Written when slug, parent or category path changes (SEO: old URLs answer 301). RLS standard; `draqen_public` reads only through view `kb_public_redirects` (14.1). Retention: kept while the target exists. Events none.
 
 
 **Columns of `kb_slug_redirects`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
@@ -3039,7 +3039,7 @@ RLS: tenant policy; `draqen_public` reads only through the view `kb_public_redir
 ### 14.13 `kb_event_buffer` (UNLOGGED, F13 R-4)
 **Tier:** later
 
-Buffer for batched stats upserts without in-process memory (Lambda). `id bigserial` PK; `workspace_id uuid not null`, `article_id uuid not null`, `kind text not null check in ('view','helpful_yes','helpful_no','search_click','deflected','inserted','helpful_yes_undo','helpful_no_undo')`, `channel text not null check in ('public','customer','agent')`, `language text`, `session_hash bytea null`, `created_at timestamptz not null default now()`. Index `(created_at)`. No tenant read policy: written only by the definer helpers and `kb_public_record_event`, drained by job `kb.aggregate_stats` (`draqen_system`) into `kb_article_stats_daily` / `kb_daily_stats`, retention 2 days. Not exported, not synced.
+Buffer for batched stats upserts without in-process memory (Lambda). `id bigserial` PK; `workspace_id uuid not null`, `article_id uuid not null`, `kind text not null check in ('view','helpful_yes','helpful_no','search_click','deflected','inserted','helpful_yes_undo','helpful_no_undo')`, `channel text not null check in ('public','customer','agent')`, `language text`, `session_hash bytea null`, `created_at timestamptz not null default now()`. Index `(created_at)`. No tenant read policy: written only by the definer helpers and `kb_public_record_event`, drained by job `kb.aggregate_stats` (the data model names `draqen_system`; **as built (api #210) the grant is SELECT and DELETE for `draqen_rollup`**, the existing writer of the stats tables; owner question: which role drains, recommendation `draqen_system`) into `kb_article_stats_daily` / `kb_daily_stats`, retention 2 days. Not exported, not synced.
 
 
 **Columns of `kb_event_buffer`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
