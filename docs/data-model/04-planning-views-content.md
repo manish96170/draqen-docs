@@ -2537,6 +2537,7 @@ Reassembly buffer for client updates larger than 18 KB raw across Lambda invocat
 
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
+| id | uuid | no | gen_random_uuid() | as built (api #196): surrogate, `UNIQUE (workspace_id, id)` for the tenant-key lint; not the primary key (owner, Option A, Dec 15 2026, B74-CHUNKID1) |
 | workspace_id | uuid | no |  |  |
 | document_id | uuid | no |  | PK (part 1); composite FK documents ON DELETE CASCADE |
 | msg_id | text | no |  | PK (part 2) |
@@ -2547,6 +2548,7 @@ Reassembly buffer for client updates larger than 18 KB raw across Lambda invocat
 | expires_at | timestamptz | no |  | now + 60 s; swept by `doc.sweep_rooms` |
 
 PK `(document_id, msg_id, idx)`.
+Unique: `(workspace_id, id)`.
 FK:
 - `(workspace_id, document_id) -> documents(workspace_id, id)`
 - `(workspace_id, user_id) -> workspace_members(workspace_id, user_id)`
