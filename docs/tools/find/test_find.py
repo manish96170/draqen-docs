@@ -131,7 +131,7 @@ class Trial(unittest.TestCase):
         self.top("rule H", "docs/features/F27-infra-deploy-observability.md", 1635, 5, n=3)
 
     def test_f10_92(self):
-        self.top("F10-92", "docs/features/F10-projects-roadmap.md", 1584, 5, n=2)
+        self.top("F10-92", "docs/features/F10-projects-roadmap.md", 1590, 5, n=2)
 
     def test_boot_chunk_budget(self):
         self.top("boot chunk budget", "docs/features/F26-ui-shell-sync-engine.md", 950, 5, n=4)
