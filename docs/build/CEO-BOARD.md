@@ -1,6 +1,6 @@
 # CEO board (owned by Michael)
 
-Updated Dec 11 2026 (docs sync 11, all lanes merged, estimate, tooling, handover to Michael). Repo state and open-PR lists are as of 2026-12-11 about 18:00 UTC (no open PRs in api, ui and docs when checked) (re-fetch with `gh pr list` before relying on them). Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
+Updated Dec 11 2026 (docs sync 11, all lanes merged, estimate, tooling, handover to Michael). Repo state and open-PR lists (section e) are as of 2026-12-15 about 09:10 UTC (re-fetch with `gh pr list` before relying on them). Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
 
 Contents: (a) lanes, (b) owner-question queue, (c) owner decisions log, (d) handoff of Dec 11, (e) repo heads, (f) machine layout, (g) main-CI watch list, (h) Knowledge Base programme, (i) speed tooling, (j) estimate.
 
@@ -137,7 +137,11 @@ The older Dec 7 interview list (`PENDING-INTERVIEW`) was answered in batch 50; i
 42. `email` lacks `workflow` in its `modules.yaml` depends (api #207). Recommend: add it; lane E accepts the one-line `email` module file, route to Denis.
 43. Which release raises `min_compatible_release` so the api #206 contract file (`kb/20261213120000_snapshot_fk_dup_drop.contract.sql`) can run. Recommend: decide at the next release cut; keep the file gated until then.
 
-Note on numbering: items 1 to 45 keep the numbers of earlier syncs (items 29, 34, 39, 44 and 45 are closed). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
+46. Tracer provider ownership (api #208, F27-I10, Britani): should `obs.Init` install the injected provider into the global OTel holder (U22 proposal)? Recommend: yes, behind `Init` only, never at import time.
+47. Metrics (U22 proposals M03 per-metric dimension schemas and M06 core metric set; the map has 13 entries, F27 12.1 says "6 core EMF metrics (stay within 10 free custom metrics)" at `minimal`). Recommend: keep the 13 as built, read the six-core budget as a cap on metrics enabled by default, and confirm against F27.
+48. OTel exporter (api #208): `go.mod` has only the OTel API, so enabling a real exporter needs a dependency decision (binary size, licence). Recommend: keep the exporter off; add the SDK dependency in its own unit with a licence audit and a size note.
+
+Note on numbering: items 1 to 48 keep the numbers of earlier syncs (items 29, 34, 39, 44 and 45 are closed). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
 
 ## (c) Owner decisions log (final)
 
@@ -208,15 +212,24 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 
 Per-lane detail: `docs/build/lanes/<X>/{HANDOFF,TODO,DECISIONS}.md` (new top entries dated Dec 11 2026).
 
-## (e) Repo heads (checked with `git ls-remote` on Dec 11 2026 at 18:05 UTC; re-check before relying on them)
+## (e) Repo heads (checked with `git ls-remote` and `gh pr list` on Dec 15 2026 at about 09:10 UTC; re-check before relying on them)
 
 | Repo | Head | Date of head commit |
 |---|---|---|
-| `draqen-api` | `3ca035be` (api #190 merged; at least) | Dec 11 2026 |
-| `draqen-docs` | `537875de` (merge of #118) | Dec 11 2026 |
-| `draqen-ui` | `e55e7af2` (ui #32 merged; at least) | Dec 11 2026 |
+| `draqen-api` | `632e4bb0` (api #208 merged) | Dec 14 2026 |
+| `draqen-docs` | `8a512dac` | Dec 15 2026 |
+| `draqen-ui` | `e55e7af2` (ui #32 merged) | Dec 11 2026 |
 
-No open pull requests in `draqen-api`, `draqen-ui` and `draqen-docs` on Dec 11 2026 at 18:05 UTC. The list changes quickly: re-run `gh pr list --state open` in each repo.
+Open pull requests (owner from the claim file):
+
+| Repo | PR | Unit | Owner |
+|---|---|---|---|
+| `draqen-api` | #211 | F07-U08 filter lexer, parser, printer | Simon (lane C) |
+| `draqen-api` | #210 | F13-KB-01 redirects, event buffer, record functions | Alan (lane D) |
+| `draqen-api` | #204 | F10-U-F10-02 projects contract paste | Alan (lane D) |
+| `draqen-api` | #197 | F11-11 versions service and API | Simon (lane C) |
+
+`draqen-ui`: none open. `draqen-docs`: none open (besides this sync PR). The list changes quickly: re-run `gh pr list --state open` in each repo.
 
 ## (f) Machine layout
 
@@ -266,6 +279,7 @@ Owner decision Dec 11 2026: GO for phases 0 and 1. **KB-0 and KB-1 are UNCOUNTED
 - **Index `docs/tools/kb/index/`:** a read-only search index built from draqen-docs (all in-scope docs, contract fragments, catalogue, work-units table, `status.json`). Chunks by heading with metadata: doc id, section path, feature ids, status, audience, entitlement, source file and line, repo commit. SQLite FTS5 with BM25 first; embeddings optional later behind a flag (no paid calls in CI). Deterministic and incremental rebuild; runs on every docs merge in CI and publishes the index as a build artifact (not committed).
 - **MCP stdio server (read-only, no network):** `kb_search(query, filters feature, status, audience, limit)`, `kb_get(doc_id or file#section)`, `kb_status(unit or feature)`, `kb_related(feature)`. Every answer carries source file, section, status and commit. When status is not `built` the answer says "designed/proposed, not built".
 - **Eval `docs/tools/kb/eval/questions.yaml`:** at least 40 real questions with expected sources; the runner reports hit@3 and status correctness and fails CI under thresholds (start: hit@3 at least 0.8).
+- **Gate rule (Michael's own call, Dec 15 2026; not an owner decision):** the eval gate starts at hit@3 >= 0.8. It may only be raised (ratchet up) by a docs PR that shows the measured score. It is never lowered without an owner decision.
 - **Safety:** public content only, hygiene scan on outputs, no secrets, documents the truth rules and the "I cannot confirm this is built" behaviour, logs nothing sensitive.
 - **Acceptance:** tests, eval thresholds, README, a 10-minute demo script, independent review, public-hygiene scan.
 
