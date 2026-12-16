@@ -616,6 +616,10 @@
   "title": "feat(contract): F13 KB contract paste (F13-KB-02)"
  },
  {
+  "number": 158,
+  "title": "feat(tenancy): tenant resolver, placement cache and control store (F00-U43)"
+ },
+ {
   "number": 159,
   "title": "feat(contract): F29 reviews contract paste (F29-U01)"
  },
@@ -646,5 +650,189 @@
  {
   "number": 166,
   "title": "feat(gen): x-permissions-mode canonical extension, [authenticated] convention, designed-fragment keys"
+ },
+ {
+  "number": 167,
+  "title": "test(contract): count work not time in merge fail-fast test and share the merged contract across fragment tests"
+ },
+ {
+  "number": 168,
+  "title": "chore(catalogue): sync snapshot for sla.policies.max, sla.calendars.max, docs.collab"
+ },
+ {
+  "number": 169,
+  "title": "ci: shard dbtest across parallel jobs"
+ },
+ {
+  "number": 170,
+  "title": "ci: fix the nightly security and integration-floci jobs"
+ },
+ {
+  "number": 171,
+  "title": "fix(planning): no app DELETE on history tables, KB stats via rollup role (F10-92 follow-up)"
+ },
+ {
+  "number": 172,
+  "title": "feat(contract): F07 views-search contract paste (F07-U01)"
+ },
+ {
+  "number": 173,
+  "title": "feat(contract): F09 triage-home contract paste (F09-01)"
+ },
+ {
+  "number": 174,
+  "title": "feat(contract): F11 cycles-releases contract paste (F11-19, paste only)"
+ },
+ {
+  "number": 175,
+  "title": "feat(contract): x-permissions-mode sweep of workflow, fields, issue-views, issue-detail (A3)"
+ },
+ {
+  "number": 176,
+  "title": "feat(contract): x-permissions-mode sweep of integrations, webhooks-apikeys-oauth, developer-platform, platform and rules"
+ },
+ {
+  "number": 177,
+  "title": "feat(contract): x-permissions-mode sweep of kb, kb-public, reviews, customers"
+ },
+ {
+  "number": 178,
+  "title": "feat(contract): x-permissions-mode sweep of sla and docs; use limit entitlement keys"
+ },
+ {
+  "number": 179,
+  "title": "feat(workflow): F06-01 base migrations and real status guard"
+ },
+ {
+  "number": 180,
+  "title": "feat(issueviews): F08-U22 per-user display override handlers and Go resolve"
+ },
+ {
+  "number": 181,
+  "title": "chore(go): bump toolchain to go1.26.12"
+ },
+ {
+  "number": 182,
+  "title": "feat(customers): F14 base migrations (F14-44)"
+ },
+ {
+  "number": 183,
+  "title": "ci: impact-based test selection and scheduled full pipeline"
+ },
+ {
+  "number": 184,
+  "title": "feat(partitions): bootstrap tables that have only their DEFAULT partition (F00-U67 follow-up)"
+ },
+ {
+  "number": 185,
+  "title": "fix(email): workspace-scoped unique provider message id and fail-closed resolver"
+ },
+ {
+  "number": 186,
+  "title": "feat(contract): list only always-required atoms for body-dependent operations"
+ },
+ {
+  "number": 187,
+  "title": "feat(identity): add the four deferred FKs of F00-U108 (uncounted follow-up)"
+ },
+ {
+  "number": 188,
+  "title": "fix(migrationlint): read INCLUDE (...) in CREATE INDEX correctly"
+ },
+ {
+  "number": 189,
+  "title": "feat(cdk): PartitionTickSchedule construct (daily partition creator)"
+ },
+ {
+  "number": 190,
+  "title": "docs: add GitNexus advisory guide section"
+ },
+ {
+  "number": 192,
+  "title": "fix(ci): start floci without the unpullable MinIO images; floci readiness check; dispatchable"
+ },
+ {
+  "number": 193,
+  "title": "feat(cycles): F11-01 cycle model, state machine and repo"
+ },
+ {
+  "number": 194,
+  "title": "feat(cdk): messaging stack with queues, DLQs and tick schedules (F27:I08)"
+ },
+ {
+  "number": 195,
+  "title": "feat(infra): security stack - KMS keys, permission boundary, alarm topic, CI deploy role (F27-I03)"
+ },
+ {
+  "number": 196,
+  "title": "feat(collab): F12-U01 collab_tickets_used and collab_chunks"
+ },
+ {
+  "number": 198,
+  "title": "feat(cycles): FK cycle_completion_items.prev_status_id to statuses (F06-01 follow-up)"
+ },
+ {
+  "number": 199,
+  "title": "fix(scheduler): revert dotted tick names and job kinds in ticks (F27:I08-fix)"
+ },
+ {
+  "number": 200,
+  "title": "feat(gates): F06-02 gate registry and evaluator"
+ },
+ {
+  "number": 201,
+  "title": "feat(filter): F07-U02 filter AST registry, validate, normalize, hash"
+ },
+ {
+  "number": 202,
+  "title": "feat(infra): network stack - VPC, NAT instance, endpoints, security groups (F27-I04)"
+ },
+ {
+  "number": 203,
+  "title": "feat(infra): data stack - RDS PostgreSQL 16, parameters, access modes (F27-I05)"
+ },
+ {
+  "number": 205,
+  "title": "feat(infra): migrate stack and runner - Lambda actions, contract guard (F27-I19)"
+ },
+ {
+  "number": 206,
+  "title": "feat(kb): contract file drops the three duplicate snapshot FKs (F10-92 follow-up)"
+ },
+ {
+  "number": 207,
+  "title": "feat(sla): FKs to statuses (F14-44 follow-up)"
+ },
+ {
+  "number": 208,
+  "title": "feat(obs): Go obs package - init, fields, middleware, EMF, OTel off by default (F27-I10)"
+ },
+ {
+  "number": 209,
+  "title": "feat(workflow): F06-03 workflow engine, transition ACL and allowed moves"
+ },
+ {
+  "number": 210,
+  "title": "feat(kb): F13-KB-01 redirects, event buffer, public record functions"
+ },
+ {
+  "number": 212,
+  "title": "feat(fieldcfg): F06-10 field config resolver, fold and golden vectors"
+ },
+ {
+  "number": 213,
+  "title": "feat(workflow): F06-04 workflow draft operations and validation"
+ },
+ {
+  "number": 214,
+  "title": "feat(billing): F25 billing base migrations - instance_health_state and registry additions (F25-U01)"
+ },
+ {
+  "number": 216,
+  "title": "feat(workflow): F06-05 workflow publish applier, versions and restore"
+ },
+ {
+  "number": 218,
+  "title": "feat(workflow): F06-08 team issue types, rebind job and status visibility"
  }
 ]

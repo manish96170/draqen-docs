@@ -64,16 +64,16 @@
    "units": 32
   },
   "F06": {
-   "built": 2,
-   "in_progress": 6,
+   "built": 8,
+   "in_progress": 0,
    "not_confirmed": 26,
    "status": "partly_built",
    "undecidable": 0,
    "units": 34
   },
   "F07": {
-   "built": 1,
-   "in_progress": 2,
+   "built": 2,
+   "in_progress": 1,
    "not_confirmed": 37,
    "status": "partly_built",
    "undecidable": 0,
@@ -104,8 +104,8 @@
    "units": 61
   },
   "F11": {
-   "built": 1,
-   "in_progress": 3,
+   "built": 2,
+   "in_progress": 2,
    "not_confirmed": 28,
    "status": "partly_built",
    "undecidable": 0,
@@ -216,8 +216,8 @@
    "units": 30
   },
   "F25": {
-   "built": 0,
-   "in_progress": 2,
+   "built": 1,
+   "in_progress": 1,
    "not_confirmed": 52,
    "status": "partly_built",
    "undecidable": 0,
@@ -232,11 +232,11 @@
    "units": 47
   },
   "F27": {
-   "built": 14,
+   "built": 13,
    "in_progress": 0,
    "not_confirmed": 56,
-   "status": "partly_built",
-   "undecidable": 0,
+   "status": "undecidable_units",
+   "undecidable": 1,
    "units": 70
   },
   "F28": {
@@ -257,10 +257,13 @@
   }
  },
  "pr_refs_not_in_table": [
-  "F07-F09"
+  "F07-F09",
+  "F14-44"
  ],
  "schema": 1,
- "undecidable": [],
+ "undecidable": [
+  "F27:I08"
+ ],
  "units": {
   "F00:U00": {
    "evidence": [
@@ -381,7 +384,8 @@
   "F00:U108": {
    "evidence": [
     "claim:merged",
-    "pr:#140"
+    "pr:#140",
+    "pr:#187"
    ],
    "feature": "F00",
    "status": "built"
@@ -634,7 +638,8 @@
   },
   "F00:U43": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#158"
    ],
    "feature": "F00",
    "status": "built"
@@ -778,7 +783,8 @@
   "F00:U67": {
    "evidence": [
     "pr:#118",
-    "pr:#121"
+    "pr:#121",
+    "pr:#184"
    ],
    "feature": "F00",
    "status": "built"
@@ -1797,38 +1803,40 @@
   },
   "F06:F06-01": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#179",
+    "pr:#198"
    ],
    "feature": "F06",
    "status": "built"
   },
   "F06:F06-02": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#200"
    ],
    "feature": "F06",
-   "status": "in_progress"
+   "status": "built"
   },
   "F06:F06-03": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#209"
    ],
    "feature": "F06",
-   "status": "in_progress"
+   "status": "built"
   },
   "F06:F06-04": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#213"
    ],
    "feature": "F06",
-   "status": "in_progress"
+   "status": "built"
   },
   "F06:F06-05": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#216"
    ],
    "feature": "F06",
-   "status": "in_progress"
+   "status": "built"
   },
   "F06:F06-06": {
    "feature": "F06",
@@ -1839,22 +1847,22 @@
    "status": "not_confirmed"
   },
   "F06:F06-08": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#218"
    ],
    "feature": "F06",
-   "status": "in_progress"
+   "status": "built"
   },
   "F06:F06-09": {
    "feature": "F06",
    "status": "not_confirmed"
   },
   "F06:F06-10": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#212"
    ],
    "feature": "F06",
-   "status": "in_progress"
+   "status": "built"
   },
   "F06:F06-11": {
    "feature": "F06",
@@ -1958,17 +1966,18 @@
   },
   "F07:F07-U01": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#172"
    ],
    "feature": "F07",
    "status": "built"
   },
   "F07:F07-U02": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#201"
    ],
    "feature": "F07",
-   "status": "in_progress"
+   "status": "built"
   },
   "F07:F07-U03": {
    "feature": "F07",
@@ -2215,7 +2224,8 @@
   },
   "F08:F08-U22": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#180"
    ],
    "feature": "F08",
    "status": "built"
@@ -2326,7 +2336,8 @@
   },
   "F09:F09-01": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#173"
    ],
    "feature": "F09",
    "status": "built"
@@ -2697,17 +2708,19 @@
   "F10:U-F10-92": {
    "evidence": [
     "claim:merged",
-    "pr:#165"
+    "pr:#165",
+    "pr:#171",
+    "pr:#206"
    ],
    "feature": "F10",
    "status": "built"
   },
   "F11:F11-01": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#193"
    ],
    "feature": "F11",
-   "status": "in_progress"
+   "status": "built"
   },
   "F11:F11-02": {
    "claim": [
@@ -2785,7 +2798,8 @@
   },
   "F11:F11-19": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#174"
    ],
    "feature": "F11",
    "status": "built"
@@ -2848,7 +2862,8 @@
   },
   "F12:F12-U01": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#196"
    ],
    "feature": "F12",
    "status": "built"
@@ -3019,7 +3034,8 @@
   },
   "F13:KB-01": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#210"
    ],
    "feature": "F13",
    "status": "built"
@@ -4717,11 +4733,11 @@
    "status": "not_confirmed"
   },
   "F25:U01": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#214"
    ],
    "feature": "F25",
-   "status": "in_progress"
+   "status": "built"
   },
   "F25:U02": {
    "claim": [
@@ -5169,21 +5185,24 @@
   },
   "F27:I03": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#195"
    ],
    "feature": "F27",
    "status": "built"
   },
   "F27:I04": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#202"
    ],
    "feature": "F27",
    "status": "built"
   },
   "F27:I05": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#203"
    ],
    "feature": "F27",
    "status": "built"
@@ -5198,10 +5217,15 @@
   },
   "F27:I08": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#194",
+    "pr:#199"
    ],
    "feature": "F27",
-   "status": "built"
+   "reasons": [
+    "merged PR title says revert/partial: #199"
+   ],
+   "status": "undecidable"
   },
   "F27:I09": {
    "feature": "F27",
@@ -5209,7 +5233,8 @@
   },
   "F27:I10": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#208"
    ],
    "feature": "F27",
    "status": "built"
@@ -5248,7 +5273,8 @@
   },
   "F27:I19": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#205"
    ],
    "feature": "F27",
    "status": "built"

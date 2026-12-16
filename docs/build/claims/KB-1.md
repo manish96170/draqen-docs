@@ -5,5 +5,5 @@
 - Session: Britani
 - Date: 2026-12-11
 - Branch: lane-A/KB-1-engineering-index
-- Status: claimed
-- Note: the KB-0 schema PR (docs #103) is merged, so this unit may start. The claim is on main; no code PR is open yet. Status stays `claimed` until work starts.
+- Status: merged
+- Note: built in docs #126 (index builder), #127 (MCP server) and #128 (eval set, README, demo). Uncounted proposal: no work-units row. Open follow-up: contract questions need an api read token in CI.
