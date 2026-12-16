@@ -1,6 +1,6 @@
 # CEO board (owned by Michael)
 
-Updated Dec 11 2026 (docs sync 11, all lanes merged, estimate, tooling, handover to Michael). Repo state and open-PR lists (section e) are as of 2026-12-15 about 09:10 UTC (re-fetch with `gh pr list` before relying on them). Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
+Updated Dec 16 2026 (docs board sync 11: lane tables, repo heads, estimate and speed measurements refreshed). Repo state, open-PR lists (section e) and the main-CI watch list (section g) are as of 2026-12-16 about 16:25 UTC (re-fetch with `gh pr list` before relying on them). Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
 
 Contents: (a) lanes, (b) owner-question queue, (c) owner decisions log, (d) handoff of Dec 11, (e) repo heads, (f) machine layout, (g) main-CI watch list, (h) Knowledge Base programme, (i) speed tooling, (j) estimate.
 
@@ -29,9 +29,19 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | migrationlint reads `INCLUDE (...)` in CREATE INDEX | Britani | merged | api #188 | none | Dec 11 |
 | GitNexus advisory guide section | Britani | merged | api #190, ui #31, docs #115 | advisory only | Dec 11 |
 | F00-U44, F00-U30 | Britani | gated | none | AWS and Neon spikes (A1) | Dec 10 |
-| F27-I19 migrate stack and runner | Britani | partial: ledger and min_compatible_release guard merged (api #205), live probes open | api #205 | live probes tracked by F27:I19-probes | Dec 14 |
+| F27-I19 migrate stack and runner | Britani | partial: ledger and min_compatible_release guard merged (api #205), live probes open | api #205 | live probes tracked by F27:I19-probes | Dec 13 |
+| F27-I03 security stack (KMS keys, permission boundary, alarm topic, CI deploy role) | Britani | merged | api #195 | none | Dec 12 |
+| F27-I04 network stack (VPC, NAT instance, endpoints, security groups) | Britani | merged | api #202 | none | Dec 12 |
+| F27-I05 data stack (RDS PostgreSQL 16, parameters, access modes) | Britani | merged | api #203 | none | Dec 12 |
+| F27:I08 messaging stack, F27:I08-fix (tick names reverted, B59-TICK1) | Britani | merged | api #194, #199 | `status.py` reports F27:I08 undecidable (the fix title carries the same id; listed in the undecidable baseline) | Dec 12 |
+| F27-I10 Go obs package | Britani | merged | api #208 | owner queue items 46 to 48 | Dec 14 |
+| F25-U01 billing base migrations (`instance_health_state`, registry additions) | Britani | merged | api #214 | claims F25-U02 (billing contract) and F25-instance-role are `claimed`, no PR yet | Dec 15 |
+| CI: floci start without the unpullable MinIO images, readiness check | Britani | merged | api #192 | none | Dec 12 |
+| KB-1 index, MCP server, eval (uncounted) | Britani | merged | docs #126, #127, #128 | see section h | Dec 12 |
+| `find.py` deterministic docs finder | Britani | merged | docs #117 | none | Dec 11 |
+| F00-cursor-key (sealed cursor key, B65-CURSOR1; uncounted) | Britani | claimed | none | blocks sealed cursors of api #197 | Dec 15 |
 | F27:I19-probes (list live Lambda alias versions, query container fleet `/v1/version`; uncounted follow-up) | Britani | claimed, blocked | none | AWS spike (A1, B58-SPIKES) | Dec 14 |
-| F27, F28, F25 units | Britani | not started | none | none known | Dec 10 |
+| F28 units and the other F27 and F25 units | Britani | not started | none | none known | Dec 15 |
 
 ### Lane B: identity and issues core (Chanel)
 | Unit | Owner | Status | PR | Blockers | Last update |
@@ -50,7 +60,19 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | F06-17, F08-U01 contract pastes | built by Michael | merged | api #155, #154 | none | Dec 10 |
 | F06-01 workflow base migrations | Simon | merged | api #179 | must replace `issues_status_guard` with tests of every transition outcome; must not grant DELETE on `statuses` (Q4) | Dec 10 |
 | F07-U01, F09-01, F11-19 contract pastes | Simon | merged | api #172, #173, #174 | F11-19: releases entitlement key, `updateVersion` atom | Dec 11 |
-| Remaining F07, F09, F11 contract pastes | Simon | not started | none | none known | Dec 11 |
+| F06-01 follow-up: FK `cycle_completion_items.prev_status_id` to statuses | Simon | merged | api #198 | none | Dec 12 |
+| F06-02 gate registry and evaluator | Simon | merged | api #200 | none | Dec 12 |
+| F06-03 workflow engine, transition ACL, allowed moves | Simon | merged | api #209 | none | Dec 14 |
+| F06-04 workflow draft operations and validation | Simon | merged | api #213 | OWNER: approve the validation code table (item 54); the table is not written yet | Dec 14 |
+| F06-05 workflow publish applier, versions, restore | Simon | merged | api #216 | none | Dec 15 |
+| F06-08 team issue types, rebind job, status visibility | Simon | merged | api #218 | none | Dec 15 |
+| F06-10 field config resolver, fold, golden vectors | Simon | merged | api #212 | none | Dec 14 |
+| F07-U02 filter AST registry, validate, normalize, hash | Simon | merged | api #201 | none | Dec 14 |
+| F07-U08 filter lexer, parser, printer, diagnostics | Simon | open PR | api #211 | printer grammar decision D15-2 (Option B) to be applied | Dec 15 |
+| F11-01 cycle model, state machine, repo | Simon | merged | api #193 | none | Dec 12 |
+| F11-02 cycle CRUD handlers | Simon | open PR | api #215 | none known | Dec 15 |
+| F11-11 versions service and API | Simon | open PR | api #197 | `release.*` emission waits for the catalogue snapshot sync (D15-3) and the cursor key (F00-cursor-key) | Dec 12 |
+| Remaining F07, F09, F11 contract pastes and other lane C units | Simon | not started | none | none known | Dec 15 |
 | Sweep own fragments (workflow, fields, issue-views, issue-detail) | Simon | merged | api #175 | F08-U22 per-user display override: merged in api #180 | Dec 11 |
 
 ### Lane D: planning, docs, KB, customers (Alan)
@@ -62,8 +84,12 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | F10-92 other follow-ups (`kb_public_search` search_path, open questions of api #165) | Alan | not started | none | none known | Dec 11 |
 | F14-44 base migrations (40 tables: sla 13, customers 10, email 8, desk 9; five definer functions) | Alan | merged (claim `merged`) | api #182 | open points: step 12 Support blueprint (OWNER), `email.resolve_email_provider_message` index (OWNER), FKs to `statuses` and `import_jobs`, five docs inventory rows (data-model 01 section 3.0.3), issues step 5 confirmation by lane B | Dec 11 |
 | x-permissions-mode sweep of sla and docs | Alan and Denis | merged | api #178 | OWNER: static `all` for `createSlaPolicy`, `publishSlaPolicyVersion`, `listSlaOverrides`, `updateDocument` | Dec 11 |
-| F12 and F14 units | Alan | not started | none | none known | Dec 11 |
-| F10-U-F10-02 paste | Alan | not started | none | needs the most remapping | Dec 11 |
+| F12-U01 `collab_tickets_used`, `collab_chunks` | Alan | merged | api #196 | none (owner decisions D14-2, D15-13) | Dec 12 |
+| F12-U01 follow-up: column grant and purge function for `collab_tickets_used` (B61-COLLAB1, B61-COLLAB2) | Alan | open PR | api #217 | accepted by Michael Dec 15; merge pending | Dec 15 |
+| FK follow-ups: `sla` FKs to statuses (F14-44), kb contract file dropping three duplicate snapshot FKs (F10-92) | Alan | merged | api #207, #206 | #206 contract file stays gated until `min_compatible_release` is raised (D15-12) | Dec 13 |
+| F13-KB-01 redirects, event buffer, public record functions | Alan | merged | api #210 | owner item: category path duplicates (item 55); `auth.kb_record_*` has no migration | Dec 15 |
+| F10-U-F10-02 projects contract paste | Alan | open PR | api #204 | needs the most remapping; 12 open points stay provisional (board note on #204) | Dec 15 |
+| F12 and F14 units (other than the above) | Alan | not started | none | none known | Dec 15 |
 
 ### Lane E: desk, automation, integrations (Denis)
 | Unit | Owner | Status | PR | Blockers | Last update |
@@ -133,8 +159,9 @@ The older Dec 7 interview list (`PENDING-INTERVIEW`) was answered in batch 50; i
 47. Metrics (U22 proposals M03 per-metric dimension schemas and M06 core metric set; the map has 13 entries, F27 12.1 says "6 core EMF metrics (stay within 10 free custom metrics)" at `minimal`). Recommend: keep the 13 as built, read the six-core budget as a cap on metrics enabled by default, and confirm against F27.
 48. OTel exporter (api #208): `go.mod` has only the OTel API, so enabling a real exporter needs a dependency decision (binary size, licence). Recommend: keep the exporter off; add the SDK dependency in its own unit with a licence audit and a size note.
 54. Approve the F06-04 validation code table (when Simon has written it in lane C DECISIONS, entry Dec 15 2026). The owner approved the process (item 52, Option A), not the codes; nothing is approved. Recommend: approve if each code maps to a documented rule.
+55. Category path rewrite strategy for `kb_categories` (api #210, F13-KB-01; from Alan's report, owner item 6 of #210, not answered): `draqen_app` can INSERT categories, so duplicate live category paths can exist on a populated database; the unique path index (R-2) then fails closed when it is built. Which strategy rewrites or merges the duplicate paths (rename with a suffix, refuse and report, or an operator-run script)? Recommend: a one-time operator script that lists the duplicates and renames the newer rows with a numeric suffix, run before the index migration; no automatic rewrite in a migration.
 
-Note on numbering: items 1 to 53 keep the numbers of earlier syncs (items 29, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45 and 49 to 53 are closed; item 54 is new). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
+Note on numbering: items 1 to 53 keep the numbers of earlier syncs (items 29, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45 and 49 to 53 are closed; items 54 and 55 are open and new since Dec 15). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
 
 Note on api #204 (F10-U-F10-02): the 17 numbered open points in the PR body are being answered in batches; the rest stay the conservative literal choices in the PR until answered. Answered: point 1 (item 35, D15-7, Option A), point 5 (item 36, D15-8, Option B), point 6 (old item 34, D14-4), point 8 (item 37, D15-9, Option A) and point 10 (item 38, D15-10, Option A). Not yet in the queue (no item number): points 2, 3, 4, 7, 9, 11, 12, 13, 14, 15, 16 and 17. Items 41, 42 and 43 are about api #206 and #207, not #204. Dec 15 2026 (Michael's confirmation, derived, not owner words): the 12 open points stay as the conservative literal choices in the PR, PROVISIONAL and not owner-approved: 2 (`createRoadmapShare` entitlement `roadmap` only), 3 (one atom listed on `updateProject`, `subscribeProject`, `unsubscribeProject`), 4 (`editProjectUpdate`, `deleteProjectUpdate` are `any` of `project.update.post`, `project.update.manage`), 7 (`x-audit: security` only on the two share operations), 9 (`x-cost` `{base: 1}` unless stated, `getRoadmap` `{base: 5, per_item: 1}`), 11 (`filter`, `order_by`, `include` inline), 12 (no public `GET /share/{token}`), 13 (`ProjectStatus` is the category enum), 14 (proposed body limits and template bounds), 15 (`fields.yaml` role-defaults UUIDs only, `items` and `expected_version`), 16 (`revokeRoadmapShare` is `core` with no 402; `listRoadmapShares` lacks the `share_links` gate), 17 (`Count` parameter plus nullable `total_count` on `ProjectPage`). Later changes go through the expand path or `contract/breaking-allow.yaml`.
 
@@ -211,7 +238,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
 
-## (d) Handoff of Dec 11 2026 (what moved to whom; sync 11 state: every lane work item merged, no open PRs)
+## (d) Handoff of Dec 11 2026 (what moved to whom; the state of that day, not today's: see sections a and e for Dec 16)
 
 | To | Items |
 |---|---|
@@ -226,20 +253,21 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 
 Per-lane detail: `docs/build/lanes/<X>/{HANDOFF,TODO,DECISIONS}.md` (new top entries dated Dec 11 2026).
 
-## (e) Repo heads (checked with `git ls-remote` and `gh pr list` on Dec 15 2026 at about 09:10 UTC; re-check before relying on them)
+## (e) Repo heads (checked with `git ls-remote` and `gh pr list` as of 2026-12-16 about 16:25 UTC; re-check before relying on them)
 
 | Repo | Head | Date of head commit |
 |---|---|---|
-| `draqen-api` | `632e4bb0` (api #208 merged) | Dec 14 2026 |
-| `draqen-docs` | `8a512dac` | Dec 15 2026 |
+| `draqen-api` | `e490f8cd` (api #218 merged) | Dec 15 2026 16:08 UTC |
+| `draqen-docs` | `7f0c395d` (docs #180 merged) | Dec 15 2026 13:51 UTC |
 | `draqen-ui` | `e55e7af2` (ui #32 merged) | Dec 11 2026 |
 
 Open pull requests (owner from the claim file):
 
 | Repo | PR | Unit | Owner |
 |---|---|---|---|
+| `draqen-api` | #217 | F12-U01 follow-up: column grant and purge function for `collab_tickets_used` (B61-COLLAB1, B61-COLLAB2) | Alan (lane D) |
+| `draqen-api` | #215 | F11-02 cycle CRUD handlers | Simon (lane C) |
 | `draqen-api` | #211 | F07-U08 filter lexer, parser, printer | Simon (lane C) |
-| `draqen-api` | #210 | F13-KB-01 redirects, event buffer, record functions | Alan (lane D) |
 | `draqen-api` | #204 | F10-U-F10-02 projects contract paste | Alan (lane D) |
 | `draqen-api` | #197 | F11-11 versions service and API | Simon (lane C) |
 
@@ -255,7 +283,7 @@ Open pull requests (owner from the claim file):
 
 Rule (learned Dec 10): before merging any contract or migration PR, merge current main into it and re-run the merged-tree checks; after every merge check main's fast jobs (`contract`, `unit`, `generate-and-lint`) and tell the lane when main is red.
 
-| Repo | What to watch | State on Dec 11 |
+| Repo | What to watch | State |
 |---|---|---|
 | api | go1.26.12 (api #181) clears the stdlib `govulncheck` findings | merged; re-run `govulncheck` after any toolchain bump |
 | api | push CI on `d99f2cfa`: lint, contract, unit, cdk-synth, build-arm64 green | green; the scheduled run of `d99f2cfa` failed `security` (gitleaks) and `integration-floci`, fixed by api #170 (merged; the floci fix is not verified end to end) |
@@ -266,9 +294,10 @@ Rule (learned Dec 10): before merging any contract or migration PR, merge curren
 | api, ui | first scheduled full runs (03:00 and 18:00 UTC) after `CI_IMPACT_MODE=select` | the issue `Scheduled full pipeline failing` is expected on the first run (api `security`, `integration-floci`); a red first run is a finding, not a selector fault |
 | ui | `publish-dev` failed twice before ui #27 | fixed (skips without the aws-region input); the WebKit locale-switch flake is fixed by ui #28 |
 | ui | boot chunk size limit 32 KB; first-load budget 180 KB | headroom review at under 3 KB |
-| api | main `3ca035be`: `platform-checks` green. The `ci` workflow run 48826809266 has been in state waiting since 16:43 UTC (job start 16:43:35 UTC); the waiting job is `deploy-dev` (the environment approval gate). Never approve `deploy-dev`. | all other jobs of the run succeeded or were skipped |
-| ui | main `e55e7af2`: `ci` green | green |
-| docs | CI `check` job on every PR | green on main |
+| api | main `e490f8cd` (as of 2026-12-16 about 16:25 UTC): `platform-checks` (push, run 49585329970) succeeded. The push `ci` run 49585330027 is in state waiting: the waiting job is `deploy-dev` (the environment approval gate); the other jobs were skipped. This is expected. Never approve `deploy-dev`. | green apart from the expected gate |
+| api | scheduled runs on the same head `e490f8cd` (Dec 16): `ci` (schedule, run 49751730396) succeeded; `full-scheduled` runs 49752877503 and 49761864857 succeeded; a later duplicate `platform-checks` (schedule, run 49752907392) was cancelled, which is expected for a duplicate run, not a failure | green |
+| ui | main `e55e7af2`: `ci` (run 49751811900) and `full-scheduled` (run 49753221925) succeeded | green |
+| docs | main `7f0c395d`: `kb-index` workflow succeeded; the `check` job runs on every PR | green on main |
 
 ## (h) Knowledge Base programme
 
@@ -276,8 +305,8 @@ Owner decision Dec 11 2026: GO for phases 0 and 1. **KB-0 and KB-1 are UNCOUNTED
 
 | Phase | Name | Owner | Status | Claim |
 |---|---|---|---|---|
-| 0 | KB-0 Doc front matter and truth status | Michael (docs-only agents, light) | schema merged (docs #103, status rules docs #116), rollout not started | `docs/build/claims/KB-0.md` |
-| 1 | KB-1 Engineering knowledge index and MCP tool | Britani (lane A tooling) | claimed; KB-0 schema is merged, so it may start; no code PR open | `docs/build/claims/KB-1.md` |
+| 0 | KB-0 Doc front matter and truth status | Michael (docs-only agents, light) | schema merged (docs #103, status rules docs #116), `status.py` and CI check merged; front matter rollout not started (`docs/tools/kb/enforced-dirs.txt` is still empty) | `docs/build/claims/KB-0.md` |
+| 1 | KB-1 Engineering knowledge index and MCP tool | Britani (lane A tooling) | merged: index builder (docs #126), MCP server (docs #127), eval set, README and demo (docs #128); the `kb-index` workflow runs on every push to main and succeeded on `7f0c395d`. Eval as of Dec 16 (docs-only index, 70 questions, 64 evaluated): hit@3 0.8261, status correctness 0.9231, negatives 1.0, gate PASS. Open: the contract questions need an api read token in CI | `docs/build/claims/KB-1.md` |
 | 2 | Customer-facing article generation | not assigned | FUTURE, not approved | none |
 | 3 | Per-workspace support agent | not assigned | FUTURE, not approved | none |
 
@@ -293,7 +322,8 @@ Owner decision Dec 11 2026: GO for phases 0 and 1. **KB-0 and KB-1 are UNCOUNTED
 - **Index `docs/tools/kb/index/`:** a read-only search index built from draqen-docs (all in-scope docs, contract fragments, catalogue, work-units table, `status.json`). Chunks by heading with metadata: doc id, section path, feature ids, status, audience, entitlement, source file and line, repo commit. SQLite FTS5 with BM25 first; embeddings optional later behind a flag (no paid calls in CI). Deterministic and incremental rebuild; runs on every docs merge in CI and publishes the index as a build artifact (not committed).
 - **MCP stdio server (read-only, no network):** `kb_search(query, filters feature, status, audience, limit)`, `kb_get(doc_id or file#section)`, `kb_status(unit or feature)`, `kb_related(feature)`. Every answer carries source file, section, status and commit. When status is not `built` the answer says "designed/proposed, not built".
 - **Eval `docs/tools/kb/eval/questions.yaml`:** at least 40 real questions with expected sources; the runner reports hit@3 and status correctness and fails CI under thresholds (start: hit@3 at least 0.8).
-- **Gate rule (Michael's own call, Dec 15 2026; not an owner decision):** the eval gate starts at hit@3 >= 0.8. It may only be raised (ratchet up) by a docs PR that shows the measured score. It is never lowered without an owner decision.
+- **Gate rule, the ratchet (Michael's own call, Dec 15 2026; not an owner decision):** the eval gate on hit@3 is 0.8. It may be raised only by a docs PR that shows the measured score, and is never lowered without an owner decision. Current measured hit@3: 0.8261 (docs-only index, Dec 16).
+- **Eval status score (Dec 16):** question ST03 expects F11-01 to be `in_progress`, but F11-01 is now built (api #193), so status correctness dropped from 1.0 to 0.9231 (gate 0.9, still PASS). Follow-up for Britani: update ST03 in `docs/tools/kb/eval/questions.yaml`.
 - **Safety:** public content only, hygiene scan on outputs, no secrets, documents the truth rules and the "I cannot confirm this is built" behaviour, logs nothing sensitive.
 - **Acceptance:** tests, eval thresholds, README, a 10-minute demo script, independent review, public-hygiene scan.
 
@@ -310,11 +340,27 @@ Owner decision Dec 11 2026: GO for phases 0 and 1. **KB-0 and KB-1 are UNCOUNTED
 - **ripgrep for docs search:** `python3 docs/tools/find/find.py` (docs #117) is deterministic, uses ripgrep as a prefilter when installed and a pure-python scan otherwise (`docs/tools/find/SKILL.md`).
 - **Docs KB tooling** (docs #103): front matter validator, `docs/tools/kb/status.py` and CI check; rollout and KB-1 as in section h.
 
-## (j) Estimate (the assistant's estimate, not a commitment; Dec 11 2026)
+**Measured PR-to-merge times (Dec 16 2026, from `gh pr list --state merged`: `createdAt` to `mergedAt`, hours; p90 is the 90th percentile by rank).** The two periods are the merge days Dec 9 to 10 (before the tooling below) and Dec 11 to 15 (after it). The tooling was introduced during the second period, so this is a before and after count, not a controlled test; PRs that waited for an owner answer or a review count as slow.
+
+| Repo | Period | Merged PRs | Median h | p90 h | Merged per calendar day |
+|---|---|---|---|---|---|
+| api | Dec 9 to 10 | 58 | 0.91 | 3.15 | 29.0 |
+| api | Dec 11 to 15 | 38 | 1.48 | 13.39 | 7.6 |
+| ui | Dec 9 to 10 | 26 | 0.26 | 0.69 | 13.0 |
+| ui | Dec 11 to 15 | 4 | 0.21 | 0.46 | 0.8 |
+| docs | Dec 9 to 10 | 43 | 0.01 | 0.07 | 21.5 |
+| docs | Dec 11 to 15 | 78 | 0.05 | 0.56 | 15.6 |
+
+- api merged per day, Dec 9 to 15: 26, 32, 16, 10, 3, 5, 4 (Dec 12 and 13 are a Saturday and a Sunday). The api median grew from 0.91 h to 1.48 h and the p90 from 3.15 h to 13.39 h. The measurement does not show a faster api merge time after impact selection (api #183, `CI_IMPACT_MODE=select`, merged Dec 11), GitNexus (api #190), the docs finder (`find.py`, docs #117) or go1.26.12 (api #181). Reasons are not measured here: the later PRs are larger units (F06-03 to F06-08, F27 stacks) and several waited for owner answers or reviews.
+- ui: 4 PRs merged Dec 11 and none after, so there is no usable sample.
+- docs: the merge time is minutes in both periods; the count per day is about the same.
+- The CI duration of the selected versus full pipeline is not measured in this sync; the first figures belong to the first scheduled full runs (api `full-scheduled` runs on Dec 16 succeeded).
+
+## (j) Estimate (the assistant's estimate, not a commitment; re-run Dec 16 2026)
 
 - **Plan size (unchanged):** the work-unit table has 1,259 units and 1,468.0 session-days. Counts were not edited.
-- **Built so far:** about 151 units and 150.5 session-days, found by matching merged PR titles to unit ids. This is a lower bound: title matching misses renamed or merged units.
-- **Remaining:** about 1,317 session-days (api about 709, ui about 376, infra about 158, docs about 26, other about 41). Remaining critical path about 20.5 days.
-- **Calendar estimate:** with 7 lane developers on 2 machines and the faster pipelines, roughly **130 to 170 calendar days** to about 99% of the plan (range 100 to 220). It is driven by review and fix rounds, CI time (dbtest about 25 to 35 minutes) and owner decisions, not by typing. The floor from dependencies is about 20.5 days plus fix rounds.
-- **Assumptions:** all 7 lane developers work in parallel from Dec 11; 2 database-heavy agents per machine; owner decisions answered within a day; spikes (AWS, Neon) in the week of Dec 21; no scope growth; counts as in the table.
+- **Built so far (Dec 16 2026, `python3 docs/tools/kb/status.py --gh --refresh-prs`, the heuristic of section h: merged claim, row marked MERGED, or a merged api PR title with the unit id):** 161 units and 160.5 session-days (the sum of the `days` column of those units). On Dec 11 it was about 151 units and 150.5 session-days. This is a **lower bound**: title matching misses renamed or merged units, uncounted follow-ups carry no days, and units whose PR title lacks the id are not found. `status.py` also reports 1 undecidable unit (F27:I08, see lane A) and 5 in progress.
+- **Remaining (plan days minus the days of built units): 1,307.5 session-days.** By lane (feature to lane as in the lane tables): A 212.5 (102 of 283 units built), B 212.0 (11 of 191), C 201.0 (15 of 185), D 207.0 (6 of 177), E 223.0 (7 of 206), F 207.5 (11 of 170), UI 44.5 (9 of 47). The sum is 1,307.5. This is an upper bound on what is left, for the same reason. The older split by `side` (api, ui, infra, docs) is not recomputed: the `side` column has mixed labels.
+- **Observed pace, as a range (measured, NOT a forecast):** since Dec 9 about 160.5 session-days of built units over 8 calendar days is about 20 days per calendar day, which would be about 65 calendar days for the remaining 1,307.5 days. Dec 11 to 15 alone is about 2 session-days per calendar day, which would be about 650 calendar days. So the range is roughly 65 to 650 calendar days. Why it is so wide: the Dec 9 to 10 burst of 58 api PRs (early foundation units, mostly built by Michael before the handoff); the lane ramp-up (lanes B, D, E and F had built only 6 to 11 units each by Dec 16); a weekend inside Dec 11 to 15; uncounted units (CI, docs, catalogue, follow-ups) carry no days, so they are work done that the pace does not show; and the built count is a title-matching lower bound.
+- **Earlier calendar estimate (Dec 11): 130 to 170 calendar days (range 100 to 220), not yet re-based.** Michael re-bases it after one full week with all lanes running. Its assumptions stand unchanged: all 7 lane developers work in parallel; 2 database-heavy agents per machine; owner decisions answered within a day; spikes (AWS, Neon) in the week of Dec 21; no scope growth; counts as in the table. The remaining critical path (about 20.5 days on Dec 11) is not recomputed.
 - **Not reachable:** full-scope targets of 15, 40 or 90 days.
