@@ -1288,6 +1288,7 @@ The customer's own filter in the UI (their list filters) is parsed with a **rest
 | security-level (restricted) issues | never, unless the customer's user is a dynamic member `customer_admins_of_issue_customer` of the issue's level (section 7.7) |
 | access requests | customers and guests cannot file or see them (`access.request.create` is internal only, D-perm-12) |
 | customer notes, requests, health, contract | never |
+| `customer_projects` (link rows, `linked_by_id`) | never directly (Dec 17 2026, B77-CUSTPROJ1): the roadmap renderer for a share with `restrict_customer_id` reads it only through `customers.LinkedProjectIDs` (P1) |
 | email messages | never (only the resulting external comment is visible); a customer sees their own sent mail through the comment |
 | canned responses, macros, presence, internal queue views | never |
 | CSAT | only the survey being answered (by token or in-ticket) |
@@ -1639,7 +1640,7 @@ Source: `features/DECISIONS-ANSWERED.md` batch 4 (D-F10-3, D-F15-1, D-F16-2), ba
 
 ### P1. Roadmap restriction via `customer_projects` (reference only; defined in 3.12) (D-F10-3)
 No column change. Semantics now binding:
-- `customers.LinkedProjectIDs(ctx, customer_id) []uuid` reads this table; F10's roadmap renderer for a share with `restrict_customer_id = C` shows `projects WHERE id IN LinkedProjectIDs(C) AND visibility='customer_visible'` ANDed with the share filter (F10 RULE-56). No link means an empty roadmap. Roadmap share links never use `organization_grants` (01 P1).
+- `customers.LinkedProjectIDs(ctx, customer_id) []uuid` reads this table and is the only authorized read path for the roadmap renderer; customers and guests have no direct table access, and the table keeps its internal-only guard (Dec 17 2026, B77-CUSTPROJ1; definer function versus service read is for Alan to propose, Michael confirms); F10's roadmap renderer for a share with `restrict_customer_id = C` shows `projects WHERE id IN LinkedProjectIDs(C) AND visibility='customer_visible'` ANDed with the share filter (F10 RULE-56). No link means an empty roadmap. Roadmap share links never use `organization_grants` (01 P1).
 - New trigger `trg_customer_project_org` (cross-company mode only): the project's owning team organisation (`teams.organization_id` through `projects.team_id`/owner team, 04) must be null or equal `customers.organization_id`; otherwise `422 project_outside_customer_organization`. A company-B customer cannot be linked to a company-A project by this path; cross-company visibility is the job of `organization_grants` (01).
 - New index `(workspace_id, project_id, customer_id)` is already the unique key; no extra index. Link changes emit `customer.project_linked|unlinked`, which refresh the F10 share cache (`consumer_customer_links`).
 - Purge: project delete removes link rows (04 hook calls `customers.UnlinkProject`), customer purge removes its rows (hard delete, unchanged).

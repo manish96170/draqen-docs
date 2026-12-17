@@ -235,6 +235,11 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | D15-14 | FK `ON DELETE` for the three status FKs (api #207; board item 41 closed): owner chose Option A. `sla_pause_rules.status_id`, `issue_sla_pauses.status_id` and `intake_sources.initial_status_id` use `ON DELETE NO ACTION`, as built; the columns stay nullable (data model 05). A hard delete of a status that any of them references is refused; nothing is silently nulled. Statuses have no DELETE grant anyway (data model 03). Recorded as B75-STATUSFK1. No code change. Counts unchanged. |
 | D15-15 | `email` depends on `workflow` (api #207; board item 42 closed): owner chose Option A. `workflow` is added to the `email` entry's `depends` in `db/migrations/modules.yaml`; lane E accepts the one-line change now and Denis reviews it when he starts. api #207 did not edit `modules.yaml` (main still lists `depends: [platform, identity, issues, customers]`), so a small api PR is still to be made (uncounted claim `F00-email-depends-workflow`, Alan). Recorded as B76-EMAILDEP1. Counts unchanged. |
 
+### Dec 17 2026
+| Id | Decision |
+|---|---|
+| D17-1 | Access to `customer_projects` (api #223, F14-U-01): owner chose Option A. Customers and guests are denied direct access to the table (05 section 7.4 deny-by-default; explicit row added). The roadmap renderer for a share with `restrict_customer_id` reads it through the authorized renderer path `customers.LinkedProjectIDs(ctx, customer_id)` (project ids only for the share's customer, ANDed with `visibility='customer_visible'` and the share filter, F10 RULE-56). api #223 keeps its internal-only guard for all table access. Implementation shape (definer function versus service read) is for Alan to propose, Michael confirms. `trg_customer_project_org` stays a separate follow-up. Recorded as B77-CUSTPROJ1. Counts unchanged. |
+
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
 
