@@ -1,0 +1,9 @@
+# Claim F13-KB-04
+
+- Unit: F13:KB-04 (Visibility predicate + viewer + search config)
+- Lane: D
+- Session: Alan
+- Date: 2026-12-17
+- Branch: lane-D/F13-KB-04-visibility
+- Status: claimed
+- Scope note: `internal/kb/visibility/{predicate,viewer}.go`, `internal/kb/{slug,errors,model}.go` per the row and F13 section 8 file layout. Prerequisite of F13:KB-05 (category service, owner decision B78-KBPATH1 on path suffixing and redirects). Michael's order named KB-05; its row dependency KB-04 is unbuilt, so KB-04 comes first.
