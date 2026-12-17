@@ -3,6 +3,8 @@
   "F00-U108-fks.md",
   "F00-cursor-key.md",
   "F00-email-depends-workflow.md",
+  "F00-release-catalogue-sync.md",
+  "F00-settings-rows.md",
   "F06-01-fk-cycles.md",
   "F10-92-fk-dup-drop.md",
   "F10-convert-issue-to-project.md",
@@ -11,6 +13,7 @@
   "F25-instance-role.md",
   "F27-I08-ticks-revert.md",
   "F27-I19-probes.md",
+  "F27-lockorder-baseline.md",
   "KB-0.md",
   "KB-1.md"
  ],
