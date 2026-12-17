@@ -4743,6 +4743,7 @@
   },
   "F25:U01": {
    "evidence": [
+    "claim:merged",
     "pr:#214"
    ],
    "feature": "F25",
