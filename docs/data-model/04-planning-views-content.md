@@ -3022,6 +3022,8 @@ Indexes:
 
 [std; as built (api #210) it also has a surrogate `id uuid` with `UNIQUE (workspace_id, id)` because migrationlint requires that key on every tenant table; the primary key is unchanged]: PK `(workspace_id, language, old_path)`; `language text not null`, `old_path text not null`, `target_type text not null check in ('article','category')`, `target_id uuid not null` (no FK, polymorphic; dangling rows answer 404), `created_at`. Written when slug, parent or category path changes (SEO: old URLs answer 301). RLS standard; `draqen_public` reads only through view `kb_public_redirects` (14.1). Retention: kept while the target exists. Events none.
 
+Note (Dec 17 2026, owner answer, board item 56, D17-3, B79-KBREDIR1): `kb_public_redirect` returns `target_path` WITHOUT the `/{lang}/` prefix; the caller (the `kb-public` origin redirect handler, F13:KB-16) builds `/{lang}/{target_path}` from the language it already passed in.
+
 
 **Columns of `kb_slug_redirects`** (DB fix pass Nov 20: converted from the prose above, no change of meaning; `(assumed)` = type, nullability or default not stated in the prose, convention default applied)
 
