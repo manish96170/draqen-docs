@@ -5,7 +5,7 @@
 - Session: Alan
 - Date: 2026-12-15
 - Branch: lane-D/email-depends-workflow
-- Status: claimed
+- Status: merged (api #221, Dec 17 2026, merge `67263584`)
 - Counted: no (uncounted)
 - Decision: board item 42, D15-15, B76-EMAILDEP1 (owner: Option A)
 - Acceptance: `email` depends on `workflow` (the FK file of api #207 references `statuses`); migrationlint and the module order checks pass; tag Denis for review
