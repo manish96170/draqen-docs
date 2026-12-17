@@ -7,6 +7,53 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 17 2026: OWNER-pending, proposed six core metrics, one dimension table, F27 12.3 vs F00 naming gap (api #208, F27-I10; M03, M06; B81-METRICSET1)
+- **Owner-given (D17-5, "Option A"):** keep the 13 built metrics; the six core metrics are on by default at `minimal`, the other seven are available but off by default; one table records the dimensions of every metric. **Derived, not owner words:** everything below. **OWNER:** Michael confirms or changes the six and the table; nothing here is decided.
+- **PROPOSAL (Britani, not a decision): the six.** "Core" means default-enabled at `minimal` (the flag built in the companion api PR, `metricDefaultLevel` in `internal/platform/obs/metrics_emf.go`). Rule used: a metric is core if it is an alarm signal that AWS built-in metrics at `minimal` cannot give (F27 12.1 keeps AWS built-in metrics at `minimal`), and it has a near-zero baseline so the alarm is cheap to read.
+
+| # | Metric | Why core |
+|---|---|---|
+| 1 | `outbox_lag_seconds` | F27 12.3 `M` row (`OutboxLagSeconds`); F00 alarm at 300 s and 600 s |
+| 2 | `outbox_unrelayed` | F27 12.3 `M` row (`OutboxUnrelayed`); pairs with 1 |
+| 3 | `db_connect_errors` | F27 12.3 `M` row (`DbConnectErrors`); F00 alarm above 5/min |
+| 4 | `dlq_depth` | F00 alarm above 0; no AWS built-in at `minimal` covers the app queues' dead-letter state per queue |
+| 5 | `rls_violation_total` | F00 alarm on any; a tenancy breach signal that no built-in metric shows |
+| 6 | `migration_dirty` | F00 alarm at 1; a deploy-safety signal, one value |
+
+  The other seven stay off at `minimal` and are emitted from `standard`: `http_5xx_rate` and `http_p95_ms` (API Gateway and Lambda built-in metrics already give 5xx and latency at `minimal`), `job_dead_total` (overlaps `dlq_depth`), `rate_limit_store_errors` and `ratelimit_store_errors` (two spellings of one signal), `db_pool_in_use` (F27 12.3 lists `DbPoolInUse` at standard), `authz_cache_hit_ratio` (a tuning signal, not an alarm). Alternatives for Michael: swap 6 for `http_5xx_rate` if the 5xx alarm must not depend on API Gateway built-ins; swap 3 for `rate_limit_store_errors` if the limiter fail-closed alarm matters more. The six fit the "10 free custom metrics" budget with room for the AWS-built-in-free extras of 12.3.
+- **PROPOSAL (Britani, not a decision): ONE dimension table (M03).** Replaces the single global `dimKeys` list for the 13 metrics. Unit is what `emf.go` writes today (`Count` for counts and ratios, `Milliseconds` for timings). Cardinality is the maximum number of series per metric. A dimension outside the row is dropped (id-like keys still go to EMF properties only, never to dimensions). The table is a proposal; the code keeps the global list until Michael confirms it (so no behaviour change in this step).
+
+| Metric | Unit | Allowed dimensions | Cardinality bound | Default level |
+|---|---|---|---|---|
+| `outbox_lag_seconds` | Count (seconds, value) | none | 1 | minimal |
+| `outbox_unrelayed` | Count | none | 1 | minimal |
+| `db_connect_errors` | Count | `service` | at most 8 (function roles) | minimal |
+| `dlq_depth` | Count | `queue` | at most 12 (queues of events.md) | minimal |
+| `rls_violation_total` | Count | none | 1 | minimal |
+| `migration_dirty` | Count (0 or 1) | none | 1 | minimal |
+| `http_5xx_rate` | Count (ratio) | `route` (route group, not the full template) | at most 12 groups | standard |
+| `http_p95_ms` | Milliseconds | `route` (route group) | at most 12 groups | standard |
+| `job_dead_total` | Count | `queue` | at most 12 | standard |
+| `rate_limit_store_errors` | Count | none | 1 | standard |
+| `ratelimit_store_errors` | Count | none | 1 | standard |
+| `db_pool_in_use` | Count | `service` | at most 8 | standard |
+| `authz_cache_hit_ratio` | Count (ratio) | none | 1 | standard |
+
+  Worst case 1 + 1 + 8 + 12 + 1 + 1 + 12 + 12 + 12 + 1 + 1 + 8 + 1 = 71 series; at `minimal` 24. Notes: (a) the bounds are assumptions to check against the real queue and service lists; (b) `http_5xx_rate` and `http_p95_ms` today receive `route` templates and `method` from the middleware callers (dimension value collapses ids to `{id}` but not to a group), so a route-group mapping is an open item; (c) `rate_limit_store_errors` and `ratelimit_store_errors` are the same signal under two names in the built map (F00 spells it `rate_limit_store_errors` in the metric list and `ratelimit_store_errors` in the alarm list); proposal: keep both as built, emit one, retire the other in a later PR after the owner agrees; (d) per-route dimension metrics stay a `full` feature (F27 12.1) and are not in this table.
+- **DOC GAP (Britani, B81-METRICSET1): F27 12.3 vs F00 section 12 metric names. Nothing is renamed.** F27 12.3 uses PascalCase and marks seven rows `M`; F00 section 12 and the built map use snake_case. F27 12.1 says "6 core EMF metrics" while 12.3 marks seven. Case-only matches are kept apart from missing ones:
+
+| F27 12.3 name (`M` rows) | F00 section 12 / built name | Match type | Recommendation (not a decision) |
+|---|---|---|---|
+| `OutboxLagSeconds` | `outbox_lag_seconds` | case only | keep snake_case as the code name; add a "code name" column to F27 12.3 |
+| `OutboxUnrelayed` | `outbox_unrelayed` | case only | same |
+| `DbConnectErrors` | `db_connect_errors` | case only | same |
+| `FailoverState` | none | no counterpart | not built; mark "not built, F27 follow-up" in 12.3 or move to `S`; do not add to the 13 |
+| `TickHeartbeat` | none | no counterpart | same |
+| `AuditAnchorAgeSeconds` | none | no counterpart | same |
+| `SyntheticOk` | none | no counterpart | same (needs the 12.8 probe first) |
+
+  Related findings: (1) F27 12.3 lists `DbPoolInUse` at standard while F00 section 12 calls `db_pool_in_use` core; the proposal follows F27 (standard). (2) F00 lists `authz_cache_hit_ratio`, `http_5xx_rate`, `http_p95_ms`, `job_dead_total`, `dlq_depth`, `rls_violation_total`, `migration_dirty` with no F27 12.3 row; recommendation: add them to 12.3 with their level. (3) Recommendation for 12.1 versus 12.3: once the six are confirmed, change 12.3 so exactly six rows carry `M` (the four unbuilt `M` rows become `S` or "not built"). Docs under `features/` are changed only by Michael's docs sync; this entry is the record until then.
+
 ### Dec 15 2026: KB-1 eval gate ratchet (Michael's own call, not an owner decision)
 - **MICHAEL (CEO), Dec 15 2026:** the KB-1 eval gate starts at hit@3 >= 0.8. It may only be raised (ratchet up) by a docs PR that shows the measured score. It is never lowered without an owner decision.
 
