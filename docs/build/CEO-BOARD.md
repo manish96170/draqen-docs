@@ -65,7 +65,7 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | F06-03 workflow engine, transition ACL, allowed moves | Simon | merged | api #209 | none | Dec 14 |
 | F06-04 workflow draft operations and validation | Simon | merged | api #213 | OWNER: approve the validation code table (item 54); the table is not written yet | Dec 14 |
 | F06-05 workflow publish applier, versions, restore | Simon | merged | api #216 | none | Dec 15 |
-| F06-08 team issue types, rebind job, status visibility | Simon | merged | api #218 | none | Dec 15 |
+| F06-08 team issue types, rebind job, status visibility | Simon | partial (api #218); open items: settings registry and `workflow.transition_mode` (lane A), production mover and job registration, F06-41 dual validity, mounting routes, RULE-30 with F06-06 | api #218 | claim stays claimed | Dec 17 |
 | F06-10 field config resolver, fold, golden vectors | Simon | merged | api #212 | none | Dec 14 |
 | F07-U02 filter AST registry, validate, normalize, hash | Simon | merged | api #201 | none | Dec 14 |
 | F07-U08 filter lexer, parser, printer, diagnostics | Simon | open PR | api #211 | printer grammar decision D15-2 (Option B) to be applied | Dec 15 |
