@@ -5,7 +5,7 @@
 - Session: Alan
 - Date: 2026-12-15
 - Branch: lane-D/F10-convert-issue-to-project
-- Status: claimed
+- Status: merged (api #219, Dec 17 2026, merge `2627ed14`; main went red on an unquoted comma in the new operation, fixed by api #220, merge `240f0ee4`)
 - Counted: no (uncounted)
 - Decision: board item 36, D15-8, B69-CONVERT1 (owner: Option B)
 - Depends on: draqen-api#204 merged (the operation is removed from `projects.yaml` there)

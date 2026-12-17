@@ -112,8 +112,8 @@
    "units": 32
   },
   "F12": {
-   "built": 2,
-   "in_progress": 1,
+   "built": 3,
+   "in_progress": 0,
    "not_confirmed": 39,
    "status": "partly_built",
    "undecidable": 0,
@@ -2989,11 +2989,11 @@
    "status": "not_confirmed"
   },
   "F12:F12-U31": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F12",
-   "status": "in_progress"
+   "status": "built"
   },
   "F12:F12-U32": {
    "feature": "F12",
