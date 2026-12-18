@@ -87,6 +87,16 @@ class ComputeTests(unittest.TestCase):
         self.assertEqual(d["units"]["F00:U01"]["status"], "built")
         self.assertEqual(d["undecidable"], [])
 
+    def test_full_revert_fix_pr_stays_undecidable(self):
+        for title in ["fix: revert F00-U01 completely (F00-U01-fix)", "fix: revert F00-U01 (F00-U01-fix)",
+                      "fix: full revert (F00-U01-fix)", "fix: revert dotted names, all of it (F00-U01-fix)"]:
+            d = self.st(prs=[pr(1, "feat: queues (F00-U01)"), pr(2, title)])
+            self.assertEqual(d["units"]["F00:U01"]["status"], "undecidable", title)
+
+    def test_partial_revert_fix_pr_is_built(self):
+        d = self.st(prs=[pr(1, "feat: queues (F00-U01)"), pr(2, "fix: partial revert of ticks (F00-U01-fix)")])
+        self.assertEqual(d["units"]["F00:U01"]["status"], "built")
+
     def test_revert_titled_fix_pr_alone_is_undecidable(self):
         d = self.st(prs=[pr(2, "fix: revert dotted names (F00-U01-fix)")])
         self.assertEqual(d["units"]["F00:U01"]["status"], "undecidable")

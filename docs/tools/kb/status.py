@@ -35,6 +35,8 @@ OPEN_CLAIM = {"claimed", "in-review"}
 BUILT_CLAIM = {"merged"}
 SUSPECT_TITLE = re.compile(r"\b(revert|reverts|reverted|partial|partially|wip)\b|\bpart [0-9]+\b", re.I)
 FIX_REF = re.compile(r"F[0-9]{2}[-:][A-Za-z0-9]+(?:-[A-Za-z0-9]+)*-fix\b", re.I)
+PARTIAL_FIX = re.compile(r"\b(partial|partially|part of)\b|\brevert(s|ed)?\s+dotted\b", re.I)
+FULL_REVERT = re.compile(r"\b(complete|completely|full|fully|whole|entire|entirely|all|of the unit)\b", re.I)
 TOKEN = re.compile(r"F[0-9]{2}[-:][A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
 
 
@@ -136,8 +138,10 @@ def compute(units, claims, prs):
             seen.add(uid)
             ev[uid]["prs"].append(p["number"])
             if SUSPECT_TITLE.search(p["title"]):
-                # a "-fix" PR that reverts part of its own unit is tolerated when a clean PR exists
-                key = "fix_suspect" if FIX_REF.search(p["title"]) else "suspect"
+                # a "-fix" PR that explicitly narrows its revert (partial / dotted) and never says full is tolerated when a clean PR exists
+                narrow = (FIX_REF.search(p["title"]) and PARTIAL_FIX.search(p["title"])
+                          and not FULL_REVERT.search(p["title"]))
+                key = "fix_suspect" if narrow else "suspect"
                 ev[uid][key].append(p["number"])
             elif not FIX_REF.search(p["title"]):
                 ev[uid]["clean"].append(p["number"])
