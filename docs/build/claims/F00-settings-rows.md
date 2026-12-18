@@ -5,5 +5,6 @@
 - Session: Britani
 - Date: 2026-12-17
 - Branch: lane-A/F00-settings-rows
-- Status: claimed
+- Status: merged
 - Counted: no (uncounted)
+- PR: api #229 (merge `fbbe330b`)
