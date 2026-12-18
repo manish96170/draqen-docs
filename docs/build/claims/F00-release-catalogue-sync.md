@@ -5,5 +5,6 @@
 - Session: Britani
 - Date: 2026-12-17
 - Branch: lane-A/catalogs-release-ordering
-- Status: claimed
+- Status: merged
 - Counted: no (uncounted)
+- PR: api #228 (merge `d4ab0092`)

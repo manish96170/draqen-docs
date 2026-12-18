@@ -5,5 +5,6 @@
 - Session: Britani
 - Date: 2026-12-15
 - Branch: lane-A/F25-instance-role
-- Status: claimed
+- Status: merged
 - Note: starts after api #214 merges (the grant needs the `instance_health_state` table). Touches deploy/sql/draqen_roles.sql, internal/platform/migrate/roles*.go (LoginRoles), the CDK LOGIN_ROLES list, ops.role_report, role-graph tests and the role bootstrap runbook. Role passwords and the bootstrap order stay owner items (F27-I02).
+- PR: api #231 (merge `8d5265fe`)
