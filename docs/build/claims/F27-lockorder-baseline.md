@@ -5,6 +5,6 @@
 - Session: Britani
 - Date: 2026-12-17
 - Branch: lane-A/lockorder-baseline
-- Status: withdrawn
+- Status: claimed
 - Counted: no (uncounted)
-- Note (Dec 18): not a defect on main. lockorderlint is green on main (4 acknowledged unanalysed functions, redactValue not among them); api #215 ran on an older tree. Lane C merges current main into #215; if redactValue is still unanalysed then, Britani adds one reviewed row to tools/lint/lockorderlint/unanalysed.allow and re-claims.
+- Note (Dec 18, Michael): one editor for `tools/lint/lockorderlint/unanalysed.allow`. Britani's single PR carries the `obs.redactValue` row (if still unanalysed on current main) AND Simon's three unanalysed functions (found from the CI logs of lane C's open PRs). lockorderlint is green on main today; the rows are for the lane C PRs that analyse more functions.
