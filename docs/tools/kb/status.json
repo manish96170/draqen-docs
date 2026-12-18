@@ -236,11 +236,11 @@
    "units": 47
   },
   "F27": {
-   "built": 13,
+   "built": 14,
    "in_progress": 0,
    "not_confirmed": 56,
-   "status": "undecidable_units",
-   "undecidable": 1,
+   "status": "partly_built",
+   "undecidable": 0,
    "units": 70
   },
   "F28": {
@@ -265,9 +265,7 @@
   "F14-44"
  ],
  "schema": 1,
- "undecidable": [
-  "F27:I08"
- ],
+ "undecidable": [],
  "units": {
   "F00:U00": {
    "evidence": [
@@ -5242,10 +5240,7 @@
     "pr:#199"
    ],
    "feature": "F27",
-   "reasons": [
-    "merged PR title says revert/partial: #199"
-   ],
-   "status": "undecidable"
+   "status": "built"
   },
   "F27:I09": {
    "feature": "F27",

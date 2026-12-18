@@ -82,6 +82,21 @@ class ComputeTests(unittest.TestCase):
                     prs=[pr(1, "Revert F00-U01")])
         self.assertEqual(d["undecidable"], ["F00:U01", "F00:U04"])
 
+    def test_revert_titled_fix_pr_with_clean_unit_pr_is_built(self):
+        d = self.st(prs=[pr(1, "feat: queues (F00-U01)"), pr(2, "fix: revert dotted names (F00-U01-fix)")])
+        self.assertEqual(d["units"]["F00:U01"]["status"], "built")
+        self.assertEqual(d["undecidable"], [])
+
+    def test_revert_titled_fix_pr_alone_is_undecidable(self):
+        d = self.st(prs=[pr(2, "fix: revert dotted names (F00-U01-fix)")])
+        self.assertEqual(d["units"]["F00:U01"]["status"], "undecidable")
+
+    def test_suspect_title_on_unit_pr_still_undecidable(self):
+        d = self.st(prs=[pr(1, "feat: queues (F00-U01)"), pr(2, "Revert queues (F00-U01)")])
+        self.assertEqual(d["units"]["F00:U01"]["status"], "undecidable")
+        d = self.st(prs=[pr(3, "feat: partial queues (F00-U01)")])
+        self.assertEqual(d["units"]["F00:U01"]["status"], "undecidable")
+
     def test_released_alone_is_not_confirmed(self):
         d = self.st(claims=[claim("F00-U05", "released")])
         self.assertEqual(d["units"]["F00:U05"]["status"], "not_confirmed")

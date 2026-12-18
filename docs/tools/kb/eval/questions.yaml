@@ -17,7 +17,7 @@
   question: What is the state of F11-01, the cycle model?
   tool: kb_status
   args: {"ref": "F11-01"}
-  status: in_progress
+  status: built
 - id: ST04
   question: Is the issue create handler F04-U02 done?
   tool: kb_status
