@@ -128,7 +128,7 @@ class Trial(unittest.TestCase):
 
     def test_rule_h(self):
         self.top("rule H", "docs/features/F00-platform-kit.md", 299, 5, n=3)
-        self.top("rule H", "docs/features/F27-infra-deploy-observability.md", 1635, 5, n=3)
+        self.top("rule H", "docs/features/F27-infra-deploy-observability.md", 1641, 5, n=3)
 
     def test_f10_92(self):
         self.top("F10-92", "docs/features/F10-projects-roadmap.md", 1590, 5, n=2)
