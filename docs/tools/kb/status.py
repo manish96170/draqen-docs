@@ -34,6 +34,9 @@ API_REPO = "manish96170/draqen-api"
 OPEN_CLAIM = {"claimed", "in-review"}
 BUILT_CLAIM = {"merged"}
 SUSPECT_TITLE = re.compile(r"\b(revert|reverts|reverted|partial|partially|wip)\b|\bpart [0-9]+\b", re.I)
+FIX_REF = re.compile(r"F[0-9]{2}[-:][A-Za-z0-9]+(?:-[A-Za-z0-9]+)*-fix\b", re.I)
+PARTIAL_FIX = re.compile(r"\b(partial|partially|part of)\b|\brevert(s|ed)?\s+dotted\b", re.I)
+FULL_REVERT = re.compile(r"\b(complete|completely|full|fully|whole|entire|entirely|all|of the unit)\b", re.I)
 TOKEN = re.compile(r"F[0-9]{2}[-:][A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
 
 
@@ -106,7 +109,7 @@ def compute(units, claims, prs):
     for u in units:
         for a in aliases(u["id"], u["feature"]):
             alias_map.setdefault(a, set()).add(u["id"])
-    ev = {u["id"]: {"claim": [], "row": False, "prs": [], "suspect": [], "notes": []} for u in units}
+    ev = {u["id"]: {"claim": [], "row": False, "prs": [], "suspect": [], "fix_suspect": [], "clean": [], "notes": []} for u in units}
     claims_without_unit = []
     for c in claims:
         hit = alias_map.get(norm(c["unit"]), set())
@@ -135,7 +138,14 @@ def compute(units, claims, prs):
             seen.add(uid)
             ev[uid]["prs"].append(p["number"])
             if SUSPECT_TITLE.search(p["title"]):
-                ev[uid]["suspect"].append(p["number"])
+                # scope: only titles matching SUSPECT_TITLE are judged here; -fix titles that do not match were never suspect (unchanged).
+                # A matching -fix title that explicitly narrows its revert (partial / dotted) and never says full is tolerated when a clean PR exists
+                narrow = (FIX_REF.search(p["title"]) and PARTIAL_FIX.search(p["title"])
+                          and not FULL_REVERT.search(p["title"]))
+                key = "fix_suspect" if narrow else "suspect"
+                ev[uid][key].append(p["number"])
+            elif not FIX_REF.search(p["title"]):
+                ev[uid]["clean"].append(p["number"])
         for m in TOKEN.finditer(p["title"]):
             if not any(alias_map.get(t) for t in pr_refs(m.group(0))):
                 unknown_refs.add(norm(m.group(0)))
@@ -149,8 +159,11 @@ def compute(units, claims, prs):
                 reasons.append("unrecognised claim status %r" % s)
         positive = ("merged" in claim_status) or e["row"] or bool(e["prs"])
         # released = stale claim set free (owner answer B58-RELEASED): not evidence of a build
-        if e["suspect"]:
-            reasons.append("merged PR title says revert/partial: " + ", ".join("#%d" % n for n in e["suspect"]))
+        suspect = list(e["suspect"])
+        if not e["clean"] and not e["row"] and "merged" not in claim_status:
+            suspect += e["fix_suspect"]
+        if suspect:
+            reasons.append("merged PR title says revert/partial: " + ", ".join("#%d" % n for n in sorted(suspect)))
         reasons.extend(e["notes"])
         if reasons:
             status = "undecidable"
