@@ -41,6 +41,8 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | `find.py` deterministic docs finder | Britani | merged | docs #117 | none | Dec 11 |
 | F00-cursor-key (sealed cursor key, B65-CURSOR1; uncounted) | Britani | claimed | none | blocks sealed cursors of api #197 | Dec 15 |
 | F27:I19-probes (list live Lambda alias versions, query container fleet `/v1/version`; uncounted follow-up) | Britani | claimed, blocked | none | AWS spike (A1, B58-SPIKES) | Dec 14 |
+| F27-I10 follow-up: six default metrics at `minimal`, one dimension table (M03), no per-metric override (Michael's calls Dec 18, not owner words) | Britani | api #232 may merge after the usual checks; M03 table in its own PR | api #232 | duplicate-name doc gap (`rate_limit_store_errors` and `ratelimit_store_errors`, F27 12.3 naming) | Dec 18 |
+| Lane A follow-up: make the dynamic calls (Stringer, error, Code, As, Unwrap methods) unreachable from the obs worker path (option 2; residual risk: a caller's Stringer or Error that locks while logging) | Britani | not started | none | none | Dec 18 |
 | F28 units and the other F27 and F25 units | Britani | not started | none | none known | Dec 15 |
 
 ### Lane B: identity and issues core (Chanel)
@@ -69,6 +71,7 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | F06-10 field config resolver, fold, golden vectors | Simon | merged | api #212 | none | Dec 14 |
 | F07-U02 filter AST registry, validate, normalize, hash | Simon | merged | api #201 | none | Dec 14 |
 | F07-U08 filter lexer, parser, printer, diagnostics | Simon | open PR | api #211 | printer grammar decision D15-2 (Option B) to be applied | Dec 15 |
+| `lockorderlint` allow rows for `obs.errSummary`, `obs.redactReflect`, `obs.safeText` (`tools/lint/lockorderlint/unanalysed.allow`; Michael's call Dec 18, not owner words; depth limit stays 24) | Simon | to open (own small PR; merges into one with Britani's if she opens a lane-A/lockorder-baseline branch first) | none | blocks api #215 until it lands | Dec 18 |
 | F11-01 cycle model, state machine, repo | Simon | merged | api #193 | none | Dec 12 |
 | F11-02 cycle CRUD handlers | Simon | open PR | api #215 | none known | Dec 15 |
 | F11-11 versions service and API | Simon | open PR | api #197 | `release.*` emission waits for the catalogue snapshot sync (D15-3) and the cursor key (F00-cursor-key) | Dec 12 |
@@ -89,6 +92,14 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 | FK follow-ups: `sla` FKs to statuses (F14-44), kb contract file dropping three duplicate snapshot FKs (F10-92) | Alan | merged | api #207, #206 | #206 contract file stays gated until `min_compatible_release` is raised (D15-12) | Dec 13 |
 | F13-KB-01 redirects, event buffer, public record functions | Alan | merged | api #210 | category path duplicates answered (item 55 closed, D17-2; writer unit F13:KB-05); redirect prefix answered (item 56 closed, D17-3; caller builds `/{lang}/`); `auth.kb_record_*` has no migration | Dec 15 |
 | F10-U-F10-02 projects contract paste | Alan | open PR | api #204 | needs the most remapping; 12 open points stay provisional (board note on #204) | Dec 15 |
+| F13:KB-05 category service, review CHANGES on head 3c531a6, fixes in progress (P1) long-slug suffix failure: a stale candidate is treated as the category's own path | Alan | CHANGES on head 3c531a6, fixes in progress | api #233 | none | Dec 18 |
+| F13:KB-05 (P1) RULE-14: an existing article with the same slug in the parent is not refused | Alan | CHANGES on head 3c531a6, fixes in progress | api #233 | none | Dec 18 |
+| F13:KB-05 (P1) audience narrowing below published articles must be blocked (RULE-4, 422) | Alan | CHANGES on head 3c531a6, fixes in progress | api #233 | none | Dec 18 |
+| F13:KB-05 (P1) the Viewer must be derived from the authenticated actor | Alan | CHANGES on head 3c531a6, fixes in progress | api #233 | none | Dec 18 |
+| F13:KB-05 (P1) category change events must reach customer readers (event audience; conservative reading flagged to Michael) | Alan | CHANGES on head 3c531a6, fixes in progress | api #233 | owner list: if the catalogue does not name the exact customer audience, use the conservative reading and flag it; Michael confirms or routes | Dec 18 |
+| F13:KB-05 (P2) stale redirect on a reused path: a live path wins, the redirect is deleted in the same transaction (answered, D18-1, B83-KBPATHREUSE1) | Alan | CHANGES on head 3c531a6, fixes in progress | api #233 | none | Dec 18 |
+| F13:KB-05 (P2) the authenticated actor is carried into the transaction for attribution | Alan | CHANGES on head 3c531a6, fixes in progress | api #233 | none | Dec 18 |
+| F13:KB-05 (P2) a zero `expected_version` must not skip the version check | Alan | CHANGES on head 3c531a6, fixes in progress | api #233 | none | Dec 18 |
 | F12 and F14 units (other than the above) | Alan | not started | none | none known | Dec 15 |
 
 ### Lane E: desk, automation, integrations (Denis)
@@ -240,6 +251,11 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | D17-4 | Tracer provider ownership (api #208, F27-I10; board item 46 closed): owner chose Option A. `obs.Init` INSTALLS the injected tracer provider into the global OpenTelemetry holder, only inside `obs.Init` and never at import time, so library spans (HTTP clients, DB drivers) appear without extra wiring. Tests that pass their own provider are unaffected (`Init` is explicit). OpenTelemetry stays off by default. State of the code (api #208, merged): `Init` today installs the provider only into the obs package's own holder (`obs.SetTracerProvider`, used by `obs.Span`) and the package never touches the global OTel holder, so this is a change, built in a follow-up (lane A, Britani). Items 47 and 48 stayed open then (47 closed by D17-5, 48 closed by D17-6). Recorded as B80-TRACER1. Counts unchanged. |
 | D17-5 | Metric set (api #208, F27-I10; U22 proposals M03 and M06; board item 47 closed): owner chose Option A. Keep the existing 13-entry metric map as built. The SIX core EMF metrics of F27 12.1 ("6 core EMF metrics (stay within 10 free custom metrics)") are the default-enabled set at the `minimal` level; the other seven are available but OFF by default. The dimensions of each metric are recorded in ONE table (M03) so cardinality stays bounded. F27 does not name the six, so Britani proposes which six and the dimension table in a PR, and Michael confirms. State of the code (derived, from api #208 `metrics_emf.go`): `coreMetrics` has 13 names that all emit at every level including `minimal`, with no per-level default-enabled flag, so this is a change (lane A, Britani). Item 48 stayed open then (closed by D17-6). Recorded as B81-METRICSET1. Counts unchanged. |
 | D17-6 | OpenTelemetry exporter dependency (api #208, F27-I10; board item 48 closed): owner chose Option A. The OpenTelemetry exporter stays OFF. The SDK and exporter dependency is added with a licence audit and a binary-size note BEFORE it lands. Nothing changes now: OTel is off by default (F27 12.6, `OTEL_SDK_DISABLED=true`) and `go.mod` has only the OTel API modules (`otel`, `otel/trace`). Licence of the SDK and exporter packages: to be audited in the unit (not claimed here). Derived, not owner words (Michael's reading): F27:I53 is the unit that pulls in the SDK and exporter, so it is gated by a first sub-step (licence audit row per new module, binary-size note, `go.mod` gate); I53 is not started and unclaimed; no separate F27-otel-exporter unit. The `sbom-license` CI job is a stub today (lane A item). Recorded as B82-OTELEXP1. Counts unchanged. |
+
+### Dec 18 2026
+| Id | Decision |
+|---|---|
+| D18-1 | Live path wins on reuse (api #233, F13:KB-05; new question from the independent review, no board number): owner chose Option A. Creating, renaming or moving a category onto a path deletes any `kb_slug_redirects` row from that exact path in the same transaction (the old redirect is never reached because a live path resolves first); old links to the former category land on the new one. Recorded as B83-KBPATHREUSE1 (refines B78-KBPATH1's redirect rule of D17-2). Lane D TODO. |
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
