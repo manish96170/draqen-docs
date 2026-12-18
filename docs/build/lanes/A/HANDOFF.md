@@ -7,6 +7,11 @@ Remaining: ~228 session-days (Dec 9 2026 snapshot). Migration hours 00 to 03.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 18 2026: obs default-enabled flag, status heuristic, F27 9.3 alignment
+Facts come from the PR bodies. Counts and rows are unchanged.
+- **api #232 (obs per-level default-enabled flag, merge `72d256d8`):** `metricDefaultLevel` replaces `coreMetrics`; `DefaultEnabled(name, level)`. The six confirmed by Michael (derived) are on at `minimal`, the other seven from `standard`, unknown metrics Standard-only, invalid level falls back to `minimal`; one level per metric, no runtime override. The 13 metrics are unchanged. The dimension table stays a PROPOSAL (docs #198). Duplicate `rate_limit_store_errors` / `ratelimit_store_errors` kept as built.
+- **docs #203:** `status.py` treats a `-fix` PR whose title matches the suspect pattern as non-suspect only when it carries a narrowing phrase (partial, part of, revert dotted) and no full-revert word; F27:I08 is `built`, the baseline is empty, ST03 expects `built`. Titles that never matched the suspect pattern are unchanged; "treat every -fix PR as suspect" is an optional follow-up for Michael. Eval hit@3 0.8261, gate 0.80 unchanged.
+- **docs #204:** F27 9.3 aligned with F00 RULE-21 and the built runner; the live Lambda alias and `/v1/version` probes are future behaviour of F27:I19-probes (F27-I19 stays "partial: ledger and `min_compatible_release` guard merged, live probes open"); the promote row carries its checklist and references the release-cut line in `ci-cd.md` section 7 (B73-MINREL1, already present).
 ### Dec 17 to 18 2026: F25-U02, F25-instance-role, F00-settings-rows, release.* catalogue sync
 Facts come from the PR bodies. Counts and rows are unchanged; the four claims are `merged`.
 - **api #224 (F25-U02, merge `dc1ccee1`):** `contract/billing.yaml` (45 operations of F25 4.2), PASTE-LOG, contract tests. `internal/billing/api_gen.go` does not exist: the repo has no DTO or stub generator, so "stubs compile" is `go build` plus `dq gen --check`; no mock server run (F28). Open: the `billing` entitlement of seats, events and workspace discounts is left `null` (owner: plan limits, kept null); `common.yaml` `x-error-codes` lacks the F25 codes (lane A follow-up).
