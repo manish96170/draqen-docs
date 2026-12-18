@@ -138,7 +138,8 @@ def compute(units, claims, prs):
             seen.add(uid)
             ev[uid]["prs"].append(p["number"])
             if SUSPECT_TITLE.search(p["title"]):
-                # a "-fix" PR that explicitly narrows its revert (partial / dotted) and never says full is tolerated when a clean PR exists
+                # scope: only titles matching SUSPECT_TITLE are judged here; -fix titles that do not match were never suspect (unchanged).
+                # A matching -fix title that explicitly narrows its revert (partial / dotted) and never says full is tolerated when a clean PR exists
                 narrow = (FIX_REF.search(p["title"]) and PARTIAL_FIX.search(p["title"])
                           and not FULL_REVERT.search(p["title"]))
                 key = "fix_suspect" if narrow else "suspect"

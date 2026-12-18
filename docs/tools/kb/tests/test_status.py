@@ -93,6 +93,10 @@ class ComputeTests(unittest.TestCase):
             d = self.st(prs=[pr(1, "feat: queues (F00-U01)"), pr(2, title)])
             self.assertEqual(d["units"]["F00:U01"]["status"], "undecidable", title)
 
+    def test_non_matching_fix_title_is_built_as_on_main(self):
+        d = self.st(prs=[pr(1, "feat: queues (F00-U01)"), pr(2, "fix: dotted ticks (F00-U01-fix)")])
+        self.assertEqual(d["units"]["F00:U01"]["status"], "built")
+
     def test_partial_revert_fix_pr_is_built(self):
         d = self.st(prs=[pr(1, "feat: queues (F00-U01)"), pr(2, "fix: partial revert of ticks (F00-U01-fix)")])
         self.assertEqual(d["units"]["F00:U01"]["status"], "built")
