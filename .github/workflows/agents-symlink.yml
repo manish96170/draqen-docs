@@ -8,11 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: AGENTS.md is a symlink to CLAUDE.md
         run: |
           test -L AGENTS.md || { echo "AGENTS.md must be a symlink"; exit 1; }
           test "$(readlink AGENTS.md)" = "CLAUDE.md" || { echo "AGENTS.md must point to CLAUDE.md"; exit 1; }
           test -f CLAUDE.md
+      - name: Commit identity (PR commits use a GitHub noreply email)
+        run: |
+          python3 -m unittest discover -s docs/tools/ci/tests
+          python3 docs/tools/ci/commit_identity.py "origin/${{ github.base_ref }}" "${{ github.event.pull_request.head.sha }}"
       - name: Work-unit tables build without problems
         run: |
           out="$(python3 docs/tools/work-units/build.py)"

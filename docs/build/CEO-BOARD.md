@@ -257,6 +257,11 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 |---|---|
 | D18-1 | Live path wins on reuse (api #233, F13:KB-05; new question from the independent review, no board number): owner chose Option A. Creating, renaming or moving a category onto a path deletes any `kb_slug_redirects` row from that exact path in the same transaction (the old redirect is never reached because a live path resolves first); old links to the former category land on the new one. Recorded as B83-KBPATHREUSE1 (refines B78-KBPATH1's redirect rule of D17-2). Lane D TODO. |
 
+### Dec 19 2026
+| Id | Decision |
+|---|---|
+| D19-1 | Company-email commits stay in history (docs main commit 3dcf1978 from PR #176, and the superseded head e6cae6b9 of PR #202): owner decided no history rewrite and no GitHub support request; the repos will become private later. Paused sessions may resume. A CI guard now rejects PRs with non-noreply commit emails. Recorded as B84-IDENTITYHISTORY1. |
+
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
 
