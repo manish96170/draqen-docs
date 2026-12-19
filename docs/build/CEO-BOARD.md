@@ -172,6 +172,9 @@ Note on numbering: items 1 to 53 keep the numbers of earlier syncs (items 29, 34
 
 Note on api #204 (F10-U-F10-02): the 17 numbered open points in the PR body are being answered in batches; the rest stay the conservative literal choices in the PR until answered. Answered: point 1 (item 35, D15-7, Option A), point 5 (item 36, D15-8, Option B), point 6 (old item 34, D14-4), point 8 (item 37, D15-9, Option A) and point 10 (item 38, D15-10, Option A). Not yet in the queue (no item number): points 2, 3, 4, 7, 9, 11, 12, 13, 14, 15, 16 and 17. Items 41, 42 and 43 are about api #206 and #207, not #204. Dec 15 2026 (Michael's confirmation, derived, not owner words): the 12 open points stay as the conservative literal choices in the PR, PROVISIONAL and not owner-approved: 2 (`createRoadmapShare` entitlement `roadmap` only), 3 (one atom listed on `updateProject`, `subscribeProject`, `unsubscribeProject`), 4 (`editProjectUpdate`, `deleteProjectUpdate` are `any` of `project.update.post`, `project.update.manage`), 7 (`x-audit: security` only on the two share operations), 9 (`x-cost` `{base: 1}` unless stated, `getRoadmap` `{base: 5, per_item: 1}`), 11 (`filter`, `order_by`, `include` inline), 12 (no public `GET /share/{token}`), 13 (`ProjectStatus` is the category enum), 14 (proposed body limits and template bounds), 15 (`fields.yaml` role-defaults UUIDs only, `items` and `expected_version`), 16 (`revokeRoadmapShare` is `core` with no 402; `listRoadmapShares` lacks the `share_links` gate), 17 (`Count` parameter plus nullable `total_count` on `ProjectPage`). Later changes go through the expand path or `contract/breaking-allow.yaml`.
 
+### Planned (Michael)
+- **Privatisation plan (owner):** after all lanes finish, the owner makes the three repos private; then Michael re-issues start prompts for fresh sessions. Before that, Michael runs a final hygiene and history review (the company-email commit 3dcf1978 stays by owner decision).
+
 ## (c) Owner decisions log (final)
 
 Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS-ANSWERED.md` batch 57. Two series existed in the owner's session record: **A1 to A7** (relayed answers on the platform and convention questions) and **Q1 to Q7** (the seven review questions of the F04-U50 migration PR, api #153). The numbering is as in that record.
@@ -256,6 +259,11 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | Id | Decision |
 |---|---|
 | D18-1 | Live path wins on reuse (api #233, F13:KB-05; new question from the independent review, no board number): owner chose Option A. Creating, renaming or moving a category onto a path deletes any `kb_slug_redirects` row from that exact path in the same transaction (the old redirect is never reached because a live path resolves first); old links to the former category land on the new one. Recorded as B83-KBPATHREUSE1 (refines B78-KBPATH1's redirect rule of D17-2). Lane D TODO. |
+
+### Dec 19 2026
+| Id | Decision |
+|---|---|
+| D19-1 | Company-email commits stay in history (docs main commit 3dcf1978 from PR #176, and the superseded head e6cae6b9 of PR #202): owner decided no history rewrite and no GitHub support request; the repos stay public until the owner makes them private after all lanes finish; all public-repo hygiene rules (no secrets, employer names, account ids, absolute paths) remain in force until then; after privatisation fresh lane sessions start (start prompts re-issued by Michael). Paused sessions may resume. A CI guard now rejects PRs with non-noreply commit emails. Recorded as B84-IDENTITYHISTORY1. |
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
