@@ -264,6 +264,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | Id | Decision |
 |---|---|
 | D19-1 | Company-email commits stay in history (docs main commit 3dcf1978 from PR #176, and the superseded head e6cae6b9 of PR #202): owner decided no history rewrite and no GitHub support request; the repos stay public until the owner makes them private after all lanes finish; all public-repo hygiene rules (no secrets, employer names, account ids, absolute paths) remain in force until then; after privatisation fresh lane sessions start (start prompts re-issued by Michael). Paused sessions may resume. A CI guard now rejects PRs with non-noreply commit emails. Recorded as B84-IDENTITYHISTORY1. |
+| D19-2 | KB slugs keep the native script (api #233 report, F13; new question, no board number): owner chose Option A. For article titles in non-Latin scripts the generated slug keeps the native script (Unicode letters and digits kept, spaces to hyphens, other characters dropped), URL-encoded on the wire; uniqueness and redirect comparisons use NFC-normalised text. Recorded as B85-SLUGSCRIPT1. Unit F13:KB-06 (lane D). Counts unchanged. |
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
