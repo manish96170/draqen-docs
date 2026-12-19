@@ -110,6 +110,8 @@ Note (Dec 17 2026, owner answer, Option A, board item 55, D17-2, B78-KBPATH1): f
 
 Note (Dec 18 2026, owner answer, Option A, D18-1, B83-KBPATHREUSE1; from the independent review of api #233): a live path always wins. Creating, renaming or moving a category onto a path deletes any `kb_slug_redirects` row from that exact path in the same transaction, because the old redirect would never be reached (a live path resolves first, RULE-13 answers on a miss only). Accepted consequence: old links to the former category land on the new one.
 
+Note (Dec 19 2026, owner answer, Option A, D19-2, B85-SLUGSCRIPT1; new question from Alan's report on api #233): for KB article titles in non-Latin scripts the generated slug keeps the native script. Unicode letters and digits are kept, spaces become hyphens, other characters are dropped; the slug is URL-encoded on the wire. Comparisons for uniqueness and redirects use NFC-normalised text. This replaces 'transliteration for non-Latin scripts' in RULE-1 and widens the `[a-z0-9-]` slug patterns for generated article slugs. State of the code (api main, `internal/kb/service_slug.go`): `Slugify` lowercases, applies NFKD, folds a few Latin letters, drops every non-Latin letter and returns `untitled` when nothing is left; the cap is `MaxSlugLen` checked as a byte length (`len(s)`), the contract says 80 for articles and 60 for categories, and no 255 limit exists in the docs. Note for the KB-06 article service: a native-script slug is longer on the wire than stored (one CJK or Cyrillic or Arabic letter is 2 or 3 UTF-8 bytes and 6 or 9 characters once URL-encoded), and the suffix rule (`-2`, `-3`, cut on a hyphen boundary to stay within the cap) must say whether the cap counts characters, stored bytes or encoded length. The owner did not decide a limit; Alan proposes it in the KB-06 PR, and the suffix cut must never split a character or leave a non-NFC string. Michael confirms.
+
 ### 3.2 Indexes relied on (from 04 14.5) and when
 `(workspace_id, language, audience, category_id, published_at desc, id desc) where status='published' and deleted_at is null` = customer/public category lists and "recent"; GIN `search` = FTS; trigram on `lower(title)` = short queries/typeahead; `(workspace_id, status, updated_at desc, id desc) where deleted_at is null` = authoring queue; `(workspace_id, scheduled_publish_at) where scheduled_publish_at is not null and status<>'published'` = scheduler (**note**: scheduling a *new draft of an already published article* needs the same scan: R-10 below).
 
@@ -837,6 +839,7 @@ components:
         language: {type: string, description: default kb.default_language}
         category_id: {type: [string, 'null'], format: uuid}
         audience: {type: string, enum: [public, customers, internal], default: internal}
+        # Dec 19 2026 (B85-SLUGSCRIPT1): the slug pattern widens to Unicode letters and digits; the ASCII pattern stays in this contract until the KB handler/contract unit changes it (contract follow-up for lane D, uncounted, derived).
         slug: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80}
         tags: {type: array, maxItems: 20, items: {type: string, maxLength: 40}}
         owner_id: {type: [string, 'null'], format: uuid}
@@ -851,6 +854,7 @@ components:
         body_json: {type: object}
         category_id: {type: [string, 'null'], format: uuid}
         audience: {type: string, enum: [public, customers, internal]}
+        # Dec 19 2026 (B85-SLUGSCRIPT1): the slug pattern widens to Unicode letters and digits; the ASCII pattern stays in this contract until the KB handler/contract unit changes it (contract follow-up for lane D, uncounted, derived).
         slug: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80}
         tags: {type: array, maxItems: 20, items: {type: string, maxLength: 40}}
         owner_id: {type: [string, 'null'], format: uuid}
@@ -913,6 +917,7 @@ components:
     KbCategoryCreate:
       type: object
       required: [name]
+      # Dec 19 2026 (B85-SLUGSCRIPT1): the slug pattern widens to Unicode letters and digits; the ASCII pattern stays in this contract until the KB handler/contract unit changes it (contract follow-up for lane D, uncounted, derived).
       properties: {name: {type: string, maxLength: 120}, description: {type: string, maxLength: 500}, icon: {type: string, maxLength: 40}, slug: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 60}, parent_id: {type: [string, 'null'], format: uuid}, language: {type: string}, audience: {type: string, enum: [public, customers, internal], default: public}, translation_group_id: {type: string, format: uuid}}
     KbCategoryUpdate:
       type: object
@@ -1155,7 +1160,7 @@ Customers never see: drafts, versions, owner/reviewer ids, `review_due_at`, inte
 Each rule is testable; test ids in section 11 reference them.
 
 **Authoring and lifecycle**
-- RULE-1 Article creation: `audience` defaults to `internal`; `language` defaults to `kb.default_language`; every article gets a `kb_translation_groups` row (`kind='article'`, `default_language`=its language) in the same tx; slug is generated from the title (`[a-z0-9-]`, transliteration for non-Latin scripts, max 80) and made unique per `(workspace_id, language)` by suffix `-2`, `-3`; an explicit slug that already exists returns `409 conflict` with `extensions.code='slug_taken'`.
+- RULE-1 Article creation: `audience` defaults to `internal`; `language` defaults to `kb.default_language`; every article gets a `kb_translation_groups` row (`kind='article'`, `default_language`=its language) in the same tx; slug is generated from the title (Dec 19 2026, owner decision B85-SLUGSCRIPT1: the native script is kept, Unicode letters and digits kept, spaces to hyphens, other characters dropped, NFC-normalised, URL-encoded on the wire; no transliteration; max 80 as in the contract, the unit of the cap is open, see the note of Dec 19 2026 in 2) and made unique per `(workspace_id, language)` by suffix `-2`, `-3`; an explicit slug that already exists returns `409 conflict` with `extensions.code='slug_taken'`.
 - RULE-2 The working draft is a single mutable `kb_article_versions` row (`state='draft'`) pointed to by `draft_version_id`. Autosave (`PATCH` with `body_json/title/summary`) updates that row in place and bumps `kb_articles.version` (row version); it does **not** create a version row or emit `kb_article.version_created`. A new `version_no` is allocated (the draft row is "frozen" and a fresh draft row is created lazily on next edit) only on: `snapshot=true`, submit-review, publish, restore. Retention: all published versions + last 20 drafts (04).
 - RULE-3 Audience scopes apply only to `audience='customers'` articles/categories. Setting scopes on other audiences returns `422 validation_failed` (`kb.scopes_need_customers_audience`). Customer-visible rule: an article with audience `customers` is visible to a customer member iff (it has no scopes OR a scope matches the viewer's `customer_id` or `tier_id`) AND (its category and every ancestor with audience `customers` has no scopes OR a scope matches). A viewer with no `customer_id` (stub, guest) sees only unscoped content.
 - RULE-4 Audience hierarchy: allowed combinations (article audience vs category audience): category `public` -> article any; category `customers` -> article `customers|internal`; category `internal` -> article `internal`. Violations fail publish with `gate_failed` `kb.audience_exceeds_category` and PATCH with `422` when the article is already published. Narrowing a category's audience below its published articles returns `422` listing the article count; the UI offers "move to internal" bulk action (`PATCH` each; max 200 per request via `POST /kb/categories/{id}/move-articles` is out of scope, UI loops with batches of 20).
