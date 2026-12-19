@@ -837,6 +837,7 @@ components:
         language: {type: string, description: default kb.default_language}
         category_id: {type: [string, 'null'], format: uuid}
         audience: {type: string, enum: [public, customers, internal], default: internal}
+        # Dec 19 2026 (B85-SLUGSCRIPT1): the slug pattern widens to Unicode letters and digits; the ASCII pattern stays in this contract until the KB handler/contract unit changes it (contract follow-up for lane D, uncounted, derived).
         slug: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80}
         tags: {type: array, maxItems: 20, items: {type: string, maxLength: 40}}
         owner_id: {type: [string, 'null'], format: uuid}
@@ -851,6 +852,7 @@ components:
         body_json: {type: object}
         category_id: {type: [string, 'null'], format: uuid}
         audience: {type: string, enum: [public, customers, internal]}
+        # Dec 19 2026 (B85-SLUGSCRIPT1): the slug pattern widens to Unicode letters and digits; the ASCII pattern stays in this contract until the KB handler/contract unit changes it (contract follow-up for lane D, uncounted, derived).
         slug: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 80}
         tags: {type: array, maxItems: 20, items: {type: string, maxLength: 40}}
         owner_id: {type: [string, 'null'], format: uuid}
@@ -913,6 +915,7 @@ components:
     KbCategoryCreate:
       type: object
       required: [name]
+      # Dec 19 2026 (B85-SLUGSCRIPT1): the slug pattern widens to Unicode letters and digits; the ASCII pattern stays in this contract until the KB handler/contract unit changes it (contract follow-up for lane D, uncounted, derived).
       properties: {name: {type: string, maxLength: 120}, description: {type: string, maxLength: 500}, icon: {type: string, maxLength: 40}, slug: {type: string, pattern: '^[a-z0-9]+(-[a-z0-9]+)*$', maxLength: 60}, parent_id: {type: [string, 'null'], format: uuid}, language: {type: string}, audience: {type: string, enum: [public, customers, internal], default: public}, translation_group_id: {type: string, format: uuid}}
     KbCategoryUpdate:
       type: object
@@ -1155,7 +1158,7 @@ Customers never see: drafts, versions, owner/reviewer ids, `review_due_at`, inte
 Each rule is testable; test ids in section 11 reference them.
 
 **Authoring and lifecycle**
-- RULE-1 Article creation: `audience` defaults to `internal`; `language` defaults to `kb.default_language`; every article gets a `kb_translation_groups` row (`kind='article'`, `default_language`=its language) in the same tx; slug is generated from the title (`[a-z0-9-]`, transliteration for non-Latin scripts, max 80) and made unique per `(workspace_id, language)` by suffix `-2`, `-3`; an explicit slug that already exists returns `409 conflict` with `extensions.code='slug_taken'`.
+- RULE-1 Article creation: `audience` defaults to `internal`; `language` defaults to `kb.default_language`; every article gets a `kb_translation_groups` row (`kind='article'`, `default_language`=its language) in the same tx; slug is generated from the title (Dec 19 2026, owner decision B85-SLUGSCRIPT1: the native script is kept, Unicode letters and digits kept, spaces to hyphens, other characters dropped, NFC-normalised, URL-encoded on the wire; no transliteration; max 80 as in the contract, the unit of the cap is open, see the note of Dec 19 2026 in 2) and made unique per `(workspace_id, language)` by suffix `-2`, `-3`; an explicit slug that already exists returns `409 conflict` with `extensions.code='slug_taken'`.
 - RULE-2 The working draft is a single mutable `kb_article_versions` row (`state='draft'`) pointed to by `draft_version_id`. Autosave (`PATCH` with `body_json/title/summary`) updates that row in place and bumps `kb_articles.version` (row version); it does **not** create a version row or emit `kb_article.version_created`. A new `version_no` is allocated (the draft row is "frozen" and a fresh draft row is created lazily on next edit) only on: `snapshot=true`, submit-review, publish, restore. Retention: all published versions + last 20 drafts (04).
 - RULE-3 Audience scopes apply only to `audience='customers'` articles/categories. Setting scopes on other audiences returns `422 validation_failed` (`kb.scopes_need_customers_audience`). Customer-visible rule: an article with audience `customers` is visible to a customer member iff (it has no scopes OR a scope matches the viewer's `customer_id` or `tier_id`) AND (its category and every ancestor with audience `customers` has no scopes OR a scope matches). A viewer with no `customer_id` (stub, guest) sees only unscoped content.
 - RULE-4 Audience hierarchy: allowed combinations (article audience vs category audience): category `public` -> article any; category `customers` -> article `customers|internal`; category `internal` -> article `internal`. Violations fail publish with `gate_failed` `kb.audience_exceeds_category` and PATCH with `422` when the article is already published. Narrowing a category's audience below its published articles returns `422` listing the article count; the UI offers "move to internal" bulk action (`PATCH` each; max 200 per request via `POST /kb/categories/{id}/move-articles` is out of scope, UI loops with batches of 20).
