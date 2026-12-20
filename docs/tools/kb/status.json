@@ -8,6 +8,8 @@
   "F06-01-fk-cycles.md",
   "F10-92-fk-dup-drop.md",
   "F10-convert-issue-to-project.md",
+  "F13-published-audience-guard.md",
+  "F13-slug-truncation.md",
   "F14-44-status-fks.md",
   "F14-44.md",
   "F25-instance-role.md",
@@ -124,8 +126,8 @@
    "units": 42
   },
   "F13": {
-   "built": 4,
-   "in_progress": 1,
+   "built": 5,
+   "in_progress": 0,
    "not_confirmed": 25,
    "status": "partly_built",
    "undecidable": 0,
@@ -3075,11 +3077,11 @@
    "status": "built"
   },
   "F13:KB-06": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F13",
-   "status": "in_progress"
+   "status": "built"
   },
   "F13:KB-07": {
    "feature": "F13",
