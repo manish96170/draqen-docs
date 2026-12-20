@@ -153,13 +153,13 @@ Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 | A5 | `workflow.gate_transition_unknown` | internal-only (no code): generic internal error, logged, fail closed | RULE 1 |
 | A6 | `workflow.validation_facts_missing` | internal-only (no code) | RULE 1 |
 | A7 | `workflow.removed_status_facts_missing` | internal-only (no code) | RULE 1 |
-| B11 | `workflow.sort_key_exhausted` | internal-only (no code) | RULE 1 |
-| C2 | `workflow.document_invalid` | internal-only (no code) | RULE 1 |
-| D5 | `cycles_policy_unavailable` | internal-only: answers with the generic `service_unavailable` (503) | RULE 1 |
+| B11 | `workflow.sort_key_exhausted` | internal-only (no code): generic internal error; the server must rebalance the sort keys and log it (Michael's call, not owner words) | RULE 1 |
+| C2 | `workflow.document_invalid` | SPLIT: a corrupt STORED document is internal-only (generic internal error, the user cannot fix it); a bad SUBMITTED draft document stays a public validation error (the user can fix it) | RULE 1 (stored part only) |
+| D5 | `cycles_policy_unavailable` | generic `service_unavailable` (503), no feature code | RULE 1 |
 | C3 | `workflow.archived` | keep as public code (a user can act on it; add the F06 rule line) | Michael's call, not owner words |
 | C9 | `workflow.one_rebind_per_request` | keep as public code (add the RULE-29 line) | Michael's call, not owner words |
 | C14 | `draft_conflicted` (doc name, not a code) | folded into the generic `conflict` (409) with `extensions.current`; doc aligned | RULE 3 |
-| D11 | `filter.string_too_long` | folded into `too_long` | RULE 2 (Michael's application of rule 2, not owner words) |
+| D11 | `filter.string_too_long` | folded into `too_long` (applies to the filter validation string limit only; F07 RULE-18 `ql.too_complex` for the 500-character and 12-term ql limit still governs the ql limit) | RULE 2 (Michael's application of rule 2, not owner words) |
 | D13 | `filter.bad_shape` | folded into `invalid` | RULE 2 (Michael's application of rule 2, not owner words) |
 | E4 | `not_found` on `team_id` (cycles, releases) | renamed to `unknown_reference` (12-api-conventions) | RULE 2 |
 | E6 | `invalid` | keep as generic code, key `errors.field.invalid` | RULE 2 |
@@ -178,9 +178,9 @@ Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 | C5 | `workflow.page_invalid` | struck; use `invalid`. The cap is OPEN: `12-api-conventions.md` says `first` "max 250", the code caps at 100. Recommend: keep 100 and document it as a per-endpoint limit | Michael's call, not owner words (strike confirmed; cap open) |
 | C10 | `workflow.not_found` | struck (dead constant) | Michael's call, not owner words (confirmed) |
 | C11 | `issue_type.not_found` | struck (dead constant) | Michael's call, not owner words (confirmed) |
-| E5 | `length` | struck; renamed to the documented `too_long` | RULE 2 and Michael's call (confirmed) |
+| E5 | `length` | renamed to the documented `too_long` (OWNER rule 2); only the 'strike' label is Michael's call (confirmed) | RULE 2 (rename); Michael's call (strike label) |
 
-**AMENDED counts (85 rows; same rows, new dispositions).** Before: 45 keep, 11 documented, 5 strike, 24 OWNER. After: 66 public codes kept as they are (45 keep + 11 documented + 10 decided OWNER rows: C3, C9 and the eight generic codes E6 to E11, H1, H3), 5 renamed (E4, E12, H2, H4, H5), 3 folded into another code (C14 into `conflict`, D11 into `too_long`, D13 into `invalid`), 6 internal-only with no code (A5, A6, A7, B11, C2, D5) and 5 struck (C4, C5, C10, C11, E5). 66 + 5 + 3 + 6 + 5 = 85. C6 stays `keep` (the dotted-name spelling is note 3, not a row decision).
+**AMENDED counts (85 rows; same rows, new dispositions).** Before: 45 keep, 11 documented, 5 strike, 24 OWNER. After: 66 public codes kept as they are (45 keep + 11 documented + 10 decided OWNER rows: C3, C9 and the eight generic codes E6 to E11, H1, H3), 5 renamed (E4, E12, H2, H4, H5), 3 folded into another code (C14 into `conflict`, D11 into `too_long`, D13 into `invalid`), 4 internal-only with no code (A5, A6, A7, B11), 1 generic `service_unavailable` with no feature code (D5), 1 split row (C2: stored document internal-only, submitted document stays a public code; counted once, as split, and not in the 66) and 5 struck (C4, C5, C10, C11, E5). 66 + 5 + 3 + 4 + 1 + 1 + 5 = 85. C6 stays `keep` (the dotted-name spelling is note 3, not a row decision).
 
 **This amended table is a PROPOSAL.** The owner decided the three rules only. Board item 54 stays OPEN until the owner approves the amended table once (owner words not yet given). Until then no code enters the contract, i18n or the data model.
 
