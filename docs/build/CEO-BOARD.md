@@ -174,6 +174,7 @@ Note on api #204 (F10-U-F10-02): the 17 numbered open points in the PR body are 
 
 ### Planned (Michael)
 - **Privatisation plan (owner):** after all lanes finish, the owner makes the three repos private; then Michael re-issues start prompts for fresh sessions. Before that, Michael runs a final hygiene and history review (the company-email commit 3dcf1978 stays by owner decision).
+- **Set plan limits for seats, events, workspace discounts (pricing decision) (owner, planned, unnumbered):** the F25 launch plans leave these limits NULL (D20-1, B86-ENTLIMITS1); the numbers are a future owner pricing decision and need only a data change, no code change. Not due now.
 
 ## (c) Owner decisions log (final)
 
@@ -265,6 +266,11 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 |---|---|
 | D19-1 | Company-email commits stay in history (docs main commit 3dcf1978 from PR #176, and the superseded head e6cae6b9 of PR #202): owner decided no history rewrite and no GitHub support request; the repos stay public until the owner makes them private after all lanes finish; all public-repo hygiene rules (no secrets, employer names, account ids, absolute paths) remain in force until then; after privatisation fresh lane sessions start (start prompts re-issued by Michael). Paused sessions may resume. A CI guard now rejects PRs with non-noreply commit emails. Recorded as B84-IDENTITYHISTORY1. |
 | D19-2 | KB slugs keep the native script (api #233 report, F13; new question, no board number): owner chose Option A. For article titles in non-Latin scripts the generated slug keeps the native script (Unicode letters and digits kept, spaces to hyphens, other characters dropped), URL-encoded on the wire; uniqueness and redirect comparisons use NFC-normalised text. Recorded as B85-SLUGSCRIPT1. Unit F13:KB-06 (lane D). Counts unchanged. |
+
+### Dec 20 2026
+| Id | Decision |
+|---|---|
+| D20-1 | F25 limits for seats, events and workspace discounts stay NULL (api #224 open item; new question from Britani's list, no board number): owner chose Option A. The launch plans have no plan limit on seats, events or workspace discounts (`x-entitlement: null` of `listSeatSnapshots`, `listBillingEvents`, `listWorkspaceDiscounts` stays); the limits are decided later as a pricing decision and need only a data change. Recorded as B86-ENTLIMITS1. Lane A (Britani). Counts unchanged. |
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
