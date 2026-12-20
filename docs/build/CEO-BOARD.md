@@ -166,7 +166,7 @@ The older Dec 7 interview list (`PENDING-INTERVIEW`) was answered in batch 50; i
 33. Apple, Google and Windows code-signing costs and accounts. Recommend: owner decides budget before the native units start.
 
 
-54. Approve the F06-04 validation code table (when Simon has written it in lane C DECISIONS, entry Dec 15 2026). The owner approved the process (item 52, Option A), not the codes; nothing is approved. Recommend: approve if each code maps to a documented rule.
+54. OPEN: approve the AMENDED F06-04 code table (docs/build/lanes/C/DECISIONS.md) once: the owner decided the three rules (D20-2 to D20-4); recommend approve. Amended counts (85 rows): 66 public codes kept as they are, 5 renamed, 3 folded into another code, 6 internal-only (no code), 5 struck. The table is a PROPOSAL; owner words on it are not yet given; the strikes, C3, C9 and the keep rows are Michael's calls, not owner words. Open inside it: the C5 page cap (100 in code versus 250 in 12-api-conventions; recommend 100 as a per-endpoint limit).
 
 Note on numbering: items 1 to 53 keep the numbers of earlier syncs (items 29, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48 and 49 to 53, 55 and 56 are closed, item 46 by D17-4, item 47 by D17-5, item 48 by D17-6, item 55 by D17-2 and item 56 by D17-3 on Dec 17; item 54 is the only open numbered item, new since Dec 15). Items answered since are in section c; the owner answers of Dec 10 and 11 listed in section c are final and not reopened here.
 
@@ -271,7 +271,9 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | Id | Decision |
 |---|---|
 | D20-1 | F25 seats, events and workspace discounts: no gate, no plan limit (api #224 open item; new question from Britani's list, no board number): owner chose Option A. (1) Endpoint gate: `listSeatSnapshots`, `listBillingEvents` and `listWorkspaceDiscounts` keep `x-entitlement: null` (no entitlement key gates them; open to `billing.read` only). (2) Plan limits: the launch plans define no `kind=limit` entitlement for them; a later null value means unlimited (F25 RULE-5); adding limits is a later pricing decision and a data change. Michael's reading, derived: the owner answered Option A to a question that framed both the gate and the limits; the answer holds under both readings. Recorded as B86-ENTLIMITS1. Lane A (Britani). Counts unchanged. |
-
+| D20-2 | F06-04 codes RULE 1 (item 54 context): owner chose Option A. Conditions the user cannot fix are not public codes: they answer with the generic internal error, no i18n key; the server logs and fails closed (A5, A6, A7, B11, C2; D5 uses the generic `service_unavailable`). Recorded as B87-CODERULE1. |
+| D20-3 | F06-04 codes RULE 2 (item 54 context): owner chose Option A. One shared generic field-code vocabulary with `errors.field.<code>` keys; `not_found` on `team_id` becomes `unknown_reference`; feature-specific codes get the prefix of the owning module; `length` becomes `too_long`. Recorded as B87-CODERULE2. |
+| D20-4 | F06-04 codes RULE 3 (item 54 context): owner chose Option A. Publish on a conflicted draft keeps the built generic `conflict` (409) with `extensions.current`; the F06 doc 4.1 is updated. Recorded as B87-CODERULE3. |
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
 

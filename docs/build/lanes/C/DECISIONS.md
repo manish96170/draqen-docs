@@ -7,7 +7,7 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
-### Dec 15 2026: F06-04 validation code table (OWNER answer recorded as B66-CODES1; table PROPOSED Dec 19 2026, NOT yet approved)
+### Dec 15 2026: F06-04 validation code table (OWNER answer recorded as B66-CODES1; table PROPOSED Dec 19 2026, AMENDED Dec 20 2026 by the three owner rules, still NOT approved)
 - **DECIDED (owner, Dec 15 2026, board item 52, D15-5, Option A):** the PROCESS. Simon writes ONE table of all eight codes here; the owner approves it once (board item 54); only then do the codes go into the contract, i18n and the data model through normal PRs. The codes themselves are NOT approved.
 - **Done (Dec 19 2026):** the table is below (docs-only PR, this file). Each code maps to a documented rule (cited) or is struck or an owner question.
 - **The eight (names from api #213, state: merged; Michael's reading, Simon confirms):** `workflow.multiple_default_status`, `workflow.default_status_category`, `workflow.transition_endpoint_unknown`, `workflow.acl_subject_missing` (warning), `workflow.gate_transition_unknown` (the five not in 03 3.32); `workflow.validation_facts_missing`, `workflow.removed_status_facts_missing`, `workflow.status_name_in_use` (the three new). Simon: also say whether the other op-time codes of `draft/errors.go` (`workflow.op_unknown`, `op_args_invalid`, `id_in_use`, `status_not_found`, `transition_not_found`, `remove_default_status`, `status_remove_needs_plan`, `transition_invalid`, `transition_duplicate`, `system_key_taken`, `sort_key_exhausted`; `too_many_statuses` is already in 03 3.32) belong in the same table; the api #213 PR body says the doc lists no op-error codes. If so the table has more than eight rows; tell Michael.
@@ -141,6 +141,48 @@ Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 | H3 | `invalid_date` | `releases/service_scope.go` | no rule found | OWNER question |
 | H4 | `scope_ids_unexpected` | `releases/service_scope.go` | no rule found | OWNER question |
 | H5 | `unexpected` | `releases/service_scope.go` (`project_id`, `team_id`) | no rule found | OWNER question |
+
+**Amended verdicts (Dec 20 2026): PROPOSAL, awaiting the owner's single approval (board item 54; owner words on the table NOT yet given).** The owner decided three RULES on Dec 20 2026 (each "Option A", B87-CODERULE1 to B87-CODERULE3, D20-2 to D20-4); Michael applied them to the rows and made the calls marked "Michael's call, not owner words". The 24 OWNER rows and the 5 strikes now have a final disposition. All other rows keep their verdict: the 45 keep and the 11 documented rows are confirmed by Michael on the basis of the rules (Michael's call, not owner words). Nothing below is in the contract, i18n or the data model.
+
+- RULE 1 (public codes versus internal): a condition the user cannot fix (corrupt stored document, a fact missing because of a wiring bug) is NOT a public code. It answers with the generic internal error, no i18n key; the server logs the detail and fails closed.
+- RULE 2 (generic field codes): one shared vocabulary. Documented codes stay (`required`, `duplicate`, `unknown_reference`, `too_long`). The generic ones are listed once with keys `errors.field.<code>`: `invalid`, `invalid_uuid`, `invalid_json`, `too_large`, `too_many_items`, `invalid_enum`, `invalid_type`, `invalid_date`. Feature-specific codes get a feature prefix chosen by the module that owns them.
+- RULE 3 (conflicted draft): publish on a conflicted draft keeps the BUILT generic `conflict` (409) with `extensions.current {draft_id, status:"conflicted"}`; the F06 doc 4.1 publish row is aligned (Dec 20 2026).
+
+| # | code | amended disposition | decided by |
+|---|---|---|---|
+| A5 | `workflow.gate_transition_unknown` | internal-only (no code): generic internal error, logged, fail closed | RULE 1 |
+| A6 | `workflow.validation_facts_missing` | internal-only (no code) | RULE 1 |
+| A7 | `workflow.removed_status_facts_missing` | internal-only (no code) | RULE 1 |
+| B11 | `workflow.sort_key_exhausted` | internal-only (no code) | RULE 1 |
+| C2 | `workflow.document_invalid` | internal-only (no code) | RULE 1 |
+| D5 | `cycles_policy_unavailable` | internal-only: answers with the generic `service_unavailable` (503) | RULE 1 |
+| C3 | `workflow.archived` | keep as public code (a user can act on it; add the F06 rule line) | Michael's call, not owner words |
+| C9 | `workflow.one_rebind_per_request` | keep as public code (add the RULE-29 line) | Michael's call, not owner words |
+| C14 | `draft_conflicted` (doc name, not a code) | folded into the generic `conflict` (409) with `extensions.current`; doc aligned | RULE 3 |
+| D11 | `filter.string_too_long` | folded into `too_long` | RULE 2 (Michael's application of rule 2, not owner words) |
+| D13 | `filter.bad_shape` | folded into `invalid` | RULE 2 (Michael's application of rule 2, not owner words) |
+| E4 | `not_found` on `team_id` (cycles, releases) | renamed to `unknown_reference` (12-api-conventions) | RULE 2 |
+| E6 | `invalid` | keep as generic code, key `errors.field.invalid` | RULE 2 |
+| E7 | `invalid_uuid` | keep as generic code, key `errors.field.invalid_uuid` | RULE 2 |
+| E8 | `invalid_json` | keep as generic code, key `errors.field.invalid_json` | RULE 2 |
+| E9 | `too_large` | keep as generic code, key `errors.field.too_large` | RULE 2 |
+| E10 | `too_many_items` | keep as generic code, key `errors.field.too_many_items` | RULE 2 |
+| E11 | `invalid_enum` | keep as generic code, key `errors.field.invalid_enum` | RULE 2 |
+| E12 | `invalid_subject` | renamed to `workflow.invalid_subject` (prefix `workflow.`: the code lives in `teamtypes`, a module of the workflow feature F06) | RULE 2 |
+| H1 | `invalid_type` | keep as generic code, key `errors.field.invalid_type` | RULE 2 |
+| H2 | `not_supported` | renamed to `releases.not_supported` (prefix: module `releases`, F11) | RULE 2 |
+| H3 | `invalid_date` | keep as generic code, key `errors.field.invalid_date` | RULE 2 |
+| H4 | `scope_ids_unexpected` | renamed to `releases.scope_ids_unexpected` (module `releases`) | RULE 2 |
+| H5 | `unexpected` | renamed to `releases.unexpected` (module `releases`) | RULE 2 |
+| C4 | `workflow.comment_too_long` | struck; use `too_long` | Michael's call, not owner words (confirmed) |
+| C5 | `workflow.page_invalid` | struck; use `invalid`. The cap is OPEN: `12-api-conventions.md` says `first` "max 250", the code caps at 100. Recommend: keep 100 and document it as a per-endpoint limit | Michael's call, not owner words (strike confirmed; cap open) |
+| C10 | `workflow.not_found` | struck (dead constant) | Michael's call, not owner words (confirmed) |
+| C11 | `issue_type.not_found` | struck (dead constant) | Michael's call, not owner words (confirmed) |
+| E5 | `length` | struck; renamed to the documented `too_long` | RULE 2 and Michael's call (confirmed) |
+
+**AMENDED counts (85 rows; same rows, new dispositions).** Before: 45 keep, 11 documented, 5 strike, 24 OWNER. After: 66 public codes kept as they are (45 keep + 11 documented + 10 decided OWNER rows: C3, C9 and the eight generic codes E6 to E11, H1, H3), 5 renamed (E4, E12, H2, H4, H5), 3 folded into another code (C14 into `conflict`, D11 into `too_long`, D13 into `invalid`), 6 internal-only with no code (A5, A6, A7, B11, C2, D5) and 5 struck (C4, C5, C10, C11, E5). 66 + 5 + 3 + 6 + 5 = 85. C6 stays `keep` (the dotted-name spelling is note 3, not a row decision).
+
+**This amended table is a PROPOSAL.** The owner decided the three rules only. Board item 54 stays OPEN until the owner approves the amended table once (owner words not yet given). Until then no code enters the contract, i18n or the data model.
 
 **Notes the owner should see**
 1. **HTTP status.** `validation_failed` is 400 in `apperr` and 422 only where a handler sets it (team types, engine, wrapped DB errors). Draft op errors, publish and restore errors are 400 as built. `common.yaml` says "400 for shape, 422 for semantics", F06 RULE-1 and RULE-58 say 422, RULE-32 says 409. One rule is needed; none of the codes in this table is blocked by it.
