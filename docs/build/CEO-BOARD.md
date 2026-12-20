@@ -270,7 +270,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 ### Dec 20 2026
 | Id | Decision |
 |---|---|
-| D20-1 | F25 limits for seats, events and workspace discounts stay NULL (api #224 open item; new question from Britani's list, no board number): owner chose Option A. The launch plans have no plan limit on seats, events or workspace discounts (`x-entitlement: null` of `listSeatSnapshots`, `listBillingEvents`, `listWorkspaceDiscounts` stays); the limits are decided later as a pricing decision and need only a data change. Recorded as B86-ENTLIMITS1. Lane A (Britani). Counts unchanged. |
+| D20-1 | F25 seats, events and workspace discounts: no gate, no plan limit (api #224 open item; new question from Britani's list, no board number): owner chose Option A. (1) Endpoint gate: `listSeatSnapshots`, `listBillingEvents` and `listWorkspaceDiscounts` keep `x-entitlement: null` (no entitlement key gates them; open to `billing.read` only). (2) Plan limits: the launch plans define no `kind=limit` entitlement for them; a later null value means unlimited (F25 RULE-5); adding limits is a later pricing decision and a data change. Michael's reading, derived: the owner answered Option A to a question that framed both the gate and the limits; the answer holds under both readings. Recorded as B86-ENTLIMITS1. Lane A (Britani). Counts unchanged. |
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
