@@ -193,7 +193,7 @@ All endpoints are under `/v1`, JSON, snake_case, `application/problem+json` erro
 | `GET /v1/workflows/{id}` | `workflow.read` | | 5 | live + `draft` summary; `?include=draft` returns full draft |
 | `PATCH /v1/workflows/{id}` | `workflow.edit`; ops `transition.*`,`acl.*` also `workflow.transitions.edit`; `gate.*` also `gate.manage`; `status.set_sla_pause` also `sla.policy.manage` | `workflow_custom`; gates: `gates` | 10 | applies typed ops to the open draft (creates it); Plus+: returns draft; below Plus: auto-publishes |
 | `POST /v1/workflows/{id}/validate` | `workflow.edit` | | 20 | full validation, updates `config_drafts.validation` |
-| `POST /v1/workflows/{id}/publish` | `workflow.publish` | `draft_publish` | 50 | `expected_draft_version`, `comment`; `200` or `409 draft_conflicted` |
+| `POST /v1/workflows/{id}/publish` | `workflow.publish` | `draft_publish` | 50 | `expected_draft_version`, `comment`; `200` or `409 conflict` (generic code; `extensions.current` is `{draft_id, status: "conflicted"}`; owner RULE 3, Dec 20 2026) |
 | `DELETE /v1/workflows/{id}/draft` | `workflow.edit` | | 5 | emits `config_draft.discarded` |
 | `POST /v1/workflows/{id}/archive` / `restore` | `workflow.edit` | | 5 | archive blocked while bound |
 | `GET /v1/workflows/{id}/versions` | `config.version.read` | | 1/obj | keyset |
