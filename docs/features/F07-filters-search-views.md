@@ -1139,12 +1139,20 @@ primary      = "(" , ws , or_expr , ws , ")"
              | term ;
 term         = field_term | has_term | free_text ;
 field_term   = field , [ "." , modifier ] , op , value_list
-             | field , [ "." , quant ] , ":" , "(" , ws , or_expr , ws , ")" ;   (* nested filter on related entity *)
+             | field , [ "." , quant ] , ":" , group_opt                                 (* nested filter on related entity *)
+             | field , "." , verb_cmp , ":" , cmp_args                                  (* direct comparator, no sugar (8.4.5a) *)
+             | field , ".with" , ":" , with_group ;                                     (* several members of one key (8.4.5a) *)
+verb_cmp     = "eq" | "neq" | "in" | "nin" ;
+cmp_args     = value_list | "(" , ")" ;                   (* eq, neq: exactly one value; in, nin: one or more, or () = empty list *)
+group_opt    = "(" , ws , [ or_expr , ws ] , ")" ;         (* empty only after a relation key; a bare "()" stays an error *)
+with_group   = "(" , ws , member , { ws1 , member } , ws , ")" ;   (* 0 members: ql.empty_group; 1 member reads as that member *)
+bool_kw      = "true" | "false" ;                   (* the value of a ".null:" member: null:true / null:false *)
+member       = "." , verb_cmp , ":" , cmp_args | "." , "null" , ":" , bool_kw | "." , quant , ":" , group_opt | field_term ;  (* field_term on the related entity *)
 has_term     = ( "has" | "no" ) , ":" , field ;                                   (* null:false / null:true *)
 mention      = "@" , ( field , ":" , value_list | word ) ;                         (* inline filter chip; same AST as the field term *)
 free_text    = word | phrase ;
 field        = ident , { "." , ident } ;                    (* registry key or alias; custom: "cf." key | "custom_fields." key *)
-modifier     = "contains" | "icontains" | "starts" | "ends" | "eqi" ;             (* string comparators *)
+modifier     = "contains" | "rcontains" | "icontains" | "starts" | "ends" | "eqi" ;  (* string comparators *)
 quant        = "some" | "every" | "none" ;
 op           = ":" | "=" | "!=" | "!:" | "<" | "<=" | ">" | ">=" ;
 value_list   = value , { "," , value } ;
@@ -1194,9 +1202,10 @@ Hand-written lexer + recursive descent with precedence `NOT > AND > OR`; one sca
 `query_text` in `saved_views` is an optional cache (04): server re-derives with `Print` when absent or when its hash does not match the AST (`Print(ast)` is the truth).
 
 #### 8.4.5a Printer grammar extension (normative, confirmed Dec 21 2026)
+The EBNF of these additions is in 8.4.1 (`verb_cmp`, `cmp_args`, `group_opt`, `with_group`, `member`, `bool_kw`) and, with the implementation notes, in `internal/filter/QL-GRAMMAR.md` of the api repo (F07-U08). Printer: members of `with` are sorted (comparators alphabetical, then quantifiers, then related-entity terms in registry order); `-f.with:(...)` and `-f.every:()` are `ql.negation_unsupported` and never printed; a member name is written once.
 Confirmed by Michael (CEO) as Michael's call, not owner words, on top of the owner answer Option B (B63-GRAM1, B89-MICHAELGRAM). The 12-row syntax of `docs/build/lanes/C/DECISIONS.md` (section 'Dec 15 2026: F07 printer grammar, Option B') is normative with these rules:
 - **Language marker.** `ql:1` is extended and NOT bumped: every new spelling is a parse error today, so no existing text changes meaning.
-- **P1 size caveat (owner, Option A, B89-GRAMP1SIZE1).** P1 holds for every valid filter whose text fits the limits of 8.4.1 (8192 bytes, 50 terms, 6 levels). A valid filter above those limits has no text form and the editor shows it as JSON only. `Validate` is not tightened and nothing is rewritten.
+- **P1 size caveat (owner, Option A, B89-GRAMP1SIZE1).** P1 holds for every valid filter whose text fits the limits of 8.4.1 (8192 bytes, 50 terms, 6 levels), EXCEPT an empty object on a scalar key (`{"priority":{}}`): `Validate` accepts it today but it has no spelling, pending Michael's decision (reject in `Validate`, add a spelling, or document the exception). A valid filter above those limits has no text form and the editor shows it as JSON only. `Validate` is not tightened and nothing is rewritten.
 - **`.rcontains`.** The name is kept. The printer emits `.rcontains` only where `.contains` would map to containsIgnoreCase; `-title.contains:x` gives notContainsIgnoreCase.
 - **`with`.** The full EBNF (member production, `bool_kw` tied to `null`, `.in:` and `.nin:` members including empty) is written by lane C in the F07-U08 pull request. The printer sorts members. `with` with 0 members is an error; with 1 member the printer uses the direct form. `with` is reserved as a nested field name (lane C checks that no related entity has a field `with`). `-f.every:()` keeps `ql.negation_unsupported` and the printer never emits it.
 - **Direct comparators on relation keys (row 12).** Includes `state.nin:x,y`, `state.in:()`, `state.nin:()` and quoted values that contain a comma. `f.eq:me` on a relation key is the literal `me`, with no sugar.
