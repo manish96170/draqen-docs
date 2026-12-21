@@ -134,9 +134,9 @@
    "units": 30
   },
   "F14": {
-   "built": 2,
+   "built": 3,
    "in_progress": 1,
-   "not_confirmed": 41,
+   "not_confirmed": 40,
    "status": "partly_built",
    "undecidable": 0,
    "units": 44
@@ -3199,11 +3199,11 @@
    "status": "built"
   },
   "F14:U-04": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F14",
-   "status": "in_progress"
+   "status": "built"
   },
   "F14:U-05": {
    "feature": "F14",
@@ -3218,8 +3218,11 @@
    "status": "not_confirmed"
   },
   "F14:U-08": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F14",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F14:U-09": {
    "feature": "F14",
