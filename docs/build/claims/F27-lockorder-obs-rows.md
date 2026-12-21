@@ -5,5 +5,6 @@
 - Session: manish96170, Simon
 - Date: 2026-12-18
 - Branch: lane-C/lockorder-obs-rows
-- Status: claimed
+- Status: released
 - Counted: no (uncounted)
+- Note: dropped. Britani's api #234 covered the rows, and the obs wording was tightened in api #236.

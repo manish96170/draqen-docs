@@ -112,8 +112,8 @@
    "units": 61
   },
   "F11": {
-   "built": 2,
-   "in_progress": 2,
+   "built": 4,
+   "in_progress": 0,
    "not_confirmed": 28,
    "status": "partly_built",
    "undecidable": 0,
@@ -1818,6 +1818,7 @@
   },
   "F06:F06-02": {
    "evidence": [
+    "claim:merged",
     "pr:#200"
    ],
    "feature": "F06",
@@ -1825,6 +1826,7 @@
   },
   "F06:F06-03": {
    "evidence": [
+    "claim:merged",
     "pr:#209"
    ],
    "feature": "F06",
@@ -1832,6 +1834,7 @@
   },
   "F06:F06-04": {
    "evidence": [
+    "claim:merged",
     "pr:#213"
    ],
    "feature": "F06",
@@ -1839,6 +1842,7 @@
   },
   "F06:F06-05": {
    "evidence": [
+    "claim:merged",
     "pr:#216"
    ],
    "feature": "F06",
@@ -1868,6 +1872,7 @@
   },
   "F06:F06-10": {
    "evidence": [
+    "claim:merged",
     "pr:#212"
    ],
    "feature": "F06",
@@ -1983,6 +1988,7 @@
   },
   "F07:F07-U02": {
    "evidence": [
+    "claim:merged",
     "pr:#201"
    ],
    "feature": "F07",
@@ -2726,17 +2732,18 @@
   },
   "F11:F11-01": {
    "evidence": [
+    "claim:merged",
     "pr:#193"
    ],
    "feature": "F11",
    "status": "built"
   },
   "F11:F11-02": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F11",
-   "status": "in_progress"
+   "status": "built"
   },
   "F11:F11-03": {
    "feature": "F11",
@@ -2771,11 +2778,11 @@
    "status": "not_confirmed"
   },
   "F11:F11-11": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F11",
-   "status": "in_progress"
+   "status": "built"
   },
   "F11:F11-12": {
    "feature": "F11",

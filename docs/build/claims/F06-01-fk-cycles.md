@@ -4,4 +4,5 @@
 - Session: manish96170, Simon
 - Date: 2026-12-12
 - Branch: lane-C/F06-01-fk-cycles
-- Status: claimed
+- Status: merged
+- PR: draqen-api#198 (merged)
