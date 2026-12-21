@@ -1193,6 +1193,16 @@ Hand-written lexer + recursive descent with precedence `NOT > AND > OR`; one sca
 - P4 The builder edits the AST; the text view is `Print(ast)`; the text edit replaces the AST only when `diagnostics` has no errors, otherwise the builder keeps the last valid AST and shows the banner.
 `query_text` in `saved_views` is an optional cache (04): server re-derives with `Print` when absent or when its hash does not match the AST (`Print(ast)` is the truth).
 
+#### 8.4.5a Printer grammar extension (normative, confirmed Dec 21 2026)
+Confirmed by Michael (CEO) as Michael's call, not owner words, on top of the owner answer Option B (B63-GRAM1, B89-MICHAELGRAM). The 12-row syntax of `docs/build/lanes/C/DECISIONS.md` (section 'Dec 15 2026: F07 printer grammar, Option B') is normative with these rules:
+- **Language marker.** `ql:1` is extended and NOT bumped: every new spelling is a parse error today, so no existing text changes meaning.
+- **P1 size caveat (owner, Option A, B89-GRAMP1SIZE1).** P1 holds for every valid filter whose text fits the limits of 8.4.1 (8192 bytes, 50 terms, 6 levels). A valid filter above those limits has no text form and the editor shows it as JSON only. `Validate` is not tightened and nothing is rewritten.
+- **`.rcontains`.** The name is kept. The printer emits `.rcontains` only where `.contains` would map to containsIgnoreCase; `-title.contains:x` gives notContainsIgnoreCase.
+- **`with`.** The full EBNF (member production, `bool_kw` tied to `null`, `.in:` and `.nin:` members including empty) is written by lane C in the F07-U08 pull request. The printer sorts members. `with` with 0 members is an error; with 1 member the printer uses the direct form. `with` is reserved as a nested field name (lane C checks that no related entity has a field `with`). `-f.every:()` keeps `ql.negation_unsupported` and the printer never emits it.
+- **Direct comparators on relation keys (row 12).** Includes `state.nin:x,y`, `state.in:()`, `state.nin:()` and quoted values that contain a comma. `f.eq:me` on a relation key is the literal `me`, with no sugar.
+- **Custom-field keys.** Reserving `eq neq in nin rcontains with` as custom-field keys is HELD as a separate decision (F06 RULE-39 and the data model). Until it is classified the keys stay unreserved and `cf.in` resolves by longest field match first.
+- **Conformance cases (F07-U10).** Nested quantifiers; a 6-deep chain mixing `with` and quantifiers; empty groups in non-quantifier positions (`a:() b` and `or ()` stay errors); `with` with 0 or 1 members; a negative-to-positive fixture for each form that was an error.
+
 #### 8.4.6 Shared conformance suite (`draqen-api/contract/conformance/query/`, mirrored read-only into `draqen-ui/packages/query-lang/conformance/` by CI sync job `sync-conformance`)
 ```
 tokens.json              token spec (names, regexes) used by both lexers
