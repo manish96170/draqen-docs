@@ -281,6 +281,12 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | D21-1 | F07 property P1 and size limits (owner decision, Option A): P1 holds for every valid filter whose text fits the limits of F07 8.4.1 (8192 bytes, 50 terms, 6 levels); a valid filter above them has no text form and the editor shows it as JSON only; `Validate` is not tightened, nothing is rewritten. Recorded as B89-GRAMP1SIZE1. Counts unchanged. |
 | D21-2 | F07 printer grammar syntax (B63-GRAM1) CONFIRMED. Michael's call, not owner words: Simon's 12-row proposal stands with amendments (`.rcontains` only where `.contains` would map to containsIgnoreCase; full EBNF for `with`, `with` reserved as nested field name, 0 members an error, 1 member direct form; extra row 12 cases; `ql:1` extended, no bump). Row 3 key reservation held (see open list). Recorded as B89-MICHAELGRAM. Counts unchanged. |
 
+### Dec 22 2026
+| Id | Decision |
+|---|---|
+| D22-1 | F14 customer-project link limit (owner decision, Option A; B90-LINKLIMIT1): at most 500 live project links per customer; the 501st returns `422 project_link_limit`. A fixed technical limit, not a plan limit. Documented in the contract and F14 (RULE-76). |
+| D22-2 | F14-U-08 review calls. Michael's calls, not owner words (B90-MICHAELLINK): unlink needs `project.read` AND `customer.edit`; workspace-wide serialization of KB category and article writes accepted as a known contention point to measure under load; DB refuses a category whose parent has a different language; Note.body shape left open for Michael (contract is inconsistent); 404 for unlinking an unlinked project and 409 for a duplicate link. |
+
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
 
