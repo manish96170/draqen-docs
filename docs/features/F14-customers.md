@@ -233,7 +233,7 @@ Placed at the end of section 4.
 | POST | `.../contacts/{contact_id}/invite`, `/move` | `customer.contact.manage` | |
 | GET/POST | `.../domains`; DELETE `.../domains/{domain_id}`; POST `.../domains/{domain_id}/verify` | `customer.domain.manage` (read: `customer.read`) | audit security |
 | GET/POST/PATCH/DELETE | `.../notes` | `customer.read` / `customer.note.manage` | internal only |
-| GET/POST/DELETE | `.../projects` | `customer.read` / `customer.edit` | |
+| GET/POST/DELETE | `.../projects` | `customer.read` / `customer.edit` + `project.read` (link and unlink) | link: `409 conflict` on a duplicate link, `422 project_link_limit` at 500 live links (RULE-76); unlink: `404 not_found` when the project is not linked (RULE-76) |
 | GET | `.../requests` | `customer_request.read` | alias of `/v1/customer-requests?customer_id=` |
 | GET | `.../health` | `customer.read` | explain |
 | POST | `.../merge` | `customer.merge` | 202; job |
@@ -591,15 +591,17 @@ paths:
       responses:
         '201': { description: linked, content: { application/json: { schema: { $ref: '#/components/schemas/Success' } } } }
         '409': { $ref: '#/components/responses/Conflict' }
+        '422': { description: "project_link_limit (500 live links per customer, RULE-76)", content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
         default: { $ref: '#/components/responses/Problem' }
   /customers/{customer_id}/projects/{project_id}:
     delete:
       operationId: unlinkCustomerProject
       tags: [customers]
-      x-permission: customer.edit
+      x-permission: "customer.edit + project.read"
       parameters: [ { $ref: '#/components/parameters/CustomerId' }, { name: project_id, in: path, required: true, schema: { type: string, format: uuid } } ]
       responses:
         '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Success' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
         default: { $ref: '#/components/responses/Problem' }
   /customers/{customer_id}/requests:
     get:
@@ -1632,6 +1634,7 @@ Each rule is a test case id (`RULE-n`) referenced by section 11.
 - RULE-73 User-facing errors are i18n keys under `customers.error.*` / `portal.error.*`; the API `message` is English and `extensions.i18n_key` carries the key.
 - RULE-74 Roadmap shares per customer (D-F10-3 answered): a roadmap share restricted to one customer (`restrict_customer_id`, F10 RULE-55) shows **only projects linked to that customer through `customer_projects`**, intersected with `visibility='customer_visible'`; an org with no links gets an empty roadmap with a staff-facing warning at share creation. Link/unlink is `customer.edit` (Projects tab) and emits `customer.project_linked|unlinked`, which F10 consumes to refresh live shares. The previous "all customer_visible projects" behaviour is gone; there is no fallback.
 - RULE-75 Cross-company interplay (F02 RULE-70..75, Enterprise): customer organisations are **not** shared by organisation grants. When company B reads an issue of company A through an `organization_grants` row, the customer chip, customer name, requests and demand pill of A's customer are redacted (`customer: null`, `customer_hidden: true`) and B's customer-facing endpoints are unaffected; B never sees A's customers list, tiers or health. Test: leak matrix row "granted issue with customer" in `security_test.go`.
+- RULE-76 Customer-project links (F14-U-08; owner answer Dec 22 2026, Option A; Michael's calls Dec 22 2026, not owner words): a customer has at most 500 live project links (hard cap, a fixed technical limit, NOT a plan or entitlement limit); linking a 501st returns `422 project_link_limit` (i18n key `customers.error.project_link_limit`). Unlinking requires `project.read` AND `customer.edit` (stricter than the earlier `customer.edit` alone), so a link to a project the actor cannot read cannot be probed or removed. Unlinking a project that is not linked returns `404 not_found`; linking a project that is already linked returns `409 conflict`.
 
 ## 8. Backend design
 
