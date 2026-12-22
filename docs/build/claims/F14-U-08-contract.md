@@ -5,5 +5,5 @@
 - Session: Alan
 - Date: 2026-12-22
 - Branch: lane-D/F14-U-08-contract
-- Status: claimed
+- Status: merged (api #244, Dec 22 2026, merge `1fdd7116`; four independent review rounds; see DECISIONS, Dec 22)
 - Scope: `contract/customers.yaml` only (plus its tests): `linkCustomerProject` gets `422 project_link_limit` (500 live links, i18n key `customers.error.project_link_limit`) and keeps `409`; `unlinkCustomerProject` gets `x-permissions: [customer.edit, project.read]` with mode `all` and a documented `404` for a project that is not linked; `Note.body` and `NoteWrite.body` use an envelope-typed `RichTextDoc` (`{schema:1, doc}`, ADR-007) defined in `customers.yaml` (F04, F10 and F11 are not changed); the service in `internal/customers` returns and accepts the envelope. No other lane's module is touched.
