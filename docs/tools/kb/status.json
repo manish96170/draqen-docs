@@ -224,8 +224,8 @@
    "units": 30
   },
   "F25": {
-   "built": 2,
-   "in_progress": 1,
+   "built": 3,
+   "in_progress": 0,
    "not_confirmed": 51,
    "status": "partly_built",
    "undecidable": 0,
@@ -4785,11 +4785,11 @@
    "status": "built"
   },
   "F25:U03": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F25",
-   "status": "in_progress"
+   "status": "built"
   },
   "F25:U04": {
    "feature": "F25",
