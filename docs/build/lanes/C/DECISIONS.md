@@ -9,6 +9,7 @@ Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
 ### Dec 23 2026
 - **ETag deviation (Michael's call, derived from B93-DEFSWITCH1; security-strengthening, no question needed):** the field-config ETag is `W/"<hash of the canonical caller-visible body, excluding fields_epoch and etag>"`, not `W/"<etag>.<permhash>"`. A change to a field hidden from the caller must not change their ETag (no leak through conditional requests). F06 4.4 amended (api PR 247).
+- **422 status (QC-6, Michael's call):** the code change is done in api #251 (F06-422-status): draft op rejections, publish blocked by validation, `status_remove_needs_plan`, `workflow.archived` and `restore_deleted_status` answer 422; malformed shape and `config.document_invalid` stay 400. The "400 as built" wording in this file below predates it.
 - **Page cap (Michael's call, QC-2):** the cap on `first` is 100, a per-endpoint setting with default 100, replacing the global 250 in `docs/12-api-conventions.md` section 4 and the F07 and F11 `first` parameters.
 - **QC-1 outcome (owner words Dec 23, "yes to recommended" = Option B; recorded by Michael as B91):** `Validate` unchanged; `{"priority":{}}` stays accepted and is the one documented non-printable exception to P1 (JSON-only in the editor). F07 8.4.5a states it as decided.
 - **Cycles and releases page cap:** code today has `MaxPageSize = 250` for cycles and releases, so F11 keeps 250; they move to the 100 per-endpoint setting in a follow-up api unit, after which the F11 doc changes to 100.

@@ -4,4 +4,5 @@
 - Session: manish96170, Simon
 - Date: 2026-12-23
 - Branch: lane-C/F06-422-status
-- Status: claimed
+- Status: merged
+- PR: https://github.com/manish96170/draqen-api/pull/251

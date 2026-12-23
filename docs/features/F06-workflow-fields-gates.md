@@ -255,7 +255,7 @@ Client may supply UUIDv7 `id`s for new objects (optimistic UI); the server rejec
 
 #### 4.2.1 Op errors
 
-Approved code table: lane C DECISIONS, entry of Dec 15 2026 (approved Dec 20 2026, B88-CODETABLE1). Op errors answer `validation_failed` (HTTP 400 as built; the status rule of note 1 is a separate open item) with the code in `fields[].code`. The i18n key of each code is `errors.<code>.message` (RULE-61); `params` are shown in brackets.
+Approved code table: lane C DECISIONS, entry of Dec 15 2026 (approved Dec 20 2026, B88-CODETABLE1). Op errors answer `validation_failed` with HTTP 422 (api #251): rejected ops (including `ops` not 1..200 and an op without `op` or `args`), publish blocked by validation, `workflow.status_remove_needs_plan`, `workflow.archived` and `workflow.restore_deleted_status`. Malformed shape stays HTTP 400: invalid JSON, unknown fields, unknown or undecodable op keys, bad uuid, missing `expected_draft_version`, publish `comment` over 500 characters. Platform errors such as `config.document_invalid` also stay 400. The code is in `fields[].code`. The i18n key of each code is `errors.<code>.message` (RULE-61); `params` are shown in brackets.
 
 | Code | Raised when | Op |
 |---|---|---|
