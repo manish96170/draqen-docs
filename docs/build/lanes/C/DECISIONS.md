@@ -7,6 +7,98 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 23 2026: B67-PLATFORM1 audit class for platform-job gap crossings (PROPOSAL, not approved)
+
+Status: PROPOSAL, no code, no approval recorded. Michael's call QC-5: draft the class and fields, send the question, no coding of F06-07 (status deletion mover) or F06-08 (rebind mover) until he answers. Owner words stay as in B67-PLATFORM1 (Option A, Dec 15 2026): the two platform jobs MAY cross a strict-workflow gap through `SystemMoveStatus`, explicit platform-job path only, every such move audited. **[ASK]** = security or audit rule, Michael decides; **[DERIVED]** = follows from existing docs or code.
+
+**Revised after review of head 2d05c247.** The first draft assumed an audit row could carry lists and job attributes. It cannot. The contract as built on draqen-api main (`db/migrations/platform/20260101000100_events_sync_audit.sql`): `audit.write(action, level, outcome, target_type, target_id, meta)`; `audit.check_metadata` accepts only flat keys `v` (=1), `restricted` (bool), `level_id` and `import_job_id` (uuid strings), and `via`, `reason`, `category` (strings matching `^[a-z0-9_.:-]{1,64}$`), anything else raises; `actor_type` and `actor_id` are NOT parameters, they come from the transaction settings `app.actor_type` and `app.user_id` (a uuid of a user). Events reach it through `events.Event.Audit` (`AuditRow`: outcome, level, target, flat details). So this proposal splits the evidence in two places that the code already supports.
+
+**Dependency state (checked on draqen-api main, Dec 23 2026).** `issues.port.SystemMoveStatus` is NOT implemented: it is an F04 provider (F04 doc, provider table, row `SystemMoveStatus`), `internal/workflow/rebind/ports.go` and `doc.go` call it OPEN, and the rebind tests use a test-only stand-in. Everything below about per-issue history rows and the `gap_crossed` marker describes what the F04 mover and the F06 engine MUST write when F04 provides it, not what exists today. Coding of F06-07 and the F06-08 production mover waits on that F04 unit AND on Michael's answer.
+
+**Read from.** F06 RULE-8 to RULE-10, RULE-18, RULE-29, 8.5; F04 `SystemMoveStatus` and `ViaKind`; data model 06 12.2 and 12.2a; data model 02 3.24 (`issue_events`); `events.merged.md` rows `gate.bypassed` and `gate.overridden`; draqen-api `internal/gates/service_stage.go`, `internal/workflow/engine/service_checkchange.go` and `checkchange_gates_test.go` (`TestSystemActorIsNotPrivileged`), `internal/workflow/rebind/ports.go`, migration `20261210060600_issue_events.sql`.
+
+**What is a gap [DERIVED].** Only the two edge verdicts of `edgeVerdict`: strict mode with no enabled edge (`transition_not_allowed`), and an edge ACL that does not pass (`transition_acl`). Gate failures and field requirements are not part of this record: RULE-18 already lets system actors bypass gates, audited by `gate.bypassed`. `status_not_in_workflow` is not a gap (a rebind targets a status of the new workflow; if the rebind mover needs that crossing it is a separate question).
+
+#### 1. Name [DERIVED convention, ASK on the name]
+Dotted lower-case `domain.past_tense` (`gate.bypassed`, `issue.status_changed`); the audit action is the event type. Proposed: **`workflow.gap_crossed`** (domain `workflow`, owner F06), a security-level audit event. The per-issue history is NOT a new type: it is the existing `issue.status_changed` row with a marker (section 3).
+
+#### 2. The batch audit row (what `audit.write` can hold)
+One `workflow.gap_crossed` event per `SystemMoveStatus` call and per reason (a call whose issues crossed for two reasons writes two rows), so `reason` is exact. Mapping onto the real contract:
+
+| Audit column or key | Value |
+|---|---|
+| `action` / `level` / `outcome` | `workflow.gap_crossed` / `security` / `success` |
+| `actor_type` | `system` (set in the transaction by the platform job as for `gate.bypassed`) |
+| `actor_id` | NULL. `app.user_id` is a user id; a job run id is not one and must not be forced into it. Attribution of the actor is by the target (next row) |
+| `target_type`, `target_id` | `job`, `job_run_id` (`jobs.id` of the run; for deletion the plan run, for rebind the rebind run), same shape as `gate.bypassed` |
+| `metadata.v` | `1` |
+| `metadata.category` | `security` |
+| `metadata.via` | `status_deletion_plan` or `workflow_rebind` (the `ViaKind` value; the job kind is derivable: job row `kind`) |
+| `metadata.reason` | `strict_no_edge` or `edge_acl` |
+| `request_id` column | the correlation id, set from the transaction settings like any audit row |
+
+Not in the audit row (cannot be, today): `job_kind` (derived from `via` and the job row), `workflow_id`, `workflow_version`, `from_status_id`, `to_status_id`, `team_id`, `issue_ids`, `gaps`, `change_group_id`. They are carried by the per-issue rows (section 3). **Alternative needing an audit API change [ASK, not recommended]:** extend `audit.check_metadata` with `job_run_id`, `change_group_id`, `workflow_id` (uuid keys) and an `issue_count` integer; this is a migration of a hash-chained table function and does not solve per-issue discovery, so it is not proposed.
+
+#### 3. Per-issue trail (how each affected issue is found) [ASK]
+Existing code supports `issue_events` (data model 02 3.24): one append-only row per issue, partitioned by month, RLS tenant-isolated, index `ix_issue_events_issue (issue_id, created_at desc, id desc)`, `payload` below 16 KB, `actor_type` includes `system`, `change_group_id` not null, `actor_id` nullable. the F04 `SystemMoveStatus` (not yet implemented, see Dependency state) is specified to emit one `issue.status_changed` row per moved issue (F06 8.5), so the trail needs no extra rows once it exists. Required of that implementation:
+
+- The `issue.status_changed` payload of a gap-crossing move gains `gap_crossed` `{reason, job_run_id, job_kind, workflow_id, workflow_version}` (additive field, `v` stays; catalog row of `issue.status_changed` gets the new optional field) beside the existing `from_status_id` and `to_status_id`. A move with an open edge has no `gap_crossed` key.
+- Forward query (the normal path): the issue's history (`issue.history.read`, `ix_issue_events_issue`) shows the move with the marker. This also answers the rebind before-state: every issue carries its own `from_status_id`, so many sources in one batch need no list.
+- Reverse query (all issues crossed by a job run): by `change_group_id` (one plan or rebind run uses one change group per F06) filtered by `type = 'issue.status_changed'` and the `gap_crossed` key, joined to the audit row through `job_run_id`. The existing index `ix_issue_events_change_group ON issue_events (change_group_id)` (migration `20261210060600_issue_events.sql`) serves this lookup; no new index and no F04 migration is proposed. Whether it is enough at 1M issues per group is a plan question to check with the real query when it is written, not assumed here.
+- Tenant isolation: both reads run under RLS (workspace GUC); the audit row is read with `audit.read`, the issue rows with `issue.history.read`, and an `issue_events` row with `visibility='internal'` is never shown to customers or guests.
+- Rejected: an indexed child table (`gap_crossings(issue_id, ...)`) is more exact but duplicates `issue_events`, adds a table, a grant matrix and retention policy, and a second write per issue; not supported by existing code. Rejected: issue lists in audit metadata (not accepted by `check_metadata`).
+
+Trade-off: Option A trades one row per issue in the audit chain for the marker on the history row (to be written by the future F04 mover). The history row is not hash-chained and not sealed, so per-issue evidence is only as tamper-evident as `issue_events` (append-only by grants and trigger, no chain). The batch audit row is chained and proves that a crossing of that kind happened in that job run; it does not itself list issues.
+
+#### 4. Where it is written [DERIVED]
+Same transaction as the move: the engine stages the event with its `AuditRow` (`audit.write` before `ops.next_sync_id`, existing lock-order lint) and `SystemMoveStatus` writes the history rows with the marker. The audit row exists at commit; the sealer links the chain later.
+
+#### 5. Retention and visibility [ASK]
+Audit row: class L, plan retention (Plus 1 year, Enterprise up to 7 years), read with `audit.read`, target is the job (so `audit.entity.read` on an issue does NOT show it; the issue shows the marked history row). The catalog row proposed for `workflow.gap_crossed` copies the sink column of `gate.bypassed` (`AU AN`, audit log and analytics); I do not claim SIEM streaming: whether security-level rows reach SIEM sinks is not established by that catalog row and is not part of this proposal. No notification, no customer or guest visibility. Redaction: metadata is enums and ids only, nothing personal.
+
+#### 6. Difference from a normal transition [DERIVED]
+A normal transition writes `issue.status_changed` and, only on override or bypass, a gate row. A platform move writes `issue.status_changed` (actor `system`, unchanged `via`) and, only when a gap was crossed, the `gap_crossed` marker on it plus one chained audit row per batch and reason. No audit row and no marker on a platform move means the workflow allowed it.
+
+#### 7. Engine recording without a system bypass [ASK]
+- `CheckChange` stays as built: a system actor is judged like any actor; it never learns about gaps.
+- New explicit method `CheckPlatformMove(ctx, tx, in PlatformMoveInput)`. The capability is NOT a caller parameter. The job kind comes from the trusted runner context: the job runner, after claiming a `jobs` row, injects a value of an unexported type (only constructible in the runner package) into the `context.Context`. `PlatformMoveInput` carries only an opaque `JobRunID` (a reference, no authority) and the move. The method reads the kind from the context, requires it to be one of exactly two values (`status_deletion.run`, `workflow.rebind_run`), and verifies in `tx` that the `jobs` row of `JobRunID` exists, is running, belongs to the transaction workspace, and has that same kind. A caller cannot pass or forge a kind; a typed enum in the input would grant nothing.
+- It runs the same edge verdict as `CheckChange`; allowed means no crossing; only the denials `transition_not_allowed` and `transition_acl` become `Allowed` with `GapCrossed{reason}`; every other denial stays a denial.
+- The allow-list is code, no setting, flag or atom. `SystemMoveStatus` uses this path only when `via` is `status_deletion_plan` or `workflow_rebind` AND the runner context carries an allow-listed kind; otherwise it uses `CheckChange`. The method is import-restricted by lint to `internal/workflow` and the two job packages.
+
+#### 8. Failure modes
+- Audit write or history write fails: the move fails closed (batch rolls back, nothing moves, step fails `audit_write_failed`, restart is idempotent per F06 8.5). No best-effort, no after-commit audit.
+- Allow-list miss (unknown kind, nil, wrong-kind or other-workspace job id): `ErrPlatformJobNotAllowed`, nothing moves.
+- Non-gap denial: job fails with the engine reason, no crossing recorded.
+
+#### 9. Tests required (api, lane C)
+1. `CheckPlatformMove` per job kind: open edge (no marker, no row), missing strict edge (`strict_no_edge`), restricted edge not passed (`edge_acl`), `free` mode (none).
+2. Context with another job kind or none, nil job run id, a `jobs` row of another kind, workspace or state (not running): denied, nothing staged. A test shows `PlatformMoveInput` has no job-kind field and the context key type is unexported, so a caller cannot supply a kind.
+3. `CheckChange` with a system actor and `via='status_deletion_plan'` still denies a gap.
+4. Static: callers of `CheckPlatformMove` limited to `SystemMoveStatus` and the two job packages; only the runner package can construct the context value; allow-list has exactly two values.
+5. Contract of the audit row: written through the real `audit.write` (no mocked check), keys limited to `v`, `category`, `via`, `reason`; `actor_type='system'`, `actor_id` NULL, `target_type='job'`, `target_id=job_run_id`; a row with an extra key is rejected by the function (guards against drift).
+6. Integration (needs the F04 `SystemMoveStatus`; until then only the engine and audit-row tests above can run), deletion and rebind over a strict workflow with a gap: every crossed issue has an `issue.status_changed` row whose payload has `gap_crossed` with exact `{reason, job_run_id, job_kind, workflow_id, workflow_version}` and its own `from_status_id` (rebind with several source statuses in one batch: each issue shows its own); issues with an open edge have no marker; the audit rows per reason and batch exist and the sum of crossed issues per reason matches the markers (via the `change_group_id` query).
+7. Visibility: `audit.read` sees the batch row; a member without it does not; `audit.entity.read` on an issue does not list it; the history of an issue shows the marker to `issue.history.read` holders and a customer or guest sees neither row; tenant B cannot read tenant A's rows (RLS).
+8. Fail closed: injected `audit.write` error leaves issues, history and counters unchanged; restart completes.
+9. A user, an API client and an automation rule at the same gap get `transition_not_allowed`; no marker, no audit row.
+10. Catalog test: `workflow.gap_crossed` is catalogued with level `security`, class L; `issue.status_changed` documents the optional `gap_crossed` field.
+
+#### 10. Options, with evidence on volume
+Evidence (design figures, no benchmark exists): F06 8.5 moves in batches of 500, target >= 2,000 issues/s, so 1M issues = 2,000 batches (about 4 batches/s). `issue_events` already takes 1M rows for such a job regardless of option. Data model D-auto-4 says to revisit the one-chain-per-workspace design above about 50 audit writes/s per workspace; `audit.write` inserts an `audit_log` row plus an `audit_payloads` row and the chain is sealed per row.
+- **Option A (recommended): per-issue marker on the existing `issue.status_changed` row plus one chained audit row per batch and reason** (section 2 and 3). Audit rows: about 2,000 per 1M issues (4/s, far below 50/s); no extra per-issue rows; per-issue discovery through the normal history path; reverse lookup uses the existing `change_group_id` index. Cost: per-issue evidence is not hash-chained.
+- **Option B (alternative): one chained audit row per issue** (target the issue, so `audit.entity.read` shows it). Audit rows: 1M `audit_log` plus 1M `audit_payloads` rows per 1M issues, at up to 2,000 rows/s on one workspace chain, 40 times the revisit threshold and more write amplification than the move itself; it would need the audit insert out of the hot path or a bulk audit writer (not built). Per-issue evidence would be chained. Not viable at the stated target without an audit API change. (My earlier claim that Option B "breaks" the target was an estimate from these figures, not a measurement.)
+
+#### 11. The eight decisions Michael makes [ASK], each with my recommendation
+1. Name and class: use audit action `workflow.gap_crossed`, security level, class L. Recommend yes.
+2. Option A or B (section 10). Recommend A.
+3. Audit row shape limited to the current `check_metadata` keys (`v`, `category`, `via`, `reason`), `actor_type='system'`, `actor_id` NULL, target the job run (section 2); no audit API change. Recommend yes. (Alternative: extend `check_metadata`; not recommended.)
+4. Per-issue trail as a `gap_crossed` object on the `issue.status_changed` row written by the future F04 `SystemMoveStatus`, reverse lookup through the existing `ix_issue_events_change_group`; no child table, no new index. Recommend yes.
+5. Engine: new `CheckPlatformMove`; the capability derives from the job kind injected by the trusted runner context and the verified `jobs` row (input carries only an opaque job-run reference), allow-list of two kinds in code, `CheckChange` unchanged, import-restricted by lint. Recommend yes.
+6. Visibility and retention: `audit.read` for the batch row, issue history for the marker, class L plan retention, catalog sinks `AU AN` as `gate.bypassed`, no SIEM claim, no notification. Recommend yes.
+7. Failure: audit or history write failure fails the move closed. Recommend yes.
+8. Reasons covered: only `strict_no_edge` and `edge_acl`; gate failures stay with `gate.bypassed`. Recommend yes.
+
+**Question for Michael (QC-5).** "B67-PLATFORM1 audit class, before I code F06-07 and the F06-08 mover. Please answer yes, no or an alternative for each of the eight (my recommendation in brackets): (1) audit action `workflow.gap_crossed`, security level, class L [yes]; (2) Option A, one chained audit row per batch and reason, versus Option B, one per issue [A]; (3) the audit row limited to the keys the current `audit.write` accepts (`v`, `category`, `via`, `reason`), `actor_type` system, `actor_id` NULL, target the job run, no audit API change [yes]; (4) per-issue evidence as a `gap_crossed` object on the `issue.status_changed` row written by the future F04 `SystemMoveStatus` (not implemented yet), reverse lookup through the existing `change_group_id` index, no child table and no new index [yes]; (5) new engine method `CheckPlatformMove` whose capability comes from the job kind injected by the trusted job runner context and the verified job row, never from a caller parameter, allow-list `status_deletion.run` and `workflow.rebind_run`, `CheckChange` unchanged [yes]; (6) visibility `audit.read` for the batch row and `issue.history.read` for the marker, class L retention, sinks as `gate.bypassed` (`AU AN`), no SIEM claim [yes]; (7) fail closed when the audit or history write fails [yes]; (8) only the two edge gaps (`strict_no_edge`, `edge_acl`) are recorded, gate bypass stays `gate.bypassed` [yes]. Full text: this section of the lane C DECISIONS file."
+
 ### Dec 23 2026
 - **ETag deviation (Michael's call, derived from B93-DEFSWITCH1; security-strengthening, no question needed):** the field-config ETag is `W/"<hash of the canonical caller-visible body, excluding fields_epoch and etag>"`, not `W/"<etag>.<permhash>"`. A change to a field hidden from the caller must not change their ETag (no leak through conditional requests). F06 4.4 amended (api PR 247).
 - **422 status (QC-6, Michael's call):** the code change is done in api #251 (F06-422-status): draft op rejections, publish blocked by validation, `status_remove_needs_plan`, `workflow.archived` and `restore_deleted_status` answer 422; malformed shape and `config.document_invalid` stay 400. The "400 as built" wording in this file below predates it.
