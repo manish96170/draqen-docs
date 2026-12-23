@@ -138,8 +138,8 @@
   },
   "F14": {
    "built": 4,
-   "in_progress": 0,
-   "not_confirmed": 40,
+   "in_progress": 1,
+   "not_confirmed": 39,
    "status": "partly_built",
    "undecidable": 0,
    "units": 44
@@ -3274,8 +3274,11 @@
    "status": "not_confirmed"
   },
   "F14:U-18": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F14",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F14:U-19": {
    "feature": "F14",
