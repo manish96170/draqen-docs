@@ -29,7 +29,7 @@ Linear facts below come from Linear's developer docs (pagination, filtering, rat
 - Priority numbers as Linear: 0 none, 1 urgent, 2 high, 3 medium, 4 low.
 
 ## 4. Pagination (Linear's model in REST form)
-- Query: `first` (default **50**, max **250**, **Draqen**) with `after`. **Forward only at launch**: `last` and `before` are not offered; a list that needs backward paging adds it in its own fragment.
+- Query: `first` (default **50**, max **100**, **Draqen**; the cap is a per-endpoint limit, a setting whose default is 100, and each endpoint documents its own) with `after`. **Forward only at launch**: `last` and `before` are not offered; a list that needs backward paging adds it in its own fragment.
 - Response: `{ "nodes": [...], "page_info": { "has_next_page", "end_cursor" } }` (`has_previous_page` and `start_cursor` are present only where a list supports backward paging).
 - Default order `created_at`; `order_by=updated_at` is a listing order, **not** a sync cursor (section 10); **Draqen** adds `priority`, `due_date`, `manual`, `sla_due`, each with an implicit `id` tie-break. Cursors are opaque keyset tokens, never OFFSET. `total_count` only with `?count=true`. Aggregate fields are not sortable at launch.
 
@@ -117,7 +117,7 @@ Owner: F19 (RULE-43..47, section 8.4, `api.rate_limits` instance config). **Numb
 - **Launch dimensions (F19c):** `requests` and `endpoint` are enforced; `complexity` runs in shadow mode first. **Tiers:** edge limits for unauthenticated and pre-auth traffic, an in-container lease for authenticated traffic, the exact persisted bucket only for API-key and OAuth traffic (F19 8.4).
 - Headers on every response: `X-RateLimit-Requests-Limit|Remaining|Reset`, `X-RateLimit-Complexity-Limit|Remaining|Reset`, `X-Complexity`; endpoint-limited routes add `X-RateLimit-Endpoint-Requests-Limit|Remaining|Reset` and `X-RateLimit-Endpoint-Name`. Reset = UTC epoch ms.
 - **Cost accounting in code (F00 `reqctx.Cost`).** `Items(n)` adds **n units** and n to the object count in one step (one unit per object); `Add(units)` is for the extra scalar and include cost only; `Total()` is the actual cost passed to `Limiter.Settle` and `X-Complexity`.
-- **Cost (F19 RULE-45).** Declared cost = 1 per object returned + 0.1 per scalar + include multiplier (default bound 50 children per relation, **applied per parent object**), computed from `first` and `include` **before** the query. A request whose computed cost exceeds 10,000 is rejected before execution with `429 cost_exceeded` (not retryable as is; the bucket is not charged). Worked example, 20 scalars per object: `first=50` no include = 150; `first=250` no include = 750; `first=50` with one to-many include = 2,650; `first=250` with that include = 13,250 -> `cost_exceeded` (largest allowed `first` with one 50-child include is 188). SDKs auto-size pages from the declared cost. Writes cost 5 + 0.1 per field by default (F19 RULE-45); F21 overrides this to 2 for its endpoints (`x-rate-limit-cost: 2`). X6 owner-approved Dec 5 2026 (B44-4).
+- **Cost (F19 RULE-45).** Declared cost = 1 per object returned + 0.1 per scalar + include multiplier (default bound 50 children per relation, **applied per parent object**), computed from `first` and `include` **before** the query. A request whose computed cost exceeds 10,000 is rejected before execution with `429 cost_exceeded` (not retryable as is; the bucket is not charged). Worked example, 20 scalars per object: `first=50` no include = 150; `first=100` no include = 300; `first=50` with one to-many include = 2,650; `first=100` with two to-many includes = 10,300 -> `cost_exceeded` (largest allowed `first` with two 50-child includes is 97). SDKs auto-size pages from the declared cost. Writes cost 5 + 0.1 per field by default (F19 RULE-45); F21 overrides this to 2 for its endpoints (`x-rate-limit-cost: 2`). X6 owner-approved Dec 5 2026 (B44-4).
 - **Declared costs only** for `/v1/sync`, SSE, `POST /v1/issues/query` and `?count=true`: no settle-and-refund for them. Include-bearing list endpoints settle to the actual cost after the response. SSE authenticates with a short-lived ticket or a fetch stream, not a query token.
 - Guidance: use webhooks instead of polling, filter instead of fetching everything, `/v1/sync` for incremental reads (section 10).
 
@@ -182,7 +182,7 @@ When a workspace, team or project belongs to a banned account, every data endpoi
 |---|---|
 | Doc and contract drift | source-of-truth rule at the top; drift check F28-U37 and paste check F28-U39 (not built yet); `openapi.yaml` generated in CI |
 | Rate-limit numbers unverified, may not suit capacity | F19 config values; workspace aggregate bucket; S8 re-run before enforcement |
-| `first=250` with `include` always `cost_exceeded` | rejected before execution; SDKs auto-size `first`; worked example in section 8 |
+| `first=100` with several `include`s can be `cost_exceeded` | rejected before execution; SDKs auto-size `first`; worked example in section 8 |
 | `sync_id` counter is a per-workspace write hot spot | S8 R2 numbers; sequence plus horizon as escape hatch (unvalidated, F17) |
 | Filter surface: no limits on depth, size, array length, unindexed `contains`; null ordering for `sla_due`/`due_date` | open, owner F07 |
 | Bulk import bypasses gates and the HTTP rate limit | F21 RULE-5/14, audit, owner approval requested |
