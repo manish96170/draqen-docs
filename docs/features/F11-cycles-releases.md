@@ -744,7 +744,7 @@ components:
       properties:
         user_id: {type: string, format: uuid}
         capacity: {type: number, minimum: 0}
-        availability_pct: {type: integer, minimum: 0, maximum: 250, default: 250}
+        availability_pct: {type: integer, minimum: 0, maximum: 100, default: 100}
         time_off_days: {type: number, minimum: 0, maximum: 99.9}
         note: {type: [string, 'null'], maxLength: 500}
     CapacityPut:
