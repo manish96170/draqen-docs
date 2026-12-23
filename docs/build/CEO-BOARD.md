@@ -292,6 +292,13 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 |---|---|
 | D23-1 | F07 empty object on a scalar key (owner decision, Option B; B91-EMPTYOBJ1): `{"priority":{}}` is not rejected; `Validate` stays unchanged. Documented in F07 8.4.5a as the single non-printable exception to P1 (JSON only in the editor). |
 | D23-2 | F14 customer note size limit (owner decision, Option A, covers the number 200000 as a fixed technical limit, not a plan limit; B92-NOTELIMIT1). Unit and error are Michael's clarification from the built code (derived), not owner words: 200000 bytes of the serialized body envelope `{schema:1, doc}`, over-limit `422`, field `body`, code `richtext_too_large`; Michael tells the owner so the owner can object. Documented in F14 (RULE-77). |
+| D23-3 | Default-and-switch rule (owner direction, B93-DEFSWITCH1): a question with a recommended option is not asked; the recommended option is built by default and the alternative sits behind an admin setting. Big alternatives become a stub listed in `docs/build/PENDING-ALTERNATIVES.md` with progress and hours (estimates, separate from work-units). The rule and the 'still ask the owner' list are in the section 'Default-and-switch rule' below. |
+
+### Default-and-switch rule (B93-DEFSWITCH1, Dec 23 2026)
+Michael's wording of the owner direction. Full text: `docs/build/PARALLEL-LANES.md` section 16.
+- A question with a recommended option is not asked. The recommended option is built; the other way sits behind an admin setting (recommended value as default). Big alternatives become a stub plus a row in `docs/build/PENDING-ALTERNATIVES.md` (progress %, hours). Sessions do not ask about pending items until the owner asks.
+- Still ask the owner (a default cannot stand in): prices, plan limits, anything that changes a count or the work estimate; security, privacy, legal, licence and compliance choices and irreversible data rules; customer-visible promises (SLA, retention period); spending, infrastructure accounts, secrets; cases with no clearly recommended option, or where lane and reviewer disagree on which option is recommended.
+- Existing owner decisions are unchanged.
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.

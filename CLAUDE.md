@@ -39,6 +39,12 @@ Who owns which lane (Michael, Britani, Chanel, Simon, Alan, Denis, Taylor, Manis
 - Stay in your lane's paths and migration modules. Do not edit shared or generated files (see PARALLEL-LANES.md section 7).
 - Write new handoff, todo and decision entries to your lane files, not to the root `HANDOFF.md`, `TODO.md`, `ROADMAP.md` or `DECISIONS-ANSWERED.md`. Michael consolidates them (docs sync).
 
+## Default-and-switch (B93, Dec 23 2026; details: PARALLEL-LANES.md section 16)
+- A question with a recommended option is not asked: build the recommended option. Record it as "Michael's call, derived from B93, not a fresh owner answer".
+- The alternative goes behind an admin setting (registered, default = recommended value, tests for both values, audit entry on change, never weakens a security or tenancy rule). Limits are settings, not hard-coded.
+- A big alternative (about 2 days or more) is a stub plus a row in `docs/build/PENDING-ALTERNATIVES.md` (progress %, hours; estimates, not work-units). Do not ask about pending items.
+- Still ask the owner: prices, plan limits, counts or the work estimate; security, privacy, legal, licence, compliance and irreversible data rules; customer-visible promises; spending, accounts, secrets; no clear recommendation or lane and reviewer disagree.
+
 ## Testing guide (CI selects tests; details in `docs/build/PARALLEL-LANES.md` section 14)
 - Design: `docs/build/CI-IMPACT-AND-SCHEDULED-FULL.md`. A PR runs only the tests its change can affect (changed packages plus reverse dependents; `contract/` runs contract, routes and tools/contract tests; `db/migrations` runs all dbtest shards; markdown only runs lint). Shared infra and any path or error the selector does not know run FULL. The selector is computed by CI (`tools/ci/impact`), not by flags you set.
 - Never hand-skip a test (`t.Skip`, workflow `-run` filters, removed jobs) to get green. Required check names stay stable and a skipped suite reports success.
