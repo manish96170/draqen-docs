@@ -6,6 +6,7 @@ Scope: F10 projects, roadmap (64), F12 documents, collab editing (51.5), F13 kno
 Remaining: ~213 session-days (Dec 9 2026 snapshot). Migration hours 12 to 15.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
+- Dec 23 2026: follow B93: build the recommended option, switch for the alternative, update PENDING-ALTERNATIVES.md with progress % and hours, do not ask about pending items.
 ## Next actions (Alan, as of Dec 22 2026; the list below is the decision record)
 Done Dec 22 2026: items 1 to 3 (`F13-slug-truncation` api #241, `F14-U-08` api #242, `F13-published-audience-guard` api #243); see the lane D HANDOFF entry of Dec 22 for the owner list. The next build is item 4, then item 5.
 1. **Isolation protocol, then build `F13-slug-truncation`** (claim merged): grapheme-safe slug truncation without a new dependency (Michael, Dec 20): cut at the last hyphen before the limit; if one word is longer than the limit cut at a code point and drop trailing combining marks; caps 80 (articles) and 60 (categories) counted in Unicode code points on the NFC form; tests for Devanagari, Arabic, Thai and a CJK mix before the `-2` suffix. If a test shows a real failure bring the dependency question (licence, size) to Michael. Code: `internal/kb/service_slug.go`, `internal/kb/category/service_new.go` (suffix helpers take the cap as a parameter), `internal/kb/article/service_create.go`.
