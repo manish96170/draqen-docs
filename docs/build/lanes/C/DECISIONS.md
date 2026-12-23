@@ -7,6 +7,8 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+- **Dec 23 (owner answer, Option B, D23-1, B91-EMPTYOBJ1):** `{"priority":{}}` (empty object on a scalar key) is NOT rejected. Simon keeps `Validate` unchanged. It is the single non-printable exception to P1 (F07 8.4.5a); the editor shows it as JSON only.
+
 ### Dec 15 2026: F06-04 validation code table (OWNER answer recorded as B66-CODES1; table PROPOSED Dec 19 2026, AMENDED Dec 20 2026 by the three owner rules; APPROVED (owner, Dec 20 2026, B88))
 - **DECIDED (owner, Dec 15 2026, board item 52, D15-5, Option A):** the PROCESS. Simon writes ONE table of all eight codes here; the owner approves it once (board item 54); only then do the codes go into the contract, i18n and the data model through normal PRs. The codes themselves are NOT approved.
 - **Done (Dec 19 2026):** the table is below (docs-only PR, this file). Each code maps to a documented rule (cited) or is struck or an owner question.

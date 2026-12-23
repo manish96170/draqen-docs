@@ -287,6 +287,11 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | D22-1 | F14 customer-project link limit (owner decision, Option A; B90-LINKLIMIT1): at most 500 live project links per customer; the 501st returns `422 project_link_limit`. A fixed technical limit, not a plan limit. Documented in the contract and F14 (RULE-76). |
 | D22-2 | F14-U-08 review calls. Michael's calls, not owner words (B90-MICHAELLINK): unlink needs `project.read` AND `customer.edit`; workspace-wide serialization of KB category and article writes accepted as a known contention point to measure under load; DB refuses a category whose parent has a different language; Note.body shape left open for Michael (contract is inconsistent); 404 for unlinking an unlinked project and 409 for a duplicate link. |
 
+### Dec 23 2026
+| Id | Decision |
+|---|---|
+| D23-1 | F07 empty object on a scalar key (owner decision, Option B; B91-EMPTYOBJ1): `{"priority":{}}` is not rejected; `Validate` stays unchanged. Documented in F07 8.4.5a as the single non-printable exception to P1 (JSON only in the editor). |
+
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
 
