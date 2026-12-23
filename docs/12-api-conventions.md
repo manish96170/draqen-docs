@@ -29,7 +29,7 @@ Linear facts below come from Linear's developer docs (pagination, filtering, rat
 - Priority numbers as Linear: 0 none, 1 urgent, 2 high, 3 medium, 4 low.
 
 ## 4. Pagination (Linear's model in REST form)
-- Query: `first` (default **50**, max **250**, **Draqen**) with `after`. **Forward only at launch**: `last` and `before` are not offered; a list that needs backward paging adds it in its own fragment.
+- Query: `first` (default **50**, max **100**, **Draqen**; the cap is a per-endpoint limit, a setting whose default is 100, and each endpoint documents its own) with `after`. **Forward only at launch**: `last` and `before` are not offered; a list that needs backward paging adds it in its own fragment.
 - Response: `{ "nodes": [...], "page_info": { "has_next_page", "end_cursor" } }` (`has_previous_page` and `start_cursor` are present only where a list supports backward paging).
 - Default order `created_at`; `order_by=updated_at` is a listing order, **not** a sync cursor (section 10); **Draqen** adds `priority`, `due_date`, `manual`, `sla_due`, each with an implicit `id` tie-break. Cursors are opaque keyset tokens, never OFFSET. `total_count` only with `?count=true`. Aggregate fields are not sortable at launch.
 

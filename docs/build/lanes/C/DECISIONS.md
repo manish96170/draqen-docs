@@ -7,6 +7,11 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 23 2026
+- **ETag deviation (Michael's call, derived from B93-DEFSWITCH1; security-strengthening, no question needed):** the field-config ETag is `W/"<hash of the canonical caller-visible body, excluding fields_epoch and etag>"`, not `W/"<etag>.<permhash>"`. A change to a field hidden from the caller must not change their ETag (no leak through conditional requests). F06 4.4 amended (api PR 247).
+- **Page cap (Michael's call, QC-2):** the cap on `first` is 100, a per-endpoint setting with default 100, replacing the global 250 in `docs/12-api-conventions.md` section 4 and the F07 and F11 `first` parameters.
+- **QC-1 outcome (owner words Dec 23, "yes to recommended" = Option B; recorded by Michael as B91):** `Validate` unchanged; `{"priority":{}}` stays accepted and is the one documented non-printable exception to P1 (JSON-only in the editor). F07 8.4.5a states it as decided.
+
 - **Dec 23 (owner answer, Option B, D23-1, B91-EMPTYOBJ1):** `{"priority":{}}` (empty object on a scalar key) is NOT rejected. Simon keeps `Validate` unchanged. It is the single non-printable exception to P1 (F07 8.4.5a); the editor shows it as JSON only.
 
 ### Dec 15 2026: F06-04 validation code table (OWNER answer recorded as B66-CODES1; table PROPOSED Dec 19 2026, AMENDED Dec 20 2026 by the three owner rules; APPROVED (owner, Dec 20 2026, B88))

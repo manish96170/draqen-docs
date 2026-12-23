@@ -336,7 +336,7 @@ paths:
         - { name: team_id, in: query, schema: { type: string, format: uuid } }
         - { name: q, in: query, schema: { type: string, maxLength: 100 } }
         - { name: include_archived, in: query, schema: { type: boolean, default: false } }
-        - { name: first, in: query, schema: { type: integer, default: 50, maximum: 250 } }
+        - { name: first, in: query, schema: { type: integer, default: 50, maximum: 100 } }
         - { name: after, in: query, schema: { type: string } }
       responses:
         '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/ViewPage' } } } }
@@ -764,7 +764,7 @@ components:
       properties:
         extra_filter: { $ref: '#/components/schemas/FilterAst' }
         order_by: { type: array, items: { $ref: '#/components/schemas/OrderTerm' }, maxItems: 3 }
-        first: { type: integer, default: 50, maximum: 250 }
+        first: { type: integer, default: 50, maximum: 100 }
         after: { type: string }
         count: { type: boolean, default: false }
         include_archived: { type: boolean, default: false }
@@ -847,10 +847,10 @@ components:
         filter: { $ref: '#/components/schemas/FilterAst' }
         query_text: { type: string, maxLength: 8192 }
         order_by: { type: array, items: { $ref: '#/components/schemas/OrderTerm' }, maxItems: 3 }
-        first: { type: integer, default: 50, maximum: 250 }
+        first: { type: integer, default: 50, maximum: 100 }
         after: { type: string }
         before: { type: string }
-        last: { type: integer, maximum: 250 }
+        last: { type: integer, maximum: 100 }
         count: { type: boolean, default: false }
         include_archived: { type: boolean, default: false }
 ```
@@ -1205,7 +1205,7 @@ Hand-written lexer + recursive descent with precedence `NOT > AND > OR`; one sca
 The EBNF of these additions is in 8.4.1 (`verb_cmp`, `cmp_args`, `group_opt`, `with_group`, `member`, `bool_kw`) and, with the implementation notes, in `internal/filter/QL-GRAMMAR.md` of the api repo (F07-U08). Printer: members of `with` are sorted (comparators alphabetical, then quantifiers, then related-entity terms in registry order); `-f.with:(...)` and `-f.every:()` are `ql.negation_unsupported` and never printed; a member name is written once.
 Confirmed by Michael (CEO) as Michael's call, not owner words, on top of the owner answer Option B (B63-GRAM1, B89-MICHAELGRAM). The 12-row syntax of `docs/build/lanes/C/DECISIONS.md` (section 'Dec 15 2026: F07 printer grammar, Option B') is normative with these rules:
 - **Language marker.** `ql:1` is extended and NOT bumped: every new spelling is a parse error today, so no existing text changes meaning.
-- **P1 size caveat (owner, Option A, B89-GRAMP1SIZE1).** P1 holds for every valid filter whose text fits the limits of 8.4.1 (8192 bytes, 50 terms, 6 levels), EXCEPT an empty object on a scalar key (`{"priority":{}}`): `Validate` accepts it today but it has no spelling, **Decided Dec 23 2026 (owner, Option B, B91-EMPTYOBJ1): `Validate` keeps accepting it and the case is documented as the single non-printable exception to P1.** The editor shows such a filter as JSON only, like a filter above the limits. Any wording elsewhere in this document that calls an empty object on a scalar key `invalid` is replaced by this rule (Dec 23 2026). A valid filter above those limits has no text form and the editor shows it as JSON only. `Validate` is not tightened and nothing is rewritten.
+- **P1 size caveat (owner, Option A, B89-GRAMP1SIZE1).** P1 holds for every valid filter whose text fits the limits of 8.4.1 (8192 bytes, 50 terms, 6 levels), EXCEPT an empty object on a scalar key (`{"priority":{}}`): `Validate` accepts it today but it has no spelling, **Decided Dec 23 2026 (owner words "yes to recommended" = Option B, recorded as B91-EMPTYOBJ1): `Validate` stays unchanged, `{"priority":{}}` stays accepted and is the single documented non-printable exception to P1 (JSON-only in the editor). Options A, B and C are no longer pending.** The editor shows such a filter as JSON only, like a filter above the limits. Any wording elsewhere in this document that calls an empty object on a scalar key `invalid` is replaced by this rule (Dec 23 2026). A valid filter above those limits has no text form and the editor shows it as JSON only. `Validate` is not tightened and nothing is rewritten.
 - **`.rcontains`.** The name is kept. The printer emits `.rcontains` only where `.contains` would map to containsIgnoreCase; `-title.contains:x` gives notContainsIgnoreCase.
 - **`with`.** The full EBNF (member production, `bool_kw` tied to `null`, `.in:` and `.nin:` members including empty) is written by lane C in the F07-U08 pull request. The printer sorts members. `with` with 0 members is an error; with 1 member the printer uses the direct form. `with` is reserved as a nested field name (lane C checks that no related entity has a field `with`). `-f.every:()` keeps `ql.negation_unsupported` and the printer never emits it.
 - **Direct comparators on relation keys (row 12).** Includes `state.nin:x,y`, `state.in:()`, `state.nin:()` and quoted values that contain a comma. `f.eq:me` on a relation key is the literal `me`, with no sugar.
