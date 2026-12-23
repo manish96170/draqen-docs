@@ -151,7 +151,7 @@ paths:
         - {name: team_id, in: query, required: true, schema: {type: string, format: uuid}}
         - {name: state, in: query, schema: {type: array, items: {$ref: '#/components/schemas/CycleState'}}, style: form, explode: false}
         - {name: include_deleted, in: query, schema: {type: boolean, default: false}}
-        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 50}}
         - {name: after, in: query, schema: {type: string}}
         - {name: count, in: query, schema: {type: boolean, default: false}}
         - {name: order, in: query, schema: {type: string, enum: [starts_at_desc, starts_at_asc], default: starts_at_desc}, description: 'batch 33 (F11-34): starts_at_asc with state=upcoming and first=1 gives the next cycle (End of next cycle, Next cycle reminder preset)'}
@@ -215,7 +215,7 @@ paths:
       x-rate-limit-cost: 10
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
-        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 100}}
+        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 250}}
         - {name: after, in: query, schema: {type: string}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/CompletionPreview'}}}}
@@ -331,7 +331,7 @@ paths:
         - {name: state, in: query, schema: {type: array, items: {$ref: '#/components/schemas/VersionState'}}, style: form, explode: false}
         - {name: q, in: query, schema: {type: string, maxLength: 100}}
         - {name: include_archived, in: query, schema: {type: boolean, default: false}}
-        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 50}}
         - {name: after, in: query, schema: {type: string}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/VersionPage'}}}}
@@ -393,7 +393,7 @@ paths:
         - {name: kind, in: query, schema: {type: string, enum: [fix, affects], default: fix}}
         - {name: unresolved, in: query, schema: {type: boolean}}
         - {name: filter, in: query, schema: {type: string}, description: URL-encoded filter AST (12-api-conventions 5)}
-        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 50}}
         - {name: after, in: query, schema: {type: string}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/VersionIssuesPage'}}}}
@@ -424,7 +424,7 @@ paths:
         - {name: team_id, in: query, schema: {type: string, format: uuid}}
         - {name: project_id, in: query, schema: {type: string, format: uuid}}
         - {name: status, in: query, schema: {type: array, items: {$ref: '#/components/schemas/ReleaseStatus'}}, style: form, explode: false}
-        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 50}}
         - {name: after, in: query, schema: {type: string}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/ReleasePage'}}}}
@@ -744,7 +744,7 @@ components:
       properties:
         user_id: {type: string, format: uuid}
         capacity: {type: number, minimum: 0}
-        availability_pct: {type: integer, minimum: 0, maximum: 100, default: 100}
+        availability_pct: {type: integer, minimum: 0, maximum: 250, default: 250}
         time_off_days: {type: number, minimum: 0, maximum: 99.9}
         note: {type: [string, 'null'], maxLength: 500}
     CapacityPut:
