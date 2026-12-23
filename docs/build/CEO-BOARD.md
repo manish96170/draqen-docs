@@ -291,7 +291,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 | Id | Decision |
 |---|---|
 | D23-1 | F07 empty object on a scalar key (owner decision, Option B; B91-EMPTYOBJ1): `{"priority":{}}` is not rejected; `Validate` stays unchanged. Documented in F07 8.4.5a as the single non-printable exception to P1 (JSON only in the editor). |
-| D23-2 | F14 customer note text limit (owner decision, Option A; B92-NOTELIMIT1): the note text is limited to 200000 characters. A fixed technical limit, not a plan limit. Documented in the contract and F14 (RULE-77). |
+| D23-2 | F14 customer note size limit (owner decision, Option A, covers the number 200000 as a fixed technical limit, not a plan limit; B92-NOTELIMIT1). Unit and error are Michael's clarification from the built code (derived), not owner words: 200000 bytes of the serialized body envelope `{schema:1, doc}`, over-limit `422`, field `body`, code `richtext_too_large`; Michael tells the owner so the owner can object. Documented in F14 (RULE-77). |
 
 ### Earlier decisions that stay valid
 - Earlier decisions stay valid: ADR-016 (React Aria Components, plain CSS; PWA first, then Capacitor and Tauri), lanes inside one repo each, `docs/build/BASE-MIGRATIONS-DESIGN.md` approved with defaults.
