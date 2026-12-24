@@ -88,7 +88,7 @@ No new atoms. `issue.read` for every filter; the far-end predicate (4.1) and rep
 - **RULE-3.** `duplicate_of.null:true` equals "not a duplicate". `has_duplicates` is the reverse direction.
 - **RULE-4.** `added_to_cycle` on an issue without a cycle is `null`; `added_to_cycle:{eq:planned}` never matches it.
 - **RULE-5.** If a cycle's start date changes, `Planned` is recomputed at query time (no stored verdict); history of earlier membership is not kept (an issue moved to another cycle is judged against the new cycle only).
-- **RULE-6.** `release` with an unknown id: `filter.unknown_reference` only when the viewer can read the release, else the empty set (F07 4.3).
+- **RULE-6.** `release` with an unknown id: `filter.unknown_reference` only when the viewer can read the release, else the empty set (F07 4.3). Implementation status (Dec 25 2026): the Go resolver (`ResolveID`, F07-U03, api #267) returns the sentinel `ErrUnknownReference`; the `Validate` wiring (visibility-aware: error only when the viewer can read the target, otherwise an empty set) and the `CodeUnknownReference` constant and problem mapping are not built yet; see the lane C DECISIONS proposal of Dec 25 2026 (filter codes, [OWNER] count question).
 - **RULE-7.** `auto_closed` is false for rows whose `closed_origin` is null (closed before the column existed).
 - **RULE-8 (H9 list).** The route `/issues/<id>,<id>,...` accepts identifiers, UUIDs and old keys (through `external_refs`), at most **100** after de-duplication; more than 100 returns the error page `issues.list.too_many_ids` (HTTP 422 for the API). Order of the input is kept as the manual order of the page. Unknown, moved-and-gone and unreadable ids are **silently omitted** (no existence leak, F07 4.3); the page footer may say "N of M shown" only when M is the number of ids the viewer typed, never revealing which were hidden.
 - **RULE-9.** The list is cross-team and read-only (no drag reorder, no bulk reorder); bulk edit actions follow ordinary per-item permissions. It uses the user's default layout (list). "Save as view" stores the resolved ids as `{"id":{"in":[uuid,...]}}`.
@@ -132,7 +132,7 @@ The dependency names `F20-U-link-read` and `F11-U cycles table` stand for rows t
 - **Performance (targets, measured in U39 and U41):** compile < 5 ms p95; relation filter list p95 within the F08 11.4 budget on 1M issues; quick filter results < 50 ms from the store on 20k rows.
 - **Accessibility and i18n:** combobox walk, pseudo-locale, RTL.
 - **E2E:** build `blocked by` plus status filter, save as view, reopen; planned versus added later around the 24 hour boundary with a fake clock; paste 101 ids.
-- **Errors:** `filter.too_many_exists`, `issues.list.too_many_ids`, `filter.unknown_reference`.
+- **Errors:** `filter.too_many_exists`, `issues.list.too_many_ids`, `filter.unknown_reference`. (`filter.unknown_reference` is specified; implementation status in F07 4.3.)
 
 ## 12. Observability
 Metrics `filter_key_use_total{key}` (counts which new keys are used), `id_list_requests_total`, `id_list_omitted_ratio` (bucketed, never the ids), log field `filter_hash`.

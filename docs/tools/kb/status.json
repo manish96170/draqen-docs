@@ -97,8 +97,8 @@
    "units": 34
   },
   "F07": {
-   "built": 3,
-   "in_progress": 2,
+   "built": 5,
+   "in_progress": 0,
    "not_confirmed": 35,
    "status": "partly_built",
    "undecidable": 0,
@@ -2027,11 +2027,11 @@
    "status": "built"
   },
   "F07:F07-U03": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F07",
-   "status": "in_progress"
+   "status": "built"
   },
   "F07:F07-U04": {
    "feature": "F07",
@@ -2046,11 +2046,11 @@
    "status": "not_confirmed"
   },
   "F07:F07-U07": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F07",
-   "status": "in_progress"
+   "status": "built"
   },
   "F07:F07-U08": {
    "evidence": [
