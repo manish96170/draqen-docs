@@ -26,7 +26,8 @@
   "F27-lockorder-obs-rows.md",
   "KB-0.md",
   "KB-1.md",
-  "UI-biome.md"
+  "UI-biome.md",
+  "UIKIT-primitives.md"
  ],
  "features": {
   "F00": {
