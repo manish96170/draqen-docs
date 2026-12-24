@@ -68,8 +68,8 @@
   },
   "F04": {
    "built": 3,
-   "in_progress": 0,
-   "not_confirmed": 46,
+   "in_progress": 1,
+   "not_confirmed": 45,
    "status": "partly_built",
    "undecidable": 0,
    "units": 49
@@ -1492,8 +1492,11 @@
    "status": "built"
   },
   "F04:F04-U04": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F04",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F04:F04-U05": {
    "feature": "F04",
