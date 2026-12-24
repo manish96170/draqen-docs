@@ -298,7 +298,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 ### Dec 24 2026
 | Id | Decision |
 |---|---|
-| D24-1 | Audit class for platform-job gap crossings (owner answer, Option A, B95-GAPAUDIT1): one security-level audit row `workflow.gap_crossed` per SystemMoveStatus batch and reason; per-issue evidence as a `gap_crossed` object on the `issue.status_changed` history row; engine method `CheckPlatformMove` with an allow-list of only `status_deletion.run` and `workflow.rebind_run` from trusted runner context; audit failure fails the move closed. Option B (one row per issue) rejected. The eight sub-decisions in lane C DECISIONS part 11 are approved as recommended. |
+| D24-1 | Audit class for platform-job gap crossings (owner answer, Option A, B95-GAPAUDIT1; owner words 'Option A (recommended)' cover the design as summarised in the question): one security-level audit row `workflow.gap_crossed` per SystemMoveStatus batch and reason; per-issue evidence as a `gap_crossed` object on the `issue.status_changed` history row; engine method `CheckPlatformMove` with an allow-list of only `status_deletion.run` and `workflow.rebind_run` from trusted runner context; audit failure fails the move closed. Option B (one row per issue) rejected. That the eight sub-decisions in lane C DECISIONS part 11 are approved as recommended is Michael's reading of the owner's answer (derived), not owner words; the owner can object. |
 
 ### Default-and-switch rule (B93-DEFSWITCH1, Dec 23 2026)
 Michael's wording of the owner direction. Full text: `docs/build/PARALLEL-LANES.md` section 16.
