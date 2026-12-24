@@ -868,6 +868,36 @@ def infer_emitters(merged):
                 r["emitter_inferred"] = True
 
 
+CONSUMER_CODES = {"RT", "AN", "SY", "SLA", "IX", "RU", "PS", "CI", "VM", "VZ", "AU", "SIEM"}
+
+
+def apply_overrides(emerged, overrides):
+    """Apply `Event | Emitter | ...` fix-file overrides. Returns (applied, errors); errors are (event, kind, message)."""
+    applied, errs, seen = [], [], {}
+    for src, ln, e, vals in overrides:
+        if e not in emerged:
+            errs.append((e, "override", "field override for unregistered event (%s:%d)" % (src.name, ln)))
+            continue
+        bad = False
+        for fld in sorted(vals):
+            if (e, fld) in seen:
+                errs.append((e, "override", "duplicate override of %s (%s:%d, first at %s)" % (fld, src.name, ln, seen[(e, fld)])))
+                bad = True
+            seen[(e, fld)] = "%s:%d" % (src.name, ln)
+        for tok in re.findall(r"\b[A-Z]{2,4}\b", vals.get("consumers_other", "")):
+            if tok not in CONSUMER_CODES:
+                errs.append((e, "override", "unknown consumer code %s in Other consumers override (%s:%d)" % (tok, src.name, ln)))
+                bad = True
+        if bad:
+            continue
+        emerged[e].update(vals)
+        emerged[e]["emitter_override"] = True
+        if "store" in vals:
+            emerged[e]["retention"] = retention_of(vals["store"])
+        applied.append((src.name, ln, e, vals))
+    return applied, errs
+
+
 def validate_events(merged):
     errs = []
     verbs = defaultdict(int)
@@ -1248,17 +1278,7 @@ def main(argv):
     for s in esrcs:
         E.ingest(s)
     emerged, econf, eres = merge_events(E, esrcs)
-    eerrs_pre = []
-    ov_applied = []
-    for src, ln, e, vals in E.overrides:
-        if e in emerged:
-            emerged[e].update(vals)
-            emerged[e]["emitter_override"] = True
-            if "store" in vals:
-                emerged[e]["retention"] = retention_of(vals["store"])
-            ov_applied.append((src.name, ln, e, vals))
-        else:
-            eerrs_pre.append((e, "override", "field override for unregistered event (%s:%d)" % (src.name, ln)))
+    ov_applied, eerrs_pre = apply_overrides(emerged, E.overrides)
     infer_emitters(emerged)
     eerrs = validate_events(emerged) + eerrs_pre
     for src, ln, msg in E.bad:
