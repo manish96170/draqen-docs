@@ -3,7 +3,8 @@
   "merged_ui_prs": [
     "ui#37 F26-U11 sync engine host (worker, RPC, crash restart)",
     "ui#38 F26-U12 adapter registry and core adapters",
-    "ui#39 F26-U21 slice 1: resolveSidebar and sidebar customise (shell, no mock page row)"
+    "ui#39 F26-U21 slice 1: resolveSidebar and sidebar customise (shell, no mock page row)",
+    "ui#40 UIKIT-primitives group 1 (rows below)"
   ],
   "pages": {},
   "components": {
@@ -14,13 +15,67 @@
       "note": "Partial overlap: platform/dnd hooks."
     },
     "Kbd": {
-      "note": "Partial overlap: platform/keymap ChordHint."
+      "note": "Done in ui#40; platform/keymap ChordHint is separate.",
+      "status": "done",
+      "pr": "ui#40",
+      "data": "n/a (no API)"
     },
     "ShortcutRow": {
       "note": "Partial overlap: platform/keymap chord utils."
     },
     "Prose": {
       "note": "Partial overlap: platform/sanitize."
+    },
+    "Button": {
+      "status": "done",
+      "pr": "ui#40",
+      "data": "n/a (no API)"
+    },
+    "IconButton": {
+      "status": "done",
+      "pr": "ui#40",
+      "data": "n/a (no API)"
+    },
+    "Icon": {
+      "status": "done",
+      "pr": "ui#40",
+      "data": "n/a (no API)",
+      "note": "Done in ui#40 with a small path set; SVG generator deferred."
+    },
+    "Chip": {
+      "status": "done",
+      "pr": "ui#40",
+      "data": "n/a (no API)"
+    },
+    "Avatar": {
+      "status": "done",
+      "pr": "ui#40",
+      "data": "n/a (no API)"
+    },
+    "AvatarStack": {
+      "status": "done",
+      "pr": "ui#40",
+      "data": "n/a (no API)"
+    },
+    "Stack": {
+      "status": "done",
+      "pr": "ui#40",
+      "data": "n/a (no API)"
+    },
+    "Skeleton": {
+      "status": "done",
+      "pr": "ui#40",
+      "data": "n/a (no API)"
+    },
+    "ProgressBar": {
+      "status": "done",
+      "pr": "ui#40",
+      "data": "n/a (no API)"
+    },
+    "Tooltip": {
+      "status": "done",
+      "pr": "ui#40",
+      "data": "n/a (no API)"
     }
   }
 }
