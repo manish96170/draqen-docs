@@ -652,7 +652,8 @@ class Events:
                 continue
             if src.is_fix and len(h) >= 2 and h[1] == "emitter" and "trigger" not in " ".join(h):
                 cols = {"emitter": "emitter", "visibility": "visibility", "ordering": "ordering",
-                        "idempotency": "idempotency", "store": "store"}
+                        "idempotency": "idempotency", "store": "store",
+                        "other consumers": "consumers_other"}
                 for ln, cells in t.rows:
                     ids = entity_ids(cells[0])
                     vals = {}
@@ -865,6 +866,48 @@ def infer_emitters(merged):
             if c:
                 r["emitter"] = sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
                 r["emitter_inferred"] = True
+
+
+CONSUMER_CODES = {"RT", "AN", "SY", "SLA", "IX", "RU", "PS", "CI", "VM", "VZ", "AU", "SIEM"}
+
+
+def leading_markers(cell):
+    """Marker tokens of an Other consumers cell: the leading run of space separated tokens that are exactly 2-4 capital letters.
+    The first other token starts the prose, which is not validated. So an all-caps prose word directly after the markers
+    ('CI API billing') counts as a marker and is rejected; put prose first ('CI billing API') to keep it legal."""
+    out = []
+    for tok in cell.split():
+        if not re.fullmatch(r"[A-Z]{2,4}", tok):
+            break
+        out.append(tok)
+    return out
+
+
+def apply_overrides(emerged, overrides):
+    """Apply `Event | Emitter | ...` fix-file overrides. Returns (applied, errors); errors are (event, kind, message)."""
+    applied, errs, seen = [], [], {}
+    for src, ln, e, vals in overrides:
+        if e not in emerged:
+            errs.append((e, "override", "field override for unregistered event (%s:%d)" % (src.name, ln)))
+            continue
+        bad = False
+        for fld in sorted(vals):
+            if (e, fld) in seen:
+                errs.append((e, "override", "duplicate override of %s (%s:%d, first at %s)" % (fld, src.name, ln, seen[(e, fld)])))
+                bad = True
+            seen[(e, fld)] = "%s:%d" % (src.name, ln)
+        for tok in leading_markers(vals.get("consumers_other", "")):
+            if tok not in CONSUMER_CODES:
+                errs.append((e, "override", "unknown consumer code %s in Other consumers override (%s:%d)" % (tok, src.name, ln)))
+                bad = True
+        if bad:
+            continue
+        emerged[e].update(vals)
+        emerged[e]["emitter_override"] = True
+        if "store" in vals:
+            emerged[e]["retention"] = retention_of(vals["store"])
+        applied.append((src.name, ln, e, vals))
+    return applied, errs
 
 
 def validate_events(merged):
@@ -1247,17 +1290,7 @@ def main(argv):
     for s in esrcs:
         E.ingest(s)
     emerged, econf, eres = merge_events(E, esrcs)
-    eerrs_pre = []
-    ov_applied = []
-    for src, ln, e, vals in E.overrides:
-        if e in emerged:
-            emerged[e].update(vals)
-            emerged[e]["emitter_override"] = True
-            if "store" in vals:
-                emerged[e]["retention"] = retention_of(vals["store"])
-            ov_applied.append((src.name, ln, e, vals))
-        else:
-            eerrs_pre.append((e, "override", "field override for unregistered event (%s:%d)" % (src.name, ln)))
+    ov_applied, eerrs_pre = apply_overrides(emerged, E.overrides)
     infer_emitters(emerged)
     eerrs = validate_events(emerged) + eerrs_pre
     for src, ln, msg in E.bad:
