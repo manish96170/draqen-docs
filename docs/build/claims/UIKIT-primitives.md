@@ -4,4 +4,5 @@
 - Session: MANISH
 - Date: 2026-12-24
 - Branch: ui/UIKIT-primitives
-- Status: claimed
+- Status: merged
+- PR: draqen-ui#40
