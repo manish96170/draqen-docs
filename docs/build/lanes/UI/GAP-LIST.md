@@ -1,5 +1,7 @@
 Session: MANISH. Date: 2026-12-24.
 
+Superseded for tracking by `MOCK-TO-REAL-TRACKER.md` (generated, living). This file keeps the Dec 24 findings.
+
 # Gap list: draqen-ui (origin/main df75831) vs draqen-mock-ui COMPONENTS.md
 
 ## 1. Mock components present in draqen-ui ui-kit
