@@ -122,12 +122,13 @@ Tables are owned by `data-model/04` (sections 6, 7). Not redefined here.
 | R-F11-10 | jobs registry (06 9.8) | job kinds `planning.cycle_rollover`, `planning.release_move`, `planning.release_announce`, `planning.completion_items_purge` (queue `jobs-bulk`, last `notify-*` via channels) | section 8.6 |
 | R-F11-11 | `job.started.kind` enum (events.md) | already has `cycle_rollover`, `release_move`; add `release_announce` | job events |
 | R-F11-12 | settings (03 `setting_defs`) | `cycles.default_rollover_action` enum(`rollover`,`backlog`,`keep`) default `rollover`, scope W,T (inherit `cycles`); used when `cycles.auto_rollover=false` is overridden per complete | optional preselect in dialog (defaults to `rollover`; if absent, UI uses `rollover`) |
+| R-F11-13 | settings (03 `setting_defs`) | `cycles.list_page_cap` and `releases.list_page_cap`, workspace scope int, default 100, bounds 1..250 (hard ceiling 250); per-workspace page cap for listCycles and complete-preview (`cycles.list_page_cap`; the complete-preview handler is not built yet, the contract promises the cap and F11-03 enforces it when the handler lands) and listVersions, listVersionIssues (`releases.list_page_cap`); listReleases is not capped by a setting (shared `First`, default 50, max 250); unreadable or out-of-range falls back to 100 | none (server enforced) |
 
 **Migration ordering**: requires 04 migrations for cycles/versions/releases/documents (stream 6), 02 `issues`, 06 `jobs`/`outbox`. This feature adds no tables. Requested columns go into the 04 cycles/versions/releases migrations (before first release) or a follow-up expand migration `04_0xx_f11_requests`.
 
 ## 4. API contract
 
-All routes under `/v1`. Auth: Bearer. Common params/responses come from `contract/common.yaml` (F2: `Cursor`, `PageInfo`, `Problem`, error codes `forbidden`, `not_found`, `validation_failed`, `conflict`, `gate_failed`, `ratelimited`, `entitlement_required`). Pagination `first` (default 50, max 250) / `after`. Writes accept `Idempotency-Key`; user-editable aggregates (`cycles`, `versions`, `releases`) take `expected_version` (body) or `If-Match`. Rate-limit cost (`x-rate-limit-cost`): list = 1 + 0.1/scalar per object as in `12-api-conventions.md` 8; heavy ones are stated. All list responses are visibility-filtered (RULE-30).
+All routes under `/v1`. Auth: Bearer. Common params/responses come from `contract/common.yaml` (F2: `Cursor`, `PageInfo`, `Problem`, error codes `forbidden`, `not_found`, `validation_failed`, `conflict`, `gate_failed`, `ratelimited`, `entitlement_required`). Pagination `first` / `after`: default `min(50, cap)`; applies to `listCycles` and complete-preview (workspace setting `cycles.list_page_cap`) and `listVersions`, `listVersionIssues` (workspace setting `releases.list_page_cap`), default cap 100, bounds 1..250; `first` above that cap answers 400 `validation_failed` (path `first`, code `out_of_range`); the contract advertises the hard maximum 250 and says the default per-workspace cap is 100. complete-preview `first` is 1..250, default 100, capped by `cycles.list_page_cap` per the contract (handler not built yet, F11-03). `listReleases` is not setting-capped (shared `First`, default 50, max 250). Writes accept `Idempotency-Key`; user-editable aggregates (`cycles`, `versions`, `releases`) take `expected_version` (body) or `If-Match`. Rate-limit cost (`x-rate-limit-cost`): list = 1 + 0.1/scalar per object as in `12-api-conventions.md` 8; heavy ones are stated. All list responses are visibility-filtered (RULE-30).
 
 Special behaviour:
 - `POST /cycles/{id}/complete`: `200` when unfinished issues <= 200, else `202` with `job` (kind `planning.cycle_rollover`); `409 conflict` if already completed; `422 validation_failed` for an unknown action/target; `gate_failed` can occur per issue when rollover changes status (it does not; it only changes `cycle_id`), so per-issue failures return in `failed[]`, never as a request error.
@@ -151,7 +152,7 @@ paths:
         - {name: team_id, in: query, required: true, schema: {type: string, format: uuid}}
         - {name: state, in: query, schema: {type: array, items: {$ref: '#/components/schemas/CycleState'}}, style: form, explode: false}
         - {name: include_deleted, in: query, schema: {type: boolean, default: false}}
-        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 50}}
+        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 50, description: 'default per-workspace cap is 100 (setting cycles.list_page_cap, 1..250)'}}
         - {name: after, in: query, schema: {type: string}}
         - {name: count, in: query, schema: {type: boolean, default: false}}
         - {name: order, in: query, schema: {type: string, enum: [starts_at_desc, starts_at_asc], default: starts_at_desc}, description: 'batch 33 (F11-34): starts_at_asc with state=upcoming and first=1 gives the next cycle (End of next cycle, Next cycle reminder preset)'}
@@ -215,7 +216,7 @@ paths:
       x-rate-limit-cost: 10
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
-        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 250}}
+        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 100}}
         - {name: after, in: query, schema: {type: string}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/CompletionPreview'}}}}
@@ -331,7 +332,7 @@ paths:
         - {name: state, in: query, schema: {type: array, items: {$ref: '#/components/schemas/VersionState'}}, style: form, explode: false}
         - {name: q, in: query, schema: {type: string, maxLength: 100}}
         - {name: include_archived, in: query, schema: {type: boolean, default: false}}
-        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 50}}
+        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 50, description: 'default per-workspace cap is 100 (setting releases.list_page_cap, 1..250)'}}
         - {name: after, in: query, schema: {type: string}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/VersionPage'}}}}
@@ -393,7 +394,7 @@ paths:
         - {name: kind, in: query, schema: {type: string, enum: [fix, affects], default: fix}}
         - {name: unresolved, in: query, schema: {type: boolean}}
         - {name: filter, in: query, schema: {type: string}, description: URL-encoded filter AST (12-api-conventions 5)}
-        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 50}}
+        - {name: first, in: query, schema: {type: integer, minimum: 1, maximum: 250, default: 50, description: 'default per-workspace cap is 100 (setting releases.list_page_cap, 1..250)'}}
         - {name: after, in: query, schema: {type: string}}
       responses:
         '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/VersionIssuesPage'}}}}
@@ -1320,7 +1321,7 @@ Feature folders: `src/features/cycles/`, `src/features/releases/`. Routes (lazy,
 | `BurndownChart` etc. | `series`, `basis` | SVG, no chart lib above 15 KB gzipped (use `visx`-style primitives or hand SVG); tooltips keyboard reachable; table view toggle for a11y |
 | `PlanningView` | `teamKey` | two panes: `BacklogPane` (virtualised, filter bar from `ui/issue-list.md`) and `NextCyclePane` (+ `CapacityStrip`); over-capacity members get warning badge; empty next cycle ("No next cycle: create") |
 | `CapacityStrip` / `CapacityEditor` | `cycleId`, `rows` | inline numeric edit, availability %, time off; `own_only` editors see other rows read-only |
-| `CompleteCycleDialog` | `cycleId` | steps: 1 summary and per-issue table (default action select + per-row override, "apply to all"), 2 confirm (target cycle shown, "create review note" checkbox); loading preview, partial (more than 250 -> paginated), submitting, job progress bar (>200), error with retry; focus trapped; result toast with **Undo** (24 h, also in header) |
+| `CompleteCycleDialog` | `cycleId` | steps: 1 summary and per-issue table (default action select + per-row override, "apply to all"), 2 confirm (target cycle shown, "create review note" checkbox); loading preview, partial (more than one page, up to the workspace cap `cycles.list_page_cap`, default 100 rows -> paginated), submitting, job progress bar (>200), error with retry; focus trapped; result toast with **Undo** (24 h, also in header) |
 | `UndoCompletionButton` | `cycle` | visible while `now < undo_until` (live countdown rounded to minutes) |
 | `ReviewNoteTab` | `cycle` | if no doc: "Create from template" (`cycle.review.edit`); else embeds the doc editor (F-docs) read/edit per `doc.edit`; "Share link" via docs share (`doc.share_link.manage`) |
 | `ReleasesPage` | `scope` | segmented by state, pipeline usage chip ("7 of 15 pipelines"), create button; entitlement upsell for Free/Pro (`releases=false`: list of versions only, release features show upsell) |
@@ -1391,10 +1392,10 @@ Feature folders: `src/features/cycles/`, `src/features/releases/`. Routes (lazy,
 ## 11. Test plan
 
 **Unit**: state computation (DST spring/fall in `America/Sao_Paulo`, `Europe/London`, `Asia/Kolkata`); capacity formula (time off, availability, unit issues); ideal line with non-working days; generator golden files (grouping, merge keeping hand-written blocks); version state machine table; slug generation; pipeline counting; keyset cursors.
-**Contract**: every operation in `contract/planning-cycles-releases.yaml` against the Go handlers (status codes, schemas, `problem+json` codes `conflict`, `entitlement_required`, `validation_failed`, `forbidden`); `Idempotency-Key` replay returns the stored response; `expected_version` mismatch 409 with current object; pagination `first` > 250 -> `validation_failed`.
+**Contract**: every operation in `contract/planning-cycles-releases.yaml` against the Go handlers (status codes, schemas, `problem+json` codes `conflict`, `entitlement_required`, `validation_failed`, `forbidden`); `Idempotency-Key` replay returns the stored response; `expected_version` mismatch 409 with current object; pagination `first` > workspace cap on `listCycles` (`cycles.list_page_cap`), `listVersions` and `listVersionIssues` (`releases.list_page_cap`), default 100 -> `validation_failed` (`out_of_range`); complete-preview `first` > `cycles.list_page_cap` -> `validation_failed` (`out_of_range`, once its handler lands).
 **Integration (Floci/docker)**: tick creates/starts/completes with a fake clock across a week; 2 concurrent ticks; complete 5k issues via job and kill worker mid-way (resumes, one `cycle.completed`); undo with touched issue; release publish -> `events-publish` renders -> unpublish removes; announce with Slack stub partially failing; move 1k unresolved issues; entitlement downgrade Plus -> Pro keeps releases readable, blocks create.
 **Security**: tenant isolation (ids of workspace B return 404 on every route; RLS GUC missing -> error); IDOR on `cycle_id`, `version_id`, `release_id`, `channel_route_id` of another workspace/team; private team cycles invisible to non-members; customer principal 403 on cycles; restricted issues never in generator output, share-link page, counts for link principal (S1 property test with random levels); link token not retrievable after creation; hide_fields respected; injection: issue titles with HTML/`<script>`/markdown in notes render escaped; `q` filter parameterised; rich text with unknown nodes rejected; `own_only` capacity cannot edit others; `cycle.complete` required for undo.
-**Performance** (budget `15-performance-budget.md`, 1M issues, 5k per cycle): list cycles p95 < 150 ms; `GET cycles/{id}/snapshots` p95 < 150 ms (60 s cache of today); complete-preview 250 rows p95 < 200 ms; sync complete 200 issues p95 < 800 ms; version scope page p95 < 150 ms; generator 2000 issues < 1.5 s; tick for 5k teams < 60 s total across workers; nightly snapshots for 10k active cycles < 10 min; UI: planning drag response < 100 ms, backlog 5k rows 60 fps, chart chunk lazy load < 200 ms warm.
+**Performance** (budget `15-performance-budget.md`, 1M issues, 5k per cycle): list cycles p95 < 150 ms; `GET cycles/{id}/snapshots` p95 < 150 ms (60 s cache of today); complete-preview page of up to the workspace cap (default 100) rows p95 < 200 ms; sync complete 200 issues p95 < 800 ms; version scope page p95 < 150 ms; generator 2000 issues < 1.5 s; tick for 5k teams < 60 s total across workers; nightly snapshots for 10k active cycles < 10 min; UI: planning drag response < 100 ms, backlog 5k rows 60 fps, chart chunk lazy load < 200 ms warm.
 **Accessibility**: axe on all pages; keyboard-only planning, complete dialog, publish dialog; chart table alternative; screen reader order; reduced motion.
 **i18n**: pseudo-locale (accented, +40% length) layout holds in header and dialogs; RTL (Arabic) mirrored planning panes; date/number formats by locale; no concatenated strings.
 **Migration**: requested columns (R-F11-3..8) expand migration applies on a populated DB without lock > 1 s (`CREATE INDEX CONCURRENTLY`); gist exclusion present; backfill `restricted_issue_count`; down/forward compatibility with previous API version.
