@@ -7,6 +7,16 @@ Remaining: ~219 session-days (Dec 9 2026 snapshot). Migration hours 08 to 11.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 22 to 24 2026 Simon: F06-11, F06-12, F06-13 partials, 422 status, docs amendments
+Merged `draqen-api` PRs: #247 (F06-11 PARTIAL), #251 (F06-422-status), #259 (F06-12 PARTIAL), #261 (F06-13 PARTIAL). Merged `draqen-docs` PRs: #240 (ETag amendment F06 4.4, page cap 100 per-endpoint, QC-1 decided B91), #243 (F06 4.2.1 to 422), #244 (B67-PLATFORM1 audit class proposal, approved by owner Dec 24 as Option A, recorded by Michael as B95). Claims PRs: #232, #241, #252, #260.
+- **Open lane C:** F06-07 status deletion job and F06-08 rebind mover wait for F04 SystemMoveStatus (not on main); then code the approved audit class `workflow.gap_crossed` with CheckPlatformMove.
+- **Lane A prerequisites:** IdemStoreBody replay for field and workflow writes (createField, updateField, putFieldOptions (must become x-idempotent), archiveField, restoreField, putFieldConfigCells, publish/discard/restore field config, archive/restore workflow); `workflow` and `fields` config domains at boot; SLA applier; CURSOR_KEY_REF deployment; per-key custom-field view check.
+- **Lane B:** issues.ChangeInput.Changed.
+- **F06-11 remaining:** adapters (FieldMatrix, issues store, type resolver, F06-12 option reads), boot enqueue hook for fields.recompute, config.sweep_effective_cache sweeper, p95 benchmarks, transitions_requirements.
+- **F06-12 remaining:** CheckValue lookups via F04, is_indexed refused, usage counts issues only, convert/backfill F06-14, custom_fields entitlement.
+- **F06-13 remaining:** see claim note (config domain and replay, getRoleFieldAccess after F02, backfill strategies).
+- **Follow-ups:** cycles/releases MaxPageSize 250 to 100 per-endpoint setting, then F11 doc. Next units: F07-U03, F07-U04, F07-U07, F11-03, F11-09, F11-10; cursors to the cursorkey ring seal.
+
 ### Dec 12 to 21 2026 Simon: F06, F07, F11 units merged, code table, open items
 Merged `draqen-api` PRs: #172 #173 #174 #175 #179 #180 #193 #198 #200 #201 #209 #212 #213 #215 #216 #218 #227 #197 #240. Merged `draqen-docs` PRs: #211, #217 to #221 (approved code table and grammar proposal). Claims set to `merged`: F06-02, F06-03, F06-04, F06-05, F06-10, F07-U02, F11-01, F11-02, F11-11, F06-01-fk-cycles, F06-04-codes-api, F06-04-codes-docs. F06-06, F06-08 and F07-U08 stay `claimed` (partial). `F27-lockorder-obs-rows` is `released`: dropped, api #234 covered the rows and the obs wording was tightened in api #236.
 - **Open:** api #211 (F07-U08) is parked on B63-GRAM1 (pending Michael). The C5 page cap is open.
