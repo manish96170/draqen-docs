@@ -1,6 +1,6 @@
 # Mock-to-real tracker (generated)
 
-Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `94c536db`, ui `700c9cf1` (origin/main of each when generated).
+Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `aae0afb6`, ui `1feee9fd` (origin/main of each when generated).
 
 One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit component (153, from `COMPONENTS.md`). It replaces the one-time `GAP-LIST.md` (kept for the Dec 24 findings it records).
 
@@ -20,9 +20,10 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 - ui#40 UIKIT-primitives group 1 (rows below)
 - ui#41 UIKIT-forms group 2
 - ui#42 UIKIT-overlays group 3
+- ui#43 UIKIT-lists group 4
 
 ## Totals
-Rows by real UI status: done: 21, not started: 248. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
+Rows by real UI status: done: 26, not started: 243. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
 
 | Mock name + location | Real UI status | Contract operations needed | Data today | Next step |
 |---|---|---|---|---|
@@ -171,7 +172,7 @@ Rows by real UI status: done: 21, not started: 248. Pages by next step: build no
 | component `ContrastCheck`, `src/ui-kit/ContrastCheck/` | not started | none (no API) | n/a | build now |
 | component `ConversationThread`, `src/ui-kit/ConversationThread/` | not started | none (no API) | n/a | build now |
 | component `DashboardWidget`, `src/ui-kit/DashboardWidget/` | not started | none (no API) | n/a | build now |
-| component `DataTable`, `src/ui-kit/DataTable/` | not started | none (no API) | n/a | build now |
+| component `DataTable`, `src/ui-kit/DataTable/` | done (ui#43) Done in ui#43; cell-level grid nav, inline edit, pinned/reorder columns deferred. | none (no API) | n/a | build now |
 | component `DatePicker`, `src/ui-kit/DatePicker/` | not started | none (no API) | n/a | build now |
 | component `Dialog`, `src/ui-kit/Dialog/` | done (ui#42) Done in ui#42; LayerManager/two-modal limit, native dialog (U46), confirmClose deferred. | none (no API) | n/a | build now |
 | component `DiffFileTree`, `src/ui-kit/DiffFileTree/` | not started | none (no API) | n/a | build now |
@@ -262,14 +263,14 @@ Rows by real UI status: done: 21, not started: 248. Pages by next step: build no
 | component `ShareDialog`, `src/ui-kit/ShareDialog/` | not started | none (no API) | n/a | build now |
 | component `SharePanel`, `src/ui-kit/SharePanel/` | not started | none (no API) | n/a | build now |
 | component `ShortcutRow`, `src/ui-kit/ShortcutRow/` | not started Partial overlap: platform/keymap chord utils. | none (no API) | n/a | build now |
-| component `SimpleTable`, `src/ui-kit/SimpleTable/` | not started | none (no API) | n/a | build now |
+| component `SimpleTable`, `src/ui-kit/SimpleTable/` | done (ui#43) | none (no API) | n/a | build now |
 | component `SiteFrame`, `src/ui-kit/SiteFrame/` | not started | none (no API) | n/a | build now |
 | component `SizeChip`, `src/ui-kit/SizeChip/` | not started | none (no API) | n/a | build now |
 | component `Skeleton`, `src/ui-kit/Skeleton/` | done (ui#40) | none (no API) | n/a | build now |
 | component `SlaCountdown`, `src/ui-kit/SlaCountdown/` | not started | none (no API) | n/a | build now |
 | component `SmartValueInput`, `src/ui-kit/SmartValueInput/` | not started | none (no API) | n/a | build now |
 | component `SnoozeMenu`, `src/ui-kit/SnoozeMenu/` | not started | none (no API) | n/a | build now |
-| component `SortableList`, `src/ui-kit/SortableList/` | not started Partial overlap: platform/dnd hooks. | none (no API) | n/a | build now |
+| component `SortableList`, `src/ui-kit/SortableList/` | done (ui#43) Partial overlap: platform/dnd hooks. | none (no API) | n/a | build now |
 | component `SourceBadge`, `src/ui-kit/SourceBadge/` | not started | none (no API) | n/a | build now |
 | component `SplitPane`, `src/ui-kit/SplitPane/` | not started | none (no API) | n/a | build now |
 | component `Stack`, `src/ui-kit/Stack/` | done (ui#40) | none (no API) | n/a | build now |
@@ -287,11 +288,11 @@ Rows by real UI status: done: 21, not started: 248. Pages by next step: build no
 | component `TimerButton`, `src/ui-kit/TimerButton/` | not started | none (no API) | n/a | build now |
 | component `Toast`, `src/ui-kit/Toast/` | not started | none (no API) | n/a | build now |
 | component `Tooltip`, `src/ui-kit/Tooltip/` | done (ui#40) | none (no API) | n/a | build now |
-| component `TreeView`, `src/ui-kit/TreeView/` | not started | none (no API) | n/a | build now |
+| component `TreeView`, `src/ui-kit/TreeView/` | done (ui#43) Done in ui#43; virtualisation deferred. | none (no API) | n/a | build now |
 | component `TriageRow`, `src/ui-kit/TriageRow/` | not started | none (no API) | n/a | build now |
 | component `TvFrame`, `src/ui-kit/TvFrame/` | not started | none (no API) | n/a | build now |
 | component `UpdateFeed`, `src/ui-kit/UpdateFeed/` | not started | none (no API) | n/a | build now |
 | component `UsageMeter`, `src/ui-kit/UsageMeter/` | not started | none (no API) | n/a | build now |
 | component `VersionList`, `src/ui-kit/VersionList/` | not started | none (no API) | n/a | build now |
-| component `VirtualList`, `src/ui-kit/VirtualList/` | not started | none (no API) | n/a | build now |
+| component `VirtualList`, `src/ui-kit/VirtualList/` | done (ui#43) | none (no API) | n/a | build now |
 | component `WidgetGrid`, `src/ui-kit/WidgetGrid/` | not started | none (no API) | n/a | build now |
