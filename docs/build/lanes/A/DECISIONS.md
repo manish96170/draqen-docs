@@ -7,6 +7,9 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+- **Dec 24 (owner answer, 'privileged database path A is ok', D24-2, B96-PRIVPATH1):** one `SECURITY DEFINER` function per privileged operation: a no-login owner role, `EXECUTE` granted only to the worker role, `search_path` pinned, the workspace id checked inside the function, one reviewed definerlint allow-list row per function; each function needs its own migration and an independent security review. Not chosen: Option B (broad grants to the system role) and Option C (insert-only RLS policies on the tenant role) as the general pattern. Applies here to F25-U04 (Store and Crossings) and F25-U05 (SeatStore) Postgres adapters: ledger writes go through append-only definer functions, one migration and one security review each. Michael's reading (derived, not owner words): the pattern is the default for future privileged platform-job operations; Option C may still be used where an operation is strictly per-workspace and already runs under the tenant role (that is lane A's recommendation, not decided by the owner).
+
+
 ### Dec 24 2026: APPROVED, extra dimension table rows (QA-9, QA-11)
 - **Approved by Michael (derived from B93), built in api PR #262 (F27-I10-dims2).** The rows recommended below are confirmed and added to the confirmed table of the Dec 17 entry; the six core metrics and the 13 existing rows are untouched, so M06 is untouched. The text below is the original proposal, kept as the record.
 - **Original proposal (now approved, see above).** Nothing here was decided at the time, no code changes, the existing 13-row table and the confirmed six metrics are untouched. Derived from B93 and QA-9, read on api origin/main after api #256.
