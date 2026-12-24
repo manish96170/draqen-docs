@@ -210,14 +210,15 @@ Any monetary value used by a signal (for example revenue-weighted volume) is the
   "computed_at": "2026-11-16T03:00:00Z",
   "window_days": 90,
   "signals": {
-    "open_escalations": { "value": 2, "score": 0.4, "weight": 0.30 },
-    "sla_breaches":     { "value": 3, "score": 0.5, "weight": 0.30 },
+    "open_escalations": { "value": 2, "score": 0.6, "weight": 0.30 },
+    "sla_breaches":     { "value": 3, "score": 0.7, "weight": 0.30 },
     "csat":             { "value": 3.8, "responses": 12, "score": 0.7, "weight": 0.25 },
     "ticket_volume_trend": { "value": 0.45, "score": 0.55, "weight": 0.15 }
   },
   "missing": []
 }
 ```
+Worked example (corrected Dec 25 2026, QD-15): with the default parameters (`bad_at` 5 and 10, weights `.30/.30/.25/.15`) the scores are escalations `1 - 2/5 = 0.6`, breaches `1 - 3/10 = 0.7`, CSAT `(3.8 - 1)/4 = 0.7`, volume trend `1 - 0.45 = 0.55`, so the health score is `100 x (.30 x .6 + .30 x .7 + .25 x .7 + .15 x .55) = 64.75`, rounded half-up to **65** (band `watch`: healthy from 70). The earlier snapshot showed `0.4` and `0.5` for the first two signals, which the default parameters do not give (they would give 52.75, which is 53).
 
 ### 3.3 `customer_health_configs`
 **Tier:** GA
