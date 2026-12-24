@@ -7,12 +7,16 @@
     "ui#40 UIKIT-primitives group 1 (rows below)",
     "ui#41 UIKIT-forms group 2",
     "ui#42 UIKIT-overlays group 3",
-    "ui#43 UIKIT-lists group 4"
+    "ui#43 UIKIT-lists group 4",
+    "ui#44 UIKIT-feedback group 5"
   ],
   "pages": {},
   "components": {
     "StatusScreen": {
-      "note": "Partial overlap: platform/errors/ErrorFallback."
+      "note": "Partial overlap: platform/errors/ErrorFallback.",
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)"
     },
     "SortableList": {
       "note": "Partial overlap: platform/dnd hooks.",
@@ -171,6 +175,43 @@
       "pr": "ui#43",
       "data": "n/a (no API)",
       "note": "Done in ui#43; virtualisation deferred."
+    },
+    "Banner": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)"
+    },
+    "EmptyState": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)"
+    },
+    "Toast": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)",
+      "note": "Done in ui#44; Mod+Z binding, persistent/progress, stack collapse deferred."
+    },
+    "ToastProvider": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)"
+    },
+    "useToast": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)"
+    },
+    "SearchBar": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)"
+    },
+    "SplitPane": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)",
+      "note": "Done in ui#44; draggable divider and sticky side pane deferred."
     }
   }
 }
