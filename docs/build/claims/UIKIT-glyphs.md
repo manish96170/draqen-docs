@@ -4,4 +4,5 @@
 - Session: MANISH
 - Date: 2026-12-25
 - Branch: ui/UIKIT-glyphs
-- Status: claimed
+- Status: merged
+- PR: draqen-ui#45

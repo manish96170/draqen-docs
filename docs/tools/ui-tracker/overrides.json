@@ -8,7 +8,8 @@
     "ui#41 UIKIT-forms group 2",
     "ui#42 UIKIT-overlays group 3",
     "ui#43 UIKIT-lists group 4",
-    "ui#44 UIKIT-feedback group 5"
+    "ui#44 UIKIT-feedback group 5",
+    "ui#45 UIKIT-glyphs group 6"
   ],
   "pages": {},
   "components": {
@@ -212,6 +213,52 @@
       "pr": "ui#44",
       "data": "n/a (no API)",
       "note": "Done in ui#44; draggable divider and sticky side pane deferred."
+    },
+    "StatusIcon": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "PriorityIcon": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "SlaCountdown": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)",
+      "note": "Done in ui#45; built-in ticker and Intl.DurationFormat deferred."
+    },
+    "SecurityLevelChip": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "ProgressRing": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "StatTile": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "PropertyRow": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "MiniRow": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "FilterChips": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
     }
   }
 }
