@@ -1,6 +1,6 @@
 # Mock-to-real tracker (generated)
 
-Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `94c536db`, ui `6c385471` (origin/main of each when generated).
+Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `94c536db`, ui `700c9cf1` (origin/main of each when generated).
 
 One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit component (153, from `COMPONENTS.md`). It replaces the one-time `GAP-LIST.md` (kept for the Dec 24 findings it records).
 
@@ -19,9 +19,10 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 - ui#39 F26-U21 slice 1: resolveSidebar and sidebar customise (shell, no mock page row)
 - ui#40 UIKIT-primitives group 1 (rows below)
 - ui#41 UIKIT-forms group 2
+- ui#42 UIKIT-overlays group 3
 
 ## Totals
-Rows by real UI status: done: 17, not started: 252. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
+Rows by real UI status: done: 21, not started: 248. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
 
 | Mock name + location | Real UI status | Contract operations needed | Data today | Next step |
 |---|---|---|---|---|
@@ -172,7 +173,7 @@ Rows by real UI status: done: 17, not started: 252. Pages by next step: build no
 | component `DashboardWidget`, `src/ui-kit/DashboardWidget/` | not started | none (no API) | n/a | build now |
 | component `DataTable`, `src/ui-kit/DataTable/` | not started | none (no API) | n/a | build now |
 | component `DatePicker`, `src/ui-kit/DatePicker/` | not started | none (no API) | n/a | build now |
-| component `Dialog`, `src/ui-kit/Dialog/` | not started | none (no API) | n/a | build now |
+| component `Dialog`, `src/ui-kit/Dialog/` | done (ui#42) Done in ui#42; LayerManager/two-modal limit, native dialog (U46), confirmClose deferred. | none (no API) | n/a | build now |
 | component `DiffFileTree`, `src/ui-kit/DiffFileTree/` | not started | none (no API) | n/a | build now |
 | component `DiffToolbar`, `src/ui-kit/DiffToolbar/` | not started | none (no API) | n/a | build now |
 | component `DiffView`, `src/ui-kit/DiffView/` | not started | none (no API) | n/a | build now |
@@ -180,7 +181,7 @@ Rows by real UI status: done: 17, not started: 252. Pages by next step: build no
 | component `DisplayOptions`, `src/ui-kit/DisplayOptions/` | not started | none (no API) | n/a | build now |
 | component `DocTree`, `src/ui-kit/DocTree/` | not started | none (no API) | n/a | build now |
 | component `DraftPublishBar`, `src/ui-kit/DraftPublishBar/` | not started | none (no API) | n/a | build now |
-| component `Drawer`, `src/ui-kit/Drawer/` | not started | none (no API) | n/a | build now |
+| component `Drawer`, `src/ui-kit/Drawer/` | done (ui#42) | none (no API) | n/a | build now |
 | component `Dropzone`, `src/ui-kit/Dropzone/` | not started | none (no API) | n/a | build now |
 | component `EmptyState`, `src/ui-kit/EmptyState/` | not started | none (no API) | n/a | build now |
 | component `EntitlementLock`, `src/ui-kit/EntitlementLock/` | not started | none (no API) | n/a | build now |
@@ -208,7 +209,7 @@ Rows by real UI status: done: 17, not started: 252. Pages by next step: build no
 | component `LargeDoc`, `src/ui-kit/LargeDoc/` | not started | none (no API) | n/a | build now |
 | component `MarkdownDoc`, `src/ui-kit/MarkdownDoc/` | not started | none (no API) | n/a | build now |
 | component `MatrixTable`, `src/ui-kit/MatrixTable/` | not started | none (no API) | n/a | build now |
-| component `Menu`, `src/ui-kit/Menu/` | not started | none (no API) | n/a | build now |
+| component `Menu`, `src/ui-kit/Menu/` | done (ui#42) | none (no API) | n/a | build now |
 | component `MergeControl`, `src/ui-kit/MergeControl/` | not started | none (no API) | n/a | build now |
 | component `MermaidDiagram`, `src/ui-kit/MermaidDiagram/` | not started | none (no API) | n/a | build now |
 | component `MilestoneList`, `src/ui-kit/MilestoneList/` | not started | none (no API) | n/a | build now |
@@ -219,7 +220,7 @@ Rows by real UI status: done: 17, not started: 252. Pages by next step: build no
 | component `PermissionGate`, `src/ui-kit/PermissionGate/` | not started | none (no API) | n/a | build now |
 | component `PermissionMatrix`, `src/ui-kit/PermissionMatrix/` | not started | none (no API) | n/a | build now |
 | component `Picker`, `src/ui-kit/Picker/` | not started | none (no API) | n/a | build now |
-| component `Popover`, `src/ui-kit/Popover/` | not started | none (no API) | n/a | build now |
+| component `Popover`, `src/ui-kit/Popover/` | done (ui#42) | none (no API) | n/a | build now |
 | component `PrChip`, `src/ui-kit/PrChip/` | not started | none (no API) | n/a | build now |
 | component `PrefRow`, `src/ui-kit/PrefRow/` | not started | none (no API) | n/a | build now |
 | component `PresenceBar`, `src/ui-kit/PresenceBar/` | not started | none (no API) | n/a | build now |
