@@ -238,9 +238,9 @@
    "units": 54
   },
   "F26": {
-   "built": 10,
+   "built": 11,
    "in_progress": 1,
-   "not_confirmed": 36,
+   "not_confirmed": 35,
    "status": "partly_built",
    "undecidable": 0,
    "units": 47
@@ -5088,11 +5088,11 @@
    "status": "built"
   },
   "F26:F26-U12": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F26",
-   "status": "in_progress"
+   "status": "built"
   },
   "F26:F26-U13": {
    "feature": "F26",
@@ -5127,8 +5127,11 @@
    "status": "not_confirmed"
   },
   "F26:F26-U21": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F26",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F26:F26-U22": {
    "feature": "F26",
