@@ -1722,14 +1722,15 @@ func ComputeWorkspace(ctx, ws) error {
 ```
 Signal SQL (all bounded by `workspace_id` and the window):
 ```sql
--- open_escalations: open issues at risk or breached (issues columns only)
-SELECT customer_id, count(*) FROM issues
-WHERE workspace_id=$1 AND customer_id IS NOT NULL AND deleted_at IS NULL
-  AND status_category NOT IN ('completed','canceled') AND sla_state IN ('at_risk','breached')
-GROUP BY customer_id;
+-- open_escalations: open issues at risk or breached (sla_state is on issue_support, not on issues: corrected Dec 25 2026, api #264)
+SELECT i.customer_id, count(*) FROM issues i
+JOIN issue_support sp ON sp.workspace_id = i.workspace_id AND sp.issue_id = i.id
+WHERE i.workspace_id=$1 AND i.customer_id IS NOT NULL AND i.deleted_at IS NULL
+  AND i.status_category NOT IN ('completed','canceled') AND sp.sla_state IN ('at_risk','breached')
+GROUP BY i.customer_id;
 -- sla_breaches in window (distinct issues), index issue_sla (workspace_id, breached_at)
 SELECT i.customer_id, count(DISTINCT s.issue_id) FROM issue_sla s JOIN issues i ON i.id = s.issue_id
-WHERE s.workspace_id=$1 AND s.breached_at >= $2 AND i.customer_id IS NOT NULL GROUP BY 1;
+WHERE s.workspace_id=$1 AND s.breached_at >= $2 AND i.customer_id IS NOT NULL AND i.deleted_at IS NULL GROUP BY 1;  -- live issues only (RULE-30; deleted_at added Dec 25 2026, api #264)
 -- csat, index csat_responses (workspace_id, customer_id, created_at desc)
 SELECT customer_id, avg(score)::float8, count(*) FROM csat_responses
 WHERE workspace_id=$1 AND customer_id IS NOT NULL AND created_at >= $2 GROUP BY 1;
