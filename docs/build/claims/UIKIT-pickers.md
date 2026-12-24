@@ -4,4 +4,5 @@
 - Session: MANISH
 - Date: 2026-12-25
 - Branch: ui/UIKIT-pickers
-- Status: claimed
+- Status: merged
+- PR: draqen-ui#46

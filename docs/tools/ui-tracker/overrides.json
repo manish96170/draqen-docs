@@ -9,7 +9,8 @@
     "ui#42 UIKIT-overlays group 3",
     "ui#43 UIKIT-lists group 4",
     "ui#44 UIKIT-feedback group 5",
-    "ui#45 UIKIT-glyphs group 6"
+    "ui#45 UIKIT-glyphs group 6",
+    "ui#46 UIKIT-pickers group 7"
   ],
   "pages": {},
   "components": {
@@ -258,6 +259,67 @@
     "FilterChips": {
       "status": "done",
       "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "Picker": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)",
+      "note": "Done in ui#46; virtualised list, grouping, creatable, chips trigger deferred."
+    },
+    "Tabs": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "TabPanel": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "DatePicker": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "IssueRow": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "GroupHeaderRow": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "IssueCard": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "IssueFields": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "StatusPicker": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "PriorityPicker": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "AssigneePicker": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "LabelPicker": {
+      "status": "done",
+      "pr": "ui#46",
       "data": "n/a (no API)"
     }
   }

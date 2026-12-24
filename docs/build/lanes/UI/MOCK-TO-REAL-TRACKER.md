@@ -1,6 +1,6 @@
 # Mock-to-real tracker (generated)
 
-Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `cf602d66`, ui `caa04b14` (origin/main of each when generated).
+Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `a80f0c20`, ui `2a9eda05` (origin/main of each when generated).
 
 One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit component (153, from `COMPONENTS.md`). It replaces the one-time `GAP-LIST.md` (kept for the Dec 24 findings it records).
 
@@ -23,9 +23,10 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 - ui#43 UIKIT-lists group 4
 - ui#44 UIKIT-feedback group 5
 - ui#45 UIKIT-glyphs group 6
+- ui#46 UIKIT-pickers group 7
 
 ## Totals
-Rows by real UI status: done: 41, not started: 228. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
+Rows by real UI status: done: 47, not started: 222. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
 
 | Mock name + location | Real UI status | Contract operations needed | Data today | Next step |
 |---|---|---|---|---|
@@ -175,7 +176,7 @@ Rows by real UI status: done: 41, not started: 228. Pages by next step: build no
 | component `ConversationThread`, `src/ui-kit/ConversationThread/` | not started | none (no API) | n/a | build now |
 | component `DashboardWidget`, `src/ui-kit/DashboardWidget/` | not started | none (no API) | n/a | build now |
 | component `DataTable`, `src/ui-kit/DataTable/` | done (ui#43) Done in ui#43; cell-level grid nav, inline edit, pinned/reorder columns deferred. | none (no API) | n/a | build now |
-| component `DatePicker`, `src/ui-kit/DatePicker/` | not started | none (no API) | n/a | build now |
+| component `DatePicker`, `src/ui-kit/DatePicker/` | done (ui#46) | none (no API) | n/a | build now |
 | component `Dialog`, `src/ui-kit/Dialog/` | done (ui#42) Done in ui#42; LayerManager/two-modal limit, native dialog (U46), confirmClose deferred. | none (no API) | n/a | build now |
 | component `DiffFileTree`, `src/ui-kit/DiffFileTree/` | not started | none (no API) | n/a | build now |
 | component `DiffToolbar`, `src/ui-kit/DiffToolbar/` | not started | none (no API) | n/a | build now |
@@ -204,10 +205,10 @@ Rows by real UI status: done: 41, not started: 228. Pages by next step: build no
 | component `Input`, `src/ui-kit/Input/` | done (ui#41) | none (no API) | n/a | build now |
 | component `InsightsChart`, `src/ui-kit/InsightsChart/` | not started | none (no API) | n/a | build now |
 | component `IntegrationCard`, `src/ui-kit/IntegrationCard/` | not started | none (no API) | n/a | build now |
-| component `IssueCard`, `src/ui-kit/IssueCard/` | not started | none (no API) | n/a | build now |
-| component `IssueFields`, `src/ui-kit/IssueFields/` | not started | none (no API) | n/a | build now |
+| component `IssueCard`, `src/ui-kit/IssueCard/` | done (ui#46) | none (no API) | n/a | build now |
+| component `IssueFields`, `src/ui-kit/IssueFields/` | done (ui#46) | none (no API) | n/a | build now |
 | component `IssueProperties`, `src/ui-kit/IssueProperties/` | not started | none (no API) | n/a | build now |
-| component `IssueRow`, `src/ui-kit/IssueRow/` | not started | none (no API) | n/a | build now |
+| component `IssueRow`, `src/ui-kit/IssueRow/` | done (ui#46) | none (no API) | n/a | build now |
 | component `Kbd`, `src/ui-kit/Kbd/` | done (ui#40) Done in ui#40; platform/keymap ChordHint is separate. | none (no API) | n/a | build now |
 | component `LargeDoc`, `src/ui-kit/LargeDoc/` | not started | none (no API) | n/a | build now |
 | component `MarkdownDoc`, `src/ui-kit/MarkdownDoc/` | not started | none (no API) | n/a | build now |
@@ -222,7 +223,7 @@ Rows by real UI status: done: 41, not started: 228. Pages by next step: build no
 | component `PeekPanel`, `src/ui-kit/PeekPanel/` | not started | none (no API) | n/a | build now |
 | component `PermissionGate`, `src/ui-kit/PermissionGate/` | not started | none (no API) | n/a | build now |
 | component `PermissionMatrix`, `src/ui-kit/PermissionMatrix/` | not started | none (no API) | n/a | build now |
-| component `Picker`, `src/ui-kit/Picker/` | not started | none (no API) | n/a | build now |
+| component `Picker`, `src/ui-kit/Picker/` | done (ui#46) Done in ui#46; virtualised list, grouping, creatable, chips trigger deferred. | none (no API) | n/a | build now |
 | component `Popover`, `src/ui-kit/Popover/` | done (ui#42) | none (no API) | n/a | build now |
 | component `PrChip`, `src/ui-kit/PrChip/` | not started | none (no API) | n/a | build now |
 | component `PrefRow`, `src/ui-kit/PrefRow/` | not started | none (no API) | n/a | build now |
@@ -283,7 +284,7 @@ Rows by real UI status: done: 41, not started: 228. Pages by next step: build no
 | component `StatusScreen`, `src/ui-kit/StatusScreen/` | done (ui#44) Partial overlap: platform/errors/ErrorFallback. | none (no API) | n/a | build now |
 | component `Switch`, `src/ui-kit/Switch/` | done (ui#41) | none (no API) | n/a | build now |
 | component `SyncStatus`, `src/ui-kit/SyncStatus/` | not started | none (no API) | n/a | build now |
-| component `Tabs`, `src/ui-kit/Tabs/` | not started | none (no API) | n/a | build now |
+| component `Tabs`, `src/ui-kit/Tabs/` | done (ui#46) | none (no API) | n/a | build now |
 | component `TextConditions`, `src/ui-kit/TextConditions/` | not started | none (no API) | n/a | build now |
 | component `Textarea`, `src/ui-kit/Textarea/` | done (ui#41) | none (no API) | n/a | build now |
 | component `Timeline`, `src/ui-kit/Timeline/` | not started | none (no API) | n/a | build now |
