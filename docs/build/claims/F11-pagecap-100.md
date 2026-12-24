@@ -4,5 +4,5 @@
 - Session: manish96170, Simon
 - Date: 2026-12-24
 - Branch: lane-C/F11-pagecap-100
-- Status: claimed
+- Status: merged (https://github.com/manish96170/draqen-api/pull/263)
 - Source: QC-2 (Dec 23, page cap 100 per-endpoint setting, default 100), B93-DEFSWITCH1
