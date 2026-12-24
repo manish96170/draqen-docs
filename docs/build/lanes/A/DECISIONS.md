@@ -7,8 +7,9 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
-### Dec 24 2026: PROPOSAL, extra dimension table rows (QA-9)
-- **PROPOSAL, Michael decides.** Nothing here is decided, no code changes, the existing 13-row table and the confirmed six metrics are untouched. Derived from B93 and QA-9, read on api origin/main after api #256.
+### Dec 24 2026: APPROVED, extra dimension table rows (QA-9, QA-11)
+- **Approved by Michael (derived from B93), built in api PR #262 (F27-I10-dims2).** The rows recommended below are confirmed and added to the confirmed table of the Dec 17 entry; the six core metrics and the 13 existing rows are untouched, so M06 is untouched. The text below is the original proposal, kept as the record.
+- **Original proposal (now approved, see above).** Nothing here was decided at the time, no code changes, the existing 13-row table and the confirmed six metrics are untouched. Derived from B93 and QA-9, read on api origin/main after api #256.
 - **Problem:** `metricSpecs` (`internal/platform/obs/metric_dims.go`) has 13 rows. A metric outside the table is dimensionless: every dimension key it emits is dropped. Live code emits the metrics below with dimensions, so after api #256 they export one undimensioned series each. Every one of them is also at the default minimum level `Standard` (not listed in `metricDefaultLevel`), so none is on at `Minimal`.
 - **The exporter is OFF** (no CloudWatch export in any environment), so nothing changes in production while this is open. Adopting a row later is an additive edit of `metricSpecs` plus a test; MaxSeries is data, not enforced.
 - Units are as the emitter sends them (`Count` for `Count()`, `Milliseconds` for `Timing()`). The dimension value filter (`reDimValue`) only limits the character set to 128 characters, so boundedness below comes from the emitter, not the exporter.
@@ -66,6 +67,32 @@ Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 | `ratelimit_store_errors` | Count | none | 1 | standard |
 | `db_pool_in_use` | Count | `service` | at most 8 | standard |
 | `authz_cache_hit_ratio` | Count (ratio) | none | 1 | standard |
+| `http.requests` | Count | `status` | about 40 | standard |
+| `consumer_events_total` | Count | `consumer`, `outcome` | 24 x 5 = 120 | standard |
+| `consumer_catchup_needed_total` | Count | `queue` | 12 | standard |
+| `consumer_catchup_bootstrap_replayed_total` | Count | `queue` | 12 | standard |
+| `consumer_catchup_permanent_total` | Count | `queue` | 12 | standard |
+| `consumer_catchup_abandoned_total` | Count | `queue` | 12 | standard |
+| `consumer_catchup_signal_dropped_total` | Count | `queue` | 12 | standard |
+| `consumer_catchup_unresolved_total` | Count | `queue` | 12 | standard |
+| `consumer_catchup_abandoned_rows_total` | Count | `queue` | 12 | standard |
+| `consumer_catchup_abandoned_overflow_total` | Count | `queue` | 12 | standard |
+| `consumer_catchup_recovered_total` | Count | `queue` | 12 | standard |
+| `consumer_catchup_abandoned_forgotten_total` | Count | `queue` | 12 | standard |
+| `consumer_catchup_poison_total` | Count | `queue` | 12 | standard |
+| `consumer_catchup_orphans_leaked_total` | Count | `queue` | 12 | standard |
+| `consumer_catchup_rejected_total` | Count | `queue` | 12 | standard |
+| `ratelimit.denied` | Count | `code`, `kind` | 18 | standard |
+| `entitlement_denied` | Count | `reason` | 7 | standard |
+| `flag_evaluations` | Count | `result` | 2 | standard |
+| `events_detached_failed_total` | Count | `code` | 7 | standard |
+| `queue_claimed_total` | Count | `queue` | 12 | standard |
+| `queue_lease_lost_total` | Count | `queue` | 12 | standard |
+| `queue_poison_total` | Count | `queue` | 12 | standard |
+| `queue_claim_errors_total` | Count | `queue` | 12 | standard |
+| `queue_reaped_total` | Count | `queue` | 12 | standard |
+
+  Rows added Dec 24 2026 (QA-11, Michael's call, derived from B93; api PR #262): the metrics above the line "authz_cache_hit_ratio" are the 13 of Dec 17. `http.requests` drops `operation` and `method`; `consumer_catchup_needed_total` drops `reason`; `consumer_catchup_signal_dropped_total` is included because the code emits it with `queue`. An empty dimension value is dropped, not exported. Kept dimensionless: `http.request_duration`, `usage_*`, `SyncAllocMs`, relay and outbox counters, `queue_reap_errors_total`, `queue_byid_*`.
 
   Worst case 1 + 1 + 8 + 12 + 1 + 1 + 12 + 12 + 12 + 1 + 1 + 8 + 1 = 71 series; at `minimal` 24. Notes: (a) the bounds are assumptions to check against the real queue and service lists; (b) `http_5xx_rate` and `http_p95_ms` today receive `route` templates and `method` from the middleware callers (dimension value collapses ids to `{id}` but not to a group), so a route-group mapping is an open item; (c) `rate_limit_store_errors` and `ratelimit_store_errors` are the same signal under two names in the built map (F00 spells it `rate_limit_store_errors` in the metric list and `ratelimit_store_errors` in the alarm list); proposal: keep both as built, emit one, retire the other in a later PR after the owner agrees; (d) per-route dimension metrics stay a `full` feature (F27 12.1) and are not in this table.
 - **DOC GAP (Britani, B81-METRICSET1): F27 12.3 vs F00 section 12 metric names. Nothing is renamed.** F27 12.3 uses PascalCase and marks seven rows `M`; F00 section 12 and the built map use snake_case. F27 12.1 says "6 core EMF metrics" while 12.3 marks seven. Case-only matches are kept apart from missing ones:
