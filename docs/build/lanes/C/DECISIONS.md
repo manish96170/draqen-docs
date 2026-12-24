@@ -7,6 +7,26 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 25 2026: missing filter codes (PROPOSAL)
+
+Status: PROPOSAL, not approved. Needs Michael's call. No owner answer exists on these two codes.
+
+Two codes are named in F07 but have no constant in `internal/filter/errors.go`.
+
+| | `filter.unknown_reference` | `filter.me_unavailable` |
+|---|---|---|
+| What | a reference such as `assignee.eq:<key>` does not resolve (and the viewer can read the target, F07 4.3) | `me` used with no viewer (share-link guest) |
+| Today | the Go error `ErrUnknownReference` carries the text with no code | exists only as the i18n key `filter.error.me_unavailable` |
+| Proposed code string | `filter.unknown_reference` | `filter.me_unavailable` |
+| HTTP | 422 `validation_failed` (semantic: the document is well formed but a value does not resolve). Note: table G rows G1 to G10 say 400; they are syntactic and structural. | none as an error: F07 RULE-8 makes it a warning in the response, and `me` evaluates empty. If a surface ever needs it as an error, 422 for the same reason. |
+| Where used | F07-U03 values resolution (the Resolver step); F07-U02 `Validate` wiring later | the same two places (warning list) |
+| i18n key | `errors.filter.unknown_reference.message` per the decided scheme (generic field codes are `errors.field.<code>`). F07 9.5 lists `filter.error.<code>` for the existing filter codes, so the two spellings differ: Michael to say which one wins for filter codes | `errors.filter.me_unavailable.message` (same question; the key `filter.error.me_unavailable` exists in F07 9.5) |
+| Documented | F07 4.3 and F07b RULE-14 | F07 RULE-8 and 9.5 |
+
+**Counts.** Both codes are already documented in F07 (4.3, RULE-8), and table G is "documented, no approval needed". Adding them as G11 and G12 changes table G from 10 to 12 rows and the whole table from 85 to 87 rows. Because they are documented, no `[OWNER]` tag is needed for the codes; the count change only needs to be recorded. The 422 status and the i18n spelling are new and are Michael's call.
+
+**Question for Michael (proposal).** May lane C add `filter.unknown_reference` (422) and `filter.me_unavailable` (warning only) as G11 and G12 with constants in `internal/filter/errors.go`, and use `errors.filter.<code>.message` for the i18n keys? Recommendation: yes. Both are already documented, so no owner approval is needed, only the count update (87 rows) and the choice between `errors.filter.*` and `filter.error.*` for the key spelling (recommend the decided `errors.*` scheme and a one-time rename of the F07 9.5 list).
+
 ### Dec 23 2026: B67-PLATFORM1 audit class for platform-job gap crossings (APPROVED, owner, Dec 24 2026, B95-GAPAUDIT1)
 
 Status: APPROVED (owner, Dec 24 2026, 'Option A (recommended)', B95-GAPAUDIT1, board D24-1): the owner words cover the audit class design as summarised in the question (Option A: one `workflow.gap_crossed` row per batch and reason, per-issue evidence on `issue.status_changed`, `CheckPlatformMove` allow-list of two jobs from trusted runner context, audit failure fails closed). That all eight decisions of part 11 are approved as recommended is Michael's reading of the owner's answer (derived), not owner words; the owner can object. The text below is the approved design; the earlier "no coding until he answers" is lifted, but F06-07 and the F06-08 mover still wait for F04 `SystemMoveStatus` (not on main). Original status line: PROPOSAL, no code, no approval recorded. Michael's call QC-5: draft the class and fields, send the question, no coding of F06-07 (status deletion mover) or F06-08 (rebind mover) until he answers. Owner words stay as in B67-PLATFORM1 (Option A, Dec 15 2026): the two platform jobs MAY cross a strict-workflow gap through `SystemMoveStatus`, explicit platform-job path only, every such move audited. **[ASK]** = security or audit rule, Michael decides; **[DERIVED]** = follows from existing docs or code.

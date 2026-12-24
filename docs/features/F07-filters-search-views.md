@@ -59,8 +59,10 @@ func Normalize(ast AST) AST                                                  // 
 func Compile(ctx Ctx, e Entity, n Normalized, vis authz.Fragment) (Compiled, error) // vis is REQUIRED (zero value => ErrNoVisibility)
 func CompileOrder(e Entity, o Ordering) (OrderSQL, error)
 func Keyset(o OrderSQL, cur *Cursor, dir Direction) (where string, args []any, err error)
-func Evaluate(ctx Ctx, e Entity, n Normalized, row Snapshot) (bool, error)   // Go port for rules/matcher prefilter (3-valued, section 8.6)
-func Prefilter(n Normalized) func(row Snapshot) Tri                          // necessary-condition filter for the view matcher
+func Evaluate(ctx context.Context, ec EvalCtx, e Entity, n Normalized, row Snapshot) (bool, error) // Go port (implemented, api #272); ErrIndeterminate when the result is Unknown
+func EvaluateTri(ctx context.Context, ec EvalCtx, e Entity, n Normalized, row Snapshot) (Tri, error) // same, returns the Tri
+func Prefilter(e Entity, n Normalized) func(row Snapshot) Tri                // necessary-condition filter for the view matcher; takes an Entity (api #272)
+// EvalCtx carries the viewer access Ctx, Viewer, Resolver and RelCtx; NewEvaluator validates once and evaluates many snapshots.
 
 type Compiled struct { Where string; Args []any; NeedsJoins []string; Plan PlanInfo } // Where includes tenant + visibility + user filter
 type PlanInfo struct { TeamIDs []uuid.UUID; Constraints []Constraint; Risky bool; ExistsCount int }
@@ -157,7 +159,18 @@ ISO-8601 durations: `P[n]Y[n]M[n]W[n]D[T[n]H[n]M[n]S]`; leading `-` = past. Reso
 - On a **timestamptz** column: `lt/lte/gt/gte` compare the instant itself; `eq` on a date-only or relative value means the whole TZ day `[start, start+1d)`; `neq` is its complement (null-safe).
 - `P0D` = now. Text sugar (`today`, `tomorrow`, `yesterday`, `-2w`, `+3d`) is parser-only and prints back as ISO.
 - Relative values are never stored resolved: saved views re-resolve on every run; subscriptions resolve at match time.
-- Limits: |duration| <= 100 years; invalid -> `filter.bad_duration`.
+- Limits: |duration| <= 100 years; invalid -> `filter.bad_duration`. The exact implemented rules are in 4.4a.
+
+### 4.4a Implemented rules for relative dates and value resolution (api #267, F07-U03)
+Status: IMPLEMENTED. Each rule below is tagged "Michael's call, derived from B93" (not an owner answer; the owner ruled twice that `Validate` is not tightened: Dec 21 B89, Dec 23 B91). Items marked DOC GAP are recorded for Michael.
+- **Duration cap (Michael's call, derived from B93).** At `Validate`, and in the QL parser, only the years part is capped: years <= 100 (`MaxDurationYears`). Months, weeks, days and time parts are not capped at `Validate`.
+- **Resolution range (Michael's call, derived from B93).** At resolution, the resolved instant and its civil date must have a year in 1..9999, both in UTC and in the workspace time zone. A relative value outside it gives `filter.bad_duration`; an absolute date or datetime outside it gives `filter.bad_value`. The pinned `Now` must itself be in range.
+- **DOC GAP (Michael's call, derived from B93).** `Validate` accepts year-0 absolute dates that resolution rejects. `Validate` is not tightened (B89, B91). The alternative is listed as a stub in `docs/build/PENDING-ALTERNATIVES.md`.
+- **Week start (Michael's call, derived from B93).** There is no week-start setting and no `this week` token. Implemented: none.
+- **DST (Michael's call, derived from B93).** Day arithmetic (years, months, weeks, days) runs in local wall-clock time through Go `time.Date`; a gap or overlap follows Go semantics. Hours, minutes and seconds are exact elapsed time.
+- **Part order (Michael's call, derived from B93).** Months first, then days, then exact time (java.time-like).
+- **Short forms (Michael's call, derived from B93).** `m` is minutes and `mo` is months (matches the F07-U02 regex).
+- **Value shape (Michael's call, derived from B93).** A value is classified as an absolute date shape or a duration shape; digits are ASCII only.
 
 ### 4.5 Custom fields
 Key `custom_fields.<key>` where `<key>` is `custom_field_defs.key`. The comparator family follows the field type: `text/url` string; `number` number; `date` date (stored `YYYY-MM-DD` text, compared lexicographically, so only absolute dates and durations resolved to dates); `checkbox` bool; `select` id comparator over option key or id; `multiselect/multiuser` to-many style (`eq`/`in` mean "contains", `some`-style: `{"custom_fields.areas":{"in":["a","b"]}}` = contains any; `every` is not allowed, use `and`); `user` idCmp (`me` allowed); `issue_ref` idCmp (identifier allowed). Compile (02 6.3): containment `custom @> '{"<defid>": ...}'` through `ix_issues_custom` (GIN); ranges/sorts use the per-field expression index when `fields.IndexedExpr` says it exists, otherwise the GIN form for eq/in/null and a **candidate-capped scan** (10k rows, `Risky=true`, response `warnings:[{"code":"filter.unindexed_custom_field"}]`) for ranges. Archived/deleted field defs: `validation_failed filter.unknown_field`. Fields the viewer cannot see (`field.<key>.view`) are rejected with `filter.field_forbidden` (no value oracle).
@@ -1045,6 +1058,8 @@ All array parameters are typed (`$n::uuid[]`, `$n::text[]`); LIKE patterns escap
 5. Counts (`count=true`): `SELECT count(*) FROM (SELECT 1 FROM issues i WHERE <same where> LIMIT 10001) t`; `count_capped=true` at 10001. Hidden counts (dashboards, views when `security.show_hidden_counts`): same query with `vis.NegatedForCount` (authz `ModeCountOnly`), returns a number only.
 
 #### 8.2.4 Go evaluator port
+Signatures as implemented are in 2.2 (api #272). Implemented semantics are in 8.6a.
+
 `filter.Evaluate/Prefilter` are used by rules (conditions on `issue.*` events), the view matcher prefilter, and `customers.visibility_filter` pre-checks. They operate on a `Snapshot` map (event snapshot). They return `Tri` (true/false/unknown); unknown arises for fields not present in the snapshot or to-many relations when the snapshot lacks them. The matcher treats unknown as "maybe" and runs SQL. Conformance suite covers Go evaluator = SQL = JS on the shared datasets.
 
 ### 8.3 Search
@@ -1274,6 +1289,21 @@ Page fetch: `LIMIT first+1`; `has_next_page = len>first`; `end_cursor` from the 
 
 ### 8.6 Matcher and Prefilter semantics
 `Tri` evaluation: `Prefilter` extracts the conjunctive top-level constraints that are decidable from an event snapshot (`team`, `state.type`, `status`, `priority`, `assignee`, `project`, `cycle`, `labels` (when snapshot has `label_ids`), `customer`, `issue_type`, `channel`), returns `False` only when a constraint is definitely violated. Everything else is `Unknown` (never `False`). Used only to skip SQL probes (RULE-31/32); the SQL probe is authoritative.
+
+### 8.6a Implemented evaluator and Prefilter semantics (api #272, F07-U07)
+Status: IMPLEMENTED. Items tagged "Michael's call, derived from B93" are his reading, not owner words. Items marked DOC GAP are recorded for Michael.
+- **Prefilter (Michael's call, derived from B93).** Keeps only top-level AND constraints on the 8.6 fields; answers `False` or `Unknown`, never `True`.
+- **Logic.** Kleene three-valued, step budget 1<<20, context cancellation, no panics on malformed input. The filter is validated for the viewer first, so hidden or forbidden fields return `InvalidFilterError` and are never read. `Evaluate` returns `ErrIndeterminate` when the result is Unknown.
+- **NULL (Michael's call, derived from B93).** A positive comparator on NULL is false. The null-safe negations (`neq`, `nin`, `not*`) are true. A key absent from the snapshot gives Unknown.
+- **Empty `in`/`nin`.** `in []` is false, `nin []` is true (also on NULL).
+- **Case folding.** NFC then `cases.Fold()` on both sides; bytewise code point comparison; no locale collation.
+- **Long text.** `contains` on `description`, `acceptance_criteria`, `resolution_notes` gives Unknown (SQL uses FTS there).
+- **`ci_only` titles.** `contains` and `notContains` are case-insensitive.
+- **Dates.** Date columns compare as `YYYY-MM-DD` in the workspace time zone. On a datetime, `lt/lte/gt/gte` compare the instant; `eq`/`neq` use the whole-day range.
+- **Relations.** A missing to-one relation does not match. A to-many with the key present and nil is the empty set (`every` true, `none` true, `some` false); with the key absent it is Unknown.
+- **References.** A key without a Resolver is `ErrUnknownReference` (a plain Go error today, no code: see the proposal in `docs/build/lanes/C/DECISIONS.md`, Dec 25 2026); a hidden reference is an empty set.
+- **DOC GAP: custom-field `me`.** The registry does not keep the custom-field type, so a custom select option literally named `me` is read as the viewer.
+- **DOC GAP: sem-cases.** "Go evaluator equals SQL on sem-cases" completes with F07-U04 (compiler) and F07-U10 (conformance suite). The fixtures are Go test data today (`internal/filter/testdata/sem-cases-issue.jsonl`, `sem-ds-small.json`); F07-U10 moves them to `contract/conformance/query/`.
 
 ### 8.7 Subscriptions and matcher (worker `view-matcher`, queue `dq-events-views`)
 Inputs: events `issue.created|updated`, `project.updated`, `customer.updated` (events.md) plus tick `tick-views` (5 min safety net, D-plan-3 poll). Algorithm per workspace batch:
