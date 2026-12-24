@@ -165,7 +165,7 @@ ISO-8601 durations: `P[n]Y[n]M[n]W[n]D[T[n]H[n]M[n]S]`; leading `-` = past. Reso
 Status: IMPLEMENTED. Each rule below is tagged "Michael's call, derived from B93" (not an owner answer; the owner ruled twice that `Validate` is not tightened: Dec 21 B89, Dec 23 B91). Items marked DOC GAP are recorded for Michael.
 - **Duration cap (Michael's call, derived from B93).** At `Validate`, and in the QL parser, only the years part is capped: years <= 100 (`MaxDurationYears`). Months, weeks, days and time parts are not capped at `Validate`.
 - **Resolution range (Michael's call, derived from B93).** At resolution, the resolved instant and its civil date must have a year in 1..9999, both in UTC and in the workspace time zone. A relative value outside it gives `filter.bad_duration`; an absolute date or datetime outside it gives `filter.bad_value`. The pinned `Now` must itself be in range.
-- **DOC GAP (Michael's call, derived from B93).** `Validate` accepts year-0 absolute dates that resolution rejects. `Validate` is not tightened (B89, B91). The alternative is listed as a stub in `docs/build/PENDING-ALTERNATIVES.md`.
+- **DOC GAP (Michael's call, derived from B93).** `Validate` accepts year-0 absolute dates that resolution rejects. `Validate` is not tightened (B89, B91). The alternative is listed as PA-3 (pending owner direction, no switch) in `docs/build/PENDING-ALTERNATIVES.md`.
 - **Week start (Michael's call, derived from B93).** There is no week-start setting and no `this week` token. Implemented: none.
 - **DST (Michael's call, derived from B93).** Day arithmetic (years, months, weeks, days) runs in local wall-clock time through Go `time.Date`; a gap or overlap follows Go semantics. Hours, minutes and seconds are exact elapsed time.
 - **Part order (Michael's call, derived from B93).** Months first, then days, then exact time (java.time-like).
@@ -1301,7 +1301,7 @@ Status: IMPLEMENTED. Items tagged "Michael's call, derived from B93" are his rea
 - **`ci_only` titles.** `contains` and `notContains` are case-insensitive.
 - **Dates.** Date columns compare as `YYYY-MM-DD` in the workspace time zone. On a datetime, `lt/lte/gt/gte` compare the instant; `eq`/`neq` use the whole-day range.
 - **Relations.** A missing to-one relation does not match. A to-many with the key present and nil is the empty set (`every` true, `none` true, `some` false); with the key absent it is Unknown.
-- **References.** A key without a Resolver is `ErrUnknownReference` (a plain Go error today, no code: see the proposal in `docs/build/lanes/C/DECISIONS.md`, Dec 25 2026); a hidden reference is an empty set.
+- **References.** A key without a Resolver is `ErrUnknownReference` (a sentinel whose text is `filter.unknown_reference`, but no `Code*` constant or response mapping yet: see the proposal in `docs/build/lanes/C/DECISIONS.md`, Dec 25 2026); a hidden reference is an empty set.
 - **DOC GAP: custom-field `me`.** The registry does not keep the custom-field type, so a custom select option literally named `me` is read as the viewer.
 - **DOC GAP: sem-cases.** "Go evaluator equals SQL on sem-cases" completes with F07-U04 (compiler) and F07-U10 (conformance suite). The fixtures are Go test data today (`internal/filter/testdata/sem-cases-issue.jsonl`, `sem-ds-small.json`); F07-U10 moves them to `contract/conformance/query/`.
 

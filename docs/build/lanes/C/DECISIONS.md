@@ -7,25 +7,27 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
-### Dec 25 2026: missing filter codes (PROPOSAL)
+### Dec 25 2026: missing filter codes (PROPOSAL) [OWNER]
 
-Status: PROPOSAL, not approved. Needs Michael's call. No owner answer exists on these two codes.
+Status: PROPOSAL, not approved. [OWNER] because it changes the approved count of the code table (B88-CODETABLE1: 85 rows). Needs Michael's call and the owner's approval of the count. No owner answer exists on it.
 
-Two codes are named in F07 but have no constant in `internal/filter/errors.go`.
+State at api origin/main (checked Dec 25 2026):
+- `internal/filter/errors.go` has the `Code*` constants for G1 to G10 and others (`CodeUnknownField` to `CodeBadDuration`, `CodeBadValue`, `CodeTooManyValues`, plus the generic `CodeInvalid`, `CodeTooLong`). It has NO `CodeUnknownReference` and NO `CodeMeUnavailable`.
+- `internal/filter/service_values.go` has `ErrUnknownReference = errors.New("filter.unknown_reference")`: the error text IS the code string, but it is a sentinel error, not a `Code*` constant, and nothing maps it to a problem response or `FieldError` code.
+- The same file has `ErrMeUnavailable = errors.New("filter: me is unavailable")`: NO code string at all. Only the i18n key `filter.error.me_unavailable` (F07 9.5) exists, named in a comment.
 
 | | `filter.unknown_reference` | `filter.me_unavailable` |
 |---|---|---|
 | What | a reference such as `assignee.eq:<key>` does not resolve (and the viewer can read the target, F07 4.3) | `me` used with no viewer (share-link guest) |
-| Today | the Go error `ErrUnknownReference` carries the text with no code | exists only as the i18n key `filter.error.me_unavailable` |
-| Proposed code string | `filter.unknown_reference` | `filter.me_unavailable` |
-| HTTP | 422 `validation_failed` (semantic: the document is well formed but a value does not resolve). Note: table G rows G1 to G10 say 400; they are syntactic and structural. | none as an error: F07 RULE-8 makes it a warning in the response, and `me` evaluates empty. If a surface ever needs it as an error, 422 for the same reason. |
-| Where used | F07-U03 values resolution (the Resolver step); F07-U02 `Validate` wiring later | the same two places (warning list) |
-| i18n key | `errors.filter.unknown_reference.message` per the decided scheme (generic field codes are `errors.field.<code>`). F07 9.5 lists `filter.error.<code>` for the existing filter codes, so the two spellings differ: Michael to say which one wins for filter codes | `errors.filter.me_unavailable.message` (same question; the key `filter.error.me_unavailable` exists in F07 9.5) |
+| Missing | a `CodeUnknownReference = "filter.unknown_reference"` constant in `errors.go`, and the mapping from `ErrUnknownReference` to a problem response | a code string (`CodeMeUnavailable = "filter.me_unavailable"`), a constant, and a warning (or error) mapping from `ErrMeUnavailable` |
+| HTTP | 422 `validation_failed` (semantic: well formed, a value does not resolve). G1 to G10 say 400 (syntactic and structural). Michael to choose | warning in the response per F07 RULE-8 (`me` evaluates empty); if ever an error, 422 for the same reason |
+| Where used | F07-U03 values resolution (Resolver step); F07-U02 `Validate` wiring later | same two places |
+| i18n key | `errors.filter.unknown_reference.message` per the decided scheme (generic field codes are `errors.field.<code>`); F07 9.5 uses `filter.error.<code>`: Michael to say which spelling wins for filter codes | `errors.filter.me_unavailable.message` (same question; `filter.error.me_unavailable` exists in F07 9.5) |
 | Documented | F07 4.3 and F07b RULE-14 | F07 RULE-8 and 9.5 |
 
-**Counts.** Both codes are already documented in F07 (4.3, RULE-8), and table G is "documented, no approval needed". Adding them as G11 and G12 changes table G from 10 to 12 rows and the whole table from 85 to 87 rows. Because they are documented, no `[OWNER]` tag is needed for the codes; the count change only needs to be recorded. The 422 status and the i18n spelling are new and are Michael's call.
+**Count change [OWNER].** Adding both as G11 and G12 takes table G from 10 to 12 rows and the approved table from 85 to 87 rows. The codes are already documented in F07 (4.3, RULE-8), so they are not new behaviour, but the approved count changes, and per PARALLEL-LANES section 2a rule 4 a count change goes to the owner queue.
 
-**Question for Michael (proposal).** May lane C add `filter.unknown_reference` (422) and `filter.me_unavailable` (warning only) as G11 and G12 with constants in `internal/filter/errors.go`, and use `errors.filter.<code>.message` for the i18n keys? Recommendation: yes. Both are already documented, so no owner approval is needed, only the count update (87 rows) and the choice between `errors.filter.*` and `filter.error.*` for the key spelling (recommend the decided `errors.*` scheme and a one-time rename of the F07 9.5 list).
+**Question for Michael (proposal; he decides whether to take it to the owner).** May lane C add `CodeUnknownReference` and `CodeMeUnavailable` constants in `internal/filter/errors.go` with the response mapping, as G11 and G12 (table 85 to 87 rows), using 422 for `filter.unknown_reference` and `errors.filter.<code>.message` for the i18n keys? Recommendation: yes, add them. Both are already documented in F07 4.3 and RULE-8, so the codes are not new behaviour; the owner is asked only because the approved count changes. Also decide the HTTP status (422 versus the 400 of G1 to G10) and the i18n spelling (`errors.filter.*` versus `filter.error.*`).
 
 ### Dec 23 2026: B67-PLATFORM1 audit class for platform-job gap crossings (APPROVED, owner, Dec 24 2026, B95-GAPAUDIT1)
 
