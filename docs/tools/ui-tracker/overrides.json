@@ -4,7 +4,8 @@
     "ui#37 F26-U11 sync engine host (worker, RPC, crash restart)",
     "ui#38 F26-U12 adapter registry and core adapters",
     "ui#39 F26-U21 slice 1: resolveSidebar and sidebar customise (shell, no mock page row)",
-    "ui#40 UIKIT-primitives group 1 (rows below)"
+    "ui#40 UIKIT-primitives group 1 (rows below)",
+    "ui#41 UIKIT-forms group 2"
   ],
   "pages": {},
   "components": {
@@ -75,6 +76,47 @@
     "Tooltip": {
       "status": "done",
       "pr": "ui#40",
+      "data": "n/a (no API)"
+    },
+    "Input": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "Textarea": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "Select": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)",
+      "note": "Done in ui#41; multi-select/search is Picker's job."
+    },
+    "Checkbox": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "Radio": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "RadioGroup": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "Switch": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "FormField": {
+      "status": "done",
+      "pr": "ui#41",
       "data": "n/a (no API)"
     }
   }
