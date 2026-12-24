@@ -7,6 +7,14 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 25 2026: F05-U03 storage boundary and scan conflict (QB-5; OWNER)
+
+**Michael's process call, not owner approval:** U03 may proceed only as an inert, non-production, fail-closed storage slice with independently reviewed structural constraints. No caller may treat its table as authorization; no privileged bypass, broad grant or download use. Production reference binding and use await owner words. The eventual U03 PR updates the shared role test that currently asserts the table is absent and names that change; lane A was notified in STATUS.
+
+**OWNER, one security/scan question:** F05 RULE-2 requires embedded files to be clean or skipped, while RULE-32a permits an editor's own pending pasted image. Proposed reconciliation A, not decided: use a per-file binding invariant (first reference is unattached and uploaded by the actor; later references require existing readable access) while preserving the clean/skipped customer-download gate. Whether and how the uploader's own pending pasted image may be saved, and the production binding, visibility, grant and scan rules, remain unresolved.
+
+**Security review conditions, unresolved:** actor-scoped RLS can hide existing references, so visible-row absence does not prove a file is unattached. All attachment, rich-text and purge writers need a race-safe invariant across surfaces; comment moves, deletion and visibility changes must preserve the correct issue/workspace binding and prevent stale references from authorizing access. No implementation mechanism or new access rule is approved by this note.
+
 ### Dec 25 2026: SystemMoveStatus security boundary (QB-1, Michael's derived call; design only)
 
 **Status.** Michael chose option A as the implementation of B95 and B96: bind authority to the live queue claim, job kind, workspace and write transaction, with stale-claim fencing and negative tests. This is Michael's derived call, **not new owner words**. The privileged path is limited to `status_deletion.run` and `workflow.rebind_run` through `SystemMoveStatus`; no general system-actor privilege. Michael routes the queue and definer work to lane A and callers to lane C. The interface and database mechanism below remain open for design and review; no new grants, policies or implementation are approved here.
