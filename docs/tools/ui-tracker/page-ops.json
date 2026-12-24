@@ -1,0 +1,436 @@
+{
+  "_help": "page id -> contract path prefixes the page needs. '=/x' exact path, 'file:x.yaml' every operation of a contract file, otherwise prefix match on the path without /v1. 'none:<why>' = no API needed. 'missing:<why>' = no contract operations exist yet.",
+  "inbox": [
+    "missing:notifications-realtime contract is a placeholder (F17)"
+  ],
+  "my-issues": [
+    "/me/issues"
+  ],
+  "team-issues": [
+    "/issues/query",
+    "/issues/filter-schema",
+    "/issue-views",
+    "/teams/{team_key}/issue-tabs",
+    "=/issues/reorder",
+    "/filters/registry",
+    "=/views/{id}/me-display"
+  ],
+  "issue-detail": [
+    "file:issue-detail.yaml",
+    "=/issues/{ref}",
+    "/issues/{ref}/sub-issues",
+    "/issues/{ref}/relations",
+    "/issues/{ref}/subscribers",
+    "/issues/{ref}/assignees",
+    "/issues/{ref}/sla"
+  ],
+  "reviews": [
+    "file:reviews.yaml"
+  ],
+  "review-detail": [
+    "file:reviews.yaml"
+  ],
+  "home": [
+    "/me/home",
+    "/admin/home-layout",
+    "/me/favorites",
+    "=/me/navigation"
+  ],
+  "triage": [
+    "/teams/{team_id}/triage",
+    "/issues/{ref}/triage"
+  ],
+  "search": [
+    "/search",
+    "/filters/parse",
+    "/filters/validate",
+    "/filters/suggest",
+    "/filters/registry"
+  ],
+  "views": [
+    "file:views-search.yaml"
+  ],
+  "view-detail": [
+    "file:views-search.yaml",
+    "=/views/{id}/me-display"
+  ],
+  "projects": [
+    "=/projects",
+    "=/projects/{id}",
+    "/project-labels"
+  ],
+  "team-projects": [
+    "=/projects",
+    "/project-labels"
+  ],
+  "project-detail": [
+    "file:projects.yaml"
+  ],
+  "cycles": [
+    "/cycles",
+    "/teams/{team_id}/cycle-stats"
+  ],
+  "roadmap": [
+    "/roadmap"
+  ],
+  "releases": [
+    "/releases",
+    "/versions"
+  ],
+  "customers": [
+    "=/customers",
+    "=/customers/groups",
+    "/customer-tiers",
+    "=/customers/import"
+  ],
+  "customer-detail": [
+    "/customers/{customer_id}",
+    "/customer-merges"
+  ],
+  "customer-requests": [
+    "/customer-requests",
+    "/demand",
+    "=/customers/{customer_id}/requests"
+  ],
+  "support-queue": [
+    "missing:support-desk contract is a placeholder (F16)"
+  ],
+  "support-workspace": [
+    "missing:support-desk contract is a placeholder (F16)"
+  ],
+  "support-csat": [
+    "missing:support-desk contract is a placeholder (F16)"
+  ],
+  "support-canned": [
+    "missing:support-desk contract is a placeholder (F16)"
+  ],
+  "support-macros": [
+    "missing:support-desk contract is a placeholder (F16)"
+  ],
+  "dashboards": [
+    "missing:dashboards contract is a placeholder (F23)"
+  ],
+  "dashboard-detail": [
+    "missing:dashboards contract is a placeholder (F23)"
+  ],
+  "reports": [
+    "missing:dashboards contract is a placeholder (F23); mock aliases to /dashboards"
+  ],
+  "admin-workspace": [
+    "missing:no workspace settings contract (config placeholder, F03); mock aliases to admin-workspace-general"
+  ],
+  "admin-terminology": [
+    "missing:no workspace settings contract (config placeholder, F03)"
+  ],
+  "admin-regional": [
+    "missing:no workspace settings contract (config placeholder, F03)"
+  ],
+  "admin-team": [
+    "missing:no teams contract operations (only team-scoped sub-resources)"
+  ],
+  "admin-blueprints": [
+    "missing:no blueprints contract operations"
+  ],
+  "admin-branding": [
+    "missing:no branding contract operations"
+  ],
+  "admin-fields": [
+    "/fields",
+    "/field-configs",
+    "/field-change-jobs",
+    "/issues/{id}/field-config",
+    "/teams/{id}/create-config",
+    "/teams/{id}/role-defaults",
+    "/projects/{id}/role-defaults"
+  ],
+  "admin-labels-components-versions": [
+    "/labels",
+    "/components",
+    "/versions"
+  ],
+  "admin-workspace-general": [
+    "missing:no workspace settings contract (config placeholder, F03)"
+  ],
+  "admin-teams": [
+    "missing:no teams contract operations"
+  ],
+  "admin-repos": [
+    "/review-settings",
+    "/review-repos",
+    "/git/repo-links",
+    "/teams/{team_id}/git/status-mappings"
+  ],
+  "admin-members": [
+    "/members",
+    "/invitations",
+    "=/seats",
+    "/invite",
+    "=/workspace/ownership-transfer",
+    "/organizations"
+  ],
+  "admin-roles": [
+    "/roles",
+    "=/permissions",
+    "/role-assignments",
+    "=/me/permissions"
+  ],
+  "admin-groups": [
+    "/groups"
+  ],
+  "admin-auth": [
+    "missing:auth contract is a placeholder (F01)"
+  ],
+  "admin-customers": [
+    "/customer-tiers",
+    "/customers/health-config",
+    "=/customers/display-settings",
+    "=/customers/fx-rates",
+    "/customers/import"
+  ],
+  "admin-access-tools": [
+    "/access-requests",
+    "/elevations",
+    "/access-reviews",
+    "/view-as",
+    "=/authz/explain"
+  ],
+  "admin-security-levels": [
+    "missing:F22 contract is a placeholder"
+  ],
+  "admin-security-policy": [
+    "missing:F22 contract is a placeholder"
+  ],
+  "admin-issue-types": [
+    "/issue-types",
+    "/teams/{id}/issue-types"
+  ],
+  "admin-workflows": [
+    "/workflows",
+    "/statuses",
+    "/gate-types",
+    "/status-deletion-plans",
+    "/teams/{id}/transitions"
+  ],
+  "admin-statuses": [
+    "/statuses",
+    "/status-deletion-plans"
+  ],
+  "admin-rules": [
+    "/rules"
+  ],
+  "admin-webhooks": [
+    "/webhooks"
+  ],
+  "admin-integrations": [
+    "=/integrations",
+    "/integrations/",
+    "/channel-routes",
+    "/issues/{id}/chat"
+  ],
+  "admin-api-keys": [
+    "/api-keys"
+  ],
+  "admin-oauth-apps": [
+    "/oauth-apps",
+    "/oauth-grants"
+  ],
+  "admin-mcp": [
+    "file:developer-platform.yaml"
+  ],
+  "admin-api-usage": [
+    "/workspace/usage"
+  ],
+  "admin-import": [
+    "missing:F21 contract is a placeholder"
+  ],
+  "admin-export": [
+    "missing:F21 contract is a placeholder"
+  ],
+  "admin-audit": [
+    "missing:F22 contract is a placeholder"
+  ],
+  "admin-retention": [
+    "missing:F22 contract is a placeholder"
+  ],
+  "admin-glossary": [
+    "missing:translation contract is a placeholder (F24)"
+  ],
+  "admin-translation": [
+    "missing:translation contract is a placeholder (F24)"
+  ],
+  "admin-sla": [
+    "/sla",
+    "=/issues/{issue_id}/sla"
+  ],
+  "admin-calendars": [
+    "/sla/calendars",
+    "/sla/holiday-presets",
+    "/sla/calendar-assignments"
+  ],
+  "admin-escalations": [
+    "/sla/policies",
+    "=/sla/pause-rules"
+  ],
+  "initiatives": [
+    "missing:no initiatives contract operations"
+  ],
+  "initiative-detail": [
+    "missing:no initiatives contract operations"
+  ],
+  "admin-initiatives": [
+    "missing:no initiatives contract operations"
+  ],
+  "admin-templates": [
+    "/templates"
+  ],
+  "admin-project-statuses": [
+    "missing:no project-status contract operations"
+  ],
+  "admin-project-labels": [
+    "/project-labels"
+  ],
+  "admin-project-updates": [
+    "/projects/{id}/updates"
+  ],
+  "admin-project-templates": [
+    "/project-templates"
+  ],
+  "admin-doc-templates": [
+    "/doc-templates"
+  ],
+  "admin-asks": [
+    "missing:no asks contract operations"
+  ],
+  "admin-notifications": [
+    "missing:notifications-realtime contract is a placeholder (F17)"
+  ],
+  "admin-plan": [
+    "=/workspace/entitlements",
+    "/workspace/usage",
+    "/billing"
+  ],
+  "admin-billing": [
+    "/billing",
+    "=/workspace/entitlements",
+    "/workspace/usage"
+  ],
+  "plan-usage": [
+    "=/workspace/entitlements",
+    "/workspace/usage"
+  ],
+  "billing": [
+    "/billing"
+  ],
+  "admin-sync": [
+    "missing:sync admin has no contract operations"
+  ],
+  "preferences": [
+    "missing:preferences contract is a placeholder (shell, F26)"
+  ],
+  "preferences-account": [
+    "missing:preferences contract is a placeholder (shell, F26)"
+  ],
+  "preferences-shortcuts": [
+    "missing:preferences contract is a placeholder (shell, F26)"
+  ],
+  "preferences-notifications": [
+    "missing:notifications-realtime contract is a placeholder (F17)"
+  ],
+  "preferences-code": [
+    "=/me/review-preferences"
+  ],
+  "preferences-connected": [
+    "/me/connected-accounts",
+    "/me/review-accounts"
+  ],
+  "settings": [
+    "none:redirect to preferences"
+  ],
+  "settings-planned": [
+    "none:static planned-item page"
+  ],
+  "new-issue": [
+    "=/issues",
+    "=/issues/similar",
+    "/drafts",
+    "=/templates",
+    "=/teams/{team_id}/create-context"
+  ],
+  "onboarding": [
+    "missing:no onboarding contract operations"
+  ],
+  "forbidden": [
+    "none:static error page"
+  ],
+  "kb": [
+    "/kb/"
+  ],
+  "kb-site": [
+    "/kb/public-site",
+    "/public/v1/kb"
+  ],
+  "docs": [
+    "/documents",
+    "/docs/mode-switch"
+  ],
+  "portal-tickets": [
+    "=/me/tickets",
+    "=/me/ticket-form"
+  ],
+  "portal-new": [
+    "=/me/ticket-form",
+    "=/me/tickets"
+  ],
+  "portal-ticket": [
+    "=/me/tickets"
+  ],
+  "portal-kb": [
+    "/public/v1/kb"
+  ],
+  "instance-console": [
+    "=/instance/health",
+    "=/instance/usage",
+    "=/instance/settings"
+  ],
+  "instance-workspaces": [
+    "/instance/workspaces",
+    "/instance/plans"
+  ],
+  "instance-licences": [
+    "/instance/license"
+  ],
+  "instance-ban-preview": [
+    "missing:no ban-preview contract operations"
+  ],
+  "instance-abuse": [
+    "missing:no abuse contract operations"
+  ],
+  "instance-automation": [
+    "missing:no instance automation contract operations"
+  ],
+  "instance-vouchers": [
+    "/instance/vouchers"
+  ],
+  "instance-jobs": [
+    "missing:ops contract is a placeholder (F27)"
+  ],
+  "instance-health": [
+    "=/instance/health",
+    "=/health"
+  ],
+  "hub": [
+    "none:static design docs"
+  ],
+  "diagrams": [
+    "none:static design docs"
+  ],
+  "diagram-view": [
+    "none:static design docs"
+  ],
+  "design-map": [
+    "none:static design docs"
+  ],
+  "drafts": [
+    "/drafts"
+  ]
+}

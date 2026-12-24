@@ -1,0 +1,26 @@
+{
+  "_help": "status: in progress | done. pr: e.g. ui#40. Keys are mock page ids and ui-kit component names.",
+  "merged_ui_prs": [
+    "ui#37 F26-U11 sync engine host (worker, RPC, crash restart)",
+    "ui#38 F26-U12 adapter registry and core adapters",
+    "ui#39 F26-U21 slice 1: resolveSidebar and sidebar customise (shell, no mock page row)"
+  ],
+  "pages": {},
+  "components": {
+    "StatusScreen": {
+      "note": "Partial overlap: platform/errors/ErrorFallback."
+    },
+    "SortableList": {
+      "note": "Partial overlap: platform/dnd hooks."
+    },
+    "Kbd": {
+      "note": "Partial overlap: platform/keymap ChordHint."
+    },
+    "ShortcutRow": {
+      "note": "Partial overlap: platform/keymap chord utils."
+    },
+    "Prose": {
+      "note": "Partial overlap: platform/sanitize."
+    }
+  }
+}
