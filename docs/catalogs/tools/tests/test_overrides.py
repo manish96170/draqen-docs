@@ -47,6 +47,22 @@ class OverrideTests(unittest.TestCase):
         self.assertIn("unknown consumer code CX", errs[0][2])
         self.assertEqual(m["member.joined"]["consumers_other"], "RT billing (seat count)")
 
+    def test_leading_valid_markers_pass(self):
+        _, errs = merge.apply_overrides(base(), [(SRC, 5, "member.joined", {"consumers_other": "RT CI AU billing (seat count)"})])
+        self.assertEqual(errs, [])
+
+    def test_unknown_leading_marker_fails(self):
+        _, errs = merge.apply_overrides(base(), [(SRC, 5, "member.joined", {"consumers_other": "CI ZZ billing"})])
+        self.assertIn("unknown consumer code ZZ", errs[0][2])
+
+    def test_all_caps_prose_after_lowercase_word_is_legal(self):
+        _, errs = merge.apply_overrides(base(), [(SRC, 5, "member.joined", {"consumers_other": "CI billing API"})])
+        self.assertEqual(errs, [])
+
+    def test_all_caps_prose_directly_after_markers_is_a_marker(self):
+        _, errs = merge.apply_overrides(base(), [(SRC, 5, "member.joined", {"consumers_other": "CI API billing"})])
+        self.assertIn("unknown consumer code API", errs[0][2])
+
 
 if __name__ == "__main__":
     unittest.main()

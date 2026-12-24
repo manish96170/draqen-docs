@@ -871,6 +871,18 @@ def infer_emitters(merged):
 CONSUMER_CODES = {"RT", "AN", "SY", "SLA", "IX", "RU", "PS", "CI", "VM", "VZ", "AU", "SIEM"}
 
 
+def leading_markers(cell):
+    """Marker tokens of an Other consumers cell: the leading run of space separated tokens that are exactly 2-4 capital letters.
+    The first other token starts the prose, which is not validated. So an all-caps prose word directly after the markers
+    ('CI API billing') counts as a marker and is rejected; put prose first ('CI billing API') to keep it legal."""
+    out = []
+    for tok in cell.split():
+        if not re.fullmatch(r"[A-Z]{2,4}", tok):
+            break
+        out.append(tok)
+    return out
+
+
 def apply_overrides(emerged, overrides):
     """Apply `Event | Emitter | ...` fix-file overrides. Returns (applied, errors); errors are (event, kind, message)."""
     applied, errs, seen = [], [], {}
@@ -884,7 +896,7 @@ def apply_overrides(emerged, overrides):
                 errs.append((e, "override", "duplicate override of %s (%s:%d, first at %s)" % (fld, src.name, ln, seen[(e, fld)])))
                 bad = True
             seen[(e, fld)] = "%s:%d" % (src.name, ln)
-        for tok in re.findall(r"\b[A-Z]{2,4}\b", vals.get("consumers_other", "")):
+        for tok in leading_markers(vals.get("consumers_other", "")):
             if tok not in CONSUMER_CODES:
                 errs.append((e, "override", "unknown consumer code %s in Other consumers override (%s:%d)" % (tok, src.name, ln)))
                 bad = True
