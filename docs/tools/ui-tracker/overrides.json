@@ -6,7 +6,8 @@
     "ui#39 F26-U21 slice 1: resolveSidebar and sidebar customise (shell, no mock page row)",
     "ui#40 UIKIT-primitives group 1 (rows below)",
     "ui#41 UIKIT-forms group 2",
-    "ui#42 UIKIT-overlays group 3"
+    "ui#42 UIKIT-overlays group 3",
+    "ui#43 UIKIT-lists group 4"
   ],
   "pages": {},
   "components": {
@@ -14,7 +15,10 @@
       "note": "Partial overlap: platform/errors/ErrorFallback."
     },
     "SortableList": {
-      "note": "Partial overlap: platform/dnd hooks."
+      "note": "Partial overlap: platform/dnd hooks.",
+      "status": "done",
+      "pr": "ui#43",
+      "data": "n/a (no API)"
     },
     "Kbd": {
       "note": "Done in ui#40; platform/keymap ChordHint is separate.",
@@ -145,6 +149,28 @@
       "status": "done",
       "pr": "ui#42",
       "data": "n/a (no API)"
+    },
+    "SimpleTable": {
+      "status": "done",
+      "pr": "ui#43",
+      "data": "n/a (no API)"
+    },
+    "DataTable": {
+      "status": "done",
+      "pr": "ui#43",
+      "data": "n/a (no API)",
+      "note": "Done in ui#43; cell-level grid nav, inline edit, pinned/reorder columns deferred."
+    },
+    "VirtualList": {
+      "status": "done",
+      "pr": "ui#43",
+      "data": "n/a (no API)"
+    },
+    "TreeView": {
+      "status": "done",
+      "pr": "ui#43",
+      "data": "n/a (no API)",
+      "note": "Done in ui#43; virtualisation deferred."
     }
   }
 }
