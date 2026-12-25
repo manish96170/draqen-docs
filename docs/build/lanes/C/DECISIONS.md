@@ -7,6 +7,27 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 25 2026: F04 BatchSetCycle needed by F11-03 (note for lane B)
+Michael's call QC-13, derived from B93 (option A). Source: api #287 (F11-03, PARTIAL, merged). Lane B (Chanel) can pick this up unchanged; the request is added to the lane B TODO by Michael, not by this note.
+- **Port the cycles module needs from F04** (consumer-defined in `internal/cycles/ports_complete.go`; the issues module implements it):
+```go
+type IssueMover interface {
+    BatchSetCycle(ctx context.Context, tx db.Tx, ws uuid.UUID, ids []uuid.UUID, from uuid.UUID, to *uuid.UUID,
+        reason string, changeGroup uuid.UUID) (MoveResult, error)
+}
+type MoveResult struct { Moved int; Failed []MoveFailure }
+type MoveFailure struct { IssueID uuid.UUID; Code string }
+```
+- **Semantics:** runs on the caller's `tx` (no own transaction). Moves only issues of `ws` whose `cycle_id = from`; any other id is returned in `Failed` with code `not_in_cycle` (never an error). `to == nil` clears the cycle (backlog). An error aborts the whole completion. Visibility is checked and issue events are emitted (`issue_events`, `issue.cycle_changed` with `reason`, `rollover` here) with the shared `changeGroup` (undo F11-04 uses it); `issues.cycle_id` is written and the version bumped. Up to 200 ids synchronously (RULE-11); the rollover job (F11-05) calls it in chunks of 500.
+- **Difference from the doc signature** (`ids, cycleID, reason, changeGroup`): adds `ws` and `from`. `from` is the guard that makes undo and a job re-run safe.
+- **How cycles uses it:** `Service.Complete` (<= 200 unfinished issues, in the request) and the F11-05 job handler call it per action group. `completeCycle` is designed, not mounted, until the mover is wired (`WithCompletions`, `WithMover`, boot) and idempotency replay is added (IdempotencyModule, pattern api #265, #273, #285). Without the mover, completions, and job enqueuer, `Complete` fails closed (`ErrNoMover`, 503).
+- **Async design as implemented (contract for F11-05):**
+  - `Complete` reads at most 201 unfinished issues (probe `LIMIT 201`) under the cycle row lock (`FOR UPDATE`).
+  - At 201 or more it reads nothing more and, in ONE transaction: inserts the `cycle_completions` header (target, requested-by, `undo_until`, pending summary `{"pending":true,"default_action":...}` with no `v` key); inserts `cycle_completion_items` only for explicit overrides (at most 5000, validated by one bounded `id = ANY` query); enqueues one `planning.cycle_rollover` job (payload: cycle id and completion id only; dedupe key per completion).
+  - The cycle stays open. A second complete while the header is pending (completion row without `v`, not undone) answers 409.
+  - The job handler (F11-05) enumerates unfinished issues in keyset chunks, applies the header default action to issues without an item, calls `BatchSetCycle`, and sets `v` in the summary when done.
+  - No unique "active plan" index exists; the cycle row lock serialises requests.
+
 ### Dec 25 2026: F15 SLA port needed by F06-16 (note for lane E)
 Michael's call QC-12, derived from B93. Source: api #283 (F06-16, PARTIAL, merged). Lane E (Denis) can pick this up unchanged.
 - **Port the adapter needs from F15** (consumer-defined in `internal/workflow/slaadapter`):
