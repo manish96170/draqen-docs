@@ -1,6 +1,6 @@
 # Mock-to-real tracker (generated)
 
-Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `e84fcc5f`, ui `c7dabec1` (origin/main of each when generated).
+Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `48da6540`, ui `0e125567` (origin/main of each when generated).
 
 One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit component (153, from `COMPONENTS.md`). It replaces the one-time `GAP-LIST.md` (kept for the Dec 24 findings it records).
 
@@ -25,9 +25,10 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 - ui#45 UIKIT-glyphs group 6
 - ui#46 UIKIT-pickers group 7
 - ui#47 F26-U21 slice 2: history store, clock popover, CustomerLayout (shell, no mock page row); bindRoot fix (writes lang/dir only on locale change)
+- ui#48 UIKIT-rows group 8
 
 ## Totals
-Rows by real UI status: done: 47, not started: 222. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
+Rows by real UI status: done: 51, not started: 218. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
 
 | Mock name + location | Real UI status | Contract operations needed | Data today | Next step |
 |---|---|---|---|---|
@@ -156,7 +157,7 @@ Rows by real UI status: done: 47, not started: 222. Pages by next step: build no
 | component `AttrRules`, `src/ui-kit/AttrRules/` | not started | none (no API) | n/a | build now |
 | component `Avatar`, `src/ui-kit/Avatar/` | done (ui#40) | none (no API) | n/a | build now |
 | component `Banner`, `src/ui-kit/Banner/` | done (ui#44) | none (no API) | n/a | build now |
-| component `Board`, `src/ui-kit/Board/` | not started | none (no API) | n/a | build now |
+| component `Board`, `src/ui-kit/Board/` | done (ui#48) Done in ui#48; virtualised columns, touch drag, autoscroll, drag overlay deferred. | none (no API) | n/a | build now |
 | component `BottomTabBar`, `src/ui-kit/BottomTabBar/` | not started | none (no API) | n/a | build now |
 | component `Breadcrumbs`, `src/ui-kit/Breadcrumbs/` | not started | none (no API) | n/a | build now |
 | component `Button`, `src/ui-kit/Button/` | done (ui#40) | none (no API) | n/a | build now |
@@ -170,7 +171,7 @@ Rows by real UI status: done: 47, not started: 222. Pages by next step: build no
 | component `CodeBlock`, `src/ui-kit/CodeBlock/` | not started | none (no API) | n/a | build now |
 | component `CodeThemePicker`, `src/ui-kit/CodeThemePicker/` | not started | none (no API) | n/a | build now |
 | component `ColorSwatchPicker`, `src/ui-kit/ColorSwatchPicker/` | not started | none (no API) | n/a | build now |
-| component `CommentThread`, `src/ui-kit/CommentThread/` | not started | none (no API) | n/a | build now |
+| component `CommentThread`, `src/ui-kit/CommentThread/` | done (ui#48) Done in ui#48; rich text, mentions, attachments, edit/replies deferred. | none (no API) | n/a | build now |
 | component `CommitFilter`, `src/ui-kit/CommitFilter/` | not started | none (no API) | n/a | build now |
 | component `ConsentDialog`, `src/ui-kit/ConsentDialog/` | not started | none (no API) | n/a | build now |
 | component `ContrastCheck`, `src/ui-kit/ContrastCheck/` | not started | none (no API) | n/a | build now |
@@ -208,7 +209,7 @@ Rows by real UI status: done: 47, not started: 222. Pages by next step: build no
 | component `IntegrationCard`, `src/ui-kit/IntegrationCard/` | not started | none (no API) | n/a | build now |
 | component `IssueCard`, `src/ui-kit/IssueCard/` | done (ui#46) | none (no API) | n/a | build now |
 | component `IssueFields`, `src/ui-kit/IssueFields/` | done (ui#46) | none (no API) | n/a | build now |
-| component `IssueProperties`, `src/ui-kit/IssueProperties/` | not started | none (no API) | n/a | build now |
+| component `IssueProperties`, `src/ui-kit/IssueProperties/` | done (ui#48) | none (no API) | n/a | build now |
 | component `IssueRow`, `src/ui-kit/IssueRow/` | done (ui#46) | none (no API) | n/a | build now |
 | component `Kbd`, `src/ui-kit/Kbd/` | done (ui#40) Done in ui#40; platform/keymap ChordHint is separate. | none (no API) | n/a | build now |
 | component `LargeDoc`, `src/ui-kit/LargeDoc/` | not started | none (no API) | n/a | build now |
@@ -243,7 +244,7 @@ Rows by real UI status: done: 47, not started: 222. Pages by next step: build no
 | component `Radio`, `src/ui-kit/Radio/` | done (ui#41) | none (no API) | n/a | build now |
 | component `Rating`, `src/ui-kit/Rating/` | not started | none (no API) | n/a | build now |
 | component `RefreshIndicator`, `src/ui-kit/RefreshIndicator/` | not started | none (no API) | n/a | build now |
-| component `ReplyComposer`, `src/ui-kit/ReplyComposer/` | not started | none (no API) | n/a | build now |
+| component `ReplyComposer`, `src/ui-kit/ReplyComposer/` | done (ui#48) | none (no API) | n/a | build now |
 | component `ResultList`, `src/ui-kit/ResultList/` | not started | none (no API) | n/a | build now |
 | component `ReviewChecklist`, `src/ui-kit/ReviewChecklist/` | not started | none (no API) | n/a | build now |
 | component `ReviewDisplayMenu`, `src/ui-kit/ReviewDisplayMenu/` | not started | none (no API) | n/a | build now |
