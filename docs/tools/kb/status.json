@@ -137,8 +137,8 @@
   },
   "F11": {
    "built": 4,
-   "in_progress": 2,
-   "not_confirmed": 26,
+   "in_progress": 3,
+   "not_confirmed": 25,
    "status": "partly_built",
    "undecidable": 0,
    "units": 32
@@ -2848,8 +2848,11 @@
    "status": "built"
   },
   "F11:F11-12": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F11",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F11:F11-13": {
    "feature": "F11",
