@@ -6,6 +6,36 @@ Scope: draqen-ui (F26 UI shell, UIKIT component groups, mock-to-real tracker `MO
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 25 2026: UI lane part 2 closed
+Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
+
+**Done (draqen-ui):**
+- ui#48 UIKIT-rows group 8: Board, CommentThread, ReplyComposer, IssueProperties.
+- ui#49 F26-U22 slice 1: prefs client, mock adapter, Preferences page, Appearance section; sidebar customise persists through the mock adapter.
+- ui#50 F26-U23: breakpoints, phone bottom tabs, drawer, tablet rail, mobile Playwright project.
+- Docs: #330 to #340 (claims, tracker updates, decision) and the handoff PR for this entry.
+
+**Claims:** UIKIT-rows merged. F26-U23 merged. F26-U22 stays in-review: slices remain.
+
+**Next 3 units** (see TODO.md):
+1. Boot budget re-split (working label BOOT-split, claim first). Headroom is only 0.41 kB of 32 kB; spec A2 says review below 3 kB. Candidates: http.js, router.js, chord.js, history-store.js, layout-store.js and resolve.js, branding.js.
+2. F26-U22 slice 2: the 7 other Preferences sections, shortcut rebinding UI using F26-U07 findConflicts, reduced customer version, settings-shell side nav.
+3. Remaining mock components per MOCK-TO-REAL-TRACKER.md (102 not started components): run gen.py and pick the next group. Page rows wait on the API.
+Blocked: F26-U13 (F17-U31), F26-U16 (F07-U18), F26-U27 backend not on api main (prefs use a mock adapter and a Demo mode banner).
+
+**Parked:** Dialog aria-label vs aria-labelledby across shadow roots (Drawer fixed in ui#50); tablet Playwright project; filter BottomSheet; card lists; full-screen peek; tablet rail icons; Board virtualised columns and touch drag; rich text and mentions in composers; date/time format and first_weekday are stored-only. Part 1 follow-ups still open: LayerManager, Tooltip shared bubble, icon SVG generator, DataTable cell nav, tree virtualisation, Mod+Z toast binding, SLA ticker, Picker virtualised list, DatePicker presets, kv-backed history.
+
+**Part 2 calls:** QM-2 recorded already (cognitive 20/30 stays). Staff composer visibility defaults to internal when there is no last-used value (F05 last_used). The first-External confirmation chip is replaced by an always-visible hint. Prefs lock-reason copy is a placeholder pending copy review. container-type is not allowed on .dq-root, so the dq-app container sits on .dq-app-mount. The bottom bar is a grid row, not position:fixed. The memory prefs adapter shows "Saved (this session only)".
+
+**Gotchas:**
+- Heavy slot heavy-1 may be held by another lane.
+- The CI impact guard requires every path-scanning test to be mapped in `tools/ci/impact/rules.mjs` PATH_TESTS (learned in ui#50).
+- WebKit e2e cannot run locally.
+- bindRoot fix history: see the part 1 entry.
+- Delete build, coverage, dist, test-results before `npm run lint`.
+- Machine load makes vitest time out: rerun failing files alone.
+- Never merge before checks are green (docs#335 was merged while pending by mistake; kb-index passed afterwards).
+
 ### Dec 25 2026: UI lane part 1 closed
 Facts come from the merged PRs. Counts and rows are unchanged. Calls are "Michael's call, derived from B93" unless marked OWNER.
 
