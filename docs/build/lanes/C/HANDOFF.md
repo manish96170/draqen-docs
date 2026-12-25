@@ -7,6 +7,13 @@ Remaining: ~219 session-days (Dec 9 2026 snapshot). Migration hours 08 to 11.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 25 2026 Simon: addendum (merged, parked, open items)
+Merged `draqen-api` PRs this day: #263 (page cap settings, done Dec 24), #265, #266, #267 (F07-U03), #272 (F07-U07 evaluator), #273 (publish mount), #281 (cursor ring seal). Merged `draqen-docs` PRs: #310 (F07 behaviours, PA-3, filter-codes proposal), #299, #296, #313, #329.
+- **Parked:** api #275 (F07-U04 compiler core), open and NOT merged. Reason: two security review rounds found visibility-carrier bypasses; `visibility.Composed.Where` is exported and `sqlb.Fragment` is open, so a hostile predicate can be forged outside the platform composer. QC-11 (Michael, Dec 25): option A, lane A makes the composed-visibility type non-forgeable; lane C adopts it in FromComposed, then #275 can merge.
+- **Open owner items:** QC-10 [OWNER]: two filter codes 85 -> 87, held by Michael for the owner; no constants or Validate wiring until the owner words it.
+- **Lane A:** non-forgeable `visibility.Composed` (QC-11: unexported fields, constructors only inside `internal/platform/visibility`, typed layer list with the team layer mandatory for non-owners); CURSOR_KEY_REF deployment; `Request.Page()` and `common.yaml` First still 250.
+- **Lane B:** SystemMoveStatus trusted authority (QB-1) for the F06-07 and F06-08 mover with the approved `workflow.gap_crossed` (B95). F06-41 dual-validity window is lane C's and gates rebind.
+- **Next units (lane C):** workflow writes unit (workflow config domain, `workflow.transition_mode` registry wiring, SLA applier F06-16 at boot, archive/restore replay); F06-41; F11-03, F11-09, F11-10; F07-U05 after #275; F07-U10 after U04.
 ### Dec 22 to 24 2026 Simon: F06-11, F06-12, F06-13 partials, 422 status, docs amendments
 Merged `draqen-api` PRs: #247 (F06-11 PARTIAL), #251 (F06-422-status), #259 (F06-12 PARTIAL), #261 (F06-13 PARTIAL). Merged `draqen-docs` PRs: #240 (ETag amendment F06 4.4, page cap 100 per-endpoint, QC-1 decided B91), #243 (F06 4.2.1 to 422), #244 (B67-PLATFORM1 audit class proposal, approved by owner Dec 24 as Option A, recorded by Michael as B95). Claims PRs: #232, #241, #252, #260.
 - **Open lane C:** F06-07 status deletion job and F06-08 rebind mover wait for F04 SystemMoveStatus (not on main); then code the approved audit class `workflow.gap_crossed` with CheckPlatformMove.
