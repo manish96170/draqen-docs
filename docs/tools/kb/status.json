@@ -255,8 +255,8 @@
   },
   "F26": {
    "built": 12,
-   "in_progress": 0,
-   "not_confirmed": 35,
+   "in_progress": 1,
+   "not_confirmed": 34,
    "status": "partly_built",
    "undecidable": 0,
    "units": 47
@@ -5177,8 +5177,11 @@
    "status": "built"
   },
   "F26:F26-U22": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F26",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F26:F26-U23": {
    "feature": "F26",
