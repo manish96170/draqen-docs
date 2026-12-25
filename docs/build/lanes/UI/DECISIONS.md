@@ -5,6 +5,9 @@ Owner: Manish (UI lane). Michael (CEO, no code) consolidates; team and machines:
 Scope: draqen-ui (F26 UI shell, UIKIT component groups, mock-to-real tracker `MOCK-TO-REAL-TRACKER.md`).
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
+## 2026-12-25 Complexity lint limit stays cognitive 20 (src) / 30 (tooling, e2e, config)
+Michael's call, derived from B93 (QM-2 answered): keep the Biome cognitive complexity limits. It is one number in `biome.json`, so a tighter value is a one-line switch later. Alternative B (lower src to 12, about half a day of refactors across about 12 functions) is not built; it is listed as an option only.
+
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
