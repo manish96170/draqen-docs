@@ -7,6 +7,15 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 25 2026: operational delta since docs #332
+
+This delta supersedes the earlier snapshot's scratch-only draft and red-main status; its held owner boundaries remain unchanged. Baseline: docs main `34d4a86e`, API main `a0c7fbe4`.
+
+- **F04-U04 preservation, QB-4 OWNER:** API branch `park/chanel-f04-u04-20261225` is pushed at `3b69d1e60a1be1af522b855d95d4c2a9b4a206d9`, with no PR. **DRAFT / DO NOT MERGE:** participant-hook and Neon retry flaws remain, the resolver is unavailable, and no real database or concurrency tests have been run. This preserves an incomplete seam, not a production implementation; the full unit remains unimplemented and owner-held, with F03-09 and F22 dependencies.
+- **QC-13, lane C routing:** F04 `BatchSetCycle` is requested for up to 200 issue IDs, in the caller transaction, with visibility checks and issue events. Lane C's shared decision does not yet specify the exact signature; coordinate that contract before implementation. This routing approves no new grant.
+- **API CI:** on `a0c7fbe4`, platform checks and all DB shards passed; the separate CI run's non-deploy checks passed or were skipped, while deploy-dev remains waiting and unapproved. Recheck current main and CI before any API merge; do not approve deploy-dev.
+- **QB-12:** lane D has published a non-binding queue-query proposal in its `DECISIONS.md`; lane B must reconcile it with DEC-4 and the actual requirements. F14-44 step 5 remains unconfirmed; no speculative indexes.
+
 ### Dec 25 2026: lane B operational decisions and status (QB-13)
 
 Michael's QB-13 is a process call to record these facts in the lane's ordinary project docs, not an owner approval of security or policy. This dated snapshot qualifies older entries where they conflict. Baseline: docs main `864e9f56`, API main `e84fcc5f`.
