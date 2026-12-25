@@ -7,6 +7,24 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 25 2026: lane B operational decisions and status (QB-13)
+
+Michael's QB-13 is a process call to record these facts in the lane's ordinary project docs, not an owner approval of security or policy. This dated snapshot qualifies older entries where they conflict. Baseline: docs main `864e9f56`, API main `e84fcc5f`.
+
+**API gate.** Main's platform-checks failed lane A's rate-limit `dbtest-shard (0)`; a date-dependent DEFAULT partition fixture is a likely explanation, not a confirmed diagnosis: the actual `tableoid` is not in the log. Do not merge API PRs until main is green; recheck current main and CI before acting. Do not approve deploy-dev.
+
+**Implemented versus claimed.** API #270 merged the `ChangeInput.Changed` port and mock passthrough with green applicable PR checks; docs #305 closed that follow-up claim. The issue writer and production adapter are not implemented; same-status updates can return before required-field evaluation, so enforcement remains open. `SystemMoveStatus` also remains unimplemented: QB-1 calls for lane A/C coordination on live-claim fencing in the write transaction; F06-41 is needed for rebind dual validity.
+
+- **QB-4, OWNER:** F03-09 claim #320 and F04-U04 claim #294 are merged, not production code. LockKey needs reviewed team-row/counter/key-change lock order and private-team authority. Old-key reassignment, same-team alias retake and post-purge retention remain held; an imported alias can collide with a current key hidden by restrictive RLS. The F22 full-visibility provider and F03 locking are dependencies; a seam must fail closed. The U04 draft exists only in session scratch, not a pushed implementation; its participant-hook/retry flaw requires repair and review.
+- **QB-5, OWNER:** F05-U03 claim #301 and design decision #302 are merged, not production code. File binding and scan rules remain held; even an inert slice needs lane A review of parent lifecycle, structural integrity and roles. No download authorization or broad grant follows from the process call.
+- **QB-7, OWNER:** public KB design #304 and claim closure #311 are merged, not helper or wrapper implementation. Verified site authority, grants, race fencing and durability remain held; coordinate with lanes A and D after owner words.
+- **QB-8, OWNER:** identity access design #309 and claim closure #314 are merged, not permission changes. Hold affected annotations and runtime gates pending explicit access decisions.
+- **QB-9, OWNER:** F04-U05 claim #312 and seam note #321 are merged, not production history or revocation. Michael permits only an inert fail-closed slice. Lane A owns the typed metadata and runtime sink seam; the revoke/security-level and visibility boundary needs owner words.
+- **QB-10, OWNER:** seat/invitation design #324 and claim closure #326 are merged, not policy implementation. TIER-4's no cross-workspace pool conflicts with F25; enforcement, weights and event durability remain held.
+- **QB-11, OWNER:** F01 design #325 and claim closure #327 are merged, not authentication changes. DEC-1 conflicts with the F01 assumed role; pre-tenant authority and session lifecycle remain held.
+
+**QB-12, answered process call:** lane D will identify the actual active-SLA and customer-reply queue queries and ordering; reconcile their columns and predicates with DEC-4 and add a reviewed concurrent index only if needed. F14-44 step 5 remains unconfirmed; no speculative indexes. The `invitation_shares.issue_id` composite FK already exists and is validated in API `db/migrations/issues/20261210060900_cross_domain_fks.sql`.
+
 ### Dec 25 2026: F04-U05 issue-event seam (QB-9; design only, OWNER)
 
 **Status.** F04-U05 is claimed (docs #312); this note is design evidence, not implementation or an owner security decision. Michael's QB-9 process call permits only an inert, fail-closed, issues-owned adapter and rollup against the available seam. No direct writes to shared tables, broader grants or bypass; do not claim production history or revocation works. Lane A owns shared typed metadata and `IssueSink` registration for every runtime. After this note merges, Michael routes the revoke/security-level contract as one owner question. No new permission, grant or security rule is approved here.
