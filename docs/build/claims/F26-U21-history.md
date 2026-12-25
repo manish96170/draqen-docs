@@ -4,4 +4,5 @@
 - Session: MANISH
 - Date: 2026-12-25
 - Branch: ui/F26-U21-history-customer
-- Status: claimed
+- Status: merged
+- PR: draqen-ui#47

@@ -23,6 +23,7 @@
   "F13-slug-truncation.md",
   "F14-44-status-fks.md",
   "F14-44.md",
+  "F14-disclosure-fixes.md",
   "F25-instance-role.md",
   "F27-I08-ticks-revert.md",
   "F27-I19-probes.md",
@@ -153,8 +154,8 @@
    "units": 30
   },
   "F14": {
-   "built": 9,
-   "in_progress": 1,
+   "built": 10,
+   "in_progress": 0,
    "not_confirmed": 34,
    "status": "partly_built",
    "undecidable": 0,
@@ -249,8 +250,8 @@
    "units": 54
   },
   "F26": {
-   "built": 11,
-   "in_progress": 1,
+   "built": 12,
+   "in_progress": 0,
    "not_confirmed": 35,
    "status": "partly_built",
    "undecidable": 0,
@@ -3281,11 +3282,11 @@
    "status": "built"
   },
   "F14:U-09": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F14",
-   "status": "in_progress"
+   "status": "built"
   },
   "F14:U-10": {
    "evidence": [
@@ -5159,11 +5160,11 @@
    "status": "not_confirmed"
   },
   "F26:F26-U21": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F26",
-   "status": "in_progress"
+   "status": "built"
   },
   "F26:F26-U22": {
    "feature": "F26",

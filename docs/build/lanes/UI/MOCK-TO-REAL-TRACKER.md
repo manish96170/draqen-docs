@@ -1,6 +1,6 @@
 # Mock-to-real tracker (generated)
 
-Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `a80f0c20`, ui `2a9eda05` (origin/main of each when generated).
+Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `2b2415e7`, ui `c7dabec1` (origin/main of each when generated).
 
 One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit component (153, from `COMPONENTS.md`). It replaces the one-time `GAP-LIST.md` (kept for the Dec 24 findings it records).
 
@@ -10,7 +10,7 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 3. Run `git fetch` in the mock-ui, api and ui checkouts, then `python3 docs/tools/ui-tracker/gen.py --mock-ui <path> --api <path> --ui <path>` and commit the regenerated file.
 
 ## Legend
-- Operation states: mounted = in the api route table (`internal/gen/routes_gen.go`, served by the server); merged, not mounted = in a contract file without the `designed` marker but not in the route table; only designed = contract file is marked `x-draqen-stability: designed` (no handler yet). The api route table has 37 mounted operations.
+- Operation states: mounted = in the api route table (`internal/gen/routes_gen.go`, served by the server); merged, not mounted = in a contract file without the `designed` marker but not in the route table; only designed = contract file is marked `x-draqen-stability: designed` (no handler yet). The api route table has 38 mounted operations.
 - Real UI status comes from the draqen-ui main branch. "build now" for a page still needs the F26 sync and API client plumbing (F26-U13 onward) to read real data.
 
 ## Merged UI PRs not tied to a row
@@ -24,6 +24,7 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 - ui#44 UIKIT-feedback group 5
 - ui#45 UIKIT-glyphs group 6
 - ui#46 UIKIT-pickers group 7
+- ui#47 F26-U21 slice 2: history store, clock popover, CustomerLayout (shell, no mock page row); bindRoot fix (writes lang/dir only on locale change)
 
 ## Totals
 Rows by real UI status: done: 47, not started: 222. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
@@ -63,7 +64,7 @@ Rows by real UI status: done: 47, not started: 222. Pages by next step: build no
 | page `/admin/branding` (Branding), `src/pages/admin-branding/` | not started | none in contract: no branding contract operations | mock | wait for API: no branding contract operations |
 | page `/admin/regional` (Regional), `src/pages/inventory.js` (alias of `/admin/general`) | not started | none in contract: no workspace settings contract (config placeholder, F03) | mock | wait for API: no workspace settings contract (config placeholder, F03) |
 | page `/admin/team/:team` (Team settings), `src/pages/inventory.js` (alias of `/admin/teams?team=:team`) | not started | none in contract: no teams contract operations (only team-scoped sub-resources) | mock | wait for API: no teams contract operations (only team-scoped sub-resources) |
-| page `/admin/fields` (Fields), `src/pages/admin-fields/` | not started | mounted (14): `archiveField`, `createField`, `discardFieldConfigDraft`, `getField`, `getFieldConfigMatrix`, `getFieldUsage`, +8 more<br>only designed (14): `backfillField`, `cancelFieldChangeJob`, `convertField`, `convertFieldPreview`, `getCreateConfig`, `getFieldChangeJob`, +8 more | mock | build now on the mounted operations; wait for the rest (fields.yaml) |
+| page `/admin/fields` (Fields), `src/pages/admin-fields/` | not started | mounted (15): `archiveField`, `createField`, `discardFieldConfigDraft`, `getField`, `getFieldConfigMatrix`, `getFieldUsage`, +9 more<br>only designed (13): `backfillField`, `cancelFieldChangeJob`, `convertField`, `convertFieldPreview`, `getCreateConfig`, `getFieldChangeJob`, +7 more | mock | build now on the mounted operations; wait for the rest (fields.yaml) |
 | page `/admin/labels` (Labels, components, releases), `src/pages/admin-labels-components-versions/` | not started | mounted (6): `createVersion`, `deleteVersion`, `getPlanningVersion`, `listVersionIssues`, `listVersions`, `updateVersion`<br>only designed (9): `createComponent`, `createLabel`, `deleteComponent`, `deleteLabel`, `listComponents`, `listLabels`, +3 more | mock | build now on the mounted operations; wait for the rest (issues.yaml, planning-cycles-releases.yaml) |
 | page `/admin/general` (Workspace), `src/pages/admin-workspace-general/` | not started | none in contract: no workspace settings contract (config placeholder, F03) | mock | wait for API: no workspace settings contract (config placeholder, F03) |
 | page `/admin/teams` (Teams), `src/pages/admin-teams/` | not started | none in contract: no teams contract operations | mock | wait for API: no teams contract operations |
