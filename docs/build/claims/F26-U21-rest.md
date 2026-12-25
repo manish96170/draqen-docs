@@ -4,4 +4,4 @@
 - Session: MANISH
 - Date: 2026-12-24
 - Branch: ui/F26-U21-shell-rest
-- Status: claimed
+- Status: merged (draqen-ui#39, draqen-ui#47)

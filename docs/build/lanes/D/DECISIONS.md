@@ -52,3 +52,35 @@ Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 - OWNER (api #157, F13): `x-audit` classes for publish, unpublish, archive, delete and public-site changes; `x-write-envelope` for `KbArticleWrite`; rich text limits; public `{path}` slashes; `kb_public` as an operation entitlement.
 
 (none yet)
+
+### Dec 25 2026 (Alan, reply to lane B QB-12):  queue queries behind "F14-44 step 5" (reply to lane B, reconcile with DEC-4)
+
+Status: proposal from lane D, not yet binding. Sources: data-model 02 s3.6a and index list (items 14, 20, 41), data-model 05 s9.1 (system queue views, index note), F16 s8.3 (hot SQL), F14 R-F14-8.
+
+**Scope of step 5.** After DEC-4 the SLA, demand and reply columns live on `issue_support` (PK `issue_id`, has `workspace_id`, `team_id`, no `deleted_at`). Step 5 (F14-44) therefore adds no column and no queue index. The F14 spec names only `ix_issues_cust_cat` (R-F14-8, counters) for step 5; it exists on api main with `ix_issues_cust_own/org/customer` (issues migration 060800), so nothing is missing. Lane B's "no further columns, no further indexes" is confirmed for F14-44.
+
+**Queue 1: active-SLA queue** (`queue.unassigned|mine|all|breaching_soon`, order_by sla_due; F16 s8.3 spells it on `issues`, DEC-4 moves the columns).
+```sql
+SELECT i.id, ... FROM issue_support s JOIN issues i ON i.workspace_id=s.workspace_id AND i.id=s.issue_id
+WHERE s.workspace_id=$1 AND s.team_id=$2 AND s.sla_next_due_at IS NOT NULL
+  AND s.sla_state IN ('ok','at_risk','breached')            -- breaching_soon: ('ok','at_risk') AND sla_next_due_at <= now()+2h
+  AND i.deleted_at IS NULL AND i.status_category NOT IN ('completed','canceled')
+  AND (s.sla_next_due_at, s.issue_id) > ($cursor_due, $cursor_id)
+ORDER BY s.sla_next_due_at, s.issue_id LIMIT $first+1;     -- items with no SLA: second keyset phase, see queue 2 ordering
+```
+Cardinality: open SLA-timed tickets per team, 1e2 to 1e4 (workspace bound ~1e5). Served by existing `ix_issue_support_team_sla (workspace_id, team_id, sla_next_due_at, issue_id) WHERE sla_next_due_at IS NOT NULL`. New index: none. Note `deleted_at` and status are filtered on the join (index is not partial on them); the `sla_state` IN filter is a cheap residual. 05 s9.1 and F16 wanted the partial predicate `sla_state IN (...)` plus `deleted_at IS NULL`; with DEC-4 neither fits on `issue_support` (no `deleted_at`), so that wording is superseded. Cross-team widget: `ix_issue_support_sla_state (workspace_id, sla_state, issue_id)` is NOT ordered by due, so a cross-team sla-ordered queue has no index (02 item 20 says `ix_issues_ws_sla` moved to `issue_support`, but the issues migration 060300 omits it; likewise 02 item 14's companion `ix_issues_team_sla_state` has no counterpart; `ix_issue_support_sla_state` has no `team_id`, so a per-team paused queue is not index-served): not confirmed, add `(workspace_id, sla_next_due_at, issue_id) WHERE sla_next_due_at IS NOT NULL` only when that widget ships.
+
+**Queue 2: customer-reply queue (awaiting staff reply / "Waiting on customer")**. NOT CONFIRMED: the spec is inconsistent.
+- 05 s9.1 `queue.waiting_on_customer` = `sla_state='paused'`, ORDER BY last_customer_reply_at ASC, id ASC. Fallback `queue.waiting_on_customer_replies` = `last_agent_reply_at > last_customer_reply_at` (that is waiting on the customer, not on staff).
+- F16 s8.3 names an index `(workspace_id, team_id, last_customer_reply_at desc nulls last, id)`; direction differs from 05 (asc). A true "customer replied, staff has not" queue (`last_customer_reply_at > coalesce(last_agent_reply_at,'-infinity')`, oldest waiting first) is not defined anywhere.
+Intended shape (to be ratified by lane D and F16 owner):
+```sql
+FROM issue_support s JOIN issues i ON i.workspace_id=s.workspace_id AND i.id=s.issue_id
+WHERE s.workspace_id=$1 AND s.team_id=$2 AND i.deleted_at IS NULL AND i.status_category NOT IN ('completed','canceled')
+  AND s.last_customer_reply_at IS NOT NULL AND (s.last_agent_reply_at IS NULL OR s.last_customer_reply_at > s.last_agent_reply_at)
+  AND (s.last_customer_reply_at, s.issue_id) > ($c_ts, $c_id)
+ORDER BY s.last_customer_reply_at, s.issue_id LIMIT $first+1;
+```
+Cardinality: 1e1 to 1e3 per team. Existing index: none (api main has only the four `ix_issue_support_*` on SLA and demand; nothing on `last_customer_reply_at`). New index needed only if the queue ships at launch: `ix_issue_support_team_reply ON issue_support (workspace_id, team_id, last_customer_reply_at, issue_id) WHERE last_customer_reply_at IS NOT NULL` (CONCURRENTLY, notx file, module issues, owned by lane B). Without it the planner scans `ix_issue_support_team_sla`/seq per team; acceptable below ~1e4 support rows. Paused variant is served by `ix_issue_support_sla_state` (selective, small).
+
+**Decision requested.** (1) Lane B: no change for F14-44 step 5. (2) Lane D/F16: pick asc order and the staff-awaiting predicate above, then lane B adds `ix_issue_support_team_reply` in a later `expand-` migration with the F16 queue unit (not in F14-44).

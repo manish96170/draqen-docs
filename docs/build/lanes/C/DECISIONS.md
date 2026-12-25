@@ -7,6 +7,38 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 25 2026: F15 SLA port needed by F06-16 (note for lane E)
+Michael's call QC-12, derived from B93. Source: api #283 (F06-16, PARTIAL, merged). Lane E (Denis) can pick this up unchanged.
+- **Port the adapter needs from F15** (consumer-defined in `internal/workflow/slaadapter`):
+  - `SetStatusPause(ctx, tx db.Tx, statusID uuid.UUID, appliesTo, reasonKey string, enabled bool, source string) (affectedOpen int, err error)`. Workspace comes from the tx / RLS (no workspace parameter); idempotent; `source` must be one of `workflow_editor`, `blueprint`, `policy` (CHECK in `db/migrations/sla/20261210130100_sla_policies.sql` and the enum in `contract/sla.yaml`). Matches F15 2.2.
+  - `PausedStatuses(ctx, q db.Querier, ws uuid.UUID, statusIDs []uuid.UUID) (map[uuid.UUID]bool, error)`. Batch read; absent or false means not paused. F15 lists only `PauseRulesForStatus` (one status): lane E adds the batch read, or tells lane C to loop.
+- **Where the adapter lives:** `internal/workflow/slaadapter`, constructed in the workflow Module registration as `slaadapter.New(slaPort, entitlementsService)` and set as `publish.Domain.SLA`. `publish.Domain` also needs Store, Recompute, Modes, Gates, Entitlements.
+- **Entitlements:** without `sla` and a changed pause flag, `ApplyPause` returns `apperr.EntitlementRequired("sla")` (RULE-7 says 402; the platform default entitlement status is 403 until conventions X5 is resolved). OPEN platform gap, recorded here.
+- **Until the port lands:** `publish.UnavailableSLA` stays and a publish that changes a pause flag fails closed.
+- **Integration test needed once the port lands:** a failed publish leaves the 05 rows unchanged.
+
+### Dec 25 2026: missing filter codes (PROPOSAL) [OWNER]
+
+Status: PROPOSAL, not approved. [OWNER] because it changes the approved count of the code table (B88-CODETABLE1: 85 rows). Needs Michael's call and the owner's approval of the count. No owner answer exists on it.
+
+State at api origin/main (checked Dec 25 2026):
+- `internal/filter/errors.go` has the `Code*` constants for G1 to G10 and others (`CodeUnknownField` to `CodeBadDuration`, `CodeBadValue`, `CodeTooManyValues`, plus the generic `CodeInvalid`, `CodeTooLong`). It has NO `CodeUnknownReference` and NO `CodeMeUnavailable`.
+- `internal/filter/service_values.go` has `ErrUnknownReference = errors.New("filter.unknown_reference")`: the error text IS the code string, but it is a sentinel error, not a `Code*` constant, and nothing maps it to a problem response or `FieldError` code.
+- The same file has `ErrMeUnavailable = errors.New("filter: me is unavailable")`: NO code string at all. Only the i18n key `filter.error.me_unavailable` (F07 9.5) exists, named in a comment.
+
+| | `filter.unknown_reference` | `filter.me_unavailable` |
+|---|---|---|
+| What | a reference such as `assignee.eq:<key>` does not resolve (and the viewer can read the target, F07 4.3) | `me` used with no viewer (share-link guest) |
+| Missing | a `CodeUnknownReference = "filter.unknown_reference"` constant in `errors.go`, and the mapping from `ErrUnknownReference` to a problem response | a code string (`CodeMeUnavailable = "filter.me_unavailable"`), a constant, and a warning (or error) mapping from `ErrMeUnavailable` |
+| HTTP | 422 `validation_failed` (semantic: well formed, a value does not resolve). G1 to G10 say 400 (syntactic and structural). Michael to choose | warning in the response per F07 RULE-8 (`me` evaluates empty); if ever an error, 422 for the same reason |
+| Where used | F07-U03 values resolution (Resolver step); F07-U02 `Validate` wiring later | same two places |
+| i18n key | `errors.filter.unknown_reference.message` per the decided scheme (generic field codes are `errors.field.<code>`); F07 9.5 uses `filter.error.<code>`: Michael to say which spelling wins for filter codes | `errors.filter.me_unavailable.message` (same question; `filter.error.me_unavailable` exists in F07 9.5) |
+| Documented | F07 4.3 and F07b RULE-14 | F07 RULE-8 and 9.5 |
+
+**Count change [OWNER].** Adding both as G11 and G12 takes table G from 10 to 12 rows and the approved table from 85 to 87 rows. The codes are already documented in F07 (4.3, RULE-8), so they are not new behaviour, but the approved count changes, and per PARALLEL-LANES section 2a rule 4 a count change goes to the owner queue.
+
+**Question for Michael (proposal; he decides whether to take it to the owner).** May lane C add `CodeUnknownReference` and `CodeMeUnavailable` constants in `internal/filter/errors.go` with the response mapping, as G11 and G12 (table 85 to 87 rows), using 422 for `filter.unknown_reference` and `errors.filter.<code>.message` for the i18n keys? Recommendation: yes, add them. Both are already documented in F07 4.3 and RULE-8, so the codes are not new behaviour; the owner is asked only because the approved count changes. Also decide the HTTP status (422 versus the 400 of G1 to G10) and the i18n spelling (`errors.filter.*` versus `filter.error.*`).
+
 ### Dec 23 2026: B67-PLATFORM1 audit class for platform-job gap crossings (APPROVED, owner, Dec 24 2026, B95-GAPAUDIT1)
 
 Status: APPROVED (owner, Dec 24 2026, 'Option A (recommended)', B95-GAPAUDIT1, board D24-1): the owner words cover the audit class design as summarised in the question (Option A: one `workflow.gap_crossed` row per batch and reason, per-issue evidence on `issue.status_changed`, `CheckPlatformMove` allow-list of two jobs from trusted runner context, audit failure fails closed). That all eight decisions of part 11 are approved as recommended is Michael's reading of the owner's answer (derived), not owner words; the owner can object. The text below is the approved design; the earlier "no coding until he answers" is lifted, but F06-07 and the F06-08 mover still wait for F04 `SystemMoveStatus` (not on main). Original status line: PROPOSAL, no code, no approval recorded. Michael's call QC-5: draft the class and fields, send the question, no coding of F06-07 (status deletion mover) or F06-08 (rebind mover) until he answers. Owner words stay as in B67-PLATFORM1 (Option A, Dec 15 2026): the two platform jobs MAY cross a strict-workflow gap through `SystemMoveStatus`, explicit platform-job path only, every such move audited. **[ASK]** = security or audit rule, Michael decides; **[DERIVED]** = follows from existing docs or code.

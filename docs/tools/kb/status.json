@@ -1,16 +1,24 @@
 {
  "claims_without_unit": [
+  "C-cursor-ringseal.md",
   "F00-U108-fks.md",
   "F00-cursor-key.md",
   "F00-email-depends-workflow.md",
   "F00-jobkind-counters-reconcile.md",
   "F00-release-catalogue-sync.md",
   "F00-settings-rows.md",
+  "F01-AUTH-BOUNDARY-DESIGN.md",
+  "F01-KB-PUBLIC-HELPERS-DESIGN.md",
+  "F02-IDENTITY-PERMMODE-DESIGN.md",
+  "F02-SEATS-INVITATIONS-DESIGN.md",
+  "F04-U03-changed-fields.md",
   "F06-01-fk-cycles.md",
   "F06-04-codes-api.md",
   "F06-04-codes-docs.md",
   "F06-422-status.md",
   "F06-mount-fields-writes.md",
+  "F06-mount-publish-fields.md",
+  "F06-mount-workflow-writes.md",
   "F10-92-fk-dup-drop.md",
   "F10-convert-issue-to-project.md",
   "F11-pagecap-100.md",
@@ -19,6 +27,7 @@
   "F13-slug-truncation.md",
   "F14-44-status-fks.md",
   "F14-44.md",
+  "F14-disclosure-fixes.md",
   "F25-instance-role.md",
   "F27-I08-ticks-revert.md",
   "F27-I19-probes.md",
@@ -27,8 +36,14 @@
   "KB-0.md",
   "KB-1.md",
   "UI-biome.md",
+  "UIKIT-feedback.md",
   "UIKIT-forms.md",
-  "UIKIT-primitives.md"
+  "UIKIT-glyphs.md",
+  "UIKIT-lists.md",
+  "UIKIT-overlays.md",
+  "UIKIT-pickers.md",
+  "UIKIT-primitives.md",
+  "UIKIT-rows.md"
  ],
  "features": {
   "F00": {
@@ -57,40 +72,40 @@
   },
   "F03": {
    "built": 1,
-   "in_progress": 0,
-   "not_confirmed": 35,
+   "in_progress": 1,
+   "not_confirmed": 34,
    "status": "partly_built",
    "undecidable": 0,
    "units": 36
   },
   "F04": {
    "built": 3,
-   "in_progress": 0,
-   "not_confirmed": 46,
+   "in_progress": 2,
+   "not_confirmed": 44,
    "status": "partly_built",
    "undecidable": 0,
    "units": 49
   },
   "F05": {
    "built": 3,
-   "in_progress": 0,
-   "not_confirmed": 29,
+   "in_progress": 1,
+   "not_confirmed": 28,
    "status": "partly_built",
    "undecidable": 0,
    "units": 32
   },
   "F06": {
    "built": 8,
-   "in_progress": 4,
-   "not_confirmed": 22,
+   "in_progress": 5,
+   "not_confirmed": 21,
    "status": "partly_built",
    "undecidable": 0,
    "units": 34
   },
   "F07": {
-   "built": 3,
+   "built": 5,
    "in_progress": 1,
-   "not_confirmed": 36,
+   "not_confirmed": 34,
    "status": "partly_built",
    "undecidable": 0,
    "units": 40
@@ -144,9 +159,9 @@
    "units": 30
   },
   "F14": {
-   "built": 9,
+   "built": 10,
    "in_progress": 1,
-   "not_confirmed": 34,
+   "not_confirmed": 33,
    "status": "partly_built",
    "undecidable": 0,
    "units": 44
@@ -240,9 +255,9 @@
    "units": 54
   },
   "F26": {
-   "built": 11,
+   "built": 13,
    "in_progress": 1,
-   "not_confirmed": 35,
+   "not_confirmed": 33,
    "status": "partly_built",
    "undecidable": 0,
    "units": 47
@@ -1355,8 +1370,11 @@
    "status": "not_confirmed"
   },
   "F03:F03-09": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F03",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F03:F03-10": {
    "feature": "F03",
@@ -1489,12 +1507,18 @@
    "status": "built"
   },
   "F04:F04-U04": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F04",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F04:F04-U05": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F04",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F04:F04-U06": {
    "feature": "F04",
@@ -1692,8 +1716,11 @@
    "status": "built"
   },
   "F05:F05-U03": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F05",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F05:F05-U04": {
    "feature": "F05",
@@ -1916,8 +1943,11 @@
    "status": "not_confirmed"
   },
   "F06:F06-16": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F06",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F06:F06-17": {
    "evidence": [
@@ -2012,15 +2042,18 @@
    "status": "built"
   },
   "F07:F07-U03": {
+   "evidence": [
+    "claim:merged"
+   ],
+   "feature": "F07",
+   "status": "built"
+  },
+  "F07:F07-U04": {
    "claim": [
     "claimed"
    ],
    "feature": "F07",
    "status": "in_progress"
-  },
-  "F07:F07-U04": {
-   "feature": "F07",
-   "status": "not_confirmed"
   },
   "F07:F07-U05": {
    "feature": "F07",
@@ -2031,8 +2064,11 @@
    "status": "not_confirmed"
   },
   "F07:F07-U07": {
+   "evidence": [
+    "claim:merged"
+   ],
    "feature": "F07",
-   "status": "not_confirmed"
+   "status": "built"
   },
   "F07:F07-U08": {
    "evidence": [
@@ -3257,11 +3293,11 @@
    "status": "built"
   },
   "F14:U-09": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F14",
-   "status": "in_progress"
+   "status": "built"
   },
   "F14:U-10": {
    "evidence": [
@@ -3285,8 +3321,11 @@
    "status": "built"
   },
   "F14:U-13": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F14",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F14:U-14": {
    "feature": "F14",
@@ -5135,19 +5174,25 @@
    "status": "not_confirmed"
   },
   "F26:F26-U21": {
+   "evidence": [
+    "claim:merged"
+   ],
+   "feature": "F26",
+   "status": "built"
+  },
+  "F26:F26-U22": {
    "claim": [
-    "claimed"
+    "in-review"
    ],
    "feature": "F26",
    "status": "in_progress"
   },
-  "F26:F26-U22": {
-   "feature": "F26",
-   "status": "not_confirmed"
-  },
   "F26:F26-U23": {
+   "evidence": [
+    "claim:merged"
+   ],
    "feature": "F26",
-   "status": "not_confirmed"
+   "status": "built"
   },
   "F26:F26-U25": {
    "evidence": [

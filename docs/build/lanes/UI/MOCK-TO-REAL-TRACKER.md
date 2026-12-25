@@ -1,6 +1,6 @@
 # Mock-to-real tracker (generated)
 
-Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `94c536db`, ui `ac50d6f2` (origin/main of each when generated).
+Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `b644d541`, ui `ebb24b57` (origin/main of each when generated).
 
 One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit component (153, from `COMPONENTS.md`). It replaces the one-time `GAP-LIST.md` (kept for the Dec 24 findings it records).
 
@@ -10,7 +10,7 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 3. Run `git fetch` in the mock-ui, api and ui checkouts, then `python3 docs/tools/ui-tracker/gen.py --mock-ui <path> --api <path> --ui <path>` and commit the regenerated file.
 
 ## Legend
-- Operation states: mounted = in the api route table (`internal/gen/routes_gen.go`, served by the server); merged, not mounted = in a contract file without the `designed` marker but not in the route table; only designed = contract file is marked `x-draqen-stability: designed` (no handler yet). The api route table has 37 mounted operations.
+- Operation states: mounted = in the api route table (`internal/gen/routes_gen.go`, served by the server); merged, not mounted = in a contract file without the `designed` marker but not in the route table; only designed = contract file is marked `x-draqen-stability: designed` (no handler yet). The api route table has 38 mounted operations.
 - Real UI status comes from the draqen-ui main branch. "build now" for a page still needs the F26 sync and API client plumbing (F26-U13 onward) to read real data.
 
 ## Merged UI PRs not tied to a row
@@ -18,9 +18,19 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 - ui#38 F26-U12 adapter registry and core adapters
 - ui#39 F26-U21 slice 1: resolveSidebar and sidebar customise (shell, no mock page row)
 - ui#40 UIKIT-primitives group 1 (rows below)
+- ui#41 UIKIT-forms group 2
+- ui#42 UIKIT-overlays group 3
+- ui#43 UIKIT-lists group 4
+- ui#44 UIKIT-feedback group 5
+- ui#45 UIKIT-glyphs group 6
+- ui#46 UIKIT-pickers group 7
+- ui#47 F26-U21 slice 2: history store, clock popover, CustomerLayout (shell, no mock page row); bindRoot fix (writes lang/dir only on locale change)
+- ui#48 UIKIT-rows group 8
+- ui#49 F26-U22 slice 1: prefs client, mock adapter, Preferences page and Appearance section (shell, no mock page row)
+- ui#50 F26-U23 responsive: breakpoints, phone bottom tabs, drawer, tablet rail (shell, no mock page row)
 
 ## Totals
-Rows by real UI status: done: 10, not started: 259. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
+Rows by real UI status: done: 51, not started: 218. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
 
 | Mock name + location | Real UI status | Contract operations needed | Data today | Next step |
 |---|---|---|---|---|
@@ -57,7 +67,7 @@ Rows by real UI status: done: 10, not started: 259. Pages by next step: build no
 | page `/admin/branding` (Branding), `src/pages/admin-branding/` | not started | none in contract: no branding contract operations | mock | wait for API: no branding contract operations |
 | page `/admin/regional` (Regional), `src/pages/inventory.js` (alias of `/admin/general`) | not started | none in contract: no workspace settings contract (config placeholder, F03) | mock | wait for API: no workspace settings contract (config placeholder, F03) |
 | page `/admin/team/:team` (Team settings), `src/pages/inventory.js` (alias of `/admin/teams?team=:team`) | not started | none in contract: no teams contract operations (only team-scoped sub-resources) | mock | wait for API: no teams contract operations (only team-scoped sub-resources) |
-| page `/admin/fields` (Fields), `src/pages/admin-fields/` | not started | mounted (14): `archiveField`, `createField`, `discardFieldConfigDraft`, `getField`, `getFieldConfigMatrix`, `getFieldUsage`, +8 more<br>only designed (14): `backfillField`, `cancelFieldChangeJob`, `convertField`, `convertFieldPreview`, `getCreateConfig`, `getFieldChangeJob`, +8 more | mock | build now on the mounted operations; wait for the rest (fields.yaml) |
+| page `/admin/fields` (Fields), `src/pages/admin-fields/` | not started | mounted (15): `archiveField`, `createField`, `discardFieldConfigDraft`, `getField`, `getFieldConfigMatrix`, `getFieldUsage`, +9 more<br>only designed (13): `backfillField`, `cancelFieldChangeJob`, `convertField`, `convertFieldPreview`, `getCreateConfig`, `getFieldChangeJob`, +7 more | mock | build now on the mounted operations; wait for the rest (fields.yaml) |
 | page `/admin/labels` (Labels, components, releases), `src/pages/admin-labels-components-versions/` | not started | mounted (6): `createVersion`, `deleteVersion`, `getPlanningVersion`, `listVersionIssues`, `listVersions`, `updateVersion`<br>only designed (9): `createComponent`, `createLabel`, `deleteComponent`, `deleteLabel`, `listComponents`, `listLabels`, +3 more | mock | build now on the mounted operations; wait for the rest (issues.yaml, planning-cycles-releases.yaml) |
 | page `/admin/general` (Workspace), `src/pages/admin-workspace-general/` | not started | none in contract: no workspace settings contract (config placeholder, F03) | mock | wait for API: no workspace settings contract (config placeholder, F03) |
 | page `/admin/teams` (Teams), `src/pages/admin-teams/` | not started | none in contract: no teams contract operations | mock | wait for API: no teams contract operations |
@@ -148,30 +158,30 @@ Rows by real UI status: done: 10, not started: 259. Pages by next step: build no
 | component `ArtifactTile`, `src/ui-kit/ArtifactTile/` | not started | none (no API) | n/a | build now |
 | component `AttrRules`, `src/ui-kit/AttrRules/` | not started | none (no API) | n/a | build now |
 | component `Avatar`, `src/ui-kit/Avatar/` | done (ui#40) | none (no API) | n/a | build now |
-| component `Banner`, `src/ui-kit/Banner/` | not started | none (no API) | n/a | build now |
-| component `Board`, `src/ui-kit/Board/` | not started | none (no API) | n/a | build now |
+| component `Banner`, `src/ui-kit/Banner/` | done (ui#44) | none (no API) | n/a | build now |
+| component `Board`, `src/ui-kit/Board/` | done (ui#48) Done in ui#48; virtualised columns, touch drag, autoscroll, drag overlay deferred. | none (no API) | n/a | build now |
 | component `BottomTabBar`, `src/ui-kit/BottomTabBar/` | not started | none (no API) | n/a | build now |
 | component `Breadcrumbs`, `src/ui-kit/Breadcrumbs/` | not started | none (no API) | n/a | build now |
 | component `Button`, `src/ui-kit/Button/` | done (ui#40) | none (no API) | n/a | build now |
 | component `CapacityBar`, `src/ui-kit/CapacityBar/` | not started | none (no API) | n/a | build now |
 | component `Chart`, `src/ui-kit/Chart/` | not started | none (no API) | n/a | build now |
 | component `ChartTypeSwitch`, `src/ui-kit/ChartTypeSwitch/` | not started | none (no API) | n/a | build now |
-| component `Checkbox`, `src/ui-kit/Checkbox/` | not started | none (no API) | n/a | build now |
+| component `Checkbox`, `src/ui-kit/Checkbox/` | done (ui#41) | none (no API) | n/a | build now |
 | component `Checklist`, `src/ui-kit/Checklist/` | not started | none (no API) | n/a | build now |
 | component `ChecksList`, `src/ui-kit/ChecksList/` | not started | none (no API) | n/a | build now |
 | component `Chip`, `src/ui-kit/Chip/` | done (ui#40) | none (no API) | n/a | build now |
 | component `CodeBlock`, `src/ui-kit/CodeBlock/` | not started | none (no API) | n/a | build now |
 | component `CodeThemePicker`, `src/ui-kit/CodeThemePicker/` | not started | none (no API) | n/a | build now |
 | component `ColorSwatchPicker`, `src/ui-kit/ColorSwatchPicker/` | not started | none (no API) | n/a | build now |
-| component `CommentThread`, `src/ui-kit/CommentThread/` | not started | none (no API) | n/a | build now |
+| component `CommentThread`, `src/ui-kit/CommentThread/` | done (ui#48) Done in ui#48; rich text, mentions, attachments, edit/replies deferred. | none (no API) | n/a | build now |
 | component `CommitFilter`, `src/ui-kit/CommitFilter/` | not started | none (no API) | n/a | build now |
 | component `ConsentDialog`, `src/ui-kit/ConsentDialog/` | not started | none (no API) | n/a | build now |
 | component `ContrastCheck`, `src/ui-kit/ContrastCheck/` | not started | none (no API) | n/a | build now |
 | component `ConversationThread`, `src/ui-kit/ConversationThread/` | not started | none (no API) | n/a | build now |
 | component `DashboardWidget`, `src/ui-kit/DashboardWidget/` | not started | none (no API) | n/a | build now |
-| component `DataTable`, `src/ui-kit/DataTable/` | not started | none (no API) | n/a | build now |
-| component `DatePicker`, `src/ui-kit/DatePicker/` | not started | none (no API) | n/a | build now |
-| component `Dialog`, `src/ui-kit/Dialog/` | not started | none (no API) | n/a | build now |
+| component `DataTable`, `src/ui-kit/DataTable/` | done (ui#43) Done in ui#43; cell-level grid nav, inline edit, pinned/reorder columns deferred. | none (no API) | n/a | build now |
+| component `DatePicker`, `src/ui-kit/DatePicker/` | done (ui#46) | none (no API) | n/a | build now |
+| component `Dialog`, `src/ui-kit/Dialog/` | done (ui#42) Done in ui#42; LayerManager/two-modal limit, native dialog (U46), confirmClose deferred. | none (no API) | n/a | build now |
 | component `DiffFileTree`, `src/ui-kit/DiffFileTree/` | not started | none (no API) | n/a | build now |
 | component `DiffToolbar`, `src/ui-kit/DiffToolbar/` | not started | none (no API) | n/a | build now |
 | component `DiffView`, `src/ui-kit/DiffView/` | not started | none (no API) | n/a | build now |
@@ -179,14 +189,14 @@ Rows by real UI status: done: 10, not started: 259. Pages by next step: build no
 | component `DisplayOptions`, `src/ui-kit/DisplayOptions/` | not started | none (no API) | n/a | build now |
 | component `DocTree`, `src/ui-kit/DocTree/` | not started | none (no API) | n/a | build now |
 | component `DraftPublishBar`, `src/ui-kit/DraftPublishBar/` | not started | none (no API) | n/a | build now |
-| component `Drawer`, `src/ui-kit/Drawer/` | not started | none (no API) | n/a | build now |
+| component `Drawer`, `src/ui-kit/Drawer/` | done (ui#42) | none (no API) | n/a | build now |
 | component `Dropzone`, `src/ui-kit/Dropzone/` | not started | none (no API) | n/a | build now |
-| component `EmptyState`, `src/ui-kit/EmptyState/` | not started | none (no API) | n/a | build now |
+| component `EmptyState`, `src/ui-kit/EmptyState/` | done (ui#44) | none (no API) | n/a | build now |
 | component `EntitlementLock`, `src/ui-kit/EntitlementLock/` | not started | none (no API) | n/a | build now |
 | component `FacetPanel`, `src/ui-kit/FacetPanel/` | not started | none (no API) | n/a | build now |
 | component `FilterBuilder`, `src/ui-kit/FilterBuilder/` | not started | none (no API) | n/a | build now |
-| component `FilterChips`, `src/ui-kit/FilterChips/` | not started | none (no API) | n/a | build now |
-| component `FormField`, `src/ui-kit/FormField/` | not started | none (no API) | n/a | build now |
+| component `FilterChips`, `src/ui-kit/FilterChips/` | done (ui#45) | none (no API) | n/a | build now |
+| component `FormField`, `src/ui-kit/FormField/` | done (ui#41) | none (no API) | n/a | build now |
 | component `GatePromptDialog`, `src/ui-kit/GatePromptDialog/` | not started | none (no API) | n/a | build now |
 | component `GroupTotal`, `src/ui-kit/GroupTotal/` | not started | none (no API) | n/a | build now |
 | component `GuideStatus`, `src/ui-kit/GuideStatus/` | not started | none (no API) | n/a | build now |
@@ -196,47 +206,47 @@ Rows by real UI status: done: 10, not started: 259. Pages by next step: build no
 | component `HubSection`, `src/ui-kit/HubSection/` | not started | none (no API) | n/a | build now |
 | component `Icon`, `src/ui-kit/Icon/` | done (ui#40) Done in ui#40 with a small path set; SVG generator deferred. | none (no API) | n/a | build now |
 | component `IconButton`, `src/ui-kit/IconButton/` | done (ui#40) | none (no API) | n/a | build now |
-| component `Input`, `src/ui-kit/Input/` | not started | none (no API) | n/a | build now |
+| component `Input`, `src/ui-kit/Input/` | done (ui#41) | none (no API) | n/a | build now |
 | component `InsightsChart`, `src/ui-kit/InsightsChart/` | not started | none (no API) | n/a | build now |
 | component `IntegrationCard`, `src/ui-kit/IntegrationCard/` | not started | none (no API) | n/a | build now |
-| component `IssueCard`, `src/ui-kit/IssueCard/` | not started | none (no API) | n/a | build now |
-| component `IssueFields`, `src/ui-kit/IssueFields/` | not started | none (no API) | n/a | build now |
-| component `IssueProperties`, `src/ui-kit/IssueProperties/` | not started | none (no API) | n/a | build now |
-| component `IssueRow`, `src/ui-kit/IssueRow/` | not started | none (no API) | n/a | build now |
+| component `IssueCard`, `src/ui-kit/IssueCard/` | done (ui#46) | none (no API) | n/a | build now |
+| component `IssueFields`, `src/ui-kit/IssueFields/` | done (ui#46) | none (no API) | n/a | build now |
+| component `IssueProperties`, `src/ui-kit/IssueProperties/` | done (ui#48) | none (no API) | n/a | build now |
+| component `IssueRow`, `src/ui-kit/IssueRow/` | done (ui#46) | none (no API) | n/a | build now |
 | component `Kbd`, `src/ui-kit/Kbd/` | done (ui#40) Done in ui#40; platform/keymap ChordHint is separate. | none (no API) | n/a | build now |
 | component `LargeDoc`, `src/ui-kit/LargeDoc/` | not started | none (no API) | n/a | build now |
 | component `MarkdownDoc`, `src/ui-kit/MarkdownDoc/` | not started | none (no API) | n/a | build now |
 | component `MatrixTable`, `src/ui-kit/MatrixTable/` | not started | none (no API) | n/a | build now |
-| component `Menu`, `src/ui-kit/Menu/` | not started | none (no API) | n/a | build now |
+| component `Menu`, `src/ui-kit/Menu/` | done (ui#42) | none (no API) | n/a | build now |
 | component `MergeControl`, `src/ui-kit/MergeControl/` | not started | none (no API) | n/a | build now |
 | component `MermaidDiagram`, `src/ui-kit/MermaidDiagram/` | not started | none (no API) | n/a | build now |
 | component `MilestoneList`, `src/ui-kit/MilestoneList/` | not started | none (no API) | n/a | build now |
-| component `MiniRow`, `src/ui-kit/MiniRow/` | not started | none (no API) | n/a | build now |
+| component `MiniRow`, `src/ui-kit/MiniRow/` | done (ui#45) | none (no API) | n/a | build now |
 | component `NotificationRow`, `src/ui-kit/NotificationRow/` | not started | none (no API) | n/a | build now |
 | component `OpenByUrlDialog`, `src/ui-kit/OpenByUrlDialog/` | not started | none (no API) | n/a | build now |
 | component `PeekPanel`, `src/ui-kit/PeekPanel/` | not started | none (no API) | n/a | build now |
 | component `PermissionGate`, `src/ui-kit/PermissionGate/` | not started | none (no API) | n/a | build now |
 | component `PermissionMatrix`, `src/ui-kit/PermissionMatrix/` | not started | none (no API) | n/a | build now |
-| component `Picker`, `src/ui-kit/Picker/` | not started | none (no API) | n/a | build now |
-| component `Popover`, `src/ui-kit/Popover/` | not started | none (no API) | n/a | build now |
+| component `Picker`, `src/ui-kit/Picker/` | done (ui#46) Done in ui#46; virtualised list, grouping, creatable, chips trigger deferred. | none (no API) | n/a | build now |
+| component `Popover`, `src/ui-kit/Popover/` | done (ui#42) | none (no API) | n/a | build now |
 | component `PrChip`, `src/ui-kit/PrChip/` | not started | none (no API) | n/a | build now |
 | component `PrefRow`, `src/ui-kit/PrefRow/` | not started | none (no API) | n/a | build now |
 | component `PresenceBar`, `src/ui-kit/PresenceBar/` | not started | none (no API) | n/a | build now |
 | component `PreviewLinks`, `src/ui-kit/PreviewLinks/` | not started | none (no API) | n/a | build now |
-| component `PriorityIcon`, `src/ui-kit/PriorityIcon/` | not started | none (no API) | n/a | build now |
+| component `PriorityIcon`, `src/ui-kit/PriorityIcon/` | done (ui#45) | none (no API) | n/a | build now |
 | component `ProgressBar`, `src/ui-kit/ProgressBar/` | done (ui#40) | none (no API) | n/a | build now |
-| component `ProgressRing`, `src/ui-kit/ProgressRing/` | not started | none (no API) | n/a | build now |
-| component `PropertyRow`, `src/ui-kit/PropertyRow/` | not started | none (no API) | n/a | build now |
+| component `ProgressRing`, `src/ui-kit/ProgressRing/` | done (ui#45) | none (no API) | n/a | build now |
+| component `PropertyRow`, `src/ui-kit/PropertyRow/` | done (ui#45) | none (no API) | n/a | build now |
 | component `Prose`, `src/ui-kit/Prose/` | not started Partial overlap: platform/sanitize. | none (no API) | n/a | build now |
 | component `ProviderIcon`, `src/ui-kit/ProviderIcon/` | not started | none (no API) | n/a | build now |
 | component `ProviderLabels`, `src/ui-kit/ProviderLabels/` | not started | none (no API) | n/a | build now |
 | component `PullRequestCard`, `src/ui-kit/PullRequestCard/` | not started | none (no API) | n/a | build now |
 | component `QueryEditor`, `src/ui-kit/QueryEditor/` | not started | none (no API) | n/a | build now |
 | component `QuickFilter`, `src/ui-kit/QuickFilter/` | not started | none (no API) | n/a | build now |
-| component `Radio`, `src/ui-kit/Radio/` | not started | none (no API) | n/a | build now |
+| component `Radio`, `src/ui-kit/Radio/` | done (ui#41) | none (no API) | n/a | build now |
 | component `Rating`, `src/ui-kit/Rating/` | not started | none (no API) | n/a | build now |
 | component `RefreshIndicator`, `src/ui-kit/RefreshIndicator/` | not started | none (no API) | n/a | build now |
-| component `ReplyComposer`, `src/ui-kit/ReplyComposer/` | not started | none (no API) | n/a | build now |
+| component `ReplyComposer`, `src/ui-kit/ReplyComposer/` | done (ui#48) | none (no API) | n/a | build now |
 | component `ResultList`, `src/ui-kit/ResultList/` | not started | none (no API) | n/a | build now |
 | component `ReviewChecklist`, `src/ui-kit/ReviewChecklist/` | not started | none (no API) | n/a | build now |
 | component `ReviewDisplayMenu`, `src/ui-kit/ReviewDisplayMenu/` | not started | none (no API) | n/a | build now |
@@ -250,46 +260,46 @@ Rows by real UI status: done: 10, not started: 259. Pages by next step: build no
 | component `RuleBlock`, `src/ui-kit/RuleBlock/` | not started | none (no API) | n/a | build now |
 | component `ScatterChart`, `src/ui-kit/ScatterChart/` | not started | none (no API) | n/a | build now |
 | component `ScopeSeriesChart`, `src/ui-kit/ScopeSeriesChart/` | not started | none (no API) | n/a | build now |
-| component `SearchBar`, `src/ui-kit/SearchBar/` | not started | none (no API) | n/a | build now |
+| component `SearchBar`, `src/ui-kit/SearchBar/` | done (ui#44) | none (no API) | n/a | build now |
 | component `SearchResultRow`, `src/ui-kit/SearchResultRow/` | not started | none (no API) | n/a | build now |
 | component `SectionCard`, `src/ui-kit/SectionCard/` | not started | none (no API) | n/a | build now |
-| component `SecurityLevelChip`, `src/ui-kit/SecurityLevelChip/` | not started | none (no API) | n/a | build now |
-| component `Select`, `src/ui-kit/Select/` | not started | none (no API) | n/a | build now |
+| component `SecurityLevelChip`, `src/ui-kit/SecurityLevelChip/` | done (ui#45) | none (no API) | n/a | build now |
+| component `Select`, `src/ui-kit/Select/` | done (ui#41) Done in ui#41; multi-select/search is Picker's job. | none (no API) | n/a | build now |
 | component `SettingRow`, `src/ui-kit/SettingRow/` | not started | none (no API) | n/a | build now |
 | component `SettingsNav`, `src/ui-kit/SettingsNav/` | not started | none (no API) | n/a | build now |
 | component `ShareDialog`, `src/ui-kit/ShareDialog/` | not started | none (no API) | n/a | build now |
 | component `SharePanel`, `src/ui-kit/SharePanel/` | not started | none (no API) | n/a | build now |
 | component `ShortcutRow`, `src/ui-kit/ShortcutRow/` | not started Partial overlap: platform/keymap chord utils. | none (no API) | n/a | build now |
-| component `SimpleTable`, `src/ui-kit/SimpleTable/` | not started | none (no API) | n/a | build now |
+| component `SimpleTable`, `src/ui-kit/SimpleTable/` | done (ui#43) | none (no API) | n/a | build now |
 | component `SiteFrame`, `src/ui-kit/SiteFrame/` | not started | none (no API) | n/a | build now |
 | component `SizeChip`, `src/ui-kit/SizeChip/` | not started | none (no API) | n/a | build now |
 | component `Skeleton`, `src/ui-kit/Skeleton/` | done (ui#40) | none (no API) | n/a | build now |
-| component `SlaCountdown`, `src/ui-kit/SlaCountdown/` | not started | none (no API) | n/a | build now |
+| component `SlaCountdown`, `src/ui-kit/SlaCountdown/` | done (ui#45) Done in ui#45; built-in ticker and Intl.DurationFormat deferred. | none (no API) | n/a | build now |
 | component `SmartValueInput`, `src/ui-kit/SmartValueInput/` | not started | none (no API) | n/a | build now |
 | component `SnoozeMenu`, `src/ui-kit/SnoozeMenu/` | not started | none (no API) | n/a | build now |
-| component `SortableList`, `src/ui-kit/SortableList/` | not started Partial overlap: platform/dnd hooks. | none (no API) | n/a | build now |
+| component `SortableList`, `src/ui-kit/SortableList/` | done (ui#43) Partial overlap: platform/dnd hooks. | none (no API) | n/a | build now |
 | component `SourceBadge`, `src/ui-kit/SourceBadge/` | not started | none (no API) | n/a | build now |
-| component `SplitPane`, `src/ui-kit/SplitPane/` | not started | none (no API) | n/a | build now |
+| component `SplitPane`, `src/ui-kit/SplitPane/` | done (ui#44) Done in ui#44; draggable divider and sticky side pane deferred. | none (no API) | n/a | build now |
 | component `Stack`, `src/ui-kit/Stack/` | done (ui#40) | none (no API) | n/a | build now |
 | component `StackBar`, `src/ui-kit/StackBar/` | not started | none (no API) | n/a | build now |
-| component `StatTile`, `src/ui-kit/StatTile/` | not started | none (no API) | n/a | build now |
+| component `StatTile`, `src/ui-kit/StatTile/` | done (ui#45) | none (no API) | n/a | build now |
 | component `StateFlow`, `src/ui-kit/StateFlow/` | not started | none (no API) | n/a | build now |
-| component `StatusIcon`, `src/ui-kit/StatusIcon/` | not started | none (no API) | n/a | build now |
-| component `StatusScreen`, `src/ui-kit/StatusScreen/` | not started Partial overlap: platform/errors/ErrorFallback. | none (no API) | n/a | build now |
-| component `Switch`, `src/ui-kit/Switch/` | not started | none (no API) | n/a | build now |
+| component `StatusIcon`, `src/ui-kit/StatusIcon/` | done (ui#45) | none (no API) | n/a | build now |
+| component `StatusScreen`, `src/ui-kit/StatusScreen/` | done (ui#44) Partial overlap: platform/errors/ErrorFallback. | none (no API) | n/a | build now |
+| component `Switch`, `src/ui-kit/Switch/` | done (ui#41) | none (no API) | n/a | build now |
 | component `SyncStatus`, `src/ui-kit/SyncStatus/` | not started | none (no API) | n/a | build now |
-| component `Tabs`, `src/ui-kit/Tabs/` | not started | none (no API) | n/a | build now |
+| component `Tabs`, `src/ui-kit/Tabs/` | done (ui#46) | none (no API) | n/a | build now |
 | component `TextConditions`, `src/ui-kit/TextConditions/` | not started | none (no API) | n/a | build now |
-| component `Textarea`, `src/ui-kit/Textarea/` | not started | none (no API) | n/a | build now |
+| component `Textarea`, `src/ui-kit/Textarea/` | done (ui#41) | none (no API) | n/a | build now |
 | component `Timeline`, `src/ui-kit/Timeline/` | not started | none (no API) | n/a | build now |
 | component `TimerButton`, `src/ui-kit/TimerButton/` | not started | none (no API) | n/a | build now |
-| component `Toast`, `src/ui-kit/Toast/` | not started | none (no API) | n/a | build now |
+| component `Toast`, `src/ui-kit/Toast/` | done (ui#44) Done in ui#44; Mod+Z binding, persistent/progress, stack collapse deferred. | none (no API) | n/a | build now |
 | component `Tooltip`, `src/ui-kit/Tooltip/` | done (ui#40) | none (no API) | n/a | build now |
-| component `TreeView`, `src/ui-kit/TreeView/` | not started | none (no API) | n/a | build now |
+| component `TreeView`, `src/ui-kit/TreeView/` | done (ui#43) Done in ui#43; virtualisation deferred. | none (no API) | n/a | build now |
 | component `TriageRow`, `src/ui-kit/TriageRow/` | not started | none (no API) | n/a | build now |
 | component `TvFrame`, `src/ui-kit/TvFrame/` | not started | none (no API) | n/a | build now |
 | component `UpdateFeed`, `src/ui-kit/UpdateFeed/` | not started | none (no API) | n/a | build now |
 | component `UsageMeter`, `src/ui-kit/UsageMeter/` | not started | none (no API) | n/a | build now |
 | component `VersionList`, `src/ui-kit/VersionList/` | not started | none (no API) | n/a | build now |
-| component `VirtualList`, `src/ui-kit/VirtualList/` | not started | none (no API) | n/a | build now |
+| component `VirtualList`, `src/ui-kit/VirtualList/` | done (ui#43) | none (no API) | n/a | build now |
 | component `WidgetGrid`, `src/ui-kit/WidgetGrid/` | not started | none (no API) | n/a | build now |

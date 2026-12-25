@@ -4,15 +4,31 @@
     "ui#37 F26-U11 sync engine host (worker, RPC, crash restart)",
     "ui#38 F26-U12 adapter registry and core adapters",
     "ui#39 F26-U21 slice 1: resolveSidebar and sidebar customise (shell, no mock page row)",
-    "ui#40 UIKIT-primitives group 1 (rows below)"
+    "ui#40 UIKIT-primitives group 1 (rows below)",
+    "ui#41 UIKIT-forms group 2",
+    "ui#42 UIKIT-overlays group 3",
+    "ui#43 UIKIT-lists group 4",
+    "ui#44 UIKIT-feedback group 5",
+    "ui#45 UIKIT-glyphs group 6",
+    "ui#46 UIKIT-pickers group 7",
+    "ui#47 F26-U21 slice 2: history store, clock popover, CustomerLayout (shell, no mock page row); bindRoot fix (writes lang/dir only on locale change)",
+    "ui#48 UIKIT-rows group 8",
+    "ui#49 F26-U22 slice 1: prefs client, mock adapter, Preferences page and Appearance section (shell, no mock page row)",
+    "ui#50 F26-U23 responsive: breakpoints, phone bottom tabs, drawer, tablet rail (shell, no mock page row)"
   ],
   "pages": {},
   "components": {
     "StatusScreen": {
-      "note": "Partial overlap: platform/errors/ErrorFallback."
+      "note": "Partial overlap: platform/errors/ErrorFallback.",
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)"
     },
     "SortableList": {
-      "note": "Partial overlap: platform/dnd hooks."
+      "note": "Partial overlap: platform/dnd hooks.",
+      "status": "done",
+      "pr": "ui#43",
+      "data": "n/a (no API)"
     },
     "Kbd": {
       "note": "Done in ui#40; platform/keymap ChordHint is separate.",
@@ -75,6 +91,261 @@
     "Tooltip": {
       "status": "done",
       "pr": "ui#40",
+      "data": "n/a (no API)"
+    },
+    "Input": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "Textarea": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "Select": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)",
+      "note": "Done in ui#41; multi-select/search is Picker's job."
+    },
+    "Checkbox": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "Radio": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "RadioGroup": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "Switch": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "FormField": {
+      "status": "done",
+      "pr": "ui#41",
+      "data": "n/a (no API)"
+    },
+    "Popover": {
+      "status": "done",
+      "pr": "ui#42",
+      "data": "n/a (no API)"
+    },
+    "Menu": {
+      "status": "done",
+      "pr": "ui#42",
+      "data": "n/a (no API)"
+    },
+    "ContextMenu": {
+      "status": "done",
+      "pr": "ui#42",
+      "data": "n/a (no API)"
+    },
+    "Dialog": {
+      "status": "done",
+      "pr": "ui#42",
+      "data": "n/a (no API)",
+      "note": "Done in ui#42; LayerManager/two-modal limit, native dialog (U46), confirmClose deferred."
+    },
+    "Drawer": {
+      "status": "done",
+      "pr": "ui#42",
+      "data": "n/a (no API)"
+    },
+    "SimpleTable": {
+      "status": "done",
+      "pr": "ui#43",
+      "data": "n/a (no API)"
+    },
+    "DataTable": {
+      "status": "done",
+      "pr": "ui#43",
+      "data": "n/a (no API)",
+      "note": "Done in ui#43; cell-level grid nav, inline edit, pinned/reorder columns deferred."
+    },
+    "VirtualList": {
+      "status": "done",
+      "pr": "ui#43",
+      "data": "n/a (no API)"
+    },
+    "TreeView": {
+      "status": "done",
+      "pr": "ui#43",
+      "data": "n/a (no API)",
+      "note": "Done in ui#43; virtualisation deferred."
+    },
+    "Banner": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)"
+    },
+    "EmptyState": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)"
+    },
+    "Toast": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)",
+      "note": "Done in ui#44; Mod+Z binding, persistent/progress, stack collapse deferred."
+    },
+    "ToastProvider": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)"
+    },
+    "useToast": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)"
+    },
+    "SearchBar": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)"
+    },
+    "SplitPane": {
+      "status": "done",
+      "pr": "ui#44",
+      "data": "n/a (no API)",
+      "note": "Done in ui#44; draggable divider and sticky side pane deferred."
+    },
+    "StatusIcon": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "PriorityIcon": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "SlaCountdown": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)",
+      "note": "Done in ui#45; built-in ticker and Intl.DurationFormat deferred."
+    },
+    "SecurityLevelChip": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "ProgressRing": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "StatTile": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "PropertyRow": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "MiniRow": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "FilterChips": {
+      "status": "done",
+      "pr": "ui#45",
+      "data": "n/a (no API)"
+    },
+    "Picker": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)",
+      "note": "Done in ui#46; virtualised list, grouping, creatable, chips trigger deferred."
+    },
+    "Tabs": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "TabPanel": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "DatePicker": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "IssueRow": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "GroupHeaderRow": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "IssueCard": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "IssueFields": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "StatusPicker": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "PriorityPicker": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "AssigneePicker": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "LabelPicker": {
+      "status": "done",
+      "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "Board": {
+      "status": "done",
+      "pr": "ui#48",
+      "data": "n/a (no API)",
+      "note": "Done in ui#48; virtualised columns, touch drag, autoscroll, drag overlay deferred."
+    },
+    "CommentThread": {
+      "status": "done",
+      "pr": "ui#48",
+      "data": "n/a (no API)",
+      "note": "Done in ui#48; rich text, mentions, attachments, edit/replies deferred."
+    },
+    "ReplyComposer": {
+      "status": "done",
+      "pr": "ui#48",
+      "data": "n/a (no API)"
+    },
+    "IssueProperties": {
+      "status": "done",
+      "pr": "ui#48",
       "data": "n/a (no API)"
     }
   }
