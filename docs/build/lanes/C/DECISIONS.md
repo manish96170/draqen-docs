@@ -7,6 +7,16 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 25 2026: F15 SLA port needed by F06-16 (note for lane E)
+Michael's call QC-12, derived from B93. Source: api #283 (F06-16, PARTIAL, merged). Lane E (Denis) can pick this up unchanged.
+- **Port the adapter needs from F15** (consumer-defined in `internal/workflow/slaadapter`):
+  - `SetStatusPause(ctx, tx db.Tx, statusID uuid.UUID, appliesTo, reasonKey string, enabled bool, source string) (affectedOpen int, err error)`. Workspace comes from the tx / RLS (no workspace parameter); idempotent; `source` must be one of `workflow_editor`, `blueprint`, `policy` (CHECK in `db/migrations/sla/20261210130100_sla_policies.sql` and the enum in `contract/sla.yaml`). Matches F15 2.2.
+  - `PausedStatuses(ctx, q db.Querier, ws uuid.UUID, statusIDs []uuid.UUID) (map[uuid.UUID]bool, error)`. Batch read; absent or false means not paused. F15 lists only `PauseRulesForStatus` (one status): lane E adds the batch read, or tells lane C to loop.
+- **Where the adapter lives:** `internal/workflow/slaadapter`, constructed in the workflow Module registration as `slaadapter.New(slaPort, entitlementsService)` and set as `publish.Domain.SLA`. `publish.Domain` also needs Store, Recompute, Modes, Gates, Entitlements.
+- **Entitlements:** without `sla` and a changed pause flag, `ApplyPause` returns `apperr.EntitlementRequired("sla")` (RULE-7 says 402; the platform default entitlement status is 403 until conventions X5 is resolved). OPEN platform gap, recorded here.
+- **Until the port lands:** `publish.UnavailableSLA` stays and a publish that changes a pause flag fails closed.
+- **Integration test needed once the port lands:** a failed publish leaves the 05 rows unchanged.
+
 ### Dec 25 2026: missing filter codes (PROPOSAL) [OWNER]
 
 Status: PROPOSAL, not approved. [OWNER] because it changes the approved count of the code table (B88-CODETABLE1: 85 rows). Needs Michael's call and the owner's approval of the count. No owner answer exists on it.
