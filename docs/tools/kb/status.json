@@ -41,7 +41,8 @@
   "UIKIT-lists.md",
   "UIKIT-overlays.md",
   "UIKIT-pickers.md",
-  "UIKIT-primitives.md"
+  "UIKIT-primitives.md",
+  "UIKIT-rows.md"
  ],
  "features": {
   "F00": {
