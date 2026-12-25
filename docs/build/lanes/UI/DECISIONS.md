@@ -8,6 +8,8 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+- **Dec 25 2026: complexity lint limit stays (Michael's call, derived from B93, QM-2 answered).** Biome cognitive complexity 20 for src and 30 for tooling, e2e and config. It is one number in `biome.json`, so a tighter value is a one-line switch later. Alternative B (lower src to 12, about half a day of refactors across about 12 functions) is not built.
+
 - **Dec 25 2026: lane UI calls (Michael's call, derived from B93, not fresh owner answers).**
   1. Biome uses cognitive complexity 20 for src and 30 for tooling instead of cyclomatic 12 (ui#35). OWNER may prefer 12; that needs about 12 refactors.
   2. `UIKIT-<group>` are working labels and are not counted as units (QM-1).
