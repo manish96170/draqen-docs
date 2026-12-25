@@ -114,6 +114,9 @@ Tables are owned by `data-model/04` (sections 6, 7). Not redefined here.
 |---|---|---|---|
 | R-F11-3 | `cycles` (04) | `completion_undone_at timestamptz null` | stops the hourly tick from re-completing a cycle whose completion was undone (RULE-14) |
 | R-F11-4 | `cycles` (04), `versions` (04) | `restricted_issue_count int not null default 0` (maintained by rollups consumer; same semantic as `versions.restricted_issue_count` that 04 8.1 already assumes but does not define) | viewer-correct counts when restricted issues exist (S1) |
+
+**Implementation status (Dec 26 2026):** the version counters consumer (F11-12, api #290) is built but not registered, pending an elevated restricted-aware issue read for system consumers. Until then the stored column is named `restricted_count` (not `restricted_issue_count`), is written as a lower bound (fix links minus readable linked issues) so it is above 0 whenever a restricted issue exists, and `Versions.withLive` falls back to live counts. See docs/build/claims/F11-12.md.
+
 | R-F11-5 | `releases` (04) | `publish_seq int not null default 0` (incremented on every publish) | idempotency key for announce |
 | R-F11-6 | `cycles` (04) | index `(workspace_id, team_id, cooldown_ends_at) WHERE deleted_at IS NULL` | "next cycle after X" lookup in rollover and planning |
 | R-F11-7 | `issue_versions` (04) | index `(workspace_id, issue_id, kind)` is covered by PK prefix; add `(workspace_id, version_id, issue_id) WHERE kind='fix'` | unresolved-issue scan per version |
