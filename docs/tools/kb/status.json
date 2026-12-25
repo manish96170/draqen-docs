@@ -1,6 +1,7 @@
 {
  "claims_without_unit": [
   "C-cursor-ringseal.md",
+  "F00-B97-partitions.md",
   "F00-U108-fks.md",
   "F00-cursor-key.md",
   "F00-email-depends-workflow.md",
