@@ -1,6 +1,6 @@
 # Mock-to-real tracker (generated)
 
-Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `48da6540`, ui `0e125567` (origin/main of each when generated).
+Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `3f2b53a5`, ui `62cba118` (origin/main of each when generated).
 
 One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit component (153, from `COMPONENTS.md`). It replaces the one-time `GAP-LIST.md` (kept for the Dec 24 findings it records).
 
@@ -26,6 +26,7 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 - ui#46 UIKIT-pickers group 7
 - ui#47 F26-U21 slice 2: history store, clock popover, CustomerLayout (shell, no mock page row); bindRoot fix (writes lang/dir only on locale change)
 - ui#48 UIKIT-rows group 8
+- ui#49 F26-U22 slice 1: prefs client, mock adapter, Preferences page and Appearance section (shell, no mock page row)
 
 ## Totals
 Rows by real UI status: done: 51, not started: 218. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
