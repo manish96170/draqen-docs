@@ -7,6 +7,13 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 26 2026: code capacity_disabled (PROPOSAL)
+Status: PROPOSAL, not approved. For Michael. Source: api #288 (F11-09, PARTIAL, merged).
+
+`capacity_disabled` (409, returned by `putCycleCapacity` while `cycles.capacity_enabled` is false) is documented in F11 RULE-17 but is NOT in the approved code table of this file (B88-CODETABLE1, 85 rows). api #288 used the existing generic 409 Conflict response and the code string from RULE-17; it added no constant to the table.
+
+Count change: adding it would take the approved table from 85 to 86 rows, so per PARALLEL-LANES section 2a rule 4 it may need the [OWNER] tag. Recommendation: it is already specified in F11 (RULE-17), so it is not new behaviour; ask Michael whether to add it to the table (needs the owner for the count) or to treat it as a feature-level code outside table G. No approval is claimed.
+
 ### Dec 25 2026: F04 BatchSetCycle needed by F11-03 (note for lane B)
 Michael's call QC-13, derived from B93 (option A). Source: api #287 (F11-03, PARTIAL, merged). Lane B (Chanel) can pick this up unchanged; the request is added to the lane B TODO by Michael, not by this note.
 - **Port the cycles module needs from F04** (consumer-defined in `internal/cycles/ports_complete.go`; the issues module implements it):
