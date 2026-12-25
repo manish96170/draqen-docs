@@ -13,7 +13,8 @@
     "ui#46 UIKIT-pickers group 7",
     "ui#47 F26-U21 slice 2: history store, clock popover, CustomerLayout (shell, no mock page row); bindRoot fix (writes lang/dir only on locale change)",
     "ui#48 UIKIT-rows group 8",
-    "ui#49 F26-U22 slice 1: prefs client, mock adapter, Preferences page and Appearance section (shell, no mock page row)"
+    "ui#49 F26-U22 slice 1: prefs client, mock adapter, Preferences page and Appearance section (shell, no mock page row)",
+    "ui#50 F26-U23 responsive: breakpoints, phone bottom tabs, drawer, tablet rail (shell, no mock page row)"
   ],
   "pages": {},
   "components": {
