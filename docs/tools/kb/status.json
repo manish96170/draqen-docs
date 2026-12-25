@@ -153,8 +153,8 @@
    "units": 30
   },
   "F14": {
-   "built": 9,
-   "in_progress": 1,
+   "built": 10,
+   "in_progress": 0,
    "not_confirmed": 34,
    "status": "partly_built",
    "undecidable": 0,
@@ -3278,11 +3278,11 @@
    "status": "built"
   },
   "F14:U-09": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "claim:merged"
    ],
    "feature": "F14",
-   "status": "in_progress"
+   "status": "built"
   },
   "F14:U-10": {
    "evidence": [
