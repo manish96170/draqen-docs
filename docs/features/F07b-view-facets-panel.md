@@ -161,7 +161,7 @@ Visibility rules (S1, B50-12):
 - **RULE-11.** "See issues" is available on a shared view the user cannot edit (it changes nothing stored).
 - **RULE-12.** `facets.too_many` for more than 8 facets; the panel requests only the open tab plus the tab the user hovers (prefetch one), never all.
 - **RULE-13.** Concurrency: results carry `as_of` (the DB snapshot time). The client discards a response older than the one it shows.
-- **RULE-14.** A view whose filter is invalid (a deleted label in a saved filter) returns the same `filter.unknown_reference` as the list; the panel shows the list's error banner.
+- **RULE-14.** A view whose filter is invalid (a deleted label in a saved filter) returns the same `filter.unknown_reference` as the list; the panel shows the list's error banner. Implementation status (Dec 25 2026): the Go resolver (`ResolveID`, F07-U03, api #267) returns the sentinel `ErrUnknownReference`; the `Validate` and list wiring (visibility-aware: error only when the viewer can read the target, otherwise an empty set) and the `CodeUnknownReference` constant and problem mapping are not built yet; see the lane C DECISIONS proposal of Dec 25 2026 (filter codes, [OWNER] count question).
 
 ## 8. Backend design
 

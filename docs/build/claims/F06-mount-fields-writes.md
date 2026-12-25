@@ -18,3 +18,6 @@ api #265 merged (PARTIAL). DefsModule and MatrixModule implement lane A's bootst
 - NOT BUILT (follow-up unit): workflow writes (workflow config domain, workflow.transition_mode registry wiring, SLA applier F06-16 at boot, archiveWorkflow/restoreWorkflow replay, patch/validate/publish/discard draft, restoreWorkflowVersion).
 - Test fix api #266: fields gate/mem fakes mutex (main had been red at 4a5867f1 on TestLimitRace, green at 94c536db).
 - Status stays `claimed` because work remains.
+
+## Note (Dec 25 2026, after api #273)
+publishFieldConfigDraft is now mounted with Idempotency-Key replay by api #273 (QC-8 resolved). Remaining: workflow writes only (see NOT BUILT above). Status stays `claimed`.
