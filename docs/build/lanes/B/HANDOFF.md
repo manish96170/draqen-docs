@@ -7,6 +7,29 @@ Remaining: ~224 session-days (Dec 9 2026 snapshot). Migration hours 04 to 07.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 25 2026: operational snapshot and held boundaries
+
+This entry supersedes the older next-unit lists below; those entries remain historical evidence. Baseline: docs main `e0eddd09`, API main `e84fcc5f`. API main platform-checks failed `dbtest-shard (0)` on lane A's rate-limit partition test; a dated DEFAULT-partition fixture is a likely cause, not a confirmed diagnosis (the actual `tableoid` is not in the log). Other DB shards and generate-and-lint passed; the separate CI run passed unit, contract and lint but awaits deploy-dev approval. **No API merges until main is green; do not approve deploy-dev.** Recheck current heads and CI before acting.
+
+**Completed code versus claims/design.** API #270 merged the `ChangeInput.Changed` port and mock follow-up only; docs #305 closed its claim. It is not the issue update implementation. `SystemMoveStatus` is not implemented: QB-1's derived process call requires a reviewed live-queue-claim fence bound to the issue-write transaction, lane A/C coordination and F06-41 for rebind dual validity; see `DECISIONS.md`. Do not treat a public delivery or a running job row as authority.
+
+**Claimed work and dependencies.** Merged claim PRs do not mean the units are implemented. No independent production implementation is currently ready under the held boundaries.
+
+- **F03-09 / LockKey:** claim docs #320 merged. No code started: review team-row/counter/key-change lock order and private-team visibility and caller authority with lane A before implementation. QB-4 also holds the same-team retired-alias question.
+- **F04-U04:** claim docs #294 merged; the draft is parked, not production-ready. Its participant-hook/retry flaw needs repair and review. QB-4 holds old-key reassignment and post-purge retention, plus current-key versus imported-alias collision under restrictive RLS; a visible-row lookup cannot prove a hidden higher-priority key absent. F03 LockKey and the F22 full visibility provider are dependencies. Any interim seam must fail closed and must not imply working redirects. The named claim branch was not present on the API remote and no U04 PR was open at this snapshot; locate and preserve the parked draft before resuming rather than assume it is pushed.
+- **F04-U05:** claim docs #312 and seam note #321 merged. QB-9 permits at most an inert, fail-closed issues-owned adapter/rollup, not production history or revocation. Lane A owns typed metadata, sink registration in every runtime and the shared revoke/security-level seam; the visibility-narrowing contract remains held for owner words. No broader grant, direct shared-table write or RLS bypass is approved.
+- **F05-U03:** claim docs #301 and boundary decision #302 merged; QB-5 holds file binding and scan policy. Even an inert slice needs reviewed parent lifecycle/structural constraints and a narrow role design coordinated with lane A. It must not authorize downloads or be described as production file-reference support.
+- **F05-U08/U10** need the resolver, F22 visibility, settings and event dependencies; **U09/U11** require issue create/status. Recheck the unit rows and actual providers before starting.
+
+**Design-only follow-ups: no owner approval or runtime behavior is implied.**
+
+- Public KB boundary: docs #304 and claim closure #311 merged; QB-7 holds the public write authority, grants, site fencing and durability choices. No helper or wrapper implementation until owner words and coordination with lanes A and D.
+- Identity permission annotation design: docs #309 and claim closure #314 merged; QB-8 holds access boundaries. Leave affected annotations and runtime gates unchanged.
+- F02 seats/invitations design: docs #324 and claim closure #326 merged; QB-10 holds enforcement, weighting and event durability. Owner-approved TIER-4's no cross-workspace pool conflicts with F25's pool description; do not choose prices, limits or a new policy.
+- F01 authentication boundary design: docs #325 and claim closure #327 merged; QB-11 holds pre-tenant authority and session/lifecycle boundaries. F01's assumed role conflicts with DEC-1; no authentication or role changes are approved by the note.
+
+**Next actions.** Route QB-4, QB-5 and QB-7 through QB-11 to the owner through Michael; coordinate the specific platform and visibility dependencies above, then re-evaluate readiness and claims. Confirm F14-44 step 5's queue-index/order question against DEC-4 with the owning lane; it is not confirmed. The `invitation_shares.issue_id` composite FK already exists and is validated in API `db/migrations/issues/20261210060900_cross_domain_fks.sql`; do not duplicate it. Preserve other older open items below unless independently resolved.
+
 ### Dec 11 2026 sync 11: handover copy for Chanel on machine 2 (copied from a local handoff folder of machine 1)
 `draqen-api` main `3ca035be`, `draqen-ui` main `e55e7af2`, `draqen-docs` main `46ec851c` (before this sync PR). No open PRs in any repo. Counts unchanged (1,259 units, 1,468.0 days). Machine 2 (16 GB) runs Chanel; shared state is GitHub only (claims, `docs/build/CEO-BOARD.md`, lane files). At most 2 database-heavy agents per machine (slot lock directories) and 2 light agents per lane session.
 - **Next units, in order:** (1) F05-U03 `rich_text_file_refs`; (2) F05-U08 to U11; (3) F04-U04 and F04-U05 (key counter and resolver, event writer; these need a database; F06-01 is merged (api #179) and the partition creator bootstrap is merged (api #184), so the two blockers of Q2 and Q4 are met); (4) F02 services (F02-05 seats first); (5) the `invitation_shares.issue_id` FK file (NOT VALID, then VALIDATE).
