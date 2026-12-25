@@ -11,7 +11,8 @@
     "ui#44 UIKIT-feedback group 5",
     "ui#45 UIKIT-glyphs group 6",
     "ui#46 UIKIT-pickers group 7",
-    "ui#47 F26-U21 slice 2: history store, clock popover, CustomerLayout (shell, no mock page row); bindRoot fix (writes lang/dir only on locale change)"
+    "ui#47 F26-U21 slice 2: history store, clock popover, CustomerLayout (shell, no mock page row); bindRoot fix (writes lang/dir only on locale change)",
+    "ui#48 UIKIT-rows group 8"
   ],
   "pages": {},
   "components": {
@@ -321,6 +322,28 @@
     "LabelPicker": {
       "status": "done",
       "pr": "ui#46",
+      "data": "n/a (no API)"
+    },
+    "Board": {
+      "status": "done",
+      "pr": "ui#48",
+      "data": "n/a (no API)",
+      "note": "Done in ui#48; virtualised columns, touch drag, autoscroll, drag overlay deferred."
+    },
+    "CommentThread": {
+      "status": "done",
+      "pr": "ui#48",
+      "data": "n/a (no API)",
+      "note": "Done in ui#48; rich text, mentions, attachments, edit/replies deferred."
+    },
+    "ReplyComposer": {
+      "status": "done",
+      "pr": "ui#48",
+      "data": "n/a (no API)"
+    },
+    "IssueProperties": {
+      "status": "done",
+      "pr": "ui#48",
       "data": "n/a (no API)"
     }
   }
