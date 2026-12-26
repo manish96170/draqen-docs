@@ -8,6 +8,8 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+- **Dec 26 2026: part 3 calls (Michael's call, derived from B93, not fresh owner answers).** A lazy-HTTP chunk-load failure surfaces as a reload-required error (RULE-47 style); history import retries once. The token provider is invoked after the lazy chunk arrives. The Preferences chunk budget counts all section chunks (limit 26.5 -> 30 kB).
+
 - **Dec 25 2026: part 2 calls (Michael's call, derived from B93, not fresh owner answers).** Staff composer visibility defaults to internal when there is no last-used value (F05 last_used). The first-External confirmation chip is replaced by an always-visible hint. Prefs lock-reason copy is a placeholder pending copy review. container-type is not allowed on .dq-root, so the dq-app container sits on .dq-app-mount. The bottom bar is a grid row, not position:fixed. The memory prefs adapter shows "Saved (this session only)".
 
 - **Dec 25 2026: complexity lint limit stays (Michael's call, derived from B93, QM-2 answered).** Biome cognitive complexity 20 for src and 30 for tooling, e2e and config. It is one number in `biome.json`, so a tighter value is a one-line switch later. Alternative B (lower src to 12, about half a day of refactors across about 12 functions) is not built.

@@ -6,6 +6,34 @@ Scope: draqen-ui (F26 UI shell, UIKIT component groups, mock-to-real tracker `MO
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 26 2026: UI lane part 3 closed
+Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
+
+**Done (draqen-ui):**
+- ui#51 BOOT-split: lazy HTTP client and history store, shared CSS variants. Boot 31.59 -> 28.95 kB, headroom 3.05 kB. First-load now counts the http and history chunks.
+- ui#52 F26-U22 slice 2: Accessibility, Behaviour, Translation, Layout sections. Preferences chunks total 29.24 kB; limit raised 26.5 -> 30 kB because the earlier number left section chunks out.
+- Docs: #358 to #362 (claims and tracker updates) and the handoff PR for this entry.
+
+**Claims:** BOOT-split merged. F26-U22 stays in-review: slices 1 and 2 merged, slice 3 remains.
+
+**Next 3 units** (see TODO.md):
+1. F26-U22 slice 3: Shortcuts rebinding UI (uses F26-U07 findConflicts, `shortcut_overrides.bindings`, RULE-37 conflict rejection), then the reduced customer version and the settings-shell side nav (Personal, Issues, Projects, Features, Integrations, Administration, Your teams; wraps the five Preferences pages).
+2. Remaining mock components (102 not started): run gen.py and pick the next group. Candidates: Chart/StatTile-adjacent widgets, DiffView group (F29), Timeline, SettingsNav/SettingRow, PermissionMatrix, DocTree (TreeView-adjacent), SyncStatus.
+3. Wire prefs into features when they exist: composer submit key pref, translate hook (reduce-motion is already live).
+Blocked: F26-U13 (F17-U31), F26-U16 (F07-U18), F26-U27 backend (/v1/me/prefs) not on api main (mock adapter with Demo mode banner).
+
+**Parked:** screen-reader hints control (no schema key); strong focus ring (needs a kit-wide two-tone halo seam); favorites management and workspace-hidden resets; translation target list from workspace capabilities. Earlier items still open: Dialog aria-label across shadow roots, tablet Playwright project, filter BottomSheet, card lists, full-screen peek, tablet rail icons, Board virtualisation, composer rich text and mentions, LayerManager, Tooltip shared bubble, icon SVG generator, DataTable cell navigation, tree virtualisation, Mod+Z toast binding, SLA ticker, Picker virtualised list, DatePicker presets, kv-backed history.
+
+**Part 3 calls:** A lazy-HTTP chunk-load failure surfaces as a reload-required error (RULE-47 style); history import retries once. The token provider is invoked after the lazy chunk arrives (slightly later than the eager client). The Preferences chunk budget now counts all section chunks.
+
+**Gotchas:**
+- Both heavy slots were held by other lanes in part 3, so there was no local e2e; CI runs e2e.
+- The unmount-leaks e2e ignores empty aria-hidden placeholders (ui#51).
+- A transient "error connecting to api.github.com" is fine: retry.
+- Never merge before checks are green.
+- The CI impact guard needs a PATH_TESTS mapping for every path-scanning test.
+- Run the tracker generator first (fetch the three repos), then `python3 docs/tools/kb/status.py` for docs PRs.
+
 ### Dec 25 2026: UI lane part 2 closed
 Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
 
