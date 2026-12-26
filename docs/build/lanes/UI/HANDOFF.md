@@ -6,6 +6,33 @@ Scope: draqen-ui (F26 UI shell, UIKIT component groups, mock-to-real tracker `MO
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 26 2026: UI lane part 4 closed
+Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
+
+**Done (draqen-ui):**
+- ui#53 F26-U22 slice 3: Preferences > Shortcuts with record, conflict, swap, reset and import-export. Live keymap overrides through a setOverrides seam. Reserved keys Tab and Escape are rejected with a named reason. Bare keys never fire in editable fields. Stale-startup guard. Grouped rows at natural height instead of a virtualizer. Preferences chunks 36.99 kB (limit 37.3 kB); boot 29.05 kB of 32.
+- Docs: #366, #367 and the handoff PR for this entry.
+
+**Claims:** F26-U22 stays in-review: slices 1 to 3 merged (ui#49, ui#52, ui#53). The reduced customer version and the settings-shell side nav remain.
+
+**Next 3 units** (see TODO.md):
+1. F26-U22 remainder: reduced customer version (sections limited by memberType: appearance, language, notifications, translation, accessibility) and the settings-shell side nav (Personal, Issues, Projects, Features, Integrations, Administration, Your teams; wraps the five Preferences pages; entries filtered by permission and plan; shows planned pages as placeholders).
+2. Remaining mock components: run gen.py and pick the next group. Candidates: Chart/StatTile widgets, Timeline, SettingsNav/SettingRow (pairs with the side nav), PermissionMatrix, DocTree, SyncStatus, DiffView group (F29).
+3. Wire prefs into features once they exist (composer submit key via the submitKey prop, translate hook; reduce motion is already live) and check draqen-api main for newly mounted APIs to unblock page rows (identity, issues, workflow, filters, KB, customers; read-only).
+Blocked: F26-U13 (F17-U31), F26-U16 (F07-U18), F26-U27 backend (/v1/me/prefs) not on api main (mock adapter, Demo mode banner).
+
+**Parked:** screen-reader hints (no schema key); strong focus ring two-tone halo seam; multi-alternative swap (schema stores one string per action); force-bind reserved keys (needs a flag not in the F26 schema); favorites management and workspace-hidden resets; translation targets from workspace capabilities. Earlier items still open: Dialog aria-label across shadow roots, tablet Playwright project, filter BottomSheet, card lists, full-screen peek, tablet rail icons, Board virtualisation, composer rich text and mentions, LayerManager, Tooltip shared bubble, icon SVG generator, DataTable cell navigation, tree virtualisation, Mod+Z toast binding, SLA ticker, Picker virtualised list, DatePicker presets, kv-backed history.
+
+**Part 4 calls:** The Preferences size budget counts every preferences chunk and was raised only to measured plus small headroom (30 -> 37.3 kB; evidence: per-chunk table in the ui#53 body). The virtualizer was dropped. Reserved keys are rejected, not force-bound (force-with-confirm deferred).
+
+**Gotchas:**
+- The CI impact guard needs a PATH_TESTS mapping for every path-scanning test.
+- Never merge before checks are green.
+- WebKit is not runnable locally.
+- Heavy slots can be held by other lanes.
+- Delete build, coverage, dist, test-results before `npm run lint`.
+- Run the tracker generator first (fetch the three repos), then `python3 docs/tools/kb/status.py` for docs PRs.
+
 ### Dec 26 2026: UI lane part 3 closed
 Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
 

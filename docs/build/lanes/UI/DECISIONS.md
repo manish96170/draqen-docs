@@ -8,6 +8,8 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+- **Dec 26 2026: part 4 calls (Michael's call, derived from B93, not fresh owner answers).** The Preferences size budget counts every preferences chunk and was raised only to measured plus small headroom (30 -> 37.3 kB; evidence: per-chunk table in the ui#53 body). The virtualizer was dropped in favour of natural-height grouped rows. Reserved keys Tab and Escape are rejected with a named reason; force-with-confirm is deferred because the spec needs a flag that is not in the F26 schema.
+
 - **Dec 26 2026: part 3 calls (Michael's call, derived from B93, not fresh owner answers).** A lazy-HTTP chunk-load failure surfaces as a reload-required error (RULE-47 style); history import retries once. The token provider is invoked after the lazy chunk arrives. The Preferences chunk budget counts all section chunks (limit 26.5 -> 30 kB).
 
 - **Dec 25 2026: part 2 calls (Michael's call, derived from B93, not fresh owner answers).** Staff composer visibility defaults to internal when there is no last-used value (F05 last_used). The first-External confirmation chip is replaced by an always-visible hint. Prefs lock-reason copy is a placeholder pending copy review. container-type is not allowed on .dq-root, so the dq-app container sits on .dq-app-mount. The bottom bar is a grid row, not position:fixed. The memory prefs adapter shows "Saved (this session only)".
