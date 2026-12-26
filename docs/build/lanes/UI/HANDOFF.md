@@ -6,6 +6,32 @@ Scope: draqen-ui (F26 UI shell, UIKIT component groups, mock-to-real tracker `MO
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 26 2026: UI lane part 4b closed
+Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
+
+**Done (draqen-ui):**
+- ui#54 F26-U22 slice 4: lazy settings shell with a side nav for the Preferences pages, and the reduced customer version of Preferences (sections by memberType, fail closed for unknown types). One /settings destination for the sidebar, workspace menu, phone command and G S. The e2e menus spec was updated. Sizes: boot 29.01 kB, Preferences 36.93 kB, settings shell 2.24 kB.
+- Docs: #371, #374 and the handoff PR for this entry.
+
+**Claims:** F26-U22 stays in-review: slices 1 to 4 merged (ui#49, ui#52, ui#53, ui#54). Shell remainder is open.
+
+**Next 3 units** (see TODO.md):
+1. Settings shell remainder: wrap feature settingsPages routes once features register them, the full group set (Personal, Issues, Projects, Features, Integrations, Administration), plan names on locked entries, Your teams entries from administrable teams, focus restoration after filtering. Then mark F26-U22 merged.
+2. Remaining mock components: run gen.py and pick the next group (Chart/StatTile widgets, Timeline, SettingsNav/SettingRow which pairs with the shell, PermissionMatrix, DocTree, SyncStatus, DiffView group F29).
+3. Check draqen-api main for newly mounted APIs (identity, issues, workflow writes, filters F07-U11, KB, customers, cycles F11, billing; read-only) and build the page rows they unblock against the real contract. Wire prefs into features (composer submit key prop, translate hook). Playwright scenarios for finished screens.
+Blocked: F26-U13 (F17-U31), F26-U16 (F07-U18), F26-U27 backend (/v1/me/prefs) not on api main (mock adapter, Demo mode banner).
+
+**Parked:** the settings-shell remainder items above, plus the earlier list: screen-reader hints (no schema key); strong focus ring two-tone halo seam; multi-alternative swap; force-bind reserved keys; favorites management and workspace-hidden resets; translation targets from workspace capabilities; Dialog aria-label across shadow roots, tablet Playwright project, filter BottomSheet, card lists, full-screen peek, tablet rail icons, Board virtualisation, composer rich text and mentions, LayerManager, Tooltip shared bubble, icon SVG generator, DataTable cell navigation, tree virtualisation, Mod+Z toast binding, SLA ticker, Picker virtualised list, DatePicker presets, kv-backed history.
+
+**Part 4b calls:** Reduced customer Preferences fails closed on unknown member types. A single /settings destination.
+
+**Gotchas:**
+- New rule from Michael (REPLIES Dec 26 19:25): a part is not a context boundary; hand off only at high context; report "Context: ~NN%" in STATUS.
+- The CI impact guard needs a PATH_TESTS mapping for every path-scanning test.
+- e2e specs that assert routes may need updating when destinations change (menus.spec.js changed in ui#54).
+- Never merge before checks are green.
+- Run the tracker generator first (fetch the three repos), then `python3 docs/tools/kb/status.py` for docs PRs.
+
 ### Dec 26 2026: UI lane part 4 closed
 Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
 
