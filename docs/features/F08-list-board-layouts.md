@@ -805,6 +805,8 @@ Test vectors (`vectors.json`, shared by Go and TS): `mid("","")="V"`, `mid("V","
 
 **Batch 1 (F00-U01) limits:** keys are at most 64 characters. `Between` and `BetweenN` panic on invalid input or when the result would exceed 64; `TryBetween` and `TryBetweenN` return `fracindex.ErrTooLong` instead. F08 callers (`reorder_plan.go`, `issues.rebalance_sort_keys`) must use the `Try*` forms and rebalance on `ErrTooLong`.
 
+**Implementation status (Dec 26 2026):** the Go sortkey (`internal/sortkey`, api #291) follows this: `Between` and `BetweenN` panic, `TryBetween` and `TryBetweenN` return the sentinels `ErrOrder`, `ErrAlphabet`, `ErrTooLong` and `ErrCount`. `MaxN` is 1000 (doc gap: 8.2 does not specify it). `NeedsRebalance` is len > 40. Shared vectors live in `internal/sortkey/vectors.json`. The spec text above is unchanged.
+
 ### 8.3 Reorder algorithm (`reorder_plan.go`, `reorder_apply.go`)
 ```
 Reorder(in):                                   # one tx, SERIALIZABLE not required
