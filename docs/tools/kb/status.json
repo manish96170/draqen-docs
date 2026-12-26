@@ -1,5 +1,6 @@
 {
  "claims_without_unit": [
+  "BOOT-split.md",
   "C-cursor-ringseal.md",
   "F00-B97-partitions.md",
   "F00-U108-fks.md",
