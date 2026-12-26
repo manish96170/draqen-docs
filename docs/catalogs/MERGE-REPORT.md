@@ -265,13 +265,13 @@ Decided names (from the `Cited name` tables of `00-merge-fixes-*`):
 | `issue.removed` | ignore | issue.share_added | data-model/01-identity-access.md:1895 |
 | `issue.share` | alias | issue.share.guest | data-model/99-reconciliation.md:53 |
 | `issue.share.manage` | ignore | issue.share.manage | data-model/01-identity-access.md:1895 |
-| `issue_sla.started` | alias | issue_sla.set | data-model/05-service-desk.md:750, data-model/05-service-desk.md:1450 |
+| `issue_sla.started` | alias | issue_sla.set | data-model/05-service-desk.md:751, data-model/05-service-desk.md:1451 |
 | `member.type_changed` | ignore | member_type | data-model/06-automation-integrations-platform.md:2364, data-model/06-automation-integrations-platform.md:2946 |
 | `release.published` | ignore | release_notes | data-model/06-automation-integrations-platform.md:3053 |
 | `rule.archived` | ignore | rules | data-model/06-automation-integrations-platform.md:163, data-model/06-automation-integrations-platform.md:3565 |
 | `setting.changed` | alias | setting.updated | data-model/03-workflow-fields-config.md:1727 |
 | `setting.reset` | alias | setting.updated | data-model/03-workflow-fields-config.md:1727 |
-| `sla.manage` | ignore | sla.manage | data-model/05-service-desk.md:575, data-model/99-reconciliation.md:50 |
+| `sla.manage` | ignore | sla.manage | data-model/05-service-desk.md:576, data-model/99-reconciliation.md:50 |
 | `status_deletion.completed` | alias | status.deleted | data-model/03-workflow-fields-config.md:1727 |
 | `status_deletion.started` | alias | status.deleted | data-model/03-workflow-fields-config.md:1727 |
 | `team.inherit.access` | ignore | Team setting key (03 registry), not an atom. | data-model/01-identity-access.md:769, data-model/01-identity-access.md:769 |

@@ -12178,7 +12178,7 @@ events:
     emitter_inferred: true
     trigger: "scheduled publish fired (`planning.claim_due_kb_publications`) but a publish gate failed at fire time (audience wider than category, empty body, machine-translated draft not human-reviewed, entitlement lost, reviewer approval missing); `scheduled_publish_at` is cleared"
     emitter: "content"
-    payload: "`article_id, version_id, reason enum(audience_exceeds_category,empty_body,machine_translation_unreviewed,review_required,entitlement_missing,category_missing,slug_conflict), scheduled_for ts`"
+    payload: "`article_id, version_id, reason enum(audience_exceeds_category,empty_body,machine_translation_unreviewed,review_required,entitlement_missing,category_missing,slug_conflict,permission_lost,internal_error), scheduled_for ts`"
     updated_from: null
     visibility: "I"
     webhook: "—"
