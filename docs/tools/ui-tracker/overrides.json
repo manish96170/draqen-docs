@@ -16,7 +16,8 @@
     "ui#49 F26-U22 slice 1: prefs client, mock adapter, Preferences page and Appearance section (shell, no mock page row)",
     "ui#50 F26-U23 responsive: breakpoints, phone bottom tabs, drawer, tablet rail (shell, no mock page row)",
     "ui#51 BOOT-split: lazy HTTP and history, CSS dedup (boot 31.59 -> 28.95 kB; headroom 3.05 kB)",
-    "ui#52 F26-U22 slice 2: Accessibility, Behaviour, Translation, Layout preference sections; Preferences chunks 29.24 kB (limit 30 kB)"
+    "ui#52 F26-U22 slice 2: Accessibility, Behaviour, Translation, Layout preference sections; Preferences chunks 29.24 kB (limit 30 kB)",
+    "ui#53 F26-U22 slice 3: Shortcuts rebinding UI and live keymap overrides; Preferences chunks 36.99 kB (limit 37.3 kB)"
   ],
   "pages": {},
   "components": {
