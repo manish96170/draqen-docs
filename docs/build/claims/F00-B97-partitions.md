@@ -4,4 +4,5 @@
 - Session: BRITANI
 - Date: 2026-12-25
 - Branch: lane-A/F00-b97-partitions
-- Status: claimed
+- Status: merged
+- PR: api #286, #289
