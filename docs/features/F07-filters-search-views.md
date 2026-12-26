@@ -194,6 +194,8 @@ Types: `id` `string` `number` `date` `datetime` `bool` `enum` `user` `team` `lab
 
 ## 4a. API contract (section 4 of the conventions; AST semantics above are section 4)
 
+**Implementation status (Dec 26 2026):** `POST /v1/filters/parse` (`parseQuery`) and `POST /v1/filters/validate` (`validateFilter`) are mounted (api #292, `contract/views-search-filters.yaml`; authz public (authenticated), cost 2, not idempotent-keyed). Gaps: `ParseResponse` has no `normalized` field (`ast` carries the normal form); `resolve_values` is accepted but a no-op; validate problems reuse the `Diag` shape with offsets 0 and the path in `args.path`. `GET /v1/filters/suggest` (`suggestFilterValues`) is designed but not mounted: it needs a consumer-side port per source (users, labels, teams, states, versions, cycles, projects) with a visibility-safe reader, then mounting with per-field atoms. Spec text unchanged.
+
 Atoms (existing names only): `view.read`, `view.create`, `view.create.shared`, `view.edit`, `view.delete`, `view.share`, `view.share.customer`, `view.version.restore`, `view.share_link.manage`, `view.public_snapshot`, `view.pin`, `view.subscribe`, `search.use`, `search.attachments`, `search.semantic`, `search.reindex`, `me.favorites.manage`, `issue.read`, `project.read`, `doc.read`, `customer.read`, `member.read`, `team.read`, `label.read`, `customer.financial.read`, `comment.read.internal`, `comment.read.external`. No new atoms (addendum `F07-permissions.md` states this and one clarification).
 
 Entitlements: `core` (everything except below), `share_links` (Pro) for share links, `public_snapshot` (Enterprise), `search_attachments` (Pro), `service_desk` for customer-visible views (`view.share.customer`), `ai` for `mode=semantic`.
