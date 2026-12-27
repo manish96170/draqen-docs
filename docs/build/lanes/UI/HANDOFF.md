@@ -6,6 +6,28 @@ Scope: draqen-ui (F26 UI shell, UIKIT component groups, mock-to-real tracker `MO
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 27 2026: UI lane part 6 closed
+Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
+
+**Done (draqen-ui):**
+- ui#56 UIKIT-settings group 9: SourceBadge, SettingRow, PrefRow, SectionCard, EntitlementLock, PermissionGate. Fail-closed gates validate own-property string arrays only (sparse arrays and polluted prototypes fail closed). Locked controls are focusable, aria-disabled, with a linked reason. Reset focus is restored after the control re-renders, and reset is re-announced. Deferred: ShortcutRow (platform prefs-ui has its own) and DraftPublishBar (sticky positioning is a host-layout decision). 57 of 153 components done.
+- Docs: #382, #385 and the handoff PR for this entry.
+
+**Claims:** UIKIT-settings merged. F26-U22 stays in-review (unchanged).
+
+**Next 3 units** (see TODO.md):
+1. Next mock component group: run gen.py; candidates Chart/StatTile/StackBar/CapacityBar, Timeline/MilestoneList, PermissionMatrix/MatrixTable, DocTree/Breadcrumbs, SyncStatus/RefreshIndicator/PresenceBar, DiffView group F29 (DiffView, DiffViewer, DiffFileTree, DiffToolbar, ReviewThread, ReviewSubmitBar), Prose/MarkdownDoc/CodeBlock/MermaidDiagram, Dropzone, FacetPanel/FilterBuilder/QuickFilter/ResultList. Claim as UIKIT-<group> working labels (uncounted, QM-1).
+2. When lane A publishes the contract artefact (QM-3): gen:api, pinned contract version file, drift check, then the 7 "build now" and 11 "waiting on" page rows against the generated client.
+3. Settings shell remainder and F26-U22 close once data contracts exist; wire prefs into features; Playwright scenarios for finished screens.
+Blocked: F26-U13 (F17-U31), F26-U16 (F07-U18), F26-U27 backend (/v1/me/prefs).
+
+**Gotchas:**
+- Michael's rule Dec 26: a part is not a context boundary; this session handed off at a unit boundary because its context was very high.
+- Owner pause switch: `live/CONTROL.md` and `live/control.sh`; run `control.sh wait 1800` at every step boundary.
+- Before a merge, check the check-runs of the exact head sha (`gh api repos/<repo>/commits/<sha>/check-runs`), not just `gh pr checks` right after a push (it can show the previous head's results).
+- e2e specs that assert routes need updates when destinations change.
+- Never merge before checks are green.
+
 ### Dec 27 2026: UI lane part 4c closed
 Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
 
