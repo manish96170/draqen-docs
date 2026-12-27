@@ -7,6 +7,19 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 27 2026: QB-14, F03-09 merge, api #300
+
+- **QB-14 BatchSetCycle (lane C QC-13, signature in lane C `DECISIONS.md` Dec 25):** Michael's call, derived from B93, not owner words: no stub in `internal/issues`; cycles already fails closed (`ErrNoMover`, 503). The real implementation needs the issue writer, the event writer (QB-9 held, lane A seam) and F22 visibility. Dependency list recorded here; nothing is claimed.
+- **F03-09 merged (api #293, Dec 26):** `internal/config/teams`: create, update, key rules, aliases cap 20, closure, `Teams.LockKey` trusted-caller contract. Review follow-ups:
+  - (a) Possible deadlock `LockKey` versus key change: if the issue-create tx takes `team_counters` first (FOR KEY SHARE via FK) while a key change holds FOR UPDATE. Needs an F04-shaped test and a lane A lock-order review (ask lane A); the caller should retry on 40P01.
+  - (b) Reserved key list: the doc names only API, NEW, ALL, ME, SYNC and ends in "..."; the full list is needed.
+  - (c) F03-10 must lock the subtree on reparent (Create copies the parent's closure rows under READ COMMITTED).
+  - (d) The 20-alias cap is enforced only in the service, no DB backstop (candidate migration).
+  - (e) Private-team key existence is visible to team creators via `key_taken` (accepted, unique per workspace).
+  - (f) Hidden versus absent team is not timing-identical (documented).
+  - (g) The `IssueCounts` port is to be supplied by F04.
+- **api #300 merged (Dec 27):** uncounted follow-ups `F02-authz-team-softdelete-epoch` and `F02-owner-missing-expiry` (claims docs #373). Extra constraint trigger `trg_bump_authz_version_deleted` on teams `UPDATE OF deleted_at`; `identity.owner_missing` and `trg_ensure_owner_exists` ignore expired owners. The `tests/roles` expand count is now 22 (hard-coded: raise it with every new identity migration). Lesson: run `tests/roles` locally before pushing a new identity migration. Known pre-existing gap: an owner only through an owner `role_assignments` row can be demoted without the guard firing (`v_was` checks only the member's own role); follow-up to design. Still open: wiring `team.inherit.access` into `authzcache.Config.Inherit` (Go only, fails closed).
+
 ### Dec 25 2026: operational delta since docs #332
 
 This delta supersedes the earlier snapshot's scratch-only draft and red-main status; its held owner boundaries remain unchanged. Baseline: docs main `34d4a86e`, API main `a0c7fbe4`.
