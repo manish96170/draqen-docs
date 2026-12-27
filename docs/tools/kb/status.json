@@ -267,9 +267,9 @@
    "units": 47
   },
   "F27": {
-   "built": 14,
+   "built": 15,
    "in_progress": 0,
-   "not_confirmed": 56,
+   "not_confirmed": 55,
    "status": "partly_built",
    "undecidable": 0,
    "units": 70
@@ -5388,8 +5388,11 @@
    "status": "not_confirmed"
   },
   "F27:I07": {
+   "evidence": [
+    "claim:merged"
+   ],
    "feature": "F27",
-   "status": "not_confirmed"
+   "status": "built"
   },
   "F27:I08": {
    "evidence": [
