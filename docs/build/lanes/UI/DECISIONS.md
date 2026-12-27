@@ -8,6 +8,8 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+- **Dec 27 2026: settings navigation shows only built pages (Michael's call, derived from B93, not owner words).** The product shows only built pages; the Notifications matrix is a hosted component owned by another feature that does not exist yet, so the Preferences Notifications tab shows 'Coming soon' and the settings navigation omits Notifications (including for customers) until a feature registers it; the rule is data-driven, so the entry appears automatically. Malformed or missing permissions fail closed.
+
 - **Dec 26 2026: part 4b calls (Michael's call, derived from B93, not fresh owner answers).** Reduced customer Preferences fails closed on unknown member types. One /settings destination serves the sidebar, workspace menu, phone command and G S.
 - **Dec 26 2026: part 4 calls (Michael's call, derived from B93, not fresh owner answers).** The Preferences size budget counts every preferences chunk and was raised only to measured plus small headroom (30 -> 37.3 kB; evidence: per-chunk table in the ui#53 body). The virtualizer was dropped in favour of natural-height grouped rows. Reserved keys Tab and Escape are rejected with a named reason; force-with-confirm is deferred because the spec needs a flag that is not in the F26 schema.
 
