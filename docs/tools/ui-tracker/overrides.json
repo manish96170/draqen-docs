@@ -18,7 +18,8 @@
     "ui#51 BOOT-split: lazy HTTP and history, CSS dedup (boot 31.59 -> 28.95 kB; headroom 3.05 kB)",
     "ui#52 F26-U22 slice 2: Accessibility, Behaviour, Translation, Layout preference sections; Preferences chunks 29.24 kB (limit 30 kB)",
     "ui#53 F26-U22 slice 3: Shortcuts rebinding UI and live keymap overrides; Preferences chunks 36.99 kB (limit 37.3 kB)",
-    "ui#54 F26-U22 slice 4: settings shell (core) and reduced customer Preferences; one /settings destination"
+    "ui#54 F26-U22 slice 4: settings shell (core) and reduced customer Preferences; one /settings destination",
+    "ui#55 F26-U22 slice 5: settings nav grouping from the feature registry, permission filter (fail closed), locked entries, focus restore"
   ],
   "pages": {},
   "components": {
