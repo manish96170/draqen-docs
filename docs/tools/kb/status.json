@@ -109,8 +109,8 @@
   },
   "F07": {
    "built": 6,
-   "in_progress": 3,
-   "not_confirmed": 31,
+   "in_progress": 4,
+   "not_confirmed": 30,
    "status": "partly_built",
    "undecidable": 0,
    "units": 40
@@ -2107,8 +2107,11 @@
    "status": "in_progress"
   },
   "F07:F07-U12": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F07",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F07:F07-U13": {
    "feature": "F07",
