@@ -8,6 +8,7 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 
 - Dec 23 2026: follow B93: build the recommended option, switch for the alternative, update PENDING-ALTERNATIVES.md with progress % and hours, do not ask about pending items.
 ## Open
+- **Dec 27 2026 Simon close-out (part 3):** see HANDOFF.md entry of the same date. Next: F07-U12 search core, F07-U14 views service, F07-U28 docs. Follow-up: F07-U05 custom-field index metadata on the CustomDef port. Blocked: F11-05, F06-07, F06-41, F07-U10. Held: QC-10/QC-14.
 - **Dec 26 2026 Simon close-out (part 1; Simon entry, Michael's entries below are kept):** full state in HANDOFF.md, entry 'Dec 26 2026 Simon close-out (part 1)'. Refreshed list:
   - **Next (blocked on others):** F07-U05 (api #275 merged first, which needs lane A non-forgeable `visibility.Composed`, QC-11); F11-05 (lane B BatchSetCycle, QC-13); F06-07 then F06-41 (F04 SystemMoveStatus, QB-1; audit class `workflow.gap_crossed`, B95). Then F07-U06, U10, U12, U14, F08-U19 (after #275); F11-10 (documents module); F07-U11 suggest (per-source ports); F08-U03 TS half (UI lane).
   - **Small, unblocked:** F07-U28 query-language docs; F06-09 issue types admin API (waits for the owner decision F04 vs F06); F09-11 and F09-12 (Michael's go). Follow-up: call `Cycles.CopyForward` from the cycle auto-create tick and `createTarget`.
