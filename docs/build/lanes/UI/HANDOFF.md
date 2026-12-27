@@ -6,6 +6,34 @@ Scope: draqen-ui (F26 UI shell, UIKIT component groups, mock-to-real tracker `MO
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 27 2026: UI lane part 4c closed
+Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
+
+**Done (draqen-ui):**
+- ui#55 F26-U22 slice 5: settings nav entries grouped from the feature registry's settingsPages, fail-closed permission and entitlement filter (malformed values hide entries), locked entries focusable with aria-disabled, focus restoration after filtering, built pages only. Sizes: boot 29.01 kB, settings shell 2.53 kB, Preferences 36.93 kB.
+- Docs: #379, #380 and the handoff PR for this entry (tracker rule: page rows whose operations are mounted read "waiting on contract artefact (lane A)").
+
+**Claims:** F26-U22 stays in-review: slices 1 to 5 merged (ui#49, ui#52, ui#53, ui#54, ui#55). The remaining items need other lanes' data: feature settings routes wrapping once features register them, within-group spec ordering, plan names on locked entries and Your teams (need a data contract for plans and administrable teams on the session).
+
+**QM-3 answered (Michael's call, derived from B93):** the contract release artefact (merged openapi.yaml with version tag) is routed to lane A (Britani). Until it exists there are NO hand-written clients; page rows read "waiting on contract artefact (lane A)". When it exists: add gen:api, a pinned contract version file and a drift check in draqen-ui, then generate `src/platform/api/generated`.
+
+**Next 3 units** (see TODO.md):
+1. Next mock component group: run gen.py and pick (SettingsNav/SettingRow, Chart/StatTile widgets, Timeline, PermissionMatrix, DocTree, SyncStatus, DiffView group F29). Claim as UIKIT-<group> working labels (uncounted, QM-1).
+2. When lane A publishes the artefact: gen:api, pinned version and drift check, then build the 18 "build now" page rows against the generated client (cycles, fields, workflows, filters, views, versions, statuses are mounted on api main).
+3. Settings shell remainder and F26-U22 close once the data contracts exist; wire prefs into features (composer submit key via the submitKey prop, translate hook); Playwright scenarios for finished screens.
+Blocked: F26-U13 (F17-U31), F26-U16 (F07-U18), F26-U27 backend (/v1/me/prefs) not on api main.
+
+**Parked:** the settings-shell items above, plus the earlier list in the part 4b entry.
+
+**Part 4c calls:** the Dec 27 settings-nav call is in DECISIONS (docs#380). The QM-3 answer above.
+
+**Gotchas:**
+- Michael's rule Dec 26: a part is not a context boundary; hand off only at high context.
+- Owner pause switch: `live/CONTROL.md` and `live/control.sh`; run `control.sh wait 1800` at every step boundary; PAUSED means no new work.
+- e2e specs that assert routes need updates when destinations change.
+- Never merge before checks are green.
+- Run the tracker generator first (fetch the three repos), then `python3 docs/tools/kb/status.py` for docs PRs.
+
 ### Dec 26 2026: UI lane part 4b closed
 Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
 
