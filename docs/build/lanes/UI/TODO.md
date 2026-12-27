@@ -6,9 +6,11 @@ Scope: draqen-ui (F26 UI shell, UIKIT component groups, mock-to-real tracker `MO
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Open
-- **F26-U22** (in-review, slices 1 to 4 merged: ui#49, ui#52, ui#53, ui#54): remainder is the settings-shell remainder: wrap feature settingsPages routes once features register them, the full group set (Personal, Issues, Projects, Features, Integrations, Administration), plan names on locked entries, Your teams entries from administrable teams, focus restoration after filtering. Then mark merged.
-- **Mock components:** run gen.py and pick the next group. Candidates: Chart/StatTile widgets, Timeline, SettingsNav/SettingRow (pairs with the shell), PermissionMatrix, DocTree, SyncStatus, DiffView group (F29). Page rows wait on the API.
-- **API check and wiring:** check draqen-api main for newly mounted APIs (identity, issues, workflow writes, filters F07-U11, KB, customers, cycles F11, billing; read-only) and build the page rows they unblock against the real contract. Wire prefs into features (composer submit key prop, translate hook). Playwright scenarios for finished screens.
+- **F26-U22** (in-review, slices 1 to 5 merged: ui#49, ui#52, ui#53, ui#54, ui#55): remaining items need other lanes' data: feature settings routes wrapping once features register them, within-group spec ordering, plan names on locked entries and Your teams (data contract for plans and administrable teams on the session). Then mark merged.
+- **Mock components:** run gen.py and pick the next group: SettingsNav/SettingRow, Chart/StatTile widgets, Timeline, PermissionMatrix, DocTree, SyncStatus, DiffView group (F29). Claim as UIKIT-<group> working labels (uncounted, QM-1).
+- **Contract artefact (QM-3):** lane A (Britani) publishes the merged openapi.yaml release artefact with a version tag. Until then no hand-written clients; page rows read "waiting on contract artefact (lane A)". Then: gen:api, pinned contract version file, drift check in draqen-ui, generate `src/platform/api/generated`, build the 18 "build now" page rows (cycles, fields, workflows, filters, views, versions, statuses).
+- **Wiring and tests:** wire prefs into features (composer submit key via submitKey prop, translate hook). Playwright scenarios for finished screens.
+- **Done in part 4c:** ui#55 F26-U22 slice 5 (boot 29.01 kB, settings shell 2.53 kB, Preferences 36.93 kB), docs #379, #380 and the handoff PR.
 - **Done in part 4b:** ui#54 F26-U22 slice 4 (boot 29.01 kB, Preferences 36.93 kB, settings shell 2.24 kB), docs #371, #374.
 - **Done in part 4:** ui#53 F26-U22 slice 3 (Preferences chunks 36.99 kB, limit 37.3 kB; boot 29.05 kB of 32), docs #366, #367.
 - **Done in part 3:** ui#51 BOOT-split (boot 28.95 kB, headroom 3.05 kB), ui#52 F26-U22 slice 2 (Preferences chunks 29.24 kB, limit 30 kB), docs #358 to #362.

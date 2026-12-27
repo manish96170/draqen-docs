@@ -138,6 +138,9 @@ def ui_status(entry):
     return f"{status} ({pr})" if pr else status
 
 
+ARTEFACT_WAIT = "waiting on contract artefact (lane A)"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mock-ui", required=True)
@@ -165,10 +168,12 @@ def main():
         if specs is None:
             specs = ["missing:page not mapped in page-ops.json"]
         cell, kind, detail = ops_cell(specs, ops, mounted)
-        if kind in ("none", "all"):
+        if kind == "none":
             nxt = "build now"
+        elif kind == "all":
+            nxt = ARTEFACT_WAIT
         elif kind == "some":
-            nxt = "build now on the mounted operations; wait for the rest (" + detail + ")"
+            nxt = ARTEFACT_WAIT + "; the rest waits for the API (" + detail + ")"
         else:
             nxt = "wait for API: " + detail
         if e.get("next"):
@@ -209,7 +214,7 @@ One row per mock page ({len(pages)}, from `src/pages/inventory.js`) and per mock
 
 ## Legend
 - Operation states: mounted = in the api route table (`internal/gen/routes_gen.go`, served by the server); merged, not mounted = in a contract file without the `designed` marker but not in the route table; only designed = contract file is marked `x-draqen-stability: designed` (no handler yet). The api route table has {n_mounted} mounted operations.
-- Real UI status comes from the draqen-ui main branch. "build now" for a page still needs the F26 sync and API client plumbing (F26-U13 onward) to read real data.
+- Real UI status comes from the draqen-ui main branch. A page whose operations are mounted reads "waiting on contract artefact (lane A)": no hand-written clients; the typed client is generated once the merged openapi.yaml release artefact with a version tag exists.
 
 ## Merged UI PRs not tied to a row
 {prs or '- none recorded'}
