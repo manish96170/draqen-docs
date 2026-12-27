@@ -7,6 +7,15 @@ Remaining: ~224 session-days (Dec 9 2026 snapshot). Migration hours 04 to 07.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Open
+- **Dec 27 (see `DECISIONS.md`):**
+  - Done: F02-authz-team-softdelete-epoch and F02-owner-missing-expiry (api #300); F03-09 (api #293).
+  - Ask lane A for a lock-order review of `Teams.LockKey` versus key change (deadlock risk, F04-shaped test, retry on 40P01).
+  - Publish the full reserved team key list (the doc lists only API, NEW, ALL, ME, SYNC and "...").
+  - Candidate migration: DB backstop for the 20-alias cap.
+  - Design the owner guard for owners held only through an owner `role_assignments` row (demotion does not fire the guard).
+  - F03-10: lock the subtree on reparent. F04: supply the `IssueCounts` port.
+  - Wire `team.inherit.access` into `authzcache.Config.Inherit` (Go only, fails closed).
+  - QB-14 BatchSetCycle: no stub; needs the issue writer, event writer (QB-9 held, lane A seam) and F22 visibility.
 - **Dec 25 operational delta since docs #332:** The pushed F04-U04 preservation branch, QC-13 routing and API main CI state are recorded in the latest `DECISIONS.md` entry. Earlier scratch-only and red-main references below are historical; recheck current heads and CI before acting.
   - Preserve API `park/chanel-f04-u04-20261225` at `3b69d1e60a1be1af522b855d95d4c2a9b4a206d9` as **DRAFT / DO NOT MERGE**. Repair and review the participant-hook and Neon retry flaws; the resolver is unavailable and real DB/concurrency tests are absent. Production U04 still requires QB-4 owner decisions, F03-09 and F22.
   - Coordinate the exact `BatchSetCycle` signature with lane C under QC-13: up to 200 issue IDs, caller transaction, visibility checks and issue events. Do not infer a new grant or claim an implementation.
