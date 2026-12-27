@@ -19,7 +19,8 @@
     "ui#52 F26-U22 slice 2: Accessibility, Behaviour, Translation, Layout preference sections; Preferences chunks 29.24 kB (limit 30 kB)",
     "ui#53 F26-U22 slice 3: Shortcuts rebinding UI and live keymap overrides; Preferences chunks 36.99 kB (limit 37.3 kB)",
     "ui#54 F26-U22 slice 4: settings shell (core) and reduced customer Preferences; one /settings destination",
-    "ui#55 F26-U22 slice 5: settings nav grouping from the feature registry, permission filter (fail closed), locked entries, focus restore"
+    "ui#55 F26-U22 slice 5: settings nav grouping from the feature registry, permission filter (fail closed), locked entries, focus restore",
+    "ui#56 UIKIT-settings group 9: SourceBadge, SettingRow, PrefRow, SectionCard, EntitlementLock, PermissionGate"
   ],
   "pages": {},
   "components": {
@@ -42,7 +43,7 @@
       "data": "n/a (no API)"
     },
     "ShortcutRow": {
-      "note": "Partial overlap: platform/keymap chord utils."
+      "note": "Deferred in ui#56: platform prefs-ui has its own ShortcutRow; kit version needs already-formatted key labels."
     },
     "Prose": {
       "note": "Partial overlap: platform/sanitize."
@@ -352,6 +353,39 @@
       "status": "done",
       "pr": "ui#48",
       "data": "n/a (no API)"
+    },
+    "SourceBadge": {
+      "status": "done",
+      "pr": "ui#56",
+      "data": "n/a (no API)"
+    },
+    "SettingRow": {
+      "status": "done",
+      "pr": "ui#56",
+      "data": "n/a (no API)"
+    },
+    "PrefRow": {
+      "status": "done",
+      "pr": "ui#56",
+      "data": "n/a (no API)"
+    },
+    "SectionCard": {
+      "status": "done",
+      "pr": "ui#56",
+      "data": "n/a (no API)"
+    },
+    "EntitlementLock": {
+      "status": "done",
+      "pr": "ui#56",
+      "data": "n/a (no API)"
+    },
+    "PermissionGate": {
+      "status": "done",
+      "pr": "ui#56",
+      "data": "n/a (no API)"
+    },
+    "DraftPublishBar": {
+      "note": "Deferred in ui#56: sticky positioning is a host-layout decision (component CSS cannot set position)."
     }
   }
 }

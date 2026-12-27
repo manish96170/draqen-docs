@@ -1,6 +1,6 @@
 # Mock-to-real tracker (generated)
 
-Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `9ae088f2`, ui `07058361` (origin/main of each when generated).
+Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `dfc1c630`, ui `e400d9fc` (origin/main of each when generated).
 
 One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit component (153, from `COMPONENTS.md`). It replaces the one-time `GAP-LIST.md` (kept for the Dec 24 findings it records).
 
@@ -33,9 +33,10 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 - ui#53 F26-U22 slice 3: Shortcuts rebinding UI and live keymap overrides; Preferences chunks 36.99 kB (limit 37.3 kB)
 - ui#54 F26-U22 slice 4: settings shell (core) and reduced customer Preferences; one /settings destination
 - ui#55 F26-U22 slice 5: settings nav grouping from the feature registry, permission filter (fail closed), locked entries, focus restore
+- ui#56 UIKIT-settings group 9: SourceBadge, SettingRow, PrefRow, SectionCard, EntitlementLock, PermissionGate
 
 ## Totals
-Rows by real UI status: done: 51, not started: 218. Pages by next step: build now: 7, wait for: 98, waiting on: 11. Components: 153, all build now unless overridden.
+Rows by real UI status: done: 57, not started: 212. Pages by next step: build now: 7, wait for: 98, waiting on: 11. Components: 153, all build now unless overridden.
 
 | Mock name + location | Real UI status | Contract operations needed | Data today | Next step |
 |---|---|---|---|---|
@@ -193,11 +194,11 @@ Rows by real UI status: done: 51, not started: 218. Pages by next step: build no
 | component `DiffViewer`, `src/ui-kit/DiffViewer/` | not started | none (no API) | n/a | build now |
 | component `DisplayOptions`, `src/ui-kit/DisplayOptions/` | not started | none (no API) | n/a | build now |
 | component `DocTree`, `src/ui-kit/DocTree/` | not started | none (no API) | n/a | build now |
-| component `DraftPublishBar`, `src/ui-kit/DraftPublishBar/` | not started | none (no API) | n/a | build now |
+| component `DraftPublishBar`, `src/ui-kit/DraftPublishBar/` | not started Deferred in ui#56: sticky positioning is a host-layout decision (component CSS cannot set position). | none (no API) | n/a | build now |
 | component `Drawer`, `src/ui-kit/Drawer/` | done (ui#42) | none (no API) | n/a | build now |
 | component `Dropzone`, `src/ui-kit/Dropzone/` | not started | none (no API) | n/a | build now |
 | component `EmptyState`, `src/ui-kit/EmptyState/` | done (ui#44) | none (no API) | n/a | build now |
-| component `EntitlementLock`, `src/ui-kit/EntitlementLock/` | not started | none (no API) | n/a | build now |
+| component `EntitlementLock`, `src/ui-kit/EntitlementLock/` | done (ui#56) | none (no API) | n/a | build now |
 | component `FacetPanel`, `src/ui-kit/FacetPanel/` | not started | none (no API) | n/a | build now |
 | component `FilterBuilder`, `src/ui-kit/FilterBuilder/` | not started | none (no API) | n/a | build now |
 | component `FilterChips`, `src/ui-kit/FilterChips/` | done (ui#45) | none (no API) | n/a | build now |
@@ -230,12 +231,12 @@ Rows by real UI status: done: 51, not started: 218. Pages by next step: build no
 | component `NotificationRow`, `src/ui-kit/NotificationRow/` | not started | none (no API) | n/a | build now |
 | component `OpenByUrlDialog`, `src/ui-kit/OpenByUrlDialog/` | not started | none (no API) | n/a | build now |
 | component `PeekPanel`, `src/ui-kit/PeekPanel/` | not started | none (no API) | n/a | build now |
-| component `PermissionGate`, `src/ui-kit/PermissionGate/` | not started | none (no API) | n/a | build now |
+| component `PermissionGate`, `src/ui-kit/PermissionGate/` | done (ui#56) | none (no API) | n/a | build now |
 | component `PermissionMatrix`, `src/ui-kit/PermissionMatrix/` | not started | none (no API) | n/a | build now |
 | component `Picker`, `src/ui-kit/Picker/` | done (ui#46) Done in ui#46; virtualised list, grouping, creatable, chips trigger deferred. | none (no API) | n/a | build now |
 | component `Popover`, `src/ui-kit/Popover/` | done (ui#42) | none (no API) | n/a | build now |
 | component `PrChip`, `src/ui-kit/PrChip/` | not started | none (no API) | n/a | build now |
-| component `PrefRow`, `src/ui-kit/PrefRow/` | not started | none (no API) | n/a | build now |
+| component `PrefRow`, `src/ui-kit/PrefRow/` | done (ui#56) | none (no API) | n/a | build now |
 | component `PresenceBar`, `src/ui-kit/PresenceBar/` | not started | none (no API) | n/a | build now |
 | component `PreviewLinks`, `src/ui-kit/PreviewLinks/` | not started | none (no API) | n/a | build now |
 | component `PriorityIcon`, `src/ui-kit/PriorityIcon/` | done (ui#45) | none (no API) | n/a | build now |
@@ -267,14 +268,14 @@ Rows by real UI status: done: 51, not started: 218. Pages by next step: build no
 | component `ScopeSeriesChart`, `src/ui-kit/ScopeSeriesChart/` | not started | none (no API) | n/a | build now |
 | component `SearchBar`, `src/ui-kit/SearchBar/` | done (ui#44) | none (no API) | n/a | build now |
 | component `SearchResultRow`, `src/ui-kit/SearchResultRow/` | not started | none (no API) | n/a | build now |
-| component `SectionCard`, `src/ui-kit/SectionCard/` | not started | none (no API) | n/a | build now |
+| component `SectionCard`, `src/ui-kit/SectionCard/` | done (ui#56) | none (no API) | n/a | build now |
 | component `SecurityLevelChip`, `src/ui-kit/SecurityLevelChip/` | done (ui#45) | none (no API) | n/a | build now |
 | component `Select`, `src/ui-kit/Select/` | done (ui#41) Done in ui#41; multi-select/search is Picker's job. | none (no API) | n/a | build now |
-| component `SettingRow`, `src/ui-kit/SettingRow/` | not started | none (no API) | n/a | build now |
+| component `SettingRow`, `src/ui-kit/SettingRow/` | done (ui#56) | none (no API) | n/a | build now |
 | component `SettingsNav`, `src/ui-kit/SettingsNav/` | not started | none (no API) | n/a | build now |
 | component `ShareDialog`, `src/ui-kit/ShareDialog/` | not started | none (no API) | n/a | build now |
 | component `SharePanel`, `src/ui-kit/SharePanel/` | not started | none (no API) | n/a | build now |
-| component `ShortcutRow`, `src/ui-kit/ShortcutRow/` | not started Partial overlap: platform/keymap chord utils. | none (no API) | n/a | build now |
+| component `ShortcutRow`, `src/ui-kit/ShortcutRow/` | not started Deferred in ui#56: platform prefs-ui has its own ShortcutRow; kit version needs already-formatted key labels. | none (no API) | n/a | build now |
 | component `SimpleTable`, `src/ui-kit/SimpleTable/` | done (ui#43) | none (no API) | n/a | build now |
 | component `SiteFrame`, `src/ui-kit/SiteFrame/` | not started | none (no API) | n/a | build now |
 | component `SizeChip`, `src/ui-kit/SizeChip/` | not started | none (no API) | n/a | build now |
@@ -283,7 +284,7 @@ Rows by real UI status: done: 51, not started: 218. Pages by next step: build no
 | component `SmartValueInput`, `src/ui-kit/SmartValueInput/` | not started | none (no API) | n/a | build now |
 | component `SnoozeMenu`, `src/ui-kit/SnoozeMenu/` | not started | none (no API) | n/a | build now |
 | component `SortableList`, `src/ui-kit/SortableList/` | done (ui#43) Partial overlap: platform/dnd hooks. | none (no API) | n/a | build now |
-| component `SourceBadge`, `src/ui-kit/SourceBadge/` | not started | none (no API) | n/a | build now |
+| component `SourceBadge`, `src/ui-kit/SourceBadge/` | done (ui#56) | none (no API) | n/a | build now |
 | component `SplitPane`, `src/ui-kit/SplitPane/` | done (ui#44) Done in ui#44; draggable divider and sticky side pane deferred. | none (no API) | n/a | build now |
 | component `Stack`, `src/ui-kit/Stack/` | done (ui#40) | none (no API) | n/a | build now |
 | component `StackBar`, `src/ui-kit/StackBar/` | not started | none (no API) | n/a | build now |

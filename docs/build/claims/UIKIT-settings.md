@@ -4,4 +4,5 @@
 - Session: MANISH
 - Date: 2026-12-27
 - Branch: ui/UIKIT-settings
-- Status: claimed
+- Status: merged
+- PR: draqen-ui#56 (ShortcutRow and DraftPublishBar deferred: see the kit README)
