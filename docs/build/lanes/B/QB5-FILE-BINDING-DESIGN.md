@@ -6,7 +6,7 @@ Held item: QB-5 (`docs/build/lanes/B/DECISIONS.md:122-128`). Paths without prefi
 
 ## The conflict
 - F05 RULE-2: code `richtext_bad_file` = file not in workspace, not `uploaded`, not clean or skipped, or caller cannot read it (`docs/features/F05-issue-detail-collaboration.md:1030`).
-- F05 RULE-32a: scanning is off by default but cannot be off while the customer feature is on; pending images are visible to the uploader and staff, blocked for customers; "the editor's own pasted images are not blocked by scan state (save does not fail with 422 while pending)" (`F05...md:1055`).
+- F05 RULE-32a: scanning is off by default but cannot be off while the external-user feature is on; pending images are visible to the uploader and staff, blocked for external viewers; "the editor's own pasted images are not blocked by scan state (save does not fail with 422 while pending)" (`F05...md:1055`).
 - So RULE-2 rejects a pending file on save, RULE-32a says save must not fail. They cannot both hold for the editor's own paste.
 - RULE-33 already splits the questions: external download needs `scan_status IN ('clean','skipped')` else 423 or 403; file binding is "first reference requires unattached and `uploaded_by_id = actor`; later references require the caller can already read the file through another reference on a visible issue" (`F05...md:1057`).
 - Scan states are `pending, clean, infected, error, skipped` (`docs/data-model/02-issues-core.md:703`).
@@ -18,7 +18,7 @@ Held item: QB-5 (`docs/build/lanes/B/DECISIONS.md:122-128`). Paths without prefi
 ## Recommended rule (proposal A, matches `DECISIONS.md:126`)
 Split the one check into two independent gates:
 1. **Binding gate (at save, RULE-2):** file in the workspace, `status='uploaded'`, and either (first reference) unattached and uploaded by the actor, or (later) readable by the actor through an existing reference on a visible issue. Scan state is NOT checked here, so the editor's own pending image saves.
-2. **Delivery gate (at read, RULE-33 and RULE-32a):** external viewers (customer, guest) get the file only when `scan_status IN ('clean','skipped')`; `infected` and `error` are blocked for everyone except an audited staff path; pending is visible to uploader and staff.
+2. **Delivery gate (at read, RULE-33 and RULE-32a):** external viewers (external, guest) get the file only when `scan_status IN ('clean','skipped')`; `infected` and `error` are blocked for everyone except an audited staff path; pending is visible to uploader and staff.
 Binding rejects `infected` with 422 `file_infected` and `error` with the same code (fail closed: an unscanned-by-failure file is treated as unsafe until a rescan sets another state), so only `pending`, `clean`, `skipped` bind. `file_infected` is a PROPOSED addition to the RULE-2 error list (`F05...md:1030`), which today has no such code; the doc edit below adds it.
 
 ## Doc changes
@@ -43,7 +43,7 @@ Binding rejects `infected` with 422 `file_infected` and `error` with the same co
 - Second reference by a caller who cannot read any existing ref: rejected; by one who can: accepted.
 - Concurrent first reference from two actors: exactly one wins (real database).
 - Ref visibility follows comment visibility change; ref survives comment move with correct entity.
-- the customer feature on and `files.scan.enabled` off: enabling fails closed.
+- the external-user feature on and `files.scan.enabled` off: enabling fails closed.
 
 ## Unblocks
 F05-U03 inert table slice (`F05...md:1261`), then U05/U06 and the richtext callers that raise `bad_file`.
