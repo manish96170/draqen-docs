@@ -7,6 +7,17 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 28 2026: QB-15 LockKey versus key change
+
+- **QB-15 caller-side requirement:** Michael's call, derived from B93, not owner words. Lane A (Britani) review decides option A or B. F04-U04 stays unbuilt (QB-4 held).
+- **Deadlock cycle (checked against api main, `internal/config/teams`: `doc.go`, `service_lockkey.go`, `service_update.go`, `repo_sql.go`):**
+  - T1 is an issue create. It inserts a `team_counters` row (or an issue row) first; the foreign key check takes FOR KEY SHARE on the `teams` row.
+  - T2 is a key change. `Service.Update` reads the team with `sqlLockStrong` (`... FOR UPDATE`) and queues behind T1's KEY SHARE, holding the FOR UPDATE request pending.
+  - T1 then calls `Teams.LockKey`. Its one UPDATE (`SetKeyLocked`) needs FOR NO KEY UPDATE on the same row and queues behind T2's pending FOR UPDATE.
+  - T1 waits for T2, T2 waits for T1: Postgres aborts one with 40P01.
+- **Requirement for F04:** (A, preferred) take `Teams.LockKey` BEFORE touching `team_counters` or `issues` in the create tx; this needs lane A to agree to a DEC-2 exception for the first issue (step 3 order). (B, fallback) keep the DEC-2 order and retry the whole create tx on 40P01.
+- **Test required when F04-U04 is built:** a first-issue create (counter insert, then `LockKey`) against a concurrent key change, on a real database, with the chosen option (A: no 40P01; B: retry succeeds).
+
 ### Dec 27 2026: QB-14, F03-09 merge, api #300
 
 - **QB-14 BatchSetCycle (lane C QC-13, signature in lane C `DECISIONS.md` Dec 25):** Michael's call, derived from B93, not owner words: no stub in `internal/issues`; cycles already fails closed (`ErrNoMover`, 503). The real implementation needs the issue writer, the event writer (QB-9 held, lane A seam) and F22 visibility. Dependency list recorded here; nothing is claimed.
