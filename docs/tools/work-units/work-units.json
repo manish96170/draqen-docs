@@ -6344,7 +6344,7 @@
     "{F02}/http/shares_grantees.go"
    ],
    "deps_raw": "F02-08, 02 `issues.port.GetHeader`",
-   "acceptance": "RULE-42..48; predicates in 01 \u00a74.4 pass with created shares; hide-label and L1b warnings",
+   "acceptance": "RULE-42..48; predicates in 01 §4.4 pass with created shares; hide-label and L1b warnings",
    "size": "M",
    "parallel_with": "15",
    "source": "features/F02-members-roles-access.md:2108",
@@ -23516,11 +23516,17 @@
    "num": 3,
    "title": "Rich text helpers (HTML profile, excerpt, diff, text)",
    "side": "api",
-   "files_raw": "`internal/richtext/html.go`, `internal/richtext/excerpt.go`, `internal/richtext/diff.go` (+tests)",
+   "files_raw": "`internal/richtext/service_html.go`, `internal/richtext/service_html_block.go`, `internal/richtext/service_html_inline.go`, `internal/richtext/service_excerpt.go`, `internal/richtext/service_excerpt_clip.go`, `internal/richtext/service_excerpt_strip.go`, `internal/richtext/service_diff.go`, `internal/richtext/service_slug.go`, `internal/richtext/service_text.go` (+tests; flat names because `internal/richtext` is a module for the file-name lint)",
    "paths": [
-    "internal/richtext/html.go",
-    "internal/richtext/excerpt.go",
-    "internal/richtext/diff.go"
+    "internal/richtext/service_html.go",
+    "internal/richtext/service_html_block.go",
+    "internal/richtext/service_html_inline.go",
+    "internal/richtext/service_excerpt.go",
+    "internal/richtext/service_excerpt_clip.go",
+    "internal/richtext/service_excerpt_strip.go",
+    "internal/richtext/service_diff.go",
+    "internal/richtext/service_slug.go",
+    "internal/richtext/service_text.go"
    ],
    "deps_raw": "F07 schema",
    "acceptance": "`ToHTML(kb_public)` strips mentions/embeds/scripts, golden tests with 40 fixtures incl. XSS vectors; `Excerpt` honours max blocks/heading anchor; `Diff` block-level",
@@ -28147,7 +28153,7 @@
     "internal/email/outbound/*"
    ],
    "deps_raw": "U11, U12",
-   "acceptance": "RULE-51..54; header snapshot tests; threading roundtrip (our reply \u2192 customer reply matches)",
+   "acceptance": "RULE-51..54; header snapshot tests; threading roundtrip (our reply → customer reply matches)",
    "size": "M",
    "parallel_with": "U13",
    "source": "features/F16-support-desk-email.md:1147",
@@ -38086,7 +38092,7 @@
     "internal/translation/segment/module_scan.go"
    ],
    "deps_raw": "none",
-   "acceptance": "NFKC/lower per rune with offset map golden tests (\u00df, \ufb01, Turkish \u0130); token render xml/plain; tolerant regex accepts `\u27e6 7 \u27e7`, `\u27e6/ r2\u27e7`",
+   "acceptance": "NFKC/lower per rune with offset map golden tests (ß, ﬁ, Turkish İ); token render xml/plain; tolerant regex accepts `⟦ 7 ⟧`, `⟦/ r2⟧`",
    "size": "S",
    "parallel_with": "02,03,05",
    "source": "features/F24-translation-glossary.md:1084",
