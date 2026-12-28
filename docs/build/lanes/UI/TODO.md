@@ -26,6 +26,7 @@ Uncounted working labels, in order, after the items above (no count or estimate 
 3. **TRAINING-icon-component:** shared `TrainingIcon` in `@/ui-kit`.
 4. **TRAINING-content-pipeline:** guide format, `gen:training`, PDF build, `check:training`.
 5. **TRAINING-hub:** lazy `/training` feature.
-6. **TRAINING-sandbox:** in-memory adapter, banner, reset, 1 h TTL.
+6. **TRAINING-sandbox:** adapter, banner, reset, 1 h TTL, local-only adapter, its own IndexedDB database (owner B98-SANDBOXIDB1). Must satisfy TI-R1..TI-R15 (strict isolation, B99-TRAINISOL1).
 7. **Guide content** for create issue, project, status change, login/logout, as those screens exist.
+**Strict isolation (owner rule B99-TRAINISOL1):** every UI unit with a sandbox part (TRAINING-hub, TRAINING-sandbox, guide content that uses the sandbox, any tour step opening it) cites TI-R1..TI-R15 from `docs/ui/TRAINING-GUIDES.md` section 11 in its definition of done, and its PR lists the tests that cover them.
 **Rule for every future UI session:** each new screen adds `data-tour-id` on its key elements (`<feature>.<area>.<element>`), and each new or changed flow adds or updates its guide `src/features/<id>/training/<flow>.md` once TRAINING-content-pipeline exists. Until then add the ids and note the missing guide in the PR body.
