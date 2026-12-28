@@ -8,6 +8,8 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+- **Dec 28 2026: part 8 calls (Michael's call, derived from B93, not owner words).** Toggle.jsx uses a native checkbox instead of the kit Switch to keep the shared size bucket at 90.5 of 91 kB. Unmounted workflow operations (listWorkflows, createWorkflow, versions, status deletion plans) stay disabled until mounted; no hand-written clients. Every new UI unit adds `data-tour-id` and a guide file (TI-R1..TI-R15).
+
 - **Dec 28 2026: part 7 calls (Michael's call, derived from B93, not owner words).** CONTRIBUTING now allows generated `.ts` files only (the generated client); hand-written clients stay refused. Route naming: built `/team/:team/cycles` although F11 section 9 says `/teams/:key/cycles` (to confirm). New feature chunks get their own size-limit budget.
 
 - **Dec 27 2026: contract artefact routed to lane A (Michael's call, derived from B93, QM-3 answered, not owner words).** Lane A (Britani) publishes the merged openapi.yaml as a release artefact with a version tag. No hand-written clients (option B refused). Done in ui#57: draqen-ui added gen:api, a pinned version file and a drift check, and generated the client; page rows whose operations are mounted now read "build now (generated client)".
