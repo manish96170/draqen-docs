@@ -17,7 +17,7 @@ Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unl
 
 **Next 3 units** (see TODO.md):
 1. Next mock component group: run gen.py; candidates Chart/StatTile/StackBar/CapacityBar, Timeline/MilestoneList, PermissionMatrix/MatrixTable, DocTree/Breadcrumbs, SyncStatus/RefreshIndicator/PresenceBar, DiffView group F29 (DiffView, DiffViewer, DiffFileTree, DiffToolbar, ReviewThread, ReviewSubmitBar), Prose/MarkdownDoc/CodeBlock/MermaidDiagram, Dropzone, FacetPanel/FilterBuilder/QuickFilter/ResultList. Claim as UIKIT-<group> working labels (uncounted, QM-1).
-2. When lane A publishes the contract artefact (QM-3): gen:api, pinned contract version file, drift check, then the 7 "build now" and 11 "waiting on" page rows against the generated client.
+2. Contract artefact done (QM-3; gen:api, pinned contract version file and drift check landed in ui#57): build the page rows now marked "build now (generated client)" against the generated client.
 3. Settings shell remainder and F26-U22 close once data contracts exist; wire prefs into features; Playwright scenarios for finished screens.
 Blocked: F26-U13 (F17-U31), F26-U16 (F07-U18), F26-U27 backend (/v1/me/prefs).
 
@@ -37,7 +37,7 @@ Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unl
 
 **Claims:** F26-U22 stays in-review: slices 1 to 5 merged (ui#49, ui#52, ui#53, ui#54, ui#55). The remaining items need other lanes' data: feature settings routes wrapping once features register them, within-group spec ordering, plan names on locked entries and Your teams (need a data contract for plans and administrable teams on the session).
 
-**QM-3 answered (Michael's call, derived from B93):** the contract release artefact (merged openapi.yaml with version tag) is routed to lane A (Britani). Until it exists there are NO hand-written clients; page rows read "waiting on contract artefact (lane A)". When it exists: add gen:api, a pinned contract version file and a drift check in draqen-ui, then generate `src/platform/api/generated`.
+**QM-3 answered (Michael's call, derived from B93):** the contract release artefact (merged openapi.yaml with version tag) is routed to lane A (Britani). Update: done in ui#57 (gen:api, pinned contract version file, drift check, generated `src/platform/api/generated`). There are NO hand-written clients; page rows whose operations are mounted now read "build now (generated client)".
 
 **Next 3 units** (see TODO.md):
 1. Next mock component group: run gen.py and pick (SettingsNav/SettingRow, Chart/StatTile widgets, Timeline, PermissionMatrix, DocTree, SyncStatus, DiffView group F29). Claim as UIKIT-<group> working labels (uncounted, QM-1).

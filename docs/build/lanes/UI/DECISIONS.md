@@ -8,7 +8,7 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
-- **Dec 27 2026: contract artefact routed to lane A (Michael's call, derived from B93, QM-3 answered, not owner words).** Lane A (Britani) publishes the merged openapi.yaml as a release artefact with a version tag. Until it exists there are no hand-written clients (option B refused) and page rows read "waiting on contract artefact (lane A)". Then draqen-ui adds gen:api, a pinned version file and a drift check.
+- **Dec 27 2026: contract artefact routed to lane A (Michael's call, derived from B93, QM-3 answered, not owner words).** Lane A (Britani) publishes the merged openapi.yaml as a release artefact with a version tag. No hand-written clients (option B refused). Done in ui#57: draqen-ui added gen:api, a pinned version file and a drift check, and generated the client; page rows whose operations are mounted now read "build now (generated client)".
 
 - **Dec 27 2026: settings navigation shows only built pages (Michael's call, derived from B93, not owner words).** The product shows only built pages; the Notifications matrix is a hosted component owned by another feature that does not exist yet, so the Preferences Notifications tab shows 'Coming soon' and the settings navigation omits Notifications (including for customers) until a feature registers it; the rule is data-driven, so the entry appears automatically. Malformed or missing permissions fail closed.
 
