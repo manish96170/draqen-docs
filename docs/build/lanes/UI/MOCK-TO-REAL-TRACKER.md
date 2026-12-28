@@ -1,6 +1,6 @@
 # Mock-to-real tracker (generated)
 
-Do not edit by hand: regenerate with `gen.py` (below). Mock `9fd31da6`, api `e87a730d`, ui `4245f1f0` (origin/main of each when generated).
+Do not edit by hand: regenerate with `gen.py` (below). Mock `87c829c7`, api `0f9f0dd1`, ui `8ac788e0` (origin/main of each when generated).
 
 One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit component (153, from `COMPONENTS.md`). It replaces the one-time `GAP-LIST.md` (kept for the Dec 24 findings it records).
 
@@ -34,9 +34,12 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 - ui#54 F26-U22 slice 4: settings shell (core) and reduced customer Preferences; one /settings destination
 - ui#55 F26-U22 slice 5: settings nav grouping from the feature registry, permission filter (fail closed), locked entries, focus restore
 - ui#56 UIKIT-settings group 9: SourceBadge, SettingRow, PrefRow, SectionCard, EntitlementLock, PermissionGate
+- ui#57 gen:api, pinned contract version, check:api, generated RTK Query client (shell, no mock page row)
+- ui#58 F11 Cycles page
+- ui#59 F06 admin fields page
 
 ## Totals
-Rows by real UI status: done: 57, not started: 212. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
+Rows by real UI status: done: 59, not started: 210. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
 
 | Mock name + location | Real UI status | Contract operations needed | Data today | Next step |
 |---|---|---|---|---|
@@ -57,7 +60,7 @@ Rows by real UI status: done: 57, not started: 212. Pages by next step: build no
 | page `/projects` (Projects), `src/pages/projects/` | not started | only designed (9): `createProject`, `createProjectLabel`, `deleteProject`, `deleteProjectLabel`, `getProject`, `listProjectLabels`, +3 more | mock | wait for API: projects.yaml |
 | page `/team/:team/projects` (Team projects), `src/pages/team-projects/` | not started | only designed (6): `createProject`, `createProjectLabel`, `deleteProjectLabel`, `listProjectLabels`, `listProjects`, `updateProjectLabel` | mock | wait for API: projects.yaml |
 | page `/project/:id` (Project detail), `src/pages/project-detail/` | not started | only designed (44): `addProjectDependency`, `addProjectMember`, `addProjectResource`, `archiveProject`, `createMilestone`, `createProject`, +38 more | mock | wait for API: projects.yaml |
-| page `/team/:team/cycles` (Cycles), `src/pages/cycles/` | not started | mounted (8): `createCycle`, `deleteCycle`, `getCycle`, `getCycleCapacity`, `listCycles`, `previewCycleCompletion`, +2 more<br>only designed (6): `completeCycle`, `getCycleReview`, `getCycleSnapshots`, `getTeamCycleStats`, `patchCycleReview`, `undoCycleCompletion` | mock | build now (generated client); the rest waits for the API (planning-cycles-releases.yaml) |
+| page `/team/:team/cycles` (Cycles), `src/pages/cycles/` | done (ui#58) F11 Cycles page against the generated client; 6 cycle operations are not mounted yet. | mounted (8): `createCycle`, `deleteCycle`, `getCycle`, `getCycleCapacity`, `listCycles`, `previewCycleCompletion`, +2 more<br>only designed (6): `completeCycle`, `getCycleReview`, `getCycleSnapshots`, `getTeamCycleStats`, `patchCycleReview`, `undoCycleCompletion` | mock | build now (generated client); the rest waits for the API (planning-cycles-releases.yaml) |
 | page `/roadmap` (Roadmap), `src/pages/roadmap/` | not started | only designed (5): `createRoadmapShare`, `exportRoadmap`, `getRoadmap`, `listRoadmapShares`, `revokeRoadmapShare` | mock | wait for API: projects.yaml |
 | page `/releases` (Releases), `src/pages/releases/` | not started | mounted (6): `createVersion`, `deleteVersion`, `getPlanningVersion`, `listVersionIssues`, `listVersions`, `updateVersion`<br>only designed (13): `announceReleaseNotes`, `createRelease`, `deleteRelease`, `generateReleaseNotes`, `getPipelineUsage`, `getRelease`, +7 more | mock | build now (generated client); the rest waits for the API (planning-cycles-releases.yaml) |
 | page `/customers` (Customers), `src/pages/customers/` | not started | only designed (8): `archiveTier`, `createCustomer`, `createTier`, `groupCustomers`, `listCustomers`, `listTiers`, +2 more | mock | wait for API: customers.yaml |
@@ -73,7 +76,7 @@ Rows by real UI status: done: 57, not started: 212. Pages by next step: build no
 | page `/admin/branding` (Branding), `src/pages/admin-branding/` | not started | none in contract: no branding contract operations | mock | wait for API: no branding contract operations |
 | page `/admin/regional` (Regional), `src/pages/inventory.js` (alias of `/admin/general`) | not started | none in contract: no workspace settings contract (config placeholder, F03) | mock | wait for API: no workspace settings contract (config placeholder, F03) |
 | page `/admin/team/:team` (Team settings), `src/pages/inventory.js` (alias of `/admin/teams?team=:team`) | not started | none in contract: no teams contract operations (only team-scoped sub-resources) | mock | wait for API: no teams contract operations (only team-scoped sub-resources) |
-| page `/admin/fields` (Fields), `src/pages/admin-fields/` | not started | mounted (15): `archiveField`, `createField`, `discardFieldConfigDraft`, `getField`, `getFieldConfigMatrix`, `getFieldUsage`, +9 more<br>only designed (13): `backfillField`, `cancelFieldChangeJob`, `convertField`, `convertFieldPreview`, `getCreateConfig`, `getFieldChangeJob`, +7 more | mock | build now (generated client); the rest waits for the API (fields.yaml) |
+| page `/admin/fields` (Fields), `src/pages/admin-fields/` | done (ui#59) F06 admin fields page (catalogue, create, edit, archive, usage, matrix read); 13 operations (convert, backfill, change jobs) are not mounted yet. | mounted (15): `archiveField`, `createField`, `discardFieldConfigDraft`, `getField`, `getFieldConfigMatrix`, `getFieldUsage`, +9 more<br>only designed (13): `backfillField`, `cancelFieldChangeJob`, `convertField`, `convertFieldPreview`, `getCreateConfig`, `getFieldChangeJob`, +7 more | mock | build now (generated client); the rest waits for the API (fields.yaml) |
 | page `/admin/labels` (Labels, components, releases), `src/pages/admin-labels-components-versions/` | not started | mounted (6): `createVersion`, `deleteVersion`, `getPlanningVersion`, `listVersionIssues`, `listVersions`, `updateVersion`<br>only designed (9): `createComponent`, `createLabel`, `deleteComponent`, `deleteLabel`, `listComponents`, `listLabels`, +3 more | mock | build now (generated client); the rest waits for the API (issues.yaml, planning-cycles-releases.yaml) |
 | page `/admin/general` (Workspace), `src/pages/admin-workspace-general/` | not started | none in contract: no workspace settings contract (config placeholder, F03) | mock | wait for API: no workspace settings contract (config placeholder, F03) |
 | page `/admin/teams` (Teams), `src/pages/admin-teams/` | not started | none in contract: no teams contract operations | mock | wait for API: no teams contract operations |

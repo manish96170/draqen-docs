@@ -6,6 +6,28 @@ Scope: draqen-ui (F26 UI shell, UIKIT component groups, mock-to-real tracker `MO
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 28 2026: UI lane part 7 (contract client, Cycles, Fields)
+Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
+
+**Done (draqen-ui):**
+- ui#57 gen:api, pinned contract version `contract-v20261227-5dca1a1`, `check:api` drift check, generated client under `src/platform/api/generated`.
+- ui#58 Cycles page (F11): 6 cycle operations are not mounted yet.
+- ui#59 admin Fields page (F06): 13 operations are not mounted yet (convert, backfill, change jobs).
+- Docs: tracker regenerated; rows `/team/:team/cycles` and `/admin/fields` read done.
+
+**Lessons:**
+- A new feature chunk needs its own size-limit budget. The shared React Aria bucket is now 91 kB. Nit: lower the Cycles and Preferences budgets.
+- The registry-bundle test has a 60 s timeout.
+- Run the full `npm test` before every push.
+- Mock identities for demos: planner, fieldadmin, fieldreader.
+- Docs main CI is red from the lane B #397 finder test (QM-4); not caused by lane UI.
+
+**Next 3 units** (see TODO.md):
+1. Workflows page (`/admin/workflows`, 12 mounted operations).
+2. Versions and releases (`/releases` and the `/admin/labels` versions operations).
+3. Customers, KB, views and filters rows, plus mock component groups (Chart/StatTile, Timeline, PermissionMatrix, DocTree, SyncStatus, DiffView, Prose/CodeBlock, Dropzone, FacetPanel).
+Blocked (unchanged): F26-U13 (F17-U31), F26-U16 (F07-U18), F26-U27 backend (/v1/me/prefs).
+
 ### Dec 28 2026: tour and training plan docs (docs only)
 Added `docs/ui/ONBOARDING-TOUR.md` and `docs/ui/TRAINING-GUIDES.md` (plans, nothing built), TODO entries and a decisions entry. Next units, uncounted working labels: TOUR-core, TOUR-pilot, TRAINING-icon-component, TRAINING-content-pipeline, TRAINING-hub, TRAINING-sandbox, then guide content. New rule for UI sessions: `data-tour-id` on key elements of every new screen and a guide per new flow. Tour and training code must be lazy chunks outside the boot budget (boot 29.01 kB of 32). Not verified: shadow-DOM behaviour of `@floating-ui/dom` in this repo (prove in TOUR-pilot).
 
