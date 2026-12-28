@@ -1,5 +1,14 @@
 # F01 authentication boundary: design review
 
+## Owner brief in plain words
+
+Design note, docs only, no behaviour change. Owner words NOT recorded; recommendation is not an approval.
+
+- **What it decides:** how sign-in works before we know which workspace a person belongs to, and how sessions are refreshed, ended and cut off when someone is removed. It also settles which database role may do the pre-workspace lookups, because two documents disagree.
+- **Risk if wrong:** a mistake here can let the wrong person in, reveal whether an account exists, or leave a removed person signed in. It is the most security-sensitive item in this lane.
+- **Recommended default (Chanel's proposal):** follow your earlier rule that no runtime role bypasses row security; use narrow, single-purpose database functions for the pre-workspace steps; pick one stated time limit for cutting off removed people; reply identically for unknown and known accounts. An independent security review comes before any code.
+- **What it unblocks:** the F01 sign-in, session and refresh work and the pre-membership invitation step.
+
 **Status:** design-only proposal under the uncounted `F01:AUTH-BOUNDARY-DESIGN` claim (docs #323). No runtime, contract, role, grant, cryptographic choice or security policy is changed or approved. F01-U01 and the other counted implementation units remain separate. QB-8's identity permission and pre-membership questions remain held. Route the single structured question below through Michael; independent security review is required before implementation.
 
 **Evidence baseline:** docs main `6142fdd9`, API main `e84fcc5f`. F01 feature sections 4, 6–8 and 10 and data-model 01 sections 3.0–3.7 and 4.6 describe requirements, not proof they are built or individually owner-approved. API `contract/auth.yaml` is empty and `internal/auth/ports.go` is a stub. F02-48 created realm, challenge, session and refresh tables, but its migration explicitly does not create `auth.resolve_realm`, `authn.lookup_realm`, `auth.redeem_refresh` or `auth.redeem_invitation` (`db/migrations/identity/20261210040400_auth_realms.sql`); `db/migrations/auth/` has no migration. Session/login services and F01 endpoint rate-limit integration are absent. Platform authz, the F02 snapshot loader and a rate-limit store exist, but do not implement these flows.

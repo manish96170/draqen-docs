@@ -1,5 +1,14 @@
 # Identity permission annotations: design and review proposal
 
+## Owner brief in plain words
+
+Design note, docs only, no behaviour change. Owner words NOT recorded; recommendation is not an approval.
+
+- **What it decides:** for each identity route, who may call it: anyone holding one of several permissions, or only those holding all of them, and which extra checks the code must make on top.
+- **Risk if wrong:** too loose lets a person do things they should not (for example edit another member's role); too strict locks admins out of normal work.
+- **Recommended default (Chanel's proposal):** use the simple "any one of these" gate on the route, and enforce the narrower rules (which field, which type of member, which team) inside the handler with tests that try to break them. Routes that remain unclear stay blocked until you answer.
+- **What it unblocks:** the identity route annotations and the handler work for members, roles, invitations and shares.
+
 **Status:** uncounted follow-up of F02-01, claimed in docs #308. Design only; not an owner decision, security approval, implementation or independent review. This note changes no contract, route, authorization or entitlement. Independent security review is required before a later implementation. Route unresolved security questions through Michael for owner words; do not infer an answer from a candidate below.
 
 **Evidence baseline:** docs main `c2b40a99` and API main `e1f3d22a`. F02-01's identity contract paste merged in api #146, with follow-up #150; its mock and route acceptance remains separate/unverified. `contract/identity.yaml` is marked `designed` and the 26 first-atom entries are enumerated in `tools/gen/routes/catalogue_firstatom_identity_test.go`; comments on those entries say ANY. F02 section 4 says its lists are ANY, but operation descriptions and RULEs impose narrower field, type, ownership and scope checks. A route-level ANY must never replace those checks or be assumed sufficient authorization.
