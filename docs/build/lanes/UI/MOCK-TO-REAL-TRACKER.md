@@ -1,6 +1,6 @@
 # Mock-to-real tracker (generated)
 
-Do not edit by hand: regenerate with `gen.py` (below). Mock `87c829c7`, api `b7d8696c`, ui `f10f0d5e` (origin/main of each when generated).
+Do not edit by hand: regenerate with `gen.py` (below). Mock `87c829c7`, api `229a6bd8`, ui `012db3da` (origin/main of each when generated).
 
 One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit component (153, from `COMPONENTS.md`). It replaces the one-time `GAP-LIST.md` (kept for the Dec 24 findings it records).
 
@@ -38,9 +38,12 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 - ui#58 F11 Cycles page
 - ui#59 F06 admin fields page
 - ui#60 F06 admin workflows and statuses pages
+- ui#61 F11 releases page
+- ui#62 TOUR-core (platform unit, no mock page row)
+- ui#63 F14 CRM accounts page
 
 ## Totals
-Rows by real UI status: done: 61, not started: 208. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
+Rows by real UI status: done: 63, not started: 206. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
 
 | Mock name + location | Real UI status | Contract operations needed | Data today | Next step |
 |---|---|---|---|---|
@@ -63,8 +66,8 @@ Rows by real UI status: done: 61, not started: 208. Pages by next step: build no
 | page `/project/:id` (Project detail), `src/pages/project-detail/` | not started | only designed (44): `addProjectDependency`, `addProjectMember`, `addProjectResource`, `archiveProject`, `createMilestone`, `createProject`, +38 more | mock | wait for API: projects.yaml |
 | page `/team/:team/cycles` (Cycles), `src/pages/cycles/` | done (ui#58) F11 Cycles page against the generated client; 6 cycle operations are not mounted yet. | mounted (8): `createCycle`, `deleteCycle`, `getCycle`, `getCycleCapacity`, `listCycles`, `previewCycleCompletion`, +2 more<br>only designed (6): `completeCycle`, `getCycleReview`, `getCycleSnapshots`, `getTeamCycleStats`, `patchCycleReview`, `undoCycleCompletion` | mock | build now (generated client); the rest waits for the API (planning-cycles-releases.yaml) |
 | page `/roadmap` (Roadmap), `src/pages/roadmap/` | not started | only designed (5): `createRoadmapShare`, `exportRoadmap`, `getRoadmap`, `listRoadmapShares`, `revokeRoadmapShare` | mock | wait for API: projects.yaml |
-| page `/releases` (Releases), `src/pages/releases/` | not started | mounted (6): `createVersion`, `deleteVersion`, `getPlanningVersion`, `listVersionIssues`, `listVersions`, `updateVersion`<br>only designed (13): `announceReleaseNotes`, `createRelease`, `deleteRelease`, `generateReleaseNotes`, `getPipelineUsage`, `getRelease`, +7 more | mock | build now (generated client); the rest waits for the API (planning-cycles-releases.yaml) |
-| page `/customers` (Customers), `src/pages/customers/` | not started | only designed (8): `archiveTier`, `createCustomer`, `createTier`, `groupCustomers`, `listCustomers`, `listTiers`, +2 more | mock | wait for API: customers.yaml |
+| page `/releases` (Releases), `src/pages/releases/` | done (ui#61) F11 releases page; createRelease, getRelease, generateReleaseNotes, announceReleaseNotes, getPipelineUsage, moveUnresolvedIssues are not mounted and stay disabled. The /admin/labels versions part is not done. | mounted (6): `createVersion`, `deleteVersion`, `getPlanningVersion`, `listVersionIssues`, `listVersions`, `updateVersion`<br>only designed (13): `announceReleaseNotes`, `createRelease`, `deleteRelease`, `generateReleaseNotes`, `getPipelineUsage`, `getRelease`, +7 more | mock | build now (generated client); the rest waits for the API (planning-cycles-releases.yaml) |
+| page `/customers` (Customers), `src/pages/customers/` | done (ui#63) F14 CRM accounts page built against the contract; the API router does not mount the CRM routes yet, so it works only against the mock until lane A mounts it. Many operations disabled; saved views, health and visibility tabs not built. | only designed (8): `archiveTier`, `createCustomer`, `createTier`, `groupCustomers`, `listCustomers`, `listTiers`, +2 more | mock | wait for API: customers.yaml |
 | page `/customer/:id` (Customer detail), `src/pages/customer-detail/` | not started | only designed (35): `addDomain`, `archiveCustomer`, `createContact`, `createNote`, `deleteCustomer`, `deleteNote`, +29 more | mock | wait for API: customers.yaml, identity.yaml |
 | page `/support/queue` (Support queue), `src/pages/support-queue/` | not started | none in contract: support-desk contract is a placeholder (F16) | mock | wait for API: support-desk contract is a placeholder (F16) |
 | page `/support/ticket/:id` (Support agent workspace), `src/pages/support-workspace/` | not started | none in contract: support-desk contract is a placeholder (F16) | mock | wait for API: support-desk contract is a placeholder (F16) |

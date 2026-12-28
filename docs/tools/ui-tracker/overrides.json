@@ -24,9 +24,14 @@
     "ui#57 gen:api, pinned contract version, check:api, generated RTK Query client (shell, no mock page row)",
     "ui#58 F11 Cycles page",
     "ui#59 F06 admin fields page",
-    "ui#60 F06 admin workflows and statuses pages"
+    "ui#60 F06 admin workflows and statuses pages",
+    "ui#61 F11 releases page",
+    "ui#62 TOUR-core (platform unit, no mock page row)",
+    "ui#63 F14 CRM accounts page"
   ],
   "pages": {
+    "releases": {"status": "done", "pr": "ui#61", "note": "F11 releases page; createRelease, getRelease, generateReleaseNotes, announceReleaseNotes, getPipelineUsage, moveUnresolvedIssues are not mounted and stay disabled. The /admin/labels versions part is not done."},
+    "customers": {"status": "done", "pr": "ui#63", "note": "F14 CRM accounts page built against the contract; the API router does not mount the CRM routes yet, so it works only against the mock until lane A mounts it. Many operations disabled; saved views, health and visibility tabs not built."},
     "admin-workflows": {"status": "done", "pr": "ui#60", "note": "F06 workflows page; listWorkflows (no picker, opened by id), createWorkflow, versions and status deletion plans are not mounted and stay disabled."},
     "admin-statuses": {"status": "done", "pr": "ui#60", "note": "Statuses tab of the workflows page (F06)."},
     "cycles": {"status": "done", "pr": "ui#58", "note": "F11 Cycles page against the generated client; 6 cycle operations are not mounted yet."},
