@@ -157,8 +157,8 @@
   },
   "F13": {
    "built": 5,
-   "in_progress": 2,
-   "not_confirmed": 23,
+   "in_progress": 3,
+   "not_confirmed": 22,
    "status": "partly_built",
    "undecidable": 0,
    "units": 30
@@ -3159,8 +3159,11 @@
    "status": "built"
   },
   "F13:KB-03": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F13",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F13:KB-04": {
    "evidence": [
