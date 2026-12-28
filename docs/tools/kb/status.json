@@ -126,8 +126,8 @@
   "F07": {
    "blocked": 0,
    "built": 6,
-   "in_progress": 5,
-   "not_confirmed": 29,
+   "in_progress": 6,
+   "not_confirmed": 28,
    "partial": 3,
    "status": "partly_built",
    "undecidable": 0,
@@ -2273,8 +2273,11 @@
    "status": "not_confirmed"
   },
   "F07:F07-U28": {
+   "claim": [
+    "in-review"
+   ],
    "feature": "F07",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F07:F07-U29": {
    "feature": "F07",
