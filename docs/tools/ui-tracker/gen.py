@@ -138,7 +138,7 @@ def ui_status(entry):
     return f"{status} ({pr})" if pr else status
 
 
-ARTEFACT_WAIT = "waiting on contract artefact (lane A)"
+ARTEFACT_WAIT = "build now (generated client)"
 
 
 def main():
@@ -214,7 +214,7 @@ One row per mock page ({len(pages)}, from `src/pages/inventory.js`) and per mock
 
 ## Legend
 - Operation states: mounted = in the api route table (`internal/gen/routes_gen.go`, served by the server); merged, not mounted = in a contract file without the `designed` marker but not in the route table; only designed = contract file is marked `x-draqen-stability: designed` (no handler yet). The api route table has {n_mounted} mounted operations.
-- Real UI status comes from the draqen-ui main branch. A page whose operations are mounted reads "waiting on contract artefact (lane A)": no hand-written clients; the typed client is generated once the merged openapi.yaml release artefact with a version tag exists.
+- Real UI status comes from the draqen-ui main branch. A page whose operations are mounted reads "build now (generated client)": no hand-written clients; use the RTK Query client generated per API tag under `src/platform/api/generated` (gen:api, pinned contract version, drift check; ui#57).
 
 ## Merged UI PRs not tied to a row
 {prs or '- none recorded'}
