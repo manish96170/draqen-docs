@@ -14,7 +14,7 @@ Status: QB-4 is held (`docs/build/lanes/B/DECISIONS.md:51`). Citations: `api:` =
 ## What exists in code
 - Unique index `ux_external_refs_old_key` on `(workspace_id, external_id)` for old keys (`api: db/migrations/issues/20261210060700_text_versions_undo_drafts_templates.sql:168`); the app role may update `external_id` (`:185`). `external_refs` has only the tenant policy, no restrictive guard (`api: .../20261210061000_rls_policies.sql:112-114`).
 - Retention row `external_refs.old_key`, 365 days after purge (`api: db/migrations/platform/20260101000759_retention.sql:173`).
-- DB triggers already allow same-team re-take and delete the alias (`api: db/migrations/identity/20261210040600_teams.sql:126,146`); a purged team leaves `reserved_only` rows (`:155,163`). `aliases.key` is unique per workspace (`:60`).
+- DB triggers already allow same-team re-take and delete the alias (`api: db/migrations/identity/20261210040600_teams.sql:126,146`); a purged team leaves `reserved_only` rows (`:155,163`). `team_key_aliases.key` is unique per workspace (`:61`).
 - Service refuses all three held cases with `ErrKeyTaken`: reassigning an old key, own re-take, key whose reserved row survived a purge (`api: internal/config/teams/doc.go:9-11`).
 
 ## The three open questions and options
@@ -38,11 +38,11 @@ Status: QB-4 is held (`docs/build/lanes/B/DECISIONS.md:51`). Citations: `api:` =
 
 ## Migration sketch per option (no SQL is added to `db/`)
 - Recommended: no migration. Go change in `internal/config/teams` to allow 2A; tests below.
-- 1B: identity module (lane B) relaxes `trg_team_key_vs_alias` and `trg_alias_key_vs_team`, and `reserved_only` rows become deletable; issues module changes `ux_external_refs_old_key` to be replaceable by upsert on `external_id` (a new key after `DROP INDEX`/`CREATE UNIQUE INDEX CONCURRENTLY` pattern; one owner per module). New migration versions must exceed the newest in each module on main.
+- 1B: identity module (lane B) relaxes `trg_team_key_vs_alias` and `trg_alias_key_vs_team`, and `reserved_only` rows become deletable; issues module changes `ux_external_refs_old_key` to be replaceable by upsert on `external_id` (replace the index with a concurrent build; one owner per module). New migration versions must exceed the newest in each module on main.
 - 3B: lane A changes the retention row; no table change.
 
 ## Risks
-- Restrictive-RLS collision: an imported alias (F21 `alias_source_keys`) can equal a current key of a team the actor cannot see. A unique index and the key triggers see all rows regardless of policy, so the failure message could confirm that a hidden team exists. Inside the trigger the check is not actor-filtered (`teams.sql:126-128`). Today `external_refs` has no restrictive policy, so the risk is in the answer, not the data. Mitigation: return the same generic 409 as hidden objects (F04 `:301`, R2-S3) and never name the owner of the key.
+- Restrictive-RLS collision: an imported alias (F21 `alias_source_keys`) can equal a current key of a team the actor cannot see. A unique index and the key triggers see all rows regardless of policy, so the failure message could confirm that a hidden team exists. Inside the trigger the check is not actor-filtered (`api: db/migrations/identity/20261210040600_teams.sql:126-128`). Today `external_refs` has no restrictive policy, so the risk is in the answer, not the data. Mitigation: return the same generic 409 as hidden objects (F04 `:301`, R2-S3) and never name the owner of the key.
 - Lock order: re-take and key change contend with `LockKey`; see QB-15 (`DECISIONS.md:10-21`).
 - Replacing an old key (1B) is silent data redirection; the audit trail needs an event.
 
