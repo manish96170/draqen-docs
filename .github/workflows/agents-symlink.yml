@@ -41,6 +41,8 @@ jobs:
         run: |
           python3 docs/tools/kb/status.py
           git diff --exit-code -- docs/tools/kb/status.json || { echo "status.json is stale: run docs/tools/kb/status.py and commit"; exit 1; }
+      - name: UNIT-STATUS.md is current
+        run: python3 docs/tools/kb/unit_status.py --check
       - name: KB index builds, is deterministic and incremental
         run: |
           python3 docs/tools/kb/index/build.py --docs-root . --out "$RUNNER_TEMP/kb-a.sqlite" --hash | tail -n 1 > "$RUNNER_TEMP/h1"
