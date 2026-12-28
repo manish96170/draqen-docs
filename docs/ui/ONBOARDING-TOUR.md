@@ -120,3 +120,6 @@ Uncounted working labels: **TOUR-core** (machine, layer, registry, switches, `ch
 | 3 | Persistence | prefs store, kv fallback, no localStorage |
 | 4 | Tour content owner | each feature session, English first |
 Not verified: shadow-DOM behaviour of `@floating-ui/dom` in this repo (prove in TOUR-pilot), `@onboardjs` shadow claims and gzip size.
+
+## 12. Training data isolation (cross-reference)
+The tour and any step that opens the sandbox obey the owner's STRICT rule TI-R1..TI-R9 in `TRAINING-GUIDES.md` section 11 (B99-TRAINISOL1). The tour reads only real UI structure through `data-tour-id` and never shows or stores training data in real views; tour state stays in the prefs store and kv fallback (never the sandbox namespace). The owner accepted the defaults in section 11 on Dec 28 2026 (B98-TOURDEFAULTS1).

@@ -306,6 +306,12 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 |---|---|
 | D25-1 | Partition maintenance (owner answer, B97-PARTDROP1; owner words 'Option A (recommended) default and Option B behind a toggle setting'): the partition job drops expired day and month partitions exactly per the declared retention, with a 7 day alert window before the first real drop in each environment; creating partitions only (drops manual) is reachable through a toggle setting. Details and Michael's reading in B97-PARTDROP1. |
 
+### Dec 28 2026
+| Id | Decision |
+|---|---|
+| D28-1 | Tour and training plan (owner answer, B98-TOURDEFAULTS1 and B98-SANDBOXIDB1; owner words 'yes to all' and 'yes use indexedDB'): CI-built Playwright PDFs hosted per release and language; tour on for first run only with admin and per-user switches; training icons visible with an admin setting to hide; sandbox storage in the kv store (IndexedDB) with a 1 hour TTL, F26 RULE-1 unchanged. The library default (own machine plus `@floating-ui/dom`) is read as covered by 'yes to all' (Michael's reading, not owner words). |
+| D28-2 | STRICT RULE, training data isolation (owner rule, B99-TRAINISOL1): no test or training data is ever visible to the real or live UI, and the two never mix or conflict through API sync, for any role. Testable requirements TI-R1..TI-R9 in `docs/ui/TRAINING-GUIDES.md` section 11. |
+
 ### Default-and-switch rule (B93-DEFSWITCH1, Dec 23 2026)
 Michael's wording of the owner direction. Full text: `docs/build/PARALLEL-LANES.md` section 16.
 - A question with a recommended option is not asked. The recommended option is built; the other way sits behind an admin setting (recommended value as default). Big alternatives become a stub plus a row in `docs/build/PENDING-ALTERNATIVES.md` (progress %, hours). Sessions do not ask about pending items until the owner asks.

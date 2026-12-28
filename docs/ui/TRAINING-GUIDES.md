@@ -43,7 +43,7 @@ Route `/training` (lazy feature `training`, no imports from other features). Lef
 
 ## 7. Sandbox (TRAINING SANDBOX)
 - **Purpose:** the user creates test issues, projects and other sample objects with the real `@/ui-kit` components (and screen components that take data by props) against an in-memory adapter implementing the same ports as the API client (`src/platform/api`). A banner "TRAINING SANDBOX, nothing here is saved to your workspace" and a Reset button are always visible.
-- **Storage, TTL 1 hour (the owner's number):** the real UI forbids `localStorage` (F26 RULE-1; `design-system.md` rule 5; Verified Dec 28 2026: no `localStorage` or `sessionStorage` use in draqen-ui main `src`, `scripts`, `tools`). The mock UI has the same rule (verified in draqen-mock-ui main: `src/noLocalStorage.test.js`, persistence through `src/store/kv.js`). If the owner wants localStorage: one module `sandbox/storage.js` is the only user and the rule test allows exactly that file; key prefix `dq:training:v1:`; versioned envelope `{v, createdAt, expiresAt, data}`; TTL checked on every read plus cleanup of expired keys when the hub opens; size cap (256 kB proposed, a guess) with a "sandbox full" message; Reset clears it. Recommended: the kv store (IndexedDB) with the same envelope and TTL, no rule change.
+- **Storage, TTL 1 hour (the owner's number):** the real UI forbids `localStorage` (F26 RULE-1; `design-system.md` rule 5; Verified Dec 28 2026: no `localStorage` or `sessionStorage` use in draqen-ui main `src`, `scripts`, `tools`). The mock UI has the same rule (verified in draqen-mock-ui main: `src/noLocalStorage.test.js`, persistence through `src/store/kv.js`). If the owner wants localStorage: one module `sandbox/storage.js` is the only user and the rule test allows exactly that file; key prefix `dq:training:v1:`; versioned envelope `{v, createdAt, expiresAt, data}`; TTL checked on every read plus cleanup of expired keys when the hub opens; size cap (256 kB proposed, a guess) with a "sandbox full" message; Reset clears it. Decided (owner, Dec 28 2026, B98-SANDBOXIDB1): the kv store (IndexedDB) with the same envelope and TTL, no rule change, not localStorage.
 - **Reuse:** mock-ui pieces to study (not reviewed in depth): `src/mock-api/{issues,comments,labels,session}.js`, `src/store/kv.js`. They follow the mock data model, so the sandbox adapter must follow the real ports and generated API types.
 - **Isolation:** the adapter lives in the lazy training chunk. Guards: a Biome restricted-import rule plus a test failing if anything outside `src/features/training/**` imports it, and a build check that its module id appears only in the training chunk. Real screens never see a sandbox flag; data arrives through the existing provider seam.
 - **No real API calls:** the sandbox client throws on any non in-memory request; a Playwright test asserts zero network requests during a sandbox session.
@@ -58,7 +58,7 @@ Route `/training` (lazy feature `training`, no imports from other features). Lef
 ## 9. Order of work (uncounted working labels; estimates are planning guesses)
 TOUR-core, TOUR-pilot, TRAINING-icon-component, TRAINING-content-pipeline, TRAINING-hub, TRAINING-sandbox, then guide content for create issue, project, status change, login/logout (when those screens exist). Hub and sandbox need the API ports from the contract artefact (QM-3).
 
-## 10. Open decisions (recommended default each)
+## 10. Decisions (owner accepted all defaults Dec 28 2026, B98-TOURDEFAULTS1; open-decision table kept for reference)
 | # | Question | Default |
 |---|---|---|
 | 1 | Sandbox storage | kv store (IndexedDB), 1 h TTL envelope; localStorage only if the owner changes the rule |
@@ -67,3 +67,18 @@ TOUR-core, TOUR-pilot, TRAINING-icon-component, TRAINING-content-pipeline, TRAIN
 | 4 | Generated files | Index JSON, step JSON and storyboards committed and `--check`ed; PDFs CI-built and verified by the PDF job |
 | 5 | Icons default | visible, admin setting to hide |
 Not verified: mock-ui pieces in depth, PDF tag quality, service-worker precache cost.
+
+## 11. Training data isolation (STRICT, owner rule Dec 28 2026)
+Owner rule (B99-TRAINISOL1): training and tour material must not conflict with the real live product; no test or training data may be visible to the real UI; training and real data never mix, including through API sync, for end customers, members, admins, support and all other roles. Every UI unit with a sandbox part cites TI-R1..TI-R9 in its PR and tests. These are normative and testable.
+
+| Id | Requirement | Test |
+|---|---|---|
+| TI-R1 | Training and sandbox objects exist only in the training chunk's own IndexedDB database or kv namespace, with a distinct database name prefix that real code never opens and the real kv store never lists. | Unit: real kv `list` never returns a training key; lint: the prefix constant is imported only under `src/features/training/**`. |
+| TI-R2 | They are never sent to the API, never enter the sync engine or its outbox, and never appear in any real list, search, count, notification, realtime event, audit entry or export, for any role (end customer, member, admin, support, agent). | Playwright and unit tests per surface and role (TI-R7). |
+| TI-R3 | The sandbox API adapter implements the same ports but is injected only inside the training route or context. The production app providers can never receive it. | Type or contract test on the provider seam, plus an import-boundary lint and build test: the sandbox adapter module id appears only in the training chunk. |
+| TI-R4 | Sandbox entities carry an unmistakable marker and a visible TRAINING SANDBOX label. Their ids use a reserved non-UUID prefix. The generated client or transport refuses, and logs in dev, any request that contains a sandbox id or is built from sandbox state. | Unit test on the transport guard (positive and negative cases). |
+| TI-R5 | TTL is 1 hour (owner's number), with cleanup of expired data on open and on Reset. | Unit with a fake clock. |
+| TI-R6 | The sandbox works offline and with no session, needs no real credentials, and never reads real workspace data. Nothing is copied from real data into it; sample content is fixed seed data. Training PDFs, screenshots and video scripts are built from synthetic seed data only. | CI check that the generators read no API and no real tenant data (network blocked, seed-only inputs). |
+| TI-R7 | Playwright: creating a sandbox issue changes no real list or count, makes no network call to API routes, and survives logout and login without crossing. Real sync conflict test: with a sandbox issue present, real sync and the outbox are unaffected. | Named specs, run in CI. |
+| TI-R8 | The training hub is available to all roles. What the sandbox lets a role do mirrors that role's permissions only as a simulation inside the sandbox; no real authorisation decision is ever made from sandbox state. | Unit: authorisation helpers never accept sandbox state; per-role sandbox test. |
+| TI-R9 | The kill switch and the admin settings (tour, training icons, training hub) still apply and take effect without a reload of real data. | Switch off test: hub and sandbox unreachable, real app unchanged. |
