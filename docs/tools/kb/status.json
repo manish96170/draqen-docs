@@ -1,5 +1,6 @@
 {
  "claims_without_unit": [
+  "B-owner-design-notes.md",
   "BOOT-split.md",
   "C-cursor-ringseal.md",
   "F00-B97-partitions.md",
