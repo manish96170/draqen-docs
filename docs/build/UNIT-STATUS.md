@@ -21,7 +21,8 @@ PARTIAL and BLOCKED are overlays: they are already counted under built, in progr
 | [STARTED] | 24 |
 | [PARTIAL] (overlay) | 10 |
 | [BLOCKED] (overlay) | 1 |
-| not confirmed | 1042 |
+| not confirmed | 1041 |
+| undecidable | 1 |
 | **all units** | **1259** |
 
 ## Per feature
@@ -37,7 +38,7 @@ Bar: `#` done, `+` started, `.` not confirmed (20 characters).
 | F04 | `#+..................` | 3 | 2 | 0 | 0 | 44 | 49 |
 | F05 | `##+.................` | 3 | 1 | 0 | 0 | 28 | 32 |
 | F06 | `#####++++...........` | 8 | 6 | 4 | 1 | 20 | 34 |
-| F07 | `###++...............` | 6 | 5 | 3 | 0 | 29 | 40 |
+| F07 | `###++...............` | 6 | 5 | 3 | 0 | 28 | 40 |
 | F08 | `#...................` | 2 | 1 | 0 | 0 | 45 | 48 |
 | F09 | `#...................` | 1 | 0 | 0 | 0 | 30 | 31 |
 | F10 | `#...................` | 2 | 0 | 0 | 0 | 59 | 61 |

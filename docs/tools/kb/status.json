@@ -126,11 +126,11 @@
   "F07": {
    "blocked": 0,
    "built": 6,
-   "in_progress": 6,
+   "in_progress": 5,
    "not_confirmed": 28,
    "partial": 3,
-   "status": "partly_built",
-   "undecidable": 0,
+   "status": "undecidable_units",
+   "undecidable": 1,
    "units": 40
   },
   "F08": {
@@ -360,7 +360,9 @@
   "F14-44"
  ],
  "schema": 1,
- "undecidable": [],
+ "undecidable": [
+  "F07:F07-U28"
+ ],
  "units": {
   "F00:U00": {
    "evidence": [
@@ -2270,11 +2272,11 @@
    "status": "not_confirmed"
   },
   "F07:F07-U28": {
-   "claim": [
-    "claimed"
-   ],
    "feature": "F07",
-   "status": "in_progress"
+   "reasons": [
+    "unrecognised claim status 'pr'"
+   ],
+   "status": "undecidable"
   },
   "F07:F07-U29": {
    "feature": "F07",
