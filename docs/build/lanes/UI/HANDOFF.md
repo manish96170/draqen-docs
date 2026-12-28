@@ -6,6 +6,21 @@ Scope: draqen-ui (F26 UI shell, UIKIT component groups, mock-to-real tracker `MO
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 28 2026: UI lane part 8 (Workflows)
+Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
+
+**Done (draqen-ui):**
+- ui#60 F06 workflows page (`/admin/workflows`, statuses tab). Not mounted, so disabled: listWorkflows (no picker; a workflow is opened by id), createWorkflow, versions, status deletion plans. Toggle.jsx uses a native checkbox instead of the kit Switch to keep the shared bucket at 90.5 of 91 kB.
+- Docs: tracker rows `/admin/workflows` and `/admin/statuses` read done.
+
+**Review nits (follow-up):** `crypto.randomUUID` in a ref initialiser; N+1 getStatusVisibility calls; putStatusVisibility idempotency key check.
+
+**Next 3 units** (see TODO.md):
+1. Versions and releases (`/releases`, `/admin/labels` versions operations).
+2. KB, views, filters and CRM rows (finder-safe wording; run `python3 -m unittest test_find` in `docs/tools/find` before push).
+3. Michael's order Dec 28: TOUR-core, TOUR-pilot, TRAINING-icon-component, TRAINING-content-pipeline, TRAINING-hub, TRAINING-sandbox (rules TI-R1..TI-R15 in `docs/ui/TRAINING-GUIDES.md`). Every new UI unit adds `data-tour-id` and a guide file. Mock component groups remain.
+Blocked (unchanged): F26-U13 (F17-U31), F26-U16 (F07-U18), F26-U27 backend (/v1/me/prefs).
+
 ### Dec 28 2026: UI lane part 7 (contract client, Cycles, Fields)
 Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
 
