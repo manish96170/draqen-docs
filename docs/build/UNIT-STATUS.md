@@ -18,10 +18,10 @@ PARTIAL and BLOCKED are overlays: they are already counted under built, in progr
 | Badge | Units |
 |---|---|
 | [DONE] | 193 |
-| [STARTED] | 28 |
+| [STARTED] | 29 |
 | [PARTIAL] (overlay) | 10 |
 | [BLOCKED] (overlay) | 1 |
-| not confirmed | 1038 |
+| not confirmed | 1037 |
 | **all units** | **1259** |
 
 ## Per feature
@@ -111,7 +111,7 @@ Bar: `#` done, `+` started, `.` not confirmed (20 characters).
 
 **F29**: `F29-U01`
 
-## [STARTED] in progress (28)
+## [STARTED] in progress (29)
 
 - `F02-04` (claimed)
 - `F02-10` (claimed)
