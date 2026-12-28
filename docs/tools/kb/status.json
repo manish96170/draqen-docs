@@ -325,9 +325,9 @@
   },
   "F27": {
    "blocked": 0,
-   "built": 15,
+   "built": 16,
    "in_progress": 0,
-   "not_confirmed": 55,
+   "not_confirmed": 54,
    "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
@@ -5663,8 +5663,11 @@
    "status": "not_confirmed"
   },
   "F27:I43": {
+   "evidence": [
+    "claim:merged"
+   ],
    "feature": "F27",
-   "status": "not_confirmed"
+   "status": "built"
   },
   "F27:I44": {
    "feature": "F27",
