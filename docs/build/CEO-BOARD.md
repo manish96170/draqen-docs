@@ -309,8 +309,8 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 ### Dec 28 2026
 | Id | Decision |
 |---|---|
-| D28-1 | Tour and training plan (owner answer, B98-TOURDEFAULTS1 and B98-SANDBOXIDB1; owner words 'yes to all' and 'yes use indexedDB'): CI-built Playwright PDFs hosted per release and language; tour on for first run only with admin and per-user switches; training icons visible with an admin setting to hide; sandbox storage in the kv store (IndexedDB) with a 1 hour TTL, F26 RULE-1 unchanged. The library default (own machine plus `@floating-ui/dom`) is read as covered by 'yes to all' (Michael's reading, not owner words). |
-| D28-2 | STRICT RULE, training data isolation (owner rule, B99-TRAINISOL1): no test or training data is ever visible to the real or live UI, and the two never mix or conflict through API sync, for any role. Testable requirements TI-R1..TI-R9 in `docs/ui/TRAINING-GUIDES.md` section 11. |
+| D28-1 | Tour and training plan (owner answer, B98-TOURDEFAULTS1 and B98-SANDBOXIDB1; owner words 'yes to all' and 'yes use indexedDB'): CI-built Playwright PDFs hosted per release and language; tour on for first run only with admin and per-user switches; training icons visible with an admin setting to hide; sandbox storage in IndexedDB with a 1 hour TTL (its own database, Michael's reading), F26 RULE-1 unchanged. The library default (own machine plus `@floating-ui/dom`) is read as covered by 'yes to all' (Michael's reading, not owner words). |
+| D28-2 | STRICT RULE, training data isolation (owner rule, B99-TRAINISOL1): no test or training data is ever visible to the real or live UI, and the two never mix or conflict through API sync, for any role. Testable requirements TI-R1..TI-R15 in `docs/ui/TRAINING-GUIDES.md` section 11. |
 
 ### Default-and-switch rule (B93-DEFSWITCH1, Dec 23 2026)
 Michael's wording of the owner direction. Full text: `docs/build/PARALLEL-LANES.md` section 16.
