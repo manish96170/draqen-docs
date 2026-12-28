@@ -69,7 +69,7 @@ TOUR-core, TOUR-pilot, TRAINING-icon-component, TRAINING-content-pipeline, TRAIN
 Not verified: mock-ui pieces in depth, PDF tag quality, service-worker precache cost.
 
 ## 11. Training data isolation (STRICT, owner rule Dec 28 2026)
-Owner rule (B99-TRAINISOL1): training and tour material must not conflict with the real live product; no test or training data may be visible to the real UI; training and real data never mix, including through API sync, for end customers, members, admins, support and all other roles. Every UI unit with a sandbox part cites TI-R1..TI-R9 in its PR and tests. These are normative and testable.
+Owner rule (B99-TRAINISOL1): training and tour material must not conflict with the real live product; no test or training data may be visible to the real UI; training and real data never mix, including through API sync, for end customers, members, admins, support and all other roles. Every UI unit with a sandbox part cites TI-R1..TI-R15 in its PR and tests. These are normative and testable.
 
 | Id | Requirement | Test |
 |---|---|---|
