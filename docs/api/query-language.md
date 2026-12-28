@@ -125,7 +125,7 @@ The parser expands the following common forms before a filter is run:
 | `assignee:alice` | Assignee name match. |
 | `label:bug` | Label name match. |
 | `status:started` | Status category match. |
-| `status:"In Review"` | Exact status-name match. |
+| `status:"In Review"` | Case-insensitive status-name match. |
 | `team:DQ` | Team match. |
 | `priority:urgent`, `high`, `medium`, `low`, `none` | Priority value. |
 | `type:bug` | Issue-type name match. |
