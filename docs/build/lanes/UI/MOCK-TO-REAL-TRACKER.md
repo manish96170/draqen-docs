@@ -1,6 +1,6 @@
 # Mock-to-real tracker (generated)
 
-Do not edit by hand: regenerate with `gen.py` (below). Mock `87c829c7`, api `0f9f0dd1`, ui `8ac788e0` (origin/main of each when generated).
+Do not edit by hand: regenerate with `gen.py` (below). Mock `87c829c7`, api `b7d8696c`, ui `f10f0d5e` (origin/main of each when generated).
 
 One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit component (153, from `COMPONENTS.md`). It replaces the one-time `GAP-LIST.md` (kept for the Dec 24 findings it records).
 
@@ -37,9 +37,10 @@ One row per mock page (116, from `src/pages/inventory.js`) and per mock ui-kit c
 - ui#57 gen:api, pinned contract version, check:api, generated RTK Query client (shell, no mock page row)
 - ui#58 F11 Cycles page
 - ui#59 F06 admin fields page
+- ui#60 F06 admin workflows and statuses pages
 
 ## Totals
-Rows by real UI status: done: 59, not started: 210. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
+Rows by real UI status: done: 61, not started: 208. Pages by next step: build now: 18, wait for: 98. Components: 153, all build now unless overridden.
 
 | Mock name + location | Real UI status | Contract operations needed | Data today | Next step |
 |---|---|---|---|---|
@@ -90,8 +91,8 @@ Rows by real UI status: done: 59, not started: 210. Pages by next step: build no
 | page `/admin/security-levels` (Issue security levels), `src/pages/admin-security-levels/` | not started | none in contract: F22 contract is a placeholder | mock | wait for API: F22 contract is a placeholder |
 | page `/admin/security` (Workspace security), `src/pages/admin-security-policy/` | not started | none in contract: F22 contract is a placeholder | mock | wait for API: F22 contract is a placeholder |
 | page `/admin/issue-types` (Issue types), `src/pages/admin-issue-types/` | not started | only designed (8): `archiveIssueType`, `createIssueType`, `getTeamIssueTypes`, `listIssueTypes`, `putTeamIssueTypes`, `restoreIssueType`, +2 more | mock | wait for API: issues.yaml, workflow.yaml |
-| page `/admin/workflows` (Workflows), `src/pages/admin-workflows/` | not started | mounted (12): `archiveWorkflow`, `discardWorkflowDraft`, `getStatusVisibility`, `getWorkflow`, `listGateTypes`, `patchWorkflowDraft`, +6 more<br>only designed (8): `cancelStatusDeletionPlan`, `createStatusDeletionPlan`, `createWorkflow`, `executeStatusDeletionPlan`, `getAllowedTransitions`, `getStatusDeletionPlan`, +2 more | mock | build now (generated client); the rest waits for the API (workflow.yaml) |
-| page `/admin/statuses` (Statuses), `src/pages/inventory.js` (alias of `/admin/workflows?tab=statuses`) | not started | mounted (2): `getStatusVisibility`, `putStatusVisibility`<br>only designed (4): `cancelStatusDeletionPlan`, `createStatusDeletionPlan`, `executeStatusDeletionPlan`, `getStatusDeletionPlan` | mock | build now (generated client); the rest waits for the API (workflow.yaml) |
+| page `/admin/workflows` (Workflows), `src/pages/admin-workflows/` | done (ui#60) F06 workflows page; listWorkflows (no picker, opened by id), createWorkflow, versions and status deletion plans are not mounted and stay disabled. | mounted (12): `archiveWorkflow`, `discardWorkflowDraft`, `getStatusVisibility`, `getWorkflow`, `listGateTypes`, `patchWorkflowDraft`, +6 more<br>only designed (8): `cancelStatusDeletionPlan`, `createStatusDeletionPlan`, `createWorkflow`, `executeStatusDeletionPlan`, `getAllowedTransitions`, `getStatusDeletionPlan`, +2 more | mock | build now (generated client); the rest waits for the API (workflow.yaml) |
+| page `/admin/statuses` (Statuses), `src/pages/inventory.js` (alias of `/admin/workflows?tab=statuses`) | done (ui#60) Statuses tab of the workflows page (F06). | mounted (2): `getStatusVisibility`, `putStatusVisibility`<br>only designed (4): `cancelStatusDeletionPlan`, `createStatusDeletionPlan`, `executeStatusDeletionPlan`, `getStatusDeletionPlan` | mock | build now (generated client); the rest waits for the API (workflow.yaml) |
 | page `/admin/rules` (Rules and gates), `src/pages/admin-rules/` | not started | mounted (1): `ruleRegistry`<br>only designed (5): `deleteIncomingEndpoint`, `getIncomingEndpoint`, `listIncomingReceipts`, `putIncomingEndpoint`, `rotateIncomingSecret` | mock | build now (generated client); the rest waits for the API (webhooks-apikeys-oauth.yaml) |
 | page `/admin/webhooks` (Webhooks), `src/pages/admin-webhooks/` | not started | only designed (14): `createWebhook`, `deleteWebhook`, `disableWebhook`, `enableWebhook`, `getDelivery`, `getWebhook`, +8 more | mock | wait for API: webhooks-apikeys-oauth.yaml |
 | page `/admin/integrations` (Integrations), `src/pages/admin-integrations/` | not started | only designed (25): `chatActionPreview`, `connectIntegration`, `createChannelRoute`, `deleteChannelRoute`, `disconnectIntegration`, `getChannelRoute`, +19 more | mock | wait for API: integrations.yaml |

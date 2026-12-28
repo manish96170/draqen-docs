@@ -23,9 +23,12 @@
     "ui#56 UIKIT-settings group 9: SourceBadge, SettingRow, PrefRow, SectionCard, EntitlementLock, PermissionGate",
     "ui#57 gen:api, pinned contract version, check:api, generated RTK Query client (shell, no mock page row)",
     "ui#58 F11 Cycles page",
-    "ui#59 F06 admin fields page"
+    "ui#59 F06 admin fields page",
+    "ui#60 F06 admin workflows and statuses pages"
   ],
   "pages": {
+    "admin-workflows": {"status": "done", "pr": "ui#60", "note": "F06 workflows page; listWorkflows (no picker, opened by id), createWorkflow, versions and status deletion plans are not mounted and stay disabled."},
+    "admin-statuses": {"status": "done", "pr": "ui#60", "note": "Statuses tab of the workflows page (F06)."},
     "cycles": {"status": "done", "pr": "ui#58", "note": "F11 Cycles page against the generated client; 6 cycle operations are not mounted yet."},
     "admin-fields": {"status": "done", "pr": "ui#59", "note": "F06 admin fields page (catalogue, create, edit, archive, usage, matrix read); 13 operations (convert, backfill, change jobs) are not mounted yet."}
   },
