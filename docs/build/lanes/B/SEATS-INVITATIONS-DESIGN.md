@@ -1,5 +1,14 @@
 # Seats and invitations: boundary design for review
 
+## Owner brief in plain words
+
+Design note, docs only, no behaviour change. Owner words NOT recorded; recommendation is not an approval.
+
+- **What it decides:** how members are counted against a plan's seat limit, and what happens when someone is invited, accepts or is reactivated while the limit is reached. It also asks how to square two documents: one says each workspace counts its own people (no shared pool), the other talks about a licensed pool.
+- **Risk if wrong:** customers get blocked, or let through, at the wrong moment. Wrong rounding or weights change what customers are billed. A lost "limit reached" notice means admins are never told.
+- **Recommended default (Chanel's proposal):** keep the owner-approved rule of one count per workspace and no pool; treat the licensed-pool wording as stale until you say otherwise; warn first and block only where the plan says so; round up once, at the workspace level.
+- **What it unblocks:** the seat and invitation work (F02-05, F02-08), seat events and notices, and the billing seat count.
+
 **Status:** uncounted, design-only follow-up claimed in docs #322. This is evidence and questions, not an implementation, independent review, owner decision or privilege approval. No limit, price, weight policy, authorization, role, grant or runtime behavior is selected here. F02-05 and F02-08 are separate counted units whose acceptance remains unverified; do not mark either complete from this note. QB-8 continues to hold identity permission and pre-membership authentication changes. Route owner questions and lane A coordination through Michael.
 
 **Evidence baseline:** docs main `c7c7e186`, API main `e84fcc5f`. Primary sources: `features/DECISIONS-ANSWERED.md` D-PRC-1, TIER-4, B86-ENTLIMITS1 and B96-PRIVPATH1; `features/F01-auth-realms-sessions.md` RULE-10..14; `features/F02-members-roles-access.md` RULE-6..9, 14, 35..42, 49..52, 67..69 and section 10; `data-model/01-identity-access.md` 3.9, 3.10 and 4.1.1; `features/F25-billing-plans-instance-admin.md` RULE-5, 15..22; and API `internal/billing/service_seats*.go`, `ports_seats.go`, `repo_seats_ledger.go`, and `db/migrations/billing/20261225010000_seat_ledger_functions.sql`.
