@@ -6,6 +6,32 @@ Scope: F00 platform kit (34.5 days), F25 billing, plans, instance admin (67), F2
 Remaining: ~228 session-days (Dec 9 2026 snapshot). Migration hours 00 to 03.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
+## Session handoff, Part 4 (Dec 28 2026)
+Facts come from the PR bodies. Counts and rows are unchanged. It supersedes the "Next 3" and the B96 follow-up list of Part 3; the held items of Part 3 still stand.
+
+### Done
+- **api #296:** `NewPgSeatStoreChecked`, the boot check (login must be `draqen_worker`). Not wired into `cmd` yet: wiring waits for the F27-I02 DSN per binary (server `draqen_app`, worker `draqen_worker`).
+- **api #298 (QD-14):** definer `customers.issue_counts(workspace, customer ids)`, worker-only, security-reviewed. Lane D can call it from the worker pool.
+- **api #302 (F27-I07):** storage stack, 5 buckets. Follow-up in `kms-keys.ts`: an audit KMS key-policy deny of `ScheduleKeyDeletion` and `DisableKey` except break-glass. The cdk cfn-exec role exemption on the audit bucket policy is a documented deviation from the spec.
+- **api #305 (QM-3):** contract release workflow. Every push to main publishes the prerelease `contract-v<YYYYMMDD>-<sha7>` with `openapi.yaml`.
+- **api #308 (F27-I43):** feature gates (`features.collab`, `features.push`, `pushTransport` alias, Go `internal/platform/transports`). RULE-24 synth assertions and wiring belong to I11, I15 and I35.
+- **docs #377 and #391:** claims.
+
+### Next 3, with dependencies
+1. **QB-15 design note for lane B** (api #293: `LockKey` against the FK `FOR KEY SHARE` cycle). Option A: F04 takes `LockKey` first. Option B: keep the DEC-2 order and retry on 40P01. Write a short DECISIONS note with a recommendation and tell lane B in STATUS.
+2. **F27-I11** (unblocked by I43), then **F27-I12** (unblocks I09, I13, I14, I20). READY: F25-U11, F25-U16, F25-U45. Also QD-22 snapshot sync.
+3. **F27-I02 DSN per binary** (owner item: passwords and bootstrap order), then the **F25-U04** Postgres adapter wiring.
+
+### HELD owner items (exact)
+- **QA-13** (public KB definer helpers) and "(d) approved" for api #274 were chat replies, not owner records. B96 and B97 are owner words.
+- Legal-hold source design; in-app admin write path for `DRAQEN_PARTITION_AUTODROP` (runtime privilege, owner decision); class L retention source; `CURSOR_KEY_REF` CDK grant; SLA applier waits for lane E module 05.
+- Creator wiring into deployment (F27-I19, F27-I21). Nothing is auto-dropped or deployed today.
+
+### Gotchas
+- Regenerate `docs/tools/kb/status.json` and `UNIT-STATUS.md` (`status.py`, `unit_status.py`) on every claim PR.
+- dbtest shards take 30 to 60 minutes.
+- A new migration must be excluded in the `tests/roles` partial-install lists (`copyWithout`) wherever the issues files are excluded.
+
 ## Session handoff, Part 3 (Dec 26 2026, requested by Michael)
 Facts come from the PR bodies and the entries below. Counts and rows are unchanged. The Dec 25 done list is in the Dec 25 entry and is not repeated.
 

@@ -176,3 +176,30 @@ class MainTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FlagTests(unittest.TestCase):
+    def test_flags_are_overlays(self):
+        base = s.compute(UNITS, [claim("F00:U01", "merged"), claim("F00:U03", "claimed")], [])
+        c = claim("F00:U01", "merged")
+        c["flags"] = {"partial": True, "partial_note": "n"}
+        flagged = s.compute(UNITS, [c, dict(claim("F00:U03", "claimed"), flags={"blocked_by": "F00:U01"})], [])
+        self.assertEqual(flagged["units"]["F00:U01"]["flags"], ["partial"])
+        self.assertEqual(flagged["units"]["F00:U03"]["flags"], ["blocked"])
+        for k in ("built", "in_progress", "not_confirmed", "units"):
+            self.assertEqual(flagged["features"]["F00"][k], base["features"]["F00"][k])
+        self.assertEqual(flagged["features"]["F00"]["partial"], 1)
+        self.assertEqual(flagged["features"]["F00"]["blocked"], 1)
+
+    def test_bad_flag_is_reported(self):
+        d = s.compute(UNITS, [], [], {"F00:U01": {"partial": True}, "F99:X": {"blocked_by": "y"}})
+        self.assertEqual(len(d["flag_problems"]), 2)
+
+    def test_claim_lines_parse(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = os.path.join(t, "docs", "build", "claims")
+            os.makedirs(d)
+            with open(os.path.join(d, "F00-U01.md"), "w") as f:
+                f.write("- Unit: F00:U01\n- Status: merged\n- partial: true\n- partial_note: x y\n- blocked_by: F00-U02\n")
+            c = s.load_claims(t)[0]
+            self.assertEqual(c["flags"], {"partial": True, "partial_note": "x y", "blocked_by": "F00-U02"})

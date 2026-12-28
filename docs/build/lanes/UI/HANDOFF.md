@@ -6,6 +6,9 @@ Scope: draqen-ui (F26 UI shell, UIKIT component groups, mock-to-real tracker `MO
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 28 2026: tour and training plan docs (docs only)
+Added `docs/ui/ONBOARDING-TOUR.md` and `docs/ui/TRAINING-GUIDES.md` (plans, nothing built), TODO entries and a decisions entry. Next units, uncounted working labels: TOUR-core, TOUR-pilot, TRAINING-icon-component, TRAINING-content-pipeline, TRAINING-hub, TRAINING-sandbox, then guide content. New rule for UI sessions: `data-tour-id` on key elements of every new screen and a guide per new flow. Tour and training code must be lazy chunks outside the boot budget (boot 29.01 kB of 32). Not verified: shadow-DOM behaviour of `@floating-ui/dom` in this repo (prove in TOUR-pilot).
+
 ### Dec 27 2026: UI lane part 6 closed
 Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
 

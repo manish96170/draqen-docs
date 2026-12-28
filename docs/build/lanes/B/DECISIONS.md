@@ -7,6 +7,16 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 28 2026: Reserved team keys: proposal, Michael confirms (default-and-switch, B93, not owner words)
+
+- **Open point:** Michael confirms the list. Nothing here is an owner answer.
+- **Evidence in the docs:** F03 RULE-6 names `API`, `NEW`, `ALL`, `ME`, `SYNC` and ends with "..."; error `key_reserved`. The code (`internal/config/teams/service_keys.go`, `reservedKeys`) has exactly those 5. F03 RULE-2 has a workspace slug reserved list: `api`, `app`, `admin`, `www`, `static`, `assets`, `status`, `auth`, `login`, `v1`, `draqen`, `help`, `support`, `billing`, `instance`, `embed`. F07 (`idv` comparators) accepts a team key on the `team` filter and the literal `me` for the viewer, and `null` is a separate flag (`null:true`). F04 resolves `{ref}` as UUID, `DQ-123` or an old key, so a key must not look like a UUID or contain a dash (the regex already forbids both). No doc names `NONE`, `NULL`, `SELF`, `TEAM`, `UNSET` or `DEFAULT` as tokens, so they are NOT proposed.
+- **Recommended default:** the 5 documented words, plus the uppercase form of every slug reserved word that fits `^[A-Z][A-Z0-9]{1,9}$` (all 16 fit: `APP`, `ADMIN`, `WWW`, `STATIC`, `ASSETS`, `STATUS`, `AUTH`, `LOGIN`, `V1`, `DRAQEN`, `HELP`, `SUPPORT`, `BILLING`, `INSTANCE`, `EMBED`, and `API` already in). Reason: both lists guard words that collide with routes or product names, and one rule is simpler to explain.
+- **Switch:** setting `teams.reserved_keys.extra` (admin-extendable list, add only, never removes a built-in, every change audited). Default empty. Same value rules as a key.
+- **Where the list lives:** one Go var in `internal/config/teams` (replaces `reservedKeys`), plus a test that every slug reserved word that fits the regex is in it, so the two lists cannot drift.
+- **Code change needed (described, NOT built):** one PR in `internal/config/teams`: widen the var, read the extra setting in `NormalizeKey` callers (create, update, alias), tests for each new word, for the extra list, and for "extra cannot shadow a built-in or remove one". Lane B, uncounted, claim `F03-reserved-keys-note`.
+- **No retroactive rejection:** a team key or alias that already exists and collides stays valid. The check runs only on create, key change and alias add.
+
 ### Dec 28 2026: QB-15 LockKey versus key change
 
 - **QB-15 caller-side requirement:** Michael's call, derived from B93, not owner words. Lane A (Britani) review decides option A or B. F04-U04 stays unbuilt (QB-4 held).

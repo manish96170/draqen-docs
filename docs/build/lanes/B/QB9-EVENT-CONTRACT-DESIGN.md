@@ -27,7 +27,7 @@ Held item: QB-9 (`docs/build/lanes/B/DECISIONS.md:55,61-73`). `api:` = draqen-ap
 - Payload limit: `DECISIONS.md:69` requires `pg_column_size(payload) < 16384` and fail-closed on oversize. This CHANGES current behaviour: `iface.go:55` says payloads over 16 KB are truncated and over 200 KB spill to S3. For issue history the sink must reject, not truncate or spill.
 
 ## Fail closed meanwhile
-Until lane A ships the typed fields and each runtime registers the sink: the issues adapter returns an error for any visibility, team or level change and for any missing required metadata; the caller aborts the transaction; no code maps remove to revoke, infers a level from another field, or relabels internal events customer-visible. Same-status plain updates may proceed only when they change no visibility input.
+Until lane A ships the typed fields and each runtime registers the sink: the issues adapter returns an error for any visibility, team or level change and for any missing required metadata; the caller aborts the transaction; no code maps remove to revoke, infers a level from another field, or relabels internal events externally visible. Same-status plain updates may proceed only when they change no visibility input.
 
 ## Tests
 - Level set, raised, cleared, and team move: expected row set and levels in `change_log`, real database, role `draqen_app`.
