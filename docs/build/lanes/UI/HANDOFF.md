@@ -25,7 +25,7 @@ Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unl
 **Next 3 units** (see TODO.md):
 1. Workflows page (`/admin/workflows`, 12 mounted operations).
 2. Versions and releases (`/releases` and the `/admin/labels` versions operations).
-3. Customers, KB, views and filters rows, plus mock component groups (Chart/StatTile, Timeline, PermissionMatrix, DocTree, SyncStatus, DiffView, Prose/CodeBlock, Dropzone, FacetPanel).
+3. KB, views, filters and CRM rows, plus mock component groups (Chart/StatTile, Timeline, PermissionMatrix, DocTree, SyncStatus, DiffView, Prose/CodeBlock, Dropzone, FacetPanel).
 Blocked (unchanged): F26-U13 (F17-U31), F26-U16 (F07-U18), F26-U27 backend (/v1/me/prefs).
 
 ### Dec 28 2026: tour and training plan docs (docs only)
