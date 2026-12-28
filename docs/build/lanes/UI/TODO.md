@@ -18,3 +18,14 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 - **Done in part 2:** ui#48 UIKIT-rows, ui#49 F26-U22 slice 1, ui#50 F26-U23.
 - **Blocked:** F26-U13 on F17-U31; F26-U16 on F07-U18; F26-U27 backend (/v1/me/prefs) not on api main (prefs use a mock adapter and a Demo mode banner).
 - **Follow-ups (parked):** settings-shell remainder items (see F26-U22); screen-reader hints control (no schema key); strong focus ring (kit-wide two-tone halo seam); multi-alternative swap (schema stores one string per action); force-bind reserved keys (needs a flag not in the F26 schema); favorites management and workspace-hidden resets; translation target list from workspace capabilities; Dialog aria-label across shadow roots; tablet Playwright project; filter BottomSheet; card lists; full-screen peek; tablet rail icons; Board virtualisation; composer rich text and mentions; LayerManager; Tooltip shared bubble; icon SVG generator; DataTable cell navigation; tree virtualisation; Mod+Z toast binding; SLA ticker; Picker virtualised list; DatePicker presets; kv-backed history.
+
+## Planned: product tour and training guides (added Dec 28 2026, plan docs `docs/ui/ONBOARDING-TOUR.md` and `docs/ui/TRAINING-GUIDES.md`)
+Uncounted working labels, in order, after the items above (no count or estimate changes). Hub and sandbox wait for the contract artefact (QM-3).
+1. **TOUR-core:** lazy tour chunk (machine, layer, registry, switches, `check:tour`), outside the boot budget.
+2. **TOUR-pilot:** 3 steps on existing screens, Playwright in shadow and light modes.
+3. **TRAINING-icon-component:** shared `TrainingIcon` in `@/ui-kit`.
+4. **TRAINING-content-pipeline:** guide format, `gen:training`, PDF build, `check:training`.
+5. **TRAINING-hub:** lazy `/training` feature.
+6. **TRAINING-sandbox:** in-memory adapter, banner, reset, 1 h TTL.
+7. **Guide content** for create issue, project, status change, login/logout, as those screens exist.
+**Rule for every future UI session:** each new screen adds `data-tour-id` on its key elements (`<feature>.<area>.<element>`), and each new or changed flow adds or updates its guide `src/features/<id>/training/<flow>.md` once TRAINING-content-pipeline exists. Until then add the ids and note the missing guide in the PR body.

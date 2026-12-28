@@ -147,6 +147,8 @@ The UI lane first lands the base, in this order, one PR each. Feature UI lanes o
 
 UI lane rules after PR 3: a feature declares its **routes, navItems, i18n namespace and reducer only inside its own feature folder**, through `defineFeature`. No feature edits the router, store, nav, or locale files directly; the generator picks features up. Shared shell files belong to the shell owner (Manish, F26).
 
+**Definition of done for UI units (tour and training).** A unit that adds a screen or flow also adds `data-tour-id` attributes on its key elements and, once the training pipeline exists, its guide `src/features/<id>/training/<flow>.md`; tour and training code stays in lazy chunks outside the boot budget. Plans: `docs/ui/ONBOARDING-TOUR.md`, `docs/ui/TRAINING-GUIDES.md`.
+
 **UI stack (ADR-016).** Components are React Aria Components with plain CSS per component (`Component.css`, `dq-` classes, `@layer`) and `--dq-*` tokens. No Tailwind, MUI, Radix or CSS-in-JS. Code is plain JavaScript + JSDoc, React 19, one feature folder per feature (via `defineFeature`), imports of UI only through `@/ui-kit`. Pin the React Aria versions; do not add a dependency over 5 KB gz without a size note. Native apps (Capacitor, Tauri) wrap the standalone build later.
 
 **Mount mode and device tests (ADR-016 section 5).** One mount mode per page; follow the ADR for styles. Owner-queue manual device tests, not run by the lane: real iOS WKWebView 16.4 to 18 (keyboard, viewport, fixed overlays, focus, scroll lock, CJK IME); Android WebView old and current (Gboard, autofill); password managers; Tauri on WKWebView, WebView2, WebKitGTK; VoiceOver and TalkBack with a shadow root; a host page with CSP and `all: unset` on `*`.
