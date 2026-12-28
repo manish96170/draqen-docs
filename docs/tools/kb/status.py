@@ -11,6 +11,10 @@ Other outcomes: `in_progress` (open claim, no build evidence), `not_confirmed`
 
 Merged PR titles come from an offline snapshot (--prs-json, default
 docs/tools/kb/merged-prs.json) or, with --gh, from `gh pr list`.
+Overlay flags (counts never change): `partial` (built or in_progress unit that is only partly
+implemented) and `blocked` (in_progress or not_confirmed unit waiting on something). They come from
+claim lines `- partial: true`, `- partial_note: ...`, `- blocked_by: ...` and from the hand-maintained
+docs/tools/kb/unit-flags.json ({unit id: {partial, partial_note, blocked_by}}).
 Default writes docs/tools/kb/status.json; --check writes nothing and fails only on
 undecidable units that are not in undecidable-baseline.txt.
 """
@@ -29,6 +33,7 @@ CLAIMS_DIR = os.path.join("docs", "build", "claims")
 PRS_PATH = os.path.join(HERE, "merged-prs.json")
 OUT_PATH = os.path.join(HERE, "status.json")
 BASELINE_PATH = os.path.join(HERE, "undecidable-baseline.txt")
+FLAGS_PATH = os.path.join(HERE, "unit-flags.json")
 API_REPO = "manish96170/draqen-api"
 
 OPEN_CLAIM = {"claimed", "in-review"}
@@ -71,16 +76,32 @@ def load_claims(root):
         if not name.endswith(".md") or name == "README.md":
             continue
         unit = status = None
+        flags = {}
         with open(os.path.join(d, name), encoding="utf-8") as f:
             for line in f:
+                m = re.match(r"^-?\s*(partial|partial_note|blocked_by):\s*(.+?)\s*$", line, re.I)
+                if m:
+                    key, val = m.group(1).lower(), m.group(2)
+                    if key == "partial":
+                        flags["partial"] = val.lower() in ("true", "yes")
+                    else:
+                        flags[key] = val
+                    continue
                 m = re.match(r"^- Unit:\s*(\S+)", line, re.I)
                 if m and unit is None:
                     unit = m.group(1).rstrip(",;.")
                 m = re.match(r"^- Status:\s*([A-Za-z-]+)", line, re.I)
                 if m and status is None:
                     status = m.group(1).lower()
-        claims.append({"file": name, "unit": unit or os.path.splitext(name)[0], "status": status})
+        claims.append({"file": name, "unit": unit or os.path.splitext(name)[0], "status": status, "flags": flags})
     return claims
+
+
+def load_flags(path=FLAGS_PATH):
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
 
 
 def load_prs(path=None, use_gh=False):
@@ -104,19 +125,23 @@ def pr_refs(title):
             yield "-".join(parts[:n])
 
 
-def compute(units, claims, prs):
+def compute(units, claims, prs, flag_map=None):
     alias_map = {}
     for u in units:
         for a in aliases(u["id"], u["feature"]):
             alias_map.setdefault(a, set()).add(u["id"])
+    flag_map = flag_map or {}
     ev = {u["id"]: {"claim": [], "row": False, "prs": [], "suspect": [], "fix_suspect": [], "clean": [], "notes": []} for u in units}
     claims_without_unit = []
+    claim_flags = {}
     for c in claims:
         hit = alias_map.get(norm(c["unit"]), set())
         if len(hit) != 1:
             claims_without_unit.append(c["file"])
             continue
         ev[next(iter(hit))]["claim"].append(c["status"])
+        if c.get("flags"):
+            claim_flags.setdefault(next(iter(hit)), {}).update(c["flags"])
     for u in units:
         if "**MERGED" in " ".join(v or "" for v in u.values()):
             ev[u["id"]]["row"] = True
@@ -187,12 +212,42 @@ def compute(units, claims, prs):
         if reasons:
             entry["reasons"] = sorted(reasons)
         result[u["id"]] = entry
+    merged_flags = {}
+    for src in (flag_map, claim_flags):
+        for uid, fl in src.items():
+            merged_flags.setdefault(uid, {}).update(fl)
+    flag_problems = []
+    for uid in sorted(merged_flags):
+        fl = merged_flags[uid]
+        if uid not in result:
+            flag_problems.append("%s: unknown unit id" % uid)
+            continue
+        st = result[uid]["status"]
+        flags = []
+        if fl.get("partial"):
+            if st in ("built", "in_progress"):
+                flags.append("partial")
+                if fl.get("partial_note"):
+                    result[uid]["partial_note"] = fl["partial_note"]
+            else:
+                flag_problems.append("%s: partial needs built or in_progress, is %s" % (uid, st))
+        if fl.get("blocked_by"):
+            if st in ("in_progress", "not_confirmed"):
+                flags.append("blocked")
+                result[uid]["blocked_by"] = fl["blocked_by"]
+            else:
+                flag_problems.append("%s: blocked_by needs in_progress or not_confirmed, is %s" % (uid, st))
+        if flags:
+            result[uid]["flags"] = flags
     features = {}
     for uid, e in result.items():
         f = features.setdefault(e["feature"], {"units": 0, "built": 0, "in_progress": 0,
-                                               "not_confirmed": 0, "undecidable": 0})
+                                               "not_confirmed": 0, "undecidable": 0,
+                                               "partial": 0, "blocked": 0})
         f["units"] += 1
         f[e["status"]] += 1
+        for fl in e.get("flags", []):
+            f[fl] += 1
     for f in features.values():
         if f["undecidable"]:
             f["status"] = "undecidable_units"
@@ -208,6 +263,7 @@ def compute(units, claims, prs):
         "features": features,
         "undecidable": sorted(uid for uid, e in result.items() if e["status"] == "undecidable"),
         "claims_without_unit": sorted(claims_without_unit),
+        "flag_problems": flag_problems,
         "pr_refs_not_in_table": sorted(unknown_refs),
     }
 
@@ -236,6 +292,7 @@ def main(argv=None, out=sys.stdout):
     ap.add_argument("--check", action="store_true", help="write nothing; fail on NEW undecidable units")
     ap.add_argument("--baseline", default=BASELINE_PATH)
     ap.add_argument("--output", default=OUT_PATH)
+    ap.add_argument("--flags", default=FLAGS_PATH, help="hand-maintained unit flags json")
     ap.add_argument("--write-baseline", action="store_true")
     a = ap.parse_args(argv)
 
@@ -243,7 +300,9 @@ def main(argv=None, out=sys.stdout):
     if a.gh and a.refresh_prs:
         with open(a.prs_json, "w", encoding="utf-8") as f:
             f.write(json.dumps(prs, indent=1, sort_keys=True) + "\n")
-    data = compute(load_units(a.root), load_claims(a.root), prs)
+    data = compute(load_units(a.root), load_claims(a.root), prs, load_flags(a.flags))
+    for prob in data["flag_problems"]:
+        print("FLAG problem " + prob, file=out)
     if a.write_baseline:
         with open(a.baseline, "w", encoding="utf-8") as f:
             f.write("# Units whose status status.py cannot decide. --check fails only on units not listed here.\n")
@@ -255,6 +314,8 @@ def main(argv=None, out=sys.stdout):
     print("units=%d %s" % (len(data["units"]), " ".join("%s=%d" % kv for kv in sorted(counts.items()))), file=out)
     if data["undecidable"]:
         print("undecidable: " + ", ".join(data["undecidable"]), file=out)
+    if data["flag_problems"] and a.check:
+        return 1
     if a.check:
         new = sorted(set(data["undecidable"]) - load_baseline(a.baseline))
         if new:

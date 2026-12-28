@@ -206,3 +206,9 @@ Michael's wording of the owner direction. Owner words are in `docs/features/DECI
 4. Still ask the owner (a default cannot stand in): prices, plan limits, anything that changes a count or the work estimate; security, privacy, legal, licence and compliance choices and irreversible data rules; customer-visible promises (SLA, retention period); spending, infrastructure accounts, secrets; cases with no clearly recommended option, or where lane and reviewer disagree on which option is recommended.
 5. Existing owner decisions are unchanged.
 Question files: a question that has a recommended default is not written to a lane `DECISIONS.md` as a question; it is recorded there as a call.
+
+## 17. Unit badges (partial and blocked flags)
+- `docs/build/UNIT-STATUS.md` shows each unit as `[DONE]` (purple), `[STARTED]` (green), `[PARTIAL]` (orange) or `[BLOCKED]` (yellow); a workflow refreshes it every 6 hours through one PR.
+- Flags are overlays: they change no counts. Set them in your claim file: `- partial: true` and `- partial_note: <built / remaining>` when a merged PR covers only part of the unit; `- blocked_by: <unit or reason>` when you cannot continue.
+- Remove the lines when the unit is complete or unblocked. Do not invent flags: use only what a merged PR or a decision records.
+- Units with no claim file yet go in `docs/tools/kb/unit-flags.json`. Rules: `docs/build/KB-TRUTH-RULES.md` section 5.

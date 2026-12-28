@@ -53,246 +53,307 @@
  ],
  "features": {
   "F00": {
+   "blocked": 0,
    "built": 87,
    "in_progress": 0,
    "not_confirmed": 25,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 112
   },
   "F01": {
+   "blocked": 0,
    "built": 0,
    "in_progress": 0,
    "not_confirmed": 36,
+   "partial": 0,
    "status": "not_confirmed",
    "undecidable": 0,
    "units": 36
   },
   "F02": {
+   "blocked": 0,
    "built": 4,
    "in_progress": 0,
    "not_confirmed": 34,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 38
   },
   "F03": {
+   "blocked": 0,
    "built": 1,
    "in_progress": 1,
    "not_confirmed": 34,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 36
   },
   "F04": {
+   "blocked": 0,
    "built": 3,
    "in_progress": 2,
    "not_confirmed": 44,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 49
   },
   "F05": {
+   "blocked": 0,
    "built": 3,
    "in_progress": 1,
    "not_confirmed": 28,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 32
   },
   "F06": {
+   "blocked": 1,
    "built": 8,
    "in_progress": 6,
    "not_confirmed": 20,
+   "partial": 4,
    "status": "partly_built",
    "undecidable": 0,
    "units": 34
   },
   "F07": {
+   "blocked": 0,
    "built": 6,
    "in_progress": 5,
    "not_confirmed": 29,
+   "partial": 3,
    "status": "partly_built",
    "undecidable": 0,
    "units": 40
   },
   "F08": {
+   "blocked": 0,
    "built": 2,
    "in_progress": 1,
    "not_confirmed": 45,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 48
   },
   "F09": {
+   "blocked": 0,
    "built": 1,
    "in_progress": 0,
    "not_confirmed": 30,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 31
   },
   "F10": {
+   "blocked": 0,
    "built": 2,
    "in_progress": 0,
    "not_confirmed": 59,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 61
   },
   "F11": {
+   "blocked": 0,
    "built": 4,
    "in_progress": 3,
    "not_confirmed": 25,
+   "partial": 3,
    "status": "partly_built",
    "undecidable": 0,
    "units": 32
   },
   "F12": {
+   "blocked": 0,
    "built": 3,
    "in_progress": 0,
    "not_confirmed": 39,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 42
   },
   "F13": {
+   "blocked": 0,
    "built": 5,
    "in_progress": 3,
    "not_confirmed": 22,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 30
   },
   "F14": {
+   "blocked": 0,
    "built": 10,
    "in_progress": 1,
    "not_confirmed": 33,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 44
   },
   "F15": {
+   "blocked": 0,
    "built": 1,
    "in_progress": 0,
    "not_confirmed": 31,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 32
   },
   "F16": {
+   "blocked": 0,
    "built": 0,
    "in_progress": 0,
    "not_confirmed": 32,
+   "partial": 0,
    "status": "not_confirmed",
    "undecidable": 0,
    "units": 32
   },
   "F17": {
+   "blocked": 0,
    "built": 0,
    "in_progress": 0,
    "not_confirmed": 36,
+   "partial": 0,
    "status": "not_confirmed",
    "undecidable": 0,
    "units": 36
   },
   "F18": {
+   "blocked": 0,
    "built": 3,
    "in_progress": 0,
    "not_confirmed": 26,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 29
   },
   "F19": {
+   "blocked": 0,
    "built": 1,
    "in_progress": 0,
    "not_confirmed": 38,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 39
   },
   "F20": {
+   "blocked": 0,
    "built": 2,
    "in_progress": 0,
    "not_confirmed": 36,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 38
   },
   "F21": {
+   "blocked": 0,
    "built": 0,
    "in_progress": 0,
    "not_confirmed": 34,
+   "partial": 0,
    "status": "not_confirmed",
    "undecidable": 0,
    "units": 34
   },
   "F22": {
+   "blocked": 0,
    "built": 0,
    "in_progress": 0,
    "not_confirmed": 36,
+   "partial": 0,
    "status": "not_confirmed",
    "undecidable": 0,
    "units": 36
   },
   "F23": {
+   "blocked": 0,
    "built": 0,
    "in_progress": 0,
    "not_confirmed": 29,
+   "partial": 0,
    "status": "not_confirmed",
    "undecidable": 0,
    "units": 29
   },
   "F24": {
+   "blocked": 0,
    "built": 10,
    "in_progress": 0,
    "not_confirmed": 20,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 30
   },
   "F25": {
+   "blocked": 0,
    "built": 6,
    "in_progress": 0,
    "not_confirmed": 48,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 54
   },
   "F26": {
+   "blocked": 0,
    "built": 13,
    "in_progress": 1,
    "not_confirmed": 33,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 47
   },
   "F27": {
+   "blocked": 0,
    "built": 15,
    "in_progress": 0,
    "not_confirmed": 55,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 70
   },
   "F28": {
+   "blocked": 0,
    "built": 1,
    "in_progress": 0,
    "not_confirmed": 46,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 47
   },
   "F29": {
+   "blocked": 0,
    "built": 1,
    "in_progress": 0,
    "not_confirmed": 40,
+   "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
    "units": 41
   }
  },
+ "flag_problems": [],
  "pr_refs_not_in_table": [
   "F07-F09",
   "F14-44"
@@ -1924,6 +1985,10 @@
     "claimed"
    ],
    "feature": "F06",
+   "flags": [
+    "partial"
+   ],
+   "partial_note": "api #247 merged PARTIAL: adapters, boot enqueue hook, sweeper and benchmarks remain",
    "status": "in_progress"
   },
   "F06:F06-12": {
@@ -1931,6 +1996,10 @@
     "claimed"
    ],
    "feature": "F06",
+   "flags": [
+    "partial"
+   ],
+   "partial_note": "api #259 merged PARTIAL: 3 read operations mounted, write operations designed only",
    "status": "in_progress"
   },
   "F06:F06-13": {
@@ -1938,6 +2007,10 @@
     "claimed"
    ],
    "feature": "F06",
+   "flags": [
+    "partial"
+   ],
+   "partial_note": "api #261 merged PARTIAL: core matrix, cells, validation and publish applier built",
    "status": "in_progress"
   },
   "F06:F06-14": {
@@ -1949,10 +2022,16 @@
    "status": "not_confirmed"
   },
   "F06:F06-16": {
+   "blocked_by": "lane E F15 SetStatusPause port (see lane C DECISIONS, Dec 25 2026)",
    "claim": [
     "claimed"
    ],
    "feature": "F06",
+   "flags": [
+    "partial",
+    "blocked"
+   ],
+   "partial_note": "api #283 merged PARTIAL: adapter built against a consumer-defined Port, not wired at boot",
    "status": "in_progress"
   },
   "F06:F06-17": {
@@ -2069,6 +2148,10 @@
     "claim:merged"
    ],
    "feature": "F07",
+   "flags": [
+    "partial"
+   ],
+   "partial_note": "merged PARTIAL (api #299): custom-field GIN and expression-index behaviour waits on the CustomDef port",
    "status": "built"
   },
   "F07:F07-U06": {
@@ -2105,6 +2188,10 @@
     "claimed"
    ],
    "feature": "F07",
+   "flags": [
+    "partial"
+   ],
+   "partial_note": "api #292 merged PARTIAL: parseQuery and validateFilter mounted, suggestFilterValues designed only",
    "status": "in_progress"
   },
   "F07:F07-U12": {
@@ -2112,6 +2199,10 @@
     "claimed"
    ],
    "feature": "F07",
+   "flags": [
+    "partial"
+   ],
+   "partial_note": "api #306 merged PARTIAL: service core only, no mounted handler, key resolution, comments or perf harness",
    "status": "in_progress"
   },
   "F07:F07-U13": {
@@ -2833,6 +2924,10 @@
     "claimed"
    ],
    "feature": "F11",
+   "flags": [
+    "partial"
+   ],
+   "partial_note": "api #287 merged PARTIAL: previewCycleCompletion mounted, completeCycle designed only",
    "status": "in_progress"
   },
   "F11:F11-04": {
@@ -2860,6 +2955,10 @@
     "claimed"
    ],
    "feature": "F11",
+   "flags": [
+    "partial"
+   ],
+   "partial_note": "api #288 merged PARTIAL (see claim note)",
    "status": "in_progress"
   },
   "F11:F11-10": {
@@ -2878,6 +2977,10 @@
     "claimed"
    ],
    "feature": "F11",
+   "flags": [
+    "partial"
+   ],
+   "partial_note": "api #290 merged PARTIAL: rollup consumer built but not registered",
    "status": "in_progress"
   },
   "F11:F11-13": {
