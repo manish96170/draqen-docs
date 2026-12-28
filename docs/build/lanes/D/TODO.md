@@ -7,7 +7,8 @@ Remaining: ~213 session-days (Dec 9 2026 snapshot). Migration hours 12 to 15.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 - Dec 23 2026: follow B93: build the recommended option, switch for the alternative, update PENDING-ALTERNATIVES.md with progress % and hours, do not ask about pending items.
-## Next actions (Alan, as of Dec 27 2026, end of lane D part 4 second close; a fresh session starts here)
+## Next actions (Alan, as of Dec 28 2026, end of lane D part 4 third close; a fresh session starts here)
+F13-KB-03 is done (api #309). Read the HANDOFF entry "Dec 28 2026 (Alan, part 4 third close)" first: next three are F14-U-06 and U-07 (when the identity APIs exist), F13-KB-08 then KB-10 or KB-11, and the wiring of lane D jobs and services. Open items: scope-row cleanup after customer delete (PA-8), M3 options (PA-9), customers-affected envelope (PA-10). The text below is the earlier list.
 F13-KB-09 is done (api #301, #304, #307). Read the HANDOFF entry "Dec 27 2026 (Alan, part 4 second close)" first: next three are F14-U-06 and U-07 (when the identity APIs exist), F13-KB-03 then KB-08, and the wiring of lane D jobs and services. Open items for the TODO: scope-row cleanup after customer delete (PA-8), M3 options (PA-9), QD-24 customers-affected envelope. The text below is the earlier list.
 Part 4 finished F13-KB-07 (api #295, #297). Read the HANDOFF entry "Dec 26 2026 (Alan, part 4 close)" first: it lists the next three (F14-U-06 and U-07 when the identity APIs exist; F13-KB-09, KB-03, KB-08; wiring). The text below is the part 3 list.
 Part 3 finished F14-disclosure-fixes (M1, M2, M4 merged; M3 held for owner words) and F14-U-13 (13a #277, 13b #284). Read the HANDOFF entry "Dec 25 2026 (Alan, part 3 close)" first: it lists the next three and the wiring gaps. The list below is the part 2 text: items 1 and 2 are done except M3 and the wiring named there.
