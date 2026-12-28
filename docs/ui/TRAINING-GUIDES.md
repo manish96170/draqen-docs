@@ -21,11 +21,11 @@ Path (proposed): `src/features/<id>/training/<flow>.md`; locale variants `<flow>
 ## 3. Generated outputs
 | Output | Generator (`npm run gen:training`) | Notes |
 |---|---|---|
-| (a) In-app view | guide to a JSON module per locale, rendered by the hub | step-by-step and paginated views with a toggle; markdown sanitised with the existing DOMPurify path |
+| (a) In-app view | guide to a JSON module per locale, rendered by the hub | step-by-step and paginated views with a toggle; markdown sanitised with `sanitizeHtml` / `setSanitizedHtml` from `@/platform` (`src/platform/sanitize/index.js`, DOMPurify loaded lazily by `dompurify-lazy.js`) |
 | (b) PDF per flow | build-time job, section 4 | opened in a new tab |
 | (c) Video script | `<flow>.video.md` storyboard (scenes, narration, target ids, screenshot refs) | input for later video creation, not rendered |
 | (d) Tour data | steps with `tourSteps` feed `src/features/<id>/tour.js` | ids must match `data-tour-id` |
-A `--check` mode fails when generated files are stale, like `check:registry`.
+`npm run gen:training -- --check` covers exactly the committed generated text files: the per-locale index JSON, the in-app step JSON and the video storyboards, and fails when they differ from a fresh generation (like `check:registry`). PDFs are not covered by it: they are built in CI and verified separately (the build fails if a PDF is missing for a guide, and the PDF job is the check).
 
 ## 4. PDF options
 | Option | Licence | Pros | Cons |
@@ -43,7 +43,7 @@ Route `/training` (lazy feature `training`, no imports from other features). Lef
 
 ## 7. Sandbox (TRAINING SANDBOX)
 - **Purpose:** the user creates test issues, projects and other sample objects with the real `@/ui-kit` components (and screen components that take data by props) against an in-memory adapter implementing the same ports as the API client (`src/platform/api`). A banner "TRAINING SANDBOX, nothing here is saved to your workspace" and a Reset button are always visible.
-- **Storage, TTL 1 hour (the owner's number):** the real UI forbids `localStorage` (F26 RULE-1; `design-system.md` rule 5; none in `src` today). The mock UI has the same rule (`src/noLocalStorage.test.js`, persistence through `src/store/kv.js`, IndexedDB). If the owner wants localStorage: one module `sandbox/storage.js` is the only user and the rule test allows exactly that file; key prefix `dq:training:v1:`; versioned envelope `{v, createdAt, expiresAt, data}`; TTL checked on every read plus cleanup of expired keys when the hub opens; size cap (256 kB proposed, a guess) with a "sandbox full" message; Reset clears it. Recommended: the kv store (IndexedDB) with the same envelope and TTL, no rule change.
+- **Storage, TTL 1 hour (the owner's number):** the real UI forbids `localStorage` (F26 RULE-1; `design-system.md` rule 5; Verified Dec 28 2026: no `localStorage` or `sessionStorage` use in draqen-ui main `src`, `scripts`, `tools`). The mock UI has the same rule (verified in draqen-mock-ui main: `src/noLocalStorage.test.js`, persistence through `src/store/kv.js`). If the owner wants localStorage: one module `sandbox/storage.js` is the only user and the rule test allows exactly that file; key prefix `dq:training:v1:`; versioned envelope `{v, createdAt, expiresAt, data}`; TTL checked on every read plus cleanup of expired keys when the hub opens; size cap (256 kB proposed, a guess) with a "sandbox full" message; Reset clears it. Recommended: the kv store (IndexedDB) with the same envelope and TTL, no rule change.
 - **Reuse:** mock-ui pieces to study (not reviewed in depth): `src/mock-api/{issues,comments,labels,session}.js`, `src/store/kv.js`. They follow the mock data model, so the sandbox adapter must follow the real ports and generated API types.
 - **Isolation:** the adapter lives in the lazy training chunk. Guards: a Biome restricted-import rule plus a test failing if anything outside `src/features/training/**` imports it, and a build check that its module id appears only in the training chunk. Real screens never see a sandbox flag; data arrives through the existing provider seam.
 - **No real API calls:** the sandbox client throws on any non in-memory request; a Playwright test asserts zero network requests during a sandbox session.
@@ -64,6 +64,6 @@ TOUR-core, TOUR-pilot, TRAINING-icon-component, TRAINING-content-pipeline, TRAIN
 | 1 | Sandbox storage | kv store (IndexedDB), 1 h TTL envelope; localStorage only if the owner changes the rule |
 | 2 | PDF approach | Playwright print, CI-built |
 | 3 | PDF hosting | static app assets, per release and locale |
-| 4 | Generated files | CI-built; only the JSON index is `--check`ed |
+| 4 | Generated files | Index JSON, step JSON and storyboards committed and `--check`ed; PDFs CI-built and verified by the PDF job |
 | 5 | Icons default | visible, admin setting to hide |
 Not verified: mock-ui pieces in depth, PDF tag quality, service-worker precache cost.
