@@ -1,0 +1,39 @@
+name: unit-status-refresh
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: unit-status-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      BRANCH: bot/unit-status-refresh
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Regenerate the merged PR snapshot, status.json and UNIT-STATUS.md (no model calls)
+        run: |
+          python3 docs/tools/kb/status.py --gh --refresh-prs
+          python3 docs/tools/kb/unit_status.py
+      - name: Commit to the fixed branch and open or update the one PR
+        run: |
+          if git diff --quiet; then echo "no change"; exit 0; fi
+          git config user.name "github-actions"
+          git config user.email "noreply@github.com"
+          git switch -C "$BRANCH"
+          git add docs/tools/kb/merged-prs.json docs/tools/kb/status.json docs/build/UNIT-STATUS.md
+          git commit -m "docs: refresh unit status (scheduled)"
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            gh pr create --base main --head "$BRANCH" --title "docs: refresh unit status (scheduled)" \
+              --body "Automatic refresh of the merged PR snapshot, status.json and UNIT-STATUS.md. No counts or estimates change by hand. Review the diff and merge." \
+              || echo "::warning::branch pushed but the PR was not created (enable 'Allow GitHub Actions to create pull requests' in repo settings, or open a PR from $BRANCH)"
+          fi
