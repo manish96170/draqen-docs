@@ -7,9 +7,15 @@ Remaining: ~224 session-days (Dec 9 2026 snapshot). Migration hours 04 to 07.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Open
+- **Dec 30 (Part 2 handoff, see `HANDOFF.md` and `DECISIONS.md`):**
+  - Next, in order: (1) F02-11 roles catalogue and role CRUD, service, repo and validation only (QB-8 held, high risk near the owner guard); (2) F05-U10 pure part `internal/timelog/duration.go` (RULE-50 to 53), needs a new claim F05-U10; (3) F02-13 and the real `GrantChecker` only after QB-8 and QB-17 owner words.
+  - F02-13: lock the group row `FOR UPDATE` or `FOR NO KEY UPDATE` in the assignment-create path (the join's `FOR SHARE` does not conflict with the key-share lock of an assignment insert) and reject archived groups; the catalogue may need reason `group_archived` on `role_assignment.revoked`.
+  - Raise the `tests/roles` expand-count (now 22) with every new identity migration; run `tests/roles` before pushing one.
+  - Held: F02-05, 06, 08, 09, 14, 15, 20, 46 (QB-10, QB-11); F02-12, 13, 16, 17, 18, 37 (QB-8); F04-U04, U05; F05-U03 to U08, U12, U13, U09.
+  - Done since Dec 27: F03-09 (api #293), F02-authz-team-softdelete-epoch and F02-owner-missing-expiry (api #300), F02-04 (api #311), F02-10 service and repo slice (api #315; no HTTP handlers). Reserved key proposal is docs #402 (still needs confirmation). QB-14 to QB-17 recorded in `DECISIONS.md`.
 - **Dec 27 (see `DECISIONS.md`):**
-  - Done: F02-authz-team-softdelete-epoch and F02-owner-missing-expiry (api #300); F03-09 (api #293).
-  - Ask lane A for a lock-order review of `Teams.LockKey` versus key change (deadlock risk, F04-shaped test, retry on 40P01).
+  - Done (Dec 30): F02-authz-team-softdelete-epoch and F02-owner-missing-expiry (api #300); F03-09 (api #293).
+  - Open, now QB-15 (Dec 30): ask lane A for a lock-order review of `Teams.LockKey` versus key change (deadlock risk, F04-shaped test, retry on 40P01).
   - Publish the full reserved team key list (the doc lists only API, NEW, ALL, ME, SYNC and "...").
   - Candidate migration: DB backstop for the 20-alias cap.
   - Design the owner guard for owners held only through an owner `role_assignments` row (demotion does not fire the guard).

@@ -7,6 +7,15 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Entries
 Mark owner-queue items `OWNER`. Never record an owner answer that was not given.
 
+### Dec 30 2026: Part 2 handoff decisions (Michael's call, derived from B93, not owner words, unless noted)
+
+- **QB-14:** no `BatchSetCycle` stub. Cycles fails closed with `ErrNoMover` (503) until lane C provides the issue writer, event writer and F22.
+- **QB-15:** callers of `Teams.LockKey` must lock in a fixed order. Lane A decides option A (`LockKey` before `team_counters` and issues) or option B (retry on 40P01).
+- **QB-16:** the `sys` SSE channel is staff-only. The hub filters guest and external connections; `user_ids` stay in the `authz.invalidated` payload (at most 100); fallback B drops `user_ids`. The privacy rule is queued in the owner batch. Lane A adds a test that a guest and an external connection never receive `sys` frames when the hub is built.
+- **QB-17:** group membership writes need the escalation check. Built in api #315 (`GrantChecker`, default `DenyGrants`, fails closed). Release of group HTTP handlers waits for owner words.
+- **Note for F02-13:** it must supply the real `GrantChecker`; the assignment-create path must lock the group row `FOR UPDATE` or `FOR NO KEY UPDATE` (the join's `FOR SHARE` does not conflict with the key-share lock of an assignment insert, so a race exists) and reject archived groups. The catalogue may need reason `group_archived` on `role_assignment.revoked`.
+- **Lessons:** docs note PRs must run the docs finder tests on the merged tree (docs #400). Local Docker was down: CI dbtest shards were the proof and a baseline-delta test bug showed only in CI. golangci-lint v2.15.0 findings show only in CI unless installed.
+
 ### Dec 28 2026: Reserved team keys: proposal, Michael confirms (default-and-switch, B93, not owner words)
 
 - **Open point:** Michael confirms the list. Nothing here is an owner answer.
