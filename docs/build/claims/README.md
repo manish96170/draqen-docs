@@ -9,13 +9,19 @@ Fields: unit id, lane, owner (team name), date, branch (`lane-X/<unit-id>-<slug>
 Before claiming, list this directory and check open PRs for the same unit id. Michael sets stale claims to `released`. `released` means the claim was set free and the unit is NOT confirmed built (owner answer B58-RELEASED); a built unit has status `merged`.
 
 ## Isolation protocol (several people working at once)
-Before starting any unit run these four checks. Start only if all four are empty:
+Operational clarification, not owner words: before claiming or starting a unit, successfully complete all four checks against current remote state:
 1. Remote branches containing the unit id in `draqen-api` and `draqen-ui` (`git ls-remote --heads origin '*<unit id>*'`).
-2. Pull requests of any state: `gh pr list --state all --search '<unit id>'` in each repo.
+2. Pull requests of any state: `gh pr list --state all --search '<unit id>'` in each of the API, UI and docs repos.
 3. `docs/build/claims/<unit-id>.md` on docs `main`.
-4. `git log origin/main --grep '<unit id>'` and a search for the row text, in case the unit was built under another name.
+4. Fetch current `main`, then run `git log origin/main --grep '<unit id>'` and search current main for the row text in each repo, in case the unit was built under another name.
 
-Then claim first: a tiny docs PR that adds only `docs/build/claims/<unit-id>.md` (unit, lane, `Session: <NAME>`, date, branch, status). Start building after it merges.
+Retrieve all results, checking for pagination or truncation. Record each query and every hit and its disposition in the claim PR body, including empty results. A hit may be dismissed as an incidental reference only when independently substantiated evidence, linked with enough context, shows it neither claims nor implements overlapping work in the unit's scope. A search snippet or the claimant's assurance alone is not evidence. A reference to future work does not by itself prove that the whole unit is unbuilt.
+
+If any check is incomplete, fails or is inaccessible, or there is ambiguity, a competing claim, overlapping work or evidence the unit is wholly or partially built, stop and escalate to Michael for coordination. An existing `released` claim also requires a separate Michael-controlled reclaim procedure; it is not automatically released or reclaimed by this protocol.
+
+Recheck all four checks immediately before submitting the claim PR, and record the updated results and dispositions. The new claim PR adds only the canonical `docs/build/claims/<unit-id>.md` (unit, lane, `Session: <NAME>`, date, branch, status); compare it to current docs `main`. Do not resolve a conflicting claim in your own favor. Merge only after independent review and green CI of the current head against the current base; if either changes, repeat the relevant checks and review. After merge, verify the canonical file on docs `main` names your session before starting work.
+
+These checks and claims are snapshots, not an atomic lock: they cannot guarantee exclusive ownership without enforced serialization. Coordinate with Michael if concurrent claims or uncertainty arise.
 
 Rules:
 - Never touch a branch or PR you did not open.
