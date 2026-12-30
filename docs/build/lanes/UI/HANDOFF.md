@@ -6,6 +6,45 @@ Scope: draqen-ui (F26 UI shell, UIKIT component groups, mock-to-real tracker `MO
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+### Dec 28 2026: UI lane part 9 (Releases, TOUR-core, CRM accounts)
+Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
+
+**Done (draqen-ui):**
+- ui#61 releases page (F11). Not mounted, so disabled: createRelease, getRelease, generateReleaseNotes, announceReleaseNotes, getPipelineUsage, moveUnresolvedIssues. The `/admin/labels` versions part is NOT done. Native date inputs, because the kit DatePicker blows the 91 kB bucket.
+- ui#62 TOUR-core: `src/platform/tour`, `@floating-ui/dom` 1.8.1 (MIT), tour-kit chunk 11.75 of 12 kB. Settings keys `tour.enabled`, `tour.disabled`, `tour.completed` live in memory only; resume is capped at 2. TourRunner is mounted nowhere yet. `check:tour` is NOT built. Route-change handling is step route plus a 4 s wait only. The dialog uses aria-label, not aria-labelledby, because axe aria-dialog-name crashed Firefox.
+- ui#63 CRM accounts page (F14), built against the contract. The API router does not mount the CRM routes yet, so the page works only against the mock until lane A mounts it. Many operations are disabled; saved views, health and visibility tabs are not built. ARR is gated by the financial-read permission, including in the mock.
+- Docs: tracker rows for the releases and CRM accounts pages read done.
+
+**Lessons:**
+- Await async chips with `vi.waitFor` in tests.
+- Use a new Idempotency-Key when the body changes.
+- Format date-only strings via `fmt.dateOnly`.
+- Never run the e2e and unit suites together.
+- A stray `test-results` folder breaks the biome format check.
+- 2 CI-only failures were slow-runner races.
+
+**Next 3 units** (see TODO.md):
+1. TOUR-pilot: 3 steps; wires the TourRunner boot gate and persistence via prefs when available; builds `check:tour`.
+2. TRAINING-icon-component, then TRAINING-content-pipeline (rules TI-R1..TI-R15 in `docs/ui/TRAINING-GUIDES.md`).
+3. KB page `/kb` and views pages once mounted.
+Follow-ups: `/admin/labels` versions part; lower Cycles and Preferences size budgets; workflows nits (from part 8); unmounted CRM operations; F11 route naming question.
+Blocked (unchanged): F26-U13 (F17-U31), F26-U16 (F07-U18), F26-U27 backend (/v1/me/prefs).
+
+### Dec 28 2026: UI lane part 8 (Workflows)
+Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
+
+**Done (draqen-ui):**
+- ui#60 F06 workflows page (`/admin/workflows`, statuses tab). Not mounted, so disabled: listWorkflows (no picker; a workflow is opened by id), createWorkflow, versions, status deletion plans. Toggle.jsx uses a native checkbox instead of the kit Switch to keep the shared bucket at 90.5 of 91 kB.
+- Docs: tracker rows `/admin/workflows` and `/admin/statuses` read done.
+
+**Review nits (follow-up):** `crypto.randomUUID` in a ref initialiser; N+1 getStatusVisibility calls; putStatusVisibility idempotency key check.
+
+**Next 3 units** (see TODO.md):
+1. Versions and releases (`/releases`, `/admin/labels` versions operations).
+2. KB, views, filters and CRM rows (finder-safe wording; run `python3 -m unittest test_find` in `docs/tools/find` before push).
+3. Michael's order Dec 28: TOUR-core, TOUR-pilot, TRAINING-icon-component, TRAINING-content-pipeline, TRAINING-hub, TRAINING-sandbox (rules TI-R1..TI-R15 in `docs/ui/TRAINING-GUIDES.md`). Every new UI unit adds `data-tour-id` and a guide file. Mock component groups remain.
+Blocked (unchanged): F26-U13 (F17-U31), F26-U16 (F07-U18), F26-U27 backend (/v1/me/prefs).
+
 ### Dec 28 2026: UI lane part 7 (contract client, Cycles, Fields)
 Facts come from the merged PRs. Calls are "Michael's call, derived from B93" unless marked OWNER.
 
