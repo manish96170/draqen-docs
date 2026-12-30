@@ -18,10 +18,10 @@ PARTIAL and BLOCKED are overlays: they are already counted under built, in progr
 | Badge | Units |
 |---|---|
 | [DONE] | 194 |
-| [STARTED] | 29 |
+| [STARTED] | 30 |
 | [PARTIAL] (overlay) | 10 |
 | [BLOCKED] (overlay) | 1 |
-| not confirmed | 1036 |
+| not confirmed | 1035 |
 | **all units** | **1259** |
 
 ## Per feature
@@ -32,7 +32,7 @@ Bar: `#` done, `+` started, `.` not confirmed (20 characters).
 |---|---|---|---|---|---|---|---|
 | F00 | `################....` | 87 | 0 | 0 | 0 | 25 | 112 |
 | F01 | `....................` | 0 | 0 | 0 | 0 | 36 | 36 |
-| F02 | `##+.................` | 4 | 2 | 0 | 0 | 32 | 38 |
+| F02 | `##++................` | 4 | 3 | 0 | 0 | 31 | 38 |
 | F03 | `#+..................` | 1 | 1 | 0 | 0 | 34 | 36 |
 | F04 | `#+..................` | 3 | 2 | 0 | 0 | 44 | 49 |
 | F05 | `##+.................` | 3 | 1 | 0 | 0 | 28 | 32 |
@@ -111,10 +111,11 @@ Bar: `#` done, `+` started, `.` not confirmed (20 characters).
 
 **F29**: `F29-U01`
 
-## [STARTED] in progress (29)
+## [STARTED] in progress (30)
 
 - `F02-04` (claimed)
 - `F02-10` (claimed)
+- `F02-11` (claimed)
 - `F03-09` (claimed)
 - `F04-U04` (claimed)
 - `F04-U05` (claimed)

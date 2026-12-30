@@ -76,8 +76,8 @@
   "F02": {
    "blocked": 0,
    "built": 4,
-   "in_progress": 2,
-   "not_confirmed": 32,
+   "in_progress": 3,
+   "not_confirmed": 31,
    "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
@@ -1296,8 +1296,11 @@
    "status": "in_progress"
   },
   "F02:F02-11": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F02",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F02:F02-12": {
    "feature": "F02",
