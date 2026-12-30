@@ -35,6 +35,12 @@ assessments are review input, not signoff; no design PR or tests were reviewed.
   `internal/platform/jobs/iface.go` expose no claim token; heartbeat loss is
   detected asynchronously (`internal/platform/jobs/run.go`). No existing
   worker-login, same-transaction business fence is demonstrated.
+- `db/migrations/platform/20260101000500_roles_and_grants.sql` grants
+  `draqen_app` SELECT and INSERT on tenant `jobs`, plus UPDATE on fields
+  including `state`, `locked_by`, `locked_until` and `heartbeat_at` under RLS.
+  Therefore a matching job, token and lease alone do not prove trusted issuance
+  or target authorization. This is a trust-boundary concern, not evidence of an
+  existing deletion exploit.
 - `db/migrations/kb/20261210120000_kb_core.sql` has workspace-composite
   source-version FKs and **deferred** article draft/published FKs;
   `db/migrations/kb/20261210120200_kb_feedback_stats.sql` adds the feedback
@@ -75,6 +81,16 @@ eligibility from trusted protected state, not caller-provided cutoffs or a
 forged `p_keep`; a mismatch, absent state or unknown policy refuses work.
 No untrusted role may alter that state or invoke a more privileged wrapper.
 
+The enabled flag and every policy input that can affect a delete must be
+serialized with deletion, not merely read once from a cache or earlier
+transaction. A possible protocol is to lock the protected workspace policy row
+in the deleting transaction until commit, while enable, disable and policy
+updates acquire a conflicting lock; an equivalent generation check is acceptable
+only if it proves the same commit ordering, including concurrent changes after
+the check. Once disable commits, no stale read or old generation may authorize
+a later delete commit. The ordering and locks are unproven, not existing
+platform capabilities; if the guarantee cannot be established, refuse deletion.
+
 ## Worker transaction and live fence: unresolved prerequisite
 
 Lane A must design and prove a real worker-login transaction, including both
@@ -87,8 +103,9 @@ guards, not substitutes for proving the invoking identity. Test worker login
 both directly and after `SET ROLE draqen_app`, plus an app or system login
 attempting the operation; do not equate a pool label with identity.
 
-The proposed platform path must securely convey the actual unforgeable current
-claim token and job id to **each** worker transaction/retry. In the same
+The proposed platform path must securely convey the current claim token and job
+id to **each** worker transaction/retry; its trustworthy issuance, integrity
+and provenance are **not established** by the current jobs grants. In the same
 transaction as each protected write, lock/serialize the relevant claim against
 takeover and reaper, then validate job id, workspace, expected job kind,
 running state, token and unexpired lease using trusted database time at the
@@ -101,15 +118,30 @@ heartbeat, a prior claim check, or an app-pool transaction alone is not this
 proof. Current job APIs lack this contract: until lane A provides and tests a
 safe mechanism, this path must refuse to run.
 
+Independently prove that an authorized issuer, not an app-controlled job or
+mutable job field, authorizes this privileged operation and binds the claim to
+the expected job kind, workspace and exact target article. The proof must
+cover issuance, updates, token and target reuse, all worker entry points and
+retries, and show that an app-created or altered job cannot make the worker a
+confused deputy. Matching a job row or token is not that proof. The binding
+mechanism and its privilege implications require lane A and independent
+security review; until proven, refuse the operation rather than infer trust
+from the queue.
+
 ## Candidate set and concurrency: unresolved prerequisite
 
-Proposed conservative keep set, computed inside the fenced transaction with
-workspace predicates: all `published` and `superseded` rows; the N newest
-`draft`/`in_review` rows ordered deterministically by version number and id;
-every current workspace article's `published_version_id` and
-`draft_version_id`; every version referenced by any workspace version's
-`source_version_id` or any workspace feedback's `article_version_id`; and any
-other extant schedule/review pointer discovered in a fresh schema inventory.
+Candidate selection **and deletion** must each constrain both
+`workspace_id = p_workspace_id` and `article_id = p_article_id`. Compute the N
+newest `draft`/`in_review` versions **per target article**, ordered
+deterministically by version number and id, within that workspace and article;
+another article's versions must neither consume this N nor be deleted by this
+invocation. The proposed conservative keep set also includes all target-article
+`published` and `superseded` rows; versions referenced by **any** current
+workspace article's `published_version_id` or `draft_version_id`; versions
+referenced by any workspace version's `source_version_id` or any workspace
+feedback's `article_version_id`; and any other extant schedule/review pointer
+discovered in a fresh schema inventory. Reference checks span the whole
+workspace, including other articles, even though candidates are article-scoped.
 Keep unknown states or references rather than guess. Do not clear references,
 rewrite feedback, or cascade as a workaround. This conservative superset is
 not a decision to discard other history.
@@ -136,13 +168,18 @@ elapsed. A possible design uses protected durable candidate/notice state keyed
 to workspace, version and policy generation, plus a transactional outbox.
 Before implementation the owner must choose recipients, channel, delivery
 success versus attempted-send timing anchor, interval and cancellation/change
-semantics. Lane A must specify authenticated delivery acknowledgements,
-retry/backoff, dedupe/idempotency, outages, clock and policy changes, and a
-durable timestamp that cannot be forged or backdated by an app actor. The
-purge checks matching successful notice state and elapsed interval inside its
-fenced transaction; missing, uncertain, failed or stale state refuses delete.
-The design must define whether candidate changes invalidate notice and start a
-new interval. Do not infer any QD-26 answer from B97.
+semantics. As a conservative **proposal**, require a matching successful
+delivered notice and start the interval at a protected delivery-acknowledgement
+timestamp; this is not an owner decision. If the owner instead chooses an
+attempted-send anchor, its exact evidence, failure semantics and safeguards
+remain to be specified and independently reviewed, not inferred here. Lane A
+must specify authenticated delivery acknowledgements, retry/backoff,
+dedupe/idempotency, outages, clock and policy changes, and a durable timestamp
+that cannot be forged or backdated by an app actor. Under the conservative
+proposal, the purge checks successful notice state and elapsed interval inside
+its fenced transaction; missing, uncertain, failed or stale state refuses
+delete. Define whether candidate changes invalidate notice and start a new
+interval. Do not infer any QD-26 answer from B97.
 
 Owner/security and lane A must compare: (1) extending `draqen_definer` with
 minimum column privileges and narrowly scoped policies, which expands authority
@@ -180,14 +217,23 @@ Future tests must exercise real login identities and role membership; PUBLIC,
 app, system and other roles denied; null/mismatched/forged workspace; shared
 definer cross-tenant and search-path attacks; OFF, absent or tampered settings;
 invalid keep count; stale, expired, forged, mismatched or taken-over claims;
-rollback, cancellation, reaper, retry and two concurrent claimants. Race tests
+app-created or altered jobs and forged claim fields; mismatched issuer, kind,
+workspace or article; and token/target reuse across jobs or articles. Verify
+all such cases fail closed without a privileged write. Include rollback,
+cancellation, reaper, retry and two concurrent claimants. Race tests
 must cover publish/restore/review, source and feedback references from a second
 article, both transaction orders, deferred pointer commit, savepoints, FK
 violations and concurrent notice/policy changes, proving no protected reference
-is lost. Notice tests need recipient, success/failed delivery, duplicate and
-retry behavior, timing boundary, reset and crash recovery. Include grant/ACL
-negative tests and the shared-owner blast-radius audit, plus bounded batch and
-deadlock tests.
+is lost. Test two articles in one workspace with more than N drafts each: an
+invocation for one neither ranks nor deletes the other's versions, including a
+mismatched candidate, while cross-article references remain protected. Test
+both policy race orders: disable or a policy change commits first and a stale
+purge refuses; or purge holds its serialization guard first and disable/change
+cannot commit until the purge commits or rolls back. Include retry and old
+generation cases. Notice tests need recipient, success/failed delivery,
+duplicate and retry behavior, timing boundary, reset and crash recovery. Include
+grant/ACL negative tests and the shared-owner blast-radius audit, plus bounded
+batch and deadlock tests.
 
 These require an implementation, real PostgreSQL worker logins and at least
 two controlled concurrent transactions; unit mocks or existing settlement tests
