@@ -6,6 +6,25 @@ Scope: F00 platform kit (34.5 days), F25 billing, plans, instance admin (67), F2
 Remaining: ~228 session-days (Dec 9 2026 snapshot). Migration hours 00 to 03.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
+## Session handoff, Part 4b (Dec 30 2026)
+Facts come from the PR bodies and DECISIONS. Counts and rows are unchanged. It supersedes the "Next 3" of Part 4; the held items of Part 4 still stand.
+
+### Done
+- **api #314 (F27-I11, merge `6bf03cfe`):** `health` package with a check registry, `getHealthReady`, additive Version fields, boot env validation, singleflight caches. Derived call (DECISIONS): `getHealth` stays liveness; `getInstanceHealth` stays with F25. The queue and storage checks are thin wrappers that F27-I12 and F27-I09 must fill. `handler_instance` is not built. Claim `F27-I11` is merged (docs #415).
+- **QB-15 answered (docs #411):** option B, keep the DEC-2 order and retry on 40P01. A deadlock is only possible with another `KEY SHARE` holder; lane B owes a two-connection test.
+
+### Next 3, with dependencies
+1. **F27-I12** (unblocked by I11; then I09, I13, I14, I20); F25-U11, U16, U45; QD-22 snapshot sync.
+2. **QD-28 review request from lane D** (`kb.purge_article_versions`, B96 definer): lane A reviews the definerlint inventory, the `tests/roles` inventory and the migrationlint roleswitch window. Retention itself is OFF by default and an owner item.
+3. **F27-I02 DSN per binary** (owner item: passwords, bootstrap order), then F25-U04 adapter wiring and the boot-check wiring (api #296).
+
+### HELD owner items (unchanged)
+QA-13 and "(d) approved" were chat replies, not owner records; legal-hold source; in-app toggle write path; class L retention; `CURSOR_KEY_REF` grant; SLA applier (lane E); F27-I19/I21 creator wiring; audit KMS key-policy deny follow-up in `kms-keys.ts`.
+
+### Gotchas
+- Docker/colima was down on the machine: the CI dbtest shards are the proof.
+- QB-16: the SSE `sys` channel must be staff-only when the hub is built.
+
 ## Session handoff, Part 4 (Dec 28 2026)
 Facts come from the PR bodies. Counts and rows are unchanged. It supersedes the "Next 3" and the B96 follow-up list of Part 3; the held items of Part 3 still stand.
 
