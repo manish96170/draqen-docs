@@ -188,8 +188,8 @@
   "F13": {
    "blocked": 0,
    "built": 5,
-   "in_progress": 4,
-   "not_confirmed": 21,
+   "in_progress": 5,
+   "not_confirmed": 20,
    "partial": 0,
    "status": "partly_built",
    "undecidable": 0,
@@ -3327,8 +3327,11 @@
    "status": "in_progress"
   },
   "F13:KB-10": {
+   "claim": [
+    "claimed"
+   ],
    "feature": "F13",
-   "status": "not_confirmed"
+   "status": "in_progress"
   },
   "F13:KB-11": {
    "feature": "F13",
