@@ -435,9 +435,19 @@ Owner decision Dec 11 2026: GO for phases 0 and 1. **KB-0 and KB-1 are UNCOUNTED
 | docs | Dec 11 to 15 | 78 | 0.05 | 0.56 | 15.6 |
 
 - api merged per day, Dec 9 to 15: 26, 32, 16, 10, 3, 5, 4 (Dec 12 and 13 are a Saturday and a Sunday). The api median grew from 0.91 h to 1.48 h and the p90 from 3.15 h to 13.39 h. The measurement does not show a faster api merge time after impact selection (api #183, `CI_IMPACT_MODE=select`, merged Dec 11), GitNexus (api #190), the docs finder (`find.py`, docs #117) or go1.26.12 (api #181). Reasons are not measured here: the later PRs are larger units (F06-03 to F06-08, F27 stacks) and several waited for owner answers or reviews.
-- ui: 4 PRs merged Dec 11 and none after, so there is no usable sample.
+- ui: 4 PRs merged Dec 11 and none after through Dec 15, so there is no usable sample for that period.
 - docs: the merge time is minutes in both periods; the count per day is about the same.
 - The CI duration of the selected versus full pipeline is not measured in this sync; the first figures belong to the first scheduled full runs (api `full-scheduled` runs on Dec 16 succeeded).
+
+**Weekly PR activity (Dec 23 00:00 UTC inclusive to Dec 30 00:00 UTC exclusive, 2026).** For each repo, `gh pr list --state merged` supplied the complete merged-PR sample; filter by `mergedAt` in that interval, then measure `createdAt` to `mergedAt` in hours. Median is the middle value (mean of the two middle values for an even sample); p90 is the nearest-rank 90th percentile. Durations are rounded to two decimal places.
+
+| Repo | Merged PRs | Median h | p90 h |
+|---|---:|---:|---:|
+| api | 69 | 1.51 | 8.61 |
+| docs | 188 | 0.04 | 0.31 |
+| ui | 30 | 0.28 | 0.75 |
+
+These are PR counts, not completed work units, and elapsed PR-to-merge time is not active-work duration: it includes review and waiting, may omit work before PR creation, and can begin before the interval. Unmerged work, including open PRs, is excluded; merged PRs for partial units are included. The samples include docs, follow-ups and other work that may not map one-to-one to units; they do not establish a unit-completion pace or a tooling cause.
 
 ## (j) Estimate (the assistant's estimate, not a commitment; re-run Dec 16 2026)
 
@@ -446,4 +456,5 @@ Owner decision Dec 11 2026: GO for phases 0 and 1. **KB-0 and KB-1 are UNCOUNTED
 - **Remaining (plan days minus the days of built units): 1,307.5 session-days.** By lane (feature to lane as in the lane tables): A 212.5 (102 of 283 units built), B 212.0 (11 of 191), C 201.0 (15 of 185), D 207.0 (6 of 177), E 223.0 (7 of 206), F 207.5 (11 of 170), UI 44.5 (9 of 47). The sum is 1,307.5. This is an upper bound on what is left, for the same reason. The older split by `side` (api, ui, infra, docs) is not recomputed: the `side` column has mixed labels.
 - **Observed pace, as a range (measured, NOT a forecast):** since Dec 9 about 160.5 session-days of built units over 8 calendar days is about 20 days per calendar day, which would be about 65 calendar days for the remaining 1,307.5 days. Dec 11 to 15 alone is about 2 session-days per calendar day, which would be about 650 calendar days. So the range is roughly 65 to 650 calendar days. Why it is so wide: the Dec 9 to 10 burst of 58 api PRs (early foundation units, mostly built by Michael before the handoff); the lane ramp-up (lanes B, D, E and F had built only 6 to 11 units each by Dec 16); a weekend inside Dec 11 to 15; uncounted units (CI, docs, catalogue, follow-ups) carry no days, so they are work done that the pace does not show; and the built count is a title-matching lower bound.
 - **Earlier calendar estimate (Dec 11): 130 to 170 calendar days (range 100 to 220), not yet re-based.** Michael re-bases it after one full week with all lanes running. Its assumptions stand unchanged: all 7 lane developers work in parallel; 2 database-heavy agents per machine; owner decisions answered within a day; spikes (AWS, Neon) in the week of Dec 21; no scope growth; counts as in the table. The remaining critical path (about 20.5 days on Dec 11) is not recomputed.
+- **Weekly evidence note (Dec 30 2026):** Michael's Dec 30 local handoff (`live/MICHAEL/START-NEW-MICHAEL.md`) says lanes E and F await the second machine; a full week with all seven lanes running is not established. The estimate and Dec 16 built and remaining figures above are not refreshed or re-based. The `status.json` artifact at docs head `69e46dba` is not verified current: its merged-PR input snapshot `merged-prs.json` was last changed Dec 16. Weekly PR activity in section i cannot substitute for verified unit progress: it excludes unmerged work but includes merged PRs for partial units.
 - **Not reachable:** full-scope targets of 15, 40 or 90 days.
