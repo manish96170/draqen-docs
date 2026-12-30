@@ -67,7 +67,7 @@ Machines (16 GB each): machine 1 runs Michael, Britani and Simon now. Machine 2,
 - Status: claimed | in-review | merged | released
 ```
 - Isolation protocol (four checks before starting, claim first, ownership and capacity rules): `docs/build/claims/README.md`.
-- The claim PR changes only its own file. On merge of the work PR, the author sets `Status: merged` and adds the PR link in the same PR or a follow-up docs PR.
+- The claim PR changes only its own canonical file by default. Michael's operational call derived from QB-6 (not owner words) permits only the narrow, independently verified uncounted follow-up and deterministic `claims_without_unit` addition when current CI requires it, under the evidence and fail-closed limits in `docs/build/claims/README.md`; QB-18's counted-claim/dashboard exception remains owner-held. This does not waive normal sequencing or CI. On merge of the work PR, the author sets `Status: merged` and adds the PR link in the same PR or a follow-up docs PR.
 
 ## 5. Path ownership by feature id
 - A feature id is owned by exactly one lane (section 2). Paths named in that feature's unit rows (`files_raw` and `paths` in `work-units.json`) belong to that lane.
