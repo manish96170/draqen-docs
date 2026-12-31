@@ -1,5 +1,7 @@
 # CEO board (owned by Michael)
 
+**Status caution, Dec 31 2026:** Generated unit statuses are a build-evidence heuristic, not a certification of complete acceptance or release readiness; partial work and holds can be missed. The six-hour refresh has not necessarily reached main even when its workflow succeeds. See the dated [status audit](STATUS-AUDIT-2026-12-31.md) for the publication failure, evidence and unresolved verification. That audit is incomplete and does not replace the historical board below or any owner/security hold.
+
 Updated Dec 16 2026 (docs board sync 11: lane tables, repo heads, estimate and speed measurements refreshed). Repo state, open-PR lists (section e) and the main-CI watch list (section g) are as of 2026-12-16 about 16:25 UTC (re-fetch with `gh pr list` before relying on them). Michael does not code. This file is the one place where the state of all lanes, the owner-question queue and the owner decisions are visible. It is rewritten by docs-only subagents; lane people never edit it (they add claim files and lane entries). Facts come from `gh pr list`, `git ls-remote`, `docs/build/claims/` and the lane files; verify heads with `git ls-remote` before relying on them.
 
 Contents: (a) lanes, (b) owner-question queue, (c) owner decisions log, (d) handoff of Dec 11, (e) repo heads, (f) machine layout, (g) main-CI watch list, (h) Knowledge Base programme, (i) speed tooling, (j) estimate.
