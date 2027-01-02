@@ -129,6 +129,8 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 
 ## (b) Owner-question queue (open only)
 
+**Current queue note, Jan 2 2027:** Completion authority is answered (D02-1, B100-DONEAUTH1); verification of individual units remains pending until supported by evidence and review. QB-4, QB-18 and existing owner/security decisions are not approved by this answer.
+
 Each item has a one-line context and my recommendation. Nothing here is decided. Items answered on Dec 10 are in section c and are not repeated.
 
 1. Archived groups: are they non-members in the authz snapshot? (api #145; built fail closed.) Recommend: yes, fail closed, and document it.
@@ -313,6 +315,11 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 |---|---|
 | D28-1 | Tour and training plan (owner answer, B98-TOURDEFAULTS1 and B98-SANDBOXIDB1; owner words 'yes to all' and 'yes use indexedDB'): CI-built Playwright PDFs hosted per release and language; tour on for first run only with admin and per-user switches; training icons visible with an admin setting to hide; sandbox storage in IndexedDB with a 1 hour TTL (its own database, Michael's reading), F26 RULE-1 unchanged. The library default (own machine plus `@floating-ui/dom`) is read as covered by 'yes to all' (Michael's reading, not owner words). |
 | D28-2 | STRICT RULE, training data isolation (owner rule, B99-TRAINISOL1): no test or training data is ever visible to the real or live UI, and the two never mix or conflict through API sync, for any role. Testable requirements TI-R1..TI-R15 in `docs/ui/TRAINING-GUIDES.md` section 11. |
+
+### Jan 2 2027
+| Id | Decision |
+|---|---|
+| D02-1 | Unit completion authority (owner answer, B100-DONEAUTH1): the lane records evidence against the whole unchanged acceptance row, an independent reviewer verifies it, and Michael confirms the reviewed docs update; existing owner/security decisions still require owner approval. Preserve unknown, partial and blocked states until proven; no unit automatically becomes DONE. No approval is given for QB-4, QB-18, an acceptance-record format, self-attestation authority, any GitHub Actions setting or deploy. Counts, totals and estimates unchanged. |
 
 ### Default-and-switch rule (B93-DEFSWITCH1, Dec 23 2026)
 Michael's wording of the owner direction. Full text: `docs/build/PARALLEL-LANES.md` section 16.
