@@ -7,6 +7,16 @@ Remaining: ~213 session-days (Dec 9 2026 snapshot). Migration hours 12 to 15.
 Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael consolidates them into the root files (docs sync).
 
 ## Entries
+**KB-08 PR3 correction, Dec 30 2026:** The Dec 28 retention recommendation and
+"once QD-28 is answered" wording below are historical, not a go-ahead. A
+stateless version-age rule does not establish an alert interval. QD-26 hard
+deletion remains held for owner words; retention stays OFF. The worker-login
+claim fence and trusted job/target provenance, policy-change serialization,
+workspace-wide reference races and notice semantics need proof and independent
+lane A/security review. See the
+[provisional retention design](F13-KB-08-retention-design.md); QD-28's derived
+pattern call is not approval of deletion or a new implementation authorization.
+
 ### Dec 28 2026 (Alan, part 4 fourth close): F13-KB-08 PR1 and PR2 merged, PR3 parked
 - **Merged since the Dec 28 entry:** api #312 (KB-08 PR1: `ListVersions`, `GetVersion`, `DiffVersions` in `internal/kb/article`; read gate = the draft view of `getKbArticle` (kb.author on the article or kb.review); keyset cursor sealed to actor and article; diff through `richtext.Diff` with `insert/delete/replace` mapped to the contract's `added/removed/changed`; a stored empty or `{}` body diffs as the empty document), #316 (PR2: `RestoreVersion`: copies a version into a NEW draft row (max+1), re-normalised (422 `kb.version_body_invalid`), never publishes, keeps a pending schedule like a content edit, `in_review` goes back to draft, head-draft restore is a no-op, `expected_version` required, events `kb_article.version_restored` (+ `status_changed` when in_review returns to draft), both internal). Docs #410 (claim, PA-11 image-only empty body, KB-03 decisions). Contract: `diffKbVersions` x-cost base 5, `restoreKbVersion` requires `expected_version`.
 - **KB-08 PR3 (retention) is PARKED, not built (QD-28 in the lane D live questions file, owner item; QD-27 was the docker note):** `kb/20261210120400_history_grants_followup.sql` REVOKEs DELETE on `kb_article_versions` from `draqen_app` (pinned by `tests/roles`), and no retention role exists, so a job cannot delete. Recommended path (needs owner words and lane A, B96 pattern): a SECURITY DEFINER function `kb.purge_article_versions(ws, article, keep)` that takes the article row lock and enforces the keep rules in SQL (never the published or head-draft rows, never rows referenced by `source_version_id`, keep the N newest drafts, default N=20 setting), a stateless age rule for the alert window (default 7 days, alert = log line plus audit row), the job behind a setting that defaults OFF, constant `kb.purge_versions` (the seeds have no such job kind). Touches definerlint inventory, `tests/roles` inventory and catalogue tests, the security inventory, migrationlint roleswitch window. Michael asked for the job behind a switch that defaults OFF and no merge before owner words.
