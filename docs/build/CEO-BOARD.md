@@ -129,7 +129,7 @@ Status words: `merged`, `open PR`, `claim open` (claim PR not merged), `claimed`
 
 ## (b) Owner-question queue (open only)
 
-**Current queue note, Jan 2 2027:** Completion authority is answered (D02-1, B100-DONEAUTH1); verification of individual units remains pending until supported by evidence and review. QB-4, QB-18 and existing owner/security decisions are not approved by this answer. A status-tooling code PR requiring separate review was previously explicitly approved as a distinct action; its merge and fix are not established here.
+**Current queue note, Jan 2 2027:** Completion authority is answered (D02-1, B100-DONEAUTH1); verification of individual units remains pending until supported by evidence and review. QB-4, QB-18 and existing owner/security decisions are not approved by this answer.
 
 Each item has a one-line context and my recommendation. Nothing here is decided. Items answered on Dec 10 are in section c and are not repeated.
 
@@ -319,7 +319,7 @@ Source: the owner's answers of Dec 10 2026, recorded in `docs/features/DECISIONS
 ### Jan 2 2027
 | Id | Decision |
 |---|---|
-| D02-1 | Unit completion authority (owner answer, B100-DONEAUTH1): the lane records evidence against the whole unchanged acceptance row, an independent reviewer verifies it, and Michael confirms the reviewed docs update; existing owner/security decisions still require owner approval. Preserve unknown, partial and blocked states until proven; no unit automatically becomes DONE. No approval is given for QB-4, QB-18, an acceptance-record format, self-attestation authority, any GitHub Actions setting or deploy. The separately approved status-tooling code PR requires separate review and is a distinct action, not proof of a merge or fix. Counts, totals and estimates unchanged. |
+| D02-1 | Unit completion authority (owner answer, B100-DONEAUTH1): the lane records evidence against the whole unchanged acceptance row, an independent reviewer verifies it, and Michael confirms the reviewed docs update; existing owner/security decisions still require owner approval. Preserve unknown, partial and blocked states until proven; no unit automatically becomes DONE. No approval is given for QB-4, QB-18, an acceptance-record format, self-attestation authority, any GitHub Actions setting or deploy. Counts, totals and estimates unchanged. |
 
 ### Default-and-switch rule (B93-DEFSWITCH1, Dec 23 2026)
 Michael's wording of the owner direction. Full text: `docs/build/PARALLEL-LANES.md` section 16.
