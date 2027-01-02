@@ -1256,3 +1256,11 @@ D-F07b-5 was already closed in the document (`project.read`).
 
 ### Still open after batch 58
 - Everything in `docs/build/CEO-BOARD.md` section b. Whether the scheduled run should ever gate merges (decided report-only for now). Shadow-period length and merge-queue behaviour (`CI-IMPACT-AND-SCHEDULED-FULL.md` section 13).
+
+## Batch 100 (Jan 2 2027, owner answer: unit completion authority; docs only)
+
+**Provenance:** The owner was asked: "Who may authorize a unit as DONE? A — Recommended: the lane records evidence against the full acceptance row, an independent reviewer verifies it, and Michael confirms the reviewed docs update. Existing owner/security decisions still require your approval. B: you personally approve each unit. C: show verification pending and no DONE marks until later." On 2027-01-02 the owner replied exactly: `A — Recommended: for Who may authorize a unit as DONE? and continue`.
+
+| Id | Decision | Status | Applies to | Owning doc | Applied in |
+|---|---|---|---|---|---|
+| B100-DONEAUTH1 | **Completion authority:** the lane records evidence against the whole, unchanged acceptance row; an independent reviewer verifies it; Michael confirms the reviewed docs update. Existing owner and security decisions still require owner approval. This is a process decision, not blanket acceptance of any unit. Preserve unknown, partial and blocked states until proven; no existing unit automatically becomes DONE. It does not approve QB-4 or QB-18, an acceptance-record format, self-attestation authority, any GitHub Actions setting, or a deploy. Separately, the owner previously explicitly approved a status-tooling code PR requiring separate review; that is a distinct action, not evidence that it is merged or fixed. No unit counts, totals or estimates change. | owner-decided (Jan 2 2027) | unit completion authority | this decision log | `docs/build/CEO-BOARD.md` (D02-1) |
