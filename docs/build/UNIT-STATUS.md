@@ -17,11 +17,12 @@ PARTIAL and BLOCKED are overlays: they are already counted under built, in progr
 
 | Badge | Units |
 |---|---|
-| [DONE] | 194 |
-| [STARTED] | 30 |
-| [PARTIAL] (overlay) | 10 |
-| [BLOCKED] (overlay) | 1 |
+| [DONE] | 209 |
+| [STARTED] | 7 |
+| [PARTIAL] (overlay) | 2 |
+| [BLOCKED] (overlay) | 0 |
 | not confirmed | 1035 |
+| undecidable | 8 |
 | **all units** | **1259** |
 
 ## Per feature
@@ -32,18 +33,18 @@ Bar: `#` done, `+` started, `.` not confirmed (20 characters).
 |---|---|---|---|---|---|---|---|
 | F00 | `################....` | 87 | 0 | 0 | 0 | 25 | 112 |
 | F01 | `....................` | 0 | 0 | 0 | 0 | 36 | 36 |
-| F02 | `##+.................` | 4 | 2 | 0 | 0 | 32 | 38 |
-| F03 | `#+..................` | 1 | 1 | 0 | 0 | 34 | 36 |
+| F02 | `###.................` | 6 | 0 | 0 | 0 | 32 | 38 |
+| F03 | `#...................` | 2 | 0 | 0 | 0 | 34 | 36 |
 | F04 | `#+..................` | 3 | 2 | 0 | 0 | 44 | 49 |
 | F05 | `##+.................` | 3 | 1 | 0 | 0 | 28 | 32 |
-| F06 | `#####++++...........` | 8 | 6 | 4 | 1 | 20 | 34 |
-| F07 | `###++++.............` | 6 | 7 | 3 | 0 | 27 | 40 |
-| F08 | `#...................` | 2 | 1 | 0 | 0 | 45 | 48 |
+| F06 | `######..............` | 10 | 0 | 0 | 0 | 20 | 34 |
+| F07 | `######..............` | 11 | 1 | 2 | 0 | 27 | 40 |
+| F08 | `#...................` | 3 | 0 | 0 | 0 | 45 | 48 |
 | F09 | `#...................` | 1 | 0 | 0 | 0 | 30 | 31 |
 | F10 | `#...................` | 2 | 0 | 0 | 0 | 59 | 61 |
-| F11 | `##++................` | 4 | 3 | 3 | 0 | 25 | 32 |
+| F11 | `##..................` | 4 | 0 | 0 | 0 | 25 | 32 |
 | F12 | `#...................` | 3 | 0 | 0 | 0 | 39 | 42 |
-| F13 | `###+++..............` | 5 | 5 | 0 | 0 | 20 | 30 |
+| F13 | `######+.............` | 9 | 1 | 0 | 0 | 20 | 30 |
 | F14 | `#####...............` | 10 | 1 | 0 | 0 | 33 | 44 |
 | F15 | `#...................` | 1 | 0 | 0 | 0 | 31 | 32 |
 | F16 | `....................` | 0 | 0 | 0 | 0 | 32 | 32 |
@@ -61,23 +62,23 @@ Bar: `#` done, `+` started, `.` not confirmed (20 characters).
 | F28 | `....................` | 1 | 0 | 0 | 0 | 46 | 47 |
 | F29 | `....................` | 1 | 0 | 0 | 0 | 40 | 41 |
 
-## [DONE] built (194)
+## [DONE] built (209)
 
 **F00**: `U00`, `U01`, `U02`, `U03`, `U04`, `U05`, `U06`, `U07`, `U08`, `U09`, `U10`, `U100`, `U103`, `U105`, `U107`, `U108`, `U11`, `U110`, `U112`, `U113`, `U114`, `U115`, `U116`, `U117`, `U118`, `U119`, `U12`, `U120`, `U13`, `U14`, `U15`, `U16`, `U17`, `U18`, `U19`, `U20`, `U21`, `U22`, `U23`, `U24`, `U25`, `U26`, `U27`, `U28`, `U29`, `U40`, `U41`, `U42`, `U43`, `U48`, `U52`, `U55`, `U56`, `U57`, `U58`, `U59`, `U60`, `U62`, `U63`, `U64`, `U65`, `U66`, `U67`, `U69`, `U72`, `U73`, `U74`, `U75`, `U76`, `U77`, `U79`, `U80`, `U81`, `U82`, `U83`, `U85`, `U87`, `U88`, `U89`, `U90`, `U92`, `U93`, `U95`, `U96`, `U97`, `U98`, `U99`
 
-**F02**: `F02-01`, `F02-02`, `F02-03`, `F02-48`
+**F02**: `F02-01`, `F02-02`, `F02-03`, `F02-04`, `F02-10`, `F02-48`
 
-**F03**: `F03-37`
+**F03**: `F03-09`, `F03-37`
 
 **F04**: `F04-U01`, `F04-U03`, `F04-U50`
 
 **F05**: `F05-U01`, `F05-U02`, `F05-U14`
 
-**F06**: `F06-01`, `F06-02`, `F06-03`, `F06-04`, `F06-05`, `F06-08`, `F06-10`, `F06-17`
+**F06**: `F06-01`, `F06-02`, `F06-03`, `F06-04`, `F06-05`, `F06-06`, `F06-08`, `F06-10`, `F06-17`, `F06-40`
 
-**F07**: `F07-U01`, `F07-U02`, `F07-U03`, `F07-U05`, `F07-U07`, `F07-U08`
+**F07**: `F07-U01`, `F07-U02`, `F07-U03`, `F07-U04`, `F07-U05`, `F07-U06`, `F07-U07`, `F07-U08`, `F07-U12`, `F07-U14`, `F07-U17`
 
-**F08**: `F08-U01`, `F08-U22`
+**F08**: `F08-U01`, `F08-U03`, `F08-U22`
 
 **F09**: `F09-01`
 
@@ -87,7 +88,7 @@ Bar: `#` done, `+` started, `.` not confirmed (20 characters).
 
 **F12**: `F12-U01`, `F12-U02`, `F12-U31`
 
-**F13**: `KB-01`, `KB-02`, `KB-04`, `KB-05`, `KB-06`
+**F13**: `KB-01`, `KB-02`, `KB-03`, `KB-04`, `KB-05`, `KB-06`, `KB-07`, `KB-08`, `KB-09`
 
 **F14**: `U-01`, `U-03`, `U-04`, `U-05`, `U-08`, `U-09`, `U-10`, `U-11`, `U-12`, `U-18`
 
@@ -111,52 +112,21 @@ Bar: `#` done, `+` started, `.` not confirmed (20 characters).
 
 **F29**: `F29-U01`
 
-## [STARTED] in progress (30)
+## [STARTED] in progress (7)
 
-- `F02-04` (claimed)
-- `F02-10` (claimed)
-- `F03-09` (claimed)
 - `F04-U04` (claimed)
 - `F04-U05` (claimed)
 - `F05-U03` (claimed)
-- `F06-06` (claimed)
-- `F06-11` (claimed)
-- `F06-12` (claimed)
-- `F06-13` (claimed)
-- `F06-16` (claimed)
-- `F06-40` (claimed)
-- `F07-U04` (claimed)
-- `F07-U06` (claimed)
-- `F07-U11` (claimed)
-- `F07-U12` (claimed)
-- `F07-U14` (claimed)
-- `F07-U17` (claimed)
 - `F07-U28` (in-review)
-- `F08-U03` (claimed)
-- `F11-03` (claimed)
-- `F11-09` (claimed)
-- `F11-12` (claimed)
-- `KB-03` (claimed)
-- `KB-07` (claimed)
-- `KB-08` (claimed)
-- `KB-09` (claimed)
 - `KB-10` (claimed)
 - `U-13` (claimed)
 - `F26-U22` (in-review)
 
-## [PARTIAL] partly implemented (10)
+## [PARTIAL] partly implemented (2)
 
-- `F06-11` (started) api #247 merged PARTIAL: adapters, boot enqueue hook, sweeper and benchmarks remain
-- `F06-12` (started) api #259 merged PARTIAL: 3 read operations mounted, write operations designed only
-- `F06-13` (started) api #261 merged PARTIAL: core matrix, cells, validation and publish applier built
-- `F06-16` (started) api #283 merged PARTIAL: adapter built against a consumer-defined Port, not wired at boot
 - `F07-U05` (built) merged PARTIAL (api #299): custom-field GIN and expression-index behaviour waits on the CustomDef port
-- `F07-U11` (started) api #292 merged PARTIAL: parseQuery and validateFilter mounted, suggestFilterValues designed only
-- `F07-U12` (started) api #306 merged PARTIAL: service core only, no mounted handler, key resolution, comments or perf harness
-- `F11-03` (started) api #287 merged PARTIAL: previewCycleCompletion mounted, completeCycle designed only
-- `F11-09` (started) api #288 merged PARTIAL (see claim note)
-- `F11-12` (started) api #290 merged PARTIAL: rollup consumer built but not registered
+- `F07-U12` (built) api #306 merged PARTIAL: service core only, no mounted handler, key resolution, comments or perf harness
 
-## [BLOCKED] waiting (1)
+## [BLOCKED] waiting (0)
 
-- `F06-16` blocked by: lane E F15 SetStatusPause port (see lane C DECISIONS, Dec 25 2026)
+None.

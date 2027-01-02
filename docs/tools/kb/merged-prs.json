@@ -768,6 +768,10 @@
   "title": "feat(collab): F12-U01 collab_tickets_used and collab_chunks"
  },
  {
+  "number": 197,
+  "title": "feat(releases): F11-11 versions service and API"
+ },
+ {
   "number": 198,
   "title": "feat(cycles): FK cycle_completion_items.prev_status_id to statuses (F06-01 follow-up)"
  },
@@ -790,6 +794,10 @@
  {
   "number": 203,
   "title": "feat(infra): data stack - RDS PostgreSQL 16, parameters, access modes (F27-I05)"
+ },
+ {
+  "number": 204,
+  "title": "feat(contract): F10-U-F10-02 projects contract paste"
  },
  {
   "number": 205,
@@ -816,6 +824,10 @@
   "title": "feat(kb): F13-KB-01 redirects, event buffer, public record functions"
  },
  {
+  "number": 211,
+  "title": "feat(filter): F07-U08 lexer, parser, printer and diagnostics"
+ },
+ {
   "number": 212,
   "title": "feat(fieldcfg): F06-10 field config resolver, fold and golden vectors"
  },
@@ -828,11 +840,399 @@
   "title": "feat(billing): F25 billing base migrations - instance_health_state and registry additions (F25-U01)"
  },
  {
+  "number": 215,
+  "title": "feat(cycles): F11-02 cycle CRUD handlers with number and overlap locking"
+ },
+ {
   "number": 216,
   "title": "feat(workflow): F06-05 workflow publish applier, versions and restore"
  },
  {
+  "number": 217,
+  "title": "feat(collab): column grant and purge function for collab_tickets_used (B61-COLLAB1, B61-COLLAB2)"
+ },
+ {
   "number": 218,
   "title": "feat(workflow): F06-08 team issue types, rebind job and status visibility"
+ },
+ {
+  "number": 219,
+  "title": "feat(contract): F10 convertIssueToProject moves to issues.yaml (B69-CONVERT1)"
+ },
+ {
+  "number": 220,
+  "title": "fix(contract): quote lead_id description in convertIssueToProject (main unit red)"
+ },
+ {
+  "number": 221,
+  "title": "chore(migrations): email module depends on workflow (B76-EMAILDEP1)"
+ },
+ {
+  "number": 222,
+  "title": "feat(collab): F12-U31 doc_edit_requests and doc_drafts"
+ },
+ {
+  "number": 223,
+  "title": "feat(customers): F14-U-01 customer_projects"
+ },
+ {
+  "number": 224,
+  "title": "feat(billing): F25-U02 contract fragment"
+ },
+ {
+  "number": 225,
+  "title": "feat(kb): F13-KB-04 visibility predicate, viewer, slug and errors"
+ },
+ {
+  "number": 226,
+  "title": "feat(platform): F00-cursor-key server key and per-purpose derivation for sealed cursors"
+ },
+ {
+  "number": 227,
+  "title": "feat(workflow): F06-06 workflow HTTP handlers"
+ },
+ {
+  "number": 228,
+  "title": "chore(catalogue): sync snapshot for release.* ordering E (F00-release-catalogue-sync)"
+ },
+ {
+  "number": 229,
+  "title": "feat(settings): F00-settings-rows registry rows and boot wiring"
+ },
+ {
+  "number": 231,
+  "title": "feat(platform): draqen_instance console role and health-state grant (F25-instance-role)"
+ },
+ {
+  "number": 232,
+  "title": "feat(obs): per-level default-enabled flag for metrics (F27-I10 follow-up)"
+ },
+ {
+  "number": 233,
+  "title": "feat(kb): F13-KB-05 category service (path suffixing, redirects)"
+ },
+ {
+  "number": 234,
+  "title": "chore(lockorder): reviewed baseline rows for obs redaction (F27-lockorder-baseline)"
+ },
+ {
+  "number": 236,
+  "title": "chore(lockorder): reword obs allow row reasons"
+ },
+ {
+  "number": 237,
+  "title": "feat(kb): F13-KB-06 article service"
+ },
+ {
+  "number": 238,
+  "title": "feat(entitlements): F25-U03 entitlement resolver and errors"
+ },
+ {
+  "number": 239,
+  "title": "feat(customers): F14-U-04 customers store (list, get, create, patch)"
+ },
+ {
+  "number": 240,
+  "title": "feat(F06-04): apply approved validation code table"
+ },
+ {
+  "number": 241,
+  "title": "feat(kb): F13-slug-truncation grapheme-safe slug truncation"
+ },
+ {
+  "number": 242,
+  "title": "feat(customers): F14-U-08 notes and customer-project links"
+ },
+ {
+  "number": 243,
+  "title": "feat(kb): F13-published-audience-guard DB triggers for RULE-4"
+ },
+ {
+  "number": 244,
+  "title": "feat(contract): F14-U-08 contract alignment (link limit, unlink permission, note body envelope)"
+ },
+ {
+  "number": 245,
+  "title": "feat(billing): provider interface, registry and manual adapter (F25-U06)"
+ },
+ {
+  "number": 246,
+  "title": "feat(contract): F13 restoreKbArticle requires a positive expected_version"
+ },
+ {
+  "number": 247,
+  "title": "feat(F06-11): effective cache, recompute job, field-config endpoints (PARTIAL)"
+ },
+ {
+  "number": 248,
+  "title": "docs(guides): record the GitNexus licence restriction"
+ },
+ {
+  "number": 249,
+  "title": "feat(usage): F25-U04 usage meter, flush, thresholds, rollover"
+ },
+ {
+  "number": 250,
+  "title": "feat(customers): F14-U-18 typed event constructors"
+ },
+ {
+  "number": 251,
+  "title": "fix(F06): workflow draft/publish/restore errors answer 422 per RULE-1"
+ },
+ {
+  "number": 252,
+  "title": "feat(platform): seed job kind customer.counters_reconcile"
+ },
+ {
+  "number": 253,
+  "title": "feat(billing): seat service, consumer, snapshot, true-up (F25-U05)"
+ },
+ {
+  "number": 254,
+  "title": "feat(customers): F14-U-05 tiers, archive, restore, delete, groups, summary, activity"
+ },
+ {
+  "number": 255,
+  "title": "feat(customers): F14-U-10 FX table, ARR rebase, currency"
+ },
+ {
+  "number": 256,
+  "title": "feat(obs): per-metric dimension table replaces the global dimKeys list (F27-I10 follow-up)"
+ },
+ {
+  "number": 257,
+  "title": "feat(catalogue): route member.joined and placeholder_claimed to events-config (F25-U05 follow-up)"
+ },
+ {
+  "number": 258,
+  "title": "feat(customers): F14-U-12 counters refresh, nightly reconcile, consumer"
+ },
+ {
+  "number": 259,
+  "title": "feat(F06-12): field definitions, options, role fields (PARTIAL)"
+ },
+ {
+  "number": 260,
+  "title": "feat(platform): boot takes idempotent replay routes and config domains from modules"
+ },
+ {
+  "number": 261,
+  "title": "feat(F06-13): field config matrix, cells, validation, publish applier (PARTIAL)"
+ },
+ {
+  "number": 262,
+  "title": "feat(obs): add confirmed dimension rows for router, consumer, rate limit, entitlement, flag and queue metrics (F27-I10-dims2)"
+ },
+ {
+  "number": 263,
+  "title": "feat(F11): lane C list page cap 100 as a per-endpoint setting"
+ },
+ {
+  "number": 264,
+  "title": "feat(customers): F14-U-11 health config, computation, explain, recompute job"
+ },
+ {
+  "number": 265,
+  "title": "feat(F06): mount field writes with Idempotency-Key replay and the fields config domain"
+ },
+ {
+  "number": 266,
+  "title": "fix(F06-12): lock the fields test gate (TestLimitRace data race on main)"
+ },
+ {
+  "number": 267,
+  "title": "feat(F07-U03): relative dates, durations, value resolution"
+ },
+ {
+  "number": 268,
+  "title": "feat(queue): fenced defer without consuming an attempt and group helper (F00-queue-defer)"
+ },
+ {
+  "number": 269,
+  "title": "chore(lockorder): reviewed baseline rows for the field config publish mount (QC-8)"
+ },
+ {
+  "number": 270,
+  "title": "feat(issues): expose explicit changed field presence"
+ },
+ {
+  "number": 271,
+  "title": "feat(customers): F14-U-09 requests, link, demand rollup, reconcile, merge consumer"
+ },
+ {
+  "number": 272,
+  "title": "feat(F07-U07): Go filter evaluator and prefilter"
+ },
+ {
+  "number": 273,
+  "title": "feat(F06-13): mount publishFieldConfigDraft with Idempotency-Key replay"
+ },
+ {
+  "number": 274,
+  "title": "feat(billing): Postgres seat ledger adapter over SECURITY DEFINER functions (F25-U05-pg, B96)"
+ },
+ {
+  "number": 275,
+  "title": "feat(F07-U04): filter SQL compiler core and visibility composition"
+ },
+ {
+  "number": 276,
+  "title": "fix(customers): F14-U-05 summary read disclosure (M1)"
+ },
+ {
+  "number": 277,
+  "title": "feat(customers): F14-U-13a visibility settings, validation, preview"
+ },
+ {
+  "number": 278,
+  "title": "fix(customers): F14 read disclosures M2 (FX missing_currencies) and M4 (Activity)"
+ },
+ {
+  "number": 280,
+  "title": "fix(test): make the ratelimit partition-drop replay test and the concurrent tx test deterministic (F00-red-main-fix)"
+ },
+ {
+  "number": 281,
+  "title": "refactor(F11): cycles and releases cursors on the shared cursorkey ring seal"
+ },
+ {
+  "number": 282,
+  "title": "feat(visibility): non-forgeable Composed with opaque predicate, typed layer list and And (QC-11)"
+ },
+ {
+  "number": 283,
+  "title": "feat(F06-16): SLA pause write-through adapter (PARTIAL: lane E port pending)"
+ },
+ {
+  "number": 284,
+  "title": "feat(customers): F14-U-13b recompute job, issue.visibility_changed, display settings"
+ },
+ {
+  "number": 285,
+  "title": "feat(F06): mount workflow writes with Idempotency-Key replay and the workflow config domain"
+ },
+ {
+  "number": 286,
+  "title": "feat(partitions): create partitions ahead in the test template and document the deploy gap (F00-B97)"
+ },
+ {
+  "number": 287,
+  "title": "feat(F11-03): cycle complete preview, complete and rollover (PARTIAL: lane B BatchSetCycle pending)"
+ },
+ {
+  "number": 288,
+  "title": "feat(F11-09): cycle capacity API and status (PARTIAL: copy-forward job wiring pending)"
+ },
+ {
+  "number": 289,
+  "title": "feat(partitions): drop expired partitions after a 7 day alert window with an operator toggle (F00-B97)"
+ },
+ {
+  "number": 290,
+  "title": "feat(F11-12): version counters consumer (recompute) (PARTIAL)"
+ },
+ {
+  "number": 291,
+  "title": "feat(F08-U03): sortkey library, Go half"
+ },
+ {
+  "number": 292,
+  "title": "feat(F07-U11): filter HTTP endpoints parse, validate, suggest (PARTIAL: suggest designed)"
+ },
+ {
+  "number": 293,
+  "title": "feat(config): F03-09 teams service core and Teams.LockKey"
+ },
+ {
+  "number": 294,
+  "title": "test(F06-40): free-plan parity for workflow, gate and custom-field limits"
+ },
+ {
+  "number": 295,
+  "title": "feat(kb): F13-KB-07 PR1 review, publish gates, schedule, unpublish, archive, mark reviewed"
+ },
+ {
+  "number": 296,
+  "title": "feat(billing): boot check for the Postgres seat store (B96 d)"
+ },
+ {
+  "number": 297,
+  "title": "feat(kb): F13-KB-07 PR2 due jobs publish_due and review_due"
+ },
+ {
+  "number": 298,
+  "title": "feat(customers): issue_counts SECURITY DEFINER function for the F14 counters (QD-14)"
+ },
+ {
+  "number": 299,
+  "title": "feat(F07-U05): compile relation filters"
+ },
+ {
+  "number": 300,
+  "title": "fix(identity): team soft delete bumps roles epoch, owner_missing ignores expired members"
+ },
+ {
+  "number": 301,
+  "title": "feat(kb): F13-KB-09 PR1 scope id guard trigger and shared scope SQL"
+ },
+ {
+  "number": 302,
+  "title": "feat(F27-I07): storage stack and buckets"
+ },
+ {
+  "number": 303,
+  "title": "feat(F07-U06): add sealed keyset ordering cursors"
+ },
+ {
+  "number": 304,
+  "title": "feat(kb): F13-KB-09 PR2 article audience scopes (setKbArticleScopes)"
+ },
+ {
+  "number": 305,
+  "title": "ci(contract): publish merged openapi.yaml as a release on merge to main"
+ },
+ {
+  "number": 306,
+  "title": "feat(F07-U12): add safe issue search core"
+ },
+ {
+  "number": 307,
+  "title": "feat(kb): F13-KB-09 PR3 category audience scopes and the customer.merged scope rewrite"
+ },
+ {
+  "number": 308,
+  "title": "feat(infra): feature flags features.collab and features.push (F27-I43)"
+ },
+ {
+  "number": 309,
+  "title": "feat(richtext): F13-KB-03 HTML profile, excerpt, block diff, text and heading anchors"
+ },
+ {
+  "number": 310,
+  "title": "feat(F07-U14): add saved views service contracts"
+ },
+ {
+  "number": 311,
+  "title": "feat(identity): F02-04 authzinv dirty set, commit hook, authz.invalidated event"
+ },
+ {
+  "number": 312,
+  "title": "feat(kb): F13-KB-08 PR1 article versions list, get and diff"
+ },
+ {
+  "number": 313,
+  "title": "feat(F07-U17): wire view events and search costs"
+ },
+ {
+  "number": 314,
+  "title": "feat(health): ops endpoints, check registry and additive Version fields (F27-I11)"
+ },
+ {
+  "number": 315,
+  "title": "feat(identity): F02-10 groups service and repo (CRUD, members, archive)"
+ },
+ {
+  "number": 316,
+  "title": "feat(kb): F13-KB-08 PR2 restore a version into the working draft"
  }
 ]

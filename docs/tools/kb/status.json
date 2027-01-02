@@ -77,8 +77,8 @@
   },
   "F02": {
    "blocked": 0,
-   "built": 4,
-   "in_progress": 2,
+   "built": 6,
+   "in_progress": 0,
    "not_confirmed": 32,
    "partial": 0,
    "status": "partly_built",
@@ -87,8 +87,8 @@
   },
   "F03": {
    "blocked": 0,
-   "built": 1,
-   "in_progress": 1,
+   "built": 2,
+   "in_progress": 0,
    "not_confirmed": 34,
    "partial": 0,
    "status": "partly_built",
@@ -116,29 +116,29 @@
    "units": 32
   },
   "F06": {
-   "blocked": 1,
-   "built": 8,
-   "in_progress": 6,
+   "blocked": 0,
+   "built": 10,
+   "in_progress": 0,
    "not_confirmed": 20,
-   "partial": 4,
-   "status": "partly_built",
-   "undecidable": 0,
+   "partial": 0,
+   "status": "undecidable_units",
+   "undecidable": 4,
    "units": 34
   },
   "F07": {
    "blocked": 0,
-   "built": 6,
-   "in_progress": 7,
+   "built": 11,
+   "in_progress": 1,
    "not_confirmed": 27,
-   "partial": 3,
-   "status": "partly_built",
-   "undecidable": 0,
+   "partial": 2,
+   "status": "undecidable_units",
+   "undecidable": 1,
    "units": 40
   },
   "F08": {
    "blocked": 0,
-   "built": 2,
-   "in_progress": 1,
+   "built": 3,
+   "in_progress": 0,
    "not_confirmed": 45,
    "partial": 0,
    "status": "partly_built",
@@ -168,11 +168,11 @@
   "F11": {
    "blocked": 0,
    "built": 4,
-   "in_progress": 3,
+   "in_progress": 0,
    "not_confirmed": 25,
-   "partial": 3,
-   "status": "partly_built",
-   "undecidable": 0,
+   "partial": 0,
+   "status": "undecidable_units",
+   "undecidable": 3,
    "units": 32
   },
   "F12": {
@@ -187,8 +187,8 @@
   },
   "F13": {
    "blocked": 0,
-   "built": 5,
-   "in_progress": 5,
+   "built": 9,
+   "in_progress": 1,
    "not_confirmed": 20,
    "partial": 0,
    "status": "partly_built",
@@ -356,13 +356,44 @@
    "units": 41
   }
  },
- "flag_problems": [],
+ "flag_problems": [
+  "F06:F06-11: partial needs built or in_progress, is undecidable",
+  "F06:F06-12: partial needs built or in_progress, is undecidable",
+  "F06:F06-13: partial needs built or in_progress, is undecidable",
+  "F06:F06-16: partial needs built or in_progress, is undecidable",
+  "F06:F06-16: blocked_by needs in_progress or not_confirmed, is undecidable",
+  "F07:F07-U11: partial needs built or in_progress, is undecidable",
+  "F11:F11-03: partial needs built or in_progress, is undecidable",
+  "F11:F11-09: partial needs built or in_progress, is undecidable",
+  "F11:F11-12: partial needs built or in_progress, is undecidable"
+ ],
  "pr_refs_not_in_table": [
+  "F00-B97",
+  "F00-CURSOR-KEY",
+  "F00-QUEUE-DEFER",
+  "F00-RED-MAIN-FIX",
+  "F00-RELEASE-CATALOGUE-SYNC",
+  "F00-SETTINGS-ROWS",
   "F07-F09",
-  "F14-44"
+  "F13-PUBLISHED-AUDIENCE-GUARD",
+  "F13-SLUG-TRUNCATION",
+  "F14-44",
+  "F14-U-13A",
+  "F14-U-13B",
+  "F25-INSTANCE-ROLE",
+  "F27-LOCKORDER-BASELINE"
  ],
  "schema": 1,
- "undecidable": [],
+ "undecidable": [
+  "F06:F06-11",
+  "F06:F06-12",
+  "F06:F06-13",
+  "F06:F06-16",
+  "F07:F07-U11",
+  "F11:F11-03",
+  "F11:F11-09",
+  "F11:F11-12"
+ ],
  "units": {
   "F00:U00": {
    "evidence": [
@@ -1264,11 +1295,11 @@
    "status": "built"
   },
   "F02:F02-04": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#311"
    ],
    "feature": "F02",
-   "status": "in_progress"
+   "status": "built"
   },
   "F02:F02-05": {
    "feature": "F02",
@@ -1291,11 +1322,11 @@
    "status": "not_confirmed"
   },
   "F02:F02-10": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#315"
    ],
    "feature": "F02",
-   "status": "in_progress"
+   "status": "built"
   },
   "F02:F02-11": {
    "feature": "F02",
@@ -1446,11 +1477,11 @@
    "status": "not_confirmed"
   },
   "F03:F03-09": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#293"
    ],
    "feature": "F03",
-   "status": "in_progress"
+   "status": "built"
   },
   "F03:F03-10": {
    "feature": "F03",
@@ -1946,7 +1977,8 @@
   "F06:F06-04": {
    "evidence": [
     "claim:merged",
-    "pr:#213"
+    "pr:#213",
+    "pr:#240"
    ],
    "feature": "F06",
    "status": "built"
@@ -1960,11 +1992,11 @@
    "status": "built"
   },
   "F06:F06-06": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#227"
    ],
    "feature": "F06",
-   "status": "in_progress"
+   "status": "built"
   },
   "F06:F06-07": {
    "feature": "F06",
@@ -1990,37 +2022,36 @@
    "status": "built"
   },
   "F06:F06-11": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#247"
    ],
    "feature": "F06",
-   "flags": [
-    "partial"
+   "reasons": [
+    "merged PR title says revert/partial: #247"
    ],
-   "partial_note": "api #247 merged PARTIAL: adapters, boot enqueue hook, sweeper and benchmarks remain",
-   "status": "in_progress"
+   "status": "undecidable"
   },
   "F06:F06-12": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#259",
+    "pr:#266"
    ],
    "feature": "F06",
-   "flags": [
-    "partial"
+   "reasons": [
+    "merged PR title says revert/partial: #259"
    ],
-   "partial_note": "api #259 merged PARTIAL: 3 read operations mounted, write operations designed only",
-   "status": "in_progress"
+   "status": "undecidable"
   },
   "F06:F06-13": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#261",
+    "pr:#273"
    ],
    "feature": "F06",
-   "flags": [
-    "partial"
+   "reasons": [
+    "merged PR title says revert/partial: #261"
    ],
-   "partial_note": "api #261 merged PARTIAL: core matrix, cells, validation and publish applier built",
-   "status": "in_progress"
+   "status": "undecidable"
   },
   "F06:F06-14": {
    "feature": "F06",
@@ -2031,17 +2062,14 @@
    "status": "not_confirmed"
   },
   "F06:F06-16": {
-   "blocked_by": "lane E F15 SetStatusPause port (see lane C DECISIONS, Dec 25 2026)",
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#283"
    ],
    "feature": "F06",
-   "flags": [
-    "partial",
-    "blocked"
+   "reasons": [
+    "merged PR title says revert/partial: #283"
    ],
-   "partial_note": "api #283 merged PARTIAL: adapter built against a consumer-defined Port, not wired at boot",
-   "status": "in_progress"
+   "status": "undecidable"
   },
   "F06:F06-17": {
    "evidence": [
@@ -2108,11 +2136,11 @@
    "status": "not_confirmed"
   },
   "F06:F06-40": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#294"
    ],
    "feature": "F06",
-   "status": "in_progress"
+   "status": "built"
   },
   "F06:F06-41": {
    "feature": "F06",
@@ -2140,21 +2168,23 @@
   },
   "F07:F07-U03": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#267"
    ],
    "feature": "F07",
    "status": "built"
   },
   "F07:F07-U04": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#275"
    ],
    "feature": "F07",
-   "status": "in_progress"
+   "status": "built"
   },
   "F07:F07-U05": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#299"
    ],
    "feature": "F07",
    "flags": [
@@ -2164,22 +2194,24 @@
    "status": "built"
   },
   "F07:F07-U06": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#303"
    ],
    "feature": "F07",
-   "status": "in_progress"
+   "status": "built"
   },
   "F07:F07-U07": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#272"
    ],
    "feature": "F07",
    "status": "built"
   },
   "F07:F07-U08": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#211"
    ],
    "feature": "F07",
    "status": "built"
@@ -2193,37 +2225,36 @@
    "status": "not_confirmed"
   },
   "F07:F07-U11": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#292"
    ],
    "feature": "F07",
-   "flags": [
-    "partial"
+   "reasons": [
+    "merged PR title says revert/partial: #292"
    ],
-   "partial_note": "api #292 merged PARTIAL: parseQuery and validateFilter mounted, suggestFilterValues designed only",
-   "status": "in_progress"
+   "status": "undecidable"
   },
   "F07:F07-U12": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#306"
    ],
    "feature": "F07",
    "flags": [
     "partial"
    ],
    "partial_note": "api #306 merged PARTIAL: service core only, no mounted handler, key resolution, comments or perf harness",
-   "status": "in_progress"
+   "status": "built"
   },
   "F07:F07-U13": {
    "feature": "F07",
    "status": "not_confirmed"
   },
   "F07:F07-U14": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#310"
    ],
    "feature": "F07",
-   "status": "in_progress"
+   "status": "built"
   },
   "F07:F07-U15": {
    "feature": "F07",
@@ -2234,11 +2265,11 @@
    "status": "not_confirmed"
   },
   "F07:F07-U17": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#313"
    ],
    "feature": "F07",
-   "status": "in_progress"
+   "status": "built"
   },
   "F07:F07-U18": {
    "feature": "F07",
@@ -2348,11 +2379,11 @@
    "status": "not_confirmed"
   },
   "F08:F08-U03": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#291"
    ],
    "feature": "F08",
-   "status": "in_progress"
+   "status": "built"
   },
   "F08:F08-U04": {
    "feature": "F08",
@@ -2672,7 +2703,8 @@
   },
   "F10:U-F10-02": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#204"
    ],
    "feature": "F10",
    "status": "built"
@@ -2929,21 +2961,21 @@
   },
   "F11:F11-02": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#215"
    ],
    "feature": "F11",
    "status": "built"
   },
   "F11:F11-03": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#287"
    ],
    "feature": "F11",
-   "flags": [
-    "partial"
+   "reasons": [
+    "merged PR title says revert/partial: #287"
    ],
-   "partial_note": "api #287 merged PARTIAL: previewCycleCompletion mounted, completeCycle designed only",
-   "status": "in_progress"
+   "status": "undecidable"
   },
   "F11:F11-04": {
    "feature": "F11",
@@ -2966,15 +2998,14 @@
    "status": "not_confirmed"
   },
   "F11:F11-09": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#288"
    ],
    "feature": "F11",
-   "flags": [
-    "partial"
+   "reasons": [
+    "merged PR title says revert/partial: #288"
    ],
-   "partial_note": "api #288 merged PARTIAL (see claim note)",
-   "status": "in_progress"
+   "status": "undecidable"
   },
   "F11:F11-10": {
    "feature": "F11",
@@ -2982,21 +3013,21 @@
   },
   "F11:F11-11": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#197"
    ],
    "feature": "F11",
    "status": "built"
   },
   "F11:F11-12": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#290"
    ],
    "feature": "F11",
-   "flags": [
-    "partial"
+   "reasons": [
+    "merged PR title says revert/partial: #290"
    ],
-   "partial_note": "api #290 merged PARTIAL: rollup consumer built but not registered",
-   "status": "in_progress"
+   "status": "undecidable"
   },
   "F11:F11-13": {
    "feature": "F11",
@@ -3216,7 +3247,8 @@
   },
   "F12:F12-U31": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#222"
    ],
    "feature": "F12",
    "status": "built"
@@ -3278,53 +3310,60 @@
    "status": "built"
   },
   "F13:KB-03": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#309"
    ],
    "feature": "F13",
-   "status": "in_progress"
+   "status": "built"
   },
   "F13:KB-04": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#225"
    ],
    "feature": "F13",
    "status": "built"
   },
   "F13:KB-05": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#233"
    ],
    "feature": "F13",
    "status": "built"
   },
   "F13:KB-06": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#237"
    ],
    "feature": "F13",
    "status": "built"
   },
   "F13:KB-07": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#295",
+    "pr:#297"
    ],
    "feature": "F13",
-   "status": "in_progress"
+   "status": "built"
   },
   "F13:KB-08": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#312",
+    "pr:#316"
    ],
    "feature": "F13",
-   "status": "in_progress"
+   "status": "built"
   },
   "F13:KB-09": {
-   "claim": [
-    "claimed"
+   "evidence": [
+    "pr:#301",
+    "pr:#304",
+    "pr:#307"
    ],
    "feature": "F13",
-   "status": "in_progress"
+   "status": "built"
   },
   "F13:KB-10": {
    "claim": [
@@ -3415,7 +3454,8 @@
   },
   "F14:U-01": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#223"
    ],
    "feature": "F14",
    "status": "built"
@@ -3434,14 +3474,17 @@
   },
   "F14:U-04": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#239"
    ],
    "feature": "F14",
    "status": "built"
   },
   "F14:U-05": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#254",
+    "pr:#276"
    ],
    "feature": "F14",
    "status": "built"
@@ -3456,35 +3499,41 @@
   },
   "F14:U-08": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#242",
+    "pr:#244"
    ],
    "feature": "F14",
    "status": "built"
   },
   "F14:U-09": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#271"
    ],
    "feature": "F14",
    "status": "built"
   },
   "F14:U-10": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#255"
    ],
    "feature": "F14",
    "status": "built"
   },
   "F14:U-11": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#264"
    ],
    "feature": "F14",
    "status": "built"
   },
   "F14:U-12": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#258"
    ],
    "feature": "F14",
    "status": "built"
@@ -3514,7 +3563,8 @@
   },
   "F14:U-18": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#250"
    ],
    "feature": "F14",
    "status": "built"
@@ -5025,35 +5075,42 @@
   },
   "F25:U02": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#224"
    ],
    "feature": "F25",
    "status": "built"
   },
   "F25:U03": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#238"
    ],
    "feature": "F25",
    "status": "built"
   },
   "F25:U04": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#249"
    ],
    "feature": "F25",
    "status": "built"
   },
   "F25:U05": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#253",
+    "pr:#257",
+    "pr:#274"
    ],
    "feature": "F25",
    "status": "built"
   },
   "F25:U06": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#245"
    ],
    "feature": "F25",
    "status": "built"
@@ -5524,7 +5581,8 @@
   },
   "F27:I07": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#302"
    ],
    "feature": "F27",
    "status": "built"
@@ -5545,14 +5603,18 @@
   "F27:I10": {
    "evidence": [
     "claim:merged",
-    "pr:#208"
+    "pr:#208",
+    "pr:#232",
+    "pr:#256",
+    "pr:#262"
    ],
    "feature": "F27",
    "status": "built"
   },
   "F27:I11": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#314"
    ],
    "feature": "F27",
    "status": "built"
@@ -5687,7 +5749,8 @@
   },
   "F27:I43": {
    "evidence": [
-    "claim:merged"
+    "claim:merged",
+    "pr:#308"
    ],
    "feature": "F27",
    "status": "built"
