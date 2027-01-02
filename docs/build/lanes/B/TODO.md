@@ -9,8 +9,8 @@ Rules: `CLAUDE.md`, `docs/build/PARALLEL-LANES.md`. Newest entry first; Michael 
 ## Open
 - **Jan 2, 2027 operational update:** This entry qualifies conflicting older next steps and done language below; preserve them as history.
   - F02-11 claim [docs #424](https://github.com/manish96170/draqen-docs/pull/424), head `d91b185c`, remains held for QB-18 and F02-48 overlap. Prior CI and review are not current-base evidence. QB-4, QB-8, QB-17, QB-18, QB-20, QB-24 and other security holds remain unchanged.
-  - F05-U10 is not claimed; its duration grammar remains unresolved under QB-22. The QB-23 uncounted empty-code follow-up is not yet qualified or isolated.
-  - F02-04, F02-10 and F03-09 have merged slices, not certified whole-row acceptance. The seven-unit acceptance audit and six-hour status heuristic make no unit-completion claim. The option A completion-authority record [docs #436](https://github.com/manish96170/draqen-docs/pull/436) is merged; it does not approve any unit or lift holds.
+  - F05-U10 requires fresh claim/isolation and duration grammar coordination (QB-22). The QB-23 empty-code follow-up is held pending current isolation and follow-up classification.
+  - F02-04, F02-10 and F03-09 have merged slices, not certified whole-row acceptance. The bounded acceptance audit and scheduled status heuristic make no unit-completion claim. The option A completion-authority record [docs #436](https://github.com/manish96170/draqen-docs/pull/436) is merged; it does not approve any unit or lift holds.
   - Preserve API branch `park/chanel-f04-u04-20261225` at `3b69d1e6`; do not merge or delete it. No further owner approval is inferred.
 - **Dec 30 (Part 2 handoff, see `HANDOFF.md` and `DECISIONS.md`):**
   - Next, in order: (1) F02-11 roles catalogue and role CRUD, service, repo and validation only (QB-8 held, high risk near the owner guard); (2) F05-U10 pure part `internal/timelog/duration.go` (RULE-50 to 53), needs a new claim F05-U10; (3) F02-13 and the real `GrantChecker` only after QB-8 and QB-17 owner words.
